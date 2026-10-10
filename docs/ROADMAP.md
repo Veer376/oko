@@ -1,5 +1,13 @@
 # Roadmap and learning plan
 
+## Stage M0 — safe native overlay and global hotkey (implemented; device QA pending)
+- Swift menu bar application and generated Xcode project.
+- Configurable Control+Shift+Space global hotkey with key-down/key-up callbacks; avoids CGEvent event tap.
+- 198×52pt floating passive capsule with native system typography, pointer placement, no keyboard activation and full mouse-event transparency.
+- Pure state reducer, repeated press handling, 20-second missing-release safety reset and sleep/session reset.
+- Eight automated tests passed; signed-app and real cross-application hotkey/focus/click-through testing remain the **M0 acceptance gate**.
+- See [research](M0_RESEARCH.md) and [manual run checklist](M0_RUN.md).
+
 ## Stage 0 — inspect working systems (now)
 - Read OpenClicky: hotkey monitor → dictation → scene capture → Codex process → UI events.
 - Install/run a properly signed OpenClicky build in Xcode and test the real flow. Use separate config/credentials; do not replace another installed app or alter TCC permissions casually.

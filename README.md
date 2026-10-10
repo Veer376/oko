@@ -13,7 +13,17 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [Test plan](docs/TEST_PLAN.md)
 - [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
 - [Risks and questions](docs/QUESTIONS.md)
+- [M0 shortcut/overlay research](docs/M0_RESEARCH.md)
+- [M0 run and manual verification](docs/M0_RUN.md)
 - [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
 
 ## Principle
 Own the interaction and context boundaries. Keep the agent engine replaceable until experiments establish evidence. Expose a working demo publicly within a bounded seven-day probe; do not confuse a demo with validated product demand.
+
+## Native M0 foundation (implemented)
+
+The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. It uses a small SwiftUI menu bar shell, Sindre Sorhus' KeyboardShortcuts 3.1.0, a non-activating and fully mouse-transparent AppKit panel, generation-guarded press/release state transitions, and unit tests. Default PTT demonstration shortcut: **Control + Shift + Space**, customizable from the menu. It does **not** record sound yet.
+
+Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.md). Do not assume the first green unit test run means OS-level shortcut reliability has been verified.
+
+![Rendered M0 pill preview](docs/assets/pill-m0-preview.png)

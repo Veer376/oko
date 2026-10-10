@@ -1,0 +1,460 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08A64699304EBA8473A1EE9D /* PillPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824C4A8A40B6F0532C000E80 /* PillPlacement.swift */; };
+		36716EB7C9DF4C61E9E8F9FB /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC555289E506EE8D6598FC44 /* AppCoordinator.swift */; };
+		517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */; };
+		96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */; };
+		B4474CF6C236C5765017F1E6 /* PillPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F059A779655EA61C39FE0B /* PillPanelController.swift */; };
+		D13EAE042A5E107109948261 /* ShortcutDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2778C12DDE897834DAAC5F /* ShortcutDefinition.swift */; };
+		E0FE69F8E3B2942737AC66AE /* PillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0323A7C2E966EA00F19CAAA7 /* PillView.swift */; };
+		ED11523AC95ECD25C8342C31 /* InteractionStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */; };
+		FDFD2B2A801285D356EC6629 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = DF4454E8F418F5225A54A48B /* KeyboardShortcuts */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F3D20F8E7B50DBB97A7536DC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC3F87C113D45E1CF5DC3FBF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C9FDB8652C308264AC3A6D86;
+			remoteInfo = MacVoiceCompanion;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0323A7C2E966EA00F19CAAA7 /* PillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillView.swift; sourceTree = "<group>"; };
+		1D7C20E9247B9F30938A2C96 /* MacVoiceCompanionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacVoiceCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		824C4A8A40B6F0532C000E80 /* PillPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPlacement.swift; sourceTree = "<group>"; };
+		B3F059A779655EA61C39FE0B /* PillPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPanelController.swift; sourceTree = "<group>"; };
+		BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionStateTests.swift; sourceTree = "<group>"; };
+		CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionState.swift; sourceTree = "<group>"; };
+		CF2778C12DDE897834DAAC5F /* ShortcutDefinition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutDefinition.swift; sourceTree = "<group>"; };
+		D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacVoiceCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacVoiceCompanionApp.swift; sourceTree = "<group>"; };
+		EC555289E506EE8D6598FC44 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9590A65AD35D620C3BCAF670 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FDFD2B2A801285D356EC6629 /* KeyboardShortcuts in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		25DF50BCF98512F67F6098A3 = {
+			isa = PBXGroup;
+			children = (
+				E92CB7074D83AF039398AF62 /* Sources */,
+				5E74F5D0096B856D903456F3 /* Tests */,
+				45AE506A418F54025DEB6AD2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		45AE506A418F54025DEB6AD2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */,
+				1D7C20E9247B9F30938A2C96 /* MacVoiceCompanionTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5E74F5D0096B856D903456F3 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		E92CB7074D83AF039398AF62 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				EC555289E506EE8D6598FC44 /* AppCoordinator.swift */,
+				CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */,
+				E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */,
+				B3F059A779655EA61C39FE0B /* PillPanelController.swift */,
+				824C4A8A40B6F0532C000E80 /* PillPlacement.swift */,
+				0323A7C2E966EA00F19CAAA7 /* PillView.swift */,
+				CF2778C12DDE897834DAAC5F /* ShortcutDefinition.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C9FDB8652C308264AC3A6D86 /* MacVoiceCompanion */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E6CAC439628103664C48C0D2 /* Build configuration list for PBXNativeTarget "MacVoiceCompanion" */;
+			buildPhases = (
+				B1220B8FC2CDECD661D2DEE1 /* Sources */,
+				9590A65AD35D620C3BCAF670 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MacVoiceCompanion;
+			packageProductDependencies = (
+				DF4454E8F418F5225A54A48B /* KeyboardShortcuts */,
+			);
+			productName = MacVoiceCompanion;
+			productReference = D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F515A02A33567FEA0B897C59 /* MacVoiceCompanionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 16F7ED82A92BF249AA955073 /* Build configuration list for PBXNativeTarget "MacVoiceCompanionTests" */;
+			buildPhases = (
+				2A4B00D152D4B48420FA248F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D453F2FBB7BF19E4F5C72E69 /* PBXTargetDependency */,
+			);
+			name = MacVoiceCompanionTests;
+			packageProductDependencies = (
+			);
+			productName = MacVoiceCompanionTests;
+			productReference = 1D7C20E9247B9F30938A2C96 /* MacVoiceCompanionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BC3F87C113D45E1CF5DC3FBF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					C9FDB8652C308264AC3A6D86 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					F515A02A33567FEA0B897C59 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = FD1E5954662152DB3BA9E75F /* Build configuration list for PBXProject "MacVoiceCompanion" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 25DF50BCF98512F67F6098A3;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C8F9E4BD6244D4A85C89C978 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 45AE506A418F54025DEB6AD2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C9FDB8652C308264AC3A6D86 /* MacVoiceCompanion */,
+				F515A02A33567FEA0B897C59 /* MacVoiceCompanionTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2A4B00D152D4B48420FA248F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED11523AC95ECD25C8342C31 /* InteractionStateTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1220B8FC2CDECD661D2DEE1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36716EB7C9DF4C61E9E8F9FB /* AppCoordinator.swift in Sources */,
+				517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */,
+				96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */,
+				B4474CF6C236C5765017F1E6 /* PillPanelController.swift in Sources */,
+				08A64699304EBA8473A1EE9D /* PillPlacement.swift in Sources */,
+				E0FE69F8E3B2942737AC66AE /* PillView.swift in Sources */,
+				D13EAE042A5E107109948261 /* ShortcutDefinition.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D453F2FBB7BF19E4F5C72E69 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C9FDB8652C308264AC3A6D86 /* MacVoiceCompanion */;
+			targetProxy = F3D20F8E7B50DBB97A7536DC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		01E6499A739C4381B71F4064 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		1F682FC0930CD166CCCD8FA1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype.tests;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MacVoiceCompanion.app/Contents/MacOS/MacVoiceCompanion";
+			};
+			name = Debug;
+		};
+		24E7C46D120FCFF3B56D9B72 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Companion;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+			};
+			name = Debug;
+		};
+		4C742B163614E526376B5B65 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype.tests;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MacVoiceCompanion.app/Contents/MacOS/MacVoiceCompanion";
+			};
+			name = Release;
+		};
+		7458CBE96012225E3CAE41B6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C1D0842BB27080193264C65B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Companion;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.macvoicecompanion.prototype;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		16F7ED82A92BF249AA955073 /* Build configuration list for PBXNativeTarget "MacVoiceCompanionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F682FC0930CD166CCCD8FA1 /* Debug */,
+				4C742B163614E526376B5B65 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E6CAC439628103664C48C0D2 /* Build configuration list for PBXNativeTarget "MacVoiceCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				24E7C46D120FCFF3B56D9B72 /* Debug */,
+				C1D0842BB27080193264C65B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FD1E5954662152DB3BA9E75F /* Build configuration list for PBXProject "MacVoiceCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01E6499A739C4381B71F4064 /* Debug */,
+				7458CBE96012225E3CAE41B6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C8F9E4BD6244D4A85C89C978 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/KeyboardShortcuts";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DF4454E8F418F5225A54A48B /* KeyboardShortcuts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C8F9E4BD6244D4A85C89C978 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
+			productName = KeyboardShortcuts;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BC3F87C113D45E1CF5DC3FBF /* Project object */;
+}

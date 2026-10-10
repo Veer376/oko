@@ -1,5 +1,9 @@
 # Reliability and test plan
 
+## M0 result, October 10, 2026
+
+Eight Xcode unit tests pass: five interaction-state transitions, two multi-display placement scenarios, and one non-activating/click-through panel property test. The unsigned app launched for a three-second smoke check without immediately crashing, then the smoke process was terminated. Real keyboard-event delivery, full-screen Spaces, focus preservation and click-through under other apps are **not yet verified**. [M0 checklist](M0_RUN.md) lists the required manual checks.
+
 ## Unit tests (fake time, no Mac permissions)
 - Scene lease: a request always resolves original scene despite app/window changes.
 - Mic lifecycle: second PTT cannot cause two concurrent app-owned recordings.
