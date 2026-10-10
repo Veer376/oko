@@ -13,6 +13,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [Test plan](docs/TEST_PLAN.md)
 - [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
 - [Risks and questions](docs/QUESTIONS.md)
+- [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
 
 ## Principle
 Own the interaction and context boundaries. Keep the agent engine replaceable until experiments establish evidence. Expose a working demo publicly within a bounded seven-day probe; do not confuse a demo with validated product demand.
