@@ -1,0 +1,96 @@
+import Foundation
+
+/// Immutable, self-contained audio input. Bytes are standard 16-kHz mono PCM16 WAV.
+struct AudioClip: Sendable {
+    let wav: Data
+    let duration: TimeInterval
+    let rms: Float
+    let frameCount: Int
+
+    var isUsable: Bool { frameCount >= 3_200 && rms > 0.00002 }
+}
+
+enum MicrophoneError: Error, Equatable, Sendable {
+    case denied
+    case unavailable
+    case noSamples
+    case noSignal
+    case interrupted
+    case overloaded
+    case tooLong
+    case startFailed
+
+    var message: String {
+        switch self {
+        case .denied: "Microphone access denied. Enable it in System Settings."
+        case .unavailable: "No usable microphone input is available."
+        case .noSamples: "The microphone did not deliver audio. Check your input device."
+        case .noSignal: "No microphone signal detected. Check mute or input volume."
+        case .interrupted: "Microphone disconnected or changed. Please retry."
+        case .overloaded: "Audio buffers could not be processed fast enough."
+        case .tooLong: "Maximum recording length reached. Please speak again."
+        case .startFailed: "The microphone could not start. Please retry."
+        }
+    }
+}
+
+enum MicrophoneEvent: Sendable {
+    case frames(duration: TimeInterval, rms: Float, hasSignal: Bool)
+    case failure(MicrophoneError)
+}
+
+@MainActor
+protocol VoiceCapturing: AnyObject {
+    func start(sessionID: UUID, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void) async throws
+    func snapshot(lastSeconds: Double?) async -> AudioClip?
+    /// Synchronously release hardware on key-up, before any awaits.
+    func halt(sessionID: UUID)
+    func stop(sessionID: UUID) async -> AudioClip?
+    func abort(sessionID: UUID)
+}
+
+enum WAVEncoding {
+    static let rate = 16_000
+    static let maxSeconds = 120
+
+    /// All samples have already been converted to 16-kHz, mono, Float32.
+    static func encode(_ samples: ArraySlice<Float>) -> AudioClip {
+        let count = samples.count
+        let rms = count > 0
+            ? Float(sqrt(samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(count)))
+            : 0
+        var pcm = [Int16]()
+        pcm.reserveCapacity(count)
+        for sample in samples {
+            let limited = max(-1.0, min(1.0, sample))
+            pcm.append(Int16((limited * 32_767).rounded()).littleEndian)
+        }
+        var data = Data(capacity: 44 + count * 2)
+        data.append(contentsOf: Array("RIFF".utf8))
+        data.appendLE(UInt32(36 + count * 2))
+        data.append(contentsOf: Array("WAVEfmt ".utf8))
+        data.appendLE(UInt32(16))
+        data.appendLE(UInt16(1))
+        data.appendLE(UInt16(1))
+        data.appendLE(UInt32(rate))
+        data.appendLE(UInt32(rate * 2))
+        data.appendLE(UInt16(2))
+        data.appendLE(UInt16(16))
+        data.append(contentsOf: Array("data".utf8))
+        data.appendLE(UInt32(count * 2))
+        pcm.withUnsafeBytes { data.append(contentsOf: $0) }
+        return AudioClip(
+            wav: data,
+            duration: Double(count) / Double(rate),
+            rms: rms,
+            frameCount: count
+        )
+    }
+}
+
+private extension Data {
+    mutating func appendLE<T: FixedWidthInteger>(_ number: T) {
+        var value = number.littleEndian
+        Swift.withUnsafeBytes(of: &value) { append(contentsOf: $0) }
+    }
+}

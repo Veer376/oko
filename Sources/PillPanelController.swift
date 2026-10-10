@@ -22,8 +22,8 @@ final class PillPanelController {
         )
     }
 
-    func show(_ phase: InteractionState.Phase) {
-        guard phase != .hidden else {
+    func show(_ voiceState: VoiceDisplay) {
+        guard voiceState.isVisible else {
             hide()
             return
         }
@@ -33,10 +33,10 @@ final class PillPanelController {
         guard let display else { return }
 
         // Place once on press. Release updates content in place; there is no cursor tracker.
-        if !window.isVisible || phase == .held {
+        if !window.isVisible {
             window.setFrame(PillPlacement.frame(at: pointer, within: display.visibleFrame), display: false)
         }
-        (window.contentView as? NSHostingView<PillViewContainer>)?.rootView = PillViewContainer(phase: phase)
+        (window.contentView as? NSHostingView<PillView>)?.rootView = PillView(display: voiceState)
         if !window.isVisible {
             window.orderFrontRegardless()
         }
@@ -49,7 +49,7 @@ final class PillPanelController {
     private func createPanelIfNeeded() -> ClickThroughPillPanel {
         if let panel { return panel }
         let result = ClickThroughPillPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 218, height: 72),
+            contentRect: NSRect(x: 0, y: 0, width: 378, height: 208),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -63,17 +63,8 @@ final class PillPanelController {
         result.hasShadow = false
         result.isMovable = false
         result.isReleasedWhenClosed = false
-        result.contentView = NSHostingView(rootView: PillViewContainer(phase: .held))
+        result.contentView = NSHostingView(rootView: PillView(display: VoiceDisplay(phase: .demo)))
         panel = result
         return result
-    }
-}
-
-/// Ten-point invisible margins let SwiftUI paint a soft shadow without clipping.
-private struct PillViewContainer: View {
-    let phase: InteractionState.Phase
-
-    var body: some View {
-        PillView(phase: phase).frame(width: 218, height: 72)
     }
 }

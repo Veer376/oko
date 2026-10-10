@@ -1,50 +1,123 @@
 import SwiftUI
 
-/// Deliberately a display-only surface: no buttons or hit targets.
+/// Two connected, passive surfaces. The host NSPanel remains mouse-transparent.
 struct PillView: View {
-    let phase: InteractionState.Phase
+    let display: VoiceDisplay
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let accent = Color(red: 0.40, green: 0.84, blue: 0.82)
+    private let teal = Color(red: 0.40, green: 0.84, blue: 0.82)
+    private let charcoal = Color(red: 0.11, green: 0.13, blue: 0.16)
 
     var body: some View {
-        HStack(spacing: 11) {
-            ZStack {
-                Circle()
-                    .fill(accent.opacity(phase == .held ? 0.15 : 0.08))
-                    .frame(width: 30, height: 30)
-                Circle()
-                    .fill(phase == .held ? accent : Color.white.opacity(0.60))
-                    .frame(width: 9, height: 9)
-                    .shadow(color: accent.opacity(phase == .held ? 0.5 : 0), radius: 5)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(phase == .held ? "Shortcut active" : "Shortcut received")
-                    .font(.system(size: 13, weight: .semibold))
-                    .tracking(-0.1)
-                    .foregroundStyle(.white)
-                Text(phase == .held ? "Release to finish" : "Ready for next press")
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundStyle(Color.white.opacity(0.59))
-            }
-            Spacer(minLength: 0)
-            Image(systemName: phase == .held ? "waveform" : "checkmark")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.76))
-                .frame(width: 15)
-        }
-        .padding(.horizontal, 12)
-        .frame(width: 198, height: 52)
-        .background {
-            Capsule()
-                .fill(Color(red: 0.11, green: 0.13, blue: 0.16).opacity(0.97))
-                .overlay {
-                    Capsule().strokeBorder(.white.opacity(0.17), lineWidth: 0.75)
+        VStack(spacing: 7) {
+            HStack(spacing: 11) {
+                ZStack {
+                    Circle().fill(teal.opacity(display.microphoneActive ? 0.19 : 0.08))
+                        .frame(width: 30, height: 30)
+                    Image(systemName: statusIcon)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(display.microphoneActive ? teal : Color.white.opacity(0.77))
                 }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(display.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .tracking(-0.1)
+                        .foregroundStyle(.white)
+                    Text(display.subtitle)
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.59))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if display.microphoneActive {
+                    Text(display.elapsed.formatted(.number.precision(.fractionLength(0))) + "s")
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                } else {
+                    Image(systemName: display.phase == .ready ? "checkmark" : "waveform")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(0.76))
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(width: 220, height: 52)
+            .background {
+                Capsule()
+                    .fill(charcoal.opacity(0.97))
+                    .overlay { Capsule().strokeBorder(.white.opacity(0.17), lineWidth: 0.75) }
+            }
+
+            VStack(alignment: .leading, spacing: 9) {
+                Text(display.transcript.isEmpty ? placeholder : display.transcript)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(display.transcript.isEmpty ? Color.white.opacity(0.52) : .white)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .lineLimit(3)
+                    .frame(height: 51, alignment: .topLeading)
+                    .multilineTextAlignment(.leading)
+
+                HStack(spacing: 6) {
+                    Image(systemName: display.warning == nil ? "text.bubble" : "exclamationmark.circle")
+                        .font(.system(size: 10))
+                    Text(display.warning ?? (display.provisional ? "Live preview · may change" : footer))
+                        .font(.system(size: 10, weight: .medium))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(display.warning == nil ? Color.white.opacity(0.52) : Color.orange.opacity(0.96))
+                .frame(minHeight: 22, alignment: .top)
+            }
+            .padding(.horizontal, 15)
+            .padding(.vertical, 12)
+            .frame(width: 338, height: 110, alignment: .topLeading)
+            .background {
+                RoundedRectangle(cornerRadius: 17, style: .continuous)
+                    .fill(charcoal.opacity(0.97))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 17, style: .continuous)
+                            .strokeBorder(.white.opacity(0.15), lineWidth: 0.75)
+                    }
+            }
         }
-        .shadow(color: .black.opacity(0.21), radius: 15, x: 0, y: 6)
+        .shadow(color: .black.opacity(0.24), radius: 15, x: 0, y: 6)
+        .frame(width: 378, height: 208)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(phase == .held ? "Shortcut active. Release to finish." : "Shortcut received.")
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.17), value: phase)
+        .accessibilityLabel("\(display.title). \(display.transcript). \(display.warning ?? "")")
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.17), value: display.phase)
+    }
+
+    private var statusIcon: String {
+        switch display.phase {
+        case .idle, .demo: "waveform"
+        case .preparing: "mic"
+        case .listening: "mic.fill"
+        case .finalizing: "ellipsis"
+        case .ready: "checkmark"
+        case .failed: "exclamationmark"
+        }
+    }
+
+    private var placeholder: String {
+        switch display.phase {
+        case .preparing: "Checking audio input…"
+        case .listening: "Your speech will appear here while you speak…"
+        case .finalizing: "Finishing your transcription…"
+        case .ready: "No transcript was returned."
+        case .failed: "No transcript available."
+        case .idle, .demo: "Live transcription preview."
+        }
+    }
+
+    private var footer: String {
+        switch display.phase {
+        case .preparing: "Waiting for real microphone samples"
+        case .listening: "Processing short audio excerpts with Groq"
+        case .finalizing: "Microphone released · waiting for final text"
+        case .ready: "Final transcription"
+        case .failed: "Check Companion menu for details"
+        case .idle, .demo: "No audio sent"
+        }
     }
 }

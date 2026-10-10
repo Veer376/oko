@@ -1,5 +1,7 @@
 # M1 audio input benchmark — 2026-10-10
 
+> **Historical provider comparison.** M1 now implements Groq short-clip incremental previews and final full-utterance transcription, superseding the no-live-preview recommendation at the end. See [M1 implementation](M1_IMPLEMENTATION.md). The original measured values remain unchanged.
+
 **Purpose:** Compare completed-audio input to a Codex agent, Groq Whisper batch transcription, and Gemini audio transcription before building M1.
 
 **Status:** Test-only. No microphone recording, M1 code, permissions, credential modifications, app launch or configuration changes. Synthetic voice is an intentionally non-sensitive test fixture.

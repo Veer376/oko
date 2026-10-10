@@ -1,5 +1,7 @@
 # M1 voice research — DESIGN ONLY
 
+> **Historical design snapshot, superseded by the user's live-transcription requirement and the implemented M1 prototype.** The recommendation below to defer live previews is no longer current. See [M1 implementation and validation](M1_IMPLEMENTATION.md). Retained to document the investigation and alternatives.
+
 **Status:** Research snapshot, 2026-10-10. No voice code, credentials, microphone capture or billable API calls were changed/run. Supersedes the previous assumption that live speech recognition must be implemented before the first release-to-agent turn.
 
 ## Decision for the next implementation

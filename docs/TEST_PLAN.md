@@ -1,5 +1,9 @@
 # Reliability and test plan
 
+## M1 implementation verification, October 10, 2026
+
+The M1 Xcode suite covers microphone-session races, 50 repeated shortcut cycles under a fake recorder, empty PCM, WAV headers, sample-rate conversion/tail flush, transcript overlap/finality, malformed Groq responses, authorization, Cloudflare rejection, rate-limit budgeting, interruption and stale callbacks. A separate native Swift `URLSession` probe successfully transcribed a previously synthesized local voice fixture with Groq in 327 ms. **Those checks do not validate the hardware microphone, permissions, end-to-end PTT timing or headset-disconnection recovery on a real computer.** See [M1 implementation](M1_IMPLEMENTATION.md).
+
 ## M0 result, October 10, 2026
 
 Eight Xcode unit tests pass: five interaction-state transitions, two multi-display placement scenarios, and one non-activating/click-through panel property test. The unsigned app launched for a three-second smoke check without immediately crashing, then the smoke process was terminated. Real keyboard-event delivery, full-screen Spaces, focus preservation and click-through under other apps are **not yet verified**. [M0 checklist](M0_RUN.md) lists the required manual checks.

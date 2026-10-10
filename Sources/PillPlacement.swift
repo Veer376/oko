@@ -5,7 +5,7 @@ enum PillPlacement {
     static func frame(
         at pointer: NSPoint,
         within visibleFrame: NSRect,
-        size: NSSize = NSSize(width: 218, height: 72),
+        size: NSSize = NSSize(width: 378, height: 208),
         gap: CGFloat = 18,
         inset: CGFloat = 12
     ) -> NSRect {

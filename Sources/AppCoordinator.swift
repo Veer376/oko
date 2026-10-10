@@ -2,19 +2,26 @@ import AppKit
 import Combine
 import KeyboardShortcuts
 
-/// The only owner of the hotkey interaction lifecycle.
+/// Bridges the registered shortcut to the single voice session owner.
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
-    @Published private(set) var phase: InteractionState.Phase = .hidden
-    @Published private(set) var lastEvent = "Waiting for a shortcut"
-
-    private var machine = InteractionState()
+    @Published private(set) var voiceDisplay = VoiceDisplay()
     private let pill = PillPanelController()
-    private var completionTask: Task<Void, Never>?
-    private var holdSafetyTask: Task<Void, Never>?
+    private var holdLimitTask: Task<Void, Never>?
+    private var shortcutHeld = false
+
+    private lazy var voice = VoiceSessionController(
+        recorder: MicrophoneCapture(),
+        provider: GroqWhisperProvider()
+    ) { [weak self] next in
+        guard let self else { return }
+        voiceDisplay = next
+        if next.isVisible { pill.show(next) } else { pill.hide() }
+    }
 
     override init() {
         super.init()
+        _ = voice
         KeyboardShortcuts.onKeyDown(for: .pushToTalk) { [weak self] in
             self?.keyDown()
         }
@@ -28,61 +35,37 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func keyDown() {
-        guard let token = machine.press() else { return }
-        completionTask?.cancel()
-        holdSafetyTask?.cancel()
-        phase = machine.phase
-        lastEvent = "Shortcut pressed"
-        pill.show(phase)
-
-        // If macOS/another app swallows the release, never leave the pill stuck forever.
-        holdSafetyTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(20))
-            guard !Task.isCancelled else { return }
-            self?.cancelTimedOutPress(token)
+        guard !shortcutHeld else { return }
+        shortcutHeld = true
+        voice.press()
+        holdLimitTask?.cancel()
+        holdLimitTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(WAVEncoding.maxSeconds))
+            guard !Task.isCancelled, let self else { return }
+            if voiceDisplay.phase == .listening || voiceDisplay.phase == .preparing {
+                voice.interruptForLimit()
+            }
+            // Lost key-up: prevent permanent lockout after the maximum hold.
+            shortcutHeld = false
         }
     }
 
     func keyUp() {
-        guard let token = machine.release() else { return }
-        holdSafetyTask?.cancel()
-        phase = machine.phase
-        lastEvent = "Shortcut released successfully"
-        pill.show(phase)
-
-        completionTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(650))
-            guard !Task.isCancelled else { return }
-            self?.finish(token)
-        }
+        guard shortcutHeld else { return }
+        shortcutHeld = false
+        holdLimitTask?.cancel()
+        voice.release()
     }
 
-    /// Allows verifying the overlay without capturing any real keyboard events.
     func preview() {
-        keyDown()
-        keyUp()
+        holdLimitTask?.cancel()
+        voice.previewUI()
     }
 
     func reset() {
-        completionTask?.cancel()
-        holdSafetyTask?.cancel()
-        machine.cancel()
-        phase = machine.phase
-        pill.hide()
-        lastEvent = "Reset — ready for shortcut"
-    }
-
-    private func finish(_ token: UInt64) {
-        guard machine.finish(expected: token) else { return }
-        phase = machine.phase
-        pill.hide()
-    }
-
-    private func cancelTimedOutPress(_ token: UInt64) {
-        guard machine.phase == .held, machine.cancel(expected: token) else { return }
-        phase = machine.phase
-        pill.hide()
-        lastEvent = "Release not received; reset after 20 seconds"
+        holdLimitTask?.cancel()
+        shortcutHeld = false
+        voice.cancel()
     }
 
     @objc private func resetAfterSleep() {

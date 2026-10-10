@@ -1,8 +1,8 @@
 # Roadmap and learning plan
 
-### Voice milestone pause (2026-10-10)
+### M1 live voice milestone (2026-10-10)
 
-The next voice stage is **research-complete, implementation paused**. Read [M1 voice research](M1_VOICE_RESEARCH.md) before coding. Do not assume Apple live transcription or Groq chunked quasi-streaming is required; verify direct Codex audio capability and Groq full-utterance accuracy/latency once a test run is authorized.
+M1 implementation is complete as a **buildable prototype; physical microphone and live UI acceptance testing pending**. We use short overlapping Groq Whisper uploads for provisional text and a full-utterance final transcription. Direct Codex audio was independently benchmarked and found unsuitable on the tested models. See [M1 implementation guide](M1_IMPLEMENTATION.md) and the [provider benchmark](M1_AUDIO_BENCHMARK_2026-10-10.md).
 
 ## Stage M0 — safe native overlay and global hotkey (implemented; device QA pending)
 - Swift menu bar application and generated Xcode project.

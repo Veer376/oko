@@ -7,13 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00739E03A47B69A5C6EECAAE /* GroqAndAudioPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8AB49C5F830759FA57D347D /* GroqAndAudioPipelineTests.swift */; };
 		08A64699304EBA8473A1EE9D /* PillPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824C4A8A40B6F0532C000E80 /* PillPlacement.swift */; };
 		36716EB7C9DF4C61E9E8F9FB /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC555289E506EE8D6598FC44 /* AppCoordinator.swift */; };
 		517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */; };
+		5B5B1F1E9416CC41215745CD /* TranscriptAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */; };
 		96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */; };
+		A10DD99DD719847668E005BE /* VoiceSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8148EFEF3E90D7F8A907C4EC /* VoiceSessionController.swift */; };
 		B4474CF6C236C5765017F1E6 /* PillPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F059A779655EA61C39FE0B /* PillPanelController.swift */; };
+		B731384A332905770918ED5E /* MicrophoneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */; };
 		D13EAE042A5E107109948261 /* ShortcutDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2778C12DDE897834DAAC5F /* ShortcutDefinition.swift */; };
+		D71B94DA292633DC6FF12786 /* VoiceModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */; };
+		DF6AE7D7DC9E5F1AB166B586 /* AudioModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08E3A080A59A17F2F2070A55 /* AudioModels.swift */; };
 		E0FE69F8E3B2942737AC66AE /* PillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0323A7C2E966EA00F19CAAA7 /* PillView.swift */; };
+		E5E719A99EFD5C6654DE91BB /* TranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */; };
 		ED11523AC95ECD25C8342C31 /* InteractionStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */; };
 		FDFD2B2A801285D356EC6629 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = DF4454E8F418F5225A54A48B /* KeyboardShortcuts */; };
 /* End PBXBuildFile section */
@@ -30,15 +37,22 @@
 
 /* Begin PBXFileReference section */
 		0323A7C2E966EA00F19CAAA7 /* PillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillView.swift; sourceTree = "<group>"; };
+		08E3A080A59A17F2F2070A55 /* AudioModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioModels.swift; sourceTree = "<group>"; };
 		1D7C20E9247B9F30938A2C96 /* MacVoiceCompanionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacVoiceCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneCapture.swift; sourceTree = "<group>"; };
+		2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelsTests.swift; sourceTree = "<group>"; };
+		8148EFEF3E90D7F8A907C4EC /* VoiceSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSessionController.swift; sourceTree = "<group>"; };
 		824C4A8A40B6F0532C000E80 /* PillPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPlacement.swift; sourceTree = "<group>"; };
+		A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptAssembler.swift; sourceTree = "<group>"; };
 		B3F059A779655EA61C39FE0B /* PillPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPanelController.swift; sourceTree = "<group>"; };
 		BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionStateTests.swift; sourceTree = "<group>"; };
 		CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionState.swift; sourceTree = "<group>"; };
 		CF2778C12DDE897834DAAC5F /* ShortcutDefinition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutDefinition.swift; sourceTree = "<group>"; };
 		D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacVoiceCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacVoiceCompanionApp.swift; sourceTree = "<group>"; };
+		EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionProvider.swift; sourceTree = "<group>"; };
 		EC555289E506EE8D6598FC44 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		F8AB49C5F830759FA57D347D /* GroqAndAudioPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroqAndAudioPipelineTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,6 +76,18 @@
 			);
 			sourceTree = "<group>";
 		};
+		3DEDD666BD4413B81AB1925F /* Voice */ = {
+			isa = PBXGroup;
+			children = (
+				08E3A080A59A17F2F2070A55 /* AudioModels.swift */,
+				1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */,
+				A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */,
+				EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */,
+				8148EFEF3E90D7F8A907C4EC /* VoiceSessionController.swift */,
+			);
+			path = Voice;
+			sourceTree = "<group>";
+		};
 		45AE506A418F54025DEB6AD2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -74,7 +100,9 @@
 		5E74F5D0096B856D903456F3 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				F8AB49C5F830759FA57D347D /* GroqAndAudioPipelineTests.swift */,
 				BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */,
+				2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -89,6 +117,7 @@
 				824C4A8A40B6F0532C000E80 /* PillPlacement.swift */,
 				0323A7C2E966EA00F19CAAA7 /* PillView.swift */,
 				CF2778C12DDE897834DAAC5F /* ShortcutDefinition.swift */,
+				3DEDD666BD4413B81AB1925F /* Voice */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -179,7 +208,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				00739E03A47B69A5C6EECAAE /* GroqAndAudioPipelineTests.swift in Sources */,
 				ED11523AC95ECD25C8342C31 /* InteractionStateTests.swift in Sources */,
+				D71B94DA292633DC6FF12786 /* VoiceModelsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -188,12 +219,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				36716EB7C9DF4C61E9E8F9FB /* AppCoordinator.swift in Sources */,
+				DF6AE7D7DC9E5F1AB166B586 /* AudioModels.swift in Sources */,
 				517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */,
 				96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */,
+				B731384A332905770918ED5E /* MicrophoneCapture.swift in Sources */,
 				B4474CF6C236C5765017F1E6 /* PillPanelController.swift in Sources */,
 				08A64699304EBA8473A1EE9D /* PillPlacement.swift in Sources */,
 				E0FE69F8E3B2942737AC66AE /* PillView.swift in Sources */,
 				D13EAE042A5E107109948261 /* ShortcutDefinition.swift in Sources */,
+				5B5B1F1E9416CC41215745CD /* TranscriptAssembler.swift in Sources */,
+				E5E719A99EFD5C6654DE91BB /* TranscriptionProvider.swift in Sources */,
+				A10DD99DD719847668E005BE /* VoiceSessionController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -300,6 +336,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Companion;
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Companion records audio only while you hold the push-to-talk shortcut to display speech transcription.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -395,6 +432,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Companion;
 				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Companion records audio only while you hold the push-to-talk shortcut to display speech transcription.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
