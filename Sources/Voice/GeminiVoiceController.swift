@@ -8,6 +8,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private let recorder: any VoiceCapturing
     private let provider: any LiveTranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
+    private let onFinalTranscript: @MainActor (String) -> Void
     private(set) var display = VoiceDisplay() {
         didSet { publish(display) }
     }
@@ -32,11 +33,13 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     init(
         recorder: any VoiceCapturing,
         provider: any LiveTranscriptionProvider,
-        publish: @escaping @MainActor (VoiceDisplay) -> Void
+        publish: @escaping @MainActor (VoiceDisplay) -> Void,
+        onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.recorder = recorder
         self.provider = provider
         self.publish = publish
+        self.onFinalTranscript = onFinalTranscript
     }
 
     func press() {
@@ -150,6 +153,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 display.provisional = false
                 display.warning = nil
                 display.phase = .ready
+                onFinalTranscript(text)
                 scheduleDismissal(id, seconds: 9)
                 await open.cancel()
             } catch is CancellationError {

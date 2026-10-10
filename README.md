@@ -1,6 +1,6 @@
 # Mac Voice Companion
 
-Status: M1 live-transcription prototype implemented; real microphone permission/device QA pending (October 10, 2026). Working name is not a brand decision.
+Status: M2 Codex streamed-answer prototype implemented and verified against the local App Server (October 10, 2026). M1 live dictation has been user-tested; the new microphone-to-Codex desktop loop still needs hands-on acceptance. Working name is not a brand decision.
 
 ## Purpose
 Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release, receive a streamed answer, optionally spoken aloud. A stable snapshot of the initial app/window accompanies the request. Later work may include browser/native action, task delegation, and cross-app memory.
@@ -17,6 +17,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [M0 run and manual verification](docs/M0_RUN.md)
 - [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
+- [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
 - [M1 same-audio provider benchmarks — Groq/Gemini/Codex](docs/M1_AUDIO_BENCHMARK_2026-10-10.md)
 - [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
@@ -34,8 +35,16 @@ Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.m
 
 ## Native M1 — microphone + live Gemini / Groq transcription
 
-M1 captures microphone samples while the shortcut is held and displays live text below the pill. **Gemini `gemini-3.5-transcribe-live` is the default** and receives continuous PCM through a WebSocket; it emits explicit interim and finalized transcription segments. The previous Groq Whisper overlapping-file path remains selectable in the menu. Typed capture/provider errors remain visible, and the recorder stops immediately at shortcut release. No Codex agent or screenshot integration yet.
+M1 captures microphone samples while the shortcut is held and displays live text below the pill. **Gemini `gemini-3.5-transcribe-live` is the default** and receives continuous PCM through a WebSocket; it emits explicit interim and finalized transcription segments. The previous Groq Whisper overlapping-file path remains selectable in the menu. Typed capture/provider errors remain visible, and the recorder stops immediately at shortcut release. See M2 for the downstream Codex agent.
 
-The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or `~/.config/projects/.env`) at runtime, never embedded in the app or checked in. This is **not** a distributable authentication strategy. Native Groq and Gemini calls both succeeded using a synthetic voice fixture; hardware microphone tests are pending. Read [the Gemini Live guide](docs/M1_GEMINI_LIVE.md) and [M1_IMPLEMENTATION.md](docs/M1_IMPLEMENTATION.md).
+The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or `~/.config/projects/.env`) at runtime, never embedded in the app or checked in. This is **not** a distributable authentication strategy. Native Groq and Gemini calls both succeeded using a synthetic voice fixture, and the user has confirmed real microphone dictation works. Read [the Gemini Live guide](docs/M1_GEMINI_LIVE.md) and [M1_IMPLEMENTATION.md](docs/M1_IMPLEMENTATION.md).
 
 ![Rendered M1 transcript overlay](docs/assets/pill-m1-preview.png)
+
+## Native M2 — Codex reasoning and streamed answers
+
+The final transcript now starts a **read-only Codex App Server conversation**, streaming responses into the floating pill. Follow-up questions resume the same Codex thread, a new PTT press interrupts the previous response, and the menu supports Stop, New Conversation, a typed test question and copying the full answer. The live Swift client was verified against the installed authenticated Codex CLI; actual microphone-to-answer desktop acceptance is pending.
+
+![Rendered M2 answer overlay](docs/assets/pill-m2-preview.png)
+
+See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).

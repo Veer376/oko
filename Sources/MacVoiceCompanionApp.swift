@@ -5,6 +5,7 @@ import SwiftUI
 @main
 struct MacVoiceCompanionApp: App {
     @StateObject private var coordinator = AppCoordinator()
+    @State private var typedQuestion = ""
 
     var body: some Scene {
         MenuBarExtra("Companion", systemImage: "waveform") {
@@ -12,7 +13,7 @@ struct MacVoiceCompanionApp: App {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Companion")
                         .font(.system(size: 16, weight: .semibold))
-                    Text("M1 · Live microphone transcription")
+                    Text("M2 · Voice → Codex streaming answers")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
@@ -32,9 +33,45 @@ struct MacVoiceCompanionApp: App {
                         .lineLimit(8)
                 }
                 Divider()
+                Text(coordinator.agentDisplay.heading)
+                    .font(.system(size: 12, weight: .semibold))
+                if let error = coordinator.agentDisplay.error {
+                    Text(error).font(.system(size: 11)).foregroundStyle(.orange)
+                }
+                if !coordinator.agentDisplay.answer.isEmpty {
+                    ScrollView {
+                        Text(coordinator.agentDisplay.answer)
+                            .font(.system(size: 12))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 220)
+                    Button("Copy complete answer") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(coordinator.agentDisplay.answer, forType: .string)
+                    }
+                }
+                HStack {
+                    TextField("Test Codex without microphone", text: $typedQuestion)
+                        .textFieldStyle(.roundedBorder)
+                    Button("Ask") {
+                        coordinator.submitToCodex(typedQuestion)
+                        typedQuestion = ""
+                    }
+                    .disabled(typedQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                Divider()
                 HStack {
                     Button("Preview pill") { coordinator.preview() }
                     Button("Reset") { coordinator.reset() }
+                    Button("Stop answer") { coordinator.stopAnswer() }
+                }
+                HStack {
+                    Button("New conversation") { coordinator.newConversation() }
+                    Spacer()
+                    Text("Codex · read-only")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
                 }
                 HStack {
                     Text(coordinator.selectedProvider == .gemini
@@ -43,11 +80,14 @@ struct MacVoiceCompanionApp: App {
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Quit") { NSApplication.shared.terminate(nil) }
+                    Button("Quit") {
+                        coordinator.reset()
+                        NSApplication.shared.terminate(nil)
+                    }
                 }
             }
             .padding(16)
-            .frame(width: 310)
+            .frame(width: 340)
         }
         .menuBarExtraStyle(.window)
     }

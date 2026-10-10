@@ -22,8 +22,8 @@ final class PillPanelController {
         )
     }
 
-    func show(_ voiceState: VoiceDisplay) {
-        guard voiceState.isVisible else {
+    func show(_ voiceState: VoiceDisplay, agent: CodexAgentDisplay = CodexAgentDisplay()) {
+        guard voiceState.isVisible || agent.isVisible else {
             hide()
             return
         }
@@ -32,11 +32,16 @@ final class PillPanelController {
         let display = NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main
         guard let display else { return }
 
-        // Place once on press. Release updates content in place; there is no cursor tracker.
-        if !window.isVisible {
-            window.setFrame(PillPlacement.frame(at: pointer, within: display.visibleFrame), display: false)
+        let size = PillView.panelSize(voice: voiceState, agent: agent)
+        // Place once per layout change, not continuously while cursor moves.
+        if !window.isVisible || window.frame.size != size {
+            window.setFrame(PillPlacement.frame(
+                at: pointer, within: display.visibleFrame, size: size
+            ), display: false)
         }
-        (window.contentView as? NSHostingView<PillView>)?.rootView = PillView(display: voiceState)
+        (window.contentView as? NSHostingView<PillView>)?.rootView = PillView(
+            display: voiceState, agent: agent
+        )
         if !window.isVisible {
             window.orderFrontRegardless()
         }

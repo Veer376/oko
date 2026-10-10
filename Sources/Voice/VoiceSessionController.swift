@@ -54,6 +54,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private let recorder: any VoiceCapturing
     private let provider: any TranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
+    private let onFinalTranscript: @MainActor (String) -> Void
 
     private(set) var display = VoiceDisplay() {
         didSet { publish(display) }
@@ -74,11 +75,13 @@ final class VoiceSessionController: VoiceInteractionHandling {
     init(
         recorder: any VoiceCapturing,
         provider: any TranscriptionProvider,
-        publish: @escaping @MainActor (VoiceDisplay) -> Void
+        publish: @escaping @MainActor (VoiceDisplay) -> Void,
+        onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.recorder = recorder
         self.provider = provider
         self.publish = publish
+        self.onFinalTranscript = onFinalTranscript
     }
 
     func press() {
@@ -169,6 +172,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
                 display.provisional = false
                 display.warning = nil
                 display.phase = .ready
+                onFinalTranscript(text)
                 scheduleDismissal(id: id, after: 8)
             } catch is CancellationError {
                 // Re-press or explicit cancel.

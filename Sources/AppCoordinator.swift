@@ -6,6 +6,7 @@ import KeyboardShortcuts
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
+    @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
         rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
@@ -19,6 +20,11 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let pill = PillPanelController()
     private var holdLimitTask: Task<Void, Never>?
     private var shortcutHeld = false
+    private lazy var agent = CodexAgentCoordinator { [weak self] next in
+        guard let self else { return }
+        agentDisplay = next
+        refreshOverlay()
+    }
 
     private var voiceController: (any VoiceInteractionHandling)?
     private var voice: any VoiceInteractionHandling {
@@ -26,17 +32,22 @@ final class AppCoordinator: NSObject, ObservableObject {
         let publish: @MainActor (VoiceDisplay) -> Void = { [weak self] next in
             guard let self else { return }
             voiceDisplay = next
-            if next.isVisible { pill.show(next) } else { pill.hide() }
+            refreshOverlay()
+        }
+        let transcriptReady: @MainActor (String) -> Void = { [weak self] text in
+            self?.submitToCodex(text)
         }
         let controller: any VoiceInteractionHandling
         switch selectedProvider {
         case .gemini:
             controller = GeminiVoiceController(
-                recorder: MicrophoneCapture(), provider: GeminiLiveProvider(), publish: publish
+                recorder: MicrophoneCapture(), provider: GeminiLiveProvider(),
+                publish: publish, onFinalTranscript: transcriptReady
             )
         case .groq:
             controller = VoiceSessionController(
-                recorder: MicrophoneCapture(), provider: GroqWhisperProvider(), publish: publish
+                recorder: MicrophoneCapture(), provider: GroqWhisperProvider(),
+                publish: publish, onFinalTranscript: transcriptReady
             )
         }
         voiceController = controller
@@ -46,6 +57,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     override init() {
         super.init()
         _ = voice
+        _ = agent
         KeyboardShortcuts.onKeyDown(for: .pushToTalk) { [weak self] in
             self?.keyDown()
         }
@@ -61,6 +73,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     func keyDown() {
         guard !shortcutHeld else { return }
         shortcutHeld = true
+        agent.interrupt()
+        agent.dismiss()
         voice.press()
         holdLimitTask?.cancel()
         holdLimitTask = Task { [weak self] in
@@ -90,6 +104,31 @@ final class AppCoordinator: NSObject, ObservableObject {
         holdLimitTask?.cancel()
         shortcutHeld = false
         voice.cancel()
+        agent.interrupt()
+        agent.dismiss()
+    }
+
+    func submitToCodex(_ question: String) {
+        guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        agent.submit(question)
+    }
+
+    func stopAnswer() {
+        agent.interrupt()
+        refreshOverlay()
+    }
+
+    func newConversation() {
+        reset()
+        agent.newConversation()
+    }
+
+    private func refreshOverlay() {
+        if voiceDisplay.isVisible || agentDisplay.isVisible {
+            pill.show(voiceDisplay, agent: agentDisplay)
+        } else {
+            pill.hide()
+        }
     }
 
     @objc private func resetAfterSleep() {

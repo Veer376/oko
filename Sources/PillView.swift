@@ -3,10 +3,23 @@ import SwiftUI
 /// Two connected, passive surfaces. The host NSPanel remains mouse-transparent.
 struct PillView: View {
     let display: VoiceDisplay
+    let agent: CodexAgentDisplay
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let teal = Color(red: 0.40, green: 0.84, blue: 0.82)
     private let charcoal = Color(red: 0.11, green: 0.13, blue: 0.16)
+
+    init(display: VoiceDisplay, agent: CodexAgentDisplay = CodexAgentDisplay()) {
+        self.display = display
+        self.agent = agent
+    }
+
+    static func panelSize(voice: VoiceDisplay, agent: CodexAgentDisplay) -> NSSize {
+        if agent.isVisible {
+            return NSSize(width: 430, height: voice.isVisible ? 440 : 324)
+        }
+        return NSSize(width: 378, height: 208)
+    }
 
     var body: some View {
         VStack(spacing: 7) {
@@ -14,16 +27,16 @@ struct PillView: View {
                 ZStack {
                     Circle().fill(teal.opacity(display.microphoneActive ? 0.19 : 0.08))
                         .frame(width: 30, height: 30)
-                    Image(systemName: statusIcon)
+                    Image(systemName: display.isVisible ? statusIcon : "sparkles")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(display.microphoneActive ? teal : Color.white.opacity(0.77))
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(display.title)
+                    Text(display.isVisible ? display.title : agent.heading)
                         .font(.system(size: 13, weight: .semibold))
                         .tracking(-0.1)
                         .foregroundStyle(.white)
-                    Text(display.subtitle)
+                    Text(display.isVisible ? display.subtitle : "Read-only · hold shortcut to interrupt")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(Color.white.opacity(0.59))
                         .lineLimit(1)
@@ -34,7 +47,7 @@ struct PillView: View {
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Color.white.opacity(0.75))
                 } else {
-                    Image(systemName: display.phase == .ready ? "checkmark" : "waveform")
+                    Image(systemName: display.phase == .ready || agent.phase == .completed ? "checkmark" : "waveform")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.76))
                 }
@@ -47,6 +60,7 @@ struct PillView: View {
                     .overlay { Capsule().strokeBorder(.white.opacity(0.17), lineWidth: 0.75) }
             }
 
+            if display.isVisible {
             VStack(alignment: .leading, spacing: 9) {
                 Text(display.transcript.isEmpty ? placeholder : display.transcript)
                     .font(.system(size: 12.5, weight: .medium))
@@ -80,11 +94,67 @@ struct PillView: View {
                             .strokeBorder(.white.opacity(0.15), lineWidth: 0.75)
                     }
             }
+            }
+
+            if agent.isVisible {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sparkles")
+                            .foregroundStyle(teal)
+                        Text(agent.heading)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                        Spacer(minLength: 0)
+                        Text("M2")
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.45))
+                    }
+                    Text(agent.question)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.63))
+                        .lineLimit(2)
+                        .frame(height: 30, alignment: .topLeading)
+                    Rectangle()
+                        .fill(.white.opacity(0.12))
+                        .frame(height: 0.75)
+                    Text(agent.error ?? (agent.answer.isEmpty ? "Waiting for Codex…" : agent.answer))
+                        .font(.system(size: 12.5, weight: .regular))
+                        .foregroundStyle(agent.error == nil ? .white : Color.orange)
+                        .lineLimit(8)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .frame(height: 112, alignment: .topLeading)
+                        .multilineTextAlignment(.leading)
+                    HStack {
+                        Image(systemName: agent.phase == .working ? "ellipsis.bubble" : "lock.shield")
+                            .font(.system(size: 10))
+                        Text(agent.phase == .working || agent.phase == .connecting
+                             ? "Streaming · no computer actions"
+                             : "Full answer available in the menu")
+                            .font(.system(size: 10))
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(.white.opacity(0.5))
+                }
+                .padding(.horizontal, 15)
+                .padding(.vertical, 12)
+                .frame(width: 392, height: 236, alignment: .topLeading)
+                .background {
+                    RoundedRectangle(cornerRadius: 17, style: .continuous)
+                        .fill(charcoal.opacity(0.97))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                                .strokeBorder(.white.opacity(0.15), lineWidth: 0.75)
+                        }
+                }
+            }
         }
         .shadow(color: .black.opacity(0.24), radius: 15, x: 0, y: 6)
-        .frame(width: 378, height: 208)
+        .frame(
+            width: Self.panelSize(voice: display, agent: agent).width,
+            height: Self.panelSize(voice: display, agent: agent).height
+        )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(display.title). \(display.transcript). \(display.warning ?? "")")
+        .accessibilityLabel("\(display.title). \(display.transcript). \(display.warning ?? ""). \(agent.heading). \(agent.answer). \(agent.error ?? "")")
         .animation(reduceMotion ? nil : .easeOut(duration: 0.17), value: display.phase)
     }
 

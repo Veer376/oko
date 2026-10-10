@@ -1,5 +1,9 @@
 # Reliability and test plan
 
+## M2 Codex agent verification, October 10, 2026
+
+Tests cover split UTF-8 JSONL, late/reordered notifications, failed versus successful turns, unsupported approval/tool requests, non-activating overlay properties, mid-stream interruption, stale token rejection, conversational follow-up and failure presentation. The real authenticated Swift Codex App Server test completed two turns across subprocess restarts and preserved thread context. See [M2 guide](M2_CODEX_INTEGRATION.md) for scoped safety limitations and the manual acceptance checklist.
+
 ## M1 implementation verification, October 10, 2026
 
 The M1 Xcode suite covers microphone-session races, 50 repeated shortcut cycles under a fake recorder, empty PCM, WAV headers, sample-rate conversion/tail flush, transcript overlap/finality, malformed Groq responses, authorization, Cloudflare rejection, rate-limit budgeting, interruption and stale callbacks. A separate native Swift `URLSession` probe successfully transcribed a previously synthesized local voice fixture with Groq in 327 ms. **Those checks do not validate the hardware microphone, permissions, end-to-end PTT timing or headset-disconnection recovery on a real computer.** See [M1 implementation](M1_IMPLEMENTATION.md).

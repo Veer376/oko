@@ -114,10 +114,11 @@ final class GeminiVoiceControllerTests: XCTestCase {
     func testReleaseStopsMicrophoneAndFinalizesLive() async {
         let recorder = FakeGeminiMicrophone()
         let channel = FakeLiveChannel()
+        var delivered = [String]()
         let controller = GeminiVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: channel)
-        ) { _ in }
+        ) { _ in } onFinalTranscript: { delivered.append($0) }
         controller.press()
         await wait { recorder.didStart }
         recorder.emit(.frames(duration: 0.4, rms: 0.25, hasSignal: true, pcm: Data(repeating: 7, count: 6_400)))
@@ -127,6 +128,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         XCTAssertFalse(controller.display.microphoneActive)
         await wait { controller.display.phase == .ready }
         XCTAssertEqual(controller.display.transcript, "Final Gemini speech")
+        XCTAssertEqual(delivered, ["Final Gemini speech"])
         let sent = await channel.totalAudioBytes()
         XCTAssertEqual(sent, recorder.fixture.frameCount * 2)
         controller.cancel()

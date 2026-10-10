@@ -66,9 +66,10 @@ final class VoiceModelsTests: XCTestCase {
 final class VoiceSessionTests: XCTestCase {
     func testPressFramesReleaseAndFinalTranscript() async {
         let recorder = FakeVoiceRecorder()
+        var delivered = [String]()
         let controller = VoiceSessionController(
             recorder: recorder, provider: FixedTranscriber(result: .success("Open the project"))
-        ) { _ in }
+        ) { _ in } onFinalTranscript: { delivered.append($0) }
         controller.press()
         await wait { recorder.startCount == 1 }
         recorder.emit(.frames(duration: 1.1, rms: 0.1, hasSignal: true))
@@ -81,6 +82,7 @@ final class VoiceSessionTests: XCTestCase {
         await wait { controller.display.phase == .ready }
         XCTAssertEqual(controller.display.transcript, "Open the project")
         XCTAssertFalse(controller.display.provisional)
+        XCTAssertEqual(delivered, ["Open the project"])
     }
 
     func testPreviewFailureDoesNotStopRecording() async {
