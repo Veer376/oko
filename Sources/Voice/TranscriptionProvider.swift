@@ -13,14 +13,14 @@ enum TranscriptionError: Error, Equatable, Sendable {
 
     var userMessage: String {
         switch self {
-        case .notConfigured: "Groq API key not configured."
-        case .unauthorized: "Transcription authorization failed. Check your Groq key."
+        case .notConfigured: "Transcription API key not configured."
+        case .unauthorized: "Transcription authorization failed. Check your provider API key."
         case .rateLimited: "Live transcription paused — Groq rate limit."
         case .unsupportedAudio: "The audio was rejected by Groq."
-        case .serviceUnavailable: "Groq is temporarily unavailable."
+        case .serviceUnavailable: "Transcription service is temporarily unavailable."
         case .network: "Network unavailable. Recording can continue."
         case .timeout: "Transcript update timed out. Recording can continue."
-        case .invalidResponse: "Groq returned an invalid transcript response."
+        case .invalidResponse: "Transcription provider returned an invalid response."
         case .empty: "No recognizable speech was returned."
         }
     }
@@ -173,18 +173,33 @@ enum DevelopmentCredentials {
     /// Development-only env lookup; never copy a key into the app resources.
     /// A distributed build should use Keychain or a user-authenticated backend.
     static func groqKey() -> String? {
-        if let value = ProcessInfo.processInfo.environment["GROQ_API_KEY"], !value.isEmpty {
+        key(named: "GROQ_API_KEY")
+    }
+
+    static func geminiKey() -> String? {
+        key(named: "GEMINI_API_KEY")
+            ?? key(named: "GOOGLE_API_KEY")
+    }
+
+    private static func key(named name: String) -> String? {
+        if let value = ProcessInfo.processInfo.environment[name], !value.isEmpty {
             return value
         }
         let path = FileManager.default.homeDirectoryForCurrentUser
             .appending(path: ".config/projects/.env")
         guard let contents = try? String(contentsOf: path, encoding: .utf8) else { return nil }
+        return parseKey(named: name, contents: contents)
+    }
+
+    static func parseKey(named name: String, contents: String) -> String? {
         for line in contents.split(whereSeparator: \.isNewline) {
             let clean = line.trimmingCharacters(in: .whitespaces)
+            guard !clean.hasPrefix("#") else { continue }
             let normalized = clean.hasPrefix("export ") ? String(clean.dropFirst(7)) : clean
-            guard normalized.hasPrefix("GROQ_API_KEY=") else { continue }
-            var value = String(normalized.dropFirst("GROQ_API_KEY=".count))
-                .trimmingCharacters(in: .whitespaces)
+            let pieces = normalized.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            guard pieces.count == 2,
+                  pieces[0].trimmingCharacters(in: .whitespaces) == name else { continue }
+            var value = String(pieces[1]).trimmingCharacters(in: .whitespaces)
             if (value.hasPrefix("\"") && value.hasSuffix("\""))
                 || (value.hasPrefix("'") && value.hasSuffix("'")) {
                 value.removeFirst()

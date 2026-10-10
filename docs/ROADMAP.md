@@ -2,7 +2,9 @@
 
 ### M1 live voice milestone (2026-10-10)
 
-M1 implementation is complete as a **buildable prototype; physical microphone and live UI acceptance testing pending**. We use short overlapping Groq Whisper uploads for provisional text and a full-utterance final transcription. Direct Codex audio was independently benchmarked and found unsuitable on the tested models. See [M1 implementation guide](M1_IMPLEMENTATION.md) and the [provider benchmark](M1_AUDIO_BENCHMARK_2026-10-10.md).
+**Provider update:** Gemini `gemini-3.5-transcribe-live` is now the default WebSocket streaming transcription engine. Groq chunked-file transcription remains optional. See [Gemini Live implementation](M1_GEMINI_LIVE.md) for architecture, measured synthetic-audio results and physical-device acceptance gate.
+
+M1 implementation is complete as a **buildable prototype; physical microphone and live UI acceptance testing pending**. Gemini Live streams real-time PCM and delivers interim/final segments; the optional Groq provider uses short overlapping file uploads and a full-utterance final transcription. Direct Codex audio was independently benchmarked and found unsuitable on the tested models. See [M1 Gemini Live guide](M1_GEMINI_LIVE.md), [implementation guide](M1_IMPLEMENTATION.md) and [provider benchmark](M1_AUDIO_BENCHMARK_2026-10-10.md).
 
 ## Stage M0 — safe native overlay and global hotkey (implemented; device QA pending)
 - Swift menu bar application and generated Xcode project.

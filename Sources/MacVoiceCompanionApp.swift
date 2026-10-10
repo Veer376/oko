@@ -17,6 +17,11 @@ struct MacVoiceCompanionApp: App {
                         .foregroundStyle(.secondary)
                 }
                 KeyboardShortcuts.Recorder("Hold to speak", name: .pushToTalk)
+                Picker("Transcription engine", selection: $coordinator.selectedProvider) {
+                    ForEach(VoiceProviderChoice.allCases) { provider in
+                        Text(provider.title).tag(provider)
+                    }
+                }
                 Text(coordinator.voiceDisplay.warning ?? coordinator.voiceDisplay.title)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -32,7 +37,9 @@ struct MacVoiceCompanionApp: App {
                     Button("Reset") { coordinator.reset() }
                 }
                 HStack {
-                    Text("Audio sent to Groq only while transcribing.")
+                    Text(coordinator.selectedProvider == .gemini
+                        ? "Audio streams to Gemini while you speak."
+                        : "Audio excerpts are sent to Groq while you speak.")
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                     Spacer()

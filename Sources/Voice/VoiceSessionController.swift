@@ -18,6 +18,7 @@ struct VoiceDisplay: Equatable, Sendable {
     var provisional = false
     var signalLevel: Float = 0
     var microphoneActive = false
+    var streaming = false
 
     var title: String {
         switch phase {
@@ -49,7 +50,7 @@ struct VoiceDisplay: Equatable, Sendable {
 /// Main-actor state owner. All external callbacks must match the session ID;
 /// Capture and provider never touch the pill themselves.
 @MainActor
-final class VoiceSessionController {
+final class VoiceSessionController: VoiceInteractionHandling {
     private let recorder: any VoiceCapturing
     private let provider: any TranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
@@ -206,7 +207,7 @@ final class VoiceSessionController {
         switch event {
         case .failure(let error):
             fail(id: id, message: error.message)
-        case .frames(let duration, let rms, let hasSignal):
+        case .frames(let duration, let rms, let hasSignal, _):
             guard duration >= display.elapsed else { return }
             framesReceived = true
             var next = display

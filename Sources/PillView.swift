@@ -113,7 +113,9 @@ struct PillView: View {
     private var footer: String {
         switch display.phase {
         case .preparing: "Waiting for real microphone samples"
-        case .listening: "Processing short audio excerpts with Groq"
+        case .listening: display.streaming
+            ? "Streaming speech to Gemini Live"
+            : "Processing short audio excerpts with Groq"
         case .finalizing: "Microphone released · waiting for final text"
         case .ready: "Final transcription"
         case .failed: "Check Companion menu for details"

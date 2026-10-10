@@ -6,17 +6,41 @@ import KeyboardShortcuts
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
+    @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
+        rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
+    ) ?? .gemini {
+        didSet {
+            guard oldValue != selectedProvider else { return }
+            reset()
+            voiceController = nil
+            UserDefaults.standard.set(selectedProvider.rawValue, forKey: "transcriptionProvider")
+        }
+    }
     private let pill = PillPanelController()
     private var holdLimitTask: Task<Void, Never>?
     private var shortcutHeld = false
 
-    private lazy var voice = VoiceSessionController(
-        recorder: MicrophoneCapture(),
-        provider: GroqWhisperProvider()
-    ) { [weak self] next in
-        guard let self else { return }
-        voiceDisplay = next
-        if next.isVisible { pill.show(next) } else { pill.hide() }
+    private var voiceController: (any VoiceInteractionHandling)?
+    private var voice: any VoiceInteractionHandling {
+        if let voiceController { return voiceController }
+        let publish: @MainActor (VoiceDisplay) -> Void = { [weak self] next in
+            guard let self else { return }
+            voiceDisplay = next
+            if next.isVisible { pill.show(next) } else { pill.hide() }
+        }
+        let controller: any VoiceInteractionHandling
+        switch selectedProvider {
+        case .gemini:
+            controller = GeminiVoiceController(
+                recorder: MicrophoneCapture(), provider: GeminiLiveProvider(), publish: publish
+            )
+        case .groq:
+            controller = VoiceSessionController(
+                recorder: MicrophoneCapture(), provider: GroqWhisperProvider(), publish: publish
+            )
+        }
+        voiceController = controller
+        return controller
     }
 
     override init() {

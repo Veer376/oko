@@ -44,6 +44,7 @@ final class AudioSampleWorker: @unchecked Sendable {
     private let outputFormat: AVAudioFormat
     private let onEvent: @MainActor @Sendable (MicrophoneEvent) -> Void
     private var lastHealthFrames = 0
+    private var lastStreamFrames = 0
     private var lastSignal = false
     private var failed = false
 
@@ -162,10 +163,13 @@ final class AudioSampleWorker: @unchecked Sendable {
         samples.append(contentsOf: chunk)
         if samples.count - lastHealthFrames >= WAVEncoding.rate / 5 {
             lastHealthFrames = samples.count
+            let pcm = Data(WAVEncoding.encode(samples[lastStreamFrames..<samples.count]).wav.dropFirst(44))
+            lastStreamFrames = samples.count
             let event = MicrophoneEvent.frames(
                 duration: Double(samples.count) / Double(WAVEncoding.rate),
                 rms: rms,
-                hasSignal: lastSignal
+                hasSignal: lastSignal,
+                pcm: pcm
             )
             Task { @MainActor in onEvent(event) }
         }

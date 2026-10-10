@@ -35,7 +35,7 @@ enum MicrophoneError: Error, Equatable, Sendable {
 }
 
 enum MicrophoneEvent: Sendable {
-    case frames(duration: TimeInterval, rms: Float, hasSignal: Bool)
+    case frames(duration: TimeInterval, rms: Float, hasSignal: Bool, pcm: Data = Data())
     case failure(MicrophoneError)
 }
 

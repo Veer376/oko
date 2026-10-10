@@ -16,6 +16,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [M0 shortcut/overlay research](docs/M0_RESEARCH.md)
 - [M0 run and manual verification](docs/M0_RUN.md)
 - [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
+- [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
 - [M1 same-audio provider benchmarks — Groq/Gemini/Codex](docs/M1_AUDIO_BENCHMARK_2026-10-10.md)
 - [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
@@ -31,10 +32,10 @@ Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.m
 
 ![Rendered M0 pill preview](docs/assets/pill-m0-preview.png)
 
-## Native M1 — microphone + incremental Groq transcription
+## Native M1 — microphone + live Gemini / Groq transcription
 
-M1 captures microphone samples while the shortcut is held, displays overlapping short-clip Groq Whisper previews below the pill, and replaces provisional text with authoritative full-utterance transcription on release. Typed capture/provider errors remain visible, and the recorder stops before final network requests. No Codex agent or screenshot integration yet.
+M1 captures microphone samples while the shortcut is held and displays live text below the pill. **Gemini `gemini-3.5-transcribe-live` is the default** and receives continuous PCM through a WebSocket; it emits explicit interim and finalized transcription segments. The previous Groq Whisper overlapping-file path remains selectable in the menu. Typed capture/provider errors remain visible, and the recorder stops immediately at shortcut release. No Codex agent or screenshot integration yet.
 
-The developer credential is loaded from `GROQ_API_KEY` or `~/.config/projects/.env` at runtime, never embedded in the app or checked in. This is **not** a distributable authentication strategy. A native `URLSession` Groq request succeeded using a synthetic voice fixture; hardware microphone tests are pending. Run the app and review [M1_IMPLEMENTATION.md](docs/M1_IMPLEMENTATION.md) for the macOS permission step, test evidence and limitations.
+The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or `~/.config/projects/.env`) at runtime, never embedded in the app or checked in. This is **not** a distributable authentication strategy. Native Groq and Gemini calls both succeeded using a synthetic voice fixture; hardware microphone tests are pending. Read [the Gemini Live guide](docs/M1_GEMINI_LIVE.md) and [M1_IMPLEMENTATION.md](docs/M1_IMPLEMENTATION.md).
 
 ![Rendered M1 transcript overlay](docs/assets/pill-m1-preview.png)

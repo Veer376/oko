@@ -1,5 +1,7 @@
 # M1 — Incremental microphone transcription (2026-10-10)
 
+> **Updated**: Gemini Live is now the default provider with continuous real-time PCM streaming and interim/final transcript events. The original Groq short-clip approach below remains supported as the menu-selectable alternative. See [Gemini Live architecture and verification](M1_GEMINI_LIVE.md).
+
 ## Status and exact scope
 
 **Native prototype implemented; builds and deterministic tests pass. Physical-microphone acceptance is NOT yet complete.** It does not send commands to Codex, use screen recording, or interact with other applications. The floating UI remains click-through and cannot become the key window.
