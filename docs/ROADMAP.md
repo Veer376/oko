@@ -1,0 +1,42 @@
+# Roadmap and learning plan
+
+## Stage 0 — inspect working systems (now)
+- Read OpenClicky: hotkey monitor → dictation → scene capture → Codex process → UI events.
+- Install/run a properly signed OpenClicky build in Xcode and test the real flow. Use separate config/credentials; do not replace another installed app or alter TCC permissions casually.
+- Inspect Codex App Server thread/turn lifecycle, resume/interrupt/steer, model selection and approval semantics using disposable experiments.
+- Capture observed reliability failures rather than assuming the reference project is production-ready.
+
+## Stage 1 — one typed vertical slice
+- Create minimal Swift app, native floating pill + expandable plain transcript.
+- Start an Agent Client that launches one local runtime and streams agent text.
+- Add request IDs and stale-event rejection. Fake client reproduces delayed, failed or reordered events.
+- Completion: type a question and see streamed text, clean errors and app restart.
+
+## Stage 2 — PTT/audio
+- Register global keyboard shortcut and handle down/up/repeat/cancel.
+- One audio recorder, mic permission/onboarding, transcript production.
+- Optional spoken output with immediate playback stop; no full-duplex/live support.
+- Completion: ten repeated voice requests work without stuck microphone or duplicate turns.
+
+## Stage 3 — stable scene reference
+- Capture current app/window and local screenshot at PTT-down.
+- Associate immutable scene ID with audio request; verify switch-tab/app race.
+- Give authorized screenshot reference to agent; explicit inline image option.
+- Completion: a visual question refers to the originally leased scene even after a switch.
+
+## Stage 4 — reliability before breadth
+- Recover from denied permission, network failure, unsupported model, subprocess crash, stale TTS/STT, interrupted response and process restart.
+- Instrument latencies: hotkey-to-record, release-to-transcript, first-model-text, first-audio, total turn.
+- Tests cover privacy, screenshot cleanup, no cross-request data leakage.
+
+## Stage 5 — external exposure
+- Dogfood during real work; record 3 genuine pain points and 3 successful sessions.
+- Publish a real 30–60 second demonstration by approximately day 7, invite user reactions and trial interest.
+- Do NOT declare product-market fit on views or superficial praise.
+- Public installable alpha only after signed/notarized distribution, mic/screen onboarding, privacy disclosure, account/auth model, usage quotas, crash reporting and updates are addressed.
+
+## Earn future features from evidence
+If user needs real action → introduce scoped Playwright/native tools with target authority. If work takes minutes → background task handoff. If user asks about previous app/task → separate surface/task threads and global continuity. If PTT feels limiting → evaluate LiveKit/full-duplex. If model performance differs materially → route models and define delegation handoffs.
+
+## Engineering practice
+For each milestone: write scenario and failure invariant → design narrow ownership/interface → implement vertical slice → write unit/component/E2E tests → observe results → update decision log. Do not pre-build a generic orchestrator.
