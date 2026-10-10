@@ -15,6 +15,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [Risks and questions](docs/QUESTIONS.md)
 - [M0 shortcut/overlay research](docs/M0_RESEARCH.md)
 - [M0 run and manual verification](docs/M0_RUN.md)
+- [M1 voice input research — no implementation yet](docs/M1_VOICE_RESEARCH.md)
 - [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
 
 ## Principle

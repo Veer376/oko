@@ -1,5 +1,9 @@
 # Roadmap and learning plan
 
+### Voice milestone pause (2026-10-10)
+
+The next voice stage is **research-complete, implementation paused**. Read [M1 voice research](M1_VOICE_RESEARCH.md) before coding. Do not assume Apple live transcription or Groq chunked quasi-streaming is required; verify direct Codex audio capability and Groq full-utterance accuracy/latency once a test run is authorized.
+
 ## Stage M0 — safe native overlay and global hotkey (implemented; device QA pending)
 - Swift menu bar application and generated Xcode project.
 - Configurable Control+Shift+Space global hotkey with key-down/key-up callbacks; avoids CGEvent event tap.
