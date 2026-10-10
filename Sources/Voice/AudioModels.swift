@@ -41,12 +41,17 @@ enum MicrophoneEvent: Sendable {
 
 @MainActor
 protocol VoiceCapturing: AnyObject {
+    func attachTrace(_ trace: InteractionTraceSession?)
     func start(sessionID: UUID, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void) async throws
     func snapshot(lastSeconds: Double?) async -> AudioClip?
     /// Synchronously release hardware on key-up, before any awaits.
     func halt(sessionID: UUID)
     func stop(sessionID: UUID) async -> AudioClip?
     func abort(sessionID: UUID)
+}
+
+extension VoiceCapturing {
+    func attachTrace(_ trace: InteractionTraceSession?) {}
 }
 
 enum WAVEncoding {

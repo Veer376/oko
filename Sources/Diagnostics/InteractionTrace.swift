@@ -1,0 +1,241 @@
+import AppKit
+import Foundation
+
+/// Allowlisted lifecycle markers only. Never add audio, transcript content,
+/// prompts, Codex thread identifiers, file paths, URLs or credentials here.
+enum TraceEvent: String, Codable, Sendable {
+    case interactionStarted, shortcutPressed, manualStart, shortcutReleased, manualStop
+    case voicePreparing, microphonePermissionChecking, microphonePermissionPrompted
+    case microphonePermissionGranted, microphonePermissionDenied
+    case microphoneEngineStarting, microphoneEngineStarted, microphoneEngineStopped
+    case microphoneFirstFrames, microphoneFirstSignal, microphoneInterrupted
+    case transcriptionConnecting, transcriptionConnected, transcriptionFirstInterim
+    case transcriptionFirstFinal, transcriptionFinalizing, transcriptionCompleted
+    case transcriptionPreviewRequested, transcriptionPreviewCompleted, transcriptionPreviewFailed
+    case codexSubmitted, codexConnecting, codexWorking, codexFirstToken
+    case codexCompleted, codexInterrupted, interactionCancelled, interactionFailed
+    case interactionCompleted, conversationRestarted, shortcutPollingStarted
+    case shortcutPollingUnavailable
+}
+
+enum TraceFailure: String, Codable, Sendable {
+    case microphoneDenied, microphoneUnavailable, microphoneNoSamples
+    case microphoneNoSignal, microphoneInterrupted, microphoneOverloaded
+    case microphoneTimeout, microphoneStartupFailed, recordingLimit
+    case providerNotConfigured, providerUnauthorized, providerRateLimited
+    case providerUnsupportedAudio, providerUnavailable, providerNetwork
+    case providerTimeout, providerInvalidResponse, providerEmpty
+    case codexNotInstalled, codexLaunchFailed, codexClosed, codexInvalidResponse
+    case codexTimeout, codexFailed, codexInterrupted, codexForbiddenRequest
+    case shortcutReset, userCancelled, unknown
+}
+
+enum TraceTrigger: String, Codable, Sendable {
+    case shortcut, menu, typedQuestion, system
+}
+
+struct InteractionTraceRecord: Codable, Sendable {
+    let timestamp: Date
+    let elapsedMilliseconds: Int
+    let sequence: Int
+    let conversationID: UUID
+    let interactionID: UUID
+    let provider: String
+    let trigger: TraceTrigger
+    let event: TraceEvent
+    let failure: TraceFailure?
+
+    var timelineLine: String {
+        let milliseconds = String(format: "%06d", elapsedMilliseconds)
+        let error = failure.map { " [\($0.rawValue)]" } ?? ""
+        return "+\(milliseconds)ms · \(event.rawValue)\(error)"
+    }
+}
+
+/// File I/O occurs on a dedicated serial queue. No async work or writes run
+/// on the CoreAudio callback. FIFO dispatch preserves recorded event order.
+final class TraceFileWriter: @unchecked Sendable {
+    let directory: URL
+    private let queue = DispatchQueue(label: "companion.interaction.trace.io", qos: .utility)
+    private let maximumBytes: UInt64
+
+    init(directory: URL, maximumBytes: UInt64 = 512 * 1024) {
+        self.directory = directory
+        self.maximumBytes = maximumBytes
+    }
+
+    func append(_ record: InteractionTraceRecord) {
+        guard let bytes = try? JSONEncoder().encode(record) else { return }
+        let line = bytes + Data([0x0A])
+        queue.async { self.appendLine(line) }
+    }
+
+    func flush() async {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume() }
+        }
+    }
+
+    private func appendLine(_ data: Data) {
+        let files = FileManager.default
+        try? files.createDirectory(
+            at: directory, withIntermediateDirectories: true,
+            attributes: [.posixPermissions: NSNumber(value: 0o700)]
+        )
+        try? files.setAttributes([.posixPermissions: NSNumber(value: 0o700)],
+                                 ofItemAtPath: directory.path)
+        let current = directory.appendingPathComponent("interactions.jsonl")
+        let previous = directory.appendingPathComponent("interactions.previous.jsonl")
+        let size = ((try? files.attributesOfItem(atPath: current.path)[.size]) as? NSNumber)?
+            .uint64Value ?? 0
+        if size + UInt64(data.count) > maximumBytes {
+            try? files.removeItem(at: previous)
+            try? files.moveItem(at: current, to: previous)
+        }
+        if !files.fileExists(atPath: current.path) {
+            files.createFile(
+                atPath: current.path, contents: nil,
+                attributes: [.posixPermissions: NSNumber(value: 0o600)]
+            )
+        }
+        try? files.setAttributes([.posixPermissions: NSNumber(value: 0o600)],
+                                 ofItemAtPath: current.path)
+        guard let handle = try? FileHandle(forWritingTo: current) else { return }
+        do {
+            try handle.seekToEnd()
+            try handle.write(contentsOf: data)
+            try handle.close()
+        } catch {
+            try? handle.close()
+        }
+    }
+}
+
+@MainActor
+final class InteractionTraceStore {
+    static let shared = InteractionTraceStore()
+
+    private let writer: TraceFileWriter
+    private var records = [InteractionTraceRecord]()
+    private var latestInteractionID: UUID?
+    private let maximumMemoryRecords = 500
+
+    init(writer: TraceFileWriter = TraceFileWriter(
+        directory: FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/MacVoiceCompanion/Diagnostics")
+    )) {
+        self.writer = writer
+    }
+
+    var directory: URL { writer.directory }
+
+    func begin(conversationID: UUID, provider: String, trigger: TraceTrigger) -> InteractionTraceSession {
+        let session = InteractionTraceSession(
+            owner: self, conversationID: conversationID, provider: provider, trigger: trigger
+        )
+        latestInteractionID = session.id
+        session.event(.interactionStarted)
+        return session
+    }
+
+    fileprivate func append(_ record: InteractionTraceRecord) {
+        records.append(record)
+        if records.count > maximumMemoryRecords {
+            records.removeFirst(records.count - maximumMemoryRecords)
+        }
+        writer.append(record)
+    }
+
+    func latestTimeline() -> String {
+        guard let latestInteractionID,
+              let last = records.last(where: { $0.interactionID == latestInteractionID })
+        else { return "No interaction has been recorded in this launch." }
+        let events = records.filter { $0.interactionID == latestInteractionID }
+        let header = "Interaction: \(last.interactionID.uuidString)\nConversation: \(last.conversationID.uuidString)\nProvider: \(last.provider)\nTrigger: \(last.trigger.rawValue)\nStarted: \(events.first?.timestamp.formatted(.iso8601) ?? "unknown")"
+        return header + "\n\n" + events.map(\.timelineLine).joined(separator: "\n")
+    }
+
+    func records(for id: UUID) -> [InteractionTraceRecord] {
+        records.filter { $0.interactionID == id }
+    }
+
+    func flush() async { await writer.flush() }
+}
+
+@MainActor
+final class InteractionTraceSession {
+    let id = UUID()
+    let conversationID: UUID
+    let provider: String
+    let trigger: TraceTrigger
+    private let owner: InteractionTraceStore
+    private let startUptime = ProcessInfo.processInfo.systemUptime
+    private var sequence = 0
+
+    fileprivate init(
+        owner: InteractionTraceStore, conversationID: UUID,
+        provider: String, trigger: TraceTrigger
+    ) {
+        self.owner = owner
+        self.conversationID = conversationID
+        self.provider = provider
+        self.trigger = trigger
+    }
+
+    func event(_ name: TraceEvent, failure: TraceFailure? = nil) {
+        sequence += 1
+        let elapsed = max(0, Int((ProcessInfo.processInfo.systemUptime - startUptime) * 1000))
+        owner.append(InteractionTraceRecord(
+            timestamp: Date(), elapsedMilliseconds: elapsed,
+            sequence: sequence, conversationID: conversationID,
+            interactionID: id, provider: provider, trigger: trigger,
+            event: name, failure: failure
+        ))
+    }
+}
+
+extension MicrophoneError {
+    var traceFailure: TraceFailure {
+        switch self {
+        case .denied: .microphoneDenied
+        case .unavailable: .microphoneUnavailable
+        case .noSamples: .microphoneNoSamples
+        case .noSignal: .microphoneNoSignal
+        case .interrupted: .microphoneInterrupted
+        case .overloaded: .microphoneOverloaded
+        case .tooLong: .recordingLimit
+        case .startFailed: .microphoneStartupFailed
+        }
+    }
+}
+
+extension TranscriptionError {
+    var traceFailure: TraceFailure {
+        switch self {
+        case .notConfigured: .providerNotConfigured
+        case .unauthorized: .providerUnauthorized
+        case .rateLimited: .providerRateLimited
+        case .unsupportedAudio: .providerUnsupportedAudio
+        case .serviceUnavailable: .providerUnavailable
+        case .network: .providerNetwork
+        case .timeout: .providerTimeout
+        case .invalidResponse: .providerInvalidResponse
+        case .empty: .providerEmpty
+        }
+    }
+}
+
+extension CodexAgentError {
+    var traceFailure: TraceFailure {
+        switch self {
+        case .executableMissing: .codexNotInstalled
+        case .launchFailed: .codexLaunchFailed
+        case .serverClosed: .codexClosed
+        case .invalidResponse: .codexInvalidResponse
+        case .timedOut: .codexTimeout
+        case .turnFailed: .codexFailed
+        case .interrupted: .codexInterrupted
+        case .unexpectedRequest: .codexForbiddenRequest
+        }
+    }
+}

@@ -115,10 +115,16 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let recorder = FakeGeminiMicrophone()
         let channel = FakeLiveChannel()
         var delivered = [String]()
+        let store = InteractionTraceStore(writer: TraceFileWriter(
+            directory: FileManager.default.temporaryDirectory
+                .appendingPathComponent("gemini-trace-\(UUID().uuidString)")
+        ))
+        let trace = store.begin(conversationID: UUID(), provider: "gemini", trigger: .shortcut)
         let controller = GeminiVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: channel)
         ) { _ in } onFinalTranscript: { delivered.append($0) }
+        controller.setTrace(trace)
         controller.press()
         await wait { recorder.didStart }
         recorder.emit(.frames(duration: 0.4, rms: 0.25, hasSignal: true, pcm: Data(repeating: 7, count: 6_400)))
@@ -129,6 +135,14 @@ final class GeminiVoiceControllerTests: XCTestCase {
         await wait { controller.display.phase == .ready }
         XCTAssertEqual(controller.display.transcript, "Final Gemini speech")
         XCTAssertEqual(delivered, ["Final Gemini speech"])
+        let timeline = store.records(for: trace.id).map(\.event)
+        XCTAssertTrue(timeline.contains(.voicePreparing))
+        XCTAssertTrue(timeline.contains(.transcriptionConnecting))
+        XCTAssertTrue(timeline.contains(.transcriptionConnected))
+        XCTAssertTrue(timeline.contains(.microphoneFirstFrames))
+        XCTAssertTrue(timeline.contains(.microphoneFirstSignal))
+        XCTAssertTrue(timeline.contains(.transcriptionFinalizing))
+        XCTAssertTrue(timeline.contains(.transcriptionCompleted))
         let sent = await channel.totalAudioBytes()
         XCTAssertEqual(sent, recorder.fixture.frameCount * 2)
         controller.cancel()

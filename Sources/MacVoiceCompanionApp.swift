@@ -78,7 +78,7 @@ struct MacVoiceCompanionApp: App {
                     TextField("Test Codex without microphone", text: $typedQuestion)
                         .textFieldStyle(.roundedBorder)
                     Button("Ask") {
-                        coordinator.submitToCodex(typedQuestion)
+                        coordinator.submitTypedToCodex(typedQuestion)
                         typedQuestion = ""
                     }
                     .disabled(typedQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -95,6 +95,14 @@ struct MacVoiceCompanionApp: App {
                     Text("Codex · read-only")
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
+                }
+                HStack {
+                    Button("Copy latest interaction trace") {
+                        coordinator.copyInteractionTrace()
+                    }
+                    Button("Reveal diagnostic logs") {
+                        coordinator.revealInteractionTrace()
+                    }
                 }
                 HStack {
                     Text(coordinator.selectedProvider == .gemini

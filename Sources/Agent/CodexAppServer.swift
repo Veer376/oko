@@ -373,6 +373,8 @@ final class CodexAgentCoordinator {
     private var dismissTask: Task<Void, Never>?
     private var renderTask: Task<Void, Never>?
     private var recentDelta = ""
+    private var currentTrace: InteractionTraceSession?
+    private var firstTokenGeneration: Int?
 
     init(
         defaults: UserDefaults = .standard,
@@ -385,11 +387,14 @@ final class CodexAgentCoordinator {
         threadID = defaults.string(forKey: "companionCodexThread")
     }
 
-    func submit(_ prompt: String) {
+    func submit(_ prompt: String, trace: InteractionTraceSession? = nil) {
         interrupt()
+        currentTrace = trace
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         let current = generation
+        trace?.event(.codexSubmitted)
+        trace?.event(.codexConnecting)
         display = CodexAgentDisplay(phase: .connecting, question: text, threadID: threadID)
         let connection = makeWorker()
         worker = connection
@@ -403,6 +408,7 @@ final class CodexAgentCoordinator {
                     },
                     onWorking: { [weak self] in
                         guard let self, generation == current else { return }
+                        trace?.event(.codexWorking)
                         if display.phase == .connecting { display.phase = .working }
                     }
                 )
@@ -413,6 +419,8 @@ final class CodexAgentCoordinator {
                 display.answer = result.text
                 display.threadID = result.threadID
                 display.phase = .completed
+                trace?.event(.codexCompleted)
+                trace?.event(.interactionCompleted)
                 scheduleDismissal(after: 25, generation: current)
                 connection.stop()
             } catch {
@@ -420,6 +428,8 @@ final class CodexAgentCoordinator {
                 flushDeltas()
                 display.phase = .failed
                 display.error = (error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage
+                trace?.event(.interactionFailed,
+                             failure: (error as? CodexAgentError ?? .launchFailed).traceFailure)
                 scheduleDismissal(after: 20, generation: current)
                 connection.stop()
             }
@@ -428,6 +438,10 @@ final class CodexAgentCoordinator {
 
     private func receive(delta: String, generation: Int) {
         guard self.generation == generation else { return }
+        if firstTokenGeneration != generation, !delta.isEmpty {
+            firstTokenGeneration = generation
+            currentTrace?.event(.codexFirstToken)
+        }
         recentDelta += delta
         guard renderTask == nil else { return }
         renderTask = Task { [weak self] in
@@ -448,12 +462,17 @@ final class CodexAgentCoordinator {
     }
 
     func interrupt() {
+        if display.phase == .connecting || display.phase == .working {
+            currentTrace?.event(.codexInterrupted)
+        }
         generation += 1
         task?.cancel()
         task = nil
         worker?.stop()
         worker = nil
         recentDelta = ""
+        firstTokenGeneration = nil
+        currentTrace = nil
         renderTask?.cancel()
         renderTask = nil
         dismissTask?.cancel()

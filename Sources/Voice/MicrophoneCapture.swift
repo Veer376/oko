@@ -184,27 +184,40 @@ final class AudioSampleWorker: @unchecked Sendable {
 
 @MainActor
 final class MicrophoneCapture: VoiceCapturing {
+    private var trace: InteractionTraceSession?
+    private var activeTrace: InteractionTraceSession?
     private var engine: AVAudioEngine?
     private var worker: AudioSampleWorker?
     private var notificationToken: NSObjectProtocol?
     private var activeSessionID: UUID?
     private var tapInstalled = false
 
+    func attachTrace(_ trace: InteractionTraceSession?) {
+        self.trace = trace
+    }
+
     func start(
         sessionID: UUID,
         onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void
     ) async throws {
         guard engine == nil else { throw MicrophoneError.startFailed }
+        let startedWithTrace = trace
         let allowed: Bool
+        startedWithTrace?.event(.microphonePermissionChecking)
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: allowed = true
-        case .notDetermined: allowed = await AVCaptureDevice.requestAccess(for: .audio)
+        case .notDetermined:
+            startedWithTrace?.event(.microphonePermissionPrompted)
+            allowed = await AVCaptureDevice.requestAccess(for: .audio)
         default: allowed = false
         }
+        startedWithTrace?.event(allowed ? .microphonePermissionGranted : .microphonePermissionDenied,
+                     failure: allowed ? nil : .microphoneDenied)
         guard allowed else { throw MicrophoneError.denied }
         try Task.checkCancellation()
         guard engine == nil else { throw MicrophoneError.startFailed }
 
+        startedWithTrace?.event(.microphoneEngineStarting)
         let candidate = AVAudioEngine()
         let input = candidate.inputNode
         let format = input.outputFormat(forBus: 0)
@@ -215,6 +228,7 @@ final class MicrophoneCapture: VoiceCapturing {
         self.worker = worker
         self.engine = candidate
         self.activeSessionID = sessionID
+        activeTrace = startedWithTrace
         // The notification observes *this* engine, never an unrelated app's engine.
         notificationToken = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main
@@ -229,7 +243,9 @@ final class MicrophoneCapture: VoiceCapturing {
         candidate.prepare()
         do {
             try candidate.start()
+            startedWithTrace?.event(.microphoneEngineStarted)
         } catch {
+            startedWithTrace?.event(.interactionFailed, failure: .microphoneStartupFailed)
             abort(sessionID: sessionID)
             throw MicrophoneError.startFailed
         }
@@ -244,6 +260,7 @@ final class MicrophoneCapture: VoiceCapturing {
         candidate.inputNode.removeTap(onBus: 0)
         candidate.stop()
         tapInstalled = false
+        activeTrace?.event(.microphoneEngineStopped)
     }
 
     func stop(sessionID: UUID) async -> AudioClip? {
@@ -269,5 +286,6 @@ final class MicrophoneCapture: VoiceCapturing {
         tapInstalled = false
         worker = nil
         engine = nil
+        activeTrace = nil
     }
 }

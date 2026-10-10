@@ -14,8 +14,10 @@
 		19B168CB108CE99C64FB9846 /* CodexAppServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A9E6F838711FF07111B5E0 /* CodexAppServer.swift */; };
 		36716EB7C9DF4C61E9E8F9FB /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC555289E506EE8D6598FC44 /* AppCoordinator.swift */; };
 		38C2362A01FBAE447184755C /* CodexProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184A70E5A353FAD229510CBE /* CodexProtocol.swift */; };
+		50FDEC8793C0EB9F24895650 /* InteractionTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3975F31E6F6A6AFA693348 /* InteractionTrace.swift */; };
 		5158983A13CF1ECAA22B8626 /* GeminiLiveProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B756C71AD03819EF048D002C /* GeminiLiveProvider.swift */; };
 		517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */; };
+		56C1FA3C9E3AFC34FF698143 /* InteractionTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284309648546DEE1D19355EA /* InteractionTraceTests.swift */; };
 		5B5B1F1E9416CC41215745CD /* TranscriptAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */; };
 		96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */; };
 		9870140337A990811113E90C /* GeminiLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */; };
@@ -52,6 +54,7 @@
 		1D7C20E9247B9F30938A2C96 /* MacVoiceCompanionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacVoiceCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneCapture.swift; sourceTree = "<group>"; };
 		2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelsTests.swift; sourceTree = "<group>"; };
+		284309648546DEE1D19355EA /* InteractionTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTraceTests.swift; sourceTree = "<group>"; };
 		4DD5FD63DAC6119B1DE0A8AD /* CodexAgentCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAgentCoordinatorTests.swift; sourceTree = "<group>"; };
 		727DF17F43F651E85022ED91 /* ModifierShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierShortcutTests.swift; sourceTree = "<group>"; };
 		8148EFEF3E90D7F8A907C4EC /* VoiceSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSessionController.swift; sourceTree = "<group>"; };
@@ -65,6 +68,7 @@
 		B756C71AD03819EF048D002C /* GeminiLiveProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveProvider.swift; sourceTree = "<group>"; };
 		BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionStateTests.swift; sourceTree = "<group>"; };
 		CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionState.swift; sourceTree = "<group>"; };
+		CC3975F31E6F6A6AFA693348 /* InteractionTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTrace.swift; sourceTree = "<group>"; };
 		D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacVoiceCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacVoiceCompanionApp.swift; sourceTree = "<group>"; };
 		EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionProvider.swift; sourceTree = "<group>"; };
@@ -123,10 +127,19 @@
 				8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */,
 				F8AB49C5F830759FA57D347D /* GroqAndAudioPipelineTests.swift */,
 				BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */,
+				284309648546DEE1D19355EA /* InteractionTraceTests.swift */,
 				727DF17F43F651E85022ED91 /* ModifierShortcutTests.swift */,
 				2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		BAB88D418C1E3176DA0AEB84 /* Diagnostics */ = {
+			isa = PBXGroup;
+			children = (
+				CC3975F31E6F6A6AFA693348 /* InteractionTrace.swift */,
+			);
+			path = Diagnostics;
 			sourceTree = "<group>";
 		};
 		E92CB7074D83AF039398AF62 /* Sources */ = {
@@ -140,6 +153,7 @@
 				824C4A8A40B6F0532C000E80 /* PillPlacement.swift */,
 				0323A7C2E966EA00F19CAAA7 /* PillView.swift */,
 				05EE44D2077DE03A22AB012A /* Agent */,
+				BAB88D418C1E3176DA0AEB84 /* Diagnostics */,
 				3DEDD666BD4413B81AB1925F /* Voice */,
 			);
 			path = Sources;
@@ -231,6 +245,7 @@
 				9870140337A990811113E90C /* GeminiLiveTests.swift in Sources */,
 				00739E03A47B69A5C6EECAAE /* GroqAndAudioPipelineTests.swift in Sources */,
 				ED11523AC95ECD25C8342C31 /* InteractionStateTests.swift in Sources */,
+				56C1FA3C9E3AFC34FF698143 /* InteractionTraceTests.swift in Sources */,
 				1259315B76C395E715820030 /* ModifierShortcutTests.swift in Sources */,
 				D71B94DA292633DC6FF12786 /* VoiceModelsTests.swift in Sources */,
 			);
@@ -247,6 +262,7 @@
 				5158983A13CF1ECAA22B8626 /* GeminiLiveProvider.swift in Sources */,
 				EAACEC155CE40C907DFCA14D /* GeminiVoiceController.swift in Sources */,
 				517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */,
+				50FDEC8793C0EB9F24895650 /* InteractionTrace.swift in Sources */,
 				E11BCB7F0E6CE241FD072941 /* LiveTranscription.swift in Sources */,
 				96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */,
 				B731384A332905770918ED5E /* MicrophoneCapture.swift in Sources */,

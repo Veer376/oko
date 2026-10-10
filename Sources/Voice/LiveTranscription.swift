@@ -4,6 +4,7 @@ import Foundation
 /// (Groq multipart or Gemini WebSocket) to AppKit, shortcuts, or SwiftUI.
 @MainActor
 protocol VoiceInteractionHandling: AnyObject {
+    func setTrace(_ trace: InteractionTraceSession?)
     func press()
     func release()
     func cancel()

@@ -6,6 +6,17 @@ import XCTest
 final class CodexAgentCoordinatorTests: XCTestCase {
     func testStreamedAnswerAndFollowUpStayOnOneThread() async {
         let defaults = testingDefaults()
+        let store = InteractionTraceStore(writer: TraceFileWriter(
+            directory: FileManager.default.temporaryDirectory
+                .appendingPathComponent("codex-trace-\(UUID().uuidString)")
+        ))
+        let conversationID = UUID()
+        let firstTrace = store.begin(
+            conversationID: conversationID, provider: "gemini", trigger: .shortcut
+        )
+        let secondTrace = store.begin(
+            conversationID: conversationID, provider: "gemini", trigger: .shortcut
+        )
         let first = FakeCodexRun(answer: "First answer.", thread: "thread-test-1")
         let second = FakeCodexRun(answer: "Second answer.", thread: "thread-test-1")
         var engines: [FakeCodexRun] = [first, second]
@@ -13,16 +24,25 @@ final class CodexAgentCoordinatorTests: XCTestCase {
             engines.removeFirst()
         }) { _ in }
 
-        session.submit("First question")
+        session.submit("First question", trace: firstTrace)
         await wait { session.display.phase == .completed }
         XCTAssertEqual(session.display.answer, "First answer.")
         XCTAssertEqual(defaults.string(forKey: "companionCodexThread"), "thread-test-1")
         XCTAssertTrue(first.wasStopped)
 
-        session.submit("Follow-up question")
+        session.submit("Follow-up question", trace: secondTrace)
         await wait { session.display.phase == .completed && session.display.answer == "Second answer." }
         XCTAssertEqual(second.requestedThread, "thread-test-1")
         XCTAssertTrue(second.wasStopped)
+        let firstEvents = store.records(for: firstTrace.id).map(\.event)
+        let secondEvents = store.records(for: secondTrace.id).map(\.event)
+        for events in [firstEvents, secondEvents] {
+            XCTAssertTrue(events.contains(.codexSubmitted))
+            XCTAssertTrue(events.contains(.codexWorking))
+            XCTAssertTrue(events.contains(.codexFirstToken))
+            XCTAssertTrue(events.contains(.codexCompleted))
+            XCTAssertTrue(events.contains(.interactionCompleted))
+        }
         session.newConversation()
         XCTAssertNil(defaults.string(forKey: "companionCodexThread"))
         XCTAssertEqual(session.display.phase, .idle)

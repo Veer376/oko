@@ -4,6 +4,9 @@ import Combine
 /// Bridges the registered shortcut to the single voice session owner.
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
+    private var conversationTraceID = UUID()
+    private var activeTrace: InteractionTraceSession?
+    private var shortcutMonitorTrace: InteractionTraceSession?
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
@@ -33,7 +36,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             self.keyUp()
         },
         onCancelled: { [weak self] in self?.reset() },
-        onStatus: { [weak self] status in self?.shortcutStatus = status },
+        onStatus: { [weak self] status in
+            guard let self else { return }
+            shortcutStatus = status
+            shortcutMonitorTrace?.event(status == .ready
+                ? .shortcutPollingStarted : .shortcutPollingUnavailable)
+        },
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
     private lazy var agent = CodexAgentCoordinator { [weak self] next in
@@ -75,6 +83,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         _ = voice
         _ = agent
         shortcut.start()
+        // A launch-level trace exists even when no shortcut is recognized;
+        // pair it with the existing polling/chord counters in the menu.
+        shortcutMonitorTrace = InteractionTraceStore.shared.begin(
+            conversationID: conversationTraceID,
+            provider: "shortcut-monitor", trigger: .system
+        )
+        shortcutMonitorTrace?.event(shortcutStatus == .ready
+            ? .shortcutPollingStarted : .shortcutPollingUnavailable)
         let notifications = NSWorkspace.shared.notificationCenter
         notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.willSleepNotification, object: nil)
         notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.didWakeNotification, object: nil)
@@ -83,9 +99,17 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyDown() {
         guard !shortcutHeld else { return }
+        // One trace spans the shortcut, microphone, transcription and Codex.
+        agent.interrupt()
+        let trace = InteractionTraceStore.shared.begin(
+            conversationID: conversationTraceID, provider: selectedProvider.rawValue,
+            trigger: manualRecording ? .menu : .shortcut
+        )
+        activeTrace = trace
+        trace.event(manualRecording ? .manualStart : .shortcutPressed)
+        voice.setTrace(trace)
         shortcutHeld = true
         isRecordingHeld = true
-        agent.interrupt()
         agent.dismiss()
         voice.press()
         holdLimitTask?.cancel()
@@ -105,6 +129,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyUp() {
         guard shortcutHeld else { return }
+        activeTrace?.event(manualRecording ? .manualStop : .shortcutReleased)
         shortcutHeld = false
         isRecordingHeld = false
         holdLimitTask?.cancel()
@@ -117,6 +142,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func reset() {
+        if shortcutHeld {
+            activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
+        }
         holdLimitTask?.cancel()
         shortcutHeld = false
         manualRecording = false
@@ -148,7 +176,28 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func submitToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        agent.submit(question)
+        agent.submit(question, trace: activeTrace)
+    }
+
+    func submitTypedToCodex(_ question: String) {
+        guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        activeTrace = InteractionTraceStore.shared.begin(
+            conversationID: conversationTraceID,
+            provider: "codex", trigger: .typedQuestion
+        )
+        agent.submit(question, trace: activeTrace)
+    }
+
+    func copyInteractionTrace() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(InteractionTraceStore.shared.latestTimeline(), forType: .string)
+    }
+
+    func revealInteractionTrace() {
+        NSWorkspace.shared.activateFileViewerSelecting([
+            InteractionTraceStore.shared.directory
+        ])
     }
 
     func stopAnswer() {
@@ -159,6 +208,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     func newConversation() {
         reset()
         agent.newConversation()
+        activeTrace?.event(.conversationRestarted)
+        conversationTraceID = UUID()
+        activeTrace = nil
     }
 
     private func refreshOverlay() {

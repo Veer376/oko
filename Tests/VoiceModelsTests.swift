@@ -67,9 +67,15 @@ final class VoiceSessionTests: XCTestCase {
     func testPressFramesReleaseAndFinalTranscript() async {
         let recorder = FakeVoiceRecorder()
         var delivered = [String]()
+        let store = InteractionTraceStore(writer: TraceFileWriter(
+            directory: FileManager.default.temporaryDirectory
+                .appendingPathComponent("groq-trace-\(UUID().uuidString)")
+        ))
+        let trace = store.begin(conversationID: UUID(), provider: "groq", trigger: .shortcut)
         let controller = VoiceSessionController(
             recorder: recorder, provider: FixedTranscriber(result: .success("Open the project"))
         ) { _ in } onFinalTranscript: { delivered.append($0) }
+        controller.setTrace(trace)
         controller.press()
         await wait { recorder.startCount == 1 }
         recorder.emit(.frames(duration: 1.1, rms: 0.1, hasSignal: true))
@@ -83,6 +89,10 @@ final class VoiceSessionTests: XCTestCase {
         XCTAssertEqual(controller.display.transcript, "Open the project")
         XCTAssertFalse(controller.display.provisional)
         XCTAssertEqual(delivered, ["Open the project"])
+        let timeline = store.records(for: trace.id).map(\.event)
+        XCTAssertTrue(timeline.contains(.microphoneFirstFrames))
+        XCTAssertTrue(timeline.contains(.transcriptionFinalizing))
+        XCTAssertTrue(timeline.contains(.transcriptionCompleted))
     }
 
     func testPreviewFailureDoesNotStopRecording() async {
