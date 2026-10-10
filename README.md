@@ -14,6 +14,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
 - [Risks and questions](docs/QUESTIONS.md)
 - [M0 shortcut/overlay research](docs/M0_RESEARCH.md)
+- [Current Command + Option modifier-only shortcut](docs/COMMAND_OPTION_SHORTCUT.md)
 - [M0 run and manual verification](docs/M0_RUN.md)
 - [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
@@ -27,7 +28,7 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 ## Native M0 foundation (implemented)
 
-The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. It uses a small SwiftUI menu bar shell, Sindre Sorhus' KeyboardShortcuts 3.1.0, and a non-activating mouse-transparent AppKit panel. Default push-to-talk shortcut: **Control + Shift + Space**, customizable from the menu. The standalone M0 milestone had no microphone; M1 now adds it.
+The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The current push-to-talk shortcut is **Command + Option on either side of the keyboard**, held together. A passive AppKit modifier monitor replaces the historical M0 KeyboardShortcuts binding. macOS Accessibility permission may be required; see the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md). The non-activating floating panel remains fully mouse-transparent.
 
 Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.md). Do not assume the first green unit test run means OS-level shortcut reliability has been verified.
 

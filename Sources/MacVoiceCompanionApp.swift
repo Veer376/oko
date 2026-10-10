@@ -1,5 +1,4 @@
 import AppKit
-import KeyboardShortcuts
 import SwiftUI
 
 @main
@@ -17,7 +16,24 @@ struct MacVoiceCompanionApp: App {
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
-                KeyboardShortcuts.Recorder("Hold to speak", name: .pushToTalk)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Hold ⌘ Command + ⌥ Option to speak")
+                        .font(.system(size: 12, weight: .medium))
+                    Text(coordinator.shortcutStatus.title)
+                        .font(.system(size: 10))
+                        .foregroundStyle(coordinator.shortcutStatus == .ready ? Color.secondary : Color.orange)
+                    if coordinator.shortcutStatus != .ready {
+                        HStack {
+                            Button("Allow Accessibility") {
+                                coordinator.requestShortcutAccessibility()
+                            }
+                            Button("Retry") { coordinator.retryShortcut() }
+                        }
+                        Text("Enable Companion (and Xcode if needed) under System Settings → Privacy & Security → Accessibility; then retry.")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 Picker("Transcription engine", selection: $coordinator.selectedProvider) {
                     ForEach(VoiceProviderChoice.allCases) { provider in
                         Text(provider.title).tag(provider)

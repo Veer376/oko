@@ -1,12 +1,12 @@
 import AppKit
 import Combine
-import KeyboardShortcuts
 
 /// Bridges the registered shortcut to the single voice session owner.
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
+    @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
         rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
@@ -20,6 +20,12 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let pill = PillPanelController()
     private var holdLimitTask: Task<Void, Never>?
     private var shortcutHeld = false
+    private lazy var shortcut = ModifierHotkeyMonitor(
+        onDown: { [weak self] in self?.keyDown() },
+        onUp: { [weak self] in self?.keyUp() },
+        onCancelled: { [weak self] in self?.reset() },
+        onStatus: { [weak self] status in self?.shortcutStatus = status }
+    )
     private lazy var agent = CodexAgentCoordinator { [weak self] next in
         guard let self else { return }
         agentDisplay = next
@@ -58,12 +64,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         super.init()
         _ = voice
         _ = agent
-        KeyboardShortcuts.onKeyDown(for: .pushToTalk) { [weak self] in
-            self?.keyDown()
-        }
-        KeyboardShortcuts.onKeyUp(for: .pushToTalk) { [weak self] in
-            self?.keyUp()
-        }
+        shortcut.start()
         let notifications = NSWorkspace.shared.notificationCenter
         notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.willSleepNotification, object: nil)
         notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.didWakeNotification, object: nil)
@@ -103,9 +104,18 @@ final class AppCoordinator: NSObject, ObservableObject {
     func reset() {
         holdLimitTask?.cancel()
         shortcutHeld = false
+        shortcut.resetHeldState()
         voice.cancel()
         agent.interrupt()
         agent.dismiss()
+    }
+
+    func requestShortcutAccessibility() {
+        shortcut.requestAccessibility()
+    }
+
+    func retryShortcut() {
+        shortcut.start()
     }
 
     func submitToCodex(_ question: String) {
@@ -131,7 +141,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    @objc private func resetAfterSleep() {
+    @objc private func resetAfterSleep(_ notification: Notification) {
         reset()
+        if notification.name == NSWorkspace.didWakeNotification { shortcut.start() }
     }
 }

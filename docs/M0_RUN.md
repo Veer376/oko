@@ -1,5 +1,7 @@
 # M0 native prototype — run and verify
 
+> Historical M0 steps below show the original Control+Shift+Space shortcut. For the current **Command + Option** combination and macOS permission instructions, see [current shortcut guide](COMMAND_OPTION_SHORTCUT.md).
+
 **Prototype scope:** global keyboard shortcut plus non-activating, click-through floating pill. There is no audio capture, screenshot collection, AI request or Accessibility tool.
 
 ## Build
