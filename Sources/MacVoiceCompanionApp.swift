@@ -22,16 +22,23 @@ struct MacVoiceCompanionApp: App {
                     Text(coordinator.shortcutStatus.title)
                         .font(.system(size: 10))
                         .foregroundStyle(coordinator.shortcutStatus == .ready ? Color.secondary : Color.orange)
+                    Text(coordinator.shortcutDiagnostics.summary)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(coordinator.shortcutDiagnostics.lastTransition)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
                     if coordinator.shortcutStatus != .ready {
-                        HStack {
-                            Button("Allow Accessibility") {
-                                coordinator.requestShortcutAccessibility()
-                            }
-                            Button("Retry") { coordinator.retryShortcut() }
-                        }
-                        Text("Enable Companion (and Xcode if needed) under System Settings → Privacy & Security → Accessibility; then retry.")
+                        Button("Restart shortcut monitor") { coordinator.retryShortcut() }
+                        Text("Modifier-state polling does not ask for Accessibility or Input Monitoring access.")
                             .font(.system(size: 10))
                             .foregroundStyle(.secondary)
+                    }
+                    Text("Hold Command + Option for a moment; modifier state should change above.")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                    Button(coordinator.isRecordingHeld ? "Stop recording" : "Start recording manually") {
+                        coordinator.toggleManualRecording()
                     }
                 }
                 Picker("Transcription engine", selection: $coordinator.selectedProvider) {
@@ -104,6 +111,7 @@ struct MacVoiceCompanionApp: App {
             }
             .padding(16)
             .frame(width: 340)
+            .onAppear { coordinator.checkShortcutAccess() }
         }
         .menuBarExtraStyle(.window)
     }

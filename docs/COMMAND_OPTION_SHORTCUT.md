@@ -1,24 +1,37 @@
-# Command + Option push-to-talk shortcut
+# Command + Option push-to-talk — current design
 
-**Current shortcut:** Hold **Command (⌘) + Option (⌥)**, on either side of the keyboard and in either order. Release either key to finish speaking. The shortcut is modifier-only; there is no Space key.
+**Shortcut:** hold either Command (⌘) and either Option (⌥) together for approximately 120 ms; release either to stop recording. Holding Shift or Control at the same time disqualifies the chord.
 
-## Implementation
+## Why this replaced the event monitors
 
-The app uses one AppKit global `NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged)` observer and one local monitor. Both observe modifier transitions without suppressing input, reading typed keys, or taking focus. A small `ModifierHotkeyLatch` translates the pair into exactly one press and one release. The existing voice capture, Gemini, Groq, Codex, pill and menu actions are unchanged.
+The earlier AppKit global event monitor required Accessibility trust; a subsequent fallback used a passive Core Graphics event tap requiring Input Monitoring or Accessibility. On the development machine the TCC service logged **“Failed to match existing code requirement”** for Companion, and the user repeatedly saw permission prompts without receiving keyboard events.
 
-Apple documents that global key-related event monitors require **Accessibility trust**. This is not the Input Monitoring permission required by the previous Core Graphics approach. If the app menu says **Allow Accessibility to use global shortcut**, click **Allow Accessibility**, enable Companion under **System Settings → Privacy & Security → Accessibility**, and press **Retry** (or relaunch Xcode's app). When running under Xcode, you may also need to authorize Xcode.
+The current implementation observes only the global modifier state maintained by the current macOS login session using `CGEventSource.flagsState(.combinedSessionState)`. It polls every 25 ms. It **does not** request Accessibility permission, Input Monitoring permission, event taps, key-down events, keycodes, or typed text. Apple's [CGEventSourceStateID documentation](https://developer.apple.com/documentation/coregraphics/cgeventsourcestateid) describes the combined session state used by this API.
 
-This uses modifier-only monitoring because Carbon hotkeys and the old KeyboardShortcuts registration require a nonmodifier key. If permission is denied, the app does not silently activate an alternative shortcut.
+This is a targeted workaround for the permission-gated event pipeline, not proof that all macOS setups report global flags identically. Apple does not document a guarantee that this API works for every restricted environment. The menu displays the **actual observed modifier state** to make failures diagnosable.
 
-## Acceptance checks
+## Runtime sequence
 
-- Press left Command then left Option; release either. Repeat in reverse order.
-- Press right Command then right Option; release either. Mixed left/right key combinations also work.
-- Press Command alone or Option alone: nothing should start.
-- Repeat rapid press/release 20 times. Reset while holding both keys must prevent immediate reactivation until the keys are released.
-- Test with Finder or a browser focused, then with the Companion menu open; the pill should not steal input focus.
-- Check after sleep/wake. If no shortcut events arrive, confirm Accessibility permission and use Retry.
+1. The monitor starts after app initialization, observing the current modifier state. It will not start if the chord was already held before launch.
+2. Both Command and Option must remain active for approximately 120 ms before the monitor sends one press callback.
+3. Releasing either modifier or pressing Shift/Control causes exactly one release callback. A missed OS key-up event is harmless: the next polling sample detects the release.
+4. A manual Reset while either modifier is held requires **both** to be released before rearming.
+5. Restarting or sleeping cancels the old monitor/task and resets the shortcut. No keyboard authorization prompts are part of this path.
+6. The menu provides **Start recording manually / Stop recording**, independent of the global keyboard detector. This is a fallback for unsupported keyboards or event-session restrictions and exercises the *same* Gemini/Groq microphone pipeline.
 
-Automated tests exercise both key orders, all physical side combinations, exact modifier requirements, repeated events, resets, recovery and 200 rapid cycles. **Real OS permission and physical keyboard delivery still require human acceptance.**
+## How to diagnose without permission prompts
 
-Sources: [Apple global monitor](https://developer.apple.com/documentation/appkit/nsevent/addglobalmonitorforevents%28matching%3Ahandler%3A%29) and [Apple event monitoring guide](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/MonitoringEvents/MonitoringEvents.html).
+Run the latest app from Xcode. Open the Companion menu and check:
+
+- **Command + Option active — no keyboard permission required**: the polling task started, **not** proof that physical keys are visible.
+- **Modifier state: None / Command / Option / Command + Option**: this field reports actual modifiers the system API returned at the last change. Hold Command and Option and see whether it updates.
+- **chords: N**: increments only when the combination crosses the hold threshold and invokes the recording callback.
+- **Start recording manually**: verifies microphone, Gemini and Codex independently of the shortcut.
+
+If the modifier-state label never changes even when keys are physically down, the OS is not delivering usable global flags for this app/session and the polling shortcut cannot work here. Do **not** repeatedly grant Accessibility or Input Monitoring; use the manual action while investigating the system/keyboard environment.
+
+## Automated verification
+
+Tests cover either modifier press order, short accidental chords, Shift/Control interference, missed releases, 200 repetition cycles, launch with keys already held, reset suppression, simulated monitor callback delivery, and a running 25 ms polling task with an injected flags source. **Real keyboard input on this specific login session is still a separate acceptance gate.**
+
+No changes to Codex/Gemini/Groq implementation are required.

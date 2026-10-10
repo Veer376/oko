@@ -79,7 +79,7 @@ For diagnostic tracing, developers may launch with `COMPANION_CODEX_TRACE=1`. Lo
 ## How to test on your Mac
 
 1. Stop an older running Companion instance in Xcode. Open `MacVoiceCompanion.xcodeproj` and run the `MacVoiceCompanion` scheme.
-2. Hold **Command + Option** (either side), speak “Explain race conditions simply” for 5 seconds, and release. The microphone must go off immediately. See [shortcut permission setup](COMMAND_OPTION_SHORTCUT.md).
+2. Hold **Command + Option** (either side) briefly to begin, speak “Explain race conditions simply” for 5 seconds, and release. The microphone must go off immediately. The current shortcut uses [modifier-state polling](COMMAND_OPTION_SHORTCUT.md) rather than permission-gated global keyboard event monitors.
 3. Once the final transcript appears, you should see **Connecting to Codex**, then **Codex responding**, with streamed text in a new panel.
 4. Ask “Give me another example” via PTT. The response should remember the topic.
 5. Interrupt a long answer by holding PTT again. The previous answer should stop updating, and the new question should take over.

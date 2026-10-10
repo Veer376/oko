@@ -6,7 +6,7 @@ settings:
   base:
     SWIFT_VERSION: 6.0
     MACOSX_DEPLOYMENT_TARGET: 14.0
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: "ZR8V3P2QB6"
 targets:
   MacVoiceCompanion:
     type: application
@@ -20,7 +20,8 @@ targets:
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Companion
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Companion records audio only while you hold the push-to-talk shortcut to display speech transcription."
-        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
         SWIFT_STRICT_CONCURRENCY: complete
         ENABLE_HARDENED_RUNTIME: NO
   MacVoiceCompanionTests:

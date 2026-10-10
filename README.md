@@ -28,7 +28,7 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 ## Native M0 foundation (implemented)
 
-The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The current push-to-talk shortcut is **Command + Option on either side of the keyboard**, held together. A passive AppKit modifier monitor replaces the historical M0 KeyboardShortcuts binding. macOS Accessibility permission may be required; see the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md). The non-activating floating panel remains fully mouse-transparent.
+The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The current push-to-talk shortcut is **Command + Option on either side of the keyboard**, held for approximately 120 ms. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md). The non-activating floating panel remains fully mouse-transparent.
 
 Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.md). Do not assume the first green unit test run means OS-level shortcut reliability has been verified.
 

@@ -1,24 +1,28 @@
 import AppKit
-import ApplicationServices
 import CoreGraphics
+import Foundation
 
-/// Physical left/right key location deliberately does not matter.
-/// NSEvent's generic modifiers handle either Command and either Option.
 enum ModifierHotkeyEvent: Equatable {
     case down
     case up
     case none
 }
 
+/// Generic (left- or right-hand) Command + Option, with no event tap,
+/// global keyboard monitor or TCC permission dependency.
+///
+/// A short hold avoids triggering on ordinary rapid Command+Option shortcuts.
+/// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
-    private var mustReleaseFirst = false
+    private var requireNeutral = true
+    private var requirePairBreak = false
+    private var candidateSince: TimeInterval?
 
-    private static let command = CGEventFlags.maskCommand.rawValue
-    private static let option = CGEventFlags.maskAlternate.rawValue
-    private static let forbidden = CGEventFlags.maskShift.rawValue
-        | CGEventFlags.maskControl.rawValue
-        | CGEventFlags.maskSecondaryFn.rawValue
+    static let command = CGEventFlags.maskCommand.rawValue
+    static let option = CGEventFlags.maskAlternate.rawValue
+    static let forbidden = CGEventFlags.maskShift.rawValue | CGEventFlags.maskControl.rawValue
+    static let holdThreshold: TimeInterval = 0.12
 
     static func isExactChord(_ flags: UInt64) -> Bool {
         let pair = command | option
@@ -29,159 +33,208 @@ struct ModifierHotkeyLatch {
         flags & (command | option) != 0
     }
 
-    static func isChordModifier(_ keyCode: UInt16) -> Bool {
-        // Carbon HIToolbox: left/right Command 55/54, Option 58/61.
-        [54, 55, 58, 61].contains(keyCode)
-    }
+    /// Samples the login session's aggregate modifier flags, not keystrokes.
+    mutating func sample(flags: UInt64, at time: TimeInterval) -> ModifierHotkeyEvent {
+        let exact = Self.isExactChord(flags)
+        let both = flags & (Self.command | Self.option) == (Self.command | Self.option)
 
-    mutating func observe(keyCode: UInt16, flags: UInt64) -> ModifierHotkeyEvent {
-        if mustReleaseFirst {
-            if !Self.isEitherHeld(flags) { mustReleaseFirst = false }
+        if requireNeutral {
+            if !Self.isEitherHeld(flags) { requireNeutral = false }
             return .none
         }
-        let active = Self.isExactChord(flags)
+        if requirePairBreak {
+            if !both { requirePairBreak = false }
+            return .none
+        }
+
         if held {
-            guard !active else { return .none }
+            guard !exact else { return .none }
             held = false
+            candidateSince = nil
+            // Shift/Control joining an otherwise held chord must not restart
+            // recording simply because that extra modifier was released.
+            requirePairBreak = both
             return .up
         }
-        guard active, Self.isChordModifier(keyCode) else { return .none }
+
+        guard exact else {
+            candidateSince = nil
+            return .none
+        }
+        guard let since = candidateSince else {
+            candidateSince = time
+            return .none
+        }
+        guard time - since >= Self.holdThreshold else { return .none }
+        candidateSince = nil
         held = true
         return .down
     }
 
-    mutating func recover(currentFlags: UInt64) -> ModifierHotkeyEvent {
-        guard held, !Self.isExactChord(currentFlags) else { return .none }
-        return cancel(currentFlags: currentFlags) ? .up : .none
-    }
-
     @discardableResult
     mutating func cancel(currentFlags: UInt64) -> Bool {
-        let previous = held
+        let wasHeld = held
         held = false
-        mustReleaseFirst = Self.isEitherHeld(currentFlags)
-        return previous
+        candidateSince = nil
+        requirePairBreak = false
+        requireNeutral = Self.isEitherHeld(currentFlags)
+        return wasHeld
     }
 }
 
 enum ModifierHotkeyStatus: Equatable {
     case ready
-    case accessibilityNeeded
     case unavailable
 
     var title: String {
         switch self {
-        case .ready: "Command + Option monitor ready"
-        case .accessibilityNeeded: "Allow Accessibility to use global shortcut"
-        case .unavailable: "Shortcut monitor unavailable — retry"
+        case .ready: "Command + Option active — no keyboard permission required"
+        case .unavailable: "Shortcut polling unavailable"
         }
     }
 }
 
-/// AppKit global/local monitors observe only modifier state changes; unlike
-/// CGEvent taps they don't require Input Monitoring and cannot intercept keys.
-/// Apple's global keyboard-event monitor requires Accessibility trust.
+struct ModifierHotkeyDiagnostics: Equatable {
+    var backend = "System modifier state"
+    var samples = 0
+    var recognizedChords = 0
+    var lastTransition = "Waiting for Command + Option"
+    var heldModifiers = "None"
+    var lastEventAt: Date?
+
+    var summary: String {
+        "Modifiers: \(heldModifiers) · chords: \(recognizedChords) · polls: \(samples)"
+    }
+}
+
+/// Polling avoids the authorization race that prevented NSEvent global and
+/// CGEvent taps from ever delivering modifier events after a TCC prompt.
+///
+/// The operating system maintains the flags state globally. No text, key
+/// codes, mouse activity or user input contents are requested or recorded.
+/// Polling uses a cancellable task rather than a default-mode Timer so it
+/// continues to work while an AppKit menu is tracking.
 @MainActor
 final class ModifierHotkeyMonitor {
-    private var globalToken: Any?
-    private var localToken: Any?
+    private var pollingTask: Task<Void, Never>?
     private var latch = ModifierHotkeyLatch()
-    private var watchdog: Task<Void, Never>?
+    private var sampleCount = 0
+    private let readFlags: @Sendable () -> UInt64
+    private let clock: @Sendable () -> TimeInterval
     private let onDown: @MainActor () -> Void
     private let onUp: @MainActor () -> Void
     private let onCancelled: @MainActor () -> Void
     private let onStatus: @MainActor (ModifierHotkeyStatus) -> Void
+    private let onDiagnostics: @MainActor (ModifierHotkeyDiagnostics) -> Void
 
+    private(set) var diagnostics = ModifierHotkeyDiagnostics() {
+        didSet { if oldValue != diagnostics { onDiagnostics(diagnostics) } }
+    }
     private(set) var status: ModifierHotkeyStatus = .unavailable {
-        didSet { onStatus(status) }
+        didSet { if oldValue != status { onStatus(status) } }
     }
 
     init(
+        readFlags: @escaping @Sendable () -> UInt64 = {
+            CGEventSource.flagsState(.combinedSessionState).rawValue
+        },
+        clock: @escaping @Sendable () -> TimeInterval = {
+            ProcessInfo.processInfo.systemUptime
+        },
         onDown: @escaping @MainActor () -> Void,
         onUp: @escaping @MainActor () -> Void,
         onCancelled: @escaping @MainActor () -> Void,
-        onStatus: @escaping @MainActor (ModifierHotkeyStatus) -> Void
+        onStatus: @escaping @MainActor (ModifierHotkeyStatus) -> Void,
+        onDiagnostics: @escaping @MainActor (ModifierHotkeyDiagnostics) -> Void = { _ in }
     ) {
+        self.readFlags = readFlags
+        self.clock = clock
         self.onDown = onDown
         self.onUp = onUp
         self.onCancelled = onCancelled
         self.onStatus = onStatus
+        self.onDiagnostics = onDiagnostics
     }
 
     func start() {
         stop()
-        guard AXIsProcessTrusted() else {
-            status = .accessibilityNeeded
-            return
-        }
-        globalToken = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            let keyCode = event.keyCode
-            let flags = UInt64(event.modifierFlags.rawValue)
-            // Main queue preserves rapid modifier event ordering.
-            DispatchQueue.main.async { [weak self] in
-                self?.observe(keyCode: keyCode, flags: flags)
+        let initialFlags = readFlags()
+        _ = latch.cancel(currentFlags: initialFlags)
+        sampleCount = 0
+        diagnostics = ModifierHotkeyDiagnostics()
+        status = .ready
+        // Starts asynchronously; first sample establishes a neutral state.
+        pollingTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                self.poll()
+                do { try await Task.sleep(for: .milliseconds(25)) }
+                catch { return }
             }
         }
-        localToken = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            let keyCode = event.keyCode
-            let flags = UInt64(event.modifierFlags.rawValue)
-            DispatchQueue.main.async { [weak self] in
-                self?.observe(keyCode: keyCode, flags: flags)
-            }
-            return event
-        }
-        status = globalToken == nil || localToken == nil ? .unavailable : .ready
-        if status == .unavailable { stop() }
     }
 
-    /// No permissions are requested during app launch. User presses the
-    /// menu button to open the standard macOS Accessibility authorization.
-    func requestAccessibility() {
-        let options: CFDictionary = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        if AXIsProcessTrustedWithOptions(options) { start() }
+    /// Recheck without interrupting a recording or restarting the listener.
+    func refreshAuthorization() {
+        if status != .ready || pollingTask == nil { start() }
     }
 
     func resetHeldState() {
-        watchdog?.cancel()
-        watchdog = nil
-        latch.cancel(currentFlags: CGEventSource.flagsState(.combinedSessionState).rawValue)
+        _ = latch.cancel(currentFlags: readFlags())
     }
 
     func stop() {
-        let wasHeld = latch.held
-        resetHeldState()
-        if let globalToken { NSEvent.removeMonitor(globalToken) }
-        if let localToken { NSEvent.removeMonitor(localToken) }
-        globalToken = nil
-        localToken = nil
+        let wasHeld = latch.cancel(currentFlags: readFlags())
+        pollingTask?.cancel()
+        pollingTask = nil
+        status = .unavailable
         if wasHeld { onCancelled() }
     }
 
-    private func observe(keyCode: UInt16, flags: UInt64) {
-        guard status == .ready else { return }
-        switch latch.observe(keyCode: keyCode, flags: flags) {
+    private func poll() {
+        let flags = readFlags()
+        sampleCount += 1
+        if sampleCount.isMultiple(of: 40) {
+            diagnostics.samples = sampleCount
+        }
+        let next = latch.sample(flags: flags, at: clock())
+        let label = Self.describe(flags: flags)
+        if diagnostics.heldModifiers != label || next != .none {
+            diagnostics.heldModifiers = label
+            diagnostics.lastEventAt = Date()
+        }
+        switch next {
         case .down:
+            diagnostics.recognizedChords += 1
+            diagnostics.lastTransition = "Shortcut pressed"
             onDown()
-            startWatchdog()
         case .up:
-            watchdog?.cancel()
-            watchdog = nil
+            diagnostics.lastTransition = "Shortcut released"
             onUp()
         case .none: break
         }
     }
 
-    private func startWatchdog() {
-        watchdog?.cancel()
-        watchdog = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(200))
-                guard !Task.isCancelled, let self, latch.held else { return }
-                if latch.recover(currentFlags: CGEventSource.flagsState(.combinedSessionState).rawValue) == .up {
-                    onUp()
-                    return
-                }
-            }
+    private static func describe(flags: UInt64) -> String {
+        var held = [String]()
+        if flags & ModifierHotkeyLatch.command != 0 { held.append("Command") }
+        if flags & ModifierHotkeyLatch.option != 0 { held.append("Option") }
+        if flags & CGEventFlags.maskShift.rawValue != 0 { held.append("Shift") }
+        if flags & CGEventFlags.maskControl.rawValue != 0 { held.append("Control") }
+        return held.isEmpty ? "None" : held.joined(separator: " + ")
+    }
+
+    #if DEBUG
+    /// End-to-end monitor→latch→callback simulation, no real keyboard input.
+    func testSample(flags: UInt64, at time: TimeInterval) {
+        let event = latch.sample(flags: flags, at: time)
+        switch event {
+        case .down:
+            diagnostics.recognizedChords += 1
+            onDown()
+        case .up: onUp()
+        case .none: break
         }
     }
+    #endif
 }

@@ -7,6 +7,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
+    @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
+    @Published private(set) var isRecordingHeld = false
     @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
         rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
@@ -20,11 +22,19 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let pill = PillPanelController()
     private var holdLimitTask: Task<Void, Never>?
     private var shortcutHeld = false
+    private var manualRecording = false
     private lazy var shortcut = ModifierHotkeyMonitor(
-        onDown: { [weak self] in self?.keyDown() },
-        onUp: { [weak self] in self?.keyUp() },
+        onDown: { [weak self] in
+            guard let self, !self.manualRecording else { return }
+            self.keyDown()
+        },
+        onUp: { [weak self] in
+            guard let self, !self.manualRecording else { return }
+            self.keyUp()
+        },
         onCancelled: { [weak self] in self?.reset() },
-        onStatus: { [weak self] status in self?.shortcutStatus = status }
+        onStatus: { [weak self] status in self?.shortcutStatus = status },
+        onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
     private lazy var agent = CodexAgentCoordinator { [weak self] next in
         guard let self else { return }
@@ -74,6 +84,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func keyDown() {
         guard !shortcutHeld else { return }
         shortcutHeld = true
+        isRecordingHeld = true
         agent.interrupt()
         agent.dismiss()
         voice.press()
@@ -86,12 +97,16 @@ final class AppCoordinator: NSObject, ObservableObject {
             }
             // Lost key-up: prevent permanent lockout after the maximum hold.
             shortcutHeld = false
+            manualRecording = false
+            isRecordingHeld = false
+            shortcut.resetHeldState()
         }
     }
 
     func keyUp() {
         guard shortcutHeld else { return }
         shortcutHeld = false
+        isRecordingHeld = false
         holdLimitTask?.cancel()
         voice.release()
     }
@@ -104,18 +119,31 @@ final class AppCoordinator: NSObject, ObservableObject {
     func reset() {
         holdLimitTask?.cancel()
         shortcutHeld = false
+        manualRecording = false
+        isRecordingHeld = false
         shortcut.resetHeldState()
         voice.cancel()
         agent.interrupt()
         agent.dismiss()
     }
 
-    func requestShortcutAccessibility() {
-        shortcut.requestAccessibility()
+    func toggleManualRecording() {
+        if isRecordingHeld {
+            keyUp()
+            manualRecording = false
+        } else {
+            shortcut.resetHeldState()
+            manualRecording = true
+            keyDown()
+        }
     }
 
     func retryShortcut() {
         shortcut.start()
+    }
+
+    func checkShortcutAccess() {
+        shortcut.refreshAuthorization()
     }
 
     func submitToCodex(_ question: String) {
