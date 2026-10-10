@@ -8,6 +8,31 @@ private struct AudioPacket: @unchecked Sendable {
     let buffer: AVAudioPCMBuffer
 }
 
+/// A CoreAudio tap is called by AVFAudio on its realtime queue, not MainActor.
+/// The factory must remain nonisolated and the callback explicitly @Sendable:
+/// otherwise Swift 6 inherits @MainActor from MicrophoneCapture.start and
+/// traps at runtime in _dispatch_assert_queue_fail on the first audio callback.
+enum AudioTapBridge {
+    nonisolated static func make(worker: AudioSampleWorker) -> AVAudioNodeTapBlock {
+        { @Sendable buffer, _ in
+            // CoreAudio owns this input buffer; copy before passing to a worker.
+            guard let copy = AVAudioPCMBuffer(
+                pcmFormat: buffer.format, frameCapacity: buffer.frameLength
+            ) else { return }
+            copy.frameLength = buffer.frameLength
+            let source = UnsafeMutableAudioBufferListPointer(
+                UnsafeMutablePointer(mutating: buffer.audioBufferList)
+            )
+            let destination = UnsafeMutableAudioBufferListPointer(copy.mutableAudioBufferList)
+            for i in 0..<min(source.count, destination.count) {
+                guard let src = source[i].mData, let dst = destination[i].mData else { continue }
+                memcpy(dst, src, Int(min(source[i].mDataByteSize, destination[i].mDataByteSize)))
+            }
+            worker.enqueue(copy)
+        }
+    }
+}
+
 /// All mutable DSP/audio sample state is confined to one serial queue.
 /// The hardware audio callback performs only a small buffer copy and enqueue.
 final class AudioSampleWorker: @unchecked Sendable {
@@ -192,20 +217,10 @@ final class MicrophoneCapture: VoiceCapturing {
         ) { _ in
             Task { @MainActor in onEvent(.failure(.interrupted)) }
         }
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            // CoreAudio owns 'buffer'; copy each native AudioBuffer before async use.
-            guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) else { return }
-            copy.frameLength = buffer.frameLength
-            let source = UnsafeMutableAudioBufferListPointer(
-                UnsafeMutablePointer(mutating: buffer.audioBufferList)
-            )
-            let destination = UnsafeMutableAudioBufferListPointer(copy.mutableAudioBufferList)
-            for i in 0..<min(source.count, destination.count) {
-                guard let src = source[i].mData, let dst = destination[i].mData else { continue }
-                memcpy(dst, src, Int(min(source[i].mDataByteSize, destination[i].mDataByteSize)))
-            }
-            worker.enqueue(copy)
-        }
+        input.installTap(
+            onBus: 0, bufferSize: 1024, format: format,
+            block: AudioTapBridge.make(worker: worker)
+        )
         tapInstalled = true
         candidate.prepare()
         do {

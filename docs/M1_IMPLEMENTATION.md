@@ -4,6 +4,14 @@
 
 **Native prototype implemented; builds and deterministic tests pass. Physical-microphone acceptance is NOT yet complete.** It does not send commands to Codex, use screen recording, or interact with other applications. The floating UI remains click-through and cannot become the key window.
 
+### Swift 6 CoreAudio callback hotfix (2026-10-10)
+
+The first user-authorized microphone run halted in Xcode at `libdispatch.dylib _dispatch_assert_queue_fail` and remained in `Preparing mic`. The original `AVAudioEngine.inputNode.installTap` block was declared inside a `@MainActor` instance method. In Swift 6, that non-`@Sendable` Objective-C callback can inherit main-actor isolation and fail its runtime executor check when CoreAudio invokes it on a realtime audio thread. This is the known failure mode discussed by Apple DTS in [Developer Forums thread 793455](https://developer.apple.com/forums/thread/793455).
+
+The fix constructs the callback inside `nonisolated AudioTapBridge.make` and explicitly marks it `@Sendable`; the callback only copies input audio into a bounded worker queue. A dedicated regression invokes this same handler on a background dispatch queue and verifies that usable PCM reaches the converter without any dispatch trap. **34 of 34 automated tests passed** after the hotfix. Hardware recording must be retested separately; a green synthetic-callback test does not establish that microphone samples flow through the real macOS device.
+
+**Important after an Xcode `brk #0x1` stop:** Stop the debugger session, rebuild/relaunch the latest source, then test a new press. While the process is stopped in the debugger, its 2.5-second no-frames watchdog and Reset UI cannot advance. No need to reset microphone permissions or reinstall the app as part of this fix.
+
 M1 adds: one microphone owner, explicit permission request on PTT, native-device-format capture converted to PCM16 mono 16 kHz, periodic Groq Whisper previews, a full-utterance authoritative final transcript, provider-level errors, and a passive transcript panel under the existing pill.
 
 This is **not a Groq WebSocket or word-by-word streaming API**. Groq's audio/transcriptions endpoint accepts a completed file. The app simulates incremental dictation by sending independently transcribed short, overlapping clips. First interim text is normally requested at about 4 seconds, and then approximately every 4 seconds, with network delay added. The full recording is independently re-transcribed on release; corrected final text replaces the stitched interim approximation.

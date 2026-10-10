@@ -206,3 +206,46 @@ final class AudioPipelineTests: XCTestCase {
         XCTAssertGreaterThan(clip.rms, 0.05)
     }
 }
+
+/// AVAudioNodeTapBlock must execute on CoreAudio's realtime thread even when
+/// created by @MainActor MicrophoneCapture.start. Swift 6 used to trap in
+/// _dispatch_assert_queue_fail before the first buffer could be received.
+private struct BackgroundTapFixture: @unchecked Sendable {
+    let callback: AVAudioNodeTapBlock
+    let buffer: AVAudioPCMBuffer
+    let time: AVAudioTime
+}
+
+@MainActor
+final class AudioTapIsolationTests: XCTestCase {
+    func testAudioTapCallbackWorksOffMainThread() async {
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 12_288),
+              let worker = AudioSampleWorker(format: format, onEvent: { _ in })
+        else { return XCTFail("Audio fixture allocation failed") }
+        buffer.frameLength = 12_288
+        guard let input = buffer.floatChannelData?[0] else {
+            return XCTFail("Missing input samples")
+        }
+        for index in 0..<Int(buffer.frameLength) {
+            input[index] = 0.25 * sin(Float(index) * 2 * .pi * 240 / 48_000)
+        }
+        let packet = BackgroundTapFixture(
+            callback: AudioTapBridge.make(worker: worker),
+            buffer: buffer,
+            time: AVAudioTime(sampleTime: 0, atRate: 48_000)
+        )
+        let delivered = expectation(description: "Realtime-style off-main callback")
+        DispatchQueue.global(qos: .userInitiated).async {
+            XCTAssertFalse(Thread.isMainThread)
+            packet.callback(packet.buffer, packet.time)
+            delivered.fulfill()
+        }
+        await fulfillment(of: [delivered], timeout: 5)
+        guard let clip = await worker.finishClip() else {
+            return XCTFail("Tap callback did not deliver PCM")
+        }
+        XCTAssertGreaterThan(clip.rms, 0.04)
+        XCTAssertGreaterThan(clip.frameCount, 3_200)
+    }
+}
