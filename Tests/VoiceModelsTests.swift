@@ -64,6 +64,49 @@ final class VoiceModelsTests: XCTestCase {
 
 @MainActor
 final class VoiceSessionTests: XCTestCase {
+    func testPreviewTimeoutRemainsListeningButFinalTimeoutIsTerminal() async {
+        let recorder = FakeVoiceRecorder()
+        let controller = VoiceSessionController(
+            recorder: recorder,
+            provider: FixedTranscriber(result: .failure(.timeout))
+        ) { _ in }
+        controller.press()
+        await wait { recorder.startCount == 1 }
+        recorder.emit(.frames(duration: 4.1, rms: 0.3, hasSignal: true))
+        await wait { controller.display.warning?.contains("Live transcript update delayed") == true }
+        XCTAssertEqual(controller.display.phase, .listening)
+        XCTAssertTrue(controller.display.microphoneActive)
+        XCTAssertNotEqual(CompanionContentSelector.select(
+            voice: controller.display, agent: CodexAgentDisplay()
+        )?.kind, .error)
+        controller.release()
+        XCTAssertNil(controller.display.warning, "Preview warning cannot survive into finalization")
+        await wait { controller.display.phase == .failed }
+        XCTAssertTrue(controller.display.warning?.contains("Final transcription timed out") == true)
+        XCTAssertEqual(controller.display.failureCategory, .transcription)
+        XCTAssertEqual(CompanionContentSelector.select(
+            voice: controller.display, agent: CodexAgentDisplay()
+        )?.subtitle, VoiceFailureCategory.transcription.guidance)
+    }
+
+    func testEmptyPreviewDoesNotShowNeedsAttentionOrSilenceWarning() async {
+        let recorder = FakeVoiceRecorder()
+        let controller = VoiceSessionController(
+            recorder: recorder,
+            provider: FixedTranscriber(result: .failure(.empty))
+        ) { _ in }
+        controller.press()
+        await wait { recorder.startCount == 1 }
+        recorder.emit(.frames(duration: 4.1, rms: 0.00005, hasSignal: true))
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(controller.display.phase, .listening)
+        XCTAssertNil(controller.display.warning)
+        XCTAssertNotEqual(CompanionContentSelector.select(
+            voice: controller.display, agent: CodexAgentDisplay()
+        )?.kind, .error)
+        controller.cancel()
+    }
+
     func testPressFramesReleaseAndFinalTranscript() async {
         let recorder = FakeVoiceRecorder()
         var delivered = [String]()

@@ -11,6 +11,13 @@ enum TranscriptionError: Error, Equatable, Sendable {
     case invalidResponse
     case empty
 
+    var allowsFinalFallback: Bool {
+        switch self {
+        case .timeout, .empty, .network, .serviceUnavailable, .invalidResponse: true
+        default: false
+        }
+    }
+
     var userMessage: String {
         switch self {
         case .notConfigured: "Transcription API key not configured."
@@ -18,10 +25,18 @@ enum TranscriptionError: Error, Equatable, Sendable {
         case .rateLimited: "Live transcription paused — Groq rate limit."
         case .unsupportedAudio: "The audio was rejected by Groq."
         case .serviceUnavailable: "Transcription service is temporarily unavailable."
-        case .network: "Network unavailable. Recording can continue."
-        case .timeout: "Transcript update timed out. Recording can continue."
+        case .network: "Transcription network error. Please retry."
+        case .timeout: "Final transcription timed out. Please try again."
         case .invalidResponse: "Transcription provider returned an invalid response."
         case .empty: "No recognizable speech was returned."
+        }
+    }
+
+    var previewMessage: String {
+        switch self {
+        case .timeout: "Live transcript update delayed. Recording continues."
+        case .network: "Live transcript temporarily unavailable. Recording continues."
+        default: userMessage
         }
     }
 

@@ -16,6 +16,7 @@ enum MicrophoneError: Error, Equatable, Sendable {
     case noSamples
     case noSignal
     case interrupted
+    case converterFailed
     case overloaded
     case tooLong
     case startFailed
@@ -27,6 +28,7 @@ enum MicrophoneError: Error, Equatable, Sendable {
         case .noSamples: "The microphone did not deliver audio. Check your input device."
         case .noSignal: "No microphone signal detected. Check mute or input volume."
         case .interrupted: "Microphone disconnected or changed. Please retry."
+        case .converterFailed: "Microphone audio conversion failed. Please retry."
         case .overloaded: "Audio buffers could not be processed fast enough."
         case .tooLong: "Maximum recording length reached. Please speak again."
         case .startFailed: "The microphone could not start. Please retry."
@@ -36,6 +38,7 @@ enum MicrophoneError: Error, Equatable, Sendable {
 
 enum MicrophoneEvent: Sendable {
     case frames(duration: TimeInterval, rms: Float, hasSignal: Bool, pcm: Data = Data())
+    case recovering
     case failure(MicrophoneError)
 }
 

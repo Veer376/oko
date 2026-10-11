@@ -111,6 +111,141 @@ private actor ScriptedGeminiSocket: GeminiSocket {
 
 @MainActor
 final class GeminiVoiceControllerTests: XCTestCase {
+    func testShortRecordingUsesConfiguredWhisperFallbackWithoutWaitingForGeminiTimeout() async {
+        let microphone = FakeGeminiMicrophone() // 1-second WAV fixture
+        let channel = FakeLiveChannel()
+        var delivered = [String]()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: channel),
+            fallback: FixtureWhisper(result: .success("Short speech transcribed"))
+        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        voice.press()
+        await wait { microphone.didStart }
+        microphone.emit(.frames(duration: 0.3, rms: 0.2, hasSignal: true,
+                                pcm: Data(repeating: 1, count: 9_600)))
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(voice.display.transcript, "Short speech transcribed")
+        XCTAssertEqual(delivered, ["Short speech transcribed"])
+        XCTAssertTrue(microphone.halted)
+        voice.cancel()
+    }
+
+    func testFailedShortRecordingFallbackRetainsGeminiPath() async {
+        let microphone = FakeGeminiMicrophone()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel()),
+            fallback: FixtureWhisper(result: .failure(.network))
+        ) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        microphone.emit(.frames(duration: 0.3, rms: 0.2, hasSignal: true))
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(voice.display.transcript, "Final Gemini speech")
+        voice.cancel()
+    }
+
+    func testGeminiSocketFailureDoesNotEndRecordingWhenFallbackIsAvailable() async {
+        let microphone = FakeGeminiMicrophone()
+        let emitter = FakeGeminiEvents()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel(), events: emitter),
+            fallback: FixtureWhisper(result: .success("Recovered after socket failure"))
+        ) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        let id = voice.sessionID!
+        await wait { voice.display.warning == nil }
+        await emitter.emit(.failure(.serviceUnavailable), session: id)
+        await wait { voice.display.warning?.contains("recording continues") == true }
+        XCTAssertNotEqual(voice.display.phase, .failed)
+        XCTAssertTrue(microphone.isActive)
+        microphone.emit(.frames(duration: 0.5, rms: 0.2, hasSignal: true))
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(voice.display.transcript, "Recovered after socket failure")
+        voice.cancel()
+    }
+
+    func testCancelledFallbackCannotPublishPreviousAnswer() async {
+        let microphone = FakeGeminiMicrophone()
+        var delivered = [String]()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel()),
+            fallback: FixtureWhisper(result: .success("Late result"), delayMs: 250)
+        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        try? await Task.sleep(for: .milliseconds(45))
+        voice.cancel()
+        try? await Task.sleep(for: .milliseconds(300))
+        XCTAssertTrue(delivered.isEmpty)
+        XCTAssertEqual(voice.display.phase, .idle)
+    }
+
+    func testLongGeminiFinalTimeoutFallsBackToRecordedWAV() async {
+        let microphone = FakeGeminiMicrophone()
+        microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 48_000))
+        let channel = FakeLiveChannel(finishFailure: .timeout)
+        var delivered = [String]()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: channel),
+            fallback: FixtureWhisper(result: .success("Recovered long utterance"))
+        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        voice.press()
+        await wait { microphone.didStart }
+        microphone.emit(.frames(duration: 3.0, rms: 0.3, hasSignal: true,
+                                pcm: Data(repeating: 5, count: 24_000)))
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(delivered, ["Recovered long utterance"])
+        XCTAssertEqual(voice.display.failureCategory, nil)
+        voice.cancel()
+    }
+
+    func testLateGeminiConnectionFailureAfterReleaseUsesFallback() async {
+        let microphone = FakeGeminiMicrophone()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel(), failing: true,
+                                         connectionDelayMillis: 120),
+            fallback: FixtureWhisper(result: .success("Transcribed without live connection"))
+        ) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(voice.display.transcript, "Transcribed without live connection")
+        voice.cancel()
+    }
+
+    func testBothRecognizersFailWithoutRepeatingGroqOrMislabelingSilence() async {
+        let microphone = FakeGeminiMicrophone()
+        let whisper = CountingFailedWhisper()
+        let voice = GeminiVoiceController(
+            recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel(finishFailure: .timeout)),
+            fallback: whisper
+        ) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        microphone.emit(.frames(duration: 0.4, rms: 0.2, hasSignal: true))
+        voice.release()
+        await wait { voice.display.phase == .failed }
+        let attempts = await whisper.attempts()
+        XCTAssertEqual(attempts, 1, "The secondary provider must never be billed twice")
+        XCTAssertEqual(voice.display.warning, TranscriptionError.empty.userMessage)
+        XCTAssertEqual(voice.display.failureCategory, .transcription)
+        voice.cancel()
+    }
+
     func testReleaseStopsMicrophoneAndFinalizesLive() async {
         let recorder = FakeGeminiMicrophone()
         let channel = FakeLiveChannel()
@@ -232,6 +367,24 @@ final class GeminiVoiceControllerTests: XCTestCase {
     }
 }
 
+private struct FixtureWhisper: TranscriptionProvider {
+    let result: Result<String, TranscriptionError>
+    var delayMs = 0
+    func transcribe(_ clip: AudioClip, purpose: TranscriptPurpose, language: String?) async throws -> String {
+        if delayMs > 0 { try await Task.sleep(for: .milliseconds(delayMs)) }
+        return try result.get()
+    }
+}
+
+private actor CountingFailedWhisper: TranscriptionProvider {
+    private var count = 0
+    func transcribe(_ clip: AudioClip, purpose: TranscriptPurpose, language: String?) throws -> String {
+        count += 1
+        throw TranscriptionError.empty
+    }
+    func attempts() -> Int { count }
+}
+
 @MainActor
 private final class FakeGeminiMicrophone: VoiceCapturing {
     var didStart = false
@@ -239,7 +392,7 @@ private final class FakeGeminiMicrophone: VoiceCapturing {
     var isActive = false
     private var session: UUID?
     private var callback: (@MainActor @Sendable (MicrophoneEvent) -> Void)?
-    let fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 16_000))
+    var fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 16_000))
 
     func start(sessionID: UUID, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void) async throws {
         session = sessionID
@@ -292,8 +445,13 @@ private actor FakeGeminiEvents {
 
 private actor FakeLiveChannel: LiveTranscriptionChannel {
     private var bytes = 0
+    let finishFailure: TranscriptionError?
+    init(finishFailure: TranscriptionError? = nil) { self.finishFailure = finishFailure }
     func sendPCM(_ pcm: Data) { bytes += pcm.count }
-    func finish() -> String { "Final Gemini speech" }
+    func finish() throws -> String {
+        if let finishFailure { throw finishFailure }
+        return "Final Gemini speech"
+    }
     func cancel() {}
     func totalAudioBytes() -> Int { bytes }
 }

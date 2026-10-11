@@ -4,6 +4,29 @@ import XCTest
 
 @MainActor
 final class VoiceCaptureLifecycleTests: XCTestCase {
+    func testRecoveryRearmsFramesWatchdogAndReleaseInvalidatesOldEvents() async {
+        let mic = LifecycleTestMicrophone()
+        let capture = VoiceCaptureLifecycle(recorder: mic)
+        let id = capture.begin()
+        var failures = [MicrophoneError]()
+        capture.start(id: id, onEvent: { event in
+            if case .frames = event { capture.markFrames(id: id) }
+        }, onReady: {}, onFailure: { failures.append($0) })
+        await wait { capture.isReady }
+        mic.emit(.frames(duration: 0.3, rms: 0.1, hasSignal: true), for: id)
+        XCTAssertTrue(capture.hasFrames)
+        capture.recoverStarted(id: id, onFailure: { failures.append($0) })
+        XCTAssertTrue(capture.isHeld)
+        XCTAssertFalse(capture.hasFrames)
+        mic.emit(.frames(duration: 0.5, rms: 0.1, hasSignal: true), for: id)
+        XCTAssertTrue(capture.hasFrames)
+        XCTAssertTrue(capture.release(id: id))
+        capture.recoverStarted(id: id, onFailure: { failures.append($0) })
+        XCTAssertFalse(capture.isHeld)
+        XCTAssertTrue(failures.isEmpty)
+        capture.cancel()
+    }
+
     func testReleaseStopsHardwareSynchronouslyAndRejectsLateFrames() async {
         let mic = LifecycleTestMicrophone()
         let capture = VoiceCaptureLifecycle(recorder: mic)

@@ -111,6 +111,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .gemini:
             controller = GeminiVoiceController(
                 recorder: MicrophoneCapture(), provider: GeminiLiveProvider(),
+                fallback: GroqWhisperProvider(),
                 publish: publish, onFinalTranscript: transcriptReady
             )
         case .groq:

@@ -54,12 +54,7 @@ final class VoiceCaptureLifecycle {
                 }
                 isReady = true
                 onReady()
-                firstFramesTask = Task { [weak self] in
-                    do { try await Task.sleep(for: .seconds(2.5)) }
-                    catch { return }
-                    guard let self, self.acceptsInput(id), !self.hasFrames else { return }
-                    onFailure(.noSamples)
-                }
+                armFirstFramesWatchdog(id: id, onFailure: onFailure)
             } catch is CancellationError {
                 // Key-up or a newer session superseded microphone startup.
             } catch let error as MicrophoneError {
@@ -69,6 +64,26 @@ final class VoiceCaptureLifecycle {
                 guard acceptsInput(id), !Task.isCancelled else { return }
                 onFailure(.startFailed)
             }
+        }
+    }
+
+    /// Device reconfiguration suspends input; the no-frames watchdog must
+    /// measure the new engine, not the original engine's startup deadline.
+    func recoverStarted(id: UUID, onFailure: @escaping @MainActor (MicrophoneError) -> Void) {
+        guard acceptsInput(id) else { return }
+        hasFrames = false
+        armFirstFramesWatchdog(id: id, onFailure: onFailure)
+    }
+
+    private func armFirstFramesWatchdog(
+        id: UUID, onFailure: @escaping @MainActor (MicrophoneError) -> Void
+    ) {
+        firstFramesTask?.cancel()
+        firstFramesTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(2.5)) }
+            catch { return }
+            guard let self, self.acceptsInput(id), !self.hasFrames else { return }
+            onFailure(.noSamples)
         }
     }
 

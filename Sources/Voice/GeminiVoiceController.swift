@@ -13,6 +13,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private let recorder: any VoiceCapturing
     private let capture: VoiceCaptureLifecycle
     private let provider: any LiveTranscriptionProvider
+    private let fallback: (any TranscriptionProvider)?
     private let publish: @MainActor (VoiceDisplay) -> Void
     private let onFinalTranscript: @MainActor (String) -> Void
     private(set) var display = VoiceDisplay() {
@@ -26,6 +27,11 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private var pending = [Data]()
     private var pendingBytes = 0
     private var queuedAudioBytes = 0
+    private var sentAudioBytes = 0
+    private var fallbackOnly = false
+    private var liveFailure: TranscriptionError?
+    private var fallbackAttempted = false
+    private var fallbackFailure: TranscriptionError?
     private let maxPendingBytes = 9 * 16_000 * 2
     private var connectTask: Task<(any LiveTranscriptionChannel)?, Never>?
     private var senderTask: Task<Void, Never>?
@@ -34,12 +40,14 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     init(
         recorder: any VoiceCapturing,
         provider: any LiveTranscriptionProvider,
+        fallback: (any TranscriptionProvider)? = nil,
         publish: @escaping @MainActor (VoiceDisplay) -> Void,
         onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.recorder = recorder
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
+        self.fallback = fallback
         self.publish = publish
         self.onFinalTranscript = onFinalTranscript
     }
@@ -52,6 +60,10 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     func press() {
         guard !held else { return }
         cancelCurrent()
+        fallbackOnly = false
+        liveFailure = nil
+        fallbackAttempted = false
+        fallbackFailure = nil
         loggedFirstFrames = false
         loggedFirstSignal = false
         loggedFirstInterim = false
@@ -96,7 +108,16 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             } catch {
                 guard sessionID == id, !Task.isCancelled else { return nil }
                 let issue = (error as? TranscriptionError) ?? .network
-                fail(id, issue.userMessage, reason: issue.traceFailure)
+                if held, issue.allowsFinalFallback, fallback != nil,
+                   fallback?.configurationIssue == nil {
+                    fallbackOnly = true
+                    liveFailure = issue
+                    pending.removeAll()
+                    pendingBytes = 0
+                    display.warning = "Live transcription unavailable; recording continues."
+                } else if held {
+                    fail(id, issue.userMessage, reason: issue.traceFailure)
+                }
                 return nil
             }
         }
@@ -124,36 +145,51 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                      reason: hasNoSamples ? .microphoneNoSamples : .microphoneNoSignal)
                 return
             }
+            if fallbackOnly {
+                if await tryFallback(recording, id: id) { return }
+                let issue = liveFailure ?? .network
+                fail(id, issue.userMessage, reason: issue.traceFailure)
+                return
+            }
+            // Short PTT holds rarely produce a timely Gemini final. Use the
+            // captured WAV with Whisper first when configured; if it fails,
+            // the existing Gemini session is still available.
+            if recording.duration < 2, await tryFallback(recording, id: id) { return }
             // Include resampler tail and any callbacks delivered after key-up.
             let raw = recording.wav.dropFirst(44)
             if queuedAudioBytes < raw.count {
                 enqueue(Data(raw.dropFirst(queuedAudioBytes)), id: id)
             }
             // Connection can still be establishing when the user releases.
-            guard let open = await connectTask?.value, sessionID == id,
-                  !Task.isCancelled else { return }
+            let opened = await connectTask?.value
+            guard sessionID == id, !Task.isCancelled else { return }
+            guard let open = opened else {
+                if await tryFallback(recording, id: id) { return }
+                let issue = liveFailure ?? .network
+                fail(id, issue.userMessage, reason: issue.traceFailure)
+                return
+            }
             beginSending(id: id)
             await senderTask?.value
             guard sessionID == id, !Task.isCancelled else { return }
+            if sentAudioBytes > 0 { trace?.event(.transcriptionBufferedAudioFlushed) }
             do {
                 let finalText = try await open.finish()
                 guard sessionID == id, !Task.isCancelled else { return }
                 let text = finalText.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !text.isEmpty else { throw TranscriptionError.empty }
-                display.transcript = text
-                display.provisional = false
-                display.warning = nil
-                display.phase = .ready
-                trace?.event(.transcriptionCompleted)
-                onFinalTranscript(text)
-                scheduleDismissal(id, seconds: 9)
+                publishFinal(text, id: id)
                 await open.cancel()
             } catch is CancellationError {
                 return
             } catch {
                 guard sessionID == id, !Task.isCancelled else { return }
                 let failure = (error as? TranscriptionError ?? .network)
-                fail(id, failure.userMessage, reason: failure.traceFailure)
+                if failure.allowsFinalFallback, await tryFallback(recording, id: id) { return }
+                // A recognizer explicitly reporting no recognizable speech is
+                // more useful than a secondary live-provider timeout.
+                let terminal: TranscriptionError = fallbackFailure == .empty ? .empty : failure
+                fail(id, terminal.userMessage, reason: terminal.traceFailure)
             }
         }
     }
@@ -164,6 +200,43 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         display = VoiceDisplay()
     }
 
+    private func tryFallback(_ recording: AudioClip, id: UUID) async -> Bool {
+        guard sessionID == id, !Task.isCancelled,
+              !fallbackAttempted,
+              let fallback, fallback.configurationIssue == nil else { return false }
+        fallbackAttempted = true
+        trace?.event(.transcriptionFallbackStarted)
+        display.warning = "Finishing transcription…"
+        do {
+            let raw = try await fallback.transcribe(recording, purpose: .final, language: nil)
+            guard sessionID == id, !Task.isCancelled else { return true }
+            let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { throw TranscriptionError.empty }
+            trace?.event(.transcriptionFallbackSucceeded)
+            publishFinal(text, id: id)
+            cancelProviderTasks()
+            return true
+        } catch is CancellationError {
+            return true
+        } catch {
+            guard sessionID == id, !Task.isCancelled else { return true }
+            fallbackFailure = error as? TranscriptionError ?? .network
+            trace?.event(.transcriptionFallbackFailed)
+            return false
+        }
+    }
+
+    private func publishFinal(_ text: String, id: UUID) {
+        guard sessionID == id else { return }
+        display.transcript = text
+        display.provisional = false
+        display.warning = nil
+        display.phase = .ready
+        trace?.event(.transcriptionCompleted)
+        onFinalTranscript(text)
+        scheduleDismissal(id, seconds: 9)
+    }
+
     func interruptForLimit() {
         guard held, let id = sessionID else { return }
         fail(id, MicrophoneError.tooLong.message, reason: .recordingLimit)
@@ -172,11 +245,18 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private func receiveAudio(_ event: MicrophoneEvent, id: UUID) {
         guard capture.acceptsInput(id) else { return }
         switch event {
+        case .recovering:
+            capture.recoverStarted(id: id) { [weak self] error in
+                self?.fail(id, error.message, reason: error.traceFailure)
+            }
+            display.microphoneActive = false
+            display.warning = "Reconnecting microphone…"
         case .failure(let error):
             trace?.event(.microphoneInterrupted, failure: error.traceFailure)
             fail(id, error.message, reason: error.traceFailure)
         case .frames(let duration, let rms, let signal, let pcm):
             guard duration >= display.elapsed else { return }
+            if display.warning == "Reconnecting microphone…" { display.warning = nil }
             if !loggedFirstFrames {
                 loggedFirstFrames = true
                 trace?.event(.microphoneFirstFrames)
@@ -190,11 +270,11 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             display.elapsed = duration
             display.signalLevel = rms
             display.microphoneActive = true
-            if channel != nil, hasSignal {
+            if (channel != nil || fallbackOnly), hasSignal {
                 display.phase = .listening
-                display.warning = nil
+                if !fallbackOnly { display.warning = nil }
             }
-            enqueue(pcm, id: id)
+            if !fallbackOnly { enqueue(pcm, id: id) }
             if duration >= 120 {
                 fail(id, MicrophoneError.tooLong.message, reason: .recordingLimit)
             }
@@ -203,12 +283,30 @@ final class GeminiVoiceController: VoiceInteractionHandling {
 
     private func receiveTranscript(_ event: LiveTranscriptEvent, id: UUID) {
         guard sessionID == id,
+              !fallbackOnly,
               display.phase != .ready,
               display.phase != .failed,
               display.phase != .idle else { return }
         switch event {
         case .failure(let error):
-            fail(id, error.userMessage, reason: error.traceFailure)
+            if error.allowsFinalFallback, fallback != nil,
+               fallback?.configurationIssue == nil {
+                if held {
+                    fallbackOnly = true
+                    liveFailure = error
+                    display.warning = "Live transcription unavailable; recording continues."
+                    senderTask?.cancel()
+                    senderTask = nil
+                    if let channel { Task { await channel.cancel() } }
+                    channel = nil
+                    pending.removeAll()
+                    pendingBytes = 0
+                }
+                // During finalization the finishing task will see the socket
+                // error and either finish or run the single Groq fallback.
+            } else {
+                fail(id, error.userMessage, reason: error.traceFailure)
+            }
         case .interim, .final:
             if case .interim = event, !loggedFirstInterim {
                 loggedFirstInterim = true
@@ -245,9 +343,14 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             while sessionID == id, !Task.isCancelled, !pending.isEmpty {
                 let pcm = pending.removeFirst()
                 pendingBytes -= pcm.count
-                do { try await open.sendPCM(pcm) }
+                do {
+                    try await open.sendPCM(pcm)
+                    guard sessionID == id, !Task.isCancelled, !fallbackOnly else { break }
+                    if sentAudioBytes == 0 { trace?.event(.transcriptionFirstAudioSent) }
+                    sentAudioBytes += pcm.count
+                }
                 catch {
-                    if sessionID == id {
+                    if sessionID == id, !Task.isCancelled, !fallbackOnly {
                         let failure = (error as? TranscriptionError ?? .network)
                         fail(id, failure.userMessage, reason: failure.traceFailure)
                     }
@@ -272,6 +375,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         display.microphoneActive = false
         display.provisional = !display.transcript.isEmpty
         display.warning = message
+        display.failureCategory = .forFailure(reason)
         // Capture lifecycle retains failure identity for dismissal and rejects stale events.
         scheduleDismissal(id, seconds: 12)
     }
@@ -294,6 +398,11 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         pending.removeAll()
         pendingBytes = 0
         queuedAudioBytes = 0
+        sentAudioBytes = 0
+        fallbackOnly = false
+        liveFailure = nil
+        fallbackAttempted = false
+        fallbackFailure = nil
         transcript = LiveTranscriptAccumulator()
     }
 }

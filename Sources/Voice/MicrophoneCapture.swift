@@ -40,15 +40,16 @@ final class AudioSampleWorker: @unchecked Sendable {
     private let pendingLock = NSLock()
     private var pending = 0
     private var samples = [Float]()
-    private let converter: AVAudioConverter
+    private var converter: AVAudioConverter
     private let outputFormat: AVAudioFormat
-    private let onEvent: @MainActor @Sendable (MicrophoneEvent) -> Void
+    private let onEvent: @MainActor @Sendable (MicrophoneEvent, Int) -> Void
+    private var generation = 0
     private var lastHealthFrames = 0
     private var lastStreamFrames = 0
     private var lastSignal = false
     private var failed = false
 
-    init?(format: AVAudioFormat, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void) {
+    init?(format: AVAudioFormat, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent, Int) -> Void) {
         guard let mono = AVAudioFormat(
             commonFormat: .pcmFormatFloat32,
             sampleRate: Double(WAVEncoding.rate),
@@ -60,6 +61,27 @@ final class AudioSampleWorker: @unchecked Sendable {
         self.outputFormat = mono
         self.onEvent = onEvent
         samples.reserveCapacity(WAVEncoding.rate * 10)
+    }
+
+    /// Serialized behind already-queued tap buffers, so prior samples are
+    /// retained and a new input format never reaches the old converter.
+    func reconfigure(format: AVAudioFormat) async -> Int? {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                guard let replacement = AVAudioConverter(from: format, to: self.outputFormat) else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+                replacement.primeMethod = .none
+                // Close the old converter's resampling tail before replacing it.
+                // Already-collected PCM stays in the same logical recording.
+                if !self.failed { self.drainConverterTail() }
+                self.generation += 1
+                self.converter = replacement
+                self.failed = false
+                continuation.resume(returning: self.generation)
+            }
+        }
     }
 
     func enqueue(_ buffer: AVAudioPCMBuffer) {
@@ -100,31 +122,38 @@ final class AudioSampleWorker: @unchecked Sendable {
     func finishClip() async -> AudioClip? {
         await withCheckedContinuation { continuation in
             queue.async {
-                for _ in 0..<16 {
-                    guard let output = AVAudioPCMBuffer(
-                        pcmFormat: self.outputFormat, frameCapacity: 8_192
-                    ) else { break }
-                    var error: NSError?
-                    let result = self.converter.convert(to: output, error: &error) { _, status in
-                        status.pointee = .endOfStream
-                        return nil
-                    }
-                    guard error == nil, result != .error else {
-                        self.fail(.interrupted)
-                        break
-                    }
-                    let frames = Int(output.frameLength)
-                    if frames > 0, let channel = output.floatChannelData?[0] {
-                        self.samples.append(contentsOf: UnsafeBufferPointer(start: channel, count: frames))
-                    }
-                    if frames == 0 || result != .haveData { break }
-                }
-                guard !self.failed, !self.samples.isEmpty else {
+                if !self.failed { self.drainConverterTail() }
+                // Converter-tail failure must not discard earlier valid PCM.
+                guard !self.samples.isEmpty else {
                     continuation.resume(returning: nil)
                     return
                 }
                 continuation.resume(returning: WAVEncoding.encode(self.samples[...]))
             }
+        }
+    }
+
+    /// Call only on the worker's serial queue. It retains valid PCM even if
+    /// the old converter cannot flush its last few samples.
+    private func drainConverterTail() {
+        for _ in 0..<16 {
+            guard let output = AVAudioPCMBuffer(
+                pcmFormat: outputFormat, frameCapacity: 8_192
+            ) else { break }
+            var error: NSError?
+            let result = converter.convert(to: output, error: &error) { _, status in
+                status.pointee = .endOfStream
+                return nil
+            }
+            guard error == nil, result != .error else {
+                fail(.converterFailed)
+                break
+            }
+            let frames = Int(output.frameLength)
+            if frames > 0, let channel = output.floatChannelData?[0] {
+                samples.append(contentsOf: UnsafeBufferPointer(start: channel, count: frames))
+            }
+            if frames == 0 || result != .haveData { break }
         }
     }
 
@@ -171,14 +200,16 @@ final class AudioSampleWorker: @unchecked Sendable {
                 hasSignal: lastSignal,
                 pcm: pcm
             )
-            Task { @MainActor in onEvent(event) }
+            let epoch = generation
+            Task { @MainActor in onEvent(event, epoch) }
         }
     }
 
     private func fail(_ error: MicrophoneError) {
         guard !failed else { return }
         failed = true
-        Task { @MainActor in onEvent(.failure(error)) }
+        let epoch = generation
+        Task { @MainActor in onEvent(.failure(error), epoch) }
     }
 }
 
@@ -191,6 +222,13 @@ final class MicrophoneCapture: VoiceCapturing {
     private var notificationToken: NSObjectProtocol?
     private var activeSessionID: UUID?
     private var tapInstalled = false
+    private var acceptingInput = false
+    private var eventHandler: (@MainActor @Sendable (MicrophoneEvent) -> Void)?
+    private var workerEpoch = 0
+    private var engineEpoch = 0
+    private var recoveryAttempts = 0
+    private var recoveryTask: Task<Void, Never>?
+    private var waitingForRecoveredFrames = false
 
     func attachTrace(_ trace: InteractionTraceSession?) {
         self.trace = trace
@@ -222,19 +260,21 @@ final class MicrophoneCapture: VoiceCapturing {
         let input = candidate.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { throw MicrophoneError.unavailable }
-        guard let worker = AudioSampleWorker(format: format, onEvent: onEvent) else {
+        guard let worker = AudioSampleWorker(format: format, onEvent: { [weak self] event, epoch in
+            self?.receiveWorkerEvent(event, epoch: epoch, sessionID: sessionID)
+        }) else {
             throw MicrophoneError.unavailable
         }
+        eventHandler = onEvent
+        acceptingInput = true
+        workerEpoch = 0
+        recoveryAttempts = 0
+        waitingForRecoveredFrames = false
         self.worker = worker
         self.engine = candidate
         self.activeSessionID = sessionID
         activeTrace = startedWithTrace
-        // The notification observes *this* engine, never an unrelated app's engine.
-        notificationToken = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main
-        ) { _ in
-            Task { @MainActor in onEvent(.failure(.interrupted)) }
-        }
+        observeConfiguration(candidate, sessionID: sessionID)
         input.installTap(
             onBus: 0, bufferSize: 1024, format: format,
             block: AudioTapBridge.make(worker: worker)
@@ -256,11 +296,11 @@ final class MicrophoneCapture: VoiceCapturing {
     }
 
     func halt(sessionID: UUID) {
-        guard activeSessionID == sessionID, let candidate = engine, tapInstalled else { return }
-        candidate.inputNode.removeTap(onBus: 0)
-        candidate.stop()
-        tapInstalled = false
-        activeTrace?.event(.microphoneEngineStopped)
+        guard activeSessionID == sessionID else { return }
+        acceptingInput = false
+        recoveryTask?.cancel()
+        recoveryTask = nil
+        stopEngine()
     }
 
     func stop(sessionID: UUID) async -> AudioClip? {
@@ -278,14 +318,118 @@ final class MicrophoneCapture: VoiceCapturing {
     }
 
     private func clearOwnership() {
-        if let notificationToken {
-            NotificationCenter.default.removeObserver(notificationToken)
-        }
-        notificationToken = nil
+        acceptingInput = false
+        recoveryTask?.cancel()
+        recoveryTask = nil
+        stopEngine()
         activeSessionID = nil
         tapInstalled = false
         worker = nil
         engine = nil
+        eventHandler = nil
+        waitingForRecoveredFrames = false
         activeTrace = nil
+    }
+
+    private func observeConfiguration(_ candidate: AVAudioEngine, sessionID: UUID) {
+        engineEpoch += 1
+        let epoch = engineEpoch
+        notificationToken = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: candidate, queue: .main
+        ) { [weak self] _ in
+            // Audio notifications may be delivered from arbitrary threads.
+            // Never disconnect nodes inside the notification callback itself.
+            Task { @MainActor [weak self] in
+                guard let self, self.engineEpoch == epoch else { return }
+                self.activeTrace?.event(.microphoneEngineReconfigured)
+                self.requestRecovery(.interrupted, sessionID: sessionID)
+            }
+        }
+    }
+
+    private func receiveWorkerEvent(_ event: MicrophoneEvent, epoch: Int, sessionID: UUID) {
+        guard acceptingInput, activeSessionID == sessionID, workerEpoch == epoch else { return }
+        switch event {
+        case .failure(.interrupted), .failure(.converterFailed):
+            activeTrace?.event(.microphoneConverterFailed)
+            requestRecovery(.converterFailed, sessionID: sessionID)
+        case .frames:
+            if waitingForRecoveredFrames {
+                waitingForRecoveredFrames = false
+                activeTrace?.event(.microphoneRecoverySucceeded)
+            }
+            eventHandler?(event)
+        case .recovering, .failure:
+            eventHandler?(event)
+        }
+    }
+
+    private func requestRecovery(_ reason: MicrophoneError, sessionID: UUID) {
+        guard acceptingInput, activeSessionID == sessionID else { return }
+        guard recoveryTask == nil else { return }
+        guard recoveryAttempts < 2 else {
+            activeTrace?.event(.microphoneRecoveryExhausted)
+            eventHandler?(.failure(reason))
+            return
+        }
+        recoveryAttempts += 1
+        activeTrace?.event(.microphoneRecoveryStarted)
+        eventHandler?(.recovering)
+        workerEpoch = -1 // invalidate callbacks already enqueued by the old converter
+        recoveryTask = Task { [weak self] in
+            await self?.recover(sessionID: sessionID, failure: reason)
+        }
+    }
+
+    private func recover(sessionID: UUID, failure: MicrophoneError) async {
+        // A cancelled task may start executing after a newer PTT session has
+        // installed its engine. Never tear down that replacement session.
+        guard acceptingInput, activeSessionID == sessionID, !Task.isCancelled else { return }
+        stopEngine()
+        // Device routing and channel layouts can settle asynchronously.
+        // The work is cancellable by key-up, session replacement, or reset.
+        do { try await Task.sleep(for: .milliseconds(recoveryAttempts == 1 ? 120 : 280)) }
+        catch { return }
+        guard acceptingInput, activeSessionID == sessionID, !Task.isCancelled,
+              let worker else { return }
+        let candidate = AVAudioEngine()
+        let input = candidate.inputNode
+        let format = input.outputFormat(forBus: 0)
+        if format.sampleRate > 0, format.channelCount > 0,
+           let nextEpoch = await worker.reconfigure(format: format),
+           acceptingInput, activeSessionID == sessionID, !Task.isCancelled {
+            workerEpoch = nextEpoch
+            engine = candidate
+            observeConfiguration(candidate, sessionID: sessionID)
+            input.installTap(onBus: 0, bufferSize: 1024, format: format,
+                             block: AudioTapBridge.make(worker: worker))
+            tapInstalled = true
+            candidate.prepare()
+            do {
+                try candidate.start()
+                waitingForRecoveredFrames = true
+                activeTrace?.event(.microphoneEngineStarted)
+                recoveryTask = nil
+                return
+            } catch {
+                stopEngine()
+            }
+        }
+        guard acceptingInput, activeSessionID == sessionID, !Task.isCancelled else { return }
+        recoveryTask = nil
+        requestRecovery(failure, sessionID: sessionID)
+    }
+
+    private func stopEngine() {
+        engineEpoch += 1 // reject late config-change notifications
+        if let notificationToken { NotificationCenter.default.removeObserver(notificationToken) }
+        notificationToken = nil
+        if let engine {
+            if tapInstalled { engine.inputNode.removeTap(onBus: 0) }
+            engine.stop()
+            activeTrace?.event(.microphoneEngineStopped)
+        }
+        tapInstalled = false
+        engine = nil
     }
 }

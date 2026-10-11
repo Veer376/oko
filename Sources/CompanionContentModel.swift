@@ -11,15 +11,15 @@ enum CompanionContentSelector {
             return .init(
                 kind: .error,
                 text: voice.warning ?? "Microphone access is unavailable.",
-                subtitle: "Check microphone permissions in System Settings")
+                subtitle: voice.failureCategory?.guidance ?? "Please try again")
         }
         switch voice.phase {
         case .preparing, .listening, .finalizing:
             return .init(
                 kind: .transcription,
                 text: voice.transcript.isEmpty ? "Your speech will appear here…" : voice.transcript,
-                subtitle: voice.provisional ? "Live · may change" :
-                    (voice.phase == .finalizing ? "Finishing transcription…" : voice.subtitle))
+                subtitle: voice.warning ?? (voice.provisional ? "Live · may change" :
+                    (voice.phase == .finalizing ? "Finishing transcription…" : voice.subtitle)))
         case .ready, .idle, .demo, .failed:
             break
         }

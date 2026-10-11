@@ -121,11 +121,39 @@ private actor SimulatedHTTP: TranscriptionHTTPTransport {
 }
 
 final class AudioPipelineTests: XCTestCase {
+    func testConverterReconfigurationPreservesEarlierSamples() async throws {
+        guard let first = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1),
+              let second = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1),
+              let worker = AudioSampleWorker(format: first, onEvent: { _, _ in }) else {
+            return XCTFail("Cannot create synthetic converter fixture")
+        }
+        func makeSamples(_ format: AVAudioFormat, count: Int) throws -> AVAudioPCMBuffer {
+            let buffer = try XCTUnwrap(AVAudioPCMBuffer(
+                pcmFormat: format, frameCapacity: AVAudioFrameCount(count)
+            ))
+            buffer.frameLength = AVAudioFrameCount(count)
+            let floats = try XCTUnwrap(buffer.floatChannelData?[0])
+            for index in 0..<count { floats[index] = 0.27 }
+            return buffer
+        }
+        worker.enqueue(try makeSamples(first, count: 4_800))
+        let beforeClip = await worker.clip(lastSeconds: nil)
+        let before = try XCTUnwrap(beforeClip)
+        XCTAssertGreaterThan(before.frameCount, 1_300)
+        let epoch = await worker.reconfigure(format: second)
+        XCTAssertEqual(epoch, 1)
+        worker.enqueue(try makeSamples(second, count: 4_410))
+        let afterClip = await worker.finishClip()
+        let after = try XCTUnwrap(afterClip)
+        XCTAssertGreaterThan(after.frameCount, before.frameCount + 1_300,
+                             "New converter must append rather than reset captured speech")
+    }
+
     func testSupportedHardwareRatesPreserveDuration() async {
         for (rate, channels) in [(44_100.0, AVAudioChannelCount(2)), (96_000.0, AVAudioChannelCount(1))] {
             guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: channels),
                   let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(rate)),
-                  let worker = AudioSampleWorker(format: format, onEvent: { _ in })
+                  let worker = AudioSampleWorker(format: format, onEvent: { _, _ in })
             else { return XCTFail("Couldn't create \(rate) Hz fixture") }
             buffer.frameLength = AVAudioFrameCount(rate)
             for channel in 0..<Int(channels) {
@@ -158,7 +186,7 @@ final class AudioPipelineTests: XCTestCase {
                 samples[i] = 0.22 * sin(Float(i) * 2 * .pi * 440 / 48_000)
             }
         }
-        guard let worker = AudioSampleWorker(format: source, onEvent: { _ in }) else {
+        guard let worker = AudioSampleWorker(format: source, onEvent: { _, _ in }) else {
             return XCTFail("Converter initialization failed")
         }
         worker.enqueue(buffer)
@@ -174,7 +202,7 @@ final class AudioPipelineTests: XCTestCase {
 
     func testSmallHardwareBuffersDoNotLoseSpeechAtEveryBoundary() async {
         guard let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1),
-              let worker = AudioSampleWorker(format: format, onEvent: { _ in })
+              let worker = AudioSampleWorker(format: format, onEvent: { _, _ in })
         else { return XCTFail("Couldn't create sample converter") }
         var supplied = 0
         var batch = 0
@@ -221,7 +249,7 @@ final class AudioTapIsolationTests: XCTestCase {
     func testAudioTapCallbackWorksOffMainThread() async {
         guard let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 12_288),
-              let worker = AudioSampleWorker(format: format, onEvent: { _ in })
+              let worker = AudioSampleWorker(format: format, onEvent: { _, _ in })
         else { return XCTFail("Audio fixture allocation failed") }
         buffer.frameLength = 12_288
         guard let input = buffer.floatChannelData?[0] else {

@@ -8,9 +8,13 @@ enum TraceEvent: String, Codable, Sendable {
     case voicePreparing, microphonePermissionChecking, microphonePermissionPrompted
     case microphonePermissionGranted, microphonePermissionDenied
     case microphoneEngineStarting, microphoneEngineStarted, microphoneEngineStopped
+    case microphoneEngineReconfigured, microphoneConverterFailed
+    case microphoneRecoveryStarted, microphoneRecoverySucceeded, microphoneRecoveryExhausted
     case microphoneFirstFrames, microphoneFirstSignal, microphoneInterrupted
     case transcriptionConnecting, transcriptionConnected, transcriptionFirstInterim
     case transcriptionFirstFinal, transcriptionFinalizing, transcriptionCompleted
+    case transcriptionFirstAudioSent, transcriptionBufferedAudioFlushed
+    case transcriptionFallbackStarted, transcriptionFallbackSucceeded, transcriptionFallbackFailed
     case transcriptionPreviewRequested, transcriptionPreviewCompleted, transcriptionPreviewFailed
     case codexSubmitted, codexConnecting, codexWorking, codexFirstToken
     case codexCompleted, codexInterrupted, interactionCancelled, interactionFailed
@@ -201,7 +205,7 @@ extension MicrophoneError {
         case .unavailable: .microphoneUnavailable
         case .noSamples: .microphoneNoSamples
         case .noSignal: .microphoneNoSignal
-        case .interrupted: .microphoneInterrupted
+        case .interrupted, .converterFailed: .microphoneInterrupted
         case .overloaded: .microphoneOverloaded
         case .tooLong: .recordingLimit
         case .startFailed: .microphoneStartupFailed

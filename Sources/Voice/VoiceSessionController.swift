@@ -10,10 +10,33 @@ enum VoicePhase: Equatable, Sendable {
     case failed
 }
 
+enum VoiceFailureCategory: Equatable, Sendable {
+    case microphonePermission, microphoneInput, transcription
+
+    var guidance: String {
+        switch self {
+        case .microphonePermission: "Allow microphone access in System Settings"
+        case .microphoneInput: "Check the selected input device and try again"
+        case .transcription: "Check your connection or retry transcription"
+        }
+    }
+
+    static func forFailure(_ reason: TraceFailure) -> Self {
+        switch reason {
+        case .microphoneDenied: .microphonePermission
+        case .microphoneUnavailable, .microphoneNoSamples, .microphoneNoSignal,
+             .microphoneInterrupted, .microphoneOverloaded, .microphoneTimeout,
+             .microphoneStartupFailed, .recordingLimit: .microphoneInput
+        default: .transcription
+        }
+    }
+}
+
 struct VoiceDisplay: Equatable, Sendable {
     var phase: VoicePhase = .idle
     var transcript = ""
     var warning: String?
+    var failureCategory: VoiceFailureCategory?
     var elapsed: TimeInterval = 0
     var provisional = false
     var signalLevel: Float = 0
@@ -127,6 +150,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         }
         display.microphoneActive = false
         display.phase = .finalizing
+        display.warning = nil // preview warnings cannot outlive the recording
         display.provisional = !assembler.previewText.isEmpty
         finishTask = Task { [weak self] in
             guard let self else { return }
@@ -177,6 +201,12 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private func handle(_ event: MicrophoneEvent, for id: UUID) {
         guard capture.acceptsInput(id) else { return }
         switch event {
+        case .recovering:
+            capture.recoverStarted(id: id) { [weak self] error in
+                self?.fail(id: id, message: error.message, reason: error.traceFailure)
+            }
+            display.microphoneActive = false
+            display.warning = "Reconnecting microphone…"
         case .failure(let error):
             trace?.event(.microphoneInterrupted, failure: error.traceFailure)
             fail(id: id, message: error.message, reason: error.traceFailure)
@@ -237,7 +267,9 @@ final class VoiceSessionController: VoiceInteractionHandling {
             } catch let error as TranscriptionError {
                 guard currentSession == id, held, !Task.isCancelled else { return }
                 trace?.event(.transcriptionPreviewFailed, failure: error.traceFailure)
-                display.warning = error.userMessage
+                // Silence/no recognized words is expected during a preview;
+                // it is not a warning while the microphone remains live.
+                display.warning = error == .empty ? nil : error.previewMessage
                 switch error {
                 case .rateLimited(let seconds):
                     policy.backOff(from: duration, retryAfter: seconds)
@@ -250,7 +282,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
             } catch {
                 guard currentSession == id, held, !Task.isCancelled else { return }
                 trace?.event(.transcriptionPreviewFailed, failure: .providerNetwork)
-                display.warning = TranscriptionError.network.userMessage
+                display.warning = TranscriptionError.network.previewMessage
             }
             if currentSession == id { previewInFlight = false }
         }
@@ -271,6 +303,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         display.provisional = !display.transcript.isEmpty
         display.phase = .failed
         display.warning = message
+        display.failureCategory = .forFailure(reason)
         scheduleDismissal(id: id, after: 12)
     }
 
