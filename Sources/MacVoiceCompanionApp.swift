@@ -84,6 +84,10 @@ struct MacVoiceCompanionApp: App {
                     .disabled(typedQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 Divider()
+                Toggle("Keep companion by cursor", isOn: $coordinator.keepCompanionVisible)
+                Text("Off: appears during interactions, then hides after 8 seconds.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
                 HStack {
                     Button("Expand / collapse") { coordinator.toggleExpandedResponse() }
                     Button("Reset") { coordinator.reset() }

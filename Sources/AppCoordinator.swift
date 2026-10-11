@@ -13,6 +13,14 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
     @Published private(set) var isRecordingHeld = false
+    @Published var keepCompanionVisible = UserDefaults.standard.bool(forKey: "keepCompanionVisible") {
+        didSet {
+            guard oldValue != keepCompanionVisible else { return }
+            UserDefaults.standard.set(keepCompanionVisible, forKey: "keepCompanionVisible")
+            pillLifetime.setKeepVisible(keepCompanionVisible, isBusy: isInteractionActive)
+            refreshOverlay()
+        }
+    }
     @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
         rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
@@ -24,6 +32,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private let pill = PillPanelController()
+    private var pillLifetime = PillVisibilityLifetime(
+        keepVisible: UserDefaults.standard.bool(forKey: "keepCompanionVisible")
+    )
+    private var pillDismissTask: Task<Void, Never>?
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
@@ -106,6 +118,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyDown() {
         guard !shortcutHeld else { return }
+        beginTemporaryPillPresentation()
         // One trace spans the shortcut, microphone, transcription and Codex.
         agent.interrupt()
         let trace = InteractionTraceStore.shared.begin(
@@ -131,6 +144,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             manualRecording = false
             isRecordingHeld = false
             shortcut.resetHeldState()
+            refreshOverlay()
         }
     }
 
@@ -155,6 +169,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         voice.cancel()
         agent.interrupt()
         agent.dismiss()
+        pillLifetime.resetTransient()
+        refreshOverlay()
     }
 
     func toggleManualRecording() {
@@ -178,11 +194,13 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func submitToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        beginTemporaryPillPresentation()
         agent.submit(question, trace: activeTrace)
     }
 
     func submitTypedToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        beginTemporaryPillPresentation()
         activeTrace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID,
             provider: "codex", trigger: .typedQuestion
@@ -225,8 +243,49 @@ final class AppCoordinator: NSObject, ObservableObject {
         activeTrace = nil
     }
 
+    private var isInteractionActive: Bool {
+        if shortcutHeld { return true }
+        switch voiceDisplay.phase {
+        case .preparing, .listening, .finalizing: return true
+        case .idle, .demo, .ready, .failed: break
+        }
+        switch agentDisplay.phase {
+        case .connecting, .working: return true
+        case .idle, .completed, .interrupted, .failed: return false
+        }
+    }
+
+    private func beginTemporaryPillPresentation() {
+        pillLifetime.beginInteraction()
+        refreshOverlay()
+    }
+
     private func refreshOverlay() {
-        pill.show(voiceDisplay, agent: agentDisplay)
+        if pillLifetime.isVisible {
+            pill.show(voiceDisplay, agent: agentDisplay)
+        } else {
+            pill.hide()
+        }
+
+        // A finished reply or error stays visible briefly, but an active
+        // recording or streaming answer is never hidden by the idle timer.
+        guard pillLifetime.needsIdleDismissal(isBusy: isInteractionActive) else {
+            pillDismissTask?.cancel()
+            pillDismissTask = nil
+            return
+        }
+        guard pillDismissTask == nil else { return }
+        let generation = pillLifetime.generation
+        pillDismissTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(8)) }
+            catch { return }
+            guard let self, !Task.isCancelled else { return }
+            pillDismissTask = nil
+            pillLifetime.dismissIdleInteraction(
+                expectedGeneration: generation, isBusy: isInteractionActive
+            )
+            refreshOverlay()
+        }
     }
 
     @objc private func resetAfterSleep(_ notification: Notification) {
