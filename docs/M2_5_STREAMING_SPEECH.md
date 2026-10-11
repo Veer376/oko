@@ -36,6 +36,10 @@ For a separate opt-in live ElevenLabs network test (one short billed synthesis, 
 
     ./scripts/test-integration.sh live-elevenlabs
 
+For a separately authorized end-to-end live **speaker** check (one short billed response, no microphone capture), run:
+
+    ./scripts/test-integration.sh live-elevenlabs-audio
+
 The deterministic suite covers phrase ordering, no duplicate final text, provider frame decoding, PCM decoding, late callbacks, cancellation, empty response and provider failure. Passing them does not validate a real paid provider connection, output device behavior or physical latency.
 
 ### Manual signed-app acceptance (not completed by the automated suite)

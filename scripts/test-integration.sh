@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-elevenlabs) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -26,7 +26,7 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-elevenlabs || "$mode" == native-speech || "$mode" == native-mic ]]; then
+if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject only the opt-in flag into a temporary .xctestrun next to its
   # built products. Never inject API secrets (the app reads its existing env file).
@@ -35,6 +35,11 @@ if [[ "$mode" == live-elevenlabs || "$mode" == native-speech || "$mode" == nativ
       flag=COMPANION_RUN_LIVE_ELEVENLABS_TEST
       suite=ElevenLabsLiveSmokeTests
       echo "Opt-in ElevenLabs network smoke test (one short billed synthesis; audio discarded)."
+      ;;
+    live-elevenlabs-audio)
+      flag=COMPANION_RUN_LIVE_ELEVENLABS_AUDIO_TEST
+      suite=ElevenLabsLiveSmokeTests
+      echo "Opt-in live ElevenLabs speaker test (one short billed and audible response)."
       ;;
     native-speech)
       flag=COMPANION_SPEECH_SMOKE
@@ -68,10 +73,16 @@ for configuration in plan["TestConfigurations"]:
 with open(destination, "wb") as handle:
     plistlib.dump(plan, handle)
 PY
+  selector="MacVoiceCompanionTests/$suite"
+  if [[ "$mode" == live-elevenlabs-audio ]]; then
+    selector+='/testRealStreamingSpeechIsAudibleAndStopsAfterLastBuffer'
+  elif [[ "$mode" == live-elevenlabs ]]; then
+    selector+='/testRealProviderGeneratesAndFinalizesShortPCMStream'
+  fi
   xcodebuild test-without-building \
     -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
     -parallel-testing-enabled NO \
-    "-only-testing:MacVoiceCompanionTests/$suite"
+    "-only-testing:$selector"
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
