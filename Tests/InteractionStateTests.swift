@@ -80,7 +80,7 @@ final class PillPlacementTests: XCTestCase {
 
 @MainActor
 final class PillSafetyTests: XCTestCase {
-    func testPassivePanelCannotInterceptClicksOrBecomeKey() {
+    func testPassivePanelDoesNotBecomeKeyOrActivateApp() {
         let panel = PillPanelController()
         let properties = panel.safetyProperties()
         XCTAssertTrue(properties.clickThrough)

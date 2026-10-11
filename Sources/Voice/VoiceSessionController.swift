@@ -209,21 +209,6 @@ final class VoiceSessionController: VoiceInteractionHandling {
         display = VoiceDisplay()
     }
 
-    /// Non-microphone menu preview, safe even without permission.
-    func previewUI() {
-        cancelCurrent()
-        let id = UUID()
-        currentSession = id
-        display = VoiceDisplay(
-            phase: .demo,
-            transcript: "Live text will appear here as you speak.",
-            elapsed: 4,
-            provisional: true,
-            microphoneActive: false
-        )
-        scheduleDismissal(id: id, after: 3)
-    }
-
     private func handle(_ event: MicrophoneEvent, for id: UUID) {
         guard currentSession == id, held else { return }
         switch event {

@@ -29,7 +29,15 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 ## Native M0 foundation (implemented)
 
-The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The current push-to-talk shortcut is **Command + Option on either side of the keyboard**, held for approximately 120 ms. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md). The non-activating floating panel remains fully mouse-transparent.
+The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The push-to-talk shortcut is **Command + Option on either side of the keyboard**, held for approximately 120 ms. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
+
+### Cursor-following companion
+
+- The **tiny, 56 × 30-point capsule** stays visible and tracks each cursor movement, including idle. It normally sits **18 points diagonally below-right** of the pointer, and flips left and/or above at display edges with anti-flicker hysteresis. No mouse freedom zone or follow delay; native window placement is sampled at up to 120 Hz without rebuilding SwiftUI per tick.
+- The capsule remains visible in idle and during voice/Codex activity. **Control + Shift + P** opens a separate card below it containing exactly one transcription, response, or error. The character stays anchored during the expansion. The card scrolls after reaching 280 points high.
+- You can move the cursor into the content card to scroll; moving well outside the pill/content area collapses it and resumes cursor tracking. Repeating the shortcut also collapses.
+- The capsule is **click-through, nonactivating**, and cannot become key/main. The separate content card accepts scrolling without stealing keyboard focus. Long drags outside the capsule dim it; the cursor timer stops if explicitly hidden.
+- The original 56×30 charcoal pill retains its teal status indicator and adds idle, listening, speaking, and error animations. Speaking is reserved for real speech playback, not text streaming. See [the final architecture](docs/PILL_MAIN_INTEGRATION.md).
 
 Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.md). Do not assume the first green unit test run means OS-level shortcut reliability has been verified.
 

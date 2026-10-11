@@ -8,7 +8,6 @@ protocol VoiceInteractionHandling: AnyObject {
     func press()
     func release()
     func cancel()
-    func previewUI()
     func interruptForLimit()
 }
 

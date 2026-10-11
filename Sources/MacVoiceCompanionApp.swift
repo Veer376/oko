@@ -85,9 +85,17 @@ struct MacVoiceCompanionApp: App {
                 }
                 Divider()
                 HStack {
-                    Button("Preview pill") { coordinator.preview() }
+                    Button("Expand / collapse") { coordinator.toggleExpandedResponse() }
                     Button("Reset") { coordinator.reset() }
                     Button("Stop answer") { coordinator.stopAnswer() }
+                }
+                Text("Control + Shift + P: expand or collapse the companion content.")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                if !coordinator.responseShortcutRegistered {
+                    Text("Expand shortcut unavailable. Check conflicting macOS shortcuts.")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.orange)
                 }
                 HStack {
                     Button("New conversation") { coordinator.newConversation() }

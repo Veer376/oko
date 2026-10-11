@@ -10,6 +10,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
+    @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
     @Published private(set) var isRecordingHeld = false
     @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
@@ -23,6 +24,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private let pill = PillPanelController()
+    private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
+        self?.onResponseShortcut()
+    }
     private var holdLimitTask: Task<Void, Never>?
     private var shortcutHeld = false
     private var manualRecording = false
@@ -83,6 +87,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         _ = voice
         _ = agent
         shortcut.start()
+        _ = responseHotkey
+        responseShortcutRegistered = responseHotkey.isRegistered
+        refreshOverlay()
         // A launch-level trace exists even when no shortcut is recognized;
         // pair it with the existing polling/chord counters in the menu.
         shortcutMonitorTrace = InteractionTraceStore.shared.begin(
@@ -134,11 +141,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         isRecordingHeld = false
         holdLimitTask?.cancel()
         voice.release()
-    }
-
-    func preview() {
-        holdLimitTask?.cancel()
-        voice.previewUI()
     }
 
     func reset() {
@@ -205,6 +207,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         refreshOverlay()
     }
 
+    func toggleExpandedResponse() {
+        onResponseShortcut()
+    }
+
+    private func onResponseShortcut() {
+        // Separate from Command+Option PTT; opening a response must not cancel
+        // or otherwise change the recording state.
+        pill.toggleExpanded()
+    }
+
     func newConversation() {
         reset()
         agent.newConversation()
@@ -214,11 +226,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func refreshOverlay() {
-        if voiceDisplay.isVisible || agentDisplay.isVisible {
-            pill.show(voiceDisplay, agent: agentDisplay)
-        } else {
-            pill.hide()
-        }
+        pill.show(voiceDisplay, agent: agentDisplay)
     }
 
     @objc private func resetAfterSleep(_ notification: Notification) {

@@ -194,18 +194,6 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         display = VoiceDisplay()
     }
 
-    func previewUI() {
-        cancelCurrent()
-        let id = UUID()
-        sessionID = id
-        display = VoiceDisplay(
-            phase: .demo,
-            transcript: "Gemini streaming transcript will appear here.",
-            elapsed: 3, provisional: true, streaming: true
-        )
-        scheduleDismissal(id, seconds: 3)
-    }
-
     func interruptForLimit() {
         guard held, let id = sessionID else { return }
         fail(id, MicrophoneError.tooLong.message, reason: .recordingLimit)

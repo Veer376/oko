@@ -109,15 +109,18 @@ final class CodexProtocolTests: XCTestCase {
     }
 
     @MainActor
-    func testAnswerPanelSizingDoesNotBreakClickThrough() {
+    func testAnswerPanelSizingPreservesNonactivatingPassiveSurface() {
         let controller = PillPanelController()
         let properties = controller.safetyProperties()
         XCTAssertTrue(properties.clickThrough)
         XCTAssertFalse(properties.canBecomeKey)
         XCTAssertFalse(properties.canBecomeMain)
         let agent = CodexAgentDisplay(phase: .working, question: "Explain a race", answer: "Race conditions occur when...")
-        let expanded = PillView.panelSize(voice: .init(phase: .listening), agent: agent)
-        XCTAssertGreaterThan(expanded.height, PillView.panelSize(voice: .init(), agent: .init()).height)
+        let content = CompanionContentSelector.select(voice: .init(phase: .ready), agent: agent)
+        XCTAssertEqual(content?.kind, .response)
+        XCTAssertNotNil(content)
+        XCTAssertEqual(CompanionContentMetrics.width, 360)
+        XCTAssertTrue(controller.contentSafetyProperties().scrollEnabled)
     }
 }
 
