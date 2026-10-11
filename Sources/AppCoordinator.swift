@@ -39,6 +39,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
+    private lazy var workspaceEvents = WorkspaceLifecycleMonitor(
+        onReset: { [weak self] in self?.reset() },
+        onWake: { [weak self] in self?.shortcut.start() }
+    )
     private var holdLimitTask: Task<Void, Never>?
     private var shortcutHeld = false
     private var manualRecording = false
@@ -110,10 +114,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         )
         shortcutMonitorTrace?.event(shortcutStatus == .ready
             ? .shortcutPollingStarted : .shortcutPollingUnavailable)
-        let notifications = NSWorkspace.shared.notificationCenter
-        notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.willSleepNotification, object: nil)
-        notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.didWakeNotification, object: nil)
-        notifications.addObserver(self, selector: #selector(resetAfterSleep), name: NSWorkspace.sessionDidResignActiveNotification, object: nil)
+        _ = workspaceEvents
     }
 
     func keyDown() {
@@ -286,10 +287,5 @@ final class AppCoordinator: NSObject, ObservableObject {
             )
             refreshOverlay()
         }
-    }
-
-    @objc private func resetAfterSleep(_ notification: Notification) {
-        reset()
-        if notification.name == NSWorkspace.didWakeNotification { shortcut.start() }
     }
 }

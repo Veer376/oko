@@ -46,6 +46,12 @@ final class PillPanelController {
 
     var isExpanded: Bool { expanded }
 
+    /// Internal inspection hook for native integration checks. Access alone
+    /// does not create, activate, or move either window.
+    func nativeWindows() -> (compact: NSPanel?, content: NSPanel?) {
+        (panel, contentPanel)
+    }
+
     /// Query real window attributes without displaying the panel.
     func safetyProperties() -> (clickThrough: Bool, canBecomeKey: Bool, canBecomeMain: Bool, nonactivating: Bool) {
         let window = createPanelIfNeeded()
