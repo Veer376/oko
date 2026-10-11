@@ -7,6 +7,44 @@ import XCTest
 /// simulated: no TCC prompts, network traffic or agent processes are started.
 @MainActor
 final class VoiceToAgentIntegrationTests: XCTestCase {
+    func testRawCodexDeltasReachSpeechHookBeforeFinalAnswer() async {
+        let worker = IntegrationCodexWorker(reply: "This answer can begin speaking now.")
+        var raw = [String]()
+        var finals = [String]()
+        let agent = CodexAgentCoordinator(
+            defaults: isolatedDefaults(), makeWorker: { worker },
+            onRawDelta: { raw.append($0) },
+            onCompleted: { finals.append($0) },
+            publish: { _ in }
+        )
+        agent.submit("Explain this")
+        await wait { agent.display.phase == .completed }
+        XCTAssertEqual(raw, ["This answer can begin speaking now."])
+        XCTAssertEqual(finals, ["This answer can begin speaking now."])
+        agent.newConversation()
+    }
+
+    func testInterruptedCodexCannotDeliverLateSpeechText() async {
+        let worker = IntegrationCodexWorker(reply: "Stale text", paused: true)
+        var raw = [String]()
+        var finals = [String]()
+        let agent = CodexAgentCoordinator(
+            defaults: isolatedDefaults(), makeWorker: { worker },
+            onRawDelta: { raw.append($0) },
+            onCompleted: { finals.append($0) },
+            publish: { _ in }
+        )
+        agent.submit("A question")
+        await wait { worker.hasStarted }
+        agent.interrupt()
+        worker.emitLate("Stale text")
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertTrue(worker.wasStopped)
+        XCTAssertTrue(raw.isEmpty)
+        XCTAssertTrue(finals.isEmpty)
+        agent.newConversation()
+    }
+
     func testGroqPressReleaseTranscriptionStartsCodexAndPublishesAnswer() async {
         let mic = IntegrationMicrophone()
         let worker = IntegrationCodexWorker(reply: "I can explain Swift actors.")

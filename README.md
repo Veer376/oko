@@ -12,6 +12,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [Roadmap](docs/ROADMAP.md)
 - [Test plan](docs/TEST_PLAN.md)
 - [Integration tests and native Mac acceptance checklist](docs/INTEGRATION_TESTING.md)
+- [M2.5 streaming spoken responses (ElevenLabs)](docs/M2_5_STREAMING_SPEECH.md)
 - [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
 - [Risks and questions](docs/QUESTIONS.md)
 - [M0 shortcut/overlay research](docs/M0_RESEARCH.md)

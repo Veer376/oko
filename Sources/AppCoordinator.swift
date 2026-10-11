@@ -9,6 +9,18 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var shortcutMonitorTrace: InteractionTraceSession?
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
+    @Published private(set) var speechWarning: String?
+    @Published var speakResponses: Bool = (
+        UserDefaults.standard.object(forKey: "speakResponses") as? Bool ?? true
+    ) {
+        didSet {
+            guard oldValue != speakResponses else { return }
+            UserDefaults.standard.set(speakResponses, forKey: "speakResponses")
+            if !speakResponses { speech.cancel() }
+            speechWarning = nil
+            refreshOverlay()
+        }
+    }
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
@@ -64,11 +76,24 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
-    private lazy var agent = CodexAgentCoordinator { [weak self] next in
-        guard let self else { return }
-        agentDisplay = next
-        refreshOverlay()
-    }
+    private lazy var speech = SpeechCoordinator(
+        onPlaying: { [weak self] active in
+            guard let self else { return }
+            pill.setSpeakingAudio(active: active)
+            refreshOverlay()
+        },
+        onWarning: { [weak self] warning in self?.speechWarning = warning }
+    )
+    private lazy var agent = CodexAgentCoordinator(
+        onRawDelta: { [weak self] delta in self?.speech.receive(delta: delta) },
+        onCompleted: { [weak self] finalText in self?.speech.complete(finalText: finalText) },
+        onFailed: { [weak self] in self?.speech.cancel() },
+        publish: { [weak self] next in
+            guard let self else { return }
+            agentDisplay = next
+            refreshOverlay()
+        }
+    )
 
     private var voiceController: (any VoiceInteractionHandling)?
     private var voice: any VoiceInteractionHandling {
@@ -119,9 +144,13 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func keyDown() {
         guard !shortcutHeld else { return }
+        // Stop local audio at the very start of the shortcut callback: overlay
+        // layout and other work must never delay audible interruption.
+        speech.cancel()
+        agent.interrupt()
         beginTemporaryPillPresentation()
         // One trace spans the shortcut, microphone, transcription and Codex.
-        agent.interrupt()
+        speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID, provider: selectedProvider.rawValue,
             trigger: manualRecording ? .menu : .shortcut
@@ -168,6 +197,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         isRecordingHeld = false
         shortcut.resetHeldState()
         voice.cancel()
+        speech.cancel()
         agent.interrupt()
         agent.dismiss()
         pillLifetime.resetTransient()
@@ -196,6 +226,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func submitToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         beginTemporaryPillPresentation()
+        if speakResponses { speech.begin() } else { speech.cancel() }
         agent.submit(question, trace: activeTrace)
     }
 
@@ -206,6 +237,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             conversationID: conversationTraceID,
             provider: "codex", trigger: .typedQuestion
         )
+        if speakResponses { speech.begin() } else { speech.cancel() }
         agent.submit(question, trace: activeTrace)
     }
 
@@ -222,6 +254,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func stopAnswer() {
+        speech.cancel()
         agent.interrupt()
         refreshOverlay()
     }
@@ -245,7 +278,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private var isInteractionActive: Bool {
-        if shortcutHeld { return true }
+        if shortcutHeld || speech.isBusy { return true }
         switch voiceDisplay.phase {
         case .preparing, .listening, .finalizing: return true
         case .idle, .demo, .ready, .failed: break

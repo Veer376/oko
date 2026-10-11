@@ -10,9 +10,10 @@ final class CompanionLivePresentation: ObservableObject {
     @Published private(set) var voice = VoiceDisplay()
     @Published private(set) var agent = CodexAgentDisplay()
     let motion = PillMotionDirector()
+    private var audioPlaying = false
 
-    var active: Bool { voice.microphoneActive || agent.isVisible }
-    var status: String { agent.isVisible ? agent.heading : voice.title }
+    var active: Bool { voice.microphoneActive || agent.isVisible || audioPlaying }
+    var status: String { audioPlaying ? "Speaking" : (agent.isVisible ? agent.heading : voice.title) }
 
     func update(voice: VoiceDisplay, agent: CodexAgentDisplay) {
         if self.voice != voice { self.voice = voice }
@@ -25,15 +26,14 @@ final class CompanionLivePresentation: ObservableObject {
         case .idle, .demo, .ready:
             phase = agent.phase == .failed ? .error : .idle
         }
-        // No TTS playback exists. Text generation does NOT mean Speaking.
-        motion.setPhase(phase)
-        motion.signalLevel = phase == .listening
-            ? min(1, max(0, Double(voice.signalLevel))) : 0
+        // Only genuine audio playback activates Speaking, not Codex text deltas.
+        motion.setPhase(audioPlaying ? .speaking : phase)
+        motion.signalLevel = audioPlaying ? 0.55 : (phase == .listening
+            ? min(1, max(0, Double(voice.signalLevel))) : 0)
     }
 
-    /// Future audio output may call this explicitly when speech is playing.
-    /// It is intentionally not invoked for text streaming.
     func setSpeakingAudio(active: Bool, level: Double = 0) {
+        audioPlaying = active
         if active {
             motion.setPhase(.speaking)
             motion.signalLevel = min(1, max(0, level))

@@ -85,6 +85,10 @@ struct MacVoiceCompanionApp: App {
                 }
                 Divider()
                 Toggle("Keep companion by cursor", isOn: $coordinator.keepCompanionVisible)
+                Toggle("Speak Codex responses (ElevenLabs)", isOn: $coordinator.speakResponses)
+                if let warning = coordinator.speechWarning {
+                    Text(warning).font(.system(size: 11)).foregroundStyle(.orange)
+                }
                 Text("Off: appears during interactions, then hides after 8 seconds.")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)

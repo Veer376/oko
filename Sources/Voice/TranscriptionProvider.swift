@@ -181,6 +181,15 @@ enum DevelopmentCredentials {
             ?? key(named: "GOOGLE_API_KEY")
     }
 
+    static func elevenLabsKey() -> String? {
+        key(named: "ELEVENLABS_API_KEY")
+    }
+
+    static func elevenLabsVoiceID() -> String {
+        // Public example voice (George); overridable without recompilation.
+        key(named: "ELEVENLABS_VOICE_ID") ?? "JBFqnCBsd6RMkjVDRZzb"
+    }
+
     private static func key(named name: String) -> String? {
         if let value = ProcessInfo.processInfo.environment[name], !value.isEmpty {
             return value

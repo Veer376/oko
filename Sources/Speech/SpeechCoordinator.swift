@@ -1,0 +1,244 @@
+import Foundation
+
+private enum SpeechCommand: Sendable {
+    case phrase(text: String, flush: Bool)
+    case complete
+}
+
+/// Owns exactly one answer-to-audio turn. The input queue is serialized independently
+/// of the provider's audio receive loop; no network operation blocks Codex deltas.
+/// A new PTT press invalidates all callbacks before stopping old playback.
+@MainActor
+final class SpeechCoordinator {
+    private let makeProvider: @MainActor () -> any SpeechStreamingProvider
+    private let makePlayer: @MainActor (
+        @escaping @MainActor (Bool) -> Void,
+        @escaping @MainActor (SpeechFailure) -> Void
+    ) -> any SpeechAudioPlaying
+    private let onPlaying: @MainActor (Bool) -> Void
+    private let onWarning: @MainActor (String?) -> Void
+
+    private(set) var turnID: UUID?
+    private var input: AsyncStream<SpeechCommand>.Continuation?
+    private var senderTask: Task<Void, Never>?
+    private var wordTimer: Task<Void, Never>?
+    private var firstAudioTimer: Task<Void, Never>?
+    private var remoteEndTimer: Task<Void, Never>?
+    private var session: (any SpeechTextSession)?
+    private var player: (any SpeechAudioPlaying)?
+    private var text = SpeechTextSegmenter()
+    private var firstPhraseSent = false
+    private var receivedAudio = false
+    private var finalizing = false
+    private var remoteCompleted = false
+    private var playbackActive = false
+    private var lengthWarningSent = false
+    var isPlaying: Bool { playbackActive }
+    var isBusy: Bool { turnID != nil }
+
+    init(
+        makeProvider: @escaping @MainActor () -> any SpeechStreamingProvider = {
+            ElevenLabsSpeechProvider()
+        },
+        makePlayer: @escaping @MainActor (
+            @escaping @MainActor (Bool) -> Void,
+            @escaping @MainActor (SpeechFailure) -> Void
+        ) -> any SpeechAudioPlaying = { onPlaying, onFailure in
+            StreamingPCMPlayer(onPlaying: onPlaying, onFailure: onFailure)
+        },
+        onPlaying: @escaping @MainActor (Bool) -> Void,
+        onWarning: @escaping @MainActor (String?) -> Void
+    ) {
+        self.makeProvider = makeProvider
+        self.makePlayer = makePlayer
+        self.onPlaying = onPlaying
+        self.onWarning = onWarning
+    }
+
+    func begin() {
+        cancel()
+        let id = UUID()
+        turnID = id
+        text = SpeechTextSegmenter()
+        onWarning(nil)
+        let (stream, continuation) = AsyncStream<SpeechCommand>.makeStream()
+        input = continuation
+        senderTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let sink = try await makeProvider().connect(
+                    onAudio: { [weak self] data in await self?.acceptAudio(data, id: id) },
+                    onFinished: { [weak self] in self?.remoteFinished(id: id) },
+                    onFailure: { [weak self] reason in self?.fail(reason, id: id) }
+                )
+                guard turnID == id, !Task.isCancelled else {
+                    sink.cancel()
+                    return
+                }
+                session = sink
+                for await command in stream {
+                    guard turnID == id, !Task.isCancelled else { break }
+                    switch command {
+                    case .phrase(let text, let flush):
+                        try await sink.send(text, flush: flush)
+                    case .complete:
+                        try await sink.finish()
+                        guard self.turnID == id, !Task.isCancelled else { return }
+                        if !self.remoteCompleted { self.watchForRemoteStall(id: id) }
+                        return // receive loop continues until is_final
+                    }
+                }
+            } catch is CancellationError {
+                // Expected on key-down, reset and replacement turns.
+            } catch {
+                fail(error as? SpeechFailure ?? .connection, id: id)
+            }
+        }
+    }
+
+    func receive(delta: String) {
+        guard let id = turnID, !finalizing else { return }
+        let segments = text.append(delta)
+        emit(segments)
+        if !lengthWarningSent,
+           text.sourceText.count == SpeechTextSegmenter.maximumInputCharacters {
+            lengthWarningSent = true
+            // Speech has a fixed per-turn budget; never keep buffering unbounded LLM output.
+            onWarning("Spoken response is limited in length. The full text remains available.")
+        }
+        if !segments.isEmpty {
+            wordTimer?.cancel()
+            wordTimer = nil
+        } else if wordTimer == nil {
+            wordTimer = Task { [weak self] in
+                do { try await Task.sleep(for: .milliseconds(350)) }
+                catch { return }
+                guard let self, self.turnID == id, !self.finalizing else { return }
+                self.wordTimer = nil
+                if let partial = self.text.flushAtWordBoundary() {
+                    self.emit([partial])
+                }
+            }
+        }
+    }
+
+    func complete(finalText: String) {
+        guard turnID != nil, !finalizing else { return }
+        finalizing = true
+        wordTimer?.cancel()
+        wordTimer = nil
+        emit(text.complete(finalText: finalText))
+        guard firstPhraseSent else {
+            cancel() // no speakable text (e.g. entirely code or empty answer)
+            return
+        }
+        input?.yield(.complete)
+        input?.finish()
+        input = nil
+    }
+
+    private func emit(_ phrases: [SpeechTextSegmenter.Phrase]) {
+        guard let id = turnID else { return }
+        for phrase in phrases {
+            let isFirst = !firstPhraseSent
+            firstPhraseSent = true
+            // The first sentence forces prompt audio; later phrases use the
+            // provider's continuity schedule until final completion.
+            input?.yield(.phrase(text: phrase.text, flush: isFirst))
+            if isFirst {
+                firstAudioTimer = Task { [weak self] in
+                    do { try await Task.sleep(for: .seconds(12)) }
+                    catch { return }
+                    guard let self, self.turnID == id, !self.receivedAudio else { return }
+                    self.fail(.timedOut, id: id)
+                }
+            }
+        }
+    }
+
+    private func acceptAudio(_ pcm: Data, id: UUID) async {
+        guard turnID == id else { return }
+        receivedAudio = true
+        firstAudioTimer?.cancel()
+        firstAudioTimer = nil
+        if player == nil {
+            // Missing credentials or empty responses must not start an audio engine.
+            player = makePlayer(
+                { [weak self] active in
+                    guard let self, self.turnID == id else { return }
+                    self.playbackActive = active
+                    if !active && self.remoteCompleted { self.cancel() }
+                    self.onPlaying(active)
+                },
+                { [weak self] reason in self?.fail(reason, id: id) }
+            )
+        }
+        do {
+            try await player?.appendPCM(pcm)
+            // Long answers can exceed 75 seconds of continuous synthesis.
+            // Time out on silence/stalls, not total synthesis duration.
+            if turnID == id, finalizing, !remoteCompleted {
+                watchForRemoteStall(id: id)
+            }
+        }
+        catch is CancellationError { /* The old session was interrupted. */ }
+        catch { fail(error as? SpeechFailure ?? .playback, id: id) }
+    }
+
+    private func watchForRemoteStall(id: UUID) {
+        remoteEndTimer?.cancel()
+        remoteEndTimer = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(75)) }
+            catch { return }
+            guard let self, self.turnID == id, !self.remoteCompleted else { return }
+            self.fail(.timedOut, id: id)
+        }
+    }
+
+    private func remoteFinished(id: UUID) {
+        guard turnID == id else { return }
+        remoteEndTimer?.cancel()
+        remoteEndTimer = nil
+        guard finalizing, receivedAudio else {
+            fail(.invalidAudio, id: id)
+            return
+        }
+        remoteCompleted = true
+        do { try player?.finish() }
+        catch { fail(error as? SpeechFailure ?? .playback, id: id) }
+    }
+
+    private func fail(_ failure: SpeechFailure, id: UUID) {
+        guard turnID == id else { return }
+        cancel()
+        onWarning(failure.userMessage)
+    }
+
+    /// Synchronous local stop first; remote cancellation never gates PTT-down.
+    func cancel() {
+        turnID = nil
+        input?.finish()
+        input = nil
+        wordTimer?.cancel()
+        wordTimer = nil
+        firstAudioTimer?.cancel()
+        firstAudioTimer = nil
+        remoteEndTimer?.cancel()
+        remoteEndTimer = nil
+        senderTask?.cancel()
+        senderTask = nil
+        session?.cancel()
+        session = nil
+        player?.stop()
+        player = nil
+        if playbackActive {
+            playbackActive = false
+            onPlaying(false)
+        }
+        firstPhraseSent = false
+        receivedAudio = false
+        finalizing = false
+        remoteCompleted = false
+        lengthWarningSent = false
+    }
+}

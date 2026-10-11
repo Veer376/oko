@@ -46,6 +46,10 @@ final class PillPanelController {
 
     var isExpanded: Bool { expanded }
 
+    func setSpeakingAudio(active: Bool) {
+        character.setSpeakingAudio(active: active, level: active ? 0.55 : 0)
+    }
+
     /// Internal inspection hook for native integration checks. Access alone
     /// does not create, activate, or move either window.
     func nativeWindows() -> (compact: NSPanel?, content: NSPanel?) {

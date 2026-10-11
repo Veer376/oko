@@ -1,0 +1,209 @@
+import Foundation
+import XCTest
+@testable import MacVoiceCompanion
+
+@MainActor
+final class SpeechCoordinatorTests: XCTestCase {
+    func testSpeechStartsFromRawStreamingTextBeforeCodexCompletes() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.speech.receive(delta: "A properly complete sentence that can be spoken.")
+        await wait { setup.provider.sessions[0].messages.count == 1 }
+        XCTAssertEqual(setup.provider.sessions[0].messages[0].flush, true)
+        XCTAssertTrue(setup.provider.sessions[0].messages[0].text.hasPrefix("A properly complete"))
+        XCTAssertEqual(setup.provider.sessions[0].finishCount, 0, "Do not wait for final answer to send text")
+
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.events, [true], "Speaking activates only when audio reaches the player")
+        setup.speech.receive(delta: " This is a second sentence.")
+        setup.speech.complete(finalText: "A properly complete sentence that can be spoken. This is a second sentence.")
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        setup.provider.sessions[0].finishRemote()
+        await wait { setup.players[0].finishCount == 1 }
+        XCTAssertEqual(setup.warnings.compactMap { $0 }, [])
+        setup.players[0].completePlayback()
+        XCTAssertNil(setup.speech.turnID, "Completed playback must release its turn and idle suppression")
+    }
+
+    func testNewTurnImmediatelyStopsAudioAndRejectsLateOldPackets() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.receive(delta: "This is one answer being spoken aloud.")
+        await wait { setup.provider.sessions.count == 1 }
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.events, [true])
+        let obsolete = setup.provider.sessions[0]
+
+        setup.speech.cancel() // equivalent to shortcut-down cancellation
+        XCTAssertEqual(setup.players[0].stopCount, 1)
+        XCTAssertTrue(obsolete.cancelled)
+        XCTAssertEqual(setup.events, [true, false])
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 2 }
+        await obsolete.emitAudio()
+        obsolete.fail(.connection)
+        obsolete.finishRemote()
+        XCTAssertEqual(setup.players[0].appended, 1)
+        XCTAssertEqual(setup.players.count, 1, "Late chunks must not construct a player for the new turn")
+        XCTAssertTrue(setup.warnings.compactMap { $0 }.isEmpty)
+        setup.speech.cancel()
+    }
+
+    func testEmptyFinalAnswerStopsWithoutFinishingRemoteOrSpokenAudio() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.speech.complete(finalText: "")
+        XCTAssertNil(setup.speech.turnID)
+        XCTAssertTrue(setup.provider.sessions[0].cancelled)
+        XCTAssertTrue(setup.players.isEmpty, "Silent turns never create an audio engine")
+    }
+
+    func testProviderFailureDoesNotBecomeCodexFailure() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.provider.sessions[0].fail(.connection)
+        XCTAssertNil(setup.speech.turnID)
+        XCTAssertEqual(setup.warnings.compactMap { $0 }, [SpeechFailure.connection.userMessage])
+        XCTAssertTrue(setup.players.isEmpty)
+    }
+
+    func testCancellationDuringLateProviderConnectionRejectsStaleSession() async {
+        let provider = FakeSpeechProvider()
+        provider.connectDelay = .milliseconds(110)
+        let setup = setupSpeech(provider: provider)
+        setup.speech.begin()
+        setup.speech.cancel()
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(setup.speech.turnID)
+        XCTAssertTrue(setup.players.isEmpty)
+        XCTAssertTrue(setup.provider.sessions.isEmpty || setup.provider.sessions[0].cancelled)
+    }
+
+    func testWordBoundaryTimerEmitsWithoutWaitingForFinalAnswer() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.speech.receive(delta: "This fairly long and meaningful phrase should be spoken promptly even if the model is not using punctuation yet")
+        await wait { setup.provider.sessions[0].messages.count > 0 }
+        XCTAssertEqual(setup.provider.sessions[0].finishCount, 0)
+        setup.speech.cancel()
+    }
+
+    func testRemoteFinalWithoutAudioReportsSpeechOnlyWarning() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.speech.complete(finalText: "A short but complete text answer.")
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        setup.provider.sessions[0].finishRemote()
+        XCTAssertEqual(setup.warnings.compactMap { $0 }, [SpeechFailure.invalidAudio.userMessage])
+        XCTAssertTrue(setup.players.isEmpty)
+        XCTAssertNil(setup.speech.turnID)
+    }
+
+    func testLengthWarningIsPublishedOnlyOnceAcrossManyDeltas() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.receive(delta: String(repeating: "word ", count: 1400))
+        setup.speech.receive(delta: String(repeating: "extra ", count: 100))
+        XCTAssertEqual(setup.warnings.compactMap { $0 }.filter { $0.contains("limited") }.count, 1)
+        setup.speech.cancel()
+    }
+
+    private func setupSpeech(provider: FakeSpeechProvider = FakeSpeechProvider()) -> TestSpeech {
+        let setup = TestSpeech(provider: provider)
+        setup.speech = SpeechCoordinator(
+            makeProvider: { setup.provider },
+            makePlayer: { playing, failure in
+                let player = FakeSpeechPlayer(onPlaying: playing, onFailure: failure)
+                setup.players.append(player)
+                return player
+            },
+            onPlaying: { setup.events.append($0) },
+            onWarning: { setup.warnings.append($0) }
+        )
+        return setup
+    }
+
+    private func wait(_ condition: @escaping @MainActor () -> Bool,
+                      file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<100 {
+            if condition() { return }
+            try? await Task.sleep(for: .milliseconds(15))
+        }
+        XCTFail("Condition never became true", file: file, line: line)
+    }
+}
+
+@MainActor
+private final class TestSpeech {
+    let provider: FakeSpeechProvider
+    var speech: SpeechCoordinator!
+    var players = [FakeSpeechPlayer]()
+    var events = [Bool]()
+    var warnings = [String?]()
+    init(provider: FakeSpeechProvider) { self.provider = provider }
+}
+
+@MainActor
+private final class FakeSpeechProvider: SpeechStreamingProvider {
+    var sessions = [FakeSpeechSession]()
+    var connectDelay: Duration = .zero
+    func connect(onAudio: @escaping @MainActor (Data) async -> Void,
+                 onFinished: @escaping @MainActor () -> Void,
+                 onFailure: @escaping @MainActor (SpeechFailure) -> Void)
+        async throws -> any SpeechTextSession {
+        if connectDelay > .zero { try? await Task.sleep(for: connectDelay) }
+        let session = FakeSpeechSession(onAudio: onAudio, onFinished: onFinished, onFailure: onFailure)
+        sessions.append(session)
+        return session
+    }
+}
+
+@MainActor
+private final class FakeSpeechSession: SpeechTextSession {
+    struct Message { let text: String; let flush: Bool }
+    var messages = [Message]()
+    var finishCount = 0
+    var cancelled = false
+    let onAudio: @MainActor (Data) async -> Void
+    let onFinished: @MainActor () -> Void
+    let onFailure: @MainActor (SpeechFailure) -> Void
+    init(onAudio: @escaping @MainActor (Data) async -> Void,
+         onFinished: @escaping @MainActor () -> Void,
+         onFailure: @escaping @MainActor (SpeechFailure) -> Void) {
+        self.onAudio = onAudio
+        self.onFinished = onFinished
+        self.onFailure = onFailure
+    }
+    func send(_ text: String, flush: Bool) async throws { messages.append(.init(text: text, flush: flush)) }
+    func finish() async throws { finishCount += 1 }
+    func cancel() { cancelled = true }
+    func emitAudio() async { await onAudio(Data(repeating: 1, count: 4_800)) }
+    func finishRemote() { onFinished() }
+    func fail(_ reason: SpeechFailure) { onFailure(reason) }
+}
+
+@MainActor
+private final class FakeSpeechPlayer: SpeechAudioPlaying {
+    let onPlaying: @MainActor (Bool) -> Void
+    let onFailure: @MainActor (SpeechFailure) -> Void
+    var appended = 0
+    var stopCount = 0
+    var finishCount = 0
+    init(onPlaying: @escaping @MainActor (Bool) -> Void,
+         onFailure: @escaping @MainActor (SpeechFailure) -> Void) {
+        self.onPlaying = onPlaying
+        self.onFailure = onFailure
+    }
+    func appendPCM(_ bytes: Data) async throws {
+        appended += 1
+        if appended == 1 { onPlaying(true) }
+    }
+    func finish() throws { finishCount += 1 }
+    func stop() { stopCount += 1; if appended > 0 { onPlaying(false) } }
+    func completePlayback() { onPlaying(false) }
+}

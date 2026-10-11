@@ -368,6 +368,11 @@ final class CodexAgentCoordinator {
         didSet { publish(display) }
     }
     private let publish: @MainActor (CodexAgentDisplay) -> Void
+    /// Unthrottled text events are independent of the UI's 75 ms render batching.
+    /// Speech must never infer deltas by comparing accumulated UI strings.
+    private let onRawDelta: @MainActor (String) -> Void
+    private let onCompleted: @MainActor (String) -> Void
+    private let onFailed: @MainActor () -> Void
     private let makeWorker: @MainActor () -> any CodexRunning
     private let defaults: UserDefaults
     private var dismissTask: Task<Void, Never>?
@@ -379,9 +384,15 @@ final class CodexAgentCoordinator {
     init(
         defaults: UserDefaults = .standard,
         makeWorker: @escaping @MainActor () -> any CodexRunning = { CodexAppServer() },
+        onRawDelta: @escaping @MainActor (String) -> Void = { _ in },
+        onCompleted: @escaping @MainActor (String) -> Void = { _ in },
+        onFailed: @escaping @MainActor () -> Void = {},
         publish: @escaping @MainActor (CodexAgentDisplay) -> Void
     ) {
         self.publish = publish
+        self.onRawDelta = onRawDelta
+        self.onCompleted = onCompleted
+        self.onFailed = onFailed
         self.makeWorker = makeWorker
         self.defaults = defaults
         threadID = defaults.string(forKey: "companionCodexThread")
@@ -419,6 +430,7 @@ final class CodexAgentCoordinator {
                 display.answer = result.text
                 display.threadID = result.threadID
                 display.phase = .completed
+                onCompleted(result.text)
                 trace?.event(.codexCompleted)
                 trace?.event(.interactionCompleted)
                 scheduleDismissal(after: 25, generation: current)
@@ -428,6 +440,7 @@ final class CodexAgentCoordinator {
                 flushDeltas()
                 display.phase = .failed
                 display.error = (error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage
+                onFailed()
                 trace?.event(.interactionFailed,
                              failure: (error as? CodexAgentError ?? .launchFailed).traceFailure)
                 scheduleDismissal(after: 20, generation: current)
@@ -438,6 +451,7 @@ final class CodexAgentCoordinator {
 
     private func receive(delta: String, generation: Int) {
         guard self.generation == generation else { return }
+        if !delta.isEmpty { onRawDelta(delta) }
         if firstTokenGeneration != generation, !delta.isEmpty {
             firstTokenGeneration = generation
             currentTrace?.event(.codexFirstToken)

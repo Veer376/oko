@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -26,7 +26,11 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == native-mic ]]; then
+if [[ "$mode" == native-speech ]]; then
+  # Explicit opt-in to a brief real speaker tone. Never runs in ordinary suites.
+  COMPANION_SPEECH_SMOKE=1 xcodebuild test "${options[@]}" CODE_SIGNING_ALLOWED=NO \
+    -only-testing:MacVoiceCompanionTests/NativeSpeechSmokeTests
+elif [[ "$mode" == native-mic ]]; then
   # Explicit human-triggered hardware check. The test itself skips unless the
   # test host is already authorized; it never calls requestAccess or uploads audio.
   echo "Opt-in microphone smoke test (requires the test host to be authorized)."
@@ -35,7 +39,7 @@ if [[ "$mode" == native-mic ]]; then
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests; do
+    for suite in VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi
