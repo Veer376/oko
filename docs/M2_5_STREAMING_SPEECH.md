@@ -32,6 +32,10 @@ For an explicitly opt-in speaker-output smoke test, run the commands below. It e
 
     ./scripts/test-integration.sh native-speech
 
+For a separate opt-in live ElevenLabs network test (one short billed synthesis, with audio discarded rather than played), run:
+
+    ./scripts/test-integration.sh live-elevenlabs
+
 The deterministic suite covers phrase ordering, no duplicate final text, provider frame decoding, PCM decoding, late callbacks, cancellation, empty response and provider failure. Passing them does not validate a real paid provider connection, output device behavior or physical latency.
 
 ### Manual signed-app acceptance (not completed by the automated suite)

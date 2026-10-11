@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-elevenlabs) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -26,16 +26,52 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == native-speech ]]; then
-  # Explicit opt-in to a brief real speaker tone. Never runs in ordinary suites.
-  COMPANION_SPEECH_SMOKE=1 xcodebuild test "${options[@]}" CODE_SIGNING_ALLOWED=NO \
-    -only-testing:MacVoiceCompanionTests/NativeSpeechSmokeTests
-elif [[ "$mode" == native-mic ]]; then
-  # Explicit human-triggered hardware check. The test itself skips unless the
-  # test host is already authorized; it never calls requestAccess or uploads audio.
-  echo "Opt-in microphone smoke test (requires the test host to be authorized)."
-  COMPANION_NATIVE_MIC_SMOKE=1 xcodebuild test "${options[@]}" \
-    -only-testing:MacVoiceCompanionTests/NativeMicrophoneSmokeTests
+if [[ "$mode" == live-elevenlabs || "$mode" == native-speech || "$mode" == native-mic ]]; then
+  # Xcode does NOT propagate shell environment variables to the launched test
+  # host. Inject only the opt-in flag into a temporary .xctestrun next to its
+  # built products. Never inject API secrets (the app reads its existing env file).
+  case "$mode" in
+    live-elevenlabs)
+      flag=COMPANION_RUN_LIVE_ELEVENLABS_TEST
+      suite=ElevenLabsLiveSmokeTests
+      echo "Opt-in ElevenLabs network smoke test (one short billed synthesis; audio discarded)."
+      ;;
+    native-speech)
+      flag=COMPANION_SPEECH_SMOKE
+      suite=NativeSpeechSmokeTests
+      echo "Opt-in speaker smoke test (emits a brief audible tone)."
+      ;;
+    native-mic)
+      flag=COMPANION_NATIVE_MIC_SMOKE
+      suite=NativeMicrophoneSmokeTests
+      echo "Opt-in microphone smoke test (requires pre-authorized input; no permission prompts)."
+      ;;
+  esac
+
+  xcodebuild build-for-testing "${options[@]}" CODE_SIGNING_ALLOWED=NO
+  products="$derived/Build/Products"
+  original=$(find "$products" -maxdepth 1 -name 'MacVoiceCompanion*.xctestrun' -print -quit)
+  [[ -n "$original" ]] || { echo "Xcode did not generate an .xctestrun plan." >&2; exit 1; }
+  temporary=$(mktemp "$products/.companion-opt-in.XXXXXX.xctestrun")
+  trap 'rm -f "$temporary"' EXIT
+  python3 - "$original" "$temporary" "$flag" <<'PY'
+import plistlib
+import sys
+
+source, destination, flag = sys.argv[1:]
+with open(source, "rb") as handle:
+    plan = plistlib.load(handle)
+for configuration in plan["TestConfigurations"]:
+    for target in configuration.get("TestTargets", []):
+        target.setdefault("EnvironmentVariables", {})[flag] = "1"
+        target.setdefault("TestingEnvironmentVariables", {})[flag] = "1"
+with open(destination, "wb") as handle:
+    plistlib.dump(plan, handle)
+PY
+  xcodebuild test-without-building \
+    -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
+    -parallel-testing-enabled NO \
+    "-only-testing:MacVoiceCompanionTests/$suite"
 else
   selectors=()
   if [[ "$mode" == automated ]]; then

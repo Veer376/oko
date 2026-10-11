@@ -43,6 +43,7 @@
 		A91AC0703774858D2A303200 /* CompanionContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0CCE30A51EFF6DF68EB1B31 /* CompanionContentView.swift */; };
 		A9A7697374F6E42454AD6E51 /* ModifierShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A071B1F9E6D1F70EAAE1DD /* ModifierShortcut.swift */; };
 		A9A9D0840784D933E64B244A /* CodexAgentCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DD5FD63DAC6119B1DE0A8AD /* CodexAgentCoordinatorTests.swift */; };
+		B40138AA1FDE1245D2F4AB7F /* ElevenLabsLiveSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6BF9C6D1AF8A714E90E198 /* ElevenLabsLiveSmokeTests.swift */; };
 		B4474CF6C236C5765017F1E6 /* PillPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F059A779655EA61C39FE0B /* PillPanelController.swift */; };
 		B6CC943F36C053BA024B8C98 /* NativeMicrophoneSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F98CDE6AC9E2BFFD6F90447 /* NativeMicrophoneSmokeTests.swift */; };
 		B731384A332905770918ED5E /* MicrophoneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */; };
@@ -115,6 +116,7 @@
 		96DCB3C109DC7D658D200E29 /* SpeechTextSegmenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechTextSegmenter.swift; sourceTree = "<group>"; };
 		99A071B1F9E6D1F70EAAE1DD /* ModifierShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierShortcut.swift; sourceTree = "<group>"; };
 		9B7A1E1A2ACFD99737A9E4F0 /* PCM16LittleEndianTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCM16LittleEndianTests.swift; sourceTree = "<group>"; };
+		9C6BF9C6D1AF8A714E90E198 /* ElevenLabsLiveSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsLiveSmokeTests.swift; sourceTree = "<group>"; };
 		A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptAssembler.swift; sourceTree = "<group>"; };
 		B3F059A779655EA61C39FE0B /* PillPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillPanelController.swift; sourceTree = "<group>"; };
 		B756C71AD03819EF048D002C /* GeminiLiveProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveProvider.swift; sourceTree = "<group>"; };
@@ -195,6 +197,7 @@
 				4DD5FD63DAC6119B1DE0A8AD /* CodexAgentCoordinatorTests.swift */,
 				134C67BFC9C967970D63DFDA /* CodexProtocolTests.swift */,
 				C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */,
+				9C6BF9C6D1AF8A714E90E198 /* ElevenLabsLiveSmokeTests.swift */,
 				71278C552CFA78919B2B8DA3 /* ElevenLabsSpeechProviderTests.swift */,
 				8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */,
 				F8AB49C5F830759FA57D347D /* GroqAndAudioPipelineTests.swift */,
@@ -346,6 +349,7 @@
 				A9A9D0840784D933E64B244A /* CodexAgentCoordinatorTests.swift in Sources */,
 				0F68D7E299A1D2FA3B2F81CD /* CodexProtocolTests.swift in Sources */,
 				5ED0FD8638E67C29EAF2E3C3 /* CompanionIntegrationTests.swift in Sources */,
+				B40138AA1FDE1245D2F4AB7F /* ElevenLabsLiveSmokeTests.swift in Sources */,
 				DE7A2328767215E8460BBC06 /* ElevenLabsSpeechProviderTests.swift in Sources */,
 				9870140337A990811113E90C /* GeminiLiveTests.swift in Sources */,
 				00739E03A47B69A5C6EECAAE /* GroqAndAudioPipelineTests.swift in Sources */,
