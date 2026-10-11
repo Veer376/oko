@@ -6,6 +6,8 @@
 - **Unconfirmed causes:** Different signing identities (Xcode development vs ad-hoc test builds) may explain permission prompts. `AVAudioEngineConfigurationChange` currently ends capture without recovery.
 - **Follow-up:** Keep signing consistent; distinguish permission failures from audio interruptions; log input-device changes and attempt safe recovery. See `Sources/Voice/MicrophoneCapture.swift` and `~/Library/Application Support/MacVoiceCompanion/Diagnostics/interactions.jsonl`.
 
-## Deferred runtime integration tests
+## Integration testing (2026-10-11)
 
-- **Open, after voice lifecycle work:** Verify real macOS microphone permission/reconfiguration and rapid press/release; exercise Gemini/Codex interruption, pill scrolling/focus, display-edge movement, and sleep/wake. Unit tests with fake hardware do not validate these OS-level interactions.
+- **Implemented:** Automated Gemini/Groq → Codex lifecycle tests, native panel tests, and simulated macOS session-event tests. Run via `scripts/test-integration.sh`.
+- **Verified:** 112 tests executed, 0 failures, 2 intentional skips; Release build passed.
+- **Still unverified:** Real microphone device changes, physical sleep/wake, cross-display pointer behavior, and consistently signed-app permission handling. See `docs/INTEGRATION_TESTING.md`.
