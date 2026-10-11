@@ -23,6 +23,7 @@
 		5158983A13CF1ECAA22B8626 /* GeminiLiveProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B756C71AD03819EF048D002C /* GeminiLiveProvider.swift */; };
 		517304152221E4A9CCF59EB3 /* InteractionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */; };
 		56C1FA3C9E3AFC34FF698143 /* InteractionTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284309648546DEE1D19355EA /* InteractionTraceTests.swift */; };
+		56E9F7B7E4B1AD364574A12D /* VoiceCaptureLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47583348910CDB1E7740FDC1 /* VoiceCaptureLifecycle.swift */; };
 		5B5B1F1E9416CC41215745CD /* TranscriptAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */; };
 		5ED0FD8638E67C29EAF2E3C3 /* CompanionIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */; };
 		7E74F0EB9BDC2E37BF5407DE /* PillLiquidBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92398DC77A7FA9234F5E549F /* PillLiquidBridge.swift */; };
@@ -41,6 +42,7 @@
 		E5E719A99EFD5C6654DE91BB /* TranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */; };
 		E766C8F9841981D77A76061A /* PillFollowGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7802419E79EE0F0651492A2F /* PillFollowGeometry.swift */; };
 		EAACEC155CE40C907DFCA14D /* GeminiVoiceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F440347CE51011494E16355 /* GeminiVoiceController.swift */; };
+		EAEF808FD49E28F52299140B /* VoiceCaptureLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E533E91EE3A0E4B75374D5BD /* VoiceCaptureLifecycleTests.swift */; };
 		ED11523AC95ECD25C8342C31 /* InteractionStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */; };
 		F2663595DD353CD776A46BF7 /* PillFollowGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECC9D3E39030E29914904C6 /* PillFollowGeometryTests.swift */; };
 /* End PBXBuildFile section */
@@ -67,6 +69,7 @@
 		1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneCapture.swift; sourceTree = "<group>"; };
 		2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelsTests.swift; sourceTree = "<group>"; };
 		284309648546DEE1D19355EA /* InteractionTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTraceTests.swift; sourceTree = "<group>"; };
+		47583348910CDB1E7740FDC1 /* VoiceCaptureLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycle.swift; sourceTree = "<group>"; };
 		4DD5FD63DAC6119B1DE0A8AD /* CodexAgentCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAgentCoordinatorTests.swift; sourceTree = "<group>"; };
 		53070D839DF441E252ECCBDA /* PillMotionDirectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillMotionDirectorTests.swift; sourceTree = "<group>"; };
 		5EB990E98388E9C6C372F212 /* CompanionPillTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPillTokens.swift; sourceTree = "<group>"; };
@@ -90,6 +93,7 @@
 		CC3975F31E6F6A6AFA693348 /* InteractionTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTrace.swift; sourceTree = "<group>"; };
 		D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacVoiceCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D0CCE30A51EFF6DF68EB1B31 /* CompanionContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionContentView.swift; sourceTree = "<group>"; };
+		E533E91EE3A0E4B75374D5BD /* VoiceCaptureLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycleTests.swift; sourceTree = "<group>"; };
 		E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacVoiceCompanionApp.swift; sourceTree = "<group>"; };
 		EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionProvider.swift; sourceTree = "<group>"; };
 		EC555289E506EE8D6598FC44 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
@@ -125,6 +129,7 @@
 				1DB9BCFD127D366982733DBC /* MicrophoneCapture.swift */,
 				A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */,
 				EB723C93F2CBEACD6465B345 /* TranscriptionProvider.swift */,
+				47583348910CDB1E7740FDC1 /* VoiceCaptureLifecycle.swift */,
 				8148EFEF3E90D7F8A907C4EC /* VoiceSessionController.swift */,
 			);
 			path = Voice;
@@ -163,6 +168,7 @@
 				727DF17F43F651E85022ED91 /* ModifierShortcutTests.swift */,
 				0ECC9D3E39030E29914904C6 /* PillFollowGeometryTests.swift */,
 				53070D839DF441E252ECCBDA /* PillMotionDirectorTests.swift */,
+				E533E91EE3A0E4B75374D5BD /* VoiceCaptureLifecycleTests.swift */,
 				2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */,
 			);
 			path = Tests;
@@ -288,6 +294,7 @@
 				1259315B76C395E715820030 /* ModifierShortcutTests.swift in Sources */,
 				F2663595DD353CD776A46BF7 /* PillFollowGeometryTests.swift in Sources */,
 				1849D9206535007DD787FC9F /* PillMotionDirectorTests.swift in Sources */,
+				EAEF808FD49E28F52299140B /* VoiceCaptureLifecycleTests.swift in Sources */,
 				D71B94DA292633DC6FF12786 /* VoiceModelsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -320,6 +327,7 @@
 				BDE32229F0E765521EEA94E4 /* ResponseHotkeyMonitor.swift in Sources */,
 				5B5B1F1E9416CC41215745CD /* TranscriptAssembler.swift in Sources */,
 				E5E719A99EFD5C6654DE91BB /* TranscriptionProvider.swift in Sources */,
+				56E9F7B7E4B1AD364574A12D /* VoiceCaptureLifecycle.swift in Sources */,
 				A10DD99DD719847668E005BE /* VoiceSessionController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

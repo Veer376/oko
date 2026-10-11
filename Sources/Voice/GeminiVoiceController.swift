@@ -11,16 +11,15 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private var loggedFirstInterim = false
     private var loggedFirstFinal = false
     private let recorder: any VoiceCapturing
+    private let capture: VoiceCaptureLifecycle
     private let provider: any LiveTranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
     private let onFinalTranscript: @MainActor (String) -> Void
     private(set) var display = VoiceDisplay() {
         didSet { publish(display) }
     }
-    private(set) var sessionID: UUID?
-    private var held = false
-    private var captureReady = false
-    private var audioDelivered = false
+    var sessionID: UUID? { capture.sessionID }
+    private var held: Bool { capture.isHeld }
     private var hasSignal = false
     private var channel: (any LiveTranscriptionChannel)?
     private var transcript = LiveTranscriptAccumulator()
@@ -28,12 +27,9 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private var pendingBytes = 0
     private var queuedAudioBytes = 0
     private let maxPendingBytes = 9 * 16_000 * 2
-    private var recorderTask: Task<Void, Never>?
     private var connectTask: Task<(any LiveTranscriptionChannel)?, Never>?
     private var senderTask: Task<Void, Never>?
     private var finishingTask: Task<Void, Never>?
-    private var watchdog: Task<Void, Never>?
-    private var dismissal: Task<Void, Never>?
 
     init(
         recorder: any VoiceCapturing,
@@ -42,6 +38,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.recorder = recorder
+        self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
         self.publish = publish
         self.onFinalTranscript = onFinalTranscript
@@ -61,9 +58,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         loggedFirstFinal = false
         trace?.event(.voicePreparing)
         trace?.event(.transcriptionConnecting)
-        let id = UUID()
-        sessionID = id
-        held = true
+        let id = capture.begin()
         display = VoiceDisplay(
             phase: .preparing,
             warning: "Connecting to Gemini Live…",
@@ -73,33 +68,13 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             fail(id, problem.userMessage, reason: problem.traceFailure)
             return
         }
-        recorderTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await recorder.start(sessionID: id) { [weak self] event in
-                    self?.receiveAudio(event, id: id)
-                }
-                guard sessionID == id, held, !Task.isCancelled else {
-                    recorder.abort(sessionID: id)
-                    return
-                }
-                captureReady = true
-                display.microphoneActive = true
-                watchdog = Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(2.5))
-                    guard !Task.isCancelled else { return }
-                    self?.checkFirstFrames(id)
-                }
-            } catch is CancellationError {
-                return
-            } catch let error as MicrophoneError {
-                guard sessionID == id, held else { return }
-                fail(id, error.message, reason: error.traceFailure)
-            } catch {
-                guard sessionID == id, held else { return }
-                fail(id, MicrophoneError.startFailed.message, reason: .microphoneStartupFailed)
-            }
-        }
+        capture.start(id: id, onEvent: { [weak self] event in
+            self?.receiveAudio(event, id: id)
+        }, onReady: { [weak self] in
+            self?.display.microphoneActive = true
+        }, onFailure: { [weak self] error in
+            self?.fail(id, error.message, reason: error.traceFailure)
+        })
         connectTask = Task { [weak self] in
             guard let self else { return nil }
             do {
@@ -112,7 +87,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 }
                 channel = opened
                 trace?.event(.transcriptionConnected)
-                if audioDelivered, hasSignal, held {
+                if capture.hasFrames, hasSignal, held {
                     display.phase = .listening
                 }
                 display.warning = nil
@@ -130,16 +105,11 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     func release() {
         guard held, let id = sessionID else { return }
         trace?.event(.transcriptionFinalizing)
-        held = false
-        watchdog?.cancel()
-        recorderTask?.cancel()
-        guard captureReady else {
+        guard capture.release(id: id) else {
             fail(id, "Released before microphone became ready. Try again.",
                  reason: .microphoneStartupFailed)
             return
         }
-        // Hardware stops synchronously at key-up, never after a WebSocket call.
-        recorder.halt(sessionID: id)
         display.microphoneActive = false
         display.phase = .finalizing
         display.warning = "Finishing live transcription…"
@@ -200,7 +170,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     }
 
     private func receiveAudio(_ event: MicrophoneEvent, id: UUID) {
-        guard sessionID == id, held else { return }
+        guard capture.acceptsInput(id) else { return }
         switch event {
         case .failure(let error):
             trace?.event(.microphoneInterrupted, failure: error.traceFailure)
@@ -215,7 +185,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 loggedFirstSignal = true
                 trace?.event(.microphoneFirstSignal)
             }
-            audioDelivered = true
+            capture.markFrames(id: id)
             hasSignal = hasSignal || signal
             display.elapsed = duration
             display.signalLevel = rms
@@ -288,50 +258,36 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         }
     }
 
-    private func checkFirstFrames(_ id: UUID) {
-        guard sessionID == id, held, !audioDelivered else { return }
-        fail(id, MicrophoneError.noSamples.message, reason: .microphoneNoSamples)
-    }
-
     private func scheduleDismissal(_ id: UUID, seconds: Double) {
-        dismissal?.cancel()
-        dismissal = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled, let self, sessionID == id, !held else { return }
-            display.phase = .idle
+        capture.dismiss(after: seconds, id: id) { [weak self] in
+            self?.display.phase = .idle
         }
     }
 
     private func fail(_ id: UUID, _ message: String, reason: TraceFailure = .unknown) {
-        guard sessionID == id else { return }
+        guard capture.fail(id: id) else { return }
         trace?.event(.interactionFailed, failure: reason)
-        cancelCurrent()
+        cancelProviderTasks()
         display.phase = .failed
         display.microphoneActive = false
         display.provisional = !display.transcript.isEmpty
         display.warning = message
-        // Retain the failure status long enough for the user to read it.
-        sessionID = id
+        // Capture lifecycle retains failure identity for dismissal and rejects stale events.
         scheduleDismissal(id, seconds: 12)
     }
 
     private func cancelCurrent() {
-        let previous = sessionID
-        sessionID = nil
-        held = false
-        captureReady = false
-        audioDelivered = false
+        capture.cancel()
+        cancelProviderTasks()
+    }
+
+    private func cancelProviderTasks() {
         hasSignal = false
-        recorderTask?.cancel()
         connectTask?.cancel()
         senderTask?.cancel()
         finishingTask?.cancel()
-        watchdog?.cancel()
-        dismissal?.cancel()
-        if let previous { recorder.abort(sessionID: previous) }
         if let channel { Task { await channel.cancel() } }
         channel = nil
-        recorderTask = nil
         connectTask = nil
         senderTask = nil
         finishingTask = nil

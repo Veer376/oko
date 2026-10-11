@@ -55,6 +55,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private var loggedFirstFrames = false
     private var loggedFirstSignal = false
     private let recorder: any VoiceCapturing
+    private let capture: VoiceCaptureLifecycle
     private let provider: any TranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
     private let onFinalTranscript: @MainActor (String) -> Void
@@ -62,18 +63,13 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private(set) var display = VoiceDisplay() {
         didSet { publish(display) }
     }
-    private(set) var currentSession: UUID?
-    private var held = false
-    private var engineStarted = false
-    private var framesReceived = false
+    var currentSession: UUID? { capture.sessionID }
+    private var held: Bool { capture.isHeld }
     private var assembler = TranscriptAssembler()
     private var policy = PreviewPolicy()
     private var previewInFlight = false
-    private var startTask: Task<Void, Never>?
     private var previewTask: Task<Void, Never>?
     private var finishTask: Task<Void, Never>?
-    private var watchdogTask: Task<Void, Never>?
-    private var dismissalTask: Task<Void, Never>?
 
     init(
         recorder: any VoiceCapturing,
@@ -82,6 +78,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         self.recorder = recorder
+        self.capture = VoiceCaptureLifecycle(recorder: recorder)
         self.provider = provider
         self.publish = publish
         self.onFinalTranscript = onFinalTranscript
@@ -98,68 +95,36 @@ final class VoiceSessionController: VoiceInteractionHandling {
         loggedFirstFrames = false
         loggedFirstSignal = false
         trace?.event(.voicePreparing)
-        let id = UUID()
-        currentSession = id
-        held = true
+        let id = capture.begin()
         assembler = TranscriptAssembler()
         policy = PreviewPolicy()
         previewInFlight = false
-        framesReceived = false
-        engineStarted = false
         display = VoiceDisplay(phase: .preparing)
         if let issue = provider.configurationIssue {
             fail(id: id, message: issue.userMessage, reason: issue.traceFailure)
             return
         }
 
-        startTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await recorder.start(sessionID: id) { [weak self] event in
-                    self?.handle(event, for: id)
-                }
-                guard currentSession == id, held, !Task.isCancelled else {
-                    recorder.abort(sessionID: id)
-                    return
-                }
-                engineStarted = true
-                display.microphoneActive = true
-                watchdogTask = Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(2.5))
-                    guard !Task.isCancelled else { return }
-                    self?.checkMicrophoneStartup(id: id)
-                }
-            } catch is CancellationError {
-                // Expected when the user releases before permission/start completes.
-            } catch let error as MicrophoneError {
-                guard currentSession == id, held else { return }
-                fail(id: id, message: error.message, reason: error.traceFailure)
-            } catch {
-                guard currentSession == id, held else { return }
-                fail(id: id, message: MicrophoneError.startFailed.message,
-                     reason: .microphoneStartupFailed)
-            }
-        }
+        capture.start(id: id, onEvent: { [weak self] event in
+            self?.handle(event, for: id)
+        }, onReady: { [weak self] in
+            self?.display.microphoneActive = true
+        }, onFailure: { [weak self] error in
+            self?.fail(id: id, message: error.message, reason: error.traceFailure)
+        })
     }
 
     func release() {
         guard held, let id = currentSession else { return }
         trace?.event(.transcriptionFinalizing)
-        held = false
-        startTask?.cancel()
-        watchdogTask?.cancel()
         previewTask?.cancel()
         previewInFlight = false
-        if !engineStarted {
-            recorder.abort(sessionID: id)
+        if !capture.release(id: id) {
             display.microphoneActive = false
-            display.phase = .failed
-            display.warning = "Released before microphone became ready. Try again."
-            scheduleDismissal(id: id, after: 8)
+            fail(id: id, message: "Released before microphone became ready. Try again.",
+                 reason: .microphoneStartupFailed)
             return
         }
-        // Must release hardware immediately, before file serialization or any network await.
-        recorder.halt(sessionID: id)
         display.microphoneActive = false
         display.phase = .finalizing
         display.provisional = !assembler.previewText.isEmpty
@@ -210,7 +175,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
     }
 
     private func handle(_ event: MicrophoneEvent, for id: UUID) {
-        guard currentSession == id, held else { return }
+        guard capture.acceptsInput(id) else { return }
         switch event {
         case .failure(let error):
             trace?.event(.microphoneInterrupted, failure: error.traceFailure)
@@ -225,7 +190,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
                 loggedFirstSignal = true
                 trace?.event(.microphoneFirstSignal)
             }
-            framesReceived = true
+            capture.markFrames(id: id)
             var next = display
             next.elapsed = duration
             next.signalLevel = rms
@@ -291,12 +256,6 @@ final class VoiceSessionController: VoiceInteractionHandling {
         }
     }
 
-    private func checkMicrophoneStartup(id: UUID) {
-        guard currentSession == id, held, !framesReceived else { return }
-        fail(id: id, message: MicrophoneError.noSamples.message,
-             reason: .microphoneNoSamples)
-    }
-
     func interruptForLimit() {
         guard held, let id = currentSession else { return }
         fail(id: id, message: MicrophoneError.tooLong.message,
@@ -304,15 +263,10 @@ final class VoiceSessionController: VoiceInteractionHandling {
     }
 
     private func fail(id: UUID, message: String, reason: TraceFailure = .unknown) {
-        guard currentSession == id else { return }
+        guard capture.fail(id: id) else { return }
         trace?.event(.interactionFailed, failure: reason)
-        held = false
-        startTask?.cancel()
         previewTask?.cancel()
         finishTask?.cancel()
-        watchdogTask?.cancel()
-        recorder.abort(sessionID: id)
-        engineStarted = false
         display.microphoneActive = false
         display.provisional = !display.transcript.isEmpty
         display.phase = .failed
@@ -321,10 +275,8 @@ final class VoiceSessionController: VoiceInteractionHandling {
     }
 
     private func scheduleDismissal(id: UUID, after seconds: Double) {
-        dismissalTask?.cancel()
-        dismissalTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled, let self, currentSession == id, !held else { return }
+        capture.dismiss(after: seconds, id: id) { [weak self] in
+            guard let self else { return }
             // Keep transcript/error in the menu through AppCoordinator; only hide the overlay.
             var next = display
             next.phase = .idle
@@ -333,20 +285,10 @@ final class VoiceSessionController: VoiceInteractionHandling {
     }
 
     private func cancelCurrent() {
-        let oldSession = currentSession
-        startTask?.cancel()
         previewTask?.cancel()
         finishTask?.cancel()
-        watchdogTask?.cancel()
-        dismissalTask?.cancel()
-        startTask = nil
         previewTask = nil
         finishTask = nil
-        watchdogTask = nil
-        dismissalTask = nil
-        held = false
-        engineStarted = false
-        if let oldSession { recorder.abort(sessionID: oldSession) }
-        currentSession = nil
+        capture.cancel()
     }
 }
