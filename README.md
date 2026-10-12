@@ -1,6 +1,6 @@
 # Mac Voice Companion
 
-Status: M2 Codex streamed-answer prototype implemented and verified against the local App Server (October 10, 2026). M1 live dictation has been user-tested; the new microphone-to-Codex desktop loop still needs hands-on acceptance. Working name is not a brand decision.
+Status: Codex client foundation implemented (October 12, 2026): isolated runtime home, persistent process, queued chat turns and explicit Stop. Signed-app login and real agent-work acceptance remain pending. Working name is not a brand decision.
 
 ## Purpose
 Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release, receive a streamed answer, optionally spoken aloud. A stable snapshot of the initial app/window accompanies the request. Later work may include browser/native action, task delegation, and cross-app memory.
@@ -23,6 +23,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
 - [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
+- [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
 - [M1 same-audio provider benchmarks — Groq/Gemini/Codex](docs/M1_AUDIO_BENCHMARK_2026-10-10.md)
 - [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
@@ -56,7 +57,9 @@ The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or
 
 ## Native M2 — Codex reasoning and streamed answers
 
-The final transcript now starts a **read-only Codex App Server conversation**, streaming responses into the floating pill. Follow-up questions resume the same Codex thread, a new PTT press interrupts the previous response, and the menu supports Stop, New Conversation, a typed test question and copying the full answer. The live Swift client was verified against the installed authenticated Codex CLI; actual microphone-to-answer desktop acceptance is pending.
+Final transcripts and typed input share one Codex conversation. Additional requests queue behind active work; a recording press alone no longer interrupts it. The client keeps a healthy server across turns and exposes Stop/Force stop, queue controls and New conversation. Development mode uses explicitly requested **full access**, with scratch as the working directory rather than a filesystem sandbox. Approval UI and screen context are future enhancements.
+
+Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/config.toml` and login. Use **Sign in to Companion's Codex** in the menu before submitting work. The installed `codex-cli 0.157.0` is the tested protocol target; model defaults are in the app-owned config. See the [current design and implementation record](docs/CODEX_CLIENT_DESIGN.md). The M2 guide below records the earlier read-only prototype and its historical validation.
 
 ![Rendered M2 answer overlay](docs/assets/pill-m2-preview.png)
 

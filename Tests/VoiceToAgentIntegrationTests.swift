@@ -115,14 +115,10 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         agent.newConversation()
     }
 
-    func testRapidNewPressInterruptsCodexAndIgnoresLateReply() async {
+    func testRapidNewPressQueuesNextTurnWithoutInterruptingCodex() async {
         let mic = IntegrationMicrophone()
         let original = IntegrationCodexWorker(reply: "Obsolete answer", paused: true)
-        let replacement = IntegrationCodexWorker(reply: "Current answer")
-        var workers = [original, replacement]
-        let agent = CodexAgentCoordinator(defaults: isolatedDefaults(), makeWorker: {
-            workers.removeFirst()
-        }) { _ in }
+        let agent = CodexAgentCoordinator(defaults: isolatedDefaults(), makeWorker: { original }) { _ in }
         let voice = VoiceSessionController(
             recorder: mic,
             provider: IntegrationGroqTranscriber(transcript: "Question"),
@@ -139,20 +135,20 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         voice.release()
         await wait { original.hasStarted && agent.display.phase == .working }
 
-        // Mirrors AppCoordinator.keyDown: interrupt an old answer before recording again.
-        agent.interrupt()
+        // Recording alone does not mean Stop Codex.
         voice.press()
         await wait { mic.started && voice.currentSession != previousID }
-        XCTAssertTrue(original.wasStopped)
+        XCTAssertFalse(original.wasStopped)
         mic.emit(.failure(.interrupted), for: previousID)
         XCTAssertNotEqual(voice.display.phase, .failed,
                           "Late events from the preceding press must not fail the new session")
         mic.emit(.frames(duration: 1.1, rms: 0.2, hasSignal: true))
         voice.release()
+        await wait { agent.display.queuedQuestions.count == 1 }
+        XCTAssertEqual(agent.display.phase, .working)
+        original.completeAndContinue()
         await wait { agent.display.phase == .completed }
-        original.emitLate("An obsolete streamed token")
-        try? await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(agent.display.answer, "Current answer")
+        XCTAssertEqual(agent.display.answer, "Obsolete answer")
         XCTAssertEqual(agent.display.phase, .completed)
         XCTAssertFalse(agent.display.answer.contains("obsolete"))
         voice.cancel()
@@ -271,7 +267,7 @@ private actor IntegrationLiveChannel: LiveTranscriptionChannel {
 @MainActor
 private final class IntegrationCodexWorker: CodexRunning {
     let reply: String
-    let paused: Bool
+    var paused: Bool
     private(set) var hasStarted = false
     private(set) var wasStopped = false
     private(set) var seenPrompt: String?
@@ -283,7 +279,7 @@ private final class IntegrationCodexWorker: CodexRunning {
         self.paused = paused
     }
 
-    func run(prompt: String, threadID: String?, onDelta: @escaping @MainActor (String) -> Void,
+    func run(prompt: String, threadID: String?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         seenPrompt = prompt
         hasStarted = true
@@ -297,6 +293,11 @@ private final class IntegrationCodexWorker: CodexRunning {
     }
 
     func emitLate(_ value: String) { callback?(value) }
+    func completeAndContinue() {
+        paused = false
+        let waiter = pending; pending = nil
+        waiter?.resume(returning: (reply, "integration-thread"))
+    }
     func stop() {
         wasStopped = true
         pending?.resume(throwing: CodexAgentError.interrupted)

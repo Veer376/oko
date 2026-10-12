@@ -1,5 +1,7 @@
 # M2 — Codex App Server answers (2026-10-10)
 
+**Historical milestone:** the current Codex foundation supersedes its per-turn process, read-only policy and interruption behavior. See [CODEX_CLIENT_DESIGN.md](CODEX_CLIENT_DESIGN.md) for the current implementation and acceptance status. Evidence below describes M2 as tested at that time.
+
 **Implementation:** finished as a read-only, text-answer vertical slice; Mac input-to-answer acceptance remains a separate end-to-end test.
 
 ## Purpose

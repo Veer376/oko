@@ -10,6 +10,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var speechWarning: String?
+    @Published private(set) var codexAccountMessage: String?
     @Published var speakResponses: Bool = (
         UserDefaults.standard.object(forKey: "speakResponses") as? Bool ?? true
     ) {
@@ -84,10 +85,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onWarning: { [weak self] warning in self?.speechWarning = warning }
     )
-    private lazy var agent = CodexAgentCoordinator(
+    private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         onRawDelta: { [weak self] delta in self?.speech.receive(delta: delta) },
         onCompleted: { [weak self] finalText in self?.speech.complete(finalText: finalText) },
         onFailed: { [weak self] in self?.speech.cancel() },
+        onStarted: { [weak self] in
+            guard let self else { return }
+            if speakResponses { speech.begin() } else { speech.cancel() }
+        },
         publish: { [weak self] next in
             guard let self else { return }
             agentDisplay = next
@@ -147,7 +152,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         speech.cancel()
-        agent.interrupt()
         beginTemporaryPillPresentation()
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
@@ -198,7 +202,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.resetHeldState()
         voice.cancel()
         speech.cancel()
-        agent.interrupt()
+        agent.resetRuntime()
         agent.dismiss()
         pillLifetime.resetTransient()
         refreshOverlay()
@@ -226,7 +230,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     func submitToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         beginTemporaryPillPresentation()
-        if speakResponses { speech.begin() } else { speech.cancel() }
         agent.submit(question, trace: activeTrace)
     }
 
@@ -237,7 +240,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             conversationID: conversationTraceID,
             provider: "codex", trigger: .typedQuestion
         )
-        if speakResponses { speech.begin() } else { speech.cancel() }
         agent.submit(question, trace: activeTrace)
     }
 
@@ -257,6 +259,25 @@ final class AppCoordinator: NSObject, ObservableObject {
         speech.cancel()
         agent.interrupt()
         refreshOverlay()
+    }
+
+    func resumeCodexQueue() { agent.resumeQueue() }
+    func clearCodexQueue() { agent.clearQueue() }
+    func signInToCodex() {
+        codexAccountMessage = "Opening Codex sign-in…"
+        Task {
+            do {
+                let url = try await agent.signIn()
+                NSWorkspace.shared.open(url)
+                codexAccountMessage = "Finish sign-in in your browser, then submit your request."
+            } catch {
+                codexAccountMessage = (error as? CodexAgentError)?.userMessage ?? "Codex sign-in could not start."
+            }
+        }
+    }
+    func quit() {
+        reset()
+        Task { await agent.shutdown(); NSApplication.shared.terminate(nil) }
     }
 
     func toggleExpandedResponse() {
@@ -284,7 +305,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .idle, .demo, .ready, .failed: break
         }
         switch agentDisplay.phase {
-        case .connecting, .working: return true
+        case .connecting, .working, .stopping: return true
         case .idle, .completed, .interrupted, .failed: return false
         }
     }

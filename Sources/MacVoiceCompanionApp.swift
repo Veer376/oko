@@ -12,7 +12,7 @@ struct MacVoiceCompanionApp: App {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Companion")
                         .font(.system(size: 16, weight: .semibold))
-                    Text("M2 · Voice → Codex streaming answers")
+                    Text("Voice and chat · Codex")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
@@ -61,6 +61,21 @@ struct MacVoiceCompanionApp: App {
                 if let error = coordinator.agentDisplay.error {
                     Text(error).font(.system(size: 11)).foregroundStyle(.orange)
                 }
+                if let activity = coordinator.agentDisplay.activity {
+                    Text(activity).font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+                if !coordinator.agentDisplay.queuedQuestions.isEmpty {
+                    Text("Queued: \(coordinator.agentDisplay.queuedQuestions.count)")
+                        .font(.system(size: 11))
+                    ForEach(Array(coordinator.agentDisplay.queuedQuestions.enumerated()), id: \.offset) { _, question in
+                        Text(question).font(.system(size: 11)).lineLimit(2)
+                    }
+                    HStack {
+                        Button("Resume queued requests") { coordinator.resumeCodexQueue() }
+                            .disabled([CodexAgentPhase.connecting, .working, .stopping].contains(coordinator.agentDisplay.phase))
+                        Button("Clear queue") { coordinator.clearCodexQueue() }
+                    }
+                }
                 if !coordinator.agentDisplay.answer.isEmpty {
                     ScrollView {
                         Text(coordinator.agentDisplay.answer)
@@ -75,7 +90,7 @@ struct MacVoiceCompanionApp: App {
                     }
                 }
                 HStack {
-                    TextField("Test Codex without microphone", text: $typedQuestion)
+                    TextField("Message Codex", text: $typedQuestion)
                         .textFieldStyle(.roundedBorder)
                     Button("Ask") {
                         coordinator.submitTypedToCodex(typedQuestion)
@@ -95,7 +110,7 @@ struct MacVoiceCompanionApp: App {
                 HStack {
                     Button("Expand / collapse") { coordinator.toggleExpandedResponse() }
                     Button("Reset") { coordinator.reset() }
-                    Button("Stop answer") { coordinator.stopAnswer() }
+                    Button(coordinator.agentDisplay.phase == .stopping ? "Force stop" : "Stop Codex") { coordinator.stopAnswer() }
                 }
                 Text("Control + Shift + P: expand or collapse the companion content.")
                     .font(.system(size: 10))
@@ -108,9 +123,13 @@ struct MacVoiceCompanionApp: App {
                 HStack {
                     Button("New conversation") { coordinator.newConversation() }
                     Spacer()
-                    Text("Codex · read-only")
+                    Text("Codex · full access")
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
+                }
+                Button("Sign in to Companion's Codex") { coordinator.signInToCodex() }
+                if let message = coordinator.codexAccountMessage {
+                    Text(message).font(.system(size: 11)).foregroundStyle(.secondary)
                 }
                 HStack {
                     Button("Copy latest interaction trace") {
@@ -128,8 +147,7 @@ struct MacVoiceCompanionApp: App {
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button("Quit") {
-                        coordinator.reset()
-                        NSApplication.shared.terminate(nil)
+                        coordinator.quit()
                     }
                 }
             }

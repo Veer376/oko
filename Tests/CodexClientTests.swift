@@ -1,0 +1,206 @@
+import Foundation
+import XCTest
+@testable import MacVoiceCompanion
+
+private actor CodexTestEvents {
+    var texts: [String] = []
+    var threads: [String] = []
+    var activities: [String] = []
+    func record(_ event: CodexClientEvent) {
+        switch event {
+        case .text(let value): texts.append(value)
+        case .thread(let value): threads.append(value)
+        case .activity(let value): activities.append(value)
+        }
+    }
+}
+
+private actor CodexToolGate {
+    var started = false
+    private var waiter: CheckedContinuation<Void, Never>?
+    func hold() async { started = true; await withCheckedContinuation { waiter = $0 } }
+    func release() { waiter?.resume(); waiter = nil }
+}
+
+final class CodexClientTests: XCTestCase {
+    private func settings() -> CodexRuntimeSettings {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("codex-wire-test-\(UUID())")
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/codex_app_server.py")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fixture.path), fixture.path)
+        return .init(home: base.appendingPathComponent("Codex"), scratch: base.appendingPathComponent("Scratch"),
+                     executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [fixture.path])
+    }
+
+    func testPersistentProcessAndAuthoritativeItemsWithCommentary() async throws {
+        let config = settings(), client = CodexClient(settings: config), log = CodexTestEvents()
+        let firstPID = try await client.configuration()["fixturePID"]
+        let first = try await client.run(prompt: "mixed", threadID: nil) { await log.record($0) }
+        XCTAssertEqual(first.0, "authoritative final")
+        let second = try await client.run(prompt: "second", threadID: first.1) { await log.record($0) }
+        XCTAssertEqual(second.0, "answer second")
+        let secondPID = try await client.configuration()["fixturePID"]
+        XCTAssertEqual(firstPID, secondPID)
+        let texts = await log.texts, activities = await log.activities
+        XCTAssertFalse(texts.contains("planning"))
+        XCTAssertEqual(activities, ["commandExecution"])
+        await client.close()
+    }
+
+    func testEarlyTerminalBeforeTurnAcknowledgement() async throws {
+        let client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: "early", threadID: nil) { _ in }
+        XCTAssertEqual(result.0, "नमस्ते early completion")
+        await client.close()
+    }
+
+    func testInterruptAndFollowUpRemainOnSameThread() async throws {
+        let client = CodexClient(settings: settings()), log = CodexTestEvents()
+        let beforePID = try await client.configuration()["fixturePID"]
+        let running = Task { try await client.run(prompt: "hold", threadID: nil) { await log.record($0) } }
+        for _ in 0..<200 {
+            if !(await log.texts).isEmpty { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        await client.interrupt()
+        do { _ = try await running.value; XCTFail("Expected interruption") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        let next = try await client.run(prompt: "follow-up", threadID: "fixture-thread") { _ in }
+        XCTAssertEqual(next.1, "fixture-thread")
+        let afterPID = try await client.configuration()["fixturePID"]
+        XCTAssertEqual(beforePID, afterPID)
+        await client.close()
+    }
+
+    func testDynamicHandlerDoesNotBlockOtherResponses() async throws {
+        let gate = CodexToolGate()
+        let tool = CodexDynamicTool(name: "fixture", description: "Fixture", inputSchema: .object([:])) { argument in
+            XCTAssertEqual(argument["value"], .integer(42))
+            await gate.hold()
+            return .array([.object(["type": .string("inputText"), "text": .string("fixture result")])])
+        }
+        let client = CodexClient(settings: settings(), tools: [tool]), log = CodexTestEvents()
+        let running = Task { try await client.run(prompt: "tool", threadID: nil) { await log.record($0) } }
+        for _ in 0..<200 {
+            if await gate.started { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let handlerStarted = await gate.started
+        XCTAssertTrue(handlerStarted)
+        _ = try await client.configuration()
+        await gate.release()
+        let finished = try await running.value
+        XCTAssertEqual(finished.0, "tool response received")
+        await client.close()
+    }
+
+    func testUnknownStringIDRequestGetsErrorAndTurnCanFinish() async throws {
+        let client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: "unknown", threadID: nil) { _ in }
+        XCTAssertEqual(result.0, "tool response received")
+        await client.close()
+    }
+
+    func testWrongTurnCannotContaminateAnswer() async throws {
+        let client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: "wrong-turn", threadID: nil) { _ in }
+        XCTAssertEqual(result.0, "current text")
+        await client.close()
+    }
+
+    func testEOFUnblocksTurnAndNextConnectionWorks() async throws {
+        let client = CodexClient(settings: settings())
+        do { _ = try await client.run(prompt: "eof", threadID: nil) { _ in }; XCTFail("Expected EOF") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .serverClosed) }
+        let result = try await client.run(prompt: "next", threadID: "fixture-thread") { _ in }
+        XCTAssertEqual(result.0, "answer next")
+        await client.close()
+    }
+
+    func testCancelledPreparationDoesNotLeaveProcessInUse() async throws {
+        let client = CodexClient(settings: settings())
+        let task = Task { try await client.run(prompt: "hold", threadID: nil) { _ in } }
+        task.cancel()
+        do { _ = try await task.value; XCTFail("Expected cancellation") } catch {}
+        let next = try await client.run(prompt: "next", threadID: nil) { _ in }
+        XCTAssertEqual(next.0, "answer next")
+        await client.close()
+    }
+
+    func testMissingThreadIsNotSilentlyReplaced() async throws {
+        let client = CodexClient(settings: settings())
+        do { _ = try await client.run(prompt: "next", threadID: "missing-thread") { _ in }; XCTFail("Expected failure") } catch {}
+        await client.close()
+    }
+
+    func testRuntimeVersionMismatchIsRejected() async throws {
+        var config = settings(); config.expectedVersion = "0.157.01"
+        let client = CodexClient(settings: config)
+        do { _ = try await client.configuration(); XCTFail("Expected a version failure") }
+        catch { guard case .turnFailed = error as? CodexAgentError else { return XCTFail("Unexpected error: \(error)") } }
+        await client.close()
+    }
+
+    func testLateStopForFinishedRunCannotInterruptNewRun() async throws {
+        let client = CodexClient(settings: settings()), log = CodexTestEvents()
+        let oldID = UUID(), newID = UUID()
+        _ = try await client.run(prompt: "old", threadID: nil, runID: oldID) { _ in }
+        let running = Task { try await client.run(prompt: "hold", threadID: "fixture-thread", runID: newID) { await log.record($0) } }
+        for _ in 0..<200 {
+            if !(await log.texts).isEmpty { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        await client.interrupt(runID: oldID)
+        await client.forceInterrupt(runID: oldID)
+        let configuration = try await client.configuration()
+        XCTAssertEqual(configuration["activeTurn"].string, "turn-2")
+        await client.interrupt(runID: newID)
+        do { _ = try await running.value; XCTFail("Expected interruption") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        await client.close()
+    }
+
+    func testStopDeliveredBeforeRunDoesNotStartProcess() async throws {
+        let config = settings(), client = CodexClient(settings: config)
+        let id = UUID()
+        await client.interrupt(runID: id)
+        do { _ = try await client.run(prompt: "hold", threadID: nil, runID: id) { _ in }; XCTFail("Expected cancellation") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: config.home.path))
+        let next = try await client.run(prompt: "next", threadID: nil) { _ in }
+        XCTAssertEqual(next.0, "answer next")
+        await client.close()
+    }
+
+    func testOwnedConfigurationPreservesExistingContentsAndRejectsUserHome() throws {
+        let config = settings()
+        try config.prepare()
+        let file = config.home.appendingPathComponent("config.toml")
+        let generated = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(generated.contains("danger-full-access"))
+        XCTAssertTrue(generated.contains("approval_policy = \"never\""))
+        try Data("model = \"custom\"\n".utf8).write(to: file)
+        try config.prepare()
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "model = \"custom\"\n")
+        var unsafe = config
+        unsafe.home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")
+        XCTAssertThrowsError(try unsafe.prepare())
+        XCTAssertNil(config.environment["OPENAI_API_KEY"])
+        XCTAssertEqual(config.environment["CODEX_HOME"], config.home.path)
+    }
+
+    func testInstalledCodexLoadsOnlyAppOwnedDefaultsWithoutAnAgentTurn() async throws {
+        guard let binary = CodexAppServer.executable() else { throw XCTSkip("No installed Codex executable") }
+        var config = settings(); config.executable = binary
+        config.arguments = ["app-server", "--listen", "stdio://"]
+        let client = CodexClient(settings: config)
+        do {
+            let response = try await client.configuration()
+            XCTAssertEqual(response["config"]["model"].string, "gpt-6-luna")
+            XCTAssertEqual(response["config"]["approval_policy"].string, "never")
+            XCTAssertEqual(response["config"]["sandbox_mode"].string, "danger-full-access")
+            await client.close()
+        } catch { await client.close(); throw error }
+        // Configuration only: no account login, model turn, or native tool call.
+    }
+}

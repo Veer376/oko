@@ -33,7 +33,7 @@ enum CompanionContentSelector {
             return .init(
                 kind: .response,
                 text: agent.answer.isEmpty ? "Waiting for the agent…" : agent.answer,
-                subtitle: agent.phase == .connecting || agent.phase == .working
+                subtitle: agent.phase == .stopping ? "Stopping…" : agent.phase == .connecting || agent.phase == .working
                     ? "Generating…" : agent.phase == .interrupted ? "Interrupted" : "Ready")
         }
         if voice.phase == .ready {
