@@ -7,7 +7,8 @@ struct MacVoiceCompanionApp: App {
     @State private var typedQuestion = ""
 
     var body: some Scene {
-        MenuBarExtra("Companion", systemImage: "waveform") {
+        MenuBarExtra(coordinator.diagnosticCapture?.state == .capturing ? "Companion · Diagnostic capture active" : "Companion",
+                     systemImage: coordinator.diagnosticCapture?.state == .capturing ? "record.circle" : "waveform") {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Companion")
@@ -139,6 +140,19 @@ struct MacVoiceCompanionApp: App {
                         coordinator.revealInteractionTrace()
                     }
                 }
+                if coordinator.diagnosticCapture?.state == .capturing {
+                    Text("● Diagnostic capture active · text and microphone audio")
+                        .font(.system(size: 10)).foregroundStyle(.orange)
+                    Button("Stop diagnostic capture") { coordinator.stopDiagnosticCapture() }
+                } else {
+                    Button("Start diagnostic capture (15 min)") { coordinator.startDiagnosticCapture() }
+                }
+                HStack {
+                    Button("Export metadata") { coordinator.exportDiagnostics(includeContent: false) }
+                    Button("Export captured content") { coordinator.exportDiagnostics(includeContent: true) }
+                }
+                Button("Delete captured content") { coordinator.deleteDiagnosticContent() }
+                if let message = coordinator.diagnosticMessage { Text(message).font(.system(size: 10)) }
                 HStack {
                     Text(coordinator.selectedProvider == .gemini
                         ? "Audio streams to Gemini while you speak."

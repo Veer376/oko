@@ -4,6 +4,10 @@ import os
 import sys
 import time
 
+if 'blocked-stdin' in sys.argv:
+    time.sleep(60)
+    sys.exit(0)
+
 turn_number = 0
 active = None
 tool_turn = None
@@ -34,6 +38,8 @@ for line in sys.stdin:
         continue
     params = request.get('params', {})
     if method == 'initialize':
+        if 'stall-initialize' in sys.argv:
+            continue
         reply(request, {'userAgent': 'Codex Desktop/0.157.0 fixture', 'codexHome': os.environ['CODEX_HOME']})
     elif method == 'initialized':
         pass
@@ -50,6 +56,13 @@ for line in sys.stdin:
         turn_number += 1
         active = 'turn-' + str(turn_number)
         prompt = params['input'][0]['text']
+        if prompt == 'reject':
+            send({'id': request['id'], 'error': {'code': -32602, 'message': 'fixture invalid input'}})
+            continue
+        if prompt == 'malformed':
+            sys.stdout.write('not-json\n'); sys.stdout.flush(); continue
+        if prompt == 'stderr':
+            sys.stderr.write('{"Authorization":"Bearer private-fixture-token"}\n'); sys.stderr.flush()
         if prompt == 'early':
             early_turn = active
             finish(early_turn, 'नमस्ते early completion')

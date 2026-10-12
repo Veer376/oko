@@ -13,6 +13,35 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         XCTFail("Session did not settle", file: file, line: line)
     }
 
+    func testQueuedDiagnosticsAndStaleCallbacksRetainOriginalContext() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("queue-diagnostics-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), worker = QueueCodexWorker()
+        let traces = InteractionTraceStore(writer: TraceFileWriter(directory: root), diagnostics: store, persistLegacy: false)
+        let conversation = UUID()
+        let a = traces.begin(conversationID: conversation, provider: "typed", trigger: .typedQuestion)
+        let b = traces.begin(conversationID: conversation, provider: "typed", trigger: .typedQuestion)
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }, diagnostics: store) { _ in }
+        session.submit("A", trace: a); await wait { worker.prompts == ["A"] }
+        session.submit("B", trace: b)
+        let stale = worker.callbacks[0]
+        worker.complete("A done"); await wait { worker.prompts == ["A", "B"] }
+        stale("obsolete A"); worker.complete("B done")
+        await wait { session.display.phase == .completed }; await session.shutdown(); await store.flush()
+        XCTAssertEqual(worker.contexts.count, 2)
+        XCTAssertEqual(worker.contexts[0]?.interactionID, a.id)
+        XCTAssertEqual(worker.contexts[1]?.interactionID, b.id)
+        XCTAssertNotEqual(worker.contexts[0]?.runID, worker.contexts[1]?.runID)
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+        XCTAssertEqual(rows.first { $0.event == "deltaDiscarded" }?.context.interactionID, a.id)
+        XCTAssertEqual(rows.first { $0.event == "submissionDequeued" }?.context.interactionID, b.id)
+        XCTAssertNotNil(rows.first { $0.event == "submissionQueued" }?.context.submissionID)
+    }
+
     func testQueuedTurnsReuseWorkerAndConversation() async {
         let worker = QueueCodexWorker(), storage = defaults()
         var starts = 0
@@ -138,6 +167,8 @@ private final class QueueCodexWorker: CodexRunning {
     var threads: [String?] = []
     var callbacks: [@MainActor (String) -> Void] = []
     var wasStopped = false
+    var contexts: [DiagnosticContext?] = []
+    func setDiagnosticContext(_ context: DiagnosticContext?) { contexts.append(context) }
     private var observer: (@MainActor (String) -> Void)?
     private var pending: CheckedContinuation<(text: String, threadID: String), Error>?
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { observer = handler }

@@ -19,6 +19,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [M0 shortcut/overlay research](docs/M0_RESEARCH.md)
 - [Current Command + Option modifier-only shortcut](docs/COMMAND_OPTION_SHORTCUT.md)
 - [Interaction tracing, timeline export and diagnostic logs](docs/INTERACTION_TRACING.md)
+- [Correlated diagnostics, manual content capture and bounded agent inspection](docs/DIAGNOSTICS.md)
 - [M0 run and manual verification](docs/M0_RUN.md)
 - [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)

@@ -30,6 +30,9 @@ targets:
     platform: macOS
     sources:
       - path: Tests
+        excludes:
+          - "**/__pycache__/**"
+          - "**/*.pyc"
     dependencies:
       - target: MacVoiceCompanion
     settings:

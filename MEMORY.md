@@ -1,5 +1,9 @@
 # Mac Voice Companion — Project Notes
 
+## Development credentials
+
+- **First place to check for API keys:** `~/.config/projects/.env`, including the ElevenLabs key. Reuse existing development credentials before requesting new ones; never print, log, or commit secret values.
+
 ## Microphone reliability (2026-10-11)
 
 - **Observed:** Permission denials followed by successful recordings; three `microphoneInterrupted` events occurred despite authorization.

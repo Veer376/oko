@@ -42,6 +42,9 @@ actor CodexClient {
     private struct Pending {
         let waiter: CheckedContinuation<CodexJSON, Error>
         let deadline: Task<Void, Never>
+        let method: DiagnosticMethod
+        let context: DiagnosticContext?
+        let started: Double
     }
     private struct Active {
         let id: UUID
@@ -50,10 +53,14 @@ actor CodexClient {
         var buckets: [String: CodexTurnAccumulator] = [:]
         var waiter: CheckedContinuation<String, Error>?
         let event: @Sendable (CodexClientEvent) async -> Void
+        var context: DiagnosticContext?
     }
     private let settings: CodexRuntimeSettings
     private let transport: CodexTransport
     private let tools: [CodexDynamicTool]
+    private let diagnostics: DiagnosticStore?
+    private var aliases: [String: UUID] = [:]
+    private let requestDeadline: Double
     private var epoch: UUID?
     private var initialized = false
     private var opening: Task<Void, Error>?
@@ -65,9 +72,11 @@ actor CodexClient {
     private var stoppedBeforeStart: UUID?
     private var serverTasks: [CodexRequestID: Task<Void, Never>] = [:]
 
-    init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = []) {
-        self.settings = settings; self.transport = transport ?? CodexTransport()
-        self.tools = tools
+    init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
+         requestDeadline: Double = 25) {
+        self.settings = settings; self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
+        self.tools = tools; self.diagnostics = diagnostics
+        self.requestDeadline = requestDeadline
     }
 
     private func connect() async throws {
@@ -77,6 +86,7 @@ actor CodexClient {
         if let opening { return try await opening.value }
         let token = UUID()
         epoch = token
+        active?.context?.connectionID = token
         let task = Task { try await self.open(token) }
         opening = task
         do {
@@ -90,7 +100,7 @@ actor CodexClient {
     }
 
     private func open(_ token: UUID) async throws {
-        let stream = try await transport.open(settings, generation: token)
+        let stream = try await transport.open(settings, generation: token, context: active?.context)
         guard epoch == token, !Task.isCancelled else {
             await transport.close(generation: token)
             throw CodexAgentError.interrupted
@@ -118,20 +128,32 @@ actor CodexClient {
         try await transport.send(.init(method: "initialized"), generation: token)
         guard epoch == token else { throw CodexAgentError.interrupted }
         initialized = true
+        diagnostics?.emit("connectionInitialized", subsystem: .codex, context: active?.context,
+                          details: .init(running: true))
     }
 
-    private func rpc(_ method: String, _ params: CodexJSON, seconds: Double = 25) async throws -> CodexJSON {
+    private func rpc(_ method: String, _ params: CodexJSON, seconds: Double? = nil) async throws -> CodexJSON {
         try Task.checkCancellation()
         guard let token = epoch else { throw CodexAgentError.serverClosed }
         requestNumber += 1
         let id = CodexRequestID.integer(requestNumber)
+        var context = active?.context ?? diagnostics?.context()
+        context?.connectionID = token; context?.rpcID = UUID()
+        let methodTag = DiagnosticMethod(rawValue: method) ?? .unknown
+        let deadlineSeconds = seconds ?? requestDeadline
+        let rpcContext = context
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { waiter in
                 let timer = Task { [weak self] in
-                    do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+                    do { try await Task.sleep(for: .seconds(deadlineSeconds)) } catch { return }
                     await self?.resolve(id, error: .timedOut)
                 }
-                pending[id] = Pending(waiter: waiter, deadline: timer)
+                pending[id] = Pending(waiter: waiter, deadline: timer, method: methodTag,
+                                      context: rpcContext, started: ProcessInfo.processInfo.systemUptime)
+                if [.initialize, .accountRead, .login, .config].contains(methodTag) { diagnostics?.sensitiveRequest(token, begin: true) }
+                diagnostics?.emit("rpcStarted", subsystem: .rpc, context: rpcContext,
+                                  details: .init(method: methodTag, outcome: .started, pendingCount: pending.count))
+                if let rpcContext { diagnostics?.span("RPC", context: rpcContext, begin: true) }
                 Task { [weak self, transport] in
                     do { try await transport.send(.init(id: id, method: method, params: params), generation: token) }
                     catch { await self?.disconnected(token, error: .serverClosed) }
@@ -143,9 +165,10 @@ actor CodexClient {
     private func resolve(_ id: CodexRequestID, error: CodexAgentError) {
         guard let request = pending.removeValue(forKey: id) else { return }
         request.deadline.cancel(); request.waiter.resume(throwing: error)
+        report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, workspace: URL? = nil, runID: UUID = UUID(),
+    func run(prompt: String, threadID: String?, workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         if stoppedBeforeStart == runID {
@@ -154,7 +177,11 @@ actor CodexClient {
         }
         guard active == nil else { throw CodexAgentError.turnFailed("A Codex turn is already active.") }
         var runEpoch: UUID?
-        active = Active(id: runID, event: event)
+        var context = diagnosticContext ?? diagnostics?.context()
+        context?.runID = runID; context?.connectionID = epoch
+        active = Active(id: runID, event: event, context: context)
+        if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: true) }
+        defer { if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: false) } }
         do {
             try await connect()
             runEpoch = epoch
@@ -164,6 +191,8 @@ actor CodexClient {
             guard account["account"] != .null else {
                 throw CodexAgentError.turnFailed("Sign in to Companion's Codex account from the menu, then submit again.")
             }
+            if let epoch { diagnostics?.allowProcessContent(epoch, true) }
+            defer { if let runEpoch { diagnostics?.allowProcessContent(runEpoch, false) } }
             var params: [String: CodexJSON] = [
                 "cwd": .string((workspace ?? settings.scratch).path), "approvalPolicy": .string("never"),
                 "sandbox": .string("danger-full-access")
@@ -181,6 +210,7 @@ actor CodexClient {
                 throw CodexAgentError.invalidResponse
             }
             active?.thread = selected
+            active?.context?.threadAlias = alias("thread:" + selected)
             await event(.thread(selected))
             try check(runID)
             let started = try await rpc("turn/start", .object([
@@ -190,6 +220,9 @@ actor CodexClient {
             try check(runID)
             guard let turn = started["turn"]["id"].string else { throw CodexAgentError.invalidResponse }
             active?.turn = turn
+            active?.context?.turnAlias = alias("turn:" + turn)
+            diagnostics?.emit("turnAcknowledged", subsystem: .codex, context: active?.context,
+                              details: .init(outcome: .started))
             if let bucket = active?.buckets[turn] {
                 if !bucket.finalText.isEmpty { await event(.text(bucket.finalText)) }
             }
@@ -218,11 +251,18 @@ actor CodexClient {
 
     private func receive(_ packet: CodexPacket, epoch token: UUID) async {
         guard epoch == token else {
-            return
+            var ctx = diagnostics?.context(); ctx?.connectionID = token
+            diagnostics?.emit("packetDiscarded", subsystem: .rpc, context: ctx, details: .init(outcome: .discarded)); return
         }
         if let id = packet.id, packet.method == nil {
             guard let request = pending.removeValue(forKey: id) else { return }
             request.deadline.cancel()
+            let code: Int? = { if case .integer(let value) = packet.error?["code"] { return Int(exactly: value) }; return nil }()
+            report(request, outcome: packet.error == nil ? .completed : .rejected, code: code)
+            if packet.error != nil, ![.login, .accountRead, .config, .initialize, .unknown].contains(request.method),
+               let context = request.context, let text = packet.error?["message"].string {
+                diagnostics?.content(text, kind: .rpcError, context: context)
+            }
             if packet.error != nil { request.waiter.resume(throwing: CodexAgentError.turnFailed("Codex rejected a request. Check configuration, account access and conversation history.")) }
             else if let result = packet.result { request.waiter.resume(returning: result) }
             else { request.waiter.resume(throwing: CodexAgentError.invalidResponse) }
@@ -240,15 +280,24 @@ actor CodexClient {
               let turn = params["turnId"].string ?? params["turn"]["id"].string else { return }
         guard active?.turn == nil || active?.turn == turn else { return }
         var bucket = active?.buckets[turn] ?? CodexTurnAccumulator()
+        var packetContext = active?.context
+        packetContext?.turnAlias = alias("turn:" + turn)
         let item = params["item"], itemID = params["itemId"].string ?? item["id"].string ?? "message"
         switch method {
         case "item/agentMessage/delta":
             let delta = params["delta"].string ?? ""
+            if let context = packetContext {
+                diagnostics?.content(delta, kind: .agentDelta, context: context)
+                diagnostics?.span("AgentFirstOutput", context: context, begin: false)
+            }
             bucket.update(itemID, text: delta, phase: nil, append: true)
             active?.buckets[turn] = bucket
             if active?.turn == turn, bucket.messages[itemID]?.phase != "commentary" { await active?.event(.text(delta)) }
         case "item/started", "item/completed":
             if item["type"].string == "agentMessage" {
+                if let context = packetContext, method == "item/completed" {
+                    diagnostics?.content(item["text"].string ?? "", kind: .agentFinal, context: context)
+                }
                 bucket.update(itemID, text: item["text"].string ?? "", phase: item["phase"].string, append: false)
                 active?.buckets[turn] = bucket
             } else if method == "item/started", let type = item["type"].string {
@@ -256,6 +305,9 @@ actor CodexClient {
                 await active?.event(.activity(type))
             }
         case "turn/completed":
+            diagnostics?.emit("turnTerminal", subsystem: .codex, context: packetContext,
+                details: .init(outcome: params["turn"]["status"].string == "completed" ? .completed :
+                    params["turn"]["status"].string == "interrupted" ? .cancelled : .failed))
             bucket.terminal = params["turn"]
             active?.buckets[turn] = bucket
             completeIfTerminal()
@@ -312,6 +364,8 @@ actor CodexClient {
             return
         }
         let stoppingID = active?.id
+        diagnostics?.emit("stopRequested", subsystem: .codex, context: active?.context,
+                          details: .init(outcome: .cancelled))
         guard let thread = active?.thread, let turn = active?.turn else {
             if active != nil { await close(error: .interrupted) }
             return
@@ -354,8 +408,13 @@ actor CodexClient {
         guard let token = epoch else { await closing?.task.value; return }
         epoch = nil; initialized = false
         opening?.cancel(); opening = nil; reader?.cancel(); reader = nil
-        for request in pending.values { request.deadline.cancel(); request.waiter.resume(throwing: error) }
+        for request in pending.values { request.deadline.cancel(); report(request, outcome: .cancelled); request.waiter.resume(throwing: error) }
+        diagnostics?.emit("connectionClosing", subsystem: .codex, context: active?.context,
+                          details: .init(outcome: .cancelled, pendingCount: 0, running: false))
+        if let context = active?.context { diagnostics?.span("AgentFirstOutput", context: context, begin: false) }
         pending.removeAll()
+        diagnostics?.emit("rpcPendingCleared", subsystem: .rpc, context: active?.context,
+                          details: .init(outcome: .cancelled, pendingCount: 0))
         active?.waiter?.resume(throwing: error); active = nil
         serverTasks.values.forEach { $0.cancel() }; serverTasks.removeAll()
         let cleanup = Task { await transport.close(generation: token) }
@@ -364,4 +423,18 @@ actor CodexClient {
         if closing?.id == token { closing = nil }
     }
 
+    private func alias(_ value: String) -> UUID {
+        if let existing = aliases[value] { return existing }
+        if aliases.count >= 128 { aliases.removeAll() }
+        let id = UUID(); aliases[value] = id; return id
+    }
+    private func report(_ request: Pending, outcome: DiagnosticOutcome, code: Int? = nil) {
+        if [.initialize, .accountRead, .login, .config].contains(request.method), let connection = request.context?.connectionID {
+            diagnostics?.sensitiveRequest(connection, begin: false)
+        }
+        diagnostics?.emit("rpcResolved", subsystem: .rpc, context: request.context,
+            details: .init(method: request.method, outcome: outcome, code: code,
+                durationMS: Int((ProcessInfo.processInfo.systemUptime - request.started) * 1_000), pendingCount: pending.count))
+        if let context = request.context { diagnostics?.span("RPC", context: context, begin: false) }
+    }
 }

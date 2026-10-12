@@ -122,18 +122,21 @@ final class TraceFileWriter: @unchecked Sendable {
 
 @MainActor
 final class InteractionTraceStore {
-    static let shared = InteractionTraceStore()
+    static let shared = InteractionTraceStore(diagnostics: .shared, persistLegacy: false)
 
     private let writer: TraceFileWriter
     private var records = [InteractionTraceRecord]()
     private var latestInteractionID: UUID?
     private let maximumMemoryRecords = 500
+    let diagnostics: DiagnosticStore?
+    private let persistLegacy: Bool
 
     init(writer: TraceFileWriter = TraceFileWriter(
         directory: FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/MacVoiceCompanion/Diagnostics")
-    )) {
+    ), diagnostics: DiagnosticStore? = nil, persistLegacy: Bool = true) {
         self.writer = writer
+        self.diagnostics = diagnostics; self.persistLegacy = persistLegacy
     }
 
     var directory: URL { writer.directory }
@@ -152,7 +155,7 @@ final class InteractionTraceStore {
         if records.count > maximumMemoryRecords {
             records.removeFirst(records.count - maximumMemoryRecords)
         }
-        writer.append(record)
+        if persistLegacy { writer.append(record) }
     }
 
     func latestTimeline() -> String {
@@ -168,27 +171,38 @@ final class InteractionTraceStore {
         records.filter { $0.interactionID == id }
     }
 
-    func flush() async { await writer.flush() }
+    func flush() async { await writer.flush(); await diagnostics?.flush() }
 }
 
 @MainActor
 final class InteractionTraceSession {
-    let id = UUID()
+    let id: UUID
     let conversationID: UUID
     let provider: String
     let trigger: TraceTrigger
     private let owner: InteractionTraceStore
     private let startUptime = ProcessInfo.processInfo.systemUptime
     private var sequence = 0
+    private(set) var diagnosticContext: DiagnosticContext
 
     fileprivate init(
         owner: InteractionTraceStore, conversationID: UUID,
         provider: String, trigger: TraceTrigger
     ) {
+        let interaction = UUID()
+        self.id = interaction
         self.owner = owner
         self.conversationID = conversationID
         self.provider = provider
         self.trigger = trigger
+        self.diagnosticContext = owner.diagnostics?.context(interaction: interaction, conversation: conversationID)
+            ?? .init(launchID: UUID(), interactionID: interaction, conversationID: conversationID)
+    }
+
+    func bindRecording(_ id: UUID) { diagnosticContext.recordingID = id }
+    var diagnosticStore: DiagnosticStore? { owner.diagnostics }
+    func captureText(_ text: String, kind: DiagnosticContentKind) {
+        owner.diagnostics?.content(text, kind: kind, context: diagnosticContext)
     }
 
     func event(_ name: TraceEvent, failure: TraceFailure? = nil, audio: AudioCaptureDiagnostic? = nil) {
@@ -200,6 +214,20 @@ final class InteractionTraceSession {
             interactionID: id, provider: provider, trigger: trigger,
             event: name, failure: failure, audio: audio
         ))
+        let value = name.rawValue
+        let subsystem: DiagnosticSubsystem = value.hasPrefix("microphone") ? .microphone :
+            value.hasPrefix("transcription") ? .transcription : value.hasPrefix("codex") ? .codex :
+            value.hasPrefix("shortcut") ? .shortcut : .app
+        owner.diagnostics?.emit(value, subsystem: subsystem, context: diagnosticContext,
+                                details: .init(outcome: name == .interactionCancelled || failure == .userCancelled ? .cancelled : failure == nil ? nil : .failed, audio: audio), failure: failure)
+        if name == .voicePreparing { owner.diagnostics?.span("MicrophoneReadiness", context: diagnosticContext, begin: true) }
+        if name == .microphoneFirstFrames || name == .interactionFailed || name == .interactionCancelled {
+            owner.diagnostics?.span("MicrophoneReadiness", context: diagnosticContext, begin: false)
+        }
+        if name == .transcriptionFinalizing { owner.diagnostics?.span("TranscriptionFinalization", context: diagnosticContext, begin: true) }
+        if name == .transcriptionCompleted || name == .interactionFailed || name == .interactionCancelled {
+            owner.diagnostics?.span("TranscriptionFinalization", context: diagnosticContext, begin: false)
+        }
     }
 }
 

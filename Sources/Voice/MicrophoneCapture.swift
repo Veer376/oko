@@ -56,8 +56,12 @@ final class AudioSampleWorker: @unchecked Sendable {
     private var lastStreamFrames = 0
     private var lastSignal = false
     private var failed = false
+    private let diagnosticStore: DiagnosticStore?
+    private let diagnosticContext: DiagnosticContext?
 
-    init?(format: AVAudioFormat, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent, Int) -> Void) {
+    init?(format: AVAudioFormat, diagnostics: DiagnosticStore? = nil, context: DiagnosticContext? = nil,
+          onEvent: @escaping @MainActor @Sendable (MicrophoneEvent, Int) -> Void) {
+        self.diagnosticStore = diagnostics; self.diagnosticContext = context
         guard let mono = AVAudioFormat(
             commonFormat: .pcmFormatFloat32,
             sampleRate: Double(WAVEncoding.rate),
@@ -141,6 +145,7 @@ final class AudioSampleWorker: @unchecked Sendable {
     func finishClip() async -> AudioClip? {
         await withCheckedContinuation { continuation in
             queue.async {
+                defer { if let context = self.diagnosticContext { self.diagnosticStore?.finishAudio(context: context, cancelled: self.failed) } }
                 if !self.failed { self.drainConverterTail() }
                 // Converter-tail failure must not discard earlier valid PCM.
                 guard !self.samples.isEmpty else {
@@ -170,7 +175,9 @@ final class AudioSampleWorker: @unchecked Sendable {
             }
             let frames = Int(output.frameLength)
             if frames > 0, let channel = output.floatChannelData?[0] {
+                let offset = samples.count
                 samples.append(contentsOf: UnsafeBufferPointer(start: channel, count: frames))
+                captureDiagnosticAudio(samples[offset...], offset: offset)
             }
             if frames == 0 || result != .haveData { break }
         }
@@ -208,7 +215,9 @@ final class AudioSampleWorker: @unchecked Sendable {
         let squared = chunk.reduce(0.0) { $0 + Double($1) * Double($1) }
         let rms = Float(sqrt(squared / Double(count)))
         if rms > 0.00002 { lastSignal = true }
+        let offset = samples.count
         samples.append(contentsOf: chunk)
+        captureDiagnosticAudio(samples[offset...], offset: offset)
         if samples.count - lastHealthFrames >= WAVEncoding.rate / 5 {
             lastHealthFrames = samples.count
             let pcm = Data(WAVEncoding.encode(samples[lastStreamFrames..<samples.count]).wav.dropFirst(44))
@@ -229,6 +238,17 @@ final class AudioSampleWorker: @unchecked Sendable {
         failed = true
         let epoch = generation
         Task { @MainActor in onEvent(.failure(error), epoch) }
+    }
+
+    private func captureDiagnosticAudio(_ values: ArraySlice<Float>, offset: Int) {
+        guard let context = diagnosticContext, let capture = diagnosticStore?.captureSummary, capture.state == .capturing else { return }
+        let pcm = Data(WAVEncoding.encode(values).wav.dropFirst(44))
+        diagnosticStore?.pcm(pcm, offset: offset, context: context, expectedCaptureID: capture.id)
+    }
+    func closeDiagnosticAudio() {
+        queue.async { [self] in
+            if let context = diagnosticContext { diagnosticStore?.finishAudio(context: context, cancelled: true) }
+        }
     }
 }
 
@@ -276,6 +296,7 @@ final class MicrophoneCapture: VoiceCapturing {
         try Task.checkCancellation()
         guard activeSessionID == nil else { throw MicrophoneError.startFailed }
         let startedWithTrace = trace
+        startedWithTrace?.bindRecording(sessionID)
         // Own pending permission/route work too: abort must revoke startup before
         // an await returns, even when its caller did not cancel the Task itself.
         activeSessionID = sessionID
@@ -297,7 +318,8 @@ final class MicrophoneCapture: VoiceCapturing {
             observeConfiguration(sessionID: sessionID)
             let format = try await settledInputFormat(sessionID: sessionID)
             try checkStartup(sessionID: sessionID)
-            guard let worker = AudioSampleWorker(format: format, onEvent: { [weak self] event, epoch in
+            guard let worker = AudioSampleWorker(format: format, diagnostics: startedWithTrace?.diagnosticStore,
+                context: startedWithTrace?.diagnosticContext, onEvent: { [weak self] event, epoch in
                 self?.receiveWorkerEvent(event, epoch: epoch, sessionID: sessionID)
             }) else { throw MicrophoneError.unavailable }
             self.worker = worker
@@ -373,7 +395,7 @@ final class MicrophoneCapture: VoiceCapturing {
         halt(sessionID: sessionID)
         let previousWorker = worker
         let previousTrace = activeTrace
-        clearOwnership()
+        clearOwnership(closeDiagnostic: false)
         // Only this old worker is drained after the suspension; a new session's
         // engine, tap and worker must never be touched by this completion.
         let clip = await previousWorker?.finishClip()
@@ -387,7 +409,8 @@ final class MicrophoneCapture: VoiceCapturing {
         clearOwnership()
     }
 
-    private func clearOwnership() {
+    private func clearOwnership(closeDiagnostic: Bool = true) {
+        if closeDiagnostic { worker?.closeDiagnosticAudio() }
         acceptingInput = false
         recoveryTask?.cancel()
         recoveryTask = nil

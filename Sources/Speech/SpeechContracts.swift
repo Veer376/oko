@@ -43,4 +43,6 @@ protocol SpeechAudioPlaying: AnyObject {
     func appendPCM(_ bytes: Data) async throws
     func finish() throws
     func stop()
+    func setDiagnosticContext(_ context: DiagnosticContext?)
 }
+extension SpeechAudioPlaying { func setDiagnosticContext(_ context: DiagnosticContext?) {} }

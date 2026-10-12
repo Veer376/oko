@@ -1,0 +1,328 @@
+"""Deterministic artifact/CLI contract tests; no running app or service."""
+import base64
+import importlib.util
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+import uuid
+
+SCRIPT = Path(__file__).resolve().parents[1] / '.agents/skills/diagnose/scripts/diagnostics.py'
+spec = importlib.util.spec_from_file_location('diagnostics', SCRIPT)
+diagnostics = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(diagnostics)
+
+
+class DiagnosticsCLI(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.launch = str(uuid.uuid4()).upper()
+        self.interaction = str(uuid.uuid4()).upper()
+        self.file = self.root / f'events-{self.launch}-00000.jsonl'
+        self.session = str(uuid.uuid4()).upper()
+
+    def rows(self, count=30):
+        values = [{'schemaVersion': 2, 'timestamp': '2026-10-12T10:00:00Z', 'sequence': i,
+                   'elapsedMilliseconds': i, 'context': {'launchID': self.launch, 'interactionID': self.interaction},
+                   'event': 'rpcStarted', 'subsystem': 'rpc', 'details': {'method': 'turn/start', 'pendingCount': 1},
+                   'prompt': 'must not appear'} for i in range(count)]
+        self.file.write_bytes(b''.join(diagnostics.encode(v) + b'\n' for v in values))
+
+    def invoke(self, *flags):
+        args = diagnostics.parser().parse_args([*flags, '--root', str(self.root)])
+        return diagnostics.run(args)
+
+    def content(self):
+        folder = self.root / 'sessions' / self.session
+        folder.mkdir(parents=True)
+        text = b'{"text":"private content"}\n'
+        (folder / 'text.jsonl').write_bytes(text)
+        manifest = {'capture': {'id': self.session, 'state': 'complete', 'startedAt': '2026-10-12T10:00:00Z',
+                                'bytes': len(text), 'droppedBytes': 0}, 'artifacts': [
+            {'id': 'text', 'file': 'text.jsonl', 'kind': 'text', 'context': {'interactionID': self.interaction},
+             'committedBytes': len(text), 'complete': True}]}
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(manifest))
+        return folder, manifest
+
+    def testDefaultOutputIsBoundedMetadata(self):
+        self.rows()
+        result = self.invoke('timeline')
+        self.assertEqual(len(result['records']), 20)
+        self.assertLessEqual(len(diagnostics.encode(result)), 8192)
+        self.assertNotIn('must not appear', diagnostics.encode(result).decode())
+        self.assertTrue(result['hasMore'])
+
+    def testPinnedPaginationIgnoresAppends(self):
+        self.rows()
+        first = self.invoke('timeline', '--limit', '7')
+        with self.file.open('ab') as handle:
+            handle.write(self.file.read_bytes().splitlines()[0] + b'\n')
+        second = self.invoke('timeline', '--limit', '7', '--cursor', first['nextCursor'])
+        self.assertEqual([v['sequence'] for v in second['records']], list(range(7, 14)))
+
+    def testRotatedCursorIsExplicitlyExpired(self):
+        self.rows(); first = self.invoke('timeline', '--limit', '2')
+        self.file.unlink()
+        with self.assertRaisesRegex(diagnostics.EvidenceError, 'expired'):
+            self.invoke('timeline', '--limit', '2', '--cursor', first['nextCursor'])
+
+    def testFiltersAndRPCInspection(self):
+        self.rows(1)
+        result = self.invoke('inspect', '--interaction', self.interaction)['records']
+        self.assertEqual(len(result), 2)
+        self.assertIn('links', result[0])
+        self.assertEqual(self.invoke('timeline', '--subsystem', 'microphone')['records'], [])
+        with self.assertRaises(diagnostics.EvidenceError): self.invoke('inspect')
+
+    def testPartialAndUnknownRecordsAreWarnings(self):
+        self.rows(1)
+        with self.file.open('ab') as handle: handle.write(b'{"schemaVersion":99}\n{"unfinished":')
+        result = self.invoke('timeline')
+        self.assertEqual(len(result['records']), 1)
+        self.assertEqual(len(result['warnings']), 2)
+
+    def testLegacyReading(self):
+        self.file = self.root / 'interactions.jsonl'
+        self.file.write_bytes(diagnostics.encode({'timestamp': '2026-10-12T10:00:00Z', 'interactionID': self.interaction,
+                                                  'event': 'microphoneFirstFrames', 'sequence': 1}) + b'\n')
+        self.assertEqual(self.invoke('timeline')['records'][0]['schemaVersion'], 1)
+
+    def testLegacyFoundationDateEncodingSupportsTimeFilters(self):
+        self.file = self.root / 'interactions.jsonl'
+        self.file.write_bytes(diagnostics.encode({'timestamp': 0.0, 'interactionID': self.interaction,
+                                                  'event': 'microphoneFirstFrames', 'sequence': 1}) + b'\n')
+        rows = self.invoke('timeline', '--since', '2000-01-01T00:00:00Z')['records']
+        self.assertEqual(rows[0]['timestamp'], '2001-01-01T00:00:00+00:00')
+        self.assertEqual(self.invoke('timeline', '--since', '2002-01-01T00:00:00Z')['records'], [])
+
+    def testArtifactsNeedExplicitContent(self):
+        self.content()
+        plain = self.invoke('artifact', '--session', self.session, '--artifact', 'text')
+        self.assertNotIn('private content', diagnostics.encode(plain).decode())
+        explicit = self.invoke('artifact', '--session', self.session, '--artifact', 'text', '--include-content')
+        self.assertIn('private content', diagnostics.encode(explicit).decode())
+
+    def testAudioInspectionNeverReturnsBytes(self):
+        folder, manifest = self.content()
+        manifest['artifacts'] = [{'id': 'audio', 'file': 'audio.wav', 'kind': 'audio', 'committedBytes': 684,
+                                  'frameCount': 320, 'complete': False, 'frameOffset': 0}]
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(manifest))
+        (folder / 'audio.wav').write_bytes(b'\0' * 684)
+        result = self.invoke('artifact', '--session', self.session, '--artifact', 'audio', '--include-content')
+        self.assertEqual(result['records'][0]['durationSeconds'], .02)
+        self.assertNotIn('text', result['records'][0])
+
+    def testTraversalAndSymlinkArtifactsRejected(self):
+        folder, manifest = self.content()
+        outside = self.root / 'outside'; outside.write_text('hidden')
+        for value in ('../../outside', '/etc/passwd'):
+            manifest['artifacts'][0]['file'] = value
+            (folder / 'manifest.json').write_bytes(diagnostics.encode(manifest))
+            with self.assertRaises(diagnostics.EvidenceError):
+                self.invoke('artifact', '--session', self.session, '--artifact', 'text', '--include-content')
+        (folder / 'link').symlink_to(outside)
+        manifest['artifacts'][0]['file'] = 'link'; (folder / 'manifest.json').write_bytes(diagnostics.encode(manifest))
+        with self.assertRaises(diagnostics.EvidenceError):
+            self.invoke('artifact', '--session', self.session, '--artifact', 'text', '--include-content')
+
+    def testForgedCursorCannotReadAnotherFile(self):
+        cursor = {'query': diagnostics.query_identity(diagnostics.parser().parse_args(['timeline'])),
+                  'files': [{'file': '../secret', 'bytes': 4, 'inode': 1}], 'offset': 0}
+        encoded = base64.urlsafe_b64encode(diagnostics.encode(cursor)).decode()
+        with self.assertRaises(diagnostics.EvidenceError): self.invoke('timeline', '--cursor', encoded)
+
+    def testMetadataOnlyAndExplicitBundles(self):
+        self.rows(1); self.content()
+        out = self.root / 'metadata-export'
+        self.invoke('bundle', '--output', str(out))
+        self.assertFalse((out / 'content').exists())
+        out = self.root / 'content-export'
+        result = self.invoke('bundle', '--output', str(out), '--session', self.session, '--include-content')
+        self.assertTrue(result['records'][0]['contentIncluded'])
+        self.assertTrue((out / 'content').exists())
+        self.assertEqual(os.stat(out / 'manifest.json').st_mode & 0o777, 0o600)
+        self.assertEqual(os.stat(out).st_mode & 0o777, 0o700)
+
+    def testUnselectedContentExportRejected(self):
+        self.rows(1)
+        with self.assertRaises(diagnostics.EvidenceError):
+            self.invoke('bundle', '--output', str(self.root / 'out'), '--include-content')
+
+    def testMissingArtifactMarksBundleIncomplete(self):
+        self.rows(1); folder, _ = self.content(); (folder / 'text.jsonl').unlink()
+        result = self.invoke('bundle', '--output', str(self.root / 'out'), '--session', self.session, '--include-content')
+        self.assertFalse(result['records'][0]['complete'])
+
+    def testReplayIsOfflineMetadataOnly(self):
+        self.rows(1)
+        out = self.root / 'out'; self.invoke('bundle', '--output', str(out))
+        result = self.invoke('replay', '--bundle', str(out))
+        self.assertEqual(len(result['records']), 1)
+
+    def testOversizedRecordDoesNotFloodOutput(self):
+        self.rows(1)
+        value = json.loads(self.file.read_bytes())
+        value['payload'] = 'x' * 100_000
+        self.file.write_bytes(diagnostics.encode(value) + b'\n')
+        result = self.invoke('timeline')
+        self.assertLess(len(diagnostics.encode(result)), 8192)
+
+    def testWrapperAndErrorsAreMachineReadable(self):
+        self.rows(1)
+        result = subprocess.run([sys.executable, str(SCRIPT.parents[4] / 'scripts/diagnostics.py'), 'timeline', '--root', str(self.root)], capture_output=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(len(json.loads(result.stdout)['records']), 1)
+
+    def testCancellationIsNotAFailure(self):
+        self.rows(1)
+        value = json.loads(self.file.read_bytes()); value.update(event='interactionCancelled', failure='userCancelled')
+        value['details']['outcome'] = 'failed'
+        self.file.write_bytes(diagnostics.encode(value) + b'\n')
+        self.assertEqual(self.invoke('interactions')['records'][0]['outcome'], 'cancelled')
+
+    def testEquivalentTimezoneFilters(self):
+        self.rows(1)
+        self.assertEqual(len(self.invoke('timeline', '--since', '2026-10-12T15:30:00+05:30')['records']), 1)
+
+    def testMalformedCursorReturnsStructuredError(self):
+        self.rows(1)
+        cursor = base64.urlsafe_b64encode(b'[]').decode()
+        result = subprocess.run([sys.executable, str(SCRIPT), 'timeline', '--root', str(self.root), '--cursor', cursor], capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertTrue(json.loads(result.stdout)['incomplete'])
+        self.assertNotIn('Traceback', result.stderr.decode())
+
+    def testReplayPropagatesIncompleteManifest(self):
+        self.rows(1); out = self.root / 'out'; self.invoke('bundle', '--output', str(out))
+        data = json.loads((out / 'manifest.json').read_bytes()); data['complete'] = False
+        data['files'].append({'file': f'events-{self.launch}-99999.jsonl', 'kind': 'metadata', 'bytes': 10})
+        (out / 'manifest.json').write_bytes(diagnostics.encode(data))
+        self.assertIn('bundle marked incomplete', self.invoke('replay', '--bundle', str(out))['warnings'])
+        self.assertIn('manifest-listed metadata unavailable', self.invoke('replay', '--bundle', str(out))['warnings'])
+
+    def testMissingAudioCannotBeReportedComplete(self):
+        folder, data = self.content()
+        data['artifacts'] = [{'id': 'audio', 'kind': 'audio', 'file': 'absent.wav', 'complete': True, 'committedBytes': 44, 'frameCount': 0}]
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(data))
+        value = self.invoke('artifact', '--session', self.session, '--artifact', 'audio')['records'][0]
+        self.assertFalse(value['complete']); self.assertFalse(value['available'])
+
+    def testArbitraryManifestObjectsAreRejected(self):
+        folder, data = self.content(); data['artifacts'][0]['frameCount'] = {'private': 'secret'}
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(data))
+        with self.assertRaises(diagnostics.EvidenceError): self.invoke('artifact', '--session', self.session, '--artifact', 'text')
+
+    def testMalformedStatusMappingsReturnStructuredErrors(self):
+        for key in ('components', 'health'):
+            (self.root / 'status.json').write_bytes(diagnostics.encode({key: []}))
+            result = subprocess.run([sys.executable, str(SCRIPT), 'status', '--root', str(self.root)], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertTrue(json.loads(result.stdout)['incomplete'])
+            self.assertNotIn('Traceback', result.stderr.decode())
+
+    def testStandaloneRPCFailureIsDiscoverableFromSummary(self):
+        self.rows(1)
+        rpc = str(uuid.uuid4()).upper()
+        value = json.loads(self.file.read_bytes()); value['context'] = {'launchID': self.launch, 'rpcID': rpc}
+        value['details'].update(method='initialize', outcome='timedOut'); value['event'] = 'rpcResolved'
+        self.file.write_bytes(diagnostics.encode(value) + b'\n')
+        issue = self.invoke('summary')['records'][0]['standaloneIssues'][0]
+        self.assertEqual(issue['context']['rpcID'], rpc)
+        self.assertEqual(self.invoke('inspect', '--rpc', rpc)['records'][1]['details']['method'], 'initialize')
+
+    def testSessionIDMustMatchDirectory(self):
+        folder, data = self.content(); data['capture']['id'] = str(uuid.uuid4())
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(data))
+        result = self.invoke('sessions')
+        self.assertEqual(result['records'][0]['state'], 'unavailable')
+        self.assertIn('session manifest unavailable', result['warnings'][0])
+        with self.assertRaisesRegex(diagnostics.EvidenceError, 'differs'):
+            self.invoke('artifact', '--session', self.session, '--artifact', 'text')
+
+    def testCounterAndGapLossRemainIncompleteOnExport(self):
+        self.rows(1); folder, data = self.content()
+        for key in ('droppedBytes', 'gap'):
+            if key == 'gap': data['artifacts'][0]['gap'] = True
+            else: data['capture'][key] = 10
+            (folder / 'manifest.json').write_bytes(diagnostics.encode(data))
+            result = self.invoke('bundle', '--output', str(self.root / key), '--session', self.session, '--include-content')
+            self.assertFalse(result['records'][0]['complete'])
+
+    def testReplayChecksEveryListedFileWithoutReturningContent(self):
+        self.rows(1); self.content(); out = self.root / 'out'
+        self.invoke('bundle', '--output', str(out), '--session', self.session, '--include-content')
+        data = json.loads((out / 'manifest.json').read_bytes())
+        selected = next(v for v in data['files'] if v['kind'] == 'text')
+        (out / selected['file']).unlink()
+        result = self.invoke('replay', '--bundle', str(out))
+        self.assertIn('manifest-listed evidence unavailable', result['warnings'])
+        self.assertNotIn('private content', diagnostics.encode(result).decode())
+
+    def testCrashMetadataOnlyContainsClassificationsAndUUID(self):
+        reports = self.root / 'reports'; reports.mkdir()
+        image = str(uuid.uuid4()).upper()
+        header = {'timestamp': '2026-10-12T10:00:00Z'}
+        body = {'procName': 'MacVoiceCompanion', 'usedImages': [{'name': 'MacVoiceCompanion', 'uuid': image}],
+                'exception': {'type': 'EXC_BAD_ACCESS', 'message': 'private prose'}, 'path': '/private/secret'}
+        (reports / 'MacVoiceCompanion-fixture.ips').write_bytes(diagnostics.encode(header) + b'\n' + diagnostics.encode(body))
+        result = diagnostics.crash_metadata(reports)
+        self.assertEqual(result['reports'][0]['imageUUID'], image)
+        self.assertNotIn('private', diagnostics.encode(result).decode())
+
+    def testLinkedArtifactsCanBeDiscoveredWithoutTextContent(self):
+        self.rows(1); self.content()
+        result = self.invoke('inspect', '--interaction', self.interaction)['records'][0]
+        self.assertEqual(result['artifactRefs'], [{'sessionID': self.session, 'artifactID': 'text', 'kind': 'text'}])
+        self.assertNotIn('private content', diagnostics.encode(result).decode())
+
+    def testUnreadableCrashReportMarksExportIncomplete(self):
+        self.rows(1)
+        with mock.patch.object(diagnostics, 'crash_metadata', return_value={'scanned': True, 'reports': [{'readable': False}]}):
+            result = self.invoke('bundle', '--output', str(self.root / 'out'))['records'][0]
+        self.assertFalse(result['complete']); self.assertIn('crash report unreadable', result['warnings'])
+
+    def testBrokenSessionCannotHideRPCMetadataInspection(self):
+        self.rows(1); folder, _ = self.content(); (folder / 'manifest.json').write_bytes(b'broken')
+        result = self.invoke('inspect', '--interaction', self.interaction)
+        self.assertEqual(result['records'][1]['event'], 'rpcStarted')
+        self.assertTrue(result['warnings'])
+
+    def testEscapedTextExcerptKeepsBudgetAndContinuation(self):
+        folder, data = self.content(); raw = b'\x01' * 10_000
+        (folder / 'text.jsonl').write_bytes(raw); data['artifacts'][0]['committedBytes'] = len(raw)
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(data))
+        result = self.invoke('artifact', '--session', self.session, '--artifact', 'text', '--include-content', '--length', '10000')
+        self.assertLessEqual(len(diagnostics.encode(result)), 8192)
+        self.assertTrue(result['records'][0]['hasMoreContent'])
+        self.assertGreater(result['records'][0]['nextOffset'], 0)
+
+    def testLargeArtifactContextIndexDoesNotFloodSessions(self):
+        folder, data = self.content()
+        values = [{'launchID': self.launch, 'interactionID': str(uuid.uuid4()).upper(), 'runID': str(uuid.uuid4()).upper()} for _ in range(128)]
+        data['artifacts'][0]['contexts'] = values; data['artifacts'][0]['contextsTruncated'] = True
+        (folder / 'manifest.json').write_bytes(diagnostics.encode(data))
+        result = self.invoke('sessions')
+        self.assertLess(len(diagnostics.encode(result)), 8192)
+        self.assertEqual(result['records'][1]['artifactID'], 'text')
+        self.assertEqual(result['records'][1]['contextCount'], 128)
+        self.assertNotIn('contexts', result['records'][1])
+        header = self.invoke('inspect', '--interaction', values[-1]['interactionID'])['records'][0]
+        self.assertEqual(header['artifactRefs'][0]['artifactID'], 'text')
+        self.assertTrue(header['artifactIndexIncomplete'])
+
+    def testMissingSessionManifestRemainsVisibleAsIncomplete(self):
+        (self.root / 'sessions' / self.session).mkdir(parents=True)
+        result = self.invoke('sessions')
+        self.assertEqual(result['records'][0]['id'], self.session)
+        self.assertTrue(result['records'][0]['incomplete'])
+        self.assertTrue(result['warnings'])
+
+
+if __name__ == '__main__': unittest.main()

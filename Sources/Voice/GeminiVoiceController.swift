@@ -16,7 +16,13 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private let publish: @MainActor (VoiceDisplay) -> Void
     private let onFinalTranscript: @MainActor (String) -> Void
     private(set) var display = VoiceDisplay() {
-        didSet { publish(display) }
+        didSet {
+            publish(display)
+            let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: display.phase)),
+                queueCount: pending.count, byteCount: sentAudioBytes, running: display.microphoneActive)
+            trace?.diagnosticStore?.observe("transcriptionState", subsystem: .transcription, context: trace?.diagnosticContext, details: details)
+            if oldValue.phase != display.phase { trace?.diagnosticStore?.emit("voicePhase", subsystem: .transcription, context: trace?.diagnosticContext, details: details) }
+        }
     }
     var sessionID: UUID? { capture.sessionID }
     private var held: Bool { capture.isHeld }
@@ -179,6 +185,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         display.warning = nil
         display.phase = .ready
         trace?.event(.transcriptionCompleted)
+        trace?.captureText(text, kind: .transcript)
         onFinalTranscript(text)
         scheduleDismissal(id, seconds: 9)
     }
@@ -245,6 +252,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 trace?.event(.transcriptionFirstFinal)
             }
             transcript.apply(event)
+            trace?.captureText(transcript.displayText, kind: .transcript)
             display.transcript = transcript.displayText
             display.provisional = !transcript.interim.isEmpty
             if display.phase == .listening { display.warning = nil }
@@ -261,6 +269,9 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             return
         }
         pending.append(pcm)
+        trace?.diagnosticStore?.observe("audioQueued", subsystem: .transcription, context: trace?.diagnosticContext,
+            details: .init(phase: DiagnosticPhase(rawValue: String(describing: display.phase)), queueCount: pending.count,
+                           byteCount: queuedAudioBytes, running: display.microphoneActive))
         beginSending(id: id)
     }
 
@@ -276,6 +287,8 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                     guard sessionID == id, !Task.isCancelled else { break }
                     if sentAudioBytes == 0 { trace?.event(.transcriptionFirstAudioSent) }
                     sentAudioBytes += pcm.count
+                    trace?.diagnosticStore?.emit("audioSent", subsystem: .transcription, context: trace?.diagnosticContext,
+                        details: .init(queueCount: pending.count, byteCount: sentAudioBytes))
                 }
                 catch {
                     if sessionID == id, !Task.isCancelled {

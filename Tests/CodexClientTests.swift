@@ -32,6 +32,73 @@ final class CodexClientTests: XCTestCase {
                      executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [fixture.path])
     }
 
+    func testBlockedProcessWriteIsObservableAndProcessIsReaped() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("blocked-diagnostics-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), transport = CodexTransport(diagnostics: store, writeDeadline: 0.05)
+        var config = settings(); config.arguments.append("blocked-stdin")
+        let generation = UUID()
+        let stream = try await transport.open(config, generation: generation, context: store.context())
+        _ = stream
+        do {
+            try await transport.send(.init(id: .integer(1), method: "fixture", params: .object(["fixture": .string(String(repeating: "x", count: 512_000))])), generation: generation)
+            XCTFail("Expected blocked write failure")
+        } catch { XCTAssertEqual(error as? CodexAgentError, .serverClosed) }
+        await transport.close(generation: generation); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+        XCTAssertTrue(rows.contains { $0.event == "processWriteBlocked" })
+        XCTAssertTrue(rows.contains { $0.event == "processWriteTimedOut" && $0.details.outcome == .timedOut })
+        XCTAssertTrue(rows.contains { $0.event == "processReaped" && $0.details.running == false })
+    }
+
+    func testRPCDiagnosticsRetainMethodCodeAndLocalCorrelation() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("rpc-diagnostics-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root)
+        let context = store.context(interaction: UUID())
+        let client = CodexClient(settings: settings(), diagnostics: store)
+        do { _ = try await client.run(prompt: "reject", threadID: nil, diagnosticContext: context) { _ in }; XCTFail("Expected rejection") }
+        catch { XCTAssertTrue(error is CodexAgentError) }
+        await client.close(); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+        let rejected = try XCTUnwrap(rows.first { $0.details.outcome == .rejected })
+        XCTAssertEqual(rejected.details.method, .turnStart); XCTAssertEqual(rejected.details.code, -32602)
+        XCTAssertEqual(rejected.context.interactionID, context.interactionID)
+        XCTAssertNotNil(rejected.context.rpcID); XCTAssertNotNil(rejected.context.connectionID)
+        XCTAssertNotNil(rejected.context.threadAlias)
+        let text = String(decoding: try Data(contentsOf: root.appendingPathComponent("status.json")), as: UTF8.self)
+        XCTAssertFalse(text.contains("fixture-thread")); XCTAssertFalse(text.contains("fixture invalid input"))
+    }
+
+    func testTimedOutRPCAndMalformedFrameRemainDiagnosable() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("timeout-diagnostics-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root)
+        var config = settings(); config.arguments.append("stall-initialize")
+        let client = CodexClient(settings: config, diagnostics: store, requestDeadline: 0.05)
+        do { _ = try await client.configuration(); XCTFail("Expected timeout") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .timedOut) }
+        await client.close(); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+        XCTAssertTrue(rows.contains { $0.details.method == .initialize && $0.details.outcome == .timedOut })
+        let malformed = CodexClient(settings: settings(), diagnostics: store)
+        do { _ = try await malformed.run(prompt: "malformed", threadID: nil) { _ in }; XCTFail("Expected parse failure") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .invalidResponse) }
+        await malformed.close()
+    }
+
     func testPersistentProcessAndAuthoritativeItemsWithCommentary() async throws {
         let config = settings(), client = CodexClient(settings: config), log = CodexTestEvents()
         let firstPID = try await client.configuration()["fixturePID"]

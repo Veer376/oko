@@ -84,7 +84,12 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private let onFinalTranscript: @MainActor (String) -> Void
 
     private(set) var display = VoiceDisplay() {
-        didSet { publish(display) }
+        didSet {
+            publish(display)
+            let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: display.phase)), running: display.microphoneActive)
+            trace?.diagnosticStore?.observe("transcriptionState", subsystem: .transcription, context: trace?.diagnosticContext, details: details)
+            if oldValue.phase != display.phase { trace?.diagnosticStore?.emit("voicePhase", subsystem: .transcription, context: trace?.diagnosticContext, details: details) }
+        }
     }
     var currentSession: UUID? { capture.sessionID }
     private var held: Bool { capture.isHeld }
@@ -166,9 +171,12 @@ final class VoiceSessionController: VoiceInteractionHandling {
                 return
             }
             do {
+                trace?.diagnosticStore?.emit("transcriptionClipSubmitted", subsystem: .transcription, context: trace?.diagnosticContext,
+                                            details: .init(byteCount: clip.wav.count, frameCount: clip.frameCount))
                 let text = try await provider.transcribe(clip, purpose: .final, language: nil)
                 guard currentSession == id, !Task.isCancelled else { return }
                 assembler.acceptFinal(text)
+                trace?.captureText(text, kind: .transcript)
                 display.transcript = assembler.previewText
                 display.provisional = false
                 display.warning = nil
@@ -257,9 +265,12 @@ final class VoiceSessionController: VoiceInteractionHandling {
                 return
             }
             do {
+                trace?.diagnosticStore?.emit("transcriptionPreviewSubmitted", subsystem: .transcription, context: trace?.diagnosticContext,
+                                            details: .init(byteCount: clip.wav.count, frameCount: clip.frameCount))
                 let text = try await provider.transcribe(clip, purpose: .preview, language: nil)
                 guard currentSession == id, held, !Task.isCancelled else { return }
                 assembler.acceptPreview(text)
+                trace?.captureText(text, kind: .transcript)
                 display.transcript = assembler.previewText
                 display.provisional = true
                 display.warning = nil

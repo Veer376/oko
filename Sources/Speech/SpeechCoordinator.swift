@@ -33,6 +33,7 @@ final class SpeechCoordinator {
     private var remoteCompleted = false
     private var playbackActive = false
     private var lengthWarningSent = false
+    private var diagnosticContext: DiagnosticContext?
     var isPlaying: Bool { playbackActive }
     var isBusy: Bool { turnID != nil }
 
@@ -55,10 +56,13 @@ final class SpeechCoordinator {
         self.onWarning = onWarning
     }
 
-    func begin() {
+    func begin(context: DiagnosticContext? = nil) {
         cancel()
         let id = UUID()
         turnID = id
+        diagnosticContext = context; diagnosticContext?.playbackID = id
+        diagnostic("synthesisStarted", outcome: .started)
+        if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
         text = SpeechTextSegmenter()
         onWarning(nil)
         let (stream, continuation) = AsyncStream<SpeechCommand>.makeStream()
@@ -76,6 +80,7 @@ final class SpeechCoordinator {
                     return
                 }
                 session = sink
+                diagnostic("synthesisConnected")
                 for await command in stream {
                     guard turnID == id, !Task.isCancelled else { break }
                     switch command {
@@ -158,6 +163,10 @@ final class SpeechCoordinator {
 
     private func acceptAudio(_ pcm: Data, id: UUID) async {
         guard turnID == id else { return }
+        if !receivedAudio {
+            diagnostic("speechFirstAudio", bytes: pcm.count)
+            if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
+        }
         receivedAudio = true
         firstAudioTimer?.cancel()
         firstAudioTimer = nil
@@ -167,11 +176,13 @@ final class SpeechCoordinator {
                 { [weak self] active in
                     guard let self, self.turnID == id else { return }
                     self.playbackActive = active
+                    self.diagnostic(active ? "playbackStarted" : "playbackDrained")
                     if !active && self.remoteCompleted { self.cancel() }
                     self.onPlaying(active)
                 },
                 { [weak self] reason in self?.fail(reason, id: id) }
             )
+            player?.setDiagnosticContext(diagnosticContext)
         }
         do {
             try await player?.appendPCM(pcm)
@@ -204,18 +215,35 @@ final class SpeechCoordinator {
             return
         }
         remoteCompleted = true
+        diagnostic("synthesisCompleted", outcome: .completed)
         do { try player?.finish() }
         catch { fail(error as? SpeechFailure ?? .playback, id: id) }
     }
 
     private func fail(_ failure: SpeechFailure, id: UUID) {
         guard turnID == id else { return }
+        diagnostic("speechFailed", outcome: .failed)
+        let code: Int
+        switch failure {
+        case .notConfigured: code = 1
+        case .connection: code = 2
+        case .invalidAudio: code = 3
+        case .playback: code = 4
+        case .timedOut: code = 5
+        case .backlog: code = 6
+        }
+        if let diagnosticContext {
+            DiagnosticStore.shared.emit("speechFailureClassified", subsystem: .speech, context: diagnosticContext,
+                                        details: .init(outcome: .failed, code: code))
+        }
         cancel()
         onWarning(failure.userMessage)
     }
 
     /// Synchronous local stop first; remote cancellation never gates PTT-down.
     func cancel() {
+        let wasBusy = turnID != nil
+        if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
         turnID = nil
         input?.finish()
         input = nil
@@ -240,5 +268,12 @@ final class SpeechCoordinator {
         finalizing = false
         remoteCompleted = false
         lengthWarningSent = false
+        if wasBusy { diagnostic("speechCancelled", outcome: .cancelled) }
+        diagnosticContext = nil
+    }
+    private func diagnostic(_ name: String, outcome: DiagnosticOutcome? = nil, bytes: Int? = nil) {
+        guard let context = diagnosticContext else { return }
+        DiagnosticStore.shared.emit(name, subsystem: .speech, context: context,
+                                    details: .init(outcome: outcome, byteCount: bytes, running: playbackActive))
     }
 }

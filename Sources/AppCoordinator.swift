@@ -7,6 +7,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
+    private var diagnosticHeartbeat: Task<Void, Never>?
+    private var lastUIDiagnostic: DiagnosticDetails?
+    @Published private(set) var diagnosticCapture: DiagnosticCaptureSummary?
+    @Published private(set) var diagnosticMessage: String?
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var speechWarning: String?
@@ -91,8 +95,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         onFailed: { [weak self] in self?.speech.cancel() },
         onStarted: { [weak self] in
             guard let self else { return }
-            if speakResponses { speech.begin() } else { speech.cancel() }
+            if speakResponses { speech.begin(context: agent.currentDiagnosticContext) } else { speech.cancel() }
         },
+        diagnostics: .shared,
         publish: { [weak self] next in
             guard let self else { return }
             agentDisplay = next
@@ -145,6 +150,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcutMonitorTrace?.event(shortcutStatus == .ready
             ? .shortcutPollingStarted : .shortcutPollingUnavailable)
         _ = workspaceEvents
+        let diagnostics = DiagnosticStore.shared
+        diagnostics.startHeartbeat()
+        diagnosticHeartbeat = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                diagnostics.mainActorAlive()
+                diagnosticCapture = diagnostics.captureSummary
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            }
+        }
     }
 
     func keyDown() {
@@ -255,6 +270,37 @@ final class AppCoordinator: NSObject, ObservableObject {
         ])
     }
 
+    func startDiagnosticCapture() {
+        DiagnosticStore.shared.registerSecrets([DevelopmentCredentials.geminiKey(), DevelopmentCredentials.groqKey(),
+                                               DevelopmentCredentials.elevenLabsKey()].compactMap { $0 })
+        if DiagnosticStore.shared.startCapture() == nil { diagnosticMessage = "A diagnostic capture is already active." }
+        else { diagnosticMessage = "Capturing text, stderr and microphone audio for up to 15 minutes." }
+        diagnosticCapture = DiagnosticStore.shared.captureSummary
+    }
+    func stopDiagnosticCapture() {
+        DiagnosticStore.shared.stopCapture()
+        diagnosticCapture = DiagnosticStore.shared.captureSummary
+    }
+    func deleteDiagnosticContent() {
+        DiagnosticStore.shared.deleteContent(); diagnosticCapture = nil
+        diagnosticMessage = "Captured content deleted; metadata remains available."
+    }
+    func exportDiagnostics(includeContent: Bool) {
+        let selected = includeContent ? DiagnosticStore.shared.captureSummary?.id : nil
+        guard !includeContent || selected != nil else { diagnosticMessage = "No content session is available."; return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "Companion-diagnostics-\(UUID().uuidString.prefix(8))"
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task {
+            do {
+                try await DiagnosticStore.shared.exportBundle(to: url, sessionID: selected)
+                diagnosticMessage = "Diagnostic bundle exported. Check its manifest for incomplete evidence."
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } catch { diagnosticMessage = "Diagnostic export failed; collection health records the failure." }
+        }
+    }
+
     func stopAnswer() {
         speech.cancel()
         agent.interrupt()
@@ -276,8 +322,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     func quit() {
+        diagnosticHeartbeat?.cancel()
+        DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
-        Task { await agent.shutdown(); NSApplication.shared.terminate(nil) }
+        Task { await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
     }
 
     func toggleExpandedResponse() {
@@ -316,6 +364,15 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func refreshOverlay() {
+        let context = activeTrace?.diagnosticContext
+        if let context { DiagnosticStore.shared.span("UILayout", context: context, begin: true) }
+        defer { if let context { DiagnosticStore.shared.span("UILayout", context: context, begin: false) } }
+        let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
+            running: isInteractionActive, visible: pillLifetime.isVisible, expanded: pill.isExpanded)
+        if details != lastUIDiagnostic {
+            lastUIDiagnostic = details
+            DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: context, details: details)
+        }
         if pillLifetime.isVisible {
             pill.show(voiceDisplay, agent: agentDisplay)
         } else {

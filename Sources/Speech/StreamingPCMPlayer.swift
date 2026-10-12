@@ -41,6 +41,8 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     private var finishedInput = false
     private var stopped = false
     private var generation = 0
+    private var diagnosticContext: DiagnosticContext?
+    func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
 
     init(
         onPlaying: @escaping @MainActor (Bool) -> Void,
@@ -68,6 +70,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         // Apply backpressure to the WebSocket receive loop rather than dropping
         // sentences when synthesis outruns real-time audio playback.
         while queuedFrames + bufferedFrames > Self.maxQueuedFrames {
+            diagnostic("playbackBackpressure")
             guard !stopped else { throw CancellationError() }
             try await Task.sleep(for: .milliseconds(40))
         }
@@ -109,12 +112,14 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             throw SpeechFailure.playback
         }
         queuedFrames += frames
+        diagnostic("playbackBuffered")
         let current = generation
         player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) {
             [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.generation == current, !self.stopped else { return }
                 self.queuedFrames = max(0, self.queuedFrames - frames)
+                self.diagnostic("playbackBufferDrained")
                 if self.finishedInput && self.queuedFrames == 0 { self.stop() }
             }
         }
@@ -133,6 +138,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         queuedFrames = 0
         player.stop() // unschedules all old audio before next recording starts
         engine.stop()
+        diagnostic("playbackStopped")
         if played {
             played = false
             onPlaying(false)
@@ -141,5 +147,11 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
 
     deinit {
         if let configurationToken { NotificationCenter.default.removeObserver(configurationToken) }
+    }
+    private func diagnostic(_ event: String) {
+        if let diagnosticContext {
+            DiagnosticStore.shared.emit(event, subsystem: .playback, context: diagnosticContext,
+                                        details: .init(frameCount: queuedFrames, running: engine.isRunning))
+        }
     }
 }

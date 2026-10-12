@@ -10,10 +10,18 @@ private final class CodexProcessIO: @unchecked Sendable {
     private var generation: UUID?
     private var lastClosedGeneration: UUID?
     private var stream: AsyncThrowingStream<Data, Error>.Continuation?
-    func open(_ settings: CodexRuntimeSettings, generation: UUID) async throws -> AsyncThrowingStream<Data, Error> {
+    private let diagnostics: DiagnosticStore?
+    private var diagnosticContext: DiagnosticContext?
+    private let writeDeadline: TimeInterval
+    init(diagnostics: DiagnosticStore?, writeDeadline: TimeInterval) { self.diagnostics = diagnostics; self.writeDeadline = writeDeadline }
+
+    func open(_ settings: CodexRuntimeSettings, generation: UUID, context: DiagnosticContext?) async throws -> AsyncThrowingStream<Data, Error> {
         try await withCheckedThrowingContinuation { waiter in
             queue.async { [self] in
                 do {
+                    let processContext = DiagnosticContext(launchID: context?.launchID ?? diagnostics?.launchID ?? UUID(), connectionID: generation)
+                    diagnosticContext = processContext
+                    diagnostics?.emit("processLaunching", subsystem: .process, context: processContext, details: .init(outcome: .started))
                     guard lastClosedGeneration != generation else { throw CodexAgentError.interrupted }
                     guard process == nil, let binary = settings.executable else { throw CodexAgentError.executableMissing }
                     try settings.prepare()
@@ -24,8 +32,14 @@ private final class CodexProcessIO: @unchecked Sendable {
                     child.environment = settings.environment
                     child.standardInput = stdin; child.standardOutput = stdout; child.standardError = stderr
                     let pair = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingOldest(256))
-                    child.terminationHandler = { [weak self] _ in self?.ended(generation) }
+                    child.terminationHandler = { [weak self, diagnostics] ended in
+                        diagnostics?.emit(ended.terminationReason == .uncaughtSignal ? "processSignalled" : "processExited", subsystem: .process, context: processContext,
+                            details: .init(code: Int(ended.terminationStatus), pid: ended.processIdentifier, running: false))
+                        self?.ended(generation)
+                    }
                     try child.run()
+                    diagnostics?.emit("processLaunched", subsystem: .process, context: processContext,
+                                      details: .init(outcome: .completed, pid: child.processIdentifier, running: true))
                     process = child; input = stdin.fileHandleForWriting
                     if let descriptor = input?.fileDescriptor {
                         _ = fcntl(descriptor, F_SETFL, fcntl(descriptor, F_GETFL) | O_NONBLOCK)
@@ -33,33 +47,39 @@ private final class CodexProcessIO: @unchecked Sendable {
                     }
                     self.generation = generation; stream = pair.continuation
                     let output = stdout.fileHandleForReading, errors = stderr.fileHandleForReading
-                    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                    DispatchQueue.global(qos: .userInitiated).async { [weak self, diagnostics] in
                         var framer = CodexLineFramer()
                         do {
                             while true {
                                 let chunk = output.availableData
-                                if chunk.isEmpty { break }
+                                if chunk.isEmpty { diagnostics?.emit("stdoutEOF", subsystem: .process, context: processContext); break }
                                 for frame in try framer.append(chunk) {
                                     if case .dropped = pair.continuation.yield(frame) {
-                                        throw CodexAgentError.invalidResponse
+                                        diagnostics?.emit("frameOverflow", subsystem: .process, context: processContext,
+                                                          details: .init(outcome: .dropped)); throw CodexAgentError.invalidResponse
                                     }
                                 }
                             }
                             guard framer.pending.isEmpty else { throw CodexAgentError.invalidResponse }
                             pair.continuation.finish()
                         } catch {
+                            diagnostics?.emit("framingFailed", subsystem: .process, context: processContext, details: .init(outcome: .failed))
                             pair.continuation.finish(throwing: error)
                         }
                         try? output.close()
                         self?.ended(generation)
                     }
-                    // Drain stderr without retaining its potentially sensitive contents.
-                    DispatchQueue.global(qos: .utility).async {
-                        while !errors.availableData.isEmpty {}
+                    // Always drain; persist sanitized text only during an explicit capture.
+                    DispatchQueue.global(qos: .utility).async { [diagnostics] in
+                        let reader = DiagnosticStderrReader(store: diagnostics, context: processContext)
+                        while true { let data = errors.availableData; if data.isEmpty { break }; reader.append(data) }
+                        reader.finish()
                         try? errors.close()
                     }
                     waiter.resume(returning: pair.stream)
                 } catch {
+                    diagnostics?.emit("processLaunchFailed", subsystem: .process, context: diagnosticContext,
+                                      details: .init(outcome: .failed, code: (error as NSError).code))
                     waiter.resume(throwing: error)
                 }
             }
@@ -72,24 +92,34 @@ private final class CodexProcessIO: @unchecked Sendable {
                 do {
                     guard self.generation == generation, let input else { throw CodexAgentError.serverClosed }
                     let descriptor = input.fileDescriptor
-                    let deadline = ContinuousClock.now.advanced(by: .seconds(20))
+                    let deadline = ContinuousClock.now.advanced(by: .seconds(writeDeadline))
                     try data.withUnsafeBytes { bytes in
                         guard let base = bytes.baseAddress else { return }
                         var offset = 0
+                        var reportedBlocked = false
                         while offset < bytes.count {
                             guard ContinuousClock.now < deadline else {
+                                diagnostics?.emit("processWriteTimedOut", subsystem: .process, context: diagnosticContext,
+                                                  details: .init(outcome: .timedOut, byteCount: bytes.count - offset))
                                 throw CodexAgentError.serverClosed
                             }
                             let count = Darwin.write(descriptor, base.advanced(by: offset), bytes.count - offset)
                             if count > 0 { offset += count; continue }
                             if count < 0 && errno == EINTR { continue }
                             guard count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK) else { throw CodexAgentError.serverClosed }
+                            if !reportedBlocked {
+                                reportedBlocked = true
+                                diagnostics?.emit("processWriteBlocked", subsystem: .process, context: diagnosticContext,
+                                                  details: .init(byteCount: bytes.count - offset))
+                            }
                             var pollDescriptor = pollfd(fd: descriptor, events: Int16(POLLOUT), revents: 0)
                             _ = poll(&pollDescriptor, 1, 50)
                         }
                     }
                     waiter.resume()
                 } catch {
+                    diagnostics?.emit("processWriteFailed", subsystem: .process, context: diagnosticContext,
+                                      details: .init(outcome: .failed, code: Int(errno)))
                     waiter.resume(throwing: CodexAgentError.serverClosed)
                 }
             }
@@ -126,6 +156,8 @@ private final class CodexProcessIO: @unchecked Sendable {
                 if process.isRunning { kill(process.processIdentifier, SIGKILL) }
             }
             process.waitUntilExit()
+            diagnostics?.emit("processReaped", subsystem: .process, context: diagnosticContext,
+                              details: .init(outcome: .completed, code: Int(process.terminationStatus), pid: process.processIdentifier, running: false))
         }
         process = nil; generation = nil
         stream?.finish(); stream = nil
@@ -134,9 +166,9 @@ private final class CodexProcessIO: @unchecked Sendable {
 
 actor CodexTransport {
     private let io: CodexProcessIO
-    init() { io = CodexProcessIO() }
-    func open(_ settings: CodexRuntimeSettings, generation: UUID) async throws -> AsyncThrowingStream<Data, Error> {
-        try await io.open(settings, generation: generation)
+    init(diagnostics: DiagnosticStore? = nil, writeDeadline: TimeInterval = 20) { io = CodexProcessIO(diagnostics: diagnostics, writeDeadline: writeDeadline) }
+    func open(_ settings: CodexRuntimeSettings, generation: UUID, context: DiagnosticContext? = nil) async throws -> AsyncThrowingStream<Data, Error> {
+        try await io.open(settings, generation: generation, context: context)
     }
     func send(_ packet: CodexPacket, generation: UUID) async throws {
         try await io.send(packet.framed(), generation: generation)

@@ -24,7 +24,7 @@ Tests do not share the signed application's build directory. The automated run d
 ## Manual macOS acceptance checklist (still required)
 
 - [ ] Run the consistently signed app. Confirm microphone authorization and a held Command+Option recording; release while startup is pending, then immediately record again.
-- [ ] Switch the selected input or unplug/reconnect a headset **during** a held recording; check the surfaced error and `Diagnostics/interactions.jsonl`. Automatic capture recovery is **not** implemented yet.
+- [ ] Switch the selected input or unplug/reconnect a headset **during** a held recording; inspect the relevant interaction through the [diagnostic CLI](DIAGNOSTICS.md). Current source bounds recovery before real frames and rejects gaps after recording begins; signed hardware acceptance must verify the route behavior.
 - [ ] Start Gemini transcription, interrupt a response with another press, release, and confirm only the newest Codex answer remains visible.
 - [ ] Expand a long reply, scroll/select text, interact with another app, collapse, and verify its keyboard focus is unchanged.
 - [ ] Move the cursor across display boundaries and Dock/menu edges. Confirm the compact pill remains visible, click-through, and does not flicker.

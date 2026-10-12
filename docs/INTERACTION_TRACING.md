@@ -1,5 +1,7 @@
 # Per-interaction lifecycle tracing
 
+This documents the original schema v1 implementation. The running app now persists schema v2 segments through the shared [diagnostic store](DIAGNOSTICS.md), with different retention and explicit opt-in content capture. Historical v1 files remain readable; the in-memory trace/copy interface still works.
+
 This is a follow-up to the shortcut reliability fix `0a1443a`, which itself
 references the original Command+Option shortcut commit `b574b4a`.
 

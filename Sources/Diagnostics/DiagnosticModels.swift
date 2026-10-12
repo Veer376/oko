@@ -1,0 +1,223 @@
+import Foundation
+import MachO
+
+enum DiagnosticSubsystem: String, Codable, Sendable {
+    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection
+}
+
+enum DiagnosticOutcome: String, Codable, Sendable {
+    case started, completed, rejected, cancelled, failed, timedOut, discarded, incomplete, dropped
+}
+enum DiagnosticPhase: String, Codable, Sendable {
+    case idle, demo, preparing, listening, finalizing, ready, failed, connecting, working, stopping
+    case interrupted, completed, buffering, playing, draining, cancelled
+}
+
+enum DiagnosticMethod: String, Codable, Sendable {
+    case initialize, accountRead = "account/read", login = "account/login/start", config = "config/read"
+    case threadStart = "thread/start", threadResume = "thread/resume", turnStart = "turn/start"
+    case interrupt = "turn/interrupt", tool = "item/tool/call", unknown
+}
+
+/// Local IDs only. Server thread/turn identifiers never leave their owning client.
+struct DiagnosticContext: Codable, Sendable, Equatable {
+    let launchID: UUID
+    var interactionID: UUID?
+    var conversationID: UUID?
+    var recordingID: UUID?
+    var submissionID: UUID?
+    var runID: UUID?
+    var connectionID: UUID?
+    var rpcID: UUID?
+    var threadAlias: UUID?
+    var turnAlias: UUID?
+    var playbackID: UUID?
+    var sceneID: UUID?
+}
+
+/// Numeric/enum observations are allowlisted at their source, not scrubbed after logging.
+struct DiagnosticDetails: Codable, Sendable, Equatable {
+    var phase: DiagnosticPhase?
+    var method: DiagnosticMethod?
+    var outcome: DiagnosticOutcome?
+    var code: Int?
+    var durationMS: Int?
+    var pendingCount: Int?
+    var queueCount: Int?
+    var generation: Int?
+    var pid: Int32?
+    var byteCount: Int?
+    var frameCount: Int?
+    var running: Bool?
+    var visible: Bool?
+    var expanded: Bool?
+    var audio: AudioCaptureDiagnostic?
+}
+
+struct DiagnosticRecord: Codable, Sendable {
+    var schemaVersion = 2
+    let timestamp: Date
+    let elapsedMilliseconds: Int
+    let sequence: UInt64
+    let context: DiagnosticContext
+    let subsystem: DiagnosticSubsystem
+    let event: String // Only static call-site literals or TraceEvent.rawValue.
+    let details: DiagnosticDetails
+    let failure: TraceFailure?
+}
+
+struct DiagnosticComponentSnapshot: Codable, Sendable {
+    let observedAt: Date
+    let context: DiagnosticContext
+    let details: DiagnosticDetails
+    let event: String
+}
+
+struct DiagnosticHealth: Codable, Sendable {
+    var droppedRecords = 0
+    var droppedContentBytes = 0
+    var encodingFailures = 0
+    var writeFailures = 0
+    var rotationFailures = 0
+    var exportFailures = 0
+    var omissions = 0
+}
+
+struct DiagnosticBuild: Codable, Sendable {
+    let version: String
+    let bundleID: String
+    let imageUUID: String?
+    let osVersion: String
+    let expectedRuntime = "0.157.0"
+    let model = "gpt-6-luna"
+    let approvalPolicy = "never"
+    let sandbox = "danger-full-access"
+
+    static func current() -> Self {
+        var imageUUID: String?
+        if let header = _dyld_get_image_header(0), header.pointee.magic == MH_MAGIC_64 {
+            let base = UnsafeRawPointer(header)
+            let full = base.load(as: mach_header_64.self)
+            var offset = MemoryLayout<mach_header_64>.size
+            let end = offset + Int(full.sizeofcmds)
+            for _ in 0..<full.ncmds {
+                guard offset + MemoryLayout<load_command>.size <= end else { break }
+                let command = base.advanced(by: offset).load(as: load_command.self)
+                guard command.cmdsize >= MemoryLayout<load_command>.size,
+                      offset + Int(command.cmdsize) <= end else { break }
+                if command.cmd == LC_UUID, command.cmdsize >= MemoryLayout<uuid_command>.size {
+                    imageUUID = UUID(uuid: base.advanced(by: offset).load(as: uuid_command.self).uuid).uuidString
+                    break
+                }
+                offset += Int(command.cmdsize)
+            }
+        }
+        return .init(version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown",
+                     bundleID: Bundle.main.bundleIdentifier ?? "unknown", imageUUID: imageUUID,
+                     osVersion: ProcessInfo.processInfo.operatingSystemVersionString)
+    }
+}
+
+struct DiagnosticSnapshot: Codable, Sendable {
+    var schemaVersion = 2
+    let launchID: UUID
+    let generatedAt: Date
+    let writerHeartbeat: Date
+    let mainActorHeartbeat: Date?
+    let build: DiagnosticBuild
+    let health: DiagnosticHealth
+    let components: [String: DiagnosticComponentSnapshot]
+    let capture: DiagnosticCaptureSummary?
+}
+
+struct DiagnosticCaptureSummary: Codable, Sendable {
+    enum State: String, Codable, Sendable { case capturing, finalizing, complete, incomplete }
+    let id: UUID
+    var state: State
+    let startedAt: Date
+    let expiresAt: Date
+    var endedAt: Date?
+    var bytes = 0
+    var droppedBytes = 0
+    var reason: String? // Fixed collection reason, never arbitrary error text.
+}
+
+struct DiagnosticArtifact: Codable, Sendable {
+    let id: String
+    let kind: String
+    let file: String
+    let context: DiagnosticContext
+    var committedBytes = 0
+    var contexts: [DiagnosticContext]?
+    var contextsTruncated: Bool?
+    var complete = false
+    var frameOffset: Int?
+    var frameCount: Int?
+    var gap = false
+}
+
+struct DiagnosticCaptureManifest: Codable, Sendable {
+    var schemaVersion = 2
+    let launchID: UUID
+    var capture: DiagnosticCaptureSummary
+    var artifacts: [DiagnosticArtifact] = []
+}
+
+struct DiagnosticLimits: Sendable {
+    var records = 2_048
+    var backlogBytes = 4 * 1_024 * 1_024
+    var segmentBytes = 1_024 * 1_024
+    var metadataBytes = 16 * 1_024 * 1_024
+    var metadataAge: TimeInterval = 7 * 24 * 3_600
+    var captureBytes = 64 * 1_024 * 1_024
+    var captureSeconds: TimeInterval = 15 * 60
+    var contentBytes = 256 * 1_024 * 1_024
+    var contentAge: TimeInterval = 24 * 3_600
+}
+
+/// App-only classified metadata. Raw stacks, paths and exception prose stay in .ips files.
+struct DiagnosticCrashEvidence: Encodable, Sendable {
+    struct Report: Encodable, Sendable {
+        let timestamp: String?
+        let imageUUID: String?
+        let exception: String?
+        let readable: Bool
+    }
+    let scanned: Bool
+    let reports: [Report]
+    static func collect(directory: URL = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Logs/DiagnosticReports")) -> Self {
+        guard let files = try? FileManager.default.contentsOfDirectory(at: directory,
+            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey]) else { return .init(scanned: false, reports: []) }
+        let selected = files.filter { $0.lastPathComponent.hasPrefix("MacVoiceCompanion") && $0.pathExtension == "ips" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }.prefix(5)
+        let reports = selected.map { file -> Report in
+            guard let properties = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+                  properties.isRegularFile == true, properties.isSymbolicLink != true,
+                  let handle = try? FileHandle(forReadingFrom: file) else {
+                return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false)
+            }
+            defer { try? handle.close() }
+            guard let data = try? handle.read(upToCount: 2 * 1_024 * 1_024) else {
+                return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false)
+            }
+            let pieces = data.split(separator: 10, maxSplits: 1).map(Data.init)
+            let header = pieces.first.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            let body = pieces.count == 2 ? (try? JSONSerialization.jsonObject(with: pieces[1]) as? [String: Any]) : header
+            guard let body else { return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false) }
+            let bundle = (body["bundleInfo"] as? [String: Any])?["CFBundleIdentifier"] as? String
+            guard body["procName"] as? String == "MacVoiceCompanion" || bundle == "dev.macvoicecompanion.prototype" else {
+                return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false)
+            }
+            let images = body["usedImages"] as? [[String: Any]] ?? []
+            let image = images.first { $0["name"] as? String == "MacVoiceCompanion" }
+            let imageUUID = (image?["uuid"] as? String).flatMap(UUID.init(uuidString:))?.uuidString
+            let type = (body["exception"] as? [String: Any])?["type"] as? String
+            let exception = type.flatMap { ["EXC_BAD_ACCESS", "EXC_CRASH", "EXC_RESOURCE", "EXC_GUARD", "EXC_BREAKPOINT", "EXC_BAD_INSTRUCTION", "EXC_ARITHMETIC"].contains($0) ? $0 : nil }
+            let time = header?["timestamp"] as? String
+            let timestamp = time.flatMap { ISO8601DateFormatter().date(from: $0) }.map { ISO8601DateFormatter().string(from: $0) }
+            return .init(timestamp: timestamp, imageUUID: imageUUID, exception: exception, readable: true)
+        }
+        return .init(scanned: true, reports: reports)
+    }
+}
