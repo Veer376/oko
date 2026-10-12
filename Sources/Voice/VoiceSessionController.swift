@@ -130,8 +130,8 @@ final class VoiceSessionController: VoiceInteractionHandling {
 
         capture.start(id: id, onEvent: { [weak self] event in
             self?.handle(event, for: id)
-        }, onReady: { [weak self] in
-            self?.display.microphoneActive = true
+        }, onReady: {
+            // Real frame events establish microphone activity, not engine.start().
         }, onFailure: { [weak self] error in
             self?.fail(id: id, message: error.message, reason: error.traceFailure)
         })
@@ -143,9 +143,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         previewTask?.cancel()
         previewInFlight = false
         if !capture.release(id: id) {
-            display.microphoneActive = false
-            fail(id: id, message: "Released before microphone became ready. Try again.",
-                 reason: .microphoneStartupFailed)
+            cancelEmptyCapture()
             return
         }
         display.microphoneActive = false
@@ -157,8 +155,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
             let clip = await recorder.stop(sessionID: id)
             guard currentSession == id, !Task.isCancelled else { return }
             guard let clip, clip.frameCount > 0 else {
-                fail(id: id, message: MicrophoneError.noSamples.message,
-                     reason: .microphoneNoSamples)
+                cancelEmptyCapture()
                 return
             }
             guard clip.isUsable else {
@@ -196,6 +193,11 @@ final class VoiceSessionController: VoiceInteractionHandling {
         if held { trace?.event(.interactionCancelled, failure: .userCancelled) }
         cancelCurrent()
         display = VoiceDisplay()
+    }
+
+    private func cancelEmptyCapture() {
+        trace?.event(.interactionCancelled, failure: .userCancelled)
+        cancel()
     }
 
     private func handle(_ event: MicrophoneEvent, for id: UUID) {

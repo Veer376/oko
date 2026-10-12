@@ -11,13 +11,6 @@ enum TranscriptionError: Error, Equatable, Sendable {
     case invalidResponse
     case empty
 
-    var allowsFinalFallback: Bool {
-        switch self {
-        case .timeout, .empty, .network, .serviceUnavailable, .invalidResponse: true
-        default: false
-        }
-    }
-
     var userMessage: String {
         switch self {
         case .notConfigured: "Transcription API key not configured."

@@ -1,0 +1,505 @@
+import AVFoundation
+import XCTest
+@testable import MacVoiceCompanion
+
+@MainActor
+final class MicrophoneCaptureTests: XCTestCase {
+    func testAlreadyCancelledTaskNeverRequestsPermissionOrClaimsNativeInput() async throws {
+        let engine = CaptureTestEngine()
+        var permissionCalls = 0
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in
+            permissionCalls += 1
+            return true
+        })
+        let obsolete = Task {
+            do {
+                try await recorder.start(sessionID: UUID()) { _ in XCTFail("Old audio") }
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        obsolete.cancel()
+        let cancelled = await obsolete.value
+        XCTAssertTrue(cancelled)
+        XCTAssertEqual(permissionCalls, 0)
+        XCTAssertEqual(engine.opens, 0)
+        let current = UUID()
+        try await recorder.start(sessionID: current) { _ in }
+        XCTAssertEqual(permissionCalls, 1)
+        XCTAssertTrue(engine.isRunning)
+        recorder.abort(sessionID: current)
+    }
+
+    func testIdleNativeDiagnosticsNeverOpenInput() {
+        let engine = NativeMicrophoneAudioEngine()
+        for _ in 0..<3 {
+            let snapshot = engine.diagnostics()
+            XCTAssertNil(snapshot.inputHardware)
+            XCTAssertNil(snapshot.inputTap)
+            XCTAssertFalse(snapshot.running)
+        }
+        XCTAssertFalse(engine.isOpen)
+    }
+
+    func testHardwareRateWinsOverStaleClientRateInBothIncidentDirections() async throws {
+        for (hardware, staleClient) in [(44_100.0, 16_000.0), (16_000.0, 48_000.0)] {
+            let engine = CaptureTestEngine()
+            engine.inputFormat = format(rate: hardware)
+            engine.cachedClientFormat = format(rate: staleClient)
+            let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+            let id = UUID()
+            try await recorder.start(sessionID: id) { _ in }
+            XCTAssertEqual(engine.installedFormats.last?.sampleRate, hardware)
+            engine.feed(frames: Int(hardware * 0.4))
+            recorder.halt(sessionID: id)
+            XCTAssertFalse(engine.isOpen, "Release must dispose native input before finalization")
+            let clip = await recorder.stop(sessionID: id)
+            XCTAssertEqual(try XCTUnwrap(clip).duration, 0.4, accuracy: 0.01)
+            XCTAssertEqual(engine.disposals, 1)
+        }
+    }
+
+    func testTapFailureDisposesInputAndNextPressCanStart() async throws {
+        let engine = CaptureTestEngine()
+        engine.tapFailure = MicrophoneError.interrupted
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        do {
+            try await recorder.start(sessionID: UUID()) { _ in XCTFail("No audio on rejected tap") }
+            XCTFail("Expected tap failure")
+        } catch { XCTAssertEqual(error as? MicrophoneError, .interrupted) }
+        XCTAssertFalse(engine.isOpen)
+        XCTAssertFalse(engine.hasTap)
+        XCTAssertNil(engine.configuration)
+        XCTAssertEqual(engine.starts, 0)
+        engine.tapFailure = nil
+        let next = UUID()
+        try await recorder.start(sessionID: next) { _ in }
+        XCTAssertEqual(engine.opens, 2)
+        recorder.abort(sessionID: next)
+        XCTAssertEqual(engine.disposals, 2)
+    }
+
+    func testStartFailureAfterTapInstallationAlsoDisposesInput() async {
+        let engine = CaptureTestEngine()
+        engine.startFailure = .startFailed
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        do {
+            try await recorder.start(sessionID: UUID()) { _ in }
+            XCTFail("Expected startup failure")
+        } catch { XCTAssertEqual(error as? MicrophoneError, .startFailed) }
+        XCTAssertFalse(engine.hasTap)
+        XCTAssertFalse(engine.isOpen)
+        XCTAssertEqual(engine.disposals, 1)
+    }
+
+    func testAbortPendingPermissionWithoutTaskCancellationCannotOpenOldInput() async throws {
+        let engine = CaptureTestEngine()
+        var permissionWaiter: CheckedContinuation<Bool, Never>?
+        var permissionCalls = 0
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in
+            permissionCalls += 1
+            if permissionCalls > 1 { return true }
+            return await withCheckedContinuation { permissionWaiter = $0 }
+        })
+        let old = UUID()
+        let oldStart = Task {
+            do {
+                try await recorder.start(sessionID: old) { _ in XCTFail("Old audio") }
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        await wait { permissionWaiter != nil }
+        recorder.abort(sessionID: old)
+        let current = UUID()
+        try await recorder.start(sessionID: current) { _ in }
+        permissionWaiter?.resume(returning: true)
+        let cancelled = await oldStart.value
+        XCTAssertTrue(cancelled)
+        XCTAssertEqual(engine.opens, 1)
+        XCTAssertEqual(engine.disposals, 0)
+        XCTAssertTrue(engine.isRunning)
+        recorder.abort(sessionID: current)
+    }
+
+    func testReleaseDuringBluetoothSettlingCannotTouchRepressedSession() async throws {
+        let engine = CaptureTestEngine()
+        engine.defaultInput = AudioDeviceDiagnostic(id: 17, transport: .bluetooth,
+                                                    sampleRate: 16_000, alive: true)
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let old = UUID()
+        let oldStart = Task {
+            do {
+                try await recorder.start(sessionID: old) { _ in XCTFail("Old audio") }
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        await wait { engine.isOpen }
+        XCTAssertEqual(engine.starts, 0)
+        let oldCallback = try XCTUnwrap(engine.configuration)
+        recorder.abort(sessionID: old)
+        XCTAssertFalse(engine.isOpen)
+        engine.defaultInput = nil
+        engine.inputFormat = format(rate: 48_000)
+        let current = UUID()
+        try await recorder.start(sessionID: current) { _ in }
+        oldCallback()
+        let cancelled = await oldStart.value
+        XCTAssertTrue(cancelled)
+        XCTAssertTrue(engine.isRunning)
+        XCTAssertEqual(engine.disposals, 1)
+        XCTAssertEqual(engine.installedFormats.count, 1)
+        XCTAssertEqual(engine.installedFormats.last?.sampleRate, 48_000)
+        recorder.abort(sessionID: current)
+    }
+
+    func testRouteChangingDuringBluetoothStartupUsesLatestHardwareWithoutConcurrentRecovery() async throws {
+        let engine = CaptureTestEngine()
+        engine.defaultInput = AudioDeviceDiagnostic(id: 17, transport: .bluetooth,
+                                                    sampleRate: 16_000, alive: true)
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var recoveries = 0
+        let starting = Task {
+            try await recorder.start(sessionID: id) { event in
+                if case .recovering = event { recoveries += 1 }
+            }
+        }
+        await wait { engine.isOpen }
+        XCTAssertFalse(engine.hasTap)
+        engine.inputFormat = format(rate: 48_000)
+        engine.defaultInput = AudioDeviceDiagnostic(id: 18, transport: .bluetooth,
+                                                    sampleRate: 48_000, alive: true)
+        engine.configuration?()
+        try await starting.value
+        XCTAssertEqual(engine.installedFormats.last?.sampleRate, 48_000)
+        XCTAssertEqual(engine.starts, 1)
+        XCTAssertEqual(recoveries, 0)
+        recorder.abort(sessionID: id)
+    }
+
+    func testInvalidHardwareFormatTimesOutAndReleasesNativeInput() async {
+        let engine = CaptureTestEngine()
+        engine.inputFormat = nil
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        do {
+            try await recorder.start(sessionID: UUID()) { _ in }
+            XCTFail("Invalid input must not become ready")
+        } catch { XCTAssertEqual(error as? MicrophoneError, .unavailable) }
+        XCTAssertEqual(engine.starts, 0)
+        XCTAssertFalse(engine.isOpen)
+        XCTAssertEqual(engine.disposals, 1)
+    }
+
+    private func format(rate: Double) -> AVAudioFormat {
+        AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate,
+                      channels: 1, interleaved: false)!
+    }
+
+    func testRapidRepressRejectsOldStopFramesAndConfigurationCallback() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("capture-trace-\(UUID())")
+        let store = InteractionTraceStore(writer: TraceFileWriter(directory: directory))
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let oldTrace = store.begin(conversationID: UUID(), provider: "gemini", trigger: .shortcut)
+        recorder.attachTrace(oldTrace)
+        let old = UUID()
+        var oldEvents = 0
+        try await recorder.start(sessionID: old) { _ in oldEvents += 1 }
+        let oldCallback = try XCTUnwrap(engine.configuration)
+        let oldWorker = try XCTUnwrap(engine.worker)
+        recorder.halt(sessionID: old)
+        XCTAssertFalse(engine.isRunning)
+        XCTAssertFalse(engine.hasTap)
+        recorder.abort(sessionID: old)
+
+        let current = UUID()
+        let newTrace = store.begin(conversationID: oldTrace.conversationID, provider: "gemini", trigger: .shortcut)
+        recorder.attachTrace(newTrace)
+        var frames = 0
+        try await recorder.start(sessionID: current) { event in
+            if case .frames = event { frames += 1 }
+        }
+        oldCallback()
+        recorder.halt(sessionID: old)
+        recorder.abort(sessionID: old)
+        let obsolete = await recorder.stop(sessionID: old)
+        XCTAssertNil(obsolete)
+        engine.feed(frames: 3_200, worker: oldWorker)
+        engine.feed(frames: 3_200)
+        await wait { frames > 0 }
+        XCTAssertEqual(oldEvents, 0)
+        XCTAssertTrue(engine.isRunning)
+        XCTAssertTrue(engine.hasTap)
+        XCTAssertEqual(engine.starts, 2)
+        XCTAssertEqual(engine.stops, 1)
+        XCTAssertTrue(store.records(for: oldTrace.id).contains { $0.event == .microphoneConfigurationIgnored })
+        XCTAssertFalse(store.records(for: newTrace.id).contains { $0.event == .microphoneConfigurationIgnored })
+        XCTAssertEqual(store.records(for: oldTrace.id).last { $0.event == .microphoneEngineStopped }?.audio?.stopReason,
+                       .release)
+        recorder.abort(sessionID: current)
+        await store.flush()
+    }
+
+    func testRunningEngineWithUnchangedFormatSurvivesStartupNotification() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var frames = 0
+        var recovering = 0
+        try await recorder.start(sessionID: id) { event in
+            if case .frames = event { frames += 1 }
+            if case .recovering = event { recovering += 1 }
+        }
+        engine.configuration?()
+        engine.feed(frames: 3_200)
+        await wait { frames > 0 }
+        XCTAssertEqual(engine.starts, 1)
+        XCTAssertEqual(engine.stops, 0)
+        XCTAssertEqual(recovering, 0)
+        let clip = await recorder.stop(sessionID: id)
+        XCTAssertEqual(clip?.frameCount, 3_200)
+    }
+
+    func testStoppedEngineBeforeFirstFramesRestartsSameHardwareOwner() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var frames = 0
+        try await recorder.start(sessionID: id) { event in
+            if case .frames = event { frames += 1 }
+        }
+        engine.isRunning = false
+        engine.configuration?()
+        await wait { engine.starts == 2 }
+        XCTAssertEqual(engine.stops, 1)
+        engine.feed(frames: 3_200)
+        await wait { frames > 0 }
+        let clip = await recorder.stop(sessionID: id)
+        XCTAssertEqual(clip?.frameCount, 3_200)
+        XCTAssertEqual(engine.maximumTaps, 1)
+    }
+
+    func testChangedInputFormatReconfiguresConverterBeforeFramesResume() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var frames = 0
+        try await recorder.start(sessionID: id) { event in
+            if case .frames = event { frames += 1 }
+        }
+        engine.inputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000,
+                                          channels: 2, interleaved: false)!
+        engine.configuration?()
+        await wait { engine.starts == 2 }
+        engine.feed(frames: 9_600)
+        engine.feed(frames: 9_600)
+        await wait { frames > 0 }
+        let stopped = await recorder.stop(sessionID: id)
+        let clip = try XCTUnwrap(stopped)
+        XCTAssertEqual(clip.duration, 0.4, accuracy: 0.01)
+        XCTAssertEqual(engine.maximumTaps, 1)
+    }
+
+    func testInterruptionAfterFramesCannotSilentlyJoinRecordingAcrossGap() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var frames = 0
+        var failed = false
+        try await recorder.start(sessionID: id) { event in
+            if case .frames = event { frames += 1 }
+            if case .failure(.interrupted) = event {
+                failed = true
+                recorder.abort(sessionID: id)
+            }
+        }
+        engine.feed(frames: 3_200)
+        await wait { frames > 0 }
+        engine.isRunning = false
+        engine.configuration?()
+        XCTAssertTrue(failed)
+        XCTAssertFalse(engine.hasTap)
+        XCTAssertEqual(engine.starts, 1)
+        let clip = await recorder.stop(sessionID: id)
+        XCTAssertNil(clip)
+    }
+
+    func testSubBatchSamplesAlsoPreventJoiningAcrossRecoveryGap() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var frameEvents = 0
+        var failed = false
+        try await recorder.start(sessionID: id) { event in
+            if case .frames = event { frameEvents += 1 }
+            if case .failure(.interrupted) = event {
+                failed = true
+                recorder.abort(sessionID: id)
+            }
+        }
+        engine.feed(frames: 320)
+        let count = await engine.worker?.capturedFrameCount()
+        XCTAssertEqual(count, 320)
+        XCTAssertEqual(frameEvents, 0)
+        engine.isRunning = false
+        engine.configuration?()
+        await wait { failed }
+        XCTAssertEqual(engine.starts, 1)
+        XCTAssertFalse(engine.hasTap)
+    }
+
+    func testReleaseDuringRecoveryCannotRestartOrStopNextSession() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let old = UUID()
+        try await recorder.start(sessionID: old) { _ in }
+        let oldCallback = try XCTUnwrap(engine.configuration)
+        engine.isRunning = false
+        engine.configuration?()
+        await wait { engine.stops == 1 }
+        recorder.halt(sessionID: old)
+        _ = await recorder.stop(sessionID: old)
+        XCTAssertFalse(engine.isOpen)
+        let stopsBeforeRepress = engine.stops
+        let disposalsBeforeRepress = engine.disposals
+        let current = UUID()
+        try await recorder.start(sessionID: current) { _ in }
+        oldCallback()
+        try await Task.sleep(for: .milliseconds(350))
+        XCTAssertEqual(engine.starts, 2)
+        XCTAssertEqual(engine.stops, stopsBeforeRepress, "Old recovery must not stop new input")
+        XCTAssertEqual(engine.disposals, disposalsBeforeRepress, "Old recovery must not dispose new input")
+        XCTAssertEqual(engine.opens, 2)
+        XCTAssertTrue(engine.isRunning)
+        XCTAssertTrue(engine.hasTap)
+        recorder.abort(sessionID: current)
+    }
+
+    func testResampledSubBatchAlsoPreventsJoiningAcrossGap() async throws {
+        let engine = CaptureTestEngine()
+        engine.inputFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000,
+                                          channels: 1, interleaved: false)!
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var failed = false
+        try await recorder.start(sessionID: id) { event in
+            if case .failure(.interrupted) = event {
+                failed = true
+                recorder.abort(sessionID: id)
+            }
+        }
+        engine.feed(frames: 1_440)
+        let worker = try XCTUnwrap(engine.worker)
+        let publishedSamples = await worker.capturedFrameCount()
+        XCTAssertLessThan(publishedSamples, 3_200, "Audio has not reached the UI's frame-publishing threshold")
+        engine.isRunning = false
+        engine.configuration?()
+        await wait { failed }
+        XCTAssertEqual(engine.starts, 1)
+        XCTAssertFalse(engine.hasTap)
+    }
+
+    func testRepeatedStartupReconfigurationsExhaustBoundedRecovery() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var failures = 0
+        try await recorder.start(sessionID: id) { event in
+            if case .failure(.interrupted) = event {
+                failures += 1
+                recorder.abort(sessionID: id)
+            }
+        }
+        for starts in 2...3 {
+            engine.isRunning = false
+            engine.configuration?()
+            await wait { engine.starts == starts }
+        }
+        engine.isRunning = false
+        engine.configuration?()
+        XCTAssertEqual(failures, 1)
+        XCTAssertEqual(engine.starts, 3)
+        XCTAssertFalse(engine.hasTap)
+    }
+
+    func testDeniedPermissionNeverOpensHardware() async {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in false })
+        do {
+            try await recorder.start(sessionID: UUID()) { _ in }
+            XCTFail("Expected permission denial")
+        } catch { XCTAssertEqual(error as? MicrophoneError, .denied) }
+        XCTAssertEqual(engine.starts, 0)
+        XCTAssertFalse(engine.hasTap)
+    }
+
+    private func wait(_ condition: @escaping @MainActor () -> Bool,
+                      file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<150 {
+            if condition() { return }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        XCTFail("Timed out", file: file, line: line)
+    }
+}
+
+@MainActor
+private final class CaptureTestEngine: MicrophoneAudioEngine {
+    var inputFormat: AVAudioFormat? = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000,
+                                   channels: 1, interleaved: false)!
+    var cachedClientFormat: AVAudioFormat?
+    var clientFormat: AVAudioFormat? { cachedClientFormat ?? inputFormat }
+    var isOpen = false
+    var isRunning = false
+    var configuration: (@MainActor @Sendable () -> Void)?
+    var worker: AudioSampleWorker?
+    var hasTap = false
+    var starts = 0
+    var stops = 0
+    var maximumTaps = 0
+    var opens = 0
+    var disposals = 0
+    var installedFormats = [AVAudioFormat]()
+    var tapFailure: MicrophoneError?
+    var startFailure: MicrophoneError?
+    var defaultInput: AudioDeviceDiagnostic?
+
+    func open() { XCTAssertFalse(isOpen); isOpen = true; opens += 1 }
+    func dispose() { XCTAssertFalse(hasTap); isOpen = false; disposals += 1 }
+    func installTap(format: AVAudioFormat, worker: AudioSampleWorker) throws {
+        if let tapFailure { throw tapFailure }
+        XCTAssertFalse(hasTap, "A prior tap must be removed before installing another")
+        XCTAssertTrue(inputFormat?.isEqual(format) == true, "Tap must match hardware, not stale client state")
+        installedFormats.append(format)
+        cachedClientFormat = format
+        hasTap = true
+        maximumTaps = max(maximumTaps, 1)
+        self.worker = worker
+    }
+    func removeTap() { hasTap = false; worker = nil }
+    func start() throws {
+        starts += 1
+        if let startFailure { throw startFailure }
+        isRunning = true
+    }
+    func stop() { stops += 1; isRunning = false }
+    func observeConfiguration(_ handler: (@MainActor @Sendable () -> Void)?) { configuration = handler }
+    func diagnostics() -> AudioEngineDiagnostic {
+        AudioEngineDiagnostic(running: isRunning,
+                              inputHardware: isOpen ? inputFormat.map(AudioFormatDiagnostic.init) : nil,
+                              inputTap: isOpen ? clientFormat.map(AudioFormatDiagnostic.init) : nil,
+                              defaultInput: defaultInput, defaultOutput: nil)
+    }
+    func feed(frames: Int, worker: AudioSampleWorker? = nil) {
+        let inputFormat = inputFormat!
+        let buffer = AVAudioPCMBuffer(pcmFormat: inputFormat, frameCapacity: AVAudioFrameCount(frames))!
+        buffer.frameLength = AVAudioFrameCount(frames)
+        for channel in 0..<Int(inputFormat.channelCount) {
+            for index in 0..<frames { buffer.floatChannelData![channel][index] = 0.3 }
+        }
+        (worker ?? self.worker)?.enqueue(buffer)
+    }
+}

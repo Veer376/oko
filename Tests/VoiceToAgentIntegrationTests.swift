@@ -62,7 +62,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         )
 
         voice.press()
-        await wait { voice.display.microphoneActive }
+        await wait { mic.started }
         mic.emit(.frames(duration: 1, rms: 0.2, hasSignal: true))
         XCTAssertEqual(voice.display.phase, .listening)
         XCTAssertTrue(CompanionContentSelector.select(voice: voice.display,
@@ -98,7 +98,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         )
 
         voice.press()
-        await wait { voice.display.microphoneActive }
+        await wait { mic.started }
         mic.emit(.frames(duration: 0.2, rms: 0.3, hasSignal: true,
                          pcm: Data(repeating: 7, count: 6_400)))
         voice.release()
@@ -131,7 +131,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         )
 
         voice.press()
-        await wait { voice.display.microphoneActive }
+        await wait { mic.started }
         guard let previousID = voice.currentSession else {
             return XCTFail("Recording must own a session ID")
         }
@@ -142,7 +142,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         // Mirrors AppCoordinator.keyDown: interrupt an old answer before recording again.
         agent.interrupt()
         voice.press()
-        await wait { voice.display.microphoneActive && voice.currentSession != previousID }
+        await wait { mic.started && voice.currentSession != previousID }
         XCTAssertTrue(original.wasStopped)
         mic.emit(.failure(.interrupted), for: previousID)
         XCTAssertNotEqual(voice.display.phase, .failed,
@@ -169,7 +169,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
             onFinalTranscript: { submissions.append($0) }
         )
         voice.press()
-        await wait { voice.display.microphoneActive }
+        await wait { mic.started }
         mic.emit(.failure(.interrupted))
         XCTAssertEqual(voice.display.phase, .failed)
         XCTAssertTrue(mic.halted)
@@ -179,7 +179,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
             agent: CodexAgentDisplay(phase: .completed, answer: "Old answer"))?.kind, .error)
 
         voice.press()
-        await wait { voice.display.microphoneActive }
+        await wait { mic.started }
         mic.emit(.frames(duration: 0.2, rms: 0.2, hasSignal: true,
                          pcm: Data(repeating: 1, count: 6_400)))
         voice.release()
@@ -206,6 +206,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
 
 @MainActor
 private final class IntegrationMicrophone: VoiceCapturing {
+    var started: Bool { activeID != nil }
     private var activeID: UUID?
     private var callbacks: [UUID: @MainActor @Sendable (MicrophoneEvent) -> Void] = [:]
     private(set) var halted = false

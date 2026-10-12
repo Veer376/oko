@@ -48,7 +48,7 @@ Build/run and perform the real Mac manual checklist in [M0_RUN.md](docs/M0_RUN.m
 
 ## Native M1 — microphone + live Gemini / Groq transcription
 
-M1 captures microphone samples while the shortcut is held and displays live text below the pill. **Gemini `gemini-3.5-transcribe-live` is the default** and receives continuous PCM through a WebSocket; it emits explicit interim and finalized transcription segments. The previous Groq Whisper overlapping-file path remains selectable in the menu. Typed capture/provider errors remain visible, and the recorder stops immediately at shortcut release. See M2 for the downstream Codex agent.
+M1 captures microphone samples while the shortcut is held and displays live text below the pill. **Gemini `gemini-3.5-transcribe-live` is the default** and receives continuous PCM through a WebSocket; it emits explicit interim and finalized transcription segments. Gemini stays selected regardless of recording duration or failure; there is no automatic provider switch. The Groq Whisper overlapping-file path remains selectable in the menu. Typed capture/provider errors remain visible, and the recorder stops immediately at shortcut release. See M2 for the downstream Codex agent.
 
 The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or `~/.config/projects/.env`) at runtime, never embedded in the app or checked in. This is **not** a distributable authentication strategy. Native Groq and Gemini calls both succeeded using a synthetic voice fixture, and the user has confirmed real microphone dictation works. Read [the Gemini Live guide](docs/M1_GEMINI_LIVE.md) and [M1_IMPLEMENTATION.md](docs/M1_IMPLEMENTATION.md).
 

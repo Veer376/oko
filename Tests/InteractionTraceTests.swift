@@ -1,9 +1,41 @@
 import Foundation
 import XCTest
+import AVFoundation
 @testable import MacVoiceCompanion
 
 @MainActor
 final class InteractionTraceTests: XCTestCase {
+    func testAudioDiagnosticsAreTypedAndOldRecordsStillDecode() async throws {
+        let (store, directory) = createStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let session = store.begin(conversationID: UUID(), provider: "gemini", trigger: .shortcut)
+        let format = AudioFormatDiagnostic(AVAudioFormat(commonFormat: .pcmFormatFloat32,
+            sampleRate: 16_000, channels: 1, interleaved: false)!)
+        let device = AudioDeviceDiagnostic(id: 123, transport: .bluetooth, sampleRate: 16_000, alive: true)
+        let diagnostic = AudioCaptureDiagnostic(engine: AudioEngineDiagnostic(running: false,
+            inputHardware: format, inputTap: format, defaultInput: device, defaultOutput: nil),
+            engineGeneration: 2, workerGeneration: 0, recoveryAttempt: 0,
+            acceptingInput: false, tapInstalled: false, capturedFrames: 3_200,
+            stopReason: .release, startErrorCode: nil)
+        session.event(.microphoneEngineStopped, audio: diagnostic)
+        await store.flush()
+        let record = try XCTUnwrap(store.records(for: session.id).last)
+        let data = try JSONEncoder().encode(record)
+        let decoded = try JSONDecoder().decode(InteractionTraceRecord.self, from: data)
+        XCTAssertEqual(decoded.audio, diagnostic)
+        XCTAssertTrue(decoded.timelineLine.contains("stop=release"))
+        XCTAssertTrue(decoded.timelineLine.contains("123/bluetooth/16000Hz"))
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let audio = try XCTUnwrap(json["audio"] as? [String: Any])
+        XCTAssertEqual(Set(audio.keys), ["engine", "engineGeneration", "workerGeneration",
+            "recoveryAttempt", "acceptingInput", "tapInstalled", "capturedFrames", "stopReason"])
+        json.removeValue(forKey: "audio")
+        let legacy = try JSONDecoder().decode(InteractionTraceRecord.self,
+            from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(legacy.audio)
+        XCTAssertEqual(legacy.event, .microphoneEngineStopped)
+    }
+
     private func createStore(maximumBytes: UInt64 = 512 * 1024) -> (InteractionTraceStore, URL) {
         let path = FileManager.default.temporaryDirectory
             .appendingPathComponent("companion-trace-test-\(UUID().uuidString)")

@@ -43,6 +43,8 @@ final class VoiceCaptureLifecycle {
         guard acceptsInput(id) else { return }
         startTask = Task { [weak self] in
             guard let self else { return }
+            // Key-up/new press may precede this scheduled task's first execution.
+            guard acceptsInput(id), !Task.isCancelled else { return }
             do {
                 try await recorder.start(sessionID: id) { [weak self] event in
                     guard let self, self.acceptsInput(id) else { return }
@@ -97,7 +99,7 @@ final class VoiceCaptureLifecycle {
     }
 
     /// Stops hardware synchronously, before either provider begins asynchronous finalization.
-    /// Returns false if startup did not finish, so the caller can display a useful error.
+    /// Returns false if release cancelled startup, so the caller can finish neutrally.
     @discardableResult
     func release(id: UUID) -> Bool {
         guard acceptsInput(id) else { return false }

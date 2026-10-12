@@ -177,13 +177,29 @@ final class VoiceSessionTests: XCTestCase {
         controller.press()
         await wait { recorder.startCount == 1 }
         controller.release()
-        XCTAssertEqual(controller.display.phase, .failed)
+        XCTAssertEqual(controller.display.phase, .idle)
         XCTAssertFalse(controller.display.microphoneActive)
         recorder.completeStart()
         await Task.yield()
         XCTAssertNotEqual(controller.display.phase, .listening)
         let count = await counter.callCount()
         XCTAssertEqual(count, 0)
+    }
+
+    func testZeroSampleReleaseCancelsWithoutCallingBatchProvider() async {
+        let recorder = FakeVoiceRecorder()
+        recorder.fixture = WAVEncoding.encode([])
+        let counter = CountingTranscriber()
+        let controller = VoiceSessionController(recorder: recorder, provider: counter) { _ in }
+            onFinalTranscript: { _ in XCTFail("Empty recording must not submit") }
+        controller.press()
+        await wait { recorder.startCount == 1 }
+        controller.release()
+        await wait { controller.display.phase == .idle }
+        XCTAssertTrue(recorder.halted)
+        XCTAssertNil(controller.display.warning)
+        let calls = await counter.callCount()
+        XCTAssertEqual(calls, 0)
     }
 
     func testRapidRepressIgnoresOldFinalResponse() async {

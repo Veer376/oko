@@ -4,6 +4,24 @@ import XCTest
 
 @MainActor
 final class VoiceCaptureLifecycleTests: XCTestCase {
+    func testReleaseAndRepressBeforeScheduledStartRunsOnlyStartsCurrentSession() async {
+        let mic = LifecycleTestMicrophone()
+        let capture = VoiceCaptureLifecycle(recorder: mic)
+        let old = capture.begin()
+        capture.start(id: old, onEvent: { _ in XCTFail("Old audio") },
+                      onReady: { XCTFail("Old readiness") }, onFailure: { _ in XCTFail("Old failure") })
+        XCTAssertFalse(capture.release(id: old))
+        let current = capture.begin()
+        capture.start(id: current, onEvent: { _ in capture.markFrames(id: current) },
+                      onReady: {}, onFailure: { _ in XCTFail("Current startup failed") })
+        await wait { capture.isReady }
+        XCTAssertEqual(mic.startAttempts, 1, "Cancelled scheduled work must not acquire the microphone")
+        mic.emit(.frames(duration: 0.2, rms: 0.2, hasSignal: true), for: current)
+        XCTAssertTrue(capture.hasFrames)
+        XCTAssertEqual(capture.sessionID, current)
+        capture.cancel()
+    }
+
     func testRecoveryRearmsFramesWatchdogAndReleaseInvalidatesOldEvents() async {
         let mic = LifecycleTestMicrophone()
         let capture = VoiceCaptureLifecycle(recorder: mic)

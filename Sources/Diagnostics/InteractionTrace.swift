@@ -9,6 +9,9 @@ enum TraceEvent: String, Codable, Sendable {
     case microphonePermissionGranted, microphonePermissionDenied
     case microphoneEngineStarting, microphoneEngineStarted, microphoneEngineStopped
     case microphoneEngineReconfigured, microphoneConverterFailed
+    case microphoneConfigurationContinued, microphoneCaptureDrained, microphoneFramesReceived
+    case microphoneEngineStopping, microphoneRecoveryStartFailed
+    case microphoneConfigurationIgnored, microphoneRecordingGap
     case microphoneRecoveryStarted, microphoneRecoverySucceeded, microphoneRecoveryExhausted
     case microphoneFirstFrames, microphoneFirstSignal, microphoneInterrupted
     case transcriptionConnecting, transcriptionConnected, transcriptionFirstInterim
@@ -48,11 +51,13 @@ struct InteractionTraceRecord: Codable, Sendable {
     let trigger: TraceTrigger
     let event: TraceEvent
     let failure: TraceFailure?
+    let audio: AudioCaptureDiagnostic?
 
     var timelineLine: String {
         let milliseconds = String(format: "%06d", elapsedMilliseconds)
         let error = failure.map { " [\($0.rawValue)]" } ?? ""
-        return "+\(milliseconds)ms · \(event.rawValue)\(error)"
+        let capture = audio.map { " · \($0.timelineDetails)" } ?? ""
+        return "+\(milliseconds)ms · \(event.rawValue)\(error)\(capture)"
     }
 }
 
@@ -186,14 +191,14 @@ final class InteractionTraceSession {
         self.trigger = trigger
     }
 
-    func event(_ name: TraceEvent, failure: TraceFailure? = nil) {
+    func event(_ name: TraceEvent, failure: TraceFailure? = nil, audio: AudioCaptureDiagnostic? = nil) {
         sequence += 1
         let elapsed = max(0, Int((ProcessInfo.processInfo.systemUptime - startUptime) * 1000))
         owner.append(InteractionTraceRecord(
             timestamp: Date(), elapsedMilliseconds: elapsed,
             sequence: sequence, conversationID: conversationID,
             interactionID: id, provider: provider, trigger: trigger,
-            event: name, failure: failure
+            event: name, failure: failure, audio: audio
         ))
     }
 }

@@ -27,7 +27,7 @@ enum MicrophoneError: Error, Equatable, Sendable {
         case .unavailable: "No usable microphone input is available."
         case .noSamples: "The microphone did not deliver audio. Check your input device."
         case .noSignal: "No microphone signal detected. Check mute or input volume."
-        case .interrupted: "Microphone disconnected or changed. Please retry."
+        case .interrupted: "Microphone recording was interrupted. Please repeat."
         case .converterFailed: "Microphone audio conversion failed. Please retry."
         case .overloaded: "Audio buffers could not be processed fast enough."
         case .tooLong: "Maximum recording length reached. Please speak again."

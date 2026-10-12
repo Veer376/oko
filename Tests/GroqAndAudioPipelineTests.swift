@@ -246,6 +246,32 @@ private struct BackgroundTapFixture: @unchecked Sendable {
 
 @MainActor
 final class AudioTapIsolationTests: XCTestCase {
+    func testReadOnlyTapCopiesAndConvertsOffMainThread() async throws {
+        guard #available(macOS 27.0, *) else { throw XCTSkip("Read-only tap requires macOS 27") }
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1))
+        let source = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 19_200))
+        source.frameLength = 19_200
+        let channel = try XCTUnwrap(source.floatChannelData?[0])
+        for index in 0..<19_200 { channel[index] = 0.25 }
+        let readOnly = AVReadOnlyAudioPCMBuffer(copying: source)
+        // The original native buffer may be reused as soon as the callback ends.
+        for index in 0..<19_200 { channel[index] = 0 }
+        let worker = try XCTUnwrap(AudioSampleWorker(format: format, onEvent: { _, _ in }))
+        let callback = AudioTapBridge.makeReadOnly(worker: worker)
+        let time = AVAudioTime(sampleTime: 0, atRate: 48_000)
+        let delivered = expectation(description: "Sendable tap works off MainActor")
+        DispatchQueue.global(qos: .userInitiated).async {
+            XCTAssertFalse(Thread.isMainThread)
+            callback(readOnly, time)
+            delivered.fulfill()
+        }
+        await fulfillment(of: [delivered], timeout: 5)
+        let finished = await worker.finishClip()
+        let clip = try XCTUnwrap(finished)
+        XCTAssertEqual(clip.duration, 0.4, accuracy: 0.01)
+        XCTAssertEqual(clip.rms, 0.25, accuracy: 0.01)
+    }
+
     func testAudioTapCallbackWorksOffMainThread() async {
         guard let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 12_288),
