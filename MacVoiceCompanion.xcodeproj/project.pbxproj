@@ -11,6 +11,7 @@
 		08A64699304EBA8473A1EE9D /* PillPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824C4A8A40B6F0532C000E80 /* PillPlacement.swift */; };
 		0E0167C7EDFEB05327CE8335 /* PillMotionDirector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19DA8D23AB7E5E9036CB2888 /* PillMotionDirector.swift */; };
 		0F68D7E299A1D2FA3B2F81CD /* CodexProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 134C67BFC9C967970D63DFDA /* CodexProtocolTests.swift */; };
+		11BC18EE77976871B48B461B /* NativeWindowCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C0FC873170C650E34354240 /* NativeWindowCapture.swift */; };
 		1259315B76C395E715820030 /* ModifierShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727DF17F43F651E85022ED91 /* ModifierShortcutTests.swift */; };
 		1390AE13BC6D6ECFCC31B03C /* CodexClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8349E599899B5E48344F3ADF /* CodexClientTests.swift */; };
 		1849D9206535007DD787FC9F /* PillMotionDirectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53070D839DF441E252ECCBDA /* PillMotionDirectorTests.swift */; };
@@ -38,6 +39,7 @@
 		5B5B1F1E9416CC41215745CD /* TranscriptAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A05A2E2344D2750F972681E5 /* TranscriptAssembler.swift */; };
 		5ED0FD8638E67C29EAF2E3C3 /* CompanionIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */; };
 		5FCD6811EC1A4B11ECA2F51F /* WorkspaceLifecycleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8216397255B36EE27F7F30A5 /* WorkspaceLifecycleMonitor.swift */; };
+		60CD9A6985C9D891CCF6791B /* SceneCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A32C9795811B4CACE449F25 /* SceneCaptureTests.swift */; };
 		64649A3CD49768A56D35C894 /* test_diagnostics_cli.py in Resources */ = {isa = PBXBuildFile; fileRef = 044A27309DD41854BA5305BA /* test_diagnostics_cli.py */; };
 		71EF848798CD7DC77F8DF599 /* CodexRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8A852E6EF4F62FC5C34339 /* CodexRuntime.swift */; };
 		73E9D3FC67E9F4111CBF45CD /* AudioCaptureDiagnostic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 792FA80015407E1A35B1E2C3 /* AudioCaptureDiagnostic.swift */; };
@@ -63,6 +65,7 @@
 		BDE32229F0E765521EEA94E4 /* ResponseHotkeyMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F2BE4D397AB90EAD422274 /* ResponseHotkeyMonitor.swift */; };
 		C198AD39D20255F932B2E853 /* PillVisibilityLifetime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896EDFFC6D673D63959EF162 /* PillVisibilityLifetime.swift */; };
 		C9FFB144BC8AFD37FC5BEF95 /* MicrophoneTapCompatibilityTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 521F6F568EE5896BD8D1FFEE /* MicrophoneTapCompatibilityTests.m */; };
+		CB76399AA23A61AB7ED7104A /* SceneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36951DB6BB4CBF689D1946E /* SceneCapture.swift */; };
 		CE9A266DA3FA952AB6C4838A /* StreamingPCMPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77EA441045C7957264CB119D /* StreamingPCMPlayer.swift */; };
 		CF362D361086C7499015632F /* MicrophoneTapCompatibility.m in Sources */ = {isa = PBXBuildFile; fileRef = F1291E0BD87D075234EEC4FE /* MicrophoneTapCompatibility.m */; };
 		D393465F3C581C6A6B150B54 /* DiagnosticRedactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9E0D9A63A3A987685EEDF0 /* DiagnosticRedactor.swift */; };
@@ -108,6 +111,7 @@
 		1E26212F04BF67D49F381A49 /* NativeSpeechSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSpeechSmokeTests.swift; sourceTree = "<group>"; };
 		2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelsTests.swift; sourceTree = "<group>"; };
 		284309648546DEE1D19355EA /* InteractionTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTraceTests.swift; sourceTree = "<group>"; };
+		2A32C9795811B4CACE449F25 /* SceneCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneCaptureTests.swift; sourceTree = "<group>"; };
 		3E9E0D9A63A3A987685EEDF0 /* DiagnosticRedactor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticRedactor.swift; sourceTree = "<group>"; };
 		47583348910CDB1E7740FDC1 /* VoiceCaptureLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycle.swift; sourceTree = "<group>"; };
 		4DD5FD63DAC6119B1DE0A8AD /* CodexAgentCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAgentCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -135,6 +139,7 @@
 		896EDFFC6D673D63959EF162 /* PillVisibilityLifetime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillVisibilityLifetime.swift; sourceTree = "<group>"; };
 		8A0200EF904BBC50AD800BC0 /* SpeechCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechCoordinatorTests.swift; sourceTree = "<group>"; };
 		8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveTests.swift; sourceTree = "<group>"; };
+		8C0FC873170C650E34354240 /* NativeWindowCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWindowCapture.swift; sourceTree = "<group>"; };
 		8D00E16D5C1DFA728BDE826D /* CompanionLivePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionLivePresentation.swift; sourceTree = "<group>"; };
 		8F440347CE51011494E16355 /* GeminiVoiceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiVoiceController.swift; sourceTree = "<group>"; };
 		92398DC77A7FA9234F5E549F /* PillLiquidBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PillLiquidBridge.swift; sourceTree = "<group>"; };
@@ -150,6 +155,7 @@
 		B756C71AD03819EF048D002C /* GeminiLiveProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveProvider.swift; sourceTree = "<group>"; };
 		B93B12375B3A06193C19E421 /* codex_app_server.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = codex_app_server.py; sourceTree = "<group>"; };
 		BD62A7C1A7249B3EC1779BCA /* InteractionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionStateTests.swift; sourceTree = "<group>"; };
+		C36951DB6BB4CBF689D1946E /* SceneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneCapture.swift; sourceTree = "<group>"; };
 		C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIntegrationTests.swift; sourceTree = "<group>"; };
 		CB97C7C99BB045E4AB8AEF8D /* InteractionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionState.swift; sourceTree = "<group>"; };
 		CBDAC8DB52C9157DC7603A75 /* CodexClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexClient.swift; sourceTree = "<group>"; };
@@ -256,6 +262,7 @@
 				0ECC9D3E39030E29914904C6 /* PillFollowGeometryTests.swift */,
 				53070D839DF441E252ECCBDA /* PillMotionDirectorTests.swift */,
 				65F9A95E8AF28C22800BE039 /* PillVisibilityLifetimeTests.swift */,
+				2A32C9795811B4CACE449F25 /* SceneCaptureTests.swift */,
 				8A0200EF904BBC50AD800BC0 /* SpeechCoordinatorTests.swift */,
 				1B7FEC1E1E7166F6B4BB03C6 /* SpeechTextSegmenterTests.swift */,
 				044A27309DD41854BA5305BA /* test_diagnostics_cli.py */,
@@ -266,6 +273,15 @@
 				CBD9C5F290A6164AEA0B24A7 /* Fixtures */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		98397ECFA81A26DBBF9ED762 /* Context */ = {
+			isa = PBXGroup;
+			children = (
+				8C0FC873170C650E34354240 /* NativeWindowCapture.swift */,
+				C36951DB6BB4CBF689D1946E /* SceneCapture.swift */,
+			);
+			path = Context;
 			sourceTree = "<group>";
 		};
 		BAB88D418C1E3176DA0AEB84 /* Diagnostics */ = {
@@ -318,6 +334,7 @@
 				8216397255B36EE27F7F30A5 /* WorkspaceLifecycleMonitor.swift */,
 				05EE44D2077DE03A22AB012A /* Agent */,
 				4AE1B3562627E0BE4CBF7F6A /* CompanionPill */,
+				98397ECFA81A26DBBF9ED762 /* Context */,
 				BAB88D418C1E3176DA0AEB84 /* Diagnostics */,
 				BDD47932297E58B2362D203B /* Speech */,
 				3DEDD666BD4413B81AB1925F /* Voice */,
@@ -440,6 +457,7 @@
 				F2663595DD353CD776A46BF7 /* PillFollowGeometryTests.swift in Sources */,
 				1849D9206535007DD787FC9F /* PillMotionDirectorTests.swift in Sources */,
 				47F0C0F2C03A0889D565AE98 /* PillVisibilityLifetimeTests.swift in Sources */,
+				60CD9A6985C9D891CCF6791B /* SceneCaptureTests.swift in Sources */,
 				E606FE6EB8378D6ED251EEA9 /* SpeechCoordinatorTests.swift in Sources */,
 				DAB4926E7B0B51E9C49E27A9 /* SpeechTextSegmenterTests.swift in Sources */,
 				EAEF808FD49E28F52299140B /* VoiceCaptureLifecycleTests.swift in Sources */,
@@ -480,6 +498,7 @@
 				B731384A332905770918ED5E /* MicrophoneCapture.swift in Sources */,
 				CF362D361086C7499015632F /* MicrophoneTapCompatibility.m in Sources */,
 				A9A7697374F6E42454AD6E51 /* ModifierShortcut.swift in Sources */,
+				11BC18EE77976871B48B461B /* NativeWindowCapture.swift in Sources */,
 				E766C8F9841981D77A76061A /* PillFollowGeometry.swift in Sources */,
 				7E74F0EB9BDC2E37BF5407DE /* PillLiquidBridge.swift in Sources */,
 				0E0167C7EDFEB05327CE8335 /* PillMotionDirector.swift in Sources */,
@@ -487,6 +506,7 @@
 				08A64699304EBA8473A1EE9D /* PillPlacement.swift in Sources */,
 				C198AD39D20255F932B2E853 /* PillVisibilityLifetime.swift in Sources */,
 				BDE32229F0E765521EEA94E4 /* ResponseHotkeyMonitor.swift in Sources */,
+				CB76399AA23A61AB7ED7104A /* SceneCapture.swift in Sources */,
 				FFADFC7BD3B35C88BEFC176B /* SpeechContracts.swift in Sources */,
 				87310A213C9ADEF5DB548619 /* SpeechCoordinator.swift in Sources */,
 				3C0CCA61BAE05BD90C82751E /* SpeechTextSegmenter.swift in Sources */,

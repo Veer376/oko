@@ -81,7 +81,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private let capture: VoiceCaptureLifecycle
     private let provider: any TranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
-    private let onFinalTranscript: @MainActor (String) -> Void
+    private let onFinalTranscript: @MainActor (String, UUID) -> Void
 
     private(set) var display = VoiceDisplay() {
         didSet {
@@ -92,6 +92,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         }
     }
     var currentSession: UUID? { capture.sessionID }
+    var recordingID: UUID? { currentSession }
     private var held: Bool { capture.isHeld }
     private var assembler = TranscriptAssembler()
     private var policy = PreviewPolicy()
@@ -103,7 +104,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         recorder: any VoiceCapturing,
         provider: any TranscriptionProvider,
         publish: @escaping @MainActor (VoiceDisplay) -> Void,
-        onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
+        onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
         self.recorder = recorder
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
@@ -182,7 +183,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
                 display.warning = nil
                 display.phase = .ready
                 trace?.event(.transcriptionCompleted)
-                onFinalTranscript(text)
+                onFinalTranscript(text, id)
                 scheduleDismissal(id: id, after: 8)
             } catch is CancellationError {
                 // Re-press or explicit cancel.

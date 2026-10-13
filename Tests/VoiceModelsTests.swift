@@ -117,7 +117,7 @@ final class VoiceSessionTests: XCTestCase {
         let trace = store.begin(conversationID: UUID(), provider: "groq", trigger: .shortcut)
         let controller = VoiceSessionController(
             recorder: recorder, provider: FixedTranscriber(result: .success("Open the project"))
-        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         controller.setTrace(trace)
         controller.press()
         await wait { recorder.startCount == 1 }
@@ -191,7 +191,7 @@ final class VoiceSessionTests: XCTestCase {
         recorder.fixture = WAVEncoding.encode([])
         let counter = CountingTranscriber()
         let controller = VoiceSessionController(recorder: recorder, provider: counter) { _ in }
-            onFinalTranscript: { _ in XCTFail("Empty recording must not submit") }
+            onFinalTranscript: { _, _ in XCTFail("Empty recording must not submit") }
         controller.press()
         await wait { recorder.startCount == 1 }
         controller.release()

@@ -65,6 +65,9 @@ struct MacVoiceCompanionApp: App {
                 if let activity = coordinator.agentDisplay.activity {
                     Text(activity).font(.system(size: 11)).foregroundStyle(.secondary)
                 }
+                if let scene = coordinator.agentDisplay.sceneSummary {
+                    Text(scene).font(.system(size: 11)).foregroundStyle(.secondary)
+                }
                 if !coordinator.agentDisplay.queuedQuestions.isEmpty {
                     Text("Queued: \(coordinator.agentDisplay.queuedQuestions.count)")
                         .font(.system(size: 11))
@@ -100,6 +103,9 @@ struct MacVoiceCompanionApp: App {
                     .disabled(typedQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 Divider()
+                Toggle("Attach window screenshot to Codex", isOn: $coordinator.attachWindowContext)
+                Text(coordinator.sceneContextMessage).font(.system(size: 11)).foregroundStyle(.secondary)
+                Button("Allow Screen Recording…") { coordinator.requestScreenRecording() }
                 Toggle("Keep companion by cursor", isOn: $coordinator.keepCompanionVisible)
                 Toggle("Speak Codex responses (ElevenLabs)", isOn: $coordinator.speakResponses)
                 if let warning = coordinator.speechWarning {

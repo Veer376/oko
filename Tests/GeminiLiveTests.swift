@@ -119,7 +119,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         var delivered = [String]()
         let voice = GeminiVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: channel, events: emitter)) { _ in }
-            onFinalTranscript: { delivered.append($0) }
+            onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
         await wait { microphone.didStart && voice.display.warning == nil }
         let old = voice.sessionID!
@@ -149,7 +149,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let channel = FakeLiveChannel()
         let voice = GeminiVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: channel, connectionDelayMillis: 150)) { _ in }
-            onFinalTranscript: { _ in XCTFail("Cancelled startup must not submit") }
+            onFinalTranscript: { _, _ in XCTFail("Cancelled startup must not submit") }
         voice.press()
         await wait { microphone.didStart }
         voice.release()
@@ -170,7 +170,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         var delivered = [String]()
         let voice = GeminiVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: channel)) { _ in }
-            onFinalTranscript: { delivered.append($0) }
+            onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
         await wait { microphone.didStart }
         voice.release()
@@ -201,7 +201,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         var delivered = [String]()
         let voice = GeminiVoiceController(
             recorder: microphone, provider: FakeGeminiProvider(channel: channel)
-        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
         await wait { microphone.didStart }
         voice.release()
@@ -224,7 +224,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
                 var delivered = [String]()
                 let voice = GeminiVoiceController(
                     recorder: microphone, provider: FakeGeminiProvider(channel: channel)
-                ) { _ in } onFinalTranscript: { delivered.append($0) }
+                ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
                 voice.press()
                 await wait { microphone.didStart }
                 voice.release()
@@ -247,7 +247,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let voice = GeminiVoiceController(
             recorder: microphone,
             provider: FakeGeminiProvider(channel: channel, failing: true, connectionDelayMillis: 120)
-        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
         await wait { microphone.didStart }
         voice.release()
@@ -266,7 +266,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         var delivered = [String]()
         let voice = GeminiVoiceController(
             recorder: microphone, provider: FakeGeminiProvider(channel: channel)
-        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
         await wait { microphone.didStart }
         voice.release()
@@ -286,7 +286,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let voice = GeminiVoiceController(
             recorder: microphone,
             provider: FakeGeminiProvider(channel: FakeLiveChannel(finalText: " \n"))
-        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
         await wait { microphone.didStart }
         voice.release()
@@ -308,7 +308,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let controller = GeminiVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: channel)
-        ) { _ in } onFinalTranscript: { delivered.append($0) }
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         controller.setTrace(trace)
         controller.press()
         await wait { recorder.didStart }

@@ -82,6 +82,8 @@ for line in sys.stdin:
         elif prompt == 'wrong-turn':
             finish('old-turn', 'obsolete text')
             finish(active, 'current text')
+        elif prompt == 'inspect-input':
+            finish(active, json.dumps(params['input']))
         elif prompt == 'mixed':
             event('item/started', active, item={'type': 'agentMessage', 'id': 'comment', 'text': '', 'phase': 'commentary'})
             event('item/agentMessage/delta', active, itemId='comment', delta='planning')

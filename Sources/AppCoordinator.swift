@@ -4,6 +4,14 @@ import Combine
 /// Bridges the registered shortcut to the single voice session owner.
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
+    @Published var attachWindowContext = UserDefaults.standard.object(forKey: "attachWindowContext") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(attachWindowContext, forKey: "attachWindowContext") }
+    }
+    @Published private(set) var sceneContextMessage = "Window screenshots attach to requests when Screen Recording is allowed."
+    private let sceneTracker = SceneTargetTracker()
+    private let sceneStore = SceneArtifactStore()
+    private let recordingScene = RecordingSceneBinding()
+    private var latestSceneID: UUID?
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -111,10 +119,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         let publish: @MainActor (VoiceDisplay) -> Void = { [weak self] next in
             guard let self else { return }
             voiceDisplay = next
+            if next.phase == .failed || next.phase == .idle { recordingScene.cancel() }
             refreshOverlay()
         }
-        let transcriptReady: @MainActor (String) -> Void = { [weak self] text in
-            self?.submitToCodex(text)
+        let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
+            guard let self, let request = recordingScene.take(id) else { return }
+            agent.submit(text, trace: request.trace, scene: request.scene)
         }
         let controller: any VoiceInteractionHandling
         switch selectedProvider {
@@ -167,7 +177,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         speech.cancel()
-        beginTemporaryPillPresentation()
+        // Freeze the external window before presenting Companion or starting
+        // asynchronous audio/transcription. Capture never delays mic startup.
+        recordingScene.cancel()
+        let scene = beginScene()
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
@@ -175,12 +188,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             trigger: manualRecording ? .menu : .shortcut
         )
         activeTrace = trace
+        trace.bindScene(scene.id)
+        beginTemporaryPillPresentation()
         trace.event(manualRecording ? .manualStart : .shortcutPressed)
         voice.setTrace(trace)
         shortcutHeld = true
         isRecordingHeld = true
         agent.dismiss()
         voice.press()
+        if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
+            recordingScene.bind(id, scene: scene, trace: trace)
+        } else { scene.discard() }
         holdLimitTask?.cancel()
         holdLimitTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(WAVEncoding.maxSeconds))
@@ -207,6 +225,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func reset() {
+        recordingScene.cancel()
+        latestSceneID = nil
         if shortcutHeld {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
         }
@@ -244,18 +264,40 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func submitToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let scene = beginScene()
         beginTemporaryPillPresentation()
-        agent.submit(question, trace: activeTrace)
+        agent.submit(question, trace: activeTrace, scene: scene)
     }
 
     func submitTypedToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let scene = beginScene()
         beginTemporaryPillPresentation()
         activeTrace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID,
             provider: "codex", trigger: .typedQuestion
         )
-        agent.submit(question, trace: activeTrace)
+        activeTrace?.bindScene(scene.id)
+        agent.submit(question, trace: activeTrace, scene: scene)
+    }
+
+    func requestScreenRecording() {
+        let granted = CGRequestScreenCaptureAccess()
+        sceneContextMessage = granted ? "Screen Recording allowed. Submit a new request to capture its window."
+            : "Allow Companion in System Settings → Privacy & Security → Screen Recording, then retry."
+    }
+    private func beginScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil) -> SceneCaptureLease {
+        let selected = attachWindowContext ? (target ?? sceneTracker.select()) : .failure(.disabled)
+        let lease = SceneCaptureLease(target: selected, capturer: NativeWindowCapture(), store: sceneStore, diagnostics: .shared) { [weak self] id, evidence in
+            guard let self, latestSceneID == id else { return }
+            sceneContextMessage = evidence.summary
+        }
+        latestSceneID = lease.id
+        switch selected {
+        case .success(let target): sceneContextMessage = "Capturing window: \(target.application) · \(target.title)"
+        case .failure(let reason): sceneContextMessage = reason.message
+        }
+        return lease
     }
 
     func copyInteractionTrace() {

@@ -86,7 +86,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in SceneCaptureTests VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi

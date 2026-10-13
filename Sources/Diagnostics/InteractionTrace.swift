@@ -200,6 +200,7 @@ final class InteractionTraceSession {
     }
 
     func bindRecording(_ id: UUID) { diagnosticContext.recordingID = id }
+    func bindScene(_ id: UUID) { diagnosticContext.sceneID = id }
     var diagnosticStore: DiagnosticStore? { owner.diagnostics }
     func captureText(_ text: String, kind: DiagnosticContentKind) {
         owner.diagnostics?.content(text, kind: kind, context: diagnosticContext)

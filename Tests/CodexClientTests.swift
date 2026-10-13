@@ -23,6 +23,22 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testTurnCarriesActualLocalImageAndOriginalSceneMetadata() async throws {
+        let client = CodexClient(settings: settings())
+        let target = SceneTarget(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10),
+            bundleID: "test.app", application: "Editor", windowID: 12, title: "Original",
+            bounds: CGRect(x: -800, y: 100, width: 800, height: 600))
+        let scene = SceneSnapshot(id: UUID(), invokedAt: Date(), capturedAt: Date(), target: target,
+            imageWidth: 1600, imageHeight: 1200, imagePath: "/private/tmp/original-scene.png")
+        let result = try await client.run(prompt: "inspect-input", threadID: nil, scene: .captured(scene)) { _ in }
+        let input = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        XCTAssertEqual(input.count, 3)
+        XCTAssertEqual(input[0]["text"].string, "inspect-input")
+        XCTAssertTrue(input[1]["text"].string?.contains(scene.id.uuidString) == true)
+        XCTAssertEqual(input[2]["type"].string, "localImage")
+        XCTAssertEqual(input[2]["path"].string, scene.imagePath)
+        await client.close()
+    }
     private func settings() -> CodexRuntimeSettings {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("codex-wire-test-\(UUID())")
         let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

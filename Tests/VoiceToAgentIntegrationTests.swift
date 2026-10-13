@@ -55,7 +55,8 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
             recorder: mic,
             provider: IntegrationGroqTranscriber(transcript: "Explain Swift actors"),
             publish: { _ in },
-            onFinalTranscript: { text in
+            onFinalTranscript: { text, recordingID in
+                XCTAssertEqual(recordingID, mic.lastStartedID)
                 submitted.append(text)
                 agent.submit(text)
             }
@@ -91,7 +92,8 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let voice = GeminiVoiceController(
             recorder: mic, provider: IntegrationGeminiProvider(channel: channel),
             publish: { _ in },
-            onFinalTranscript: { text in
+            onFinalTranscript: { text, recordingID in
+                XCTAssertEqual(recordingID, mic.lastStartedID)
                 delivered.append(text)
                 agent.submit(text)
             }
@@ -123,7 +125,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
             recorder: mic,
             provider: IntegrationGroqTranscriber(transcript: "Question"),
             publish: { _ in },
-            onFinalTranscript: { text in agent.submit(text) }
+            onFinalTranscript: { text, _ in agent.submit(text) }
         )
 
         voice.press()
@@ -162,7 +164,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let voice = GeminiVoiceController(
             recorder: mic, provider: IntegrationGeminiProvider(channel: channel),
             publish: { _ in },
-            onFinalTranscript: { submissions.append($0) }
+            onFinalTranscript: { text, _ in submissions.append(text) }
         )
         voice.press()
         await wait { mic.started }
@@ -202,6 +204,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
 
 @MainActor
 private final class IntegrationMicrophone: VoiceCapturing {
+    private(set) var lastStartedID: UUID?
     var started: Bool { activeID != nil }
     private var activeID: UUID?
     private var callbacks: [UUID: @MainActor @Sendable (MicrophoneEvent) -> Void] = [:]
@@ -211,6 +214,7 @@ private final class IntegrationMicrophone: VoiceCapturing {
     func start(sessionID: UUID,
                onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void) async throws {
         activeID = sessionID
+        lastStartedID = sessionID
         halted = false
         callbacks[sessionID] = onEvent
     }
@@ -279,7 +283,7 @@ private final class IntegrationCodexWorker: CodexRunning {
         self.paused = paused
     }
 
-    func run(prompt: String, threadID: String?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         seenPrompt = prompt
         hasStarted = true

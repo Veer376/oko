@@ -36,6 +36,7 @@ struct CodexAgentDisplay: Equatable, Sendable {
     var threadID: String?
     var queuedQuestions: [String] = []
     var activity: String?
+    var sceneSummary: String?
     var isVisible: Bool {
         switch phase {
         case .idle: false

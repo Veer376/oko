@@ -58,10 +58,14 @@ The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or
 
 ## Native M2 — Codex reasoning and streamed answers
 
-Final transcripts and typed input share one Codex conversation. Additional requests queue behind active work; a recording press alone no longer interrupts it. The client keeps a healthy server across turns and exposes Stop/Force stop, queue controls and New conversation. Development mode uses explicitly requested **full access**, with scratch as the working directory rather than a filesystem sandbox. Approval UI and screen context are future enhancements.
+Final transcripts and typed input share one Codex conversation. Additional requests queue behind active work; a recording press alone no longer interrupts it. The client keeps a healthy server across turns and exposes Stop/Force stop, queue controls and New conversation. Development mode uses explicitly requested **full access**, with scratch as the working directory rather than a filesystem sandbox. Approval UI remains an enhancement.
 
 Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/config.toml` and login. Use **Sign in to Companion's Codex** in the menu before submitting work. The installed `codex-cli 0.157.0` is the tested protocol target; model defaults are in the app-owned config. See the [current design and implementation record](docs/CODEX_CLIENT_DESIGN.md). The M2 guide below records the earlier read-only prototype and its historical validation.
 
 ![Rendered M2 answer overlay](docs/assets/pill-m2-preview.png)
+
+## Window context — stage 1
+
+The source captures one external window and carries its original scene through transcription and queued requests. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. AX snapshots and native Mac actions are not implemented. See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
 
 See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).

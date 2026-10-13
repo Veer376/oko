@@ -4,6 +4,99 @@ import XCTest
 
 @MainActor
 final class CodexAgentCoordinatorTests: XCTestCase {
+    private func waitForCapture(_ capturer: DeferredWindowCapturer) async {
+        for _ in 0..<300 {
+            if await capturer.targets.count == 1 { return }
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        XCTFail("Timed out waiting for capture fixture")
+    }
+    private func sceneTarget(_ id: UInt32) -> SceneTarget {
+        .init(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10), bundleID: "test.app",
+              application: "Test", windowID: id, title: "Window \(id)", bounds: CGRect(x: 0, y: 0, width: 800, height: 600))
+    }
+    func testQueuedRequestKeepsItsOwnCompletedCaptureUntilItsTurnStarts() async throws {
+        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("queued-scene-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let scene = SceneCaptureLease(target: .success(sceneTarget(22)), capturer: capturer, store: .init(root: root))
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.submit("A")
+        await wait { worker.prompts == ["A"] }
+        session.submit("B", scene: scene)
+        await waitForCapture(capturer)
+        await capturer.complete()
+        guard case .captured(let snapshot) = await scene.resolve() else { return XCTFail("Expected B scene") }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: snapshot.imagePath))
+        worker.complete("A done")
+        await wait { worker.prompts == ["A", "B"] }
+        XCTAssertEqual(worker.scenes, [nil, .captured(snapshot)])
+        XCTAssertEqual(snapshot.target.windowID, 22)
+        worker.complete("B done")
+        await wait { session.display.phase == .completed }
+        await session.shutdown()
+    }
+
+    func testStopDuringCaptureAllowsNextTurnAndRejectsLateImage() async {
+        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("stopped-scene-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.submit("A", scene: scene)
+        await waitForCapture(capturer)
+        session.interrupt()
+        XCTAssertEqual(session.display.phase, .interrupted)
+        session.submit("B")
+        await wait { worker.prompts == ["B"] }
+        await capturer.complete()
+        _ = await scene.resolve()
+        XCTAssertEqual(worker.prompts, ["B"])
+        XCTAssertNil(worker.scenes[0])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+        worker.complete("B done")
+        await wait { session.display.phase == .completed }
+        await session.shutdown()
+    }
+
+    func testClearingQueuedCaptureDiscardsImageWithoutRunningThatRequest() async {
+        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("cleared-scene-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.submit("A")
+        await wait { worker.prompts == ["A"] }
+        session.submit("B", scene: scene)
+        await waitForCapture(capturer)
+        await capturer.complete()
+        guard case .captured(let snapshot) = await scene.resolve() else { return XCTFail("Expected scene") }
+        session.clearQueue()
+        await wait { !FileManager.default.fileExists(atPath: snapshot.imagePath) }
+        worker.complete("A done")
+        await wait { session.display.phase == .completed }
+        XCTAssertEqual(worker.prompts, ["A"])
+        await session.shutdown()
+    }
+
+    func testNewConversationDuringCaptureRejectsLateOriginalRequest() async {
+        let first = QueueCodexWorker(), second = QueueCodexWorker(), capturer = DeferredWindowCapturer()
+        var workers = [first, second]
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("retired-scene-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { workers.removeFirst() }) { _ in }
+        session.submit("Old", scene: scene)
+        await waitForCapture(capturer)
+        session.newConversation(); session.submit("New")
+        await wait { second.prompts == ["New"] }
+        await capturer.complete(); _ = await scene.resolve()
+        XCTAssertTrue(first.prompts.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+        second.complete("New done")
+        await wait { session.display.phase == .completed }
+        await session.shutdown()
+    }
     private func defaults() -> UserDefaults { UserDefaults(suiteName: "codex-session-\(UUID())")! }
     private func wait(_ condition: @escaping @MainActor () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
         for _ in 0..<200 {
@@ -163,6 +256,7 @@ final class CodexAgentCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class QueueCodexWorker: CodexRunning {
+    var scenes: [SceneEvidence?] = []
     var prompts: [String] = []
     var threads: [String?] = []
     var callbacks: [@MainActor (String) -> Void] = []
@@ -172,9 +266,9 @@ private final class QueueCodexWorker: CodexRunning {
     private var observer: (@MainActor (String) -> Void)?
     private var pending: CheckedContinuation<(text: String, threadID: String), Error>?
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { observer = handler }
-    func run(prompt: String, threadID: String?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        prompts.append(prompt); threads.append(threadID); callbacks.append(onDelta)
+        prompts.append(prompt); threads.append(threadID); scenes.append(scene); callbacks.append(onDelta)
         observer?("thread"); onWorking()
         return try await withCheckedThrowingContinuation { pending = $0 }
     }

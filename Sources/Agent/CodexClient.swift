@@ -168,7 +168,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence? = nil, workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         if stoppedBeforeStart == runID {
@@ -214,7 +214,7 @@ actor CodexClient {
             await event(.thread(selected))
             try check(runID)
             let started = try await rpc("turn/start", .object([
-                "threadId": .string(selected), "input": .array([.object(["type": .string("text"), "text": .string(prompt)])]),
+                "threadId": .string(selected), "input": .array([.object(["type": .string("text"), "text": .string(prompt)])] + (scene?.inputItems ?? [])),
                 "approvalPolicy": .string("never"), "sandboxPolicy": .object(["type": .string("dangerFullAccess")])
             ]))
             try check(runID)

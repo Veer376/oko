@@ -2,7 +2,7 @@ import Foundation
 
 @MainActor
 protocol CodexRunning: AnyObject {
-    func run(prompt: String, threadID: String?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
     func stop()
     func forceStop()
@@ -41,14 +41,14 @@ final class CodexAppServer: CodexRunning {
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { threadObserver = handler }
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void) { activityObserver = handler }
     func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
-    func run(prompt: String, threadID: String?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void = {}) async throws -> (text: String, threadID: String) {
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CodexAgentError.invalidResponse }
         let runID = diagnosticContext?.runID ?? UUID()
         activeRun = runID
         defer { if activeRun == runID { activeRun = nil } }
         let thread = threadObserver, activity = activityObserver
-        let result = try await client.run(prompt: prompt, threadID: threadID, workspace: workspace, runID: runID,
+        let result = try await client.run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, runID: runID,
                                          diagnosticContext: diagnosticContext) { event in
             await MainActor.run {
                 switch event {
@@ -90,12 +90,14 @@ final class CodexAgentCoordinator {
         let conversation: UUID
         let trace: InteractionTraceSession?
         let context: DiagnosticContext?
+        let scene: SceneCaptureLease?
     }
     private var worker: (any CodexRunning)?
     private var task: Task<Void, Never>?
     private var retiring: Task<Void, Never>?
     private var generation = 0
     private var queued: [Submission] = []
+    private var preparingScene: SceneCaptureLease?
     private var conversation: CodexConversation
     var threadID: String? { conversation.threadID }
     private(set) var display = CodexAgentDisplay() { didSet {
@@ -141,13 +143,14 @@ final class CodexAgentCoordinator {
         }
     }
 
-    func submit(_ prompt: String, trace: InteractionTraceSession? = nil) {
+    func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil) {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty else { scene?.discard(); return }
         let submissionID = UUID()
         var ctx = trace?.diagnosticContext ?? diagnostics?.context(conversation: conversation.id)
         ctx?.submissionID = submissionID
-        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx)
+        ctx?.sceneID = scene?.id
+        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene)
         if let ctx { diagnostics?.content(text, kind: .prompt, context: ctx) }
         diagnostics?.emit("submissionAccepted", subsystem: .codex, context: ctx,
                                     details: .init(outcome: .started, queueCount: queued.count))
@@ -159,7 +162,8 @@ final class CodexAgentCoordinator {
         start(submission)
     }
     private func start(_ submission: Submission) {
-        guard submission.conversation == conversation.id else { return }
+        guard submission.conversation == conversation.id else { submission.scene?.discard(); return }
+        preparingScene = submission.scene
         generation += 1
         let current = generation
         dismissTask?.cancel(); renderTask?.cancel(); renderTask = nil; recentDelta = ""; firstTokenGeneration = nil
@@ -186,6 +190,7 @@ final class CodexAgentCoordinator {
         let priorCleanup = retiring
         task = Task { [weak self] in
             guard let self else { return }
+            defer { submission.scene?.retainForHistory() }
             await priorCleanup?.value
             guard !Task.isCancelled, generation == current else { return }
             guard display.phase != .stopping else {
@@ -193,7 +198,12 @@ final class CodexAgentCoordinator {
             }
             retiring = nil
             do {
+                let evidence = await submission.scene?.resolve()
+                guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
+                preparingScene = nil
+                display.sceneSummary = evidence?.summary
                 let result = try await connection.run(prompt: submission.text, threadID: threadID,
+                    scene: evidence,
                     workspace: URL(fileURLWithPath: conversation.workspace),
                     onDelta: { [weak self] in self?.receive(delta: $0, generation: current, context: context) },
                     onWorking: { [weak self] in
@@ -251,7 +261,7 @@ final class CodexAgentCoordinator {
     }
     func resumeQueue() { startNext() }
     func clearQueue() {
-        for item in queued { diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
+        for item in queued { item.scene?.discard(); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
         queued.removeAll(); publishQueue()
     }
     private func receive(delta: String, generation: Int, context: DiagnosticContext?) {
@@ -278,6 +288,11 @@ final class CodexAgentCoordinator {
     func interrupt() {
         guard task != nil else { return }
         currentTrace?.event(.codexInterrupted)
+        if let scene = preparingScene {
+            preparingScene = nil; scene.discard(); task?.cancel(); task = nil
+            display.phase = .interrupted; onFailed()
+            return
+        }
         if display.phase == .stopping {
             diagnostics?.emit("forceStopRequested", subsystem: .codex, context: currentDiagnosticContext,
                               details: .init(queueCount: queued.count))
@@ -289,11 +304,12 @@ final class CodexAgentCoordinator {
         }
     }
     private func retireWorker() {
+        preparingScene?.discard(); preparingScene = nil
         generation += 1; task?.cancel(); task = nil
         let old = worker, prior = retiring
         retiring = Task { await prior?.value; await old?.shutdown() }
         worker = nil
-        for item in queued { diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
+        for item in queued { item.scene?.discard(); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
         queued.removeAll()
         diagnostics?.emit("runtimeRetired", subsystem: .codex, context: currentDiagnosticContext,
                           details: .init(outcome: .cancelled, queueCount: 0, generation: generation, running: false))

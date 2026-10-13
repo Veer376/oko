@@ -7,7 +7,7 @@ Native Swift app (one process):
 - Floating pill and expandable transcript UI: render events, do not own business logic.
 - Interaction coordinator: allocates interaction ID, manages request lifecycle, rejects stale callbacks.
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
-- Scene manager: scene captured at hotkey-down; immutable reference to active app/window, screenshot, URL if known.
+- Window context (implemented stage 1): invocation selects an external window; its capture lease passes through recording-ID binding into the submission queue. AX context and URL extraction remain proposals. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
 - Conversation store: thread mapping and minimal local transcript metadata.
 - Agent client: stream request/response events from replaceable runtime implementation.
@@ -28,7 +28,7 @@ Conceptual agent events: message-delta, tool-started, tool-finished, approval-re
 ## Data path
 PTT-down → assign interaction + lease scene → microphone capture → PTT-up → STT → construct agent input → stream events → UI and optionally TTS. App/window changes after key-down cannot silently swap the leased referent.
 
-Screenshot is captured locally and offered as a permitted path. A path is not image content; an agent reading or sending the image may disclose it to the model. Explicitly visual requests may send local-image input instead. No speculative context classifier required in V0.
+When attachment is enabled, the source captures locally and sends actual `localImage` input to the configured Codex model. Metadata distinguishes invocation from capture completion and unavailable evidence. Target identity remains stable, but asynchronous capture does not establish exact content at shortcut-down. While Companion is foreground, typed/manual requests use the last activated external application's current visible window. No context classifier is implemented.
 
 ## Reliability rules
 - Only one app-owned microphone recording session active at a time.

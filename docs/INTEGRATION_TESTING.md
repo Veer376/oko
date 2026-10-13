@@ -1,5 +1,7 @@
 # macOS integration testing
 
+Window-context stage 1 has a separate [signed-app checklist](SCENE_CAPTURE.md#signed-app-acceptance-checklist). `automated` includes simulated scene lifecycle/geometry/privacy tests; it does not exercise Screen Recording, real screenshots or model vision.
+
 ## What is actually covered
 
 1. **Voice → Codex (`VoiceToAgentIntegrationTests`)** — Real Groq/Gemini session controllers, shared capture lifecycle, Codex coordinator, and pill content selection run together. Only microphone data, transcription services, and Codex transport are deterministic test doubles. Covers successful handoff, full Gemini audio delivery, new-press cancellation, stale replies, and microphone interruption.

@@ -14,7 +14,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private let capture: VoiceCaptureLifecycle
     private let provider: any LiveTranscriptionProvider
     private let publish: @MainActor (VoiceDisplay) -> Void
-    private let onFinalTranscript: @MainActor (String) -> Void
+    private let onFinalTranscript: @MainActor (String, UUID) -> Void
     private(set) var display = VoiceDisplay() {
         didSet {
             publish(display)
@@ -25,6 +25,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         }
     }
     var sessionID: UUID? { capture.sessionID }
+    var recordingID: UUID? { sessionID }
     private var held: Bool { capture.isHeld }
     private var hasSignal = false
     private var channel: (any LiveTranscriptionChannel)?
@@ -42,7 +43,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         recorder: any VoiceCapturing,
         provider: any LiveTranscriptionProvider,
         publish: @escaping @MainActor (VoiceDisplay) -> Void,
-        onFinalTranscript: @escaping @MainActor (String) -> Void = { _ in }
+        onFinalTranscript: @escaping @MainActor (String, UUID) -> Void = { _, _ in }
     ) {
         self.recorder = recorder
         self.capture = VoiceCaptureLifecycle(recorder: recorder)
@@ -186,7 +187,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         display.phase = .ready
         trace?.event(.transcriptionCompleted)
         trace?.captureText(text, kind: .transcript)
-        onFinalTranscript(text)
+        onFinalTranscript(text, id)
         scheduleDismissal(id, seconds: 9)
     }
 

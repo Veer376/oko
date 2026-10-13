@@ -2,7 +2,7 @@
 
 **Design and implementation record — 12 October 2026.**
 
-The user authorized implementation, confirmed the scratch folder, selected full access for this development phase and removed the whole-turn time cutoff. The foundation passed automated validation and the signed build was installed and relaunched with explicit approval. Live login and agent acceptance remain pending. Approval UI, screen capture and application-specific instructions remain subsequent work. Sections describing those future capabilities are design proposals, not implemented behavior.
+The user authorized implementation, confirmed the scratch folder, selected full access for this development phase and removed the whole-turn time cutoff. The foundation passed automated validation and was installed/relaunched with explicit approval. Window capture was subsequently implemented in source; its native acceptance is tracked in [SCENE_CAPTURE.md](SCENE_CAPTURE.md). Live agent acceptance, approval UI and application-specific instructions remain pending. Sections describing future capabilities are proposals, not implemented behavior.
 
 This document explains the Codex foundation before we design screen context, application instructions or computer actions. The latest user choices below are the current contract; the implementation record at the end distinguishes delivered behavior from enhancements.
 
@@ -68,7 +68,7 @@ A microphone press stops local spoken playback while agent work continues. Relea
 
 **Chat first:** one ordinary chat with follow-ups and New conversation; no project picker yet. Its working directory and default artifact location is `~/Library/Application Support/MacVoiceCompanion/Scratch`. In the user's selected full-access mode this is not a filesystem sandbox: Codex can act elsewhere. General questions require no file operations.
 
-**Future screenshots:** save images in scratch and attach a structured `localImage` input referring to the absolute file path. Mentioning a path only in text is not equivalent to an image attachment. Capture timing, retention and disclosure belong to the next context-design step; this foundation captures/uploads no screenshots.
+**Window screenshots (subsequent stage 1):** source now saves a request-bound window image in scratch and attaches structured `localImage` input. Capture timing, retention, unavailable states and pending native acceptance are documented in [SCENE_CAPTURE.md](SCENE_CAPTURE.md). This extends the foundation; accessibility snapshots and native actions remain future work.
 
 Later, deliberately choosing a project binds its folder to a conversation record. The same submit, stream, queue and Stop paths continue to work; project selection supplies a different working directory and permission scope. Changing the foreground app never changes that binding. Workspace-write constrains writes; it does not by itself promise that every read is confined to the same folder. Any stronger read isolation needs its own explicit policy.
 
@@ -260,3 +260,5 @@ Validation on the installed source: 33 focused tests and 31 automated integratio
 The signed Debug build was installed and relaunched with explicit user approval. Its designated signing requirement matches the original app, and the running process was verified at the existing app path. The previous build is retained at `/private/tmp/companion-before-codex-foundation-20261012.app`. Signed-app login, actual model/tool work, visual acceptance and microphone/hardware regression testing remain pending; the automated checks do not establish those results.
 
 **Next:** signed-app acceptance, then application context/instructions. Approval UI, richer sanitized diagnostics, history presentation, project selection and the right panel/composer are enhancements. This preserves the gradual implementation requested by the user.
+
+**Subsequent context stage:** [SCENE_CAPTURE.md](SCENE_CAPTURE.md) records the implemented window screenshot/recording-ID binding and pending native acceptance. The validation and deployment above describe the earlier Codex foundation build, not proof of screenshot capture or model vision.

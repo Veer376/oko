@@ -2,7 +2,7 @@ import Foundation
 import MachO
 
 enum DiagnosticSubsystem: String, Codable, Sendable {
-    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection
+    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection, scene
 }
 
 enum DiagnosticOutcome: String, Codable, Sendable {
