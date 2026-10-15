@@ -250,6 +250,13 @@ final class CodexAgentCoordinator {
             conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
             records = [.init(conversation: conversation)]
         }
+        // Workspace selection is not exposed yet. Do not restore a legacy
+        // project as the active workspace, or relabel its existing thread.
+        if conversation.workspace != settings.scratch.path {
+            conversation = records.filter { $0.conversation.workspace == settings.scratch.path }
+                .max(by: { $0.updatedAt < $1.updatedAt })?.conversation
+                ?? .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+        }
         refreshMetadata(); persist()
     }
 

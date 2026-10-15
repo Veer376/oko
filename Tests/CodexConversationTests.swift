@@ -14,18 +14,42 @@ final class CodexConversationTests: XCTestCase {
         for _ in 0..<200 { if condition() { return }; try? await Task.sleep(for: .milliseconds(5)) }
         XCTFail("Fixture did not settle")
     }
-    func testLegacyMigrationPreservesNonScratchWorkspaceAndThread() async throws {
+    func testLegacyMigrationStartsInScratchAndPreservesOriginalChat() async throws {
         let defaults = storage(), workspace = try folder(), runtime = CodexRuntimeSettings.standard
         defer { try? FileManager.default.removeItem(at: workspace) }
         let original = CodexConversation(threadID: "legacy", runtimeHome: runtime.home.path, workspace: workspace.path)
         defaults.set(try JSONEncoder().encode(original), forKey: CodexAgentCoordinator.conversationKey)
         let session = CodexAgentCoordinator(defaults: defaults) { _ in }
-        XCTAssertEqual(session.conversationID, original.id)
-        XCTAssertEqual(session.workspace, workspace.path)
-        XCTAssertEqual(session.threadID, "legacy")
+        XCTAssertNotEqual(session.conversationID, original.id)
+        XCTAssertEqual(session.workspace, runtime.scratch.path)
+        XCTAssertNil(session.threadID)
         let index = try JSONDecoder().decode(CodexConversationIndex.self, from: XCTUnwrap(defaults.data(forKey: CodexAgentCoordinator.indexKey)))
-        XCTAssertEqual(index.selected, original.id)
-        XCTAssertEqual(index.chats.count, 1)
+        XCTAssertEqual(index.selected, session.conversationID)
+        XCTAssertEqual(index.chats.count, 2)
+        XCTAssertEqual(index.chats.first { $0.conversation.id == original.id }?.conversation, original)
+        await session.shutdown()
+        let restored = CodexAgentCoordinator(defaults: defaults) { _ in }
+        XCTAssertEqual(restored.conversationID, index.selected)
+        XCTAssertEqual(restored.timeline.chats.count, 2)
+        await restored.shutdown()
+    }
+
+    func testStartupChoosesMostRecentScratchWithoutStartingWork() async throws {
+        let defaults = storage(), runtime = CodexRuntimeSettings.standard, worker = ConversationWorker()
+        let project = CodexConversation(threadID: "project", runtimeHome: runtime.home.path, workspace: "/project")
+        let older = CodexConversation(threadID: "older", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)
+        let recent = CodexConversation(threadID: "recent", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)
+        let index = CodexConversationIndex(selected: project.id, chats: [
+            .init(conversation: project, updatedAt: Date(timeIntervalSince1970: 30)),
+            .init(conversation: older, updatedAt: Date(timeIntervalSince1970: 10)),
+            .init(conversation: recent, updatedAt: Date(timeIntervalSince1970: 20))])
+        defaults.set(try JSONEncoder().encode(index), forKey: CodexAgentCoordinator.indexKey)
+        let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
+        XCTAssertEqual(session.conversationID, recent.id)
+        XCTAssertEqual(session.threadID, "recent")
+        XCTAssertEqual(session.workspace, runtime.scratch.path)
+        XCTAssertTrue(worker.prompts.isEmpty)
+        XCTAssertTrue(worker.historyReads.isEmpty)
         await session.shutdown()
     }
 
@@ -41,13 +65,14 @@ final class CodexConversationTests: XCTestCase {
             ["conversationID": second.id.uuidString, "turnID": "another-turn", "localItemID": "another-item"]]]]
         defaults.set(try JSONSerialization.data(withJSONObject: legacy), forKey: CodexAgentCoordinator.indexKey)
         let worker = ConversationWorker(), session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
-        XCTAssertEqual(session.conversationID, first.id)
-        XCTAssertEqual(session.workspace, workspace.path)
+        XCTAssertEqual(session.conversationID, second.id)
+        XCTAssertEqual(session.workspace, runtime.scratch.path)
         XCTAssertEqual(Set(session.timeline.chats.map(\.id)), [first.id, second.id])
-        XCTAssertTrue(session.selectChat(second.id))
+        XCTAssertTrue(worker.historyReads.isEmpty)
+        XCTAssertTrue(session.selectChat(first.id))
         await wait { !session.timeline.isLoading }
-        XCTAssertEqual(session.threadID, "second")
-        XCTAssertEqual(worker.historyReads, ["second"])
+        XCTAssertEqual(session.threadID, "first")
+        XCTAssertEqual(worker.historyReads, ["first"])
         XCTAssertTrue(worker.prompts.isEmpty)
         let rewritten = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(defaults.data(forKey: CodexAgentCoordinator.indexKey))) as? [String: Any])
         XCTAssertNil(rewritten["groups"])
@@ -64,6 +89,8 @@ final class CodexConversationTests: XCTestCase {
         let original = CodexConversation(runtimeHome: runtime.home.path, workspace: workspace.path)
         defaults.set(try JSONEncoder().encode(original), forKey: CodexAgentCoordinator.conversationKey)
         let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
+        XCTAssertTrue(session.selectChat(original.id))
+        await wait { !session.timeline.isLoading }
         session.submit("Old")
         await wait { worker.prompts.count == 1 }
         worker.complete(); await wait { session.display.phase == .completed }
@@ -80,7 +107,7 @@ final class CodexConversationTests: XCTestCase {
         XCTAssertEqual(worker.prompts, ["Old"])
         XCTAssertEqual(worker.workspaces, [workspace.path])
         XCTAssertEqual(worker.historyReads, ["ordinary-thread"])
-        XCTAssertEqual(session.timeline.chats.count, 2)
+        XCTAssertEqual(session.timeline.chats.count, 3)
         XCTAssertEqual(session.timeline.items.first?.text, "Old")
         await session.shutdown()
     }
@@ -130,13 +157,9 @@ final class CodexConversationTests: XCTestCase {
         let original = CodexConversation(threadID: "missing-workspace-thread", runtimeHome: runtime.home.path, workspace: missing)
         defaults.set(try JSONEncoder().encode(original), forKey: CodexAgentCoordinator.conversationKey)
         let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
-        session.submit("Do not redirect")
-        await wait { session.display.phase == .failed }
-        XCTAssertEqual(session.conversationID, original.id)
-        XCTAssertEqual(session.workspace, missing)
-        XCTAssertTrue(session.display.error?.contains("Workspace is unavailable") == true)
+        XCTAssertEqual(session.workspace, runtime.scratch.path)
+        XCTAssertNil(session.threadID)
         XCTAssertTrue(worker.prompts.isEmpty)
-        session.newConversation()
         let scratchChat = session.conversationID
         XCTAssertFalse(session.selectChat(original.id))
         XCTAssertEqual(session.conversationID, scratchChat)
