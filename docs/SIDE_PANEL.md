@@ -93,3 +93,5 @@ Signed-app acceptance remains separate:
 - Check file/paste/drop staging against edited originals, next-message skill clearing, expired history previews, dark appearance, Increase Contrast and Reduce Motion. Profile before asserting performance.
 
 Video analysis, workspace selection, explicit global-instruction bridging, conversation search, approval UI, multiple agents and richer screen context remain pending in `notes.md`.
+
+Latency update (October 15): first nonempty answer text publishes immediately; later timeline/delta updates retain 75 ms coalescing. Metadata preparation starts on panel open and shortcut press. See [CODEX_LATENCY.md](CODEX_LATENCY.md) for measurement and acceptance limits.

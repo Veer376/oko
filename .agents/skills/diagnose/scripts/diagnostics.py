@@ -18,10 +18,10 @@ EVENT_FILE = re.compile(r'events-[A-Fa-f0-9-]{36}-\d{5,}\.jsonl\Z')
 LEGACY = {'interactions.jsonl', 'interactions.previous.jsonl'}
 CONTEXT_KEYS = {'launchID', 'interactionID', 'conversationID', 'recordingID', 'submissionID',
                 'runID', 'connectionID', 'rpcID', 'threadAlias', 'turnAlias', 'playbackID', 'sceneID'}
-DETAIL_INTS = {'code', 'durationMS', 'pendingCount', 'queueCount', 'generation', 'pid', 'byteCount', 'frameCount'}
+DETAIL_INTS = {'code', 'durationMS', 'pendingCount', 'queueCount', 'generation', 'pid', 'byteCount', 'frameCount', 'observedElapsedMS'}
 DETAIL_BOOLS = {'running', 'visible', 'expanded'}
 METHODS = {'initialize', 'account/read', 'account/login/start', 'config/read', 'thread/start',
-           'thread/resume', 'turn/start', 'turn/interrupt', 'item/tool/call', 'unknown'}
+           'thread/resume', 'model/list', 'turn/start', 'turn/interrupt', 'item/tool/call', 'unknown'}
 OUTCOMES = {'started', 'completed', 'rejected', 'cancelled', 'failed', 'timedOut', 'discarded', 'incomplete', 'dropped'}
 SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection'}
 
@@ -116,6 +116,11 @@ def details(raw):
         result['outcome'] = raw['outcome']
     if raw.get('phase') in {'idle', 'demo', 'preparing', 'listening', 'finalizing', 'ready', 'failed', 'connecting', 'working', 'stopping', 'interrupted', 'completed', 'buffering', 'playing', 'draining', 'cancelled'}:
         result['phase'] = raw['phase']
+    codex = raw.get('codex')
+    if isinstance(codex, dict) and codex.get('model') == 'gpt-6-luna' and codex.get('effort') in {'low', 'medium'}:
+        result['codex'] = {'model': 'gpt-6-luna', 'effort': codex['effort']}
+        if type(codex.get('warm')) is bool:
+            result['codex']['warm'] = codex['warm']
     if isinstance(raw.get('audio'), dict):
         result['audio'] = audio_metadata(raw['audio'])
     return result

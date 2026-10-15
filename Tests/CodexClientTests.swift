@@ -26,6 +26,183 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testPreparationCoalescesWithRunAndHistoryAndReusesReadiness() async throws {
+        let config = settings()
+        // Use one set of paths for every waiter.
+        let runtime = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        async let first = runtime.prepare(conversation: conversation)
+        async let second = runtime.prepare(conversation: conversation)
+        async let answer = runtime.run(prompt: "one", threadID: nil, conversationID: conversation.id) { _ in }
+        async let history = runtime.readHistory(threadID: "fixture-thread")
+        let (a, b, result, _) = try await (first, second, answer, history)
+        XCTAssertEqual(a, b); XCTAssertEqual(result.1, a)
+        _ = try await runtime.run(prompt: "two", threadID: a, conversationID: conversation.id) { _ in }
+        let requests = try await runtime.configuration()["requests"].array
+        for method in ["initialize", "account/read", "model/list", "thread/start"] {
+            XCTAssertEqual(requests.filter { $0["method"].string == method }.count, 1, method)
+        }
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/resume" }.count, 0)
+        for request in requests.filter({ $0["method"].string == "turn/start" }) {
+            XCTAssertEqual(request["params"]["model"].string, "gpt-6-luna")
+            XCTAssertEqual(request["params"]["effort"].string, "low")
+            XCTAssertEqual(request["params"]["serviceTierForTurn"].string, "default")
+        }
+        await runtime.close()
+    }
+
+    func testPreparationIsMetadataOnlyAndAuthChangeInvalidatesReadiness() async throws {
+        let config = settings()
+        let runtime = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        let thread = try await runtime.prepare(conversation: conversation)
+        let initial = try await runtime.configuration()["requests"].array
+        XCTAssertFalse(initial.contains { $0["method"].string == "turn/start" })
+        _ = try await runtime.run(prompt: "invalidate-auth", threadID: thread, conversationID: conversation.id) { _ in }
+        _ = try await runtime.run(prompt: "after", threadID: thread, conversationID: conversation.id) { _ in }
+        let requests = try await runtime.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "account/read" }.count, 2)
+        XCTAssertEqual(requests.filter { $0["method"].string == "model/list" }.count, 2)
+        await runtime.close()
+    }
+
+    func testUnloadedThreadIsResumedWithoutRepeatingAuthenticationOrModelList() async throws {
+        let client = CodexClient(settings: settings())
+        let first = try await client.run(prompt: "unload-thread", threadID: nil) { _ in }
+        _ = try await client.run(prompt: "after", threadID: first.1) { _ in }
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/resume" }.count, 1)
+        XCTAssertEqual(requests.filter { $0["method"].string == "account/read" }.count, 1)
+        XCTAssertEqual(requests.filter { $0["method"].string == "model/list" }.count, 1)
+        await client.close()
+    }
+
+    func testCancellingOnePreparationWaiterDoesNotCancelSharedPreparation() async throws {
+        var config = settings(); config.arguments.append("hold-initialize")
+        let client = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        let a = Task { try await client.prepare(conversation: conversation) }
+        let root = config.home.deletingLastPathComponent()
+        for _ in 0..<200 {
+            if FileManager.default.fileExists(atPath: root.appendingPathComponent("initialize-waiting").path) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let b = Task { try await client.prepare(conversation: conversation) }
+        a.cancel()
+        try Data().write(to: root.appendingPathComponent("release-initialize"))
+        do { _ = try await a.value; XCTFail("Cancelled waiter returned") } catch { }
+        let thread = try await b.value
+        XCTAssertEqual(thread, "fixture-thread")
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "initialize" }.count, 1)
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/start" }.count, 1)
+        await client.close()
+    }
+
+    func testAuthenticationFailureInvalidatesReadinessWithoutReplayingTurn() async throws {
+        let client = CodexClient(settings: settings())
+        do { _ = try await client.run(prompt: "auth-error", threadID: nil) { _ in }; XCTFail("Expected failed turn") } catch { }
+        _ = try await client.run(prompt: "after", threadID: "fixture-thread") { _ in }
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 2)
+        XCTAssertEqual(requests.filter { $0["method"].string == "account/read" }.count, 2)
+        await client.close()
+    }
+
+    func testEarlyWrongTurnCannotClaimFirstAnswerTiming() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), run = UUID()
+        let client = CodexClient(settings: settings(), diagnostics: store)
+        _ = try await client.run(prompt: "early-wrong-turn", threadID: nil, runID: run, diagnosticContext: store.context()) { _ in }
+        await client.close(); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let records = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }.filter { $0.context.runID == run }
+        let answers = records.filter { $0.event == "firstAnswerReceived" }
+        let ack = try XCTUnwrap(records.first { $0.event == "turnAcknowledged" })
+        XCTAssertEqual(answers.count, 1)
+        let answer = try XCTUnwrap(answers.first)
+        XCTAssertEqual(answer.context.turnAlias, ack.context.turnAlias)
+        XCTAssertNotNil(answer.details.observedElapsedMS)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(answer.details.observedElapsedMS), ack.elapsedMilliseconds)
+    }
+
+    func testLatencyMilestonesAreOncePerRunAndExcludeCommentary() async throws {
+        let config = settings(), root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), run = UUID()
+        let client = CodexClient(settings: config, diagnostics: store)
+        _ = try await client.run(prompt: "reasoning", threadID: nil, runID: run, diagnosticContext: store.context()) { _ in }
+        await client.close(); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let records = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }.filter { $0.context.runID == run }.sorted { $0.sequence < $1.sequence }
+        for event in ["clientRunStarted", "preparationReady", "inputDispatched", "turnAcknowledged", "firstReasoningEvent", "firstAnswerReceived"] {
+            XCTAssertEqual(records.filter { $0.event == event }.count, 1, event)
+        }
+        let reasoning = try XCTUnwrap(records.first { $0.event == "firstReasoningEvent" })
+        let answer = try XCTUnwrap(records.first { $0.event == "firstAnswerReceived" })
+        XCTAssertLessThan(reasoning.sequence, answer.sequence)
+        XCTAssertEqual(answer.details.codex?.effort, .low)
+        XCTAssertNotNil(answer.context.connectionID)
+    }
+
+    func testUnsupportedEffortAndSignedOutPreparationNeverDispatchInput() async throws {
+        for mode in ["unsupported-effort", "signed-out"] {
+            var config = settings(); config.arguments.append(mode)
+            let client = CodexClient(settings: config)
+            do {
+                _ = try await client.prepare(conversation: .init(runtimeHome: config.home.path, workspace: config.scratch.path))
+                XCTFail("Expected failure: " + mode)
+            } catch { XCTAssertTrue(error is CodexAgentError) }
+            let requests = try await client.configuration()["requests"].array
+            XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
+            await client.close()
+        }
+    }
+
+    func testCanonicalHomePathDoesNotDependOnDirectoryURLHint() async throws {
+        var config = settings()
+        config.home = URL(fileURLWithPath: config.home.path, isDirectory: false)
+        let client = CodexClient(settings: config)
+        _ = try await client.prepare(conversation: .init(runtimeHome: config.home.path, workspace: config.scratch.path))
+        await client.close()
+        config.arguments.append("wrong-home")
+        let wrong = CodexClient(settings: config)
+        do {
+            _ = try await wrong.prepare(conversation: .init(runtimeHome: config.home.path, workspace: config.scratch.path))
+            XCTFail("A genuinely different home must be rejected")
+        } catch { XCTAssertTrue(error is CodexAgentError) }
+        await wrong.close()
+    }
+
+    func testRetiringPendingPreparationCannotPublishIntoNewConnection() async throws {
+        var config = settings(); config.arguments.append("hold-initialize")
+        let client = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        let pending = Task { try await client.prepare(conversation: conversation) }
+        let root = config.home.deletingLastPathComponent()
+        for _ in 0..<200 {
+            if FileManager.default.fileExists(atPath: root.appendingPathComponent("initialize-waiting").path) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("initialize-waiting").path))
+        await client.close()
+        do { _ = try await pending.value; XCTFail("Retired preparation returned") } catch { }
+        try Data().write(to: root.appendingPathComponent("release-initialize"))
+        let thread = try await client.prepare(conversation: conversation)
+        XCTAssertEqual(thread, "fixture-thread")
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "initialize" }.count, 1)
+        XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
+        await client.close()
+    }
+
     func testTurnCarriesActualLocalImageAndOriginalSceneMetadata() async throws {
         let client = CodexClient(settings: settings())
         let target = SceneTarget(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10),

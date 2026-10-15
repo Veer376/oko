@@ -16,6 +16,7 @@ enum DiagnosticPhase: String, Codable, Sendable {
 enum DiagnosticMethod: String, Codable, Sendable {
     case initialize, accountRead = "account/read", login = "account/login/start", config = "config/read"
     case threadStart = "thread/start", threadResume = "thread/resume", turnStart = "turn/start"
+    case modelList = "model/list"
     case interrupt = "turn/interrupt", tool = "item/tool/call", unknown
 }
 
@@ -63,6 +64,15 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var expanded: Bool?
     var audio: AudioCaptureDiagnostic?
     var composer: ComposerLayoutDiagnostic?
+    var observedElapsedMS: Int?
+    var codex: CodexLatencyDiagnostic?
+}
+
+/// Fixed model/effort values only; no provider or user strings.
+struct CodexLatencyDiagnostic: Codable, Sendable, Equatable {
+    var model: String = CodexRuntimeSettings.model
+    let effort: CodexReasoningEffort
+    var warm: Bool?
 }
 
 struct DiagnosticRecord: Codable, Sendable {

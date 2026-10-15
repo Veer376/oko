@@ -221,6 +221,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelComposer.cancelVoiceAppend()
         recordingScene.cancel()
         let scene = beginScene()
+        agent.prepare()
         pillIdle.beginInteraction()
         narrationPolicy.voiceInvoked(scene.id)
         panelPresentation.setFocus(.voice(scene.id)); panelPresentation.updateVoiceScene(nil)
@@ -530,11 +531,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         presentationState.toggle()
         if presentationState.mode != .hidden { pillIdle.beginInteraction() }
         applyPresentation(focusComposer: presentationState.mode == .expanded)
-        if presentationState.mode != .hidden { agent.loadHistory(); loadPanelSkills() }
+        if presentationState.mode != .hidden { agent.prepare(); agent.loadHistory(); loadPanelSkills() }
     }
     private func expandConversation() {
         pillIdle.beginInteraction(); presentationState.expand(); persistPresentationLocation(); applyPresentation(focusComposer: true)
-        agent.loadHistory(); loadPanelSkills()
+        agent.prepare(); agent.loadHistory(); loadPanelSkills()
     }
     private func collapseConversation() {
         pillIdle.beginInteraction(); presentationState.collapse(); persistPresentationLocation(); applyPresentation(focusComposer: false)

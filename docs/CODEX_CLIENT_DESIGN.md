@@ -283,3 +283,14 @@ Skills use native `skills/list`, including `~/.agents/skills`; selected native `
 Voice-origin narration uses the existing streaming speech path; composer origin requires explicit Speak. Presentation changes do not change policy. New voice holds cancel/supersede narration and recording prevents automatic playback. Manual playback replaces the target. Stop/new chat/history navigation cancel playback; hiding preserves it.
 
 Current compact/expanded/voice automated verification passes; signed acceptance remains pending in [SIDE_PANEL.md](SIDE_PANEL.md). Baseline hosted slash testing did not reproduce the freeze; its cause and signed resolution remain unproven. The foundation's earlier build/deployment evidence does not establish this increment's behavior.
+
+## October 15 latency implementation
+
+Metadata preparation now begins on shortcut press or panel open. The client shares
+preparation with submissions and caches authentication/model/thread readiness for
+the connection, with cancellation and invalidation at the existing owner boundaries.
+Turns explicitly use Luna Low at Standard speed. First answer text publishes
+immediately; subsequent output remains coalesced. The opt-in benchmark and timing
+contracts are in [CODEX_LATENCY.md](CODEX_LATENCY.md). The one-second target and
+signed-app/live-provider results remain unverified. This current contract supersedes
+earlier descriptions of entirely lazy startup and inherited model effort.

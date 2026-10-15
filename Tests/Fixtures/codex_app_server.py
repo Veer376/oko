@@ -49,11 +49,20 @@ for line in sys.stdin:
     if method == 'initialize':
         if 'stall-initialize' in sys.argv:
             continue
-        reply(request, {'userAgent': 'Codex Desktop/0.157.0 fixture', 'codexHome': os.environ['CODEX_HOME']})
+        if 'hold-initialize' in sys.argv:
+            root = os.path.dirname(os.environ['CODEX_HOME'])
+            open(os.path.join(root, 'initialize-waiting'), 'w').close()
+            while not os.path.exists(os.path.join(root, 'release-initialize')):
+                time.sleep(0.01)
+        reply(request, {'userAgent': 'Codex Desktop/0.157.0 fixture', 'codexHome': os.environ['CODEX_HOME'] + ('/different' if 'wrong-home' in sys.argv else '')})
     elif method == 'initialized':
         pass
     elif method == 'account/read':
-        reply(request, {'account': {'type': 'chatgpt'}, 'requiresOpenaiAuth': False})
+        reply(request, {'account': None if 'signed-out' in sys.argv else {'type': 'chatgpt'}, 'requiresOpenaiAuth': True})
+    elif method == 'model/list':
+        efforts = ['medium'] if 'unsupported-effort' in sys.argv else ['low', 'medium']
+        reply(request, {'data': [{'id': 'gpt-6-luna', 'model': 'gpt-6-luna',
+              'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
     elif method == 'config/read':
         reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active, 'requests': request_log})
     elif method == 'skills/list':
@@ -105,7 +114,21 @@ for line in sys.stdin:
         reply(request, {'turn': {'id': active, 'status': 'inProgress', 'startedAt': 1700000000}})
         event('item/started', active, item={'type': 'userMessage', 'id': 'user-' + active, 'content': params['input']})
         event('item/completed', active, item={'type': 'userMessage', 'id': 'user-' + active, 'content': params['input']})
-        if prompt == 'hold':
+        if prompt == 'unload-thread':
+            send({'method': 'thread/status/changed', 'params': {'threadId': current_thread, 'status': {'type': 'notLoaded'}}})
+            finish(active, 'thread unloaded')
+        elif prompt == 'auth-error':
+            event('error', active, error={'message': 'Authentication expired', 'codexErrorInfo': 'unauthorized'}, willRetry=False)
+            finish(active, '', 'failed')
+        elif prompt == 'invalidate-auth':
+            send({'method': 'account/updated', 'params': {'authMode': 'chatgpt'}})
+            finish(active, 'account changed')
+        elif prompt == 'reasoning':
+            event('item/started', active, item={'type': 'reasoning', 'id': 'reason', 'summary': []})
+            event('item/reasoning/summaryTextDelta', active, itemId='reason', delta='Checking.')
+            event('item/agentMessage/delta', active, itemId='answer', delta='answer')
+            finish(active, 'answer')
+        elif prompt == 'hold':
             event('item/agentMessage/delta', active, itemId='answer', delta='partial')
         elif prompt in ('tool', 'unknown'):
             tool_turn = active

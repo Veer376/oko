@@ -30,6 +30,7 @@ private struct CodexTurnAccumulator {
     var messages: [String: CodexMessageAccumulator] = [:]
     var order: [String] = []
     var terminal: CodexJSON?
+    var observations: [String: Int] = [:]
     mutating func update(_ id: String, text: String, phase: String?, append: Bool) {
         if messages[id] == nil { order.append(id) }
         var message = messages[id] ?? .init()
@@ -54,6 +55,7 @@ actor CodexClient {
     }
     private struct Active {
         let id: UUID
+        let effort: CodexReasoningEffort
         var thread: String?
         var turn: String?
         var buckets: [String: CodexTurnAccumulator] = [:]
@@ -62,6 +64,7 @@ actor CodexClient {
         var waiter: CheckedContinuation<String, Error>?
         let event: @Sendable (CodexClientEvent) async -> Void
         var context: DiagnosticContext?
+        var milestones: Set<String> = []
     }
     private let settings: CodexRuntimeSettings
     private let transport: CodexTransport
@@ -71,6 +74,22 @@ actor CodexClient {
     private let requestDeadline: Double
     private var epoch: UUID?
     private var initialized = false
+    private struct PreparationKey: Equatable, Sendable {
+        let conversation: UUID?
+        let workspace: String
+        let thread: String?
+    }
+    private struct Prepared {
+        let key: PreparationKey
+        let thread: String
+    }
+    private var unavailableThreads: Set<String> = []
+    private var supportedEfforts: Set<String> = []
+    private var readyConnection: UUID?
+    private var prepared: Prepared?
+    private var preparationRevision = UUID()
+    private var preparation: (id: UUID, key: PreparationKey, task: Task<String, Error>)?
+
     private var opening: Task<Void, Error>?
     private var closing: (id: UUID, task: Task<Void, Never>)?
     private var reader: Task<Void, Never>?
@@ -130,7 +149,7 @@ actor CodexClient {
         guard epoch == token, !Task.isCancelled else { throw CodexAgentError.interrupted }
         let versionPattern = "/" + NSRegularExpression.escapedPattern(for: settings.expectedVersion) + "(?:\\s|$)"
         guard result["userAgent"].string?.range(of: versionPattern, options: .regularExpression) != nil,
-              result["codexHome"].string.map({ URL(fileURLWithPath: $0).resolvingSymlinksInPath() }) == settings.home.resolvingSymlinksInPath() else {
+              result["codexHome"].string.map({ URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }) == settings.home.resolvingSymlinksInPath().path else {
             throw CodexAgentError.turnFailed("Codex runtime version or home differs from Companion's tested configuration.")
         }
         try await transport.send(.init(method: "initialized"), generation: token)
@@ -156,6 +175,7 @@ actor CodexClient {
                     do { try await Task.sleep(for: .seconds(deadlineSeconds)) } catch { return }
                     await self?.resolve(id, error: .timedOut)
                 }
+                if method == "turn/start" { milestone("inputDispatched") }
                 pending[id] = Pending(waiter: waiter, deadline: timer, method: methodTag,
                                       context: rpcContext, started: ProcessInfo.processInfo.systemUptime)
                 if [.initialize, .accountRead, .login, .config].contains(methodTag) { diagnostics?.sensitiveRequest(token, begin: true) }
@@ -176,7 +196,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
+    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         if stoppedBeforeStart == runID {
@@ -187,7 +207,8 @@ actor CodexClient {
         var runEpoch: UUID?
         var context = diagnosticContext ?? diagnostics?.context()
         context?.runID = runID; context?.connectionID = epoch
-        active = Active(id: runID, event: event, context: context)
+        active = Active(id: runID, effort: effort ?? settings.effort, event: event, context: context)
+        milestone("clientRunStarted")
         if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: true) }
         defer { if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: false) } }
         do {
@@ -204,29 +225,14 @@ actor CodexClient {
                     }
                 }
             }
-            let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
+            let selected = try await prepare(conversationID: conversationID, threadID: threadID,
+                                             workspace: workspace ?? settings.scratch)
             try check(runID)
-            guard account["account"] != .null else {
-                throw CodexAgentError.turnFailed("Sign in to Companion's Codex account from the menu, then submit again.")
+            guard let selectedEffort = active?.effort, supportedEfforts.contains(selectedEffort.rawValue) else {
+                throw CodexAgentError.turnFailed("The requested Luna reasoning effort is unavailable.")
             }
             if let epoch { diagnostics?.allowProcessContent(epoch, true) }
             defer { if let runEpoch { diagnostics?.allowProcessContent(runEpoch, false) } }
-            var params: [String: CodexJSON] = [
-                "cwd": .string((workspace ?? settings.scratch).path), "approvalPolicy": .string("never"),
-                "sandbox": .string("danger-full-access")
-            ]
-            let method: String
-            if let threadID {
-                method = "thread/resume"; params["threadId"] = .string(threadID)
-            } else {
-                method = "thread/start"; params["ephemeral"] = .bool(false)
-                if !tools.isEmpty { params["dynamicTools"] = .array(tools.map(\.definition)) }
-            }
-            let thread = try await rpc(method, .object(params))
-            try check(runID)
-            guard let selected = thread["thread"]["id"].string, threadID == nil || threadID == selected else {
-                throw CodexAgentError.invalidResponse
-            }
             active?.thread = selected
             active?.context?.threadAlias = alias("thread:" + selected)
             await event(.thread(selected))
@@ -236,12 +242,18 @@ actor CodexClient {
             let textInput: [CodexJSON] = prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]
             let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             let started = try await rpc("turn/start", .object([
+                "model": .string(CodexRuntimeSettings.model), "effort": .string(selectedEffort.rawValue),
+                "serviceTierForTurn": .string("default"),
                 "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + CodexAttachment.inputItems(attachments) + sceneInputs),
-                "approvalPolicy": .string("never"), "sandboxPolicy": .object(["type": .string("dangerFullAccess")])
+                "approvalPolicy": .string("never"), "sandboxPolicy": settings.executionSandbox.turnPolicy
             ]))
             try check(runID)
             guard let turn = started["turn"]["id"].string else { throw CodexAgentError.invalidResponse }
+            active?.context?.turnAlias = alias("turn:" + turn)
+            diagnostics?.emit("turnAcknowledged", subsystem: .codex, context: active?.context,
+                              details: .init(outcome: .started))
             active?.turn = turn
+            emitObservedMilestones(turn: turn)
             active?.drainingEvents = true
             await event(.turnStarted(turn))
             try check(runID)
@@ -253,9 +265,6 @@ actor CodexClient {
             active?.drainingEvents = false
             active?.bufferedEvents.removeAll()
             try check(runID)
-            active?.context?.turnAlias = alias("turn:" + turn)
-            diagnostics?.emit("turnAcknowledged", subsystem: .codex, context: active?.context,
-                              details: .init(outcome: .started))
             if let bucket = active?.buckets[turn] {
                 if !bucket.finalText.isEmpty { await event(.text(bucket.finalText)) }
             }
@@ -275,6 +284,155 @@ actor CodexClient {
             if !terminalConfirmed, epoch == runEpoch { await close(error: error as? CodexAgentError ?? .interrupted) }
             throw error
         }
+    }
+
+    /// Preparation is metadata-only. Its shared task belongs to this actor, not
+    /// to an individual waiter. Retirement/close cancels it; a cancelled waiter
+    /// cannot poison a simultaneous submission's preparation.
+    func prepare(conversation: CodexConversation) async throws -> String {
+        guard conversation.runtimeHome == settings.home.path else { throw CodexAgentError.invalidResponse }
+        return try await prepare(conversationID: conversation.id, threadID: conversation.threadID,
+                                 workspace: URL(fileURLWithPath: conversation.workspace))
+    }
+
+    private func prepare(conversationID: UUID?, threadID: String?, workspace: URL) async throws -> String {
+        try Task.checkCancellation()
+        try await connect()
+        try Task.checkCancellation()
+        guard let token = epoch else { throw CodexAgentError.serverClosed }
+        let key = PreparationKey(conversation: conversationID, workspace: workspace.path, thread: threadID)
+        if readyConnection == token, let prepared, prepared.key.conversation == key.conversation,
+           prepared.key.workspace == key.workspace,
+           key.thread == prepared.thread || key.thread == prepared.key.thread {
+            milestone("preparationReady", warm: true)
+            return prepared.thread
+        }
+        if let preparation {
+            guard preparation.key == key else { throw CodexAgentError.turnFailed("Another conversation is being prepared.") }
+            let revision = preparationRevision
+            let result = try await preparation.task.value
+            try Task.checkCancellation()
+            guard epoch == token, preparationRevision == revision else { throw CodexAgentError.interrupted }
+            milestone("preparationReady", warm: false)
+            return result
+        }
+        let id = UUID(), revision = preparationRevision
+        let task = Task { try await self.performPreparation(key, token: token, revision: revision) }
+        preparation = (id, key, task)
+        do {
+            let result = try await task.value
+            if preparation?.id == id { preparation = nil }
+            try Task.checkCancellation()
+            guard epoch == token, preparationRevision == revision else { throw CodexAgentError.interrupted }
+            milestone("preparationReady", warm: false)
+            return result
+        } catch {
+            if preparation?.id == id { preparation = nil }
+            throw error
+        }
+    }
+
+    private func performPreparation(_ key: PreparationKey, token: UUID, revision: UUID) async throws -> String {
+        func checkPreparation() throws {
+            try Task.checkCancellation()
+            guard epoch == token, preparationRevision == revision else { throw CodexAgentError.interrupted }
+        }
+        try checkPreparation()
+        let warm = readyConnection == token
+        var completed = false
+        var context = active?.context ?? diagnostics?.context(conversation: key.conversation)
+        context?.connectionID = token
+        defer {
+            if !completed {
+                diagnostics?.emit("preparationFailed", subsystem: .codex, context: context,
+                                  details: .init(outcome: Task.isCancelled ? .cancelled : .failed))
+            }
+        }
+        diagnostics?.emit("preparationStarted", subsystem: .codex, context: context,
+                          details: .init(codex: .init(effort: settings.effort, warm: warm)))
+        if !warm {
+            let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
+            try checkPreparation()
+            guard account["account"] != .null || account["requiresOpenaiAuth"] == .bool(false) else {
+                throw CodexAgentError.turnFailed("Sign in to Companion's Codex account from the menu, then submit again.")
+            }
+            // Validate the actual catalog, once for this connection/auth epoch.
+            var cursor: String?, seen: Set<String> = [], supported = false
+            repeat {
+                var params: [String: CodexJSON] = ["includeHidden": .bool(true)]
+                if let cursor { params["cursor"] = .string(cursor) }
+                let catalog = try await rpc("model/list", .object(params))
+                try checkPreparation()
+                guard case .array = catalog["data"] else { throw CodexAgentError.invalidResponse }
+                if let model = catalog["data"].array.first(where: { $0["model"].string == CodexRuntimeSettings.model || $0["id"].string == CodexRuntimeSettings.model }) {
+                    supportedEfforts = Set(model["supportedReasoningEfforts"].array.compactMap { $0["reasoningEffort"].string })
+                    supported = supportedEfforts.contains(settings.effort.rawValue)
+                    break
+                }
+                cursor = catalog["nextCursor"].string
+                if let cursor, !seen.insert(cursor).inserted { throw CodexAgentError.invalidResponse }
+            } while cursor != nil
+            guard supported else { throw CodexAgentError.turnFailed("Companion's Luna reasoning setting is unavailable in this Codex runtime/account.") }
+            readyConnection = token
+        }
+        var params: [String: CodexJSON] = ["cwd": .string(key.workspace), "approvalPolicy": .string("never"),
+            "sandbox": .string(settings.executionSandbox.threadValue), "model": .string(CodexRuntimeSettings.model)]
+        let method: String
+        if let thread = key.thread { method = "thread/resume"; params["threadId"] = .string(thread) }
+        else {
+            method = "thread/start"; params["ephemeral"] = .bool(false)
+            if !tools.isEmpty { params["dynamicTools"] = .array(tools.map(\.definition)) }
+        }
+        if let thread = key.thread { unavailableThreads.remove(thread) }
+        let response = try await rpc(method, .object(params))
+        try checkPreparation()
+        guard let thread = response["thread"]["id"].string, key.thread == nil || key.thread == thread else { throw CodexAgentError.invalidResponse }
+        guard !unavailableThreads.contains(thread) else { throw CodexAgentError.turnFailed("The prepared Codex thread became unavailable.") }
+        prepared = Prepared(key: key, thread: thread)
+        completed = true
+        diagnostics?.emit("preparationCompleted", subsystem: .codex, context: context,
+                          details: .init(codex: .init(effort: settings.effort, warm: warm)))
+        return thread
+    }
+
+    private func invalidatePreparation(authentication: Bool = true) {
+        preparationRevision = UUID()
+        preparation?.task.cancel(); preparation = nil
+        prepared = nil
+        if authentication { readyConnection = nil; supportedEfforts = [] }
+    }
+
+    private static func isAuthenticationFailure(_ error: CodexJSON) -> Bool {
+        let info = error["codexErrorInfo"]
+        if info.string == "unauthorized" { return true }
+        return [error["httpStatusCode"], info["httpStatusCode"], info["httpConnectionFailed"]["httpStatusCode"],
+                info["responseStreamConnectionFailed"]["httpStatusCode"], info["responseStreamDisconnected"]["httpStatusCode"],
+                info["responseTooManyFailedAttempts"]["httpStatusCode"]].contains { $0 == .integer(401) || $0 == .integer(403) }
+    }
+
+    /// Keep pre-ack observations with their turn. Only the acknowledged turn
+    /// may publish a first-output milestone; preserve its original receive time.
+    private func observe(_ event: String, turn: String, bucket: inout CodexTurnAccumulator) {
+        guard let diagnostics else { return }
+        if bucket.observations[event] == nil { bucket.observations[event] = diagnostics.elapsedMilliseconds }
+        active?.buckets[turn] = bucket
+        if active?.turn == turn { emitObservedMilestones(turn: turn) }
+    }
+
+    private func emitObservedMilestones(turn: String) {
+        guard let bucket = active?.buckets[turn] else { return }
+        for event in ["firstReasoningEvent", "firstToolActivity", "firstAnswerReceived"] {
+            guard let time = bucket.observations[event], active?.milestones.insert(event).inserted == true else { continue }
+            var context = active?.context; context?.turnAlias = alias("turn:" + turn)
+            diagnostics?.emit(event, subsystem: .codex, context: context,
+                              details: .init(observedElapsedMS: time, codex: .init(effort: active?.effort ?? settings.effort)))
+        }
+    }
+
+    private func milestone(_ event: String, warm: Bool? = nil) {
+        guard active != nil, active?.milestones.insert(event).inserted == true else { return }
+        diagnostics?.emit(event, subsystem: .codex, context: active?.context,
+                          details: .init(codex: .init(effort: active?.effort ?? settings.effort, warm: warm)))
     }
 
     /// Reads stored history without resuming, subscribing, or starting a model turn.
@@ -344,6 +502,7 @@ actor CodexClient {
                let context = request.context, let text = packet.error?["message"].string {
                 diagnostics?.content(text, kind: .rpcError, context: context)
             }
+            if code == 401 || code == 403 || Self.isAuthenticationFailure(packet.error ?? .null) { invalidatePreparation() }
             if packet.error != nil { request.waiter.resume(throwing: CodexAgentError.turnFailed(packet.error?["message"].string ?? "Codex rejected a request. Check configuration, account access and conversation history.")) }
             else if let result = packet.result { request.waiter.resume(returning: result) }
             else { request.waiter.resume(throwing: CodexAgentError.invalidResponse) }
@@ -357,6 +516,19 @@ actor CodexClient {
             if case .integer(let value) = params["requestId"] { serverTasks.removeValue(forKey: .integer(value))?.cancel() }
             return
         }
+        if Self.isAuthenticationFailure(params["error"]) || Self.isAuthenticationFailure(params["turn"]["error"]) { invalidatePreparation() }
+        if method == "account/updated" {
+            invalidatePreparation()
+            return
+        }
+        if method == "thread/closed" || method == "thread/archived" ||
+           (method == "thread/status/changed" && ["notLoaded", "systemError"].contains(params["status"]["type"].string ?? "")) {
+            if let thread = params["threadId"].string {
+                if unavailableThreads.count >= 128 { unavailableThreads.removeAll() }
+                unavailableThreads.insert(thread)
+                if thread == prepared?.thread || thread == preparation?.key.thread { invalidatePreparation(authentication: false) }
+            }
+        }
         guard params["threadId"].string == active?.thread,
               let turn = params["turnId"].string ?? params["turn"]["id"].string else { return }
         guard active?.turn == nil || active?.turn == turn, let packetRun = active?.id else { return }
@@ -365,6 +537,15 @@ actor CodexClient {
         var packetContext = active?.context
         packetContext?.turnAlias = alias("turn:" + turn)
         let item = params["item"], itemID = params["itemId"].string ?? item["id"].string ?? "message"
+        if item["type"].string == "reasoning" || method.hasPrefix("item/reasoning/") { observe("firstReasoningEvent", turn: turn, bucket: &bucket) }
+        let toolTypes = ["commandExecution", "fileChange", "webSearch", "mcpToolCall", "dynamicToolCall"]
+        if toolTypes.contains(item["type"].string ?? "") || method == "item/mcpToolCall/progress" { observe("firstToolActivity", turn: turn, bucket: &bucket) }
+        let phase = item["phase"].string ?? bucket.messages[itemID]?.phase
+        let text = method == "item/agentMessage/delta" ? params["delta"].string : item["text"].string
+        if (method == "item/agentMessage/delta" || item["type"].string == "agentMessage"),
+           phase != "commentary", let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            observe("firstAnswerReceived", turn: turn, bucket: &bucket)
+        }
         switch method {
         case "turn/started":
             await publish(.turnStarted(turn), turnID: turn)
@@ -441,6 +622,11 @@ actor CodexClient {
 
     private func handleServerRequest(_ id: CodexRequestID, method: String, params: CodexJSON, epoch token: UUID) {
         guard serverTasks[id] == nil else { return }
+        if method == "item/tool/call", params["threadId"].string == active?.thread,
+           let turn = params["turnId"].string, active?.turn == nil || active?.turn == turn {
+            var bucket = active?.buckets[turn] ?? .init()
+            observe("firstToolActivity", turn: turn, bucket: &bucket)
+        }
         let thread = active?.thread, turn = params["turnId"].string, runID = active?.id
         serverTasks[id] = Task { [weak self, tools] in
             let response: CodexPacket
@@ -518,6 +704,8 @@ actor CodexClient {
 
     func close(error: CodexAgentError = .interrupted) async {
         guard let token = epoch else { await closing?.task.value; return }
+        invalidatePreparation()
+        unavailableThreads.removeAll()
         epoch = nil; initialized = false
         opening?.cancel(); opening = nil; reader?.cancel(); reader = nil
         for request in pending.values { request.deadline.cancel(); report(request, outcome: .cancelled); request.waiter.resume(throwing: error) }

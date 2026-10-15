@@ -19,6 +19,13 @@ spec.loader.exec_module(diagnostics)
 
 
 class DiagnosticsCLI(unittest.TestCase):
+    def testCodexLatencyMetadataIsAllowlisted(self):
+        safe = diagnostics.details({'method': 'model/list', 'codex': {
+            'model': 'gpt-6-luna', 'effort': 'low', 'warm': True, 'prompt': 'private'}})
+        self.assertEqual(safe, {'method': 'model/list', 'codex': {
+            'model': 'gpt-6-luna', 'effort': 'low', 'warm': True}})
+        self.assertNotIn('codex', diagnostics.details({'codex': {'model': 'private-model', 'effort': 'low'}}))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

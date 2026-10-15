@@ -1,6 +1,18 @@
 import Foundation
 
+enum CodexReasoningEffort: String, Codable, Sendable { case low, medium }
+
+enum CodexExecutionSandbox: Sendable {
+    case fullAccess, readOnly
+    var threadValue: String { self == .fullAccess ? "danger-full-access" : "read-only" }
+    var turnPolicy: CodexJSON { .object(["type": .string(self == .fullAccess ? "dangerFullAccess" : "readOnly")]) }
+}
+
 struct CodexRuntimeSettings: Sendable {
+    static let model = "gpt-6-luna"
+    // Medium is available only to the opt-in benchmark; the app uses Low.
+    var effort: CodexReasoningEffort = .low
+    var executionSandbox: CodexExecutionSandbox = .fullAccess
     var home: URL
     var scratch: URL
     var executable: URL?

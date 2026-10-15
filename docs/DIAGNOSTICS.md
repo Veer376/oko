@@ -45,3 +45,5 @@ Validation on October 12, 2026:
 - Short producer fixture: mean 3.26 µs per metadata admission (1,000 calls), 66.49 µs per short text admission (100 calls), excluding flush. This measures synthetic producer cost under ordinary writer contention, not maximum-size redaction, tail latency, concurrent producers or native audio overhead.
 
 Before signed-app acceptance, install/relaunch requires specific authorization. Then verify the persistent capture indicator, Stop leaving application work alive, export during capture producing a labeled prefix, no capture after relaunch, Bluetooth rapid presses, and movie/speech playback restoration. Record build UUID, route and timestamps; start content capture only when text/audio is needed to answer the unresolved question.
+
+Codex latency observations include once-per-run reasoning/tool/answer milestones, queue wait, metadata RPC durations, and separate compact/timeline publication. `details.codex` preserves only the fixed Luna model, allowlisted Low/Medium effort and connection warmth; the progressive CLI retains this metadata. Publication is not a native-render timestamp. See [CODEX_LATENCY.md](CODEX_LATENCY.md).

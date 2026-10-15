@@ -96,6 +96,8 @@ final class DiagnosticStore: @unchecked Sendable {
         }
     }
 
+    var elapsedMilliseconds: Int { max(0, Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) }
+
     func emit(_ event: String, subsystem: DiagnosticSubsystem, context: DiagnosticContext? = nil,
               details: DiagnosticDetails = .init(), failure: TraceFailure? = nil) {
         let timestamp = now(), ctx = context ?? self.context()

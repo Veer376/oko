@@ -259,6 +259,78 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
+    func testBackgroundPreparationJoinsSubmissionWithoutPublishingAnAnswer() async {
+        let worker = QueueCodexWorker(); worker.holdPreparation = true
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.prepare(); session.prepare()
+        await wait { worker.preparations == 1 }
+        XCTAssertEqual(session.display.phase, .idle)
+        XCTAssertTrue(session.timeline.items.isEmpty)
+        session.submit("Question")
+        await Task.yield()
+        XCTAssertTrue(worker.prompts.isEmpty)
+        worker.finishPreparation("prepared-thread")
+        await wait { worker.prompts == ["Question"] }
+        XCTAssertEqual(worker.preparations, 1)
+        XCTAssertEqual(worker.threads, ["prepared-thread"])
+        worker.complete("Answer"); await wait { session.display.phase == .completed }
+        await session.shutdown()
+    }
+
+    func testStopDuringPreparationNeverDispatchesAndKeepsQueuePaused() async {
+        let worker = QueueCodexWorker(); worker.holdPreparation = true
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.submit("A"); session.submit("B")
+        await wait { worker.preparations == 1 }
+        session.interrupt()
+        worker.finishPreparation("stale-thread")
+        await Task.yield()
+        XCTAssertEqual(session.display.phase, .interrupted)
+        XCTAssertEqual(session.display.queuedQuestions, ["B"])
+        XCTAssertTrue(worker.prompts.isEmpty)
+        XCTAssertNil(session.threadID)
+        session.clearQueue(); await session.shutdown()
+    }
+
+    func testStopAfterTerminalEventDoesNotDiscardConsumedInput() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("source.txt")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try Data("input".utf8).write(to: source)
+        let store = AttachmentStore(root: root.appendingPathComponent("attachments"))
+        let attachment = try await store.stageFile(source)
+        let worker = QueueCodexWorker()
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.submit("Question", attachments: [.init(attachment: attachment, store: store)])
+        await wait { worker.prompts.count == 1 }
+        worker.emit(.turnEnded(id: "mock-turn-1", status: "completed"))
+        session.interrupt()
+        await wait { session.display.phase == .interrupted }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: attachment.path))
+        await session.shutdown()
+    }
+
+    func testFirstAnswerPublishesImmediatelyThenCoalesces() async {
+        let worker = QueueCodexWorker()
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        var snapshots: [CodexTimelineSnapshot] = []
+        session.observeTimeline { snapshots.append($0) }
+        session.submit("Question"); await wait { worker.prompts.count == 1 }
+        worker.emit(.itemDelta(turnID: "mock-turn-1", itemID: "answer", kind: "agentMessage", delta: "First"))
+        XCTAssertEqual(snapshots.last?.items.last?.text, "First")
+        let count = snapshots.count
+        worker.emit(.itemDelta(turnID: "mock-turn-1", itemID: "answer", kind: "agentMessage", delta: " second"))
+        XCTAssertEqual(snapshots.count, count)
+        worker.callbacks[0]("First")
+        XCTAssertEqual(session.display.answer, "First")
+        worker.callbacks[0](" second")
+        XCTAssertEqual(session.display.answer, "First")
+        worker.complete("Final"); await wait { session.display.phase == .completed }
+        XCTAssertEqual(session.display.answer, "Final")
+        await session.shutdown()
+    }
+
     private func defaults() -> UserDefaults { UserDefaults(suiteName: "codex-session-\(UUID())")! }
     private func wait(_ condition: @escaping @MainActor () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
         for _ in 0..<200 {
@@ -447,6 +519,15 @@ final class CodexAgentCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class QueueCodexWorker: CodexRunning {
+    var preparations = 0
+    var holdPreparation = false
+    private var preparationWaiter: CheckedContinuation<String?, Error>?
+    func prepare(conversation: CodexConversation) async throws -> String? {
+        preparations += 1
+        if holdPreparation { return try await withCheckedThrowingContinuation { preparationWaiter = $0 } }
+        return conversation.threadID
+    }
+    func finishPreparation(_ thread: String) { preparationWaiter?.resume(returning: thread); preparationWaiter = nil }
     var scenes: [SceneEvidence?] = []
     var prompts: [String] = []
     var threads: [String?] = []
