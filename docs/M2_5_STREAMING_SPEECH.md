@@ -2,6 +2,8 @@
 
 ## Current behavior
 
+October 15 update: the menu now selects experimental local Chatterbox 4-bit or ElevenLabs; new preferences default local. See [local speech](LOCAL_TTS.md) for short-phrase native streaming, worker ownership, 30-second warm idle and setup. The ElevenLabs transport below remains available unchanged. Active narrated Codex requests now preload local weights before answer text; idle expiry remains bounded while waiting. Natural playback completion now has a separate session release callback, allowing local warm reuse while explicit cancellation always retires synthesis.
+
 The existing push-to-talk, transcription and read-only Codex loop is unchanged. Codex text deltas drive a new speech coordinator directly, independently of the existing 75 ms UI batching. Speech can begin while Codex is still generating text.
 
 The speech coordinator owns one turn ID, adaptive phrase segmentation, queue serialization, watchdogs and cancellation. The ElevenLabs provider converts phrases into PCM over one TTS WebSocket; a native AVAudioEngine/AVAudioPlayerNode outputs 24 kHz signed mono PCM. A future Gemini speech provider can implement the same ordered-phrase interface without adopting ElevenLabs' socket protocol.

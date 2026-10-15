@@ -107,6 +107,11 @@ struct MacVoiceCompanionApp: App {
                 Toggle("Capture window context for voice", isOn: $coordinator.attachWindowContext)
                 Text(coordinator.sceneContextMessage).font(.system(size: 11)).foregroundStyle(.secondary)
                 Button("Allow Screen Recording…") { coordinator.requestScreenRecording() }
+                Picker("Speech", selection: $coordinator.selectedSpeechProvider) {
+                    ForEach(SpeechProviderChoice.allCases) { provider in
+                        Text(provider.title).tag(provider)
+                    }
+                }
                 if let warning = coordinator.speechWarning {
                     Text(warning).font(.system(size: 11)).foregroundStyle(.orange)
                 }

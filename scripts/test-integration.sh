@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -26,11 +26,16 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic ]]; then
+if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-speech ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject only the opt-in flag into a temporary .xctestrun next to its
   # built products. Never inject API secrets (the app reads its existing env file).
   case "$mode" in
+    local-speech)
+      flag=COMPANION_RUN_LOCAL_TTS_TEST
+      suite=LocalSpeechLiveTests
+      echo "Opt-in cached Chatterbox streaming test (local synthesis; audio discarded)."
+      ;;
     live-elevenlabs)
       flag=COMPANION_RUN_LIVE_ELEVENLABS_TEST
       suite=ElevenLabsLiveSmokeTests
@@ -86,7 +91,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechProviderTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi

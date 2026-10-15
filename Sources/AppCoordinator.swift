@@ -104,7 +104,23 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
+    private let localSpeech = LocalSpeechProvider()
+    @Published var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
+        rawValue: UserDefaults.standard.string(forKey: "speechProvider") ?? ""
+    ) ?? .chatterbox {
+        didSet {
+            guard oldValue != selectedSpeechProvider else { return }
+            stopSpeech(); localSpeech.shutdown()
+            UserDefaults.standard.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
+        }
+    }
     private lazy var speech = SpeechCoordinator(
+        makeProvider: { [unowned self] in
+            switch selectedSpeechProvider {
+            case .chatterbox: localSpeech
+            case .elevenLabs: ElevenLabsSpeechProvider()
+            }
+        },
         onPlaying: { [weak self] active in
             guard let self else { return }
             pill.setSpeakingAudio(active: active)
@@ -285,6 +301,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
+        localSpeech.shutdown()
         agent.resetRuntime()
         agent.dismiss()
         refreshOverlay()
@@ -392,7 +409,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .started(let identity, let context):
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
-            speech.begin(context: context)
+            speech.begin(context: context, preload: true)
         case .delta(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
         case .completed(let identity, let text):
@@ -516,7 +533,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         hideConversation(); pill.hide()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
-        Task { await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
+        Task { await localSpeech.waitForShutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
     }
 
     func toggleExpandedResponse() {

@@ -59,7 +59,7 @@ final class SpeechCoordinator {
         self.onFinished = onFinished
     }
 
-    func begin(context: DiagnosticContext? = nil) {
+    func begin(context: DiagnosticContext? = nil, preload: Bool = false) {
         cancel()
         let id = UUID()
         turnID = id
@@ -84,6 +84,10 @@ final class SpeechCoordinator {
                 }
                 session = sink
                 diagnostic("synthesisConnected")
+                if preload {
+                    try await sink.prepare()
+                    guard turnID == id, !Task.isCancelled else { return }
+                }
                 for await command in stream {
                     guard turnID == id, !Task.isCancelled else { break }
                     switch command {
@@ -180,7 +184,7 @@ final class SpeechCoordinator {
                     guard let self, self.turnID == id else { return }
                     self.playbackActive = active
                     self.diagnostic(active ? "playbackStarted" : "playbackDrained")
-                    if !active && self.remoteCompleted { self.cancel() }
+                    if !active && self.remoteCompleted { self.endTurn(completed: true) }
                     self.onPlaying(active)
                 },
                 { [weak self] reason in self?.fail(reason, id: id) }
@@ -234,6 +238,8 @@ final class SpeechCoordinator {
         case .playback: code = 4
         case .timedOut: code = 5
         case .backlog: code = 6
+        case .localNotConfigured: code = 7
+        case .localSynthesis: code = 8
         }
         if let diagnosticContext {
             DiagnosticStore.shared.emit("speechFailureClassified", subsystem: .speech, context: diagnosticContext,
@@ -244,7 +250,9 @@ final class SpeechCoordinator {
     }
 
     /// Synchronous local stop first; remote cancellation never gates PTT-down.
-    func cancel() {
+    func cancel() { endTurn(completed: false) }
+
+    private func endTurn(completed: Bool) {
         let wasBusy = turnID != nil
         if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
         turnID = nil
@@ -258,7 +266,7 @@ final class SpeechCoordinator {
         remoteEndTimer = nil
         senderTask?.cancel()
         senderTask = nil
-        session?.cancel()
+        if completed { session?.playbackFinished() } else { session?.cancel() }
         session = nil
         player?.stop()
         player = nil
@@ -271,7 +279,8 @@ final class SpeechCoordinator {
         finalizing = false
         remoteCompleted = false
         lengthWarningSent = false
-        if wasBusy { diagnostic("speechCancelled", outcome: .cancelled) }
+        if wasBusy { diagnostic(completed ? "speechPlaybackCompleted" : "speechCancelled",
+                                outcome: completed ? .completed : .cancelled) }
         diagnosticContext = nil
         if wasBusy { onFinished() }
     }

@@ -1,0 +1,253 @@
+import Foundation
+
+enum SpeechProviderChoice: String, CaseIterable, Identifiable {
+    case elevenLabs, chatterbox
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .elevenLabs: "ElevenLabs"
+        case .chatterbox: "Chatterbox 4-bit · experimental"
+        }
+    }
+}
+
+/// One app-owned runtime. A session leases its worker; a completed session
+/// returns it warm, whereas interruption retires it. Connect itself stays lazy.
+@MainActor
+final class LocalSpeechProvider: SpeechStreamingProvider {
+    private let configuration: LocalSpeechConfiguration?
+    private let idleWait: @MainActor (Double) async throws -> Void
+    private var worker: LocalSpeechWorker?
+    private var ready = false
+    private enum Lease {
+        case waiting(UUID), synthesizing(UUID)
+        var id: UUID { switch self { case .waiting(let id), .synthesizing(let id): id } }
+        var usesWorker: Bool { if case .synthesizing = self { true } else { false } }
+    }
+    private var lease: Lease?
+    private var idleTask: Task<Void, Never>?
+    private var retiring: Task<Void, Never>?
+    private(set) var launches = 0
+    var hasWorker: Bool { worker != nil }
+
+    init(configuration: LocalSpeechConfiguration? = .development(),
+         idleWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
+        self.configuration = configuration; self.idleWait = idleWait
+    }
+
+    func connect(onAudio: @escaping @MainActor (Data) async -> Void,
+                 onFinished: @escaping @MainActor () -> Void,
+                 onFailure: @escaping @MainActor (SpeechFailure) -> Void) async throws -> any SpeechTextSession {
+        if lease != nil { shutdown() }
+        // Opening speech while Codex thinks must not pin an otherwise idle model.
+        // Keep the existing idle deadline until actual text reaches synthesize().
+        let id = UUID(); lease = .waiting(id)
+        return LocalSpeechSession(owner: self, id: id, onAudio: onAudio, onFinished: onFinished)
+    }
+
+    fileprivate func check(_ id: UUID) throws {
+        guard lease?.id == id, !Task.isCancelled else { throw CancellationError() }
+    }
+
+    fileprivate func synthesize(_ text: String, id: UUID, onAudio: @MainActor (Data) async -> Void) async throws {
+        try check(id)
+        guard let configuration else { throw SpeechFailure.localNotConfigured }
+        lease = .synthesizing(id); idleTask?.cancel(); idleTask = nil
+        try await ensureReady(id)
+        guard ready, let child = worker else { throw SpeechFailure.localSynthesis }
+        do {
+            let request = UUID().uuidString
+            try await child.send(try encode(["type": "synthesize", "id": request, "text": text])); try check(id)
+            var received = false
+            while true {
+                let event = try await read(child, timeout: configuration.chunkTimeout); try check(id)
+                guard worker === child, event.id == request else { throw SpeechFailure.localSynthesis }
+                if event.type == "done" {
+                    guard received else { throw SpeechFailure.invalidAudio }
+                    return
+                }
+                guard event.type == "audio", let encoded = event.pcm,
+                      let pcm = Data(base64Encoded: encoded), !pcm.isEmpty,
+                      pcm.count <= 4800, pcm.count.isMultiple(of: 2) else { throw SpeechFailure.invalidAudio }
+                received = true
+                await onAudio(pcm); try check(id)
+                try await child.send(try encode(["type": "ack", "id": request])); try check(id)
+            }
+        } catch {
+            if lease?.id == id { retire() }
+            throw error
+        }
+    }
+
+    /// Load only for an accepted spoken request. No synthesis, audio device or text is sent.
+    /// Once ready, the normal idle deadline bounds time spent waiting for Codex.
+    fileprivate func prepare(_ id: UUID) async throws {
+        try check(id)
+        lease = .synthesizing(id); idleTask?.cancel(); idleTask = nil
+        do {
+            try await ensureReady(id); try check(id)
+            lease = .waiting(id)
+            armIdleDeadline()
+        } catch {
+            if lease?.id == id { retire() }
+            throw error
+        }
+    }
+
+    private func ensureReady(_ id: UUID) async throws {
+        guard let configuration else { throw SpeechFailure.localNotConfigured }
+        if let retiring { await retiring.value; try check(id) }
+        if worker == nil {
+            guard FileManager.default.isExecutableFile(atPath: configuration.python.path),
+                  FileManager.default.fileExists(atPath: configuration.script.path),
+                  FileManager.default.fileExists(atPath: configuration.model.appendingPathComponent("model.safetensors").path) else {
+                throw SpeechFailure.localNotConfigured
+            }
+            let child = LocalSpeechWorker(configuration: configuration)
+            worker = child; ready = false; launches += 1
+            diagnostic("localSpeechWorkerStarted", child: child, running: true)
+            do {
+                try await child.launch(); try check(id)
+                let event = try await read(child, timeout: configuration.loadTimeout)
+                try check(id)
+                guard event.type == "ready", event.sampleRate == 24000 else { throw SpeechFailure.localNotConfigured }
+                ready = true
+                diagnostic("localSpeechModelReady", child: child, running: true)
+            } catch {
+                if lease?.id == id { retire() }
+                throw error
+            }
+        }
+    }
+
+    private struct Event: Decodable {
+        let type: String
+        var id: String?
+        var pcm: String?
+        var sampleRate: Int?
+    }
+    private func read(_ worker: LocalSpeechWorker, timeout: Double) async throws -> Event {
+        let data = try await worker.read(timeout: timeout)
+        guard let event = try? JSONDecoder().decode(Event.self, from: data) else { throw SpeechFailure.invalidAudio }
+        if event.type == "unavailable" { throw SpeechFailure.localNotConfigured }
+        if event.type == "failed" { throw SpeechFailure.localSynthesis }
+        return event
+    }
+    private func encode(_ fields: [String: String]) throws -> Data {
+        var data = try JSONSerialization.data(withJSONObject: fields); data.append(10); return data
+    }
+
+    fileprivate func release(_ id: UUID, completed: Bool) {
+        guard lease?.id == id else { return }
+        lease = nil
+        if !completed { retire(); return }
+        armIdleDeadline()
+    }
+
+    private func armIdleDeadline() {
+        guard let child = worker, let configuration else { return }
+        idleTask?.cancel()
+        let wait = idleWait
+        idleTask = Task { [weak self] in
+            do { try await wait(configuration.idleSeconds) } catch { return }
+            guard !Task.isCancelled, let self, self.lease?.usesWorker != true, self.worker === child else { return }
+            self.retire()
+        }
+    }
+
+    /// Reset/provider changes/Quit use immediate termination, including warm idle workers.
+    func shutdown() {
+        lease = nil
+        retire()
+    }
+    func waitForShutdown() async { await retiring?.value }
+
+    private func retire() {
+        idleTask?.cancel(); idleTask = nil; ready = false
+        guard let old = worker else { return }
+        worker = nil
+        old.requestStop() // Never wait for Python/Metal on MainActor.
+        let previous = retiring
+        retiring = Task { [weak self] in
+            await previous?.value
+            await old.reap()
+            self?.diagnostic("localSpeechWorkerReaped", child: old, running: false)
+        }
+    }
+    private func diagnostic(_ name: String, child: LocalSpeechWorker, running: Bool) {
+        var context = DiagnosticStore.shared.context(); context.connectionID = child.identity
+        DiagnosticStore.shared.emit(name, subsystem: .speech, context: context, details: .init(running: running))
+    }
+    deinit {
+        idleTask?.cancel()
+        if let child = worker { child.requestStop(); Task { await child.reap() } }
+    }
+}
+
+@MainActor
+private final class LocalSpeechSession: SpeechTextSession {
+    private let owner: LocalSpeechProvider
+    private let id: UUID
+    private let onAudio: @MainActor (Data) async -> Void
+    private let onFinished: @MainActor () -> Void
+    private var finished = false
+    private var cancelled = false
+    private var sending = false
+
+    init(owner: LocalSpeechProvider, id: UUID, onAudio: @escaping @MainActor (Data) async -> Void,
+         onFinished: @escaping @MainActor () -> Void) {
+        self.owner = owner; self.id = id; self.onAudio = onAudio; self.onFinished = onFinished
+    }
+    func prepare() async throws {
+        guard !cancelled, !finished, !sending else { throw CancellationError() }
+        sending = true; defer { sending = false }
+        do { try await owner.prepare(id) }
+        catch is CancellationError { throw CancellationError() }
+        catch { throw error as? SpeechFailure ?? .localSynthesis }
+    }
+    func send(_ text: String, flush: Bool) async throws {
+        guard !cancelled, !finished, !sending else { throw CancellationError() }
+        sending = true; defer { sending = false }
+        do {
+            for phrase in LocalSpeechPhrases.split(text) {
+                guard !cancelled, !Task.isCancelled else { throw CancellationError() }
+                try await owner.synthesize(phrase, id: id, onAudio: onAudio)
+                guard !cancelled, !Task.isCancelled else { throw CancellationError() }
+            }
+        } catch is CancellationError { throw CancellationError() }
+        catch { throw error as? SpeechFailure ?? .localSynthesis }
+    }
+    func finish() async throws {
+        guard !cancelled, !finished, !sending else { throw CancellationError() }
+        try owner.check(id)
+        finished = true; onFinished()
+    }
+    func cancel() {
+        guard !cancelled else { return }
+        cancelled = true; owner.release(id, completed: false)
+    }
+    func playbackFinished() {
+        guard !cancelled else { return }
+        cancelled = true; owner.release(id, completed: finished)
+    }
+}
+
+/// Enforce a hard bound even for final-only answers and unbroken long tokens.
+/// The shared segmenter's 120-character threshold is only a soft preference.
+enum LocalSpeechPhrases {
+    static func split(_ text: String) -> [String] {
+        var remaining = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var result: [String] = []
+        while !remaining.isEmpty {
+            if remaining.unicodeScalars.count <= 120 { result.append(remaining); break }
+            let prefix = String(remaining.unicodeScalars.prefix(120))
+            let end = prefix.lastIndex(where: \.isWhitespace) ?? prefix.endIndex
+            let consumed = prefix[..<end]
+            let phrase = consumed.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !phrase.isEmpty { result.append(phrase) }
+            remaining = String(remaining.unicodeScalars.dropFirst(consumed.unicodeScalars.count))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return result
+    }
+}

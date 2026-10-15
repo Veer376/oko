@@ -7,6 +7,8 @@ enum SpeechFailure: Error, Equatable {
     case playback
     case timedOut
     case backlog
+    case localNotConfigured
+    case localSynthesis
 
     var userMessage: String {
         switch self {
@@ -15,18 +17,28 @@ enum SpeechFailure: Error, Equatable {
         case .invalidAudio: "Speech service returned invalid audio. The text answer is still available."
         case .playback: "Audio output is unavailable. The text answer is still available."
         case .timedOut: "Speech timed out. The text answer is still available."
+        case .localNotConfigured: "Local speech is unavailable. Check the Python runtime and cached Chatterbox 4-bit model."
+        case .localSynthesis: "Local speech synthesis failed. The text answer is still available."
         case .backlog: "Speech could not keep up. The text answer is still available."
         }
     }
 }
 
-/// Provider-neutral: a Gemini implementation can synthesize each submitted
-/// phrase independently, while ElevenLabs keeps one input-streaming socket.
+/// Ordered text-to-audio boundary shared by local inference and remote speech.
 @MainActor
 protocol SpeechTextSession: AnyObject {
+    /// Optional model preparation; sends no speech text and opens no audio device.
+    func prepare() async throws
     func send(_ text: String, flush: Bool) async throws
     func finish() async throws
     func cancel()
+    /// Natural playback drain; distinct from an explicit interruption.
+    func playbackFinished()
+}
+
+extension SpeechTextSession {
+    func prepare() async throws {}
+    func playbackFinished() { cancel() }
 }
 
 @MainActor

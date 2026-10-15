@@ -4,6 +4,42 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testPreloadWithoutTextOrAudioAndLazyDefault() async {
+        let setup = setupSpeech()
+        setup.speech.begin(preload: true)
+        await wait { setup.provider.sessions.first?.prepareCount == 1 }
+        XCTAssertTrue(setup.provider.sessions[0].messages.isEmpty)
+        XCTAssertTrue(setup.players.isEmpty)
+        setup.speech.cancel()
+        XCTAssertTrue(setup.provider.sessions[0].cancelled)
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 2 }
+        XCTAssertEqual(setup.provider.sessions[1].prepareCount, 0)
+        setup.speech.cancel()
+    }
+
+    func testCancelledPreparationCannotSendBufferedTextOrAffectReplacement() async {
+        let setup = setupSpeech()
+        var continuation: CheckedContinuation<Void, Never>?
+        // Hold preparation while an old answer is buffered and a new turn replaces it.
+        setup.provider.preparation = { await withCheckedContinuation { continuation = $0 } }
+        setup.speech.begin(preload: true)
+        await wait { continuation != nil }
+        let old = setup.provider.sessions[0]
+        setup.speech.complete(finalText: "Buffered old answer.")
+        setup.speech.cancel()
+        setup.provider.preparation = nil
+        setup.speech.begin(preload: true)
+        setup.speech.complete(finalText: "Replacement answer.")
+        continuation?.resume()
+        await wait { setup.provider.sessions.count == 2 && setup.provider.sessions[1].finishCount == 1 }
+        XCTAssertTrue(old.cancelled)
+        XCTAssertTrue(old.messages.isEmpty)
+        XCTAssertEqual(setup.provider.sessions[1].prepareCount, 1)
+        XCTAssertEqual(setup.provider.sessions[1].messages.count, 1)
+        setup.speech.cancel()
+    }
+
     func testManualPlaybackCompletionAndCancellationClearSelectionOnce() async {
         let setup = setupSpeech()
         // No begin: neither deltas nor terminal text may open the speech provider.
@@ -19,6 +55,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         await wait { !setup.players.isEmpty && setup.players[0].finishCount == 1 }
         setup.players[0].completePlayback()
         XCTAssertEqual(setup.finished, 1)
+        XCTAssertEqual(setup.provider.sessions[0].playbackFinishedCount, 1)
         setup.speech.cancel()
         XCTAssertEqual(setup.finished, 1)
         setup.speech.begin(); setup.speech.cancel()
@@ -175,12 +212,14 @@ private final class TestSpeech {
 private final class FakeSpeechProvider: SpeechStreamingProvider {
     var sessions = [FakeSpeechSession]()
     var connectDelay: Duration = .zero
+    var preparation: (@MainActor () async throws -> Void)?
     func connect(onAudio: @escaping @MainActor (Data) async -> Void,
                  onFinished: @escaping @MainActor () -> Void,
                  onFailure: @escaping @MainActor (SpeechFailure) -> Void)
         async throws -> any SpeechTextSession {
         if connectDelay > .zero { try? await Task.sleep(for: connectDelay) }
         let session = FakeSpeechSession(onAudio: onAudio, onFinished: onFinished, onFailure: onFailure)
+        session.preparation = preparation
         sessions.append(session)
         return session
     }
@@ -190,7 +229,10 @@ private final class FakeSpeechProvider: SpeechStreamingProvider {
 private final class FakeSpeechSession: SpeechTextSession {
     struct Message { let text: String; let flush: Bool }
     var messages = [Message]()
+    var prepareCount = 0
+    var preparation: (@MainActor () async throws -> Void)?
     var finishCount = 0
+    var playbackFinishedCount = 0
     var cancelled = false
     let onAudio: @MainActor (Data) async -> Void
     let onFinished: @MainActor () -> Void
@@ -202,8 +244,10 @@ private final class FakeSpeechSession: SpeechTextSession {
         self.onFinished = onFinished
         self.onFailure = onFailure
     }
+    func prepare() async throws { prepareCount += 1; try await preparation?() }
     func send(_ text: String, flush: Bool) async throws { messages.append(.init(text: text, flush: flush)) }
     func finish() async throws { finishCount += 1 }
+    func playbackFinished() { playbackFinishedCount += 1; cancel() }
     func cancel() { cancelled = true }
     func emitAudio() async { await onAudio(Data(repeating: 1, count: 4_800)) }
     func finishRemote() { onFinished() }
