@@ -31,7 +31,6 @@ enum SidePanelTokens {
     static let glassControlSize: CGFloat = 30
     static let glassInset: CGFloat = 8
     static let glassGap: CGFloat = 6
-    static let glassContentClearance = glassInset + glassControlSize + glassGap
     static let glassRadius: CGFloat = 15
     static let glassTintOpacity = 0.28
     static let glassHoverOpacity = 0.52

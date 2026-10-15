@@ -52,18 +52,17 @@ struct CompactConversationView: View {
             }
             if let warning = presentation.speechWarning { SidePanelErrorText(text: warning) }
         }
-        .padding(.top, SidePanelTokens.glassContentClearance)
+        .font(SidePanelTokens.body)
+        .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
+        .padding(SidePanelTokens.compactInset)
+        .background(Color(nsColor: SidePanelTokens.paper), in: RoundedRectangle(cornerRadius: SidePanelTokens.radius))
+        .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.radius).stroke(Color(nsColor: SidePanelTokens.line)))
         .overlay(alignment: .topTrailing) {
             HStack(spacing: SidePanelTokens.glassGap) {
                 CompactGlassButton(icon: "arrow.up.left.and.arrow.down.right", title: "Expand conversation", action: actions.onExpand)
                 CompactGlassButton(icon: "xmark", title: "Hide conversation", action: actions.onClose)
             }.padding(SidePanelTokens.glassInset)
         }
-        .font(SidePanelTokens.body)
-        .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
-        .padding(SidePanelTokens.compactInset)
-        .background(Color(nsColor: SidePanelTokens.paper), in: RoundedRectangle(cornerRadius: SidePanelTokens.radius))
-        .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.radius).stroke(Color(nsColor: SidePanelTokens.line)))
         .onChange(of: presentation.compactVisible) { _, visible in if !visible { preview = nil } }
         .onChange(of: preview?.id) { _, id in presentation.compactPreviewOpen = id != nil }
         .onDisappear { presentation.compactPreviewOpen = false }
