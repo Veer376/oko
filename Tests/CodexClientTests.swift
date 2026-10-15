@@ -6,11 +6,14 @@ private actor CodexTestEvents {
     var texts: [String] = []
     var threads: [String] = []
     var activities: [String] = []
+    var events: [CodexClientEvent] = []
     func record(_ event: CodexClientEvent) {
+        events.append(event)
         switch event {
         case .text(let value): texts.append(value)
         case .thread(let value): threads.append(value)
         case .activity(let value): activities.append(value)
+        default: break
         }
     }
 }
@@ -39,6 +42,171 @@ final class CodexClientTests: XCTestCase {
         XCTAssertEqual(input[2]["path"].string, scene.imagePath)
         await client.close()
     }
+    func testTurnFreezesTwoScenePairsAlongsideImageAndFileInputs() async throws {
+        let client = CodexClient(settings: settings())
+        let first = sceneEvidence(application: "Editor", title: "Explicit", path: "/private/tmp/explicit-window.png", time: 100)
+        let second = sceneEvidence(application: "Browser", title: "Voice", path: "/private/tmp/voice-window.png", time: 200)
+        let image = CodexAttachment(id: UUID(), name: "photo.png", path: "/private/tmp/photo.png", kind: .image, createdAt: Date())
+        let file = CodexAttachment(id: UUID(), name: "resume.pdf", path: "/private/tmp/resume.pdf", kind: .file, createdAt: Date())
+        let result = try await client.run(prompt: "inspect-input", threadID: nil, scene: first,
+            additionalScenes: [second], attachments: [image, file]) { _ in }
+        let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")])] +
+            CodexAttachment.inputItems([image, file]) + first.inputItems + second.inputItems)
+        XCTAssertEqual(inputs.filter { $0["type"].string == "localImage" }.compactMap { $0["path"].string },
+            [image.path, "/private/tmp/explicit-window.png", "/private/tmp/voice-window.png"])
+        let rows = try await client.readHistory(threadID: result.1)
+        let user = try XCTUnwrap(rows.first { $0.kind == .user })
+        XCTAssertEqual(user.attachments.map(\.path), [image.path, file.path, "/private/tmp/explicit-window.png", "/private/tmp/voice-window.png"])
+        XCTAssertTrue(user.attachments[2].name.contains("Editor · Explicit"))
+        XCTAssertTrue(user.attachments[3].name.contains("Browser · Voice"))
+        await client.close()
+    }
+
+    func testCancelledSceneSubmissionCannotLeakInputsIntoNextRun() async throws {
+        let config = settings(), client = CodexClient(settings: config), stopped = UUID()
+        let first = sceneEvidence(application: "Editor", title: "Cancelled", path: "/private/tmp/cancelled.png", time: 100)
+        let second = SceneEvidence.unavailable(id: UUID(), invokedAt: Date(timeIntervalSince1970: 200), target: nil, reason: .cancelled)
+        await client.interrupt(runID: stopped)
+        do {
+            _ = try await client.run(prompt: "inspect-input", threadID: nil, scene: first, additionalScenes: [second], runID: stopped) { _ in }
+            XCTFail("Expected cancellation before submission")
+        } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: config.home.path))
+        let result = try await client.run(prompt: "inspect-input", threadID: nil) { _ in }
+        let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")])])
+        await client.close()
+    }
+
+    private func sceneEvidence(application: String, title: String, path: String, time: TimeInterval) -> SceneEvidence {
+        let target = SceneTarget(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10),
+            bundleID: "test.app", application: application, windowID: 12, title: title,
+            bounds: CGRect(x: 0, y: 0, width: 800, height: 600))
+        return .captured(.init(id: UUID(), invokedAt: Date(timeIntervalSince1970: time),
+            capturedAt: Date(timeIntervalSince1970: time + 1), target: target,
+            imageWidth: 1600, imageHeight: 1200, imagePath: path))
+    }
+
+    func testEarlyObsoleteItemEventsNeverReachTimelineObserver() async throws {
+        let events = CodexTestEvents(), client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: "early-wrong-turn", threadID: nil) { await events.record($0) }
+        XCTAssertEqual(result.0, "Current early result")
+        let received = await events.events
+        XCTAssertFalse(received.contains {
+            if case .item(let turn, _, _) = $0 { return turn == "obsolete" }
+            if case .turnEnded(let turn, _) = $0 { return turn == "obsolete" }
+            return false
+        })
+        XCTAssertTrue(received.contains { if case .item(let turn, _, _) = $0 { return turn == "turn-1" }; return false })
+        await client.close()
+    }
+
+    func testReadHistoryDoesNotStartAStoredTurn() async throws {
+        let client = CodexClient(settings: settings())
+        let rows = try await client.readHistory(threadID: "fixture-thread")
+        XCTAssertEqual(rows.map(\.text), ["Earlier question", "Earlier answer"])
+        XCTAssertEqual(rows.map(\.kind), [.user, .assistant])
+        let config = try await client.configuration()
+        XCTAssertEqual(config["activeTurn"], .null)
+        await client.close()
+    }
+
+    func testInputArrayCarriesImagesAndFileReferencesWithoutVideoVariant() async throws {
+        let client = CodexClient(settings: settings())
+        let image = CodexAttachment(id: UUID(), name: "image.png", path: "/private/tmp/image.png", kind: .image, createdAt: Date())
+        let file = CodexAttachment(id: UUID(), name: "clip.mp4", path: "/private/tmp/clip.mp4", kind: .file, createdAt: Date())
+        let result = try await client.run(prompt: "inspect-input", threadID: nil, attachments: [image, file]) { _ in }
+        let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        XCTAssertEqual(inputs.count, 3)
+        XCTAssertEqual(inputs[2], .object(["type": .string("localImage"), "path": .string(image.path)]))
+        let metadata = try XCTUnwrap(inputs[1]["text"].string)
+        XCTAssertTrue(metadata.hasPrefix(CodexAttachment.metadataPrefix))
+        let decoded = try JSONDecoder().decode([CodexAttachment].self, from: Data(metadata.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
+        XCTAssertEqual(decoded, [image, file])
+        _ = try await client.run(prompt: "", threadID: result.1, attachments: [file]) { _ in }
+        await client.close()
+    }
+
+    func testIdentifiedToolAndCommentaryEventsPreserveFinalOnlyText() async throws {
+        let events = CodexTestEvents(), client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: "timeline", threadID: nil) { await events.record($0) }
+        XCTAssertEqual(result.0, "Final reply")
+        let textEvents = await events.texts
+        XCTAssertEqual(textEvents, ["Partial reply"])
+        let received = await events.events
+        XCTAssertTrue(received.contains { if case .inputSent = $0 { true } else { false } })
+        XCTAssertTrue(received.contains {
+            if case .itemDelta(_, let item, let kind, let delta) = $0 { item == "cmd" && kind == "commandExecution" && delta == "/fixt" } else { false }
+        })
+        let tools = received.compactMap { event -> CodexTimelineItem? in
+            if case .item(let turn, let value, let completed) = event { return CodexTimelineProjection.item(value, turnID: turn, completed: completed) }
+            return nil
+        }
+        XCTAssertTrue(tools.contains { $0.kind == .commentary && $0.text == "Checked." })
+        XCTAssertTrue(tools.contains { $0.kind == .tool && $0.text == "/fixture\n" && $0.status == "completed" })
+        await client.close()
+    }
+
+    func testUsageLimitPreservesProviderMessageAndURLs() async throws {
+        let client = CodexClient(settings: settings())
+        do {
+            _ = try await client.run(prompt: "usage-limit", threadID: nil) { _ in }
+            XCTFail("Expected usage limit")
+        } catch {
+            XCTAssertEqual(error as? CodexAgentError, .turnFailed("You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/codex/settings/usage to purchase more credits or try again at 3:43 PM."))
+        }
+        await client.close()
+    }
+
+    func testSkillDiscoveryAndNativeNextMessageInput() async throws {
+        let config = settings()
+        try FileManager.default.createDirectory(at: config.scratch, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: config.home.deletingLastPathComponent()) }
+        let path = config.scratch.appendingPathComponent("SKILL.md")
+        try Data("fixture skill".utf8).write(to: path)
+        let client = CodexClient(settings: config)
+        let skills = try await client.listSkills(workspace: config.scratch)
+        XCTAssertEqual(skills.count, 2)
+        XCTAssertFalse(skills[1].enabled)
+        let result = try await client.run(prompt: "inspect-input", threadID: nil, skills: [skills[0]], workspace: config.scratch) { _ in }
+        let input = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        XCTAssertEqual(input, [.object(["type": .string("text"), "text": .string("inspect-input")]), skills[0].input])
+        let followup = try await client.run(prompt: "inspect-input", threadID: result.1) { _ in }
+        let next = try JSONDecoder().decode([CodexJSON].self, from: Data(followup.0.utf8))
+        XCTAssertEqual(next.count, 1)
+        await client.close()
+    }
+
+    func testMissingOrDisabledSkillRejectsBeforeSendingInputs() async throws {
+        let config = settings(), client = CodexClient(settings: settings())
+        let selected = [CodexSkill(name: "fixture-skill", path: config.scratch.appendingPathComponent("SKILL.md").path),
+                        CodexSkill(name: "disabled-skill", path: "/disabled/SKILL.md", enabled: false)]
+        for skill in selected {
+            do {
+                _ = try await client.run(prompt: "inspect-input", threadID: nil, skills: [skill]) { _ in }
+                XCTFail("Expected selected skill rejection")
+            } catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("unavailable or disabled") == true) }
+        }
+        let state = try await client.configuration()
+        XCTAssertFalse(state["requests"].array.contains { $0["method"].string == "turn/start" })
+        await client.close()
+    }
+
+    func testTurnLifecycleCarriesTimingAndHistoryWorkspace() async throws {
+        let events = CodexTestEvents(), client = CodexClient(settings: settings())
+        _ = try await client.run(prompt: "timeline", threadID: nil) { await events.record($0) }
+        let timing = await events.events.compactMap { event -> CodexTurnInfo? in
+            if case .turnInfo(let info) = event { return info }; return nil
+        }
+        XCTAssertEqual(timing.first?.status, "inProgress")
+        XCTAssertEqual(timing.last?.durationMS, 2000)
+        XCTAssertEqual(timing.last?.status, "completed")
+        let rows = try await client.readHistory(threadID: "fixture-thread")
+        XCTAssertTrue(rows.allSatisfy { $0.turn?.durationMS == 2000 && $0.workspace == "/fixture" })
+        await client.close()
+    }
+
     private func settings() -> CodexRuntimeSettings {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("codex-wire-test-\(UUID())")
         let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

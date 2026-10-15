@@ -35,6 +35,16 @@ struct DiagnosticContext: Codable, Sendable, Equatable {
     var sceneID: UUID?
 }
 
+/// Bounded editor observations. No input text, skill names, or paths are captured.
+struct ComposerLayoutDiagnostic: Codable, Sendable, Equatable {
+    let inputByteCount: Int
+    let measurements: Int
+    let editorWidth: Double
+    var editorHeight: Double?
+    var heightPublished: Bool?
+    var markedText: Bool?
+}
+
 /// Numeric/enum observations are allowlisted at their source, not scrubbed after logging.
 struct DiagnosticDetails: Codable, Sendable, Equatable {
     var phase: DiagnosticPhase?
@@ -52,6 +62,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var visible: Bool?
     var expanded: Bool?
     var audio: AudioCaptureDiagnostic?
+    var composer: ComposerLayoutDiagnostic?
 }
 
 struct DiagnosticRecord: Codable, Sendable {

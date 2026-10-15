@@ -4,6 +4,18 @@ import Foundation
 protocol CodexRunning: AnyObject {
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
+    func listSkills(workspace: URL) async throws -> [CodexSkill]
+    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void)
+    func readHistory(threadID: String) async throws -> [CodexTimelineItem]
     func stop()
     func forceStop()
     func shutdown() async
@@ -13,6 +25,28 @@ protocol CodexRunning: AnyObject {
 }
 
 extension CodexRunning {
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        guard attachments.isEmpty else { throw CodexAgentError.turnFailed("This agent does not support attachments.") }
+        return try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        guard skills.isEmpty else { throw CodexAgentError.turnFailed("This agent does not support skills.") }
+        return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, workspace: workspace,
+                             onDelta: onDelta, onWorking: onWorking)
+    }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        guard additionalScenes.isEmpty else { throw CodexAgentError.turnFailed("This agent does not support multiple screenshots.") }
+        return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
+    func listSkills(workspace: URL) async throws -> [CodexSkill] { throw CodexAgentError.unexpectedRequest("skills/list") }
+    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) {}
+    func readHistory(threadID: String) async throws -> [CodexTimelineItem] { throw CodexAgentError.unexpectedRequest("thread/read") }
     func forceStop() { stop() }
     func shutdown() async { stop() }
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) {}
@@ -26,6 +60,7 @@ final class CodexAppServer: CodexRunning {
     private let client: CodexClient
     private var threadObserver: (@MainActor (String) -> Void)?
     private var activityObserver: (@MainActor (String) -> Void)?
+    private var contentObserver: (@MainActor (CodexClientEvent) -> Void)?
     private var activeRun: UUID?
     private var diagnosticContext: DiagnosticContext?
     init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared) {
@@ -41,16 +76,39 @@ final class CodexAppServer: CodexRunning {
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { threadObserver = handler }
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void) { activityObserver = handler }
     func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
+    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { contentObserver = handler }
+    func readHistory(threadID: String) async throws -> [CodexTimelineItem] { try await client.readHistory(threadID: threadID) }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void = {}) async throws -> (text: String, threadID: String) {
-        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw CodexAgentError.invalidResponse }
+        try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: [], workspace: workspace,
+                      onDelta: onDelta, onWorking: onWorking)
+    }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void = {}) async throws -> (text: String, threadID: String) {
+        try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, skills: [], workspace: workspace,
+                      onDelta: onDelta, onWorking: onWorking)
+    }
+    func listSkills(workspace: URL) async throws -> [CodexSkill] { try await client.listSkills(workspace: workspace) }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
+            throw CodexAgentError.invalidResponse
+        }
         let runID = diagnosticContext?.runID ?? UUID()
         activeRun = runID
         defer { if activeRun == runID { activeRun = nil } }
-        let thread = threadObserver, activity = activityObserver
-        let result = try await client.run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, runID: runID,
+        let thread = threadObserver, activity = activityObserver, content = contentObserver
+        let result = try await client.run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
                                          diagnosticContext: diagnosticContext) { event in
             await MainActor.run {
+                content?(event)
                 switch event {
                 case .thread(let id): thread?(id); onWorking()
                 case .text(let text): onDelta(text)
@@ -64,6 +122,7 @@ final class CodexAppServer: CodexRunning {
                     default: label = "Working"
                     }
                     activity?(label)
+                default: break
                 }
             }
         }
@@ -91,6 +150,11 @@ final class CodexAgentCoordinator {
         let trace: InteractionTraceSession?
         let context: DiagnosticContext?
         let scene: SceneCaptureLease?
+        let attachments: [AttachmentLease]
+        let skills: [CodexSkill]
+        let workspace: String
+        let additionalScenes: [SceneCaptureLease]
+        let identity: CodexSubmissionIdentity
     }
     private var worker: (any CodexRunning)?
     private var task: Task<Void, Never>?
@@ -98,7 +162,22 @@ final class CodexAgentCoordinator {
     private var generation = 0
     private var queued: [Submission] = []
     private var preparingScene: SceneCaptureLease?
+    private var activeSubmission: Submission?
+    private var executionObserver: (@MainActor (CodexExecutionEvent) -> Void)?
+    func observeExecution(_ handler: @escaping @MainActor (CodexExecutionEvent) -> Void) { executionObserver = handler }
+    private var timelineObserver: (@MainActor (CodexTimelineSnapshot) -> Void)?
+    private(set) var timeline = CodexTimelineSnapshot() { didSet { scheduleTimelinePublish() } }
+    private var timelineRenderTask: Task<Void, Never>?
+    private var historyTask: Task<Void, Never>?
+    private var historyToken: UUID?
+    private var historyLoaded = false
     private var conversation: CodexConversation
+    private var records: [CodexChatRecord] = []
+    private var savedTimelines: [UUID: CodexTimelineSnapshot] = [:]
+    var conversationID: UUID { conversation.id }
+    var workspace: String { conversation.workspace }
+    var canNavigate: Bool { task == nil && queued.isEmpty }
+    static let indexKey = "companionCodexConversations.v2"
     var threadID: String? { conversation.threadID }
     private(set) var display = CodexAgentDisplay() { didSet {
         publish(display)
@@ -118,6 +197,8 @@ final class CodexAgentCoordinator {
     private var renderTask: Task<Void, Never>?
     private var recentDelta = ""
     private var currentTrace: InteractionTraceSession?
+    private let monotonicNow: @MainActor () -> TimeInterval
+    private var dispatchedAt: [UUID: TimeInterval] = [:]
     private var firstTokenGeneration: Int?
     private(set) var currentDiagnosticContext: DiagnosticContext?
     private let diagnostics: DiagnosticStore?
@@ -128,42 +209,76 @@ final class CodexAgentCoordinator {
          onRawDelta: @escaping @MainActor (String) -> Void = { _ in },
          onCompleted: @escaping @MainActor (String) -> Void = { _ in },
          onFailed: @escaping @MainActor () -> Void = {}, onStarted: @escaping @MainActor () -> Void = {},
-         diagnostics: DiagnosticStore? = nil, publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
+         diagnostics: DiagnosticStore? = nil,
+         monotonicNow: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+         publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
         self.publish = publish; self.onRawDelta = onRawDelta; self.onCompleted = onCompleted
         self.onFailed = onFailed; self.onStarted = onStarted
         self.settings = settings; self.defaults = defaults
-        self.diagnostics = diagnostics
+        self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
         self.makeWorker = makeWorker ?? { CodexAppServer(settings: settings, diagnostics: diagnostics) }
-        if let data = defaults.data(forKey: Self.conversationKey),
-           let stored = try? JSONDecoder().decode(CodexConversation.self, from: data),
-           stored.runtimeHome == settings.home.path, stored.workspace == settings.scratch.path {
+        if let data = defaults.data(forKey: Self.indexKey),
+           let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
+           let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
+            conversation = selected.conversation
+            records = index.chats.filter { $0.conversation.runtimeHome == settings.home.path }
+        } else if let data = defaults.data(forKey: Self.conversationKey),
+           let stored = try? JSONDecoder().decode(CodexConversation.self, from: data), stored.runtimeHome == settings.home.path {
             conversation = stored
+            records = [.init(conversation: stored)]
         } else {
             conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+            records = [.init(conversation: conversation)]
         }
+        refreshMetadata(); persist()
     }
 
-    func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil) {
+    @discardableResult func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil,
+                attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
+                additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
+                origin: CodexSubmissionOrigin = .composer) -> UUID? {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { scene?.discard(); return }
+        guard !text.isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
+            scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
+        }
         let submissionID = UUID()
         var ctx = trace?.diagnosticContext ?? diagnostics?.context(conversation: conversation.id)
         ctx?.submissionID = submissionID
         ctx?.sceneID = scene?.id
-        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene)
+        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin))
+        let previewID: UUID?
+        switch preview {
+        case .captured(let snapshot): previewID = snapshot.id
+        case .unavailable(let id, _, _, _): previewID = id
+        case nil: previewID = nil
+        }
+        timeline.items.append(.init(id: submissionID.uuidString, itemID: submissionID.uuidString, kind: .user,
+            title: "You", text: text, status: "queued", attachments: attachments.map(\.attachment),
+            scene: previewID == scene?.id ? preview : nil, additionalScenes: additionalPreviews, origin: origin, workspace: submission.workspace, skills: skills))
+        if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) {
+            if records[index].preview.isEmpty { records[index].preview = String((text.isEmpty ? "Attachments" : text).prefix(100)) }
+            records[index].updatedAt = Date(); persist()
+        }
         if let ctx { diagnostics?.content(text, kind: .prompt, context: ctx) }
         diagnostics?.emit("submissionAccepted", subsystem: .codex, context: ctx,
                                     details: .init(outcome: .started, queueCount: queued.count))
         if task != nil || display.phase == .stopping || !queued.isEmpty {
             queued.append(submission)
             diagnostics?.emit("submissionQueued", subsystem: .codex, context: ctx, details: .init(queueCount: queued.count))
-            publishQueue(); return
+            publishQueue(); return submissionID
         }
         start(submission)
+        return submissionID
     }
     private func start(_ submission: Submission) {
-        guard submission.conversation == conversation.id else { submission.scene?.discard(); return }
-        preparingScene = submission.scene
+        guard submission.conversation == conversation.id else { discard(submission); return }
+        activeSubmission = submission
+        updateSubmission(submission.id, status: "connecting")
+        if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
+            timeline.items[index].turnID = submission.id.uuidString
+        }
+        preparingScene = submission.scene ?? submission.additionalScenes.first
+        timeline.turns.append(.init(id: submission.id.uuidString))
         generation += 1
         let current = generation
         dismissTask?.cancel(); renderTask?.cancel(); renderTask = nil; recentDelta = ""; firstTokenGeneration = nil
@@ -178,54 +293,80 @@ final class CodexAgentCoordinator {
         connection.setDiagnosticContext(context)
         diagnostics?.emit("runStarted", subsystem: .codex, context: context,
                                     details: .init(outcome: .started, queueCount: queued.count))
+        var externallyConsumed = false
+        connection.observeContent { [weak self] event in
+            guard let self, generation == current else { return }
+            if case .inputSent = event { externallyConsumed = true }
+            receiveContent(event, submission: submission)
+        }
         connection.observeThread { [weak self] id in
             guard let self, generation == current else { return }
-            conversation.threadID = id; persist(); display.threadID = id
+            conversation.threadID = id; persist(); display.threadID = id; timeline.threadID = id
         }
         connection.observeActivity { [weak self] name in
             guard let self, generation == current, display.phase == .working else { return }
             display.activity = name
         }
+        executionObserver?(.started(submission.identity, context))
         onStarted()
         let priorCleanup = retiring
         task = Task { [weak self] in
             guard let self else { return }
-            defer { submission.scene?.retainForHistory() }
+            defer {
+                if externallyConsumed {
+                    submission.scene?.retainForHistory(); submission.additionalScenes.forEach { $0.retainForHistory() }; submission.attachments.forEach { $0.retainForHistory() }
+                } else { discard(submission) }
+                if activeSubmission?.id == submission.id { activeSubmission = nil }
+            }
             await priorCleanup?.value
             guard !Task.isCancelled, generation == current else { return }
             guard display.phase != .stopping else {
-                task = nil; display.phase = .interrupted; return
+                task = nil; updateSubmission(submission.id, status: "interrupted"); endTurn(submissionID: submission.id, status: "interrupted"); display.phase = .interrupted; flushTimeline()
+                executionObserver?(.failed(submission.identity)); return
             }
             retiring = nil
             do {
+                if submission.workspace != settings.scratch.path { try validateWorkspace(submission.workspace) }
                 let evidence = await submission.scene?.resolve()
+                var extraEvidence: [SceneEvidence] = []
+                for capture in submission.additionalScenes {
+                    extraEvidence.append(await capture.resolve())
+                    guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
+                }
                 guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
                 preparingScene = nil
                 display.sceneSummary = evidence?.summary
+                if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
+                    timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
+                }
                 let result = try await connection.run(prompt: submission.text, threadID: threadID,
-                    scene: evidence,
-                    workspace: URL(fileURLWithPath: conversation.workspace),
+                    scene: evidence, additionalScenes: extraEvidence, attachments: submission.attachments.map(\.attachment), skills: submission.skills,
+                    workspace: URL(fileURLWithPath: submission.workspace),
                     onDelta: { [weak self] in self?.receive(delta: $0, generation: current, context: context) },
                     onWorking: { [weak self] in
                         guard let self, generation == current, display.phase == .connecting else { return }
                         submission.trace?.event(.codexWorking); display.phase = .working
                     })
+                externallyConsumed = true
                 guard !Task.isCancelled, generation == current else {
                     diagnostics?.emit("runCallbackDiscarded", subsystem: .codex, context: context,
                                                 details: .init(outcome: .discarded)); return
                 }
                 let wasStopping = display.phase == .stopping
-                conversation.threadID = result.threadID; persist()
+                conversation.threadID = result.threadID; persist(); timeline.threadID = result.threadID
+                completeSubmission(submission.id, result: result.text, interrupted: wasStopping)
                 flushDeltas(); display.answer = result.text; display.threadID = result.threadID
                 display.phase = wasStopping ? .interrupted : .completed; task = nil
+                flushTimeline()
                 display.activity = nil
                 diagnostics?.emit("runCompleted", subsystem: .codex, context: context,
                                   details: .init(outcome: wasStopping ? .cancelled : .completed, queueCount: queued.count))
                 if !wasStopping {
+                    executionObserver?(.completed(submission.identity, result.text))
                     onCompleted(result.text)
                     submission.trace?.event(.codexCompleted); submission.trace?.event(.interactionCompleted)
                     if !queued.isEmpty { startNext(); return }
-                }
+                } else { executionObserver?(.failed(submission.identity)) }
                 scheduleDismissal(after: 25, generation: current)
             } catch {
                 guard !Task.isCancelled, generation == current else {
@@ -234,19 +375,208 @@ final class CodexAgentCoordinator {
                 }
                 flushDeltas(); task = nil
                 let stopped = display.phase == .stopping || (error as? CodexAgentError) == .interrupted
+                updateSubmission(submission.id, status: stopped ? "interrupted" : "failed")
+                finishLiveItems(status: stopped ? "interrupted" : "failed", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID)
                 display.phase = stopped ? .interrupted : .failed
                 display.activity = nil
                 display.error = stopped ? nil : ((error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage)
+                endTurn(submissionID: submission.id, status: stopped ? "interrupted" : "failed")
+                if !stopped {
+                    timeline.items.append(.init(id: submission.id.uuidString + ":failure", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID, itemID: "failure", kind: .notice,
+                        title: "Codex unavailable", text: display.error ?? "", status: "failed", workspace: submission.workspace))
+                }
+                flushTimeline()
                 diagnostics?.emit("runEnded", subsystem: .codex, context: context,
                                   details: .init(outcome: stopped ? .cancelled : .failed, queueCount: queued.count))
+                executionObserver?(.failed(submission.identity))
                 onFailed()
                 if !stopped { submission.trace?.event(.interactionFailed, failure: (error as? CodexAgentError ?? .launchFailed).traceFailure) }
                 scheduleDismissal(after: 20, generation: current)
             }
         }
     }
+    func observeTimeline(_ handler: @escaping @MainActor (CodexTimelineSnapshot) -> Void) {
+        timelineObserver = handler; flushTimeline()
+    }
+
+    private func scheduleTimelinePublish() {
+        guard timelineObserver != nil, timelineRenderTask == nil else { return }
+        timelineRenderTask = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(75)) } catch { return }
+            self?.flushTimeline()
+        }
+    }
+    private func flushTimeline() {
+        refreshMetadata()
+        timelineRenderTask?.cancel(); timelineRenderTask = nil
+        timelineObserver?(timeline)
+    }
+
+    /// History belongs to Codex. This only hydrates presentation; it never replays input.
+    func loadHistory() {
+        guard !historyLoaded, historyTask == nil, let thread = threadID else { return }
+        let token = UUID(), selectedConversation = conversation.id
+        historyToken = token; timeline.isLoading = true; timeline.error = nil
+        let connection = worker ?? makeWorker(); worker = connection
+        historyTask = Task { [weak self] in
+            guard let self else { return }
+            await retiring?.value
+            guard !Task.isCancelled, historyToken == token, conversation.id == selectedConversation else { return }
+            do {
+                let rows = try await connection.readHistory(threadID: thread)
+                guard !Task.isCancelled, historyToken == token, conversation.id == selectedConversation else { return }
+                // A live stream can advance while history is read. Existing current values win by identity.
+                let current = timeline.items
+                let remoteKeys = Set(current.compactMap { row in row.turnID.map { CodexTimelineProjection.identity($0, row.itemID) } })
+                // Until the live user item binds, its optimistic row already owns the exact
+                // submitted inputs. A known server turn lets us defer that turn's user echo.
+                let unboundTurns = Set(current.filter { $0.kind == .user && $0.id == $0.itemID && $0.turnID != $0.id }.compactMap(\.turnID))
+                timeline.items = rows.filter { row in
+                    !remoteKeys.contains(row.id) && !(row.kind == .user && row.turnID.map(unboundTurns.contains) == true)
+                } + current
+                for index in timeline.items.indices { if timeline.items[index].workspace == nil { timeline.items[index].workspace = conversation.workspace } }
+                for info in rows.compactMap(\.turn) where !timeline.turns.contains(where: { $0.id == info.id }) { timeline.turns.append(info) }
+                timeline.threadID = thread; timeline.isLoading = false; timeline.error = nil
+                historyLoaded = true; historyTask = nil; flushTimeline()
+            } catch {
+                guard !Task.isCancelled, historyToken == token, conversation.id == selectedConversation else { return }
+                timeline.isLoading = false
+                timeline.error = "Conversation history could not be loaded. Your current messages are preserved."
+                historyTask = nil; flushTimeline()
+            }
+        }
+    }
+
+    private func discard(_ submission: Submission) {
+        submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }
+    }
+    private func updateSubmission(_ id: UUID, status: String) {
+        // The server user item keeps the original local id to prevent replacement flicker.
+        if let index = timeline.items.firstIndex(where: { $0.id == id.uuidString }) { timeline.items[index].status = status }
+    }
+    private func completeSubmission(_ id: UUID, result: String, interrupted: Bool) {
+        updateSubmission(id, status: "completed")
+        let turn = timeline.items.first { $0.id == id.uuidString }?.turnID
+        if !result.isEmpty, !timeline.items.contains(where: { $0.kind == .assistant && $0.turnID == turn && $0.status != "queued" }) {
+            timeline.items.append(.init(id: id.uuidString + ":answer", turnID: turn, itemID: "answer", kind: .assistant,
+                title: "Companion", text: result, status: interrupted ? "interrupted" : "completed", workspace: conversation.workspace))
+        }
+        endTurn(submissionID: id, status: interrupted ? "interrupted" : "completed")
+        finishLiveItems(status: interrupted ? "interrupted" : "completed", turnID: turn)
+        flushTimeline()
+    }
+    private func finishLiveItems(status: String, turnID: String?) {
+        for index in timeline.items.indices where timeline.items[index].turnID == turnID && ["connecting", "inProgress"].contains(timeline.items[index].status) {
+            timeline.items[index].status = status
+        }
+    }
+    private func receiveContent(_ event: CodexClientEvent, submission: Submission) {
+        switch event {
+        case .inputSent:
+            if dispatchedAt[submission.id] == nil {
+                dispatchedAt[submission.id] = monotonicNow()
+                let turn = timeline.items.first { $0.id == submission.id.uuidString }?.turnID ?? submission.id.uuidString
+                if let index = timeline.turns.firstIndex(where: { $0.id == turn }), timeline.turns[index].startedAt == nil {
+                    timeline.turns[index].startedAt = Date()
+                }
+            }
+            updateSubmission(submission.id, status: "inProgress")
+        case .turnStarted(let turn):
+            if let index = timeline.turns.firstIndex(where: { $0.id == submission.id.uuidString }) { timeline.turns[index].id = turn }
+            if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
+                timeline.items[index].turnID = turn; timeline.items[index].status = "completed"
+            }
+        case .item(let turn, let value, let completed):
+            guard var row = CodexTimelineProjection.item(value, turnID: turn, completed: completed) else { return }
+            row.workspace = submission.workspace
+            if row.kind == .user, let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
+                row.id = submission.id.uuidString
+                row.scene = timeline.items[index].scene ?? row.scene
+                row.additionalScenes = timeline.items[index].additionalScenes; row.origin = submission.identity.origin
+                row.attachments = submission.attachments.map(\.attachment); row.skills = submission.skills
+                // History may have arrived before the acknowledgement established this identity.
+                // Reconcile the exact server turn/item, never message text or timestamps.
+                timeline.items.removeAll { $0.id != row.id && $0.turnID == turn && $0.itemID == row.itemID }
+                if let boundIndex = timeline.items.firstIndex(where: { $0.id == row.id }) {
+                    timeline.items[boundIndex] = row
+                }
+            } else if let index = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == row.itemID }) {
+                // Preserve staged input identity and image identity across partial/completed payloads.
+                row.id = timeline.items[index].id
+                if !completed, row.text.isEmpty { row.text = timeline.items[index].text }
+                timeline.items[index] = row
+            } else { timeline.items.append(row) }
+        case .itemDelta(let turn, let itemID, let kind, let delta):
+            let index: Int
+            if let found = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == itemID }) { index = found }
+            else {
+                timeline.items.append(.init(id: CodexTimelineProjection.identity(turn, itemID), turnID: turn, itemID: itemID,
+                    kind: kind == "agentMessage" ? .assistant : kind == "plan" || kind == "reasoning" ? .commentary : .tool,
+                    title: kind == "agentMessage" ? "Companion" : kind, status: "inProgress", workspace: submission.workspace))
+                index = timeline.items.count - 1
+            }
+            timeline.items[index].text += delta
+        case .turnInfo(let info):
+            if let index = timeline.turns.firstIndex(where: { $0.id == info.id }) {
+                var merged = info
+                merged.startedAt = info.startedAt ?? timeline.turns[index].startedAt
+                merged.completedAt = info.completedAt ?? timeline.turns[index].completedAt
+                merged.durationMS = info.durationMS ?? timeline.turns[index].durationMS
+                timeline.turns[index] = merged
+            } else { timeline.turns.append(info) }
+        case .turnEnded(let turn, let status):
+            endTurn(submissionID: submission.id, status: status)
+            finishLiveItems(status: status, turnID: turn); flushTimeline()
+        default: break
+        }
+    }
+
+    private func endTurn(submissionID: UUID, status: String) {
+        let turn = timeline.items.first { $0.id == submissionID.uuidString }?.turnID ?? submissionID.uuidString
+        guard let index = timeline.turns.firstIndex(where: { $0.id == turn }) else { return }
+        timeline.turns[index].status = status
+        let now = Date()
+        if timeline.turns[index].completedAt == nil { timeline.turns[index].completedAt = now }
+        if let started = dispatchedAt.removeValue(forKey: submissionID), timeline.turns[index].durationMS == nil {
+            timeline.turns[index].durationMS = max(0, Int((monotonicNow() - started) * 1000))
+        }
+    }
+    private func refreshMetadata() {
+        timeline.conversationID = conversation.id; timeline.workspace = conversation.workspace
+        timeline.chats = records.sorted { $0.updatedAt > $1.updatedAt }.map(\.summary)
+        timeline.canNavigate = canNavigate
+    }
     private func persist() {
+        if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) { records[index].conversation = conversation }
+        else { records.append(.init(conversation: conversation)) }
+        let index = CodexConversationIndex(selected: conversation.id, chats: records)
+        if let data = try? JSONEncoder().encode(index) { defaults.set(data, forKey: Self.indexKey) }
         if let data = try? JSONEncoder().encode(conversation) { defaults.set(data, forKey: Self.conversationKey) }
+    }
+    private func validateWorkspace(_ path: String) throws {
+        var directory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &directory), directory.boolValue else {
+            throw CodexAgentError.turnFailed("Workspace is unavailable: " + path)
+        }
+    }
+    @discardableResult func selectChat(_ id: UUID) -> Bool {
+        guard canNavigate, id != conversation.id, let record = records.first(where: { $0.conversation.id == id }) else { return false }
+        do { if record.conversation.workspace != settings.scratch.path { try validateWorkspace(record.conversation.workspace) } }
+        catch { timeline.error = (error as? CodexAgentError)?.userMessage; flushTimeline(); return false }
+        savedTimelines[conversation.id] = timeline
+        retireWorker(); conversation = record.conversation
+        timeline = savedTimelines[id] ?? .init(); timeline.error = nil; timeline.threadID = conversation.threadID
+        display = .init(); display.threadID = conversation.threadID
+        historyLoaded = false; persist(); flushTimeline(); loadHistory(); return true
+    }
+    func listSkills() async throws -> [CodexSkill] {
+        let selected = conversation.id, current = generation
+        await retiring?.value
+        guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
+        let connection = worker ?? makeWorker(); worker = connection
+        let skills = try await connection.listSkills(workspace: URL(fileURLWithPath: conversation.workspace))
+        guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
+        return skills
     }
     private func publishQueue() {
         display.queuedQuestions = queued.map(\.text)
@@ -261,13 +591,14 @@ final class CodexAgentCoordinator {
     }
     func resumeQueue() { startNext() }
     func clearQueue() {
-        for item in queued { item.scene?.discard(); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
-        queued.removeAll(); publishQueue()
+        for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
+        queued.removeAll(); publishQueue(); flushTimeline()
     }
     private func receive(delta: String, generation: Int, context: DiagnosticContext?) {
         guard self.generation == generation, display.phase == .working || display.phase == .connecting else {
             diagnostics?.emit("deltaDiscarded", subsystem: .codex, context: context, details: .init(outcome: .discarded, generation: generation)); return
         }
+        if let activeSubmission { executionObserver?(.delta(activeSubmission.identity, delta)) }
         onRawDelta(delta)
         if firstTokenGeneration != generation, !delta.isEmpty {
             firstTokenGeneration = generation; currentTrace?.event(.codexFirstToken)
@@ -290,7 +621,9 @@ final class CodexAgentCoordinator {
         currentTrace?.event(.codexInterrupted)
         if let scene = preparingScene {
             preparingScene = nil; scene.discard(); task?.cancel(); task = nil
-            display.phase = .interrupted; onFailed()
+            if let activeSubmission { discard(activeSubmission); updateSubmission(activeSubmission.id, status: "interrupted") }
+            if let activeSubmission { endTurn(submissionID: activeSubmission.id, status: "interrupted") }
+            display.phase = .interrupted; flushTimeline(); if let activeSubmission { executionObserver?(.failed(activeSubmission.identity)) }; onFailed()
             return
         }
         if display.phase == .stopping {
@@ -305,22 +638,32 @@ final class CodexAgentCoordinator {
     }
     private func retireWorker() {
         preparingScene?.discard(); preparingScene = nil
+        historyToken = nil; historyTask?.cancel(); historyTask = nil; timeline.isLoading = false
+        if let activeSubmission {
+            executionObserver?(.failed(activeSubmission.identity))
+            endTurn(submissionID: activeSubmission.id, status: "interrupted")
+            updateSubmission(activeSubmission.id, status: "interrupted")
+            finishLiveItems(status: "interrupted", turnID: timeline.items.first { $0.id == activeSubmission.id.uuidString }?.turnID)
+        }
         generation += 1; task?.cancel(); task = nil
         let old = worker, prior = retiring
         retiring = Task { await prior?.value; await old?.shutdown() }
         worker = nil
-        for item in queued { item.scene?.discard(); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
+        for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
         queued.removeAll()
         diagnostics?.emit("runtimeRetired", subsystem: .codex, context: currentDiagnosticContext,
                           details: .init(outcome: .cancelled, queueCount: 0, generation: generation, running: false))
         renderTask?.cancel(); renderTask = nil; dismissTask?.cancel(); recentDelta = ""; currentTrace = nil
     }
     func newConversation() {
+        guard canNavigate else { return }
+        savedTimelines[conversation.id] = timeline
+        let selectedWorkspace = settings.scratch.path
         retireWorker()
-        conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
-        persist(); display = CodexAgentDisplay()
+        conversation = .init(runtimeHome: settings.home.path, workspace: selectedWorkspace)
+        persist(); display = CodexAgentDisplay(); timeline = CodexTimelineSnapshot(); historyLoaded = false; flushTimeline()
     }
-    func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue() }
+    func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
     func shutdown() async { resetRuntime(); await retiring?.value }
     func signIn() async throws -> URL {
         guard task == nil else { throw CodexAgentError.turnFailed("Stop Codex before signing in.") }

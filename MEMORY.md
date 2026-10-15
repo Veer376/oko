@@ -15,3 +15,10 @@
 - **Implemented:** Automated Gemini/Groq → Codex lifecycle tests, native panel tests, and simulated macOS session-event tests. Run via `scripts/test-integration.sh`.
 - **Verified:** 112 tests executed, 0 failures, 2 intentional skips; Release build passed.
 - **Still unverified:** Real microphone device changes, physical sleep/wake, cross-display pointer behavior, and consistently signed-app permission handling. See `docs/INTEGRATION_TESTING.md`.
+
+## Conversation ownership (2026-10-14)
+
+- `AppCoordinator` owns hidden/compact/expanded presentation and the eight-second idle deadline. Native compact pointer policy protects approach/hover/selection/previews and requests dismissal through that owner. `CodexAgentCoordinator` owns accepted submissions, immutable voice/composer origins, queue and timeline; views do not own runtime work.
+- Opening composition captures nothing. Voice captures its original external window before presentation; an already expanded composer contributes its bound draft and explicit context separately. Scene/attachment leases transfer once, including recovery after import failure.
+- Narration follows submission origin: automatic streaming for current voice invocations, manual playback for typed requests. Presentation changes do not change this policy; new holds supersede narration.
+- New chats use Scratch, older chats retain folders, and message editing is absent. Total turn timing prefers server duration with a monotonic dispatch-to-terminal fallback, excluding queue and preparation. Automated evidence and separate signed acceptance are maintained in `docs/SIDE_PANEL.md`; fixture passes do not establish the reported slash freeze's cause.

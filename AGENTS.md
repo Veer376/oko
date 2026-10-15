@@ -2,6 +2,8 @@
 
 Scope: this repository. Keep decisions proportional to the current native macOS Swift prototype; do not introduce architectural layers or dependencies for appearances.
 
+Prefer familiar icon-only controls for routine actions, with tooltips and accessibility labels. Retain text for meaningful context, status, and unfamiliar or destructive actions.
+
 ## Start with the real code
 
 1. **Trace before editing.** Read the affected implementation, callers, state owners, and existing tests. For nontrivial features, establish the user-visible invariant, owning state, external effects, cancellation/failure behavior, and verification before implementation; extend an existing boundary when it fits. `Sources/` is the implemented behavior; `docs/ARCHITECTURE.md` includes future design. `project.yml` generates `MacVoiceCompanion.xcodeproj`—update the specification when build configuration changes.

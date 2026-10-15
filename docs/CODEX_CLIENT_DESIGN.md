@@ -4,6 +4,8 @@
 
 The user authorized implementation, confirmed the scratch folder, selected full access for this development phase and removed the whole-turn time cutoff. The foundation passed automated validation and was installed/relaunched with explicit approval. Window capture was subsequently implemented in source; its native acceptance is tracked in [SCENE_CAPTURE.md](SCENE_CAPTURE.md). Live agent acceptance, approval UI and application-specific instructions remain pending. Sections describing future capabilities are proposals, not implemented behavior.
 
+The subsequent [Paper & Ink panel increment](SIDE_PANEL.md) implements single-thread history presentation, a native composer, structured streamed items/tools and staged image/file inputs. The panel owns presentation and draft state; the coordinator owns the conversation timeline and accepted inputs. The current presentation increment unifies compact/expanded content, ordinary history, native next-message skills and structured Working/file activity. New chats use Scratch; workspace selection is Coming soon and historical folder bindings remain. Human-message editing is removed. Voice-origin replies speak automatically while composer replies use manual Speak. Video analysis and explicit global-instruction bridging remain deferred. Panel build/test evidence and signed acceptance are recorded in that document independently of the foundation deployment below.
+
 This document explains the Codex foundation before we design screen context, application instructions or computer actions. The latest user choices below are the current contract; the implementation record at the end distinguishes delivered behavior from enhancements.
 
 ## 1. What we are building
@@ -54,7 +56,7 @@ Existing fragmented-Unicode framing, oversized-line checks, early-completion han
 
 ## 4. Confirmed product choices and gradual expansion
 
-Aryaveer confirmed D1 and D2 and subsequently authorized implementation. The latest permission choice supersedes the initial workspace-write recommendation: full access now, approval controls as an enhancement.
+The table records the initial foundation choices; section 15 documents the current presentation/history contract. Aryaveer confirmed D1 and D2 and subsequently authorized implementation. The latest permission choice supersedes the initial workspace-write recommendation: full access now, approval controls as an enhancement.
 
 | Decision | Confirmed initial behavior | Deferred work |
 |---|---|---|
@@ -72,7 +74,7 @@ A microphone press stops local spoken playback while agent work continues. Relea
 
 Later, deliberately choosing a project binds its folder to a conversation record. The same submit, stream, queue and Stop paths continue to work; project selection supplies a different working directory and permission scope. Changing the foreground app never changes that binding. Workspace-write constrains writes; it does not by itself promise that every read is confined to the same folder. Any stronger read isolation needs its own explicit policy.
 
-**Future interface direction:** a right panel for agent activity and a composer is Aryaveer's intended direction. That panel will call session actions such as submit, Stop and New conversation; it will not own the Codex process or parse JSON-RPC. The first foundation does not build the complete panel, project manager or multiple-agent interface.
+**Current interface direction:** the right panel calls session actions such as submit, Stop and New conversation; it does not own the Codex process or parse JSON-RPC. It is a subsequent increment beyond the original foundation and does not add a project manager or multiple-agent interface.
 
 ## 5. Runtime and ownership
 
@@ -123,7 +125,7 @@ Configuration belongs to three places: application-wide defaults in our `config.
 
 Login belongs to Codex's account flow. Companion displays signed-out/signing-in/signed-in states and opens the supported login URL following the user's action. A separate home needs separate authentication; we do not copy the Desktop application's token file. Credentials remain in the selected runtime credential store, outside our conversation metadata. Login persistence and expiry need actual acceptance testing. [Authentication](https://learn.chatgpt.com/docs/auth#credential-storage)
 
-Codex owns full persisted thread history. Companion's proposed atomic JSON index stores local conversation ID, Codex thread ID, runtime-home identity, workspace, title and timestamps. It does not duplicate the complete transcript or credentials. Pending unsent submissions are initially memory-only and are not automatically executed after relaunch.
+Codex owns full persisted thread history. Companion now stores a versioned Codable metadata index in UserDefaults (`companionCodexConversations.v2`): selected record, local/Codex identities, runtime home, workspace and preview/timestamp. Old extra relationship fields are ignored; all indexed chats remain ordinary history. It does not duplicate full transcripts or credentials. The single-record `companionCodexConversation.v1` data migrates without changing its thread/home. Pending submissions and per-chat drafts remain memory-only and are not automatically executed after relaunch.
 
 The existing `companionCodexThread` pointer belongs to the previous home. Switching homes starts a visibly new conversation rather than claiming the old thread migrated. Import/export of old history is separate work. New conversation changes selection; it does not delete history.
 
@@ -156,12 +158,12 @@ These rules are Companion's design proposals, with the existing M2 race tests as
 3. The client prepares a healthy initialized connection and checks account readiness.
 4. The session starts or resumes the selected thread, recording its identity as soon as creation succeeds.
 5. It submits the turn and receives message/tool activity.
-6. The UI shows progress; optional speech playback consumes appropriate text independently.
+6. The UI shows progress in compact or expanded content. Voice-origin replies use streaming speech; composer-origin replies require explicit Speak. Immutable submission identity/origin controls playback independently of presentation.
 7. Terminal success/failure/interruption updates the turn. The process stays ready for a follow-up.
 
 ### Another request while working
 
-Under confirmed D2, additional submissions wait for the next turn instead of replacing the active turn. The proposed UI shows queued input with an explicit remove action. Its conversation/workspace binding is fixed at submission. Proposed queue details: ordinary successful completion allows the next turn to start; failure, manual Stop or an uncertain disconnect pauses the queue for review. Switching conversations does not redirect queued input. Queue limits and behavior after Stop remain engineering/product details to review before implementation.
+Under confirmed D2, additional submissions wait for the next turn instead of replacing the active turn. The proposed UI shows queued input with an explicit remove action. Its conversation/workspace, voice/composer origin and all input leases are fixed at submission. Proposed queue details: ordinary successful completion allows the next turn to start; failure, manual Stop or an uncertain disconnect pauses the queue for review. Switching conversations does not redirect queued input. Queue limits and behavior after Stop remain engineering/product details to review before implementation.
 
 An explicit future Steer action can append input to the current turn. The selected initial behavior is a queued new turn; steering is deferred.
 
@@ -247,6 +249,8 @@ Distribution remains a separate decision: current official guidance treats App S
 
 ## 14. Foundation implementation record
 
+This section records the 12 October foundation and its original verification/deployment. Section 15 supersedes its single-record storage and UI limitations for current source.
+
 Implemented owners: `CodexRuntimeSettings` prepares the app-owned home/scratch/config; `CodexTransport` supervises the subprocess and ordered pipe I/O; `CodexClient` owns RPCs and asynchronous server requests; `CodexAgentCoordinator` owns conversation selection and the submission queue. Ordinary turns and confirmed interruption keep a healthy process. Force stop, uncertain failure, Reset, New conversation and Quit retire it safely. The old process completes cleanup before replacement work starts.
 
 The runtime requests full access with no ordinary built-in approval prompts. It does not automatically accept unknown server requests. Dynamic native handlers are replaceable and run independently from message reception; the initial app exposes no real native tools. Approval/user-question UI is **not implemented** and belongs in enhancements.
@@ -259,6 +263,23 @@ Validation on the installed source: 33 focused tests and 31 automated integratio
 
 The signed Debug build was installed and relaunched with explicit user approval. Its designated signing requirement matches the original app, and the running process was verified at the existing app path. The previous build is retained at `/private/tmp/companion-before-codex-foundation-20261012.app`. Signed-app login, actual model/tool work, visual acceptance and microphone/hardware regression testing remain pending; the automated checks do not establish those results.
 
-**Next:** signed-app acceptance, then application context/instructions. Approval UI, richer sanitized diagnostics, history presentation, project selection and the right panel/composer are enhancements. This preserves the gradual implementation requested by the user.
+**Foundation follow-ups:** signed-app acceptance, application instructions, approval UI and richer sanitized diagnostics remain pending. Later source increments delivered window context and the right panel; their own evidence is separate from this foundation record.
 
 **Subsequent context stage:** [SCENE_CAPTURE.md](SCENE_CAPTURE.md) records the implemented window screenshot/recording-ID binding and pending native acceptance. The validation and deployment above describe the earlier Codex foundation build, not proof of screenshot capture or model vision.
+
+
+## 15. Shared conversation presentation — current source contract, 15 October 2026
+
+One presentation owner selects hidden/compact/expanded content, with an independently timed pill and stable mutually exclusive windows. Control–Shift–P toggles the remembered explicit location, default compact. Voice opens compact content when hidden without taking external focus; an open right panel stays open. Explicit expansion focuses its composer. Close preserves draft/work/speech. Compact stays fixed during pointer approach/hover, dismisses on exit, and expires with the pill after eight idle seconds; the expanded panel adds full history/composition/detail.
+
+The header displays the actual folder and disabled Coming soon selection. New conversation uses Scratch; ordinary history preserves old chat folders and relative links without starting/replaying turns. Work/held queues block changes. Missing folders remain errors. The metadata index migrates old records and ignores extra relationship fields while preserving every chat. Human-message editing and client fork/version behavior are removed; Codex remains the transcript owner. Per-chat drafts are memory-only. Full-access development policy is unchanged; Scratch is not a sandbox.
+
+Opening the composer captures nothing. Explicit context actions produce exact displayed draft leases. Each voice press captures the external window before presentation changes and binds an already open composer draft to its recording. Finalization combines typed/final voice text, displayed attachments/skills and all distinct explicit/voice scenes into one voice-origin submission. Imports already begun may settle before submission; failures preserve recoverable inputs. Empty/cancelled/failed transcription sends nothing and retains the original draft. Capture failure remains explicit unavailable evidence. The coordinator freezes identity, origin, workspace and all assets; queued execution does not recapture or redirect them.
+
+The adapter retains item lifecycle, arguments/results, structured files and turn timing. Per-turn Working groups keep chronology and identical executions distinct. Commentary/supplied summaries stay separate from final answers; bookkeeping empties are suppressed. Error Markdown supports bare usage-limit URLs; row-relative links stay bound to the original workspace. History pairs each captured-window metadata block with its following image. Publication coalesces at 75 ms with immediate terminal flushes.
+
+Skills use native `skills/list`, including `~/.agents/skills`; selected native `skill` inputs apply to the next accepted message only. Same-name paths remain distinct and invalid selections are errors. No `$CODEX_HOME/AGENTS.md` rewrite occurs; explicit `~/.agents/AGENTS.md` bridging remains deferred. Embedded images/manual videos use native previews. Video attachments remain file references rather than native model ingestion.
+
+Voice-origin narration uses the existing streaming speech path; composer origin requires explicit Speak. Presentation changes do not change policy. New voice holds cancel/supersede narration and recording prevents automatic playback. Manual playback replaces the target. Stop/new chat/history navigation cancel playback; hiding preserves it.
+
+Current compact/expanded/voice automated verification passes; signed acceptance remains pending in [SIDE_PANEL.md](SIDE_PANEL.md). Baseline hosted slash testing did not reproduce the freeze; its cause and signed resolution remain unproven. The foundation's earlier build/deployment evidence does not establish this increment's behavior.

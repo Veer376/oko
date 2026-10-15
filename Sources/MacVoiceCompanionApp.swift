@@ -59,6 +59,7 @@ struct MacVoiceCompanionApp: App {
                 Divider()
                 Text(coordinator.agentDisplay.heading)
                     .font(.system(size: 12, weight: .semibold))
+                Button("Show / hide conversation panel") { coordinator.toggleSidePanel() }
                 if let error = coordinator.agentDisplay.error {
                     Text(error).font(.system(size: 11)).foregroundStyle(.orange)
                 }
@@ -103,27 +104,22 @@ struct MacVoiceCompanionApp: App {
                     .disabled(typedQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 Divider()
-                Toggle("Attach window screenshot to Codex", isOn: $coordinator.attachWindowContext)
+                Toggle("Capture window context for voice", isOn: $coordinator.attachWindowContext)
                 Text(coordinator.sceneContextMessage).font(.system(size: 11)).foregroundStyle(.secondary)
                 Button("Allow Screen Recording…") { coordinator.requestScreenRecording() }
-                Toggle("Keep companion by cursor", isOn: $coordinator.keepCompanionVisible)
-                Toggle("Speak Codex responses (ElevenLabs)", isOn: $coordinator.speakResponses)
                 if let warning = coordinator.speechWarning {
                     Text(warning).font(.system(size: 11)).foregroundStyle(.orange)
                 }
-                Text("Off: appears during interactions, then hides after 8 seconds.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
                 HStack {
-                    Button("Expand / collapse") { coordinator.toggleExpandedResponse() }
+                    Button("Show / hide conversation") { coordinator.toggleExpandedResponse() }
                     Button("Reset") { coordinator.reset() }
                     Button(coordinator.agentDisplay.phase == .stopping ? "Force stop" : "Stop Codex") { coordinator.stopAnswer() }
                 }
-                Text("Control + Shift + P: expand or collapse the companion content.")
+                Text("Control + Shift + P: show or hide the conversation panel.")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                 if !coordinator.responseShortcutRegistered {
-                    Text("Expand shortcut unavailable. Check conflicting macOS shortcuts.")
+                    Text("Panel shortcut unavailable. Check conflicting macOS shortcuts.")
                         .font(.system(size: 10))
                         .foregroundStyle(.orange)
                 }

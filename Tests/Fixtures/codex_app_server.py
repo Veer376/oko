@@ -11,6 +11,10 @@ if 'blocked-stdin' in sys.argv:
 turn_number = 0
 active = None
 tool_turn = None
+turn_inputs = {}
+completed_turns = []
+request_log = []
+current_thread = "fixture-thread"
 
 def send(packet):
     sys.stdout.write(json.dumps(packet, ensure_ascii=False) + '\n')
@@ -20,12 +24,16 @@ def reply(request, result):
     send({'id': request['id'], 'result': result})
 
 def event(method, turn_id, **fields):
-    send({'method': method, 'params': dict(threadId='fixture-thread', turnId=turn_id, **fields)})
+    send({'method': method, 'params': dict(threadId=current_thread, turnId=turn_id, **fields)})
 
 def finish(turn, text, status='completed'):
     global active
     event('item/completed', turn, item={'type': 'agentMessage', 'id': 'answer', 'text': text, 'phase': 'final_answer'})
-    event('turn/completed', turn, turn={'id': turn, 'status': status})
+    event('turn/completed', turn, turn={'id': turn, 'status': status, 'startedAt': 1700000000, 'completedAt': 1700000002, 'durationMs': 2000})
+    if turn in turn_inputs:
+        completed_turns.append({'id': turn, 'status': status, 'startedAt': 1700000000, 'completedAt': 1700000002, 'durationMs': 2000, 'items': [
+            {'type': 'userMessage', 'id': 'user-' + turn, 'content': turn_inputs[turn]},
+            {'type': 'agentMessage', 'id': 'answer', 'text': text, 'phase': 'final_answer'}]})
     if active == turn:
         active = None
 
@@ -37,6 +45,7 @@ for line in sys.stdin:
             finish(tool_turn, 'tool response received')
         continue
     params = request.get('params', {})
+    request_log.append({'method': method, 'params': params})
     if method == 'initialize':
         if 'stall-initialize' in sys.argv:
             continue
@@ -46,29 +55,56 @@ for line in sys.stdin:
     elif method == 'account/read':
         reply(request, {'account': {'type': 'chatgpt'}, 'requiresOpenaiAuth': False})
     elif method == 'config/read':
-        reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active})
+        reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active, 'requests': request_log})
+    elif method == 'skills/list':
+        cwd = params['cwds'][0]
+        skills = [dict(name='fixture-skill', path=os.path.join(cwd, 'SKILL.md'), description='A fixture skill', scope='repo', enabled=True),
+                  dict(name='disabled-skill', path=os.path.join(cwd, 'disabled', 'SKILL.md'), description='Disabled', scope='user', enabled=False)]
+        reply(request, {'data': [dict(cwd=cwd, skills=skills, errors=[])]})
+    elif method == 'thread/read':
+        if params.get('threadId') == 'missing-thread':
+            send({'id': request['id'], 'error': {'code': -32600, 'message': 'missing thread'}})
+        else:
+            turns = completed_turns or [{'id': 'historic-turn', 'status': 'completed', 'startedAt': 1700000000, 'completedAt': 1700000002, 'durationMs': 2000, 'items': [
+                {'type': 'userMessage', 'id': 'historic-user', 'content': [{'type': 'text', 'text': 'Earlier question'}]},
+                {'type': 'agentMessage', 'id': 'historic-answer', 'phase': 'final_answer', 'text': 'Earlier answer'}]}]
+            reply(request, {'thread': {'id': params['threadId'], 'cwd': '/fixture', 'turns': turns}})
     elif method in ('thread/start', 'thread/resume'):
         if params.get('threadId') == 'missing-thread':
             send({'id': request['id'], 'error': {'code': -32600, 'message': 'missing thread'}})
         else:
-            reply(request, {'thread': {'id': 'fixture-thread'}})
+            current_thread = params.get('threadId', 'fixture-thread')
+            reply(request, {'thread': {'id': current_thread}})
     elif method == 'turn/start':
         turn_number += 1
         active = 'turn-' + str(turn_number)
-        prompt = params['input'][0]['text']
+        prompt = params['input'][0].get('text', '') if params['input'] else ''
+        turn_inputs[active] = params['input']
         if prompt == 'reject':
             send({'id': request['id'], 'error': {'code': -32602, 'message': 'fixture invalid input'}})
+            continue
+        if prompt == 'usage-limit':
+            send({'id': request['id'], 'error': {'code': -32000, 'message': 'You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/codex/settings/usage to purchase more credits or try again at 3:43 PM.'}})
+            active = None
             continue
         if prompt == 'malformed':
             sys.stdout.write('not-json\n'); sys.stdout.flush(); continue
         if prompt == 'stderr':
             sys.stderr.write('{"Authorization":"Bearer private-fixture-token"}\n'); sys.stderr.flush()
+        if prompt == 'early-wrong-turn':
+            current_turn = active
+            finish('obsolete', 'Must not reach timeline')
+            finish(current_turn, 'Current early result')
+            reply(request, {'turn': {'id': current_turn}})
+            continue
         if prompt == 'early':
             early_turn = active
             finish(early_turn, 'नमस्ते early completion')
             reply(request, {'turn': {'id': early_turn}})
             continue
-        reply(request, {'turn': {'id': active}})
+        reply(request, {'turn': {'id': active, 'status': 'inProgress', 'startedAt': 1700000000}})
+        event('item/started', active, item={'type': 'userMessage', 'id': 'user-' + active, 'content': params['input']})
+        event('item/completed', active, item={'type': 'userMessage', 'id': 'user-' + active, 'content': params['input']})
         if prompt == 'hold':
             event('item/agentMessage/delta', active, itemId='answer', delta='partial')
         elif prompt in ('tool', 'unknown'):
@@ -82,8 +118,18 @@ for line in sys.stdin:
         elif prompt == 'wrong-turn':
             finish('old-turn', 'obsolete text')
             finish(active, 'current text')
-        elif prompt == 'inspect-input':
+        elif prompt.startswith('inspect-input'):
             finish(active, json.dumps(params['input']))
+        elif prompt == 'timeline':
+            event('item/started', active, item={'type': 'agentMessage', 'id': 'comment', 'text': '', 'phase': 'commentary'})
+            event('item/agentMessage/delta', active, itemId='comment', delta='I am checking.')
+            event('item/completed', active, item={'type': 'agentMessage', 'id': 'comment', 'text': 'Checked.', 'phase': 'commentary'})
+            event('item/started', active, item={'type': 'commandExecution', 'id': 'cmd', 'command': 'pwd', 'cwd': '/fixture', 'status': 'inProgress'})
+            event('item/commandExecution/outputDelta', active, itemId='cmd', delta='/fixt')
+            event('item/completed', active, item={'type': 'commandExecution', 'id': 'cmd', 'command': 'pwd', 'cwd': '/fixture', 'status': 'completed', 'aggregatedOutput': '/fixture\n', 'exitCode': 0})
+            event('item/started', active, item={'type': 'agentMessage', 'id': 'answer', 'text': '', 'phase': 'final_answer'})
+            event('item/agentMessage/delta', active, itemId='answer', delta='Partial reply')
+            finish(active, 'Final reply')
         elif prompt == 'mixed':
             event('item/started', active, item={'type': 'agentMessage', 'id': 'comment', 'text': '', 'phase': 'commentary'})
             event('item/agentMessage/delta', active, itemId='comment', delta='planning')

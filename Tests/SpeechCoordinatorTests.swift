@@ -4,6 +4,27 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testManualPlaybackCompletionAndCancellationClearSelectionOnce() async {
+        let setup = setupSpeech()
+        // No begin: neither deltas nor terminal text may open the speech provider.
+        setup.speech.receive(delta: "Automatic output")
+        setup.speech.complete(finalText: "Automatic output")
+        XCTAssertTrue(setup.provider.sessions.isEmpty)
+        setup.speech.begin()
+        setup.speech.complete(finalText: "Manually selected response.")
+        await wait { !setup.provider.sessions.isEmpty }
+        await setup.provider.sessions[0].emitAudio()
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        setup.provider.sessions[0].finishRemote()
+        await wait { !setup.players.isEmpty && setup.players[0].finishCount == 1 }
+        setup.players[0].completePlayback()
+        XCTAssertEqual(setup.finished, 1)
+        setup.speech.cancel()
+        XCTAssertEqual(setup.finished, 1)
+        setup.speech.begin(); setup.speech.cancel()
+        XCTAssertEqual(setup.finished, 2)
+    }
+
     func testSpeechStartsFromRawStreamingTextBeforeCodexCompletes() async {
         let setup = setupSpeech()
         setup.speech.begin()
@@ -123,7 +144,8 @@ final class SpeechCoordinatorTests: XCTestCase {
                 return player
             },
             onPlaying: { setup.events.append($0) },
-            onWarning: { setup.warnings.append($0) }
+            onWarning: { setup.warnings.append($0) },
+            onFinished: { setup.finished += 1 }
         )
         return setup
     }
@@ -140,6 +162,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class TestSpeech {
+    var finished = 0
     let provider: FakeSpeechProvider
     var speech: SpeechCoordinator!
     var players = [FakeSpeechPlayer]()

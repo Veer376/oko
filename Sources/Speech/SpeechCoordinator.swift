@@ -17,6 +17,7 @@ final class SpeechCoordinator {
     ) -> any SpeechAudioPlaying
     private let onPlaying: @MainActor (Bool) -> Void
     private let onWarning: @MainActor (String?) -> Void
+    private let onFinished: @MainActor () -> Void
 
     private(set) var turnID: UUID?
     private var input: AsyncStream<SpeechCommand>.Continuation?
@@ -48,12 +49,14 @@ final class SpeechCoordinator {
             StreamingPCMPlayer(onPlaying: onPlaying, onFailure: onFailure)
         },
         onPlaying: @escaping @MainActor (Bool) -> Void,
-        onWarning: @escaping @MainActor (String?) -> Void
+        onWarning: @escaping @MainActor (String?) -> Void,
+        onFinished: @escaping @MainActor () -> Void = {}
     ) {
         self.makeProvider = makeProvider
         self.makePlayer = makePlayer
         self.onPlaying = onPlaying
         self.onWarning = onWarning
+        self.onFinished = onFinished
     }
 
     func begin(context: DiagnosticContext? = nil) {
@@ -270,6 +273,7 @@ final class SpeechCoordinator {
         lengthWarningSent = false
         if wasBusy { diagnostic("speechCancelled", outcome: .cancelled) }
         diagnosticContext = nil
+        if wasBusy { onFinished() }
     }
     private func diagnostic(_ name: String, outcome: DiagnosticOutcome? = nil, bytes: Int? = nil) {
         guard let context = diagnosticContext else { return }

@@ -57,9 +57,13 @@ struct SceneSnapshot: Codable, Equatable, Sendable {
     let imagePath: String
 }
 
-enum SceneEvidence: Equatable, Sendable {
+enum SceneEvidence: Equatable, Sendable, Identifiable {
     case captured(SceneSnapshot)
     case unavailable(id: UUID, invokedAt: Date, target: SceneTarget?, reason: SceneCaptureFailure)
+
+    var id: UUID {
+        switch self { case .captured(let snapshot): snapshot.id; case .unavailable(let id, _, _, _): id }
+    }
 
     var summary: String {
         switch self {
@@ -93,7 +97,8 @@ enum SceneEvidence: Equatable, Sendable {
             metadata["windowBounds"] = .array([target.bounds.minX, target.bounds.minY,
                 target.bounds.width, target.bounds.height].map { .number(Double($0)) })
         }
-        let data = (try? JSONEncoder().encode(CodexJSON.object(metadata))) ?? Data()
+        let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+        let data = (try? encoder.encode(CodexJSON.object(metadata))) ?? Data()
         var items: [CodexJSON] = [.object(["type": .string("text"),
             "text": .string("Captured window context metadata:\n" + String(decoding: data, as: UTF8.self))])]
         if case .captured(let scene) = self {

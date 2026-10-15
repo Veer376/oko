@@ -13,6 +13,12 @@ struct CodexDynamicTool: Sendable {
 
 enum CodexClientEvent: Sendable {
     case thread(String), text(String), activity(String)
+    case item(turnID: String, value: CodexJSON, completed: Bool)
+    case itemDelta(turnID: String, itemID: String, kind: String, delta: String)
+    case turnStarted(String), turnEnded(id: String, status: String)
+    case turnInfo(CodexTurnInfo)
+    /// Inputs may now be consumed remotely, even if the acknowledgement is lost.
+    case inputSent
 }
 
 private struct CodexMessageAccumulator {
@@ -51,6 +57,8 @@ actor CodexClient {
         var thread: String?
         var turn: String?
         var buckets: [String: CodexTurnAccumulator] = [:]
+        var bufferedEvents: [String: [CodexClientEvent]] = [:]
+        var drainingEvents = false
         var waiter: CheckedContinuation<String, Error>?
         let event: @Sendable (CodexClientEvent) async -> Void
         var context: DiagnosticContext?
@@ -168,7 +176,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, scene: SceneEvidence? = nil, workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         if stoppedBeforeStart == runID {
@@ -186,6 +194,16 @@ actor CodexClient {
             try await connect()
             runEpoch = epoch
             try check(runID)
+            if !skills.isEmpty {
+                let available = try await listSkills(workspace: workspace ?? settings.scratch)
+                try check(runID)
+                for skill in skills {
+                    guard skill.enabled, FileManager.default.isReadableFile(atPath: skill.path),
+                          available.contains(where: { $0.path == skill.path && $0.name == skill.name && $0.enabled }) else {
+                        throw CodexAgentError.turnFailed("Selected skill is unavailable or disabled: \(skill.name). Remove it or select it again.")
+                    }
+                }
+            }
             let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
             try check(runID)
             guard account["account"] != .null else {
@@ -213,13 +231,28 @@ actor CodexClient {
             active?.context?.threadAlias = alias("thread:" + selected)
             await event(.thread(selected))
             try check(runID)
+            await event(.inputSent)
+            try check(runID)
+            let textInput: [CodexJSON] = prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]
+            let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             let started = try await rpc("turn/start", .object([
-                "threadId": .string(selected), "input": .array([.object(["type": .string("text"), "text": .string(prompt)])] + (scene?.inputItems ?? [])),
+                "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + CodexAttachment.inputItems(attachments) + sceneInputs),
                 "approvalPolicy": .string("never"), "sandboxPolicy": .object(["type": .string("dangerFullAccess")])
             ]))
             try check(runID)
             guard let turn = started["turn"]["id"].string else { throw CodexAgentError.invalidResponse }
             active?.turn = turn
+            active?.drainingEvents = true
+            await event(.turnStarted(turn))
+            try check(runID)
+            await event(.turnInfo(CodexTimelineProjection.turnInfo(started["turn"])))
+            try check(runID)
+            while let buffered = active?.bufferedEvents.removeValue(forKey: turn), !buffered.isEmpty {
+                for value in buffered { await event(value); try check(runID) }
+            }
+            active?.drainingEvents = false
+            active?.bufferedEvents.removeAll()
+            try check(runID)
             active?.context?.turnAlias = alias("turn:" + turn)
             diagnostics?.emit("turnAcknowledged", subsystem: .codex, context: active?.context,
                               details: .init(outcome: .started))
@@ -244,9 +277,57 @@ actor CodexClient {
         }
     }
 
+    /// Reads stored history without resuming, subscribing, or starting a model turn.
+    func readHistory(threadID: String) async throws -> [CodexTimelineItem] {
+        try await connect()
+        let token = epoch
+        let result = try await rpc("thread/read", .object(["threadId": .string(threadID), "includeTurns": .bool(true)]))
+        try Task.checkCancellation()
+        guard epoch == token, result["thread"]["id"].string == threadID,
+              case .array = result["thread"]["turns"] else { throw CodexAgentError.invalidResponse }
+        return CodexTimelineProjection.history(result["thread"])
+    }
+
+    /// Native discovery includes user skills and workspace-scoped skills.
+    func listSkills(workspace: URL) async throws -> [CodexSkill] {
+        try await connect()
+        let token = epoch
+        let response = try await rpc("skills/list", .object([
+            "cwds": .array([.string(workspace.path)]), "forceReload": .bool(true)
+        ]))
+        try Task.checkCancellation()
+        guard epoch == token, case .array = response["data"] else { throw CodexAgentError.invalidResponse }
+        var result: [CodexSkill] = []
+        for entry in response["data"].array {
+            guard case .array = entry["skills"] else { throw CodexAgentError.invalidResponse }
+            if !entry["errors"].array.isEmpty {
+                throw CodexAgentError.turnFailed("Some skills could not be read. Check their SKILL.md files and refresh skills.")
+            }
+            for value in entry["skills"].array {
+                guard let name = value["name"].string, let path = value["path"].string,
+                      path.hasPrefix("/"), case .bool(let enabled) = value["enabled"] else {
+                    throw CodexAgentError.invalidResponse
+                }
+                if result.contains(where: { $0.path == path }) { continue }
+                result.append(.init(name: name, path: path, description: value["description"].string ?? "",
+                                    scope: value["scope"].string ?? "user", enabled: enabled))
+            }
+        }
+        return result
+    }
+
     private func check(_ id: UUID) throws {
         try Task.checkCancellation()
         guard active?.id == id else { throw CodexAgentError.interrupted }
+    }
+
+    private func publish(_ event: CodexClientEvent, turnID: String) async {
+        guard let selected = active?.turn else {
+            active?.bufferedEvents[turnID, default: []].append(event); return
+        }
+        guard selected == turnID else { return }
+        if active?.drainingEvents == true { active?.bufferedEvents[turnID, default: []].append(event) }
+        else { await active?.event(event) }
     }
 
     private func receive(_ packet: CodexPacket, epoch token: UUID) async {
@@ -263,7 +344,7 @@ actor CodexClient {
                let context = request.context, let text = packet.error?["message"].string {
                 diagnostics?.content(text, kind: .rpcError, context: context)
             }
-            if packet.error != nil { request.waiter.resume(throwing: CodexAgentError.turnFailed("Codex rejected a request. Check configuration, account access and conversation history.")) }
+            if packet.error != nil { request.waiter.resume(throwing: CodexAgentError.turnFailed(packet.error?["message"].string ?? "Codex rejected a request. Check configuration, account access and conversation history.")) }
             else if let result = packet.result { request.waiter.resume(returning: result) }
             else { request.waiter.resume(throwing: CodexAgentError.invalidResponse) }
             return
@@ -278,13 +359,21 @@ actor CodexClient {
         }
         guard params["threadId"].string == active?.thread,
               let turn = params["turnId"].string ?? params["turn"]["id"].string else { return }
-        guard active?.turn == nil || active?.turn == turn else { return }
+        guard active?.turn == nil || active?.turn == turn, let packetRun = active?.id else { return }
         var bucket = active?.buckets[turn] ?? CodexTurnAccumulator()
+        guard bucket.terminal == nil else { return }
         var packetContext = active?.context
         packetContext?.turnAlias = alias("turn:" + turn)
         let item = params["item"], itemID = params["itemId"].string ?? item["id"].string ?? "message"
         switch method {
+        case "turn/started":
+            await publish(.turnStarted(turn), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
+            await publish(.turnInfo(CodexTimelineProjection.turnInfo(params["turn"])), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
         case "item/agentMessage/delta":
+            await publish(.itemDelta(turnID: turn, itemID: itemID, kind: "agentMessage", delta: params["delta"].string ?? ""), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
             let delta = params["delta"].string ?? ""
             if let context = packetContext {
                 diagnostics?.content(delta, kind: .agentDelta, context: context)
@@ -292,19 +381,42 @@ actor CodexClient {
             }
             bucket.update(itemID, text: delta, phase: nil, append: true)
             active?.buckets[turn] = bucket
-            if active?.turn == turn, bucket.messages[itemID]?.phase != "commentary" { await active?.event(.text(delta)) }
+            if active?.turn == turn, active?.drainingEvents == false, bucket.messages[itemID]?.phase != "commentary" { await active?.event(.text(delta)) }
+        case "item/commandExecution/outputDelta", "item/fileChange/outputDelta", "item/plan/delta", "item/mcpToolCall/progress", "item/reasoning/summaryTextDelta":
+            let kind: String
+            switch method {
+            case "item/commandExecution/outputDelta": kind = "commandExecution"
+            case "item/fileChange/outputDelta": kind = "fileChange"
+            case "item/plan/delta": kind = "plan"
+            case "item/mcpToolCall/progress": kind = "mcpToolCall"
+            default: kind = "reasoning"
+            }
+            await publish(.itemDelta(turnID: turn, itemID: itemID, kind: kind,
+                delta: params["delta"].string ?? params["message"].string ?? ""), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
+        case "item/fileChange/patchUpdated":
+            await publish(.item(turnID: turn, value: .object(["id": .string(itemID), "type": .string("fileChange"),
+                "changes": params["changes"], "status": .string("inProgress")]), completed: false), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
         case "item/started", "item/completed":
+            await publish(.item(turnID: turn, value: item, completed: method == "item/completed"), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
             if item["type"].string == "agentMessage" {
                 if let context = packetContext, method == "item/completed" {
                     diagnostics?.content(item["text"].string ?? "", kind: .agentFinal, context: context)
                 }
                 bucket.update(itemID, text: item["text"].string ?? "", phase: item["phase"].string, append: false)
                 active?.buckets[turn] = bucket
-            } else if method == "item/started", let type = item["type"].string {
+            } else if method == "item/started", let type = item["type"].string, type != "userMessage" {
                 active?.buckets[turn] = bucket
-                await active?.event(.activity(type))
+                await publish(.activity(type), turnID: turn)
+                guard active?.id == packetRun, epoch == token else { return }
             }
         case "turn/completed":
+            await publish(.turnInfo(CodexTimelineProjection.turnInfo(params["turn"])), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
+            await publish(.turnEnded(id: turn, status: params["turn"]["status"].string ?? "failed"), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
             diagnostics?.emit("turnTerminal", subsystem: .codex, context: packetContext,
                 details: .init(outcome: params["turn"]["status"].string == "completed" ? .completed :
                     params["turn"]["status"].string == "interrupted" ? .cancelled : .failed))
@@ -323,7 +435,7 @@ actor CodexClient {
         switch terminal["status"].string {
         case "completed": waiter.resume(returning: bucket.finalText)
         case "interrupted": waiter.resume(throwing: CodexAgentError.interrupted)
-        default: waiter.resume(throwing: CodexAgentError.turnFailed("The Codex turn failed. Review its history before retrying actions."))
+        default: waiter.resume(throwing: CodexAgentError.turnFailed(terminal["error"]["message"].string ?? "The Codex turn failed. Review its history before retrying actions."))
         }
     }
 

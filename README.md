@@ -1,9 +1,9 @@
 # Mac Voice Companion
 
-Status: Codex client foundation implemented (October 12, 2026): isolated runtime home, persistent process, queued chat turns and explicit Stop. Signed-app login and real agent-work acceptance remain pending. Working name is not a brand decision.
+Status: the current Paper & Ink increment unifies compact pill content and the expanded right panel, retains ordinary chat history/native skills, and binds voice versus composer speech to each submission (October 15, 2026). Workspace selection is Coming soon; new chats use Scratch and historical chats keep their folders. Human-message editing is removed. Automated verification passes; signed acceptance remains pending in [SIDE_PANEL.md](docs/SIDE_PANEL.md); installation/relaunch remains separately authorized.
 
 ## Purpose
-Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release, receive a streamed answer, optionally spoken aloud. A stable snapshot of the initial app/window accompanies the request. Later work may include browser/native action, task delegation, and cross-app memory.
+Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release and receive a streamed spoken answer. Composer submissions stay silent until their speaker icon is clicked. A stable snapshot of the initial app/window accompanies the request. Later work may include browser/native action, task delegation, and cross-app memory.
 
 ## Project map
 - [Product contract](docs/PRODUCT.md)
@@ -25,6 +25,7 @@ Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release,
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
 - [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
 - [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
+- [Paper & Ink conversation panel, context ownership and acceptance](docs/SIDE_PANEL.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
 - [M1 same-audio provider benchmarks — Groq/Gemini/Codex](docs/M1_AUDIO_BENCHMARK_2026-10-10.md)
 - [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
@@ -38,9 +39,9 @@ The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen.
 
 ### Cursor-following companion
 
-- The **tiny, 56 × 30-point capsule** stays visible and tracks each cursor movement, including idle. It normally sits **18 points diagonally below-right** of the pointer, and flips left and/or above at display edges with anti-flicker hysteresis. No mouse freedom zone or follow delay; native window placement is sampled at up to 120 Hz without rebuilding SwiftUI per tick.
-- The capsule remains visible in idle and during voice/Codex activity. **Control + Shift + P** opens a separate card below it containing exactly one transcription, response, or error. The character stays anchored during the expansion. The card scrolls after reaching 280 points high.
-- You can move the cursor into the content card to scroll; moving well outside the pill/content area collapses it and resumes cursor tracking. Repeating the shortcut also collapses.
+- The **tiny, 56 × 30-point capsule** appears during interactions, then hides after eight idle seconds. While visible, it tracks each cursor movement unless compact content is being read. It normally sits **18 points diagonally below-right** of the pointer, and flips left and/or above at display edges with anti-flicker hysteresis. No mouse freedom zone or follow delay; native window placement is sampled at up to 120 Hz without rebuilding SwiftUI per tick.
+- One content surface is compact beside the pill or expanded into the right panel. **Control + Shift + P** toggles hidden/visible at the last explicitly selected location, defaulting to compact. Expand/Collapse moves the same conversation; Close preserves work and draft.
+- Compact content stays fixed while approached or hovered, dismisses when moving away, and preserves its interaction for reopening. The pill and compact card expire after eight idle seconds; hover/previews pause expiry. Dismissal resumes pill cursor tracking. The expanded panel remains visible when another app receives focus.
 - The capsule is **click-through, nonactivating**, and cannot become key/main. The separate content card accepts scrolling without stealing keyboard focus. Long drags outside the capsule dim it; the cursor timer stops if explicitly hidden.
 - The original 56×30 charcoal pill retains its teal status indicator and adds idle, listening, speaking, and error animations. Speaking is reserved for real speech playback, not text streaming. See [the final architecture](docs/PILL_MAIN_INTEGRATION.md).
 
@@ -58,7 +59,7 @@ The developer credentials are loaded from `GEMINI_API_KEY` or `GROQ_API_KEY` (or
 
 ## Native M2 — Codex reasoning and streamed answers
 
-Final transcripts and typed input share one Codex conversation. Additional requests queue behind active work; a recording press alone no longer interrupts it. The client keeps a healthy server across turns and exposes Stop/Force stop, queue controls and New conversation. Development mode uses explicitly requested **full access**, with scratch as the working directory rather than a filesystem sandbox. Approval UI remains an enhancement.
+Final transcripts and typed input share one Codex conversation. Additional requests queue behind active work; a recording press alone no longer interrupts it. The client keeps a healthy server across turns and exposes Stop/Force stop, queue controls and New conversation. Development mode uses explicitly requested **full access**; New conversations use Scratch; workspace selection is disabled as Coming soon. Historical chats retain their working folders. These folders are not filesystem sandboxes in this mode. Approval UI remains an enhancement.
 
 Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/config.toml` and login. Use **Sign in to Companion's Codex** in the menu before submitting work. The installed `codex-cli 0.157.0` is the tested protocol target; model defaults are in the app-owned config. See the [current design and implementation record](docs/CODEX_CLIENT_DESIGN.md). The M2 guide below records the earlier read-only prototype and its historical validation.
 
@@ -66,6 +67,16 @@ Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/co
 
 ## Window context — stage 1
 
-The source captures one external window and carries its original scene through transcription and queued requests. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. AX snapshots and native Mac actions are not implemented. See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
+Voice captures one external window at shortcut press and carries that scene through transcription and queueing. Composer screenshots are explicitly attached; a combined voice/composer submission preserves each separate scene. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. AX snapshots and native Mac actions are not implemented. See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
 
 See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).
+
+## Paper & Ink conversation panel
+
+**Control + Shift + P** toggles compact/expanded conversation content at the last explicit location. Voice opens compact content when hidden; an open right panel stays open. Explicit expansion focuses its composer, while automatic voice presentation preserves external focus. Both surfaces share streamed Markdown, media, Copy and speech controls; the expanded panel adds history, composition and chronological Working/tool details only when actual activity exists. Final response controls show total Codex turn time. The compact card is 168 points tall with floating glass Expand/Close controls. Routine icons have tooltips and accessibility labels. Hiding preserves draft, work and speech.
+
+Opening captures nothing. **Add current window** or `/context` creates the exact preview used by Send. `/image`, `/file`, paste and drops stage immutable copies; images are native model inputs and other files are local tool references. Assets expire after 24 hours when unpinned; missing historical previews remain unavailable. Skills apply to the next accepted message only.
+
+If the expanded composer was open at voice press, the recording binds that draft. Live transcription appears after preserved typed text; finalization submits combined text, draft inputs and the recording-bound screenshot. Explicit screenshots remain separate. Silence/cancellation/failure preserves the draft without submitting. Speech follows immutable request origin: automatic for voice, manual for composer. New voice capture cancels playback; presentation changes do not change speech policy.
+
+The workspace entry is disabled as **Coming soon**, showing the actual folder. New chat uses Scratch; history reopens earlier chats with their original folder bindings and memory-only drafts. Editing/version controls are removed. Embedded images/manual videos and clickable usage-limit URLs remain supported; video analysis and global `~/.agents/AGENTS.md` bridging are deferred. Slash-freeze cause and signed resolution require targeted evidence. See [the contract and acceptance checklist](docs/SIDE_PANEL.md).

@@ -11,6 +11,44 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
     private let recordingScene = RecordingSceneBinding()
+    private let panelComposer = SidePanelComposerModel()
+    private var panelDrafts: [UUID: SidePanelDraft] = [:]
+    private var skillsTask: Task<Void, Never>?
+    private var skillsToken = UUID()
+    private var narrationPolicy = ConversationSpeechPolicy()
+    private var voiceSubmissionTask: Task<Void, Never>?
+    private var presentationState = ConversationPresentationState(preferredLocation:
+        ConversationPresentationState.Mode(rawValue: UserDefaults.standard.string(forKey: "Conversation.location") ?? "") ?? .compact)
+    private let panelPresentation = SidePanelPresentation()
+    private var isQuitting = false
+    private var pillIdle = PillIdlePolicy()
+    private var idleWake: (deadline: TimeInterval, task: Task<Void, Never>)?
+    private var playingMessageID: String? {
+        switch narrationPolicy.target {
+        case .manual(let id): return id
+        case .automatic(let id):
+            guard let turn = panelTimeline.items.first(where: { $0.id == id.uuidString })?.turnID else { return nil }
+            return panelTimeline.items.last { $0.turnID == turn && $0.kind == .assistant }?.id
+        case nil: return nil
+        }
+    }
+    private var panelTimeline = CodexTimelineSnapshot()
+    private lazy var panelActions = SidePanelActions(
+        onSend: { [weak self] in self?.submitPanelDraft() },
+        onAddContext: { [weak self] in self?.addPanelContext() },
+        onNewConversation: { [weak self] in self?.newConversation() },
+        onStop: { [weak self] in self?.stopAnswer() },
+        onResumeQueue: { [weak self] in self?.resumeCodexQueue() },
+        onClearQueue: { [weak self] in self?.clearCodexQueue() },
+        onAllowScreenRecording: { [weak self] in self?.requestScreenRecording() },
+        onSelectChat: { [weak self] in self?.selectPanelChat($0) },
+        onSpeak: { [weak self] in self?.speakMessage($0) },
+        onLoadSkills: { [weak self] in self?.loadPanelSkills() },
+        onExpand: { [weak self] in self?.expandConversation() },
+        onCollapse: { [weak self] in self?.collapseConversation() },
+        onClose: { [weak self] in self?.hideConversation() }
+    )
+    private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation)
     private var latestSceneID: UUID?
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
@@ -23,29 +61,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var speechWarning: String?
     @Published private(set) var codexAccountMessage: String?
-    @Published var speakResponses: Bool = (
-        UserDefaults.standard.object(forKey: "speakResponses") as? Bool ?? true
-    ) {
-        didSet {
-            guard oldValue != speakResponses else { return }
-            UserDefaults.standard.set(speakResponses, forKey: "speakResponses")
-            if !speakResponses { speech.cancel() }
-            speechWarning = nil
-            refreshOverlay()
-        }
-    }
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
     @Published private(set) var isRecordingHeld = false
-    @Published var keepCompanionVisible = UserDefaults.standard.bool(forKey: "keepCompanionVisible") {
-        didSet {
-            guard oldValue != keepCompanionVisible else { return }
-            UserDefaults.standard.set(keepCompanionVisible, forKey: "keepCompanionVisible")
-            pillLifetime.setKeepVisible(keepCompanionVisible, isBusy: isInteractionActive)
-            refreshOverlay()
-        }
-    }
     @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
         rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
@@ -57,10 +76,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private let pill = PillPanelController()
-    private var pillLifetime = PillVisibilityLifetime(
-        keepVisible: UserDefaults.standard.bool(forKey: "keepCompanionVisible")
-    )
-    private var pillDismissTask: Task<Void, Never>?
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
@@ -95,20 +110,22 @@ final class AppCoordinator: NSObject, ObservableObject {
             pill.setSpeakingAudio(active: active)
             refreshOverlay()
         },
-        onWarning: { [weak self] warning in self?.speechWarning = warning }
+        onWarning: { [weak self] warning in
+            guard let self else { return }
+            speechWarning = warning; sidePanel.updatePlaying(messageID: playingMessageID, warning: warning)
+        },
+        onFinished: { [weak self] in
+            guard let self else { return }
+            narrationPolicy.end(); sidePanel.updatePlaying(messageID: nil, warning: speechWarning)
+            refreshOverlay()
+        }
     )
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
-        onRawDelta: { [weak self] delta in self?.speech.receive(delta: delta) },
-        onCompleted: { [weak self] finalText in self?.speech.complete(finalText: finalText) },
-        onFailed: { [weak self] in self?.speech.cancel() },
-        onStarted: { [weak self] in
-            guard let self else { return }
-            if speakResponses { speech.begin(context: agent.currentDiagnosticContext) } else { speech.cancel() }
-        },
         diagnostics: .shared,
         publish: { [weak self] next in
             guard let self else { return }
             agentDisplay = next
+            sidePanel.update(timeline: panelTimeline, agent: next)
             refreshOverlay()
         }
     )
@@ -119,12 +136,18 @@ final class AppCoordinator: NSObject, ObservableObject {
         let publish: @MainActor (VoiceDisplay) -> Void = { [weak self] next in
             guard let self else { return }
             voiceDisplay = next
-            if next.phase == .failed || next.phase == .idle { recordingScene.cancel() }
+            panelPresentation.updateVoice(next)
+            if let id = narrationPolicy.latestVoice {
+                panelComposer.updateVoiceAppend(id, display: next.transcript, finalizing: next.phase == .finalizing)
+            }
+            if next.phase == .failed || (next.phase == .idle && voiceSubmissionTask == nil) {
+                panelComposer.cancelVoiceAppend(); recordingScene.cancel()
+            }
             refreshOverlay()
         }
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
             guard let self, let request = recordingScene.take(id) else { return }
-            agent.submit(text, trace: request.trace, scene: request.scene)
+            acceptVoiceTranscript(text, request: request)
         }
         let controller: any VoiceInteractionHandling
         switch selectedProvider {
@@ -145,8 +168,23 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     override init() {
         super.init()
+        // The XCTest app host must not register live shortcuts, construct voice
+        // providers, or migrate the running application's conversation defaults.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+              NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
+        pill.configureConversation(presentation: panelPresentation, actions: panelActions)
+        pill.onCompactProtectionChanged = { [weak self] in self?.refreshOverlay() }
         _ = voice
         _ = agent
+        agent.observeExecution { [weak self] event in self?.routeNarration(event) }
+        agent.observeTimeline { [weak self] snapshot in
+            guard let self else { return }
+            panelTimeline = snapshot
+            var shown = snapshot
+            shown.canNavigate = canChangePanelConversation
+            sidePanel.update(timeline: shown, agent: agentDisplay)
+            sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+        }
         shortcut.start()
         _ = responseHotkey
         responseShortcutRegistered = responseHotkey.isRegistered
@@ -176,11 +214,18 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard !shortcutHeld else { return }
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
-        speech.cancel()
+        stopSpeech()
         // Freeze the external window before presenting Companion or starting
         // asynchronous audio/transcription. Capture never delays mic startup.
+        voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
+        panelComposer.cancelVoiceAppend()
         recordingScene.cancel()
         let scene = beginScene()
+        pillIdle.beginInteraction()
+        narrationPolicy.voiceInvoked(scene.id)
+        panelPresentation.setFocus(.voice(scene.id)); panelPresentation.updateVoiceScene(nil)
+        if presentationState.mode == .expanded { _ = panelComposer.beginVoiceAppend(scene.id) }
+        presentationState.voiceInvoked(); applyPresentation(focusComposer: false)
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
@@ -189,7 +234,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         )
         activeTrace = trace
         trace.bindScene(scene.id)
-        beginTemporaryPillPresentation()
+        refreshOverlay()
         trace.event(manualRecording ? .manualStart : .shortcutPressed)
         voice.setTrace(trace)
         shortcutHeld = true
@@ -222,9 +267,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         isRecordingHeld = false
         holdLimitTask?.cancel()
         voice.release()
+        refreshOverlay()
     }
 
     func reset() {
+        voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil; panelComposer.cancelVoiceAppend()
         recordingScene.cancel()
         latestSceneID = nil
         if shortcutHeld {
@@ -236,10 +283,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         isRecordingHeld = false
         shortcut.resetHeldState()
         voice.cancel()
-        speech.cancel()
+        stopSpeech()
         agent.resetRuntime()
         agent.dismiss()
-        pillLifetime.resetTransient()
         refreshOverlay()
     }
 
@@ -262,34 +308,28 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.refreshAuthorization()
     }
 
-    func submitToCodex(_ question: String) {
-        guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let scene = beginScene()
-        beginTemporaryPillPresentation()
-        agent.submit(question, trace: activeTrace, scene: scene)
-    }
-
     func submitTypedToCodex(_ question: String) {
         guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let scene = beginScene()
-        beginTemporaryPillPresentation()
+        pillIdle.beginInteraction()
         activeTrace = InteractionTraceStore.shared.begin(
-            conversationID: conversationTraceID,
-            provider: "codex", trigger: .typedQuestion
-        )
-        activeTrace?.bindScene(scene.id)
-        agent.submit(question, trace: activeTrace, scene: scene)
+            conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
+        if let id = agent.submit(question, trace: activeTrace, origin: .composer) {
+            panelPresentation.setFocus(.submission(id))
+        }
+        refreshOverlay()
     }
 
     func requestScreenRecording() {
         let granted = CGRequestScreenCaptureAccess()
-        sceneContextMessage = granted ? "Screen Recording allowed. Submit a new request to capture its window."
+        sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
             : "Allow Companion in System Settings → Privacy & Security → Screen Recording, then retry."
     }
     private func beginScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil) -> SceneCaptureLease {
         let selected = attachWindowContext ? (target ?? sceneTracker.select()) : .failure(.disabled)
         let lease = SceneCaptureLease(target: selected, capturer: NativeWindowCapture(), store: sceneStore, diagnostics: .shared) { [weak self] id, evidence in
-            guard let self, latestSceneID == id else { return }
+            guard let self else { return }
+            if narrationPolicy.latestVoice == id { panelPresentation.updateVoiceScene(evidence) }
+            guard latestSceneID == id else { return }
             sceneContextMessage = evidence.summary
         }
         latestSceneID = lease.id
@@ -343,14 +383,120 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
+    private var microphoneBlocksSpeech: Bool {
+        isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening].contains(voiceDisplay.phase)
+    }
+    private func routeNarration(_ event: CodexExecutionEvent) {
+        switch event {
+        case .started(let identity, let context):
+            guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
+            stopSpeech(); narrationPolicy.start(identity)
+            speech.begin(context: context)
+        case .delta(let identity, let text):
+            if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
+        case .completed(let identity, let text):
+            if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
+                speech.complete(finalText: text)
+                sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+            }
+        case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
+        }
+    }
+    private func acceptVoiceTranscript(_ text: String, request: RecordingSceneBinding.Request) {
+        let id = request.scene.id
+        guard !isQuitting, narrationPolicy.latestVoice == id, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            request.scene.discard(); panelComposer.cancelVoiceAppend(id); refreshOverlay(); return
+        }
+        if panelComposer.voiceAppend?.invocationID == id {
+            let draftPreview = panelComposer.context
+            let draftAdditionalPreviews = panelComposer.additionalContext
+            voiceSubmissionTask = Task { [weak self] in
+                guard let self else { request.scene.discard(); return }
+                var transferred = false
+                defer {
+                    if !transferred {
+                        if Task.isCancelled || narrationPolicy.latestVoice != id ||
+                           !panelComposer.recoverVoiceScene(request.scene, invocationID: id) { request.scene.discard() }
+                        if narrationPolicy.latestVoice == id { panelPresentation.updateVoiceScene(nil) }
+                    }
+                    if narrationPolicy.latestVoice == id { voiceSubmissionTask = nil; refreshOverlay() }
+                }
+                _ = await panelComposer.finishVoiceAppend(id, text: text) { submission in
+                    guard !self.isQuitting, self.narrationPolicy.latestVoice == id else {
+                        submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }; return
+                    }
+                    let extras = [submission.scene].compactMap { $0 } + submission.additionalScenes
+                    if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: request.scene,
+                        attachments: submission.attachments, preview: self.panelPresentation.voiceScene, skills: submission.skills,
+                        additionalScenes: extras, additionalPreviews: [draftPreview].compactMap { $0 } + draftAdditionalPreviews, origin: .voice(id)) {
+                        transferred = true; self.panelPresentation.setFocus(.submission(submitted))
+                    }
+                }
+            }
+        } else if let submitted = agent.submit(text, trace: request.trace, scene: request.scene,
+                                              preview: panelPresentation.voiceScene, origin: .voice(id)) {
+            panelPresentation.setFocus(.submission(submitted))
+        }
+    }
+
+    private func stopSpeech() {
+        speech.cancel(); narrationPolicy.end()
+        sidePanel.updatePlaying(messageID: nil, warning: speechWarning)
+        refreshOverlay()
+    }
+    private func speakMessage(_ item: CodexTimelineItem) {
+        guard !microphoneBlocksSpeech, item.kind == .assistant, item.status == "completed", !item.text.isEmpty,
+              panelTimeline.items.contains(where: { $0.id == item.id && $0.text == item.text }) else { return }
+        if playingMessageID == item.id { stopSpeech(); return }
+        pillIdle.beginInteraction()
+        speech.begin(context: agent.currentDiagnosticContext)
+        narrationPolicy.selectManual(item.id)
+        sidePanel.updatePlaying(messageID: item.id)
+        speech.complete(finalText: item.text)
+        refreshOverlay()
+    }
+    private func loadPanelSkills() {
+        skillsTask?.cancel(); skillsToken = UUID()
+        let token = skillsToken, selected = agent.conversationID
+        sidePanel.updateSkills([], error: nil)
+        skillsTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let skills = try await agent.listSkills()
+                guard !Task.isCancelled, token == skillsToken, selected == agent.conversationID else { return }
+                sidePanel.updateSkills(skills, error: nil)
+            } catch {
+                guard !Task.isCancelled, token == skillsToken, selected == agent.conversationID else { return }
+                sidePanel.updateSkills([], error: (error as? CodexAgentError)?.userMessage ?? "Skills could not be loaded.")
+            }
+        }
+    }
+    private var canChangePanelConversation: Bool {
+        agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !shortcutHeld && !manualRecording && !isRecordingHeld &&
+        ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase)
+    }
+    private func changePanelDraft(from old: UUID) {
+        pillIdle.beginInteraction()
+        stopSpeech(); panelDrafts[old] = panelComposer.takeDraft()
+        panelPresentation.setFocus(.none); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoice(.init())
+        if let draft = panelDrafts.removeValue(forKey: agent.conversationID) { panelComposer.restoreDraft(draft) }
+        loadPanelSkills()
+    }
+    private func selectPanelChat(_ id: UUID) {
+        guard canChangePanelConversation else { return }
+        let old = agent.conversationID
+        guard agent.selectChat(id) else { return }
+        conversationTraceID = UUID(); changePanelDraft(from: old)
+    }
     func stopAnswer() {
-        speech.cancel()
+        pillIdle.beginInteraction()
+        stopSpeech()
         agent.interrupt()
         refreshOverlay()
     }
 
-    func resumeCodexQueue() { agent.resumeQueue() }
-    func clearCodexQueue() { agent.clearQueue() }
+    func resumeCodexQueue() { pillIdle.beginInteraction(); agent.resumeQueue(); refreshOverlay() }
+    func clearCodexQueue() { pillIdle.beginInteraction(); agent.clearQueue(); refreshOverlay() }
     func signInToCodex() {
         codexAccountMessage = "Opening Codex sign-in…"
         Task {
@@ -364,28 +510,88 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     func quit() {
-        diagnosticHeartbeat?.cancel()
+        diagnosticHeartbeat?.cancel(); idleWake?.task.cancel(); idleWake = nil
+        isQuitting = true; voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
+        hideConversation(); pill.hide()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
         Task { await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
     }
 
     func toggleExpandedResponse() {
-        onResponseShortcut()
+        toggleSidePanel()
     }
 
     private func onResponseShortcut() {
-        // Separate from Command+Option PTT; opening a response must not cancel
-        // or otherwise change the recording state.
-        pill.toggleExpanded()
+        toggleSidePanel()
+    }
+
+    func toggleSidePanel() {
+        presentationState.toggle()
+        if presentationState.mode != .hidden { pillIdle.beginInteraction() }
+        applyPresentation(focusComposer: presentationState.mode == .expanded)
+        if presentationState.mode != .hidden { agent.loadHistory(); loadPanelSkills() }
+    }
+    private func expandConversation() {
+        pillIdle.beginInteraction(); presentationState.expand(); persistPresentationLocation(); applyPresentation(focusComposer: true)
+        agent.loadHistory(); loadPanelSkills()
+    }
+    private func collapseConversation() {
+        pillIdle.beginInteraction(); presentationState.collapse(); persistPresentationLocation(); applyPresentation(focusComposer: false)
+    }
+    private func hideConversation() { presentationState.close(); applyPresentation(focusComposer: false) }
+    private func persistPresentationLocation() {
+        UserDefaults.standard.set(presentationState.preferredLocation.rawValue, forKey: "Conversation.location")
+    }
+    private func applyPresentation(focusComposer: Bool) {
+        switch presentationState.mode {
+        case .hidden: sidePanel.hide(); pill.hideCompactContent()
+        case .compact: sidePanel.hide(); pill.show(voiceDisplay, agent: agentDisplay); pill.showCompactContent()
+        case .expanded:
+            pill.hideCompactContent()
+            let target = sceneTracker.select()
+            sidePanel.show(targetBounds: (try? target.get())?.bounds, focusComposer: focusComposer)
+        }
+        refreshOverlay()
+    }
+
+    private func makePanelScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil,
+                                explicit: Bool = false) -> SceneCaptureLease {
+        let selected = (explicit || attachWindowContext) ? (target ?? sceneTracker.select()) : .failure(.disabled)
+        return SceneCaptureLease(target: selected, capturer: NativeWindowCapture(), store: sceneStore,
+                                 diagnostics: .shared)
+    }
+
+    private func addPanelContext() {
+        guard panelComposer.canEdit else { return }
+        panelComposer.setScene(makePanelScene(explicit: true))
+    }
+
+    private func submitPanelDraft() {
+        guard panelComposer.canEdit else { return }
+        let preview = panelComposer.context
+        let additionalPreviews = panelComposer.additionalContext
+        guard let submission = panelComposer.takeSubmission() else { return }
+        pillIdle.beginInteraction()
+        let trace = InteractionTraceStore.shared.begin(
+            conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
+        if let scene = submission.scene { trace.bindScene(scene.id) }
+        activeTrace = trace
+        refreshOverlay()
+        if let id = agent.submit(submission.text, trace: trace, scene: submission.scene,
+                     attachments: submission.attachments, preview: preview, skills: submission.skills,
+                     additionalScenes: submission.additionalScenes, additionalPreviews: additionalPreviews, origin: .composer) {
+            panelPresentation.setFocus(.submission(id))
+        }
     }
 
     func newConversation() {
-        reset()
-        agent.newConversation()
+        guard canChangePanelConversation else { return }
+        let old = agent.conversationID
+        stopSpeech(); agent.newConversation()
         activeTrace?.event(.conversationRestarted)
-        conversationTraceID = UUID()
-        activeTrace = nil
+        conversationTraceID = UUID(); activeTrace = nil
+        changePanelDraft(from: old)
     }
 
     private var isInteractionActive: Bool {
@@ -400,45 +606,44 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    private func beginTemporaryPillPresentation() {
-        pillLifetime.beginInteraction()
-        refreshOverlay()
-    }
-
     private func refreshOverlay() {
+        if isQuitting { pill.hide(); return }
+        let now = ProcessInfo.processInfo.systemUptime
+        let expired = pillIdle.update(now: now,
+            busy: isInteractionActive || !agentDisplay.queuedQuestions.isEmpty || voiceSubmissionTask != nil || panelComposer.voiceAppend != nil,
+            protected: pill.isCompactInteractionProtected)
+        if expired, presentationState.mode == .compact {
+            presentationState.close(); sidePanel.hide(); pill.hideCompactContent()
+        }
+        scheduleIdleWake(now: now)
         let context = activeTrace?.diagnosticContext
         if let context { DiagnosticStore.shared.span("UILayout", context: context, begin: true) }
         defer { if let context { DiagnosticStore.shared.span("UILayout", context: context, begin: false) } }
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
-            running: isInteractionActive, visible: pillLifetime.isVisible, expanded: pill.isExpanded)
+            running: isInteractionActive, visible: pillIdle.isVisible, expanded: presentationState.mode == .expanded)
         if details != lastUIDiagnostic {
             lastUIDiagnostic = details
             DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: context, details: details)
         }
-        if pillLifetime.isVisible {
-            pill.show(voiceDisplay, agent: agentDisplay)
-        } else {
-            pill.hide()
+        if isQuitting { pill.hide(); return }
+        if panelPresentation.timeline.canNavigate != canChangePanelConversation {
+            var shown = panelTimeline; shown.canNavigate = canChangePanelConversation
+            sidePanel.update(timeline: shown, agent: agentDisplay)
         }
+        if pillIdle.isVisible { pill.show(voiceDisplay, agent: agentDisplay) }
+        else { pill.hide() }
+    }
 
-        // A finished reply or error stays visible briefly, but an active
-        // recording or streaming answer is never hidden by the idle timer.
-        guard pillLifetime.needsIdleDismissal(isBusy: isInteractionActive) else {
-            pillDismissTask?.cancel()
-            pillDismissTask = nil
-            return
+    private func scheduleIdleWake(now: TimeInterval) {
+        let deadline = pillIdle.deadline
+        guard idleWake?.deadline != deadline else { return }
+        idleWake?.task.cancel(); idleWake = nil
+        guard let deadline else { return }
+        let task = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(max(0, deadline - now))) } catch { return }
+            guard let self, self.idleWake?.deadline == deadline else { return }
+            self.idleWake = nil; self.refreshOverlay()
         }
-        guard pillDismissTask == nil else { return }
-        let generation = pillLifetime.generation
-        pillDismissTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(8)) }
-            catch { return }
-            guard let self, !Task.isCancelled else { return }
-            pillDismissTask = nil
-            pillLifetime.dismissIdleInteraction(
-                expectedGeneration: generation, isBusy: isInteractionActive
-            )
-            refreshOverlay()
-        }
+        idleWake = (deadline, task)
     }
 }

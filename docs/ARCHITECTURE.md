@@ -4,12 +4,13 @@
 
 Native Swift app (one process):
 
-- Floating pill and expandable transcript UI: render events, do not own business logic.
+- Interaction-scoped floating pill: recording/playback status and pointer tracking, independent of expanded content visibility. An eight-second idle deadline pauses during work or compact hover/previews.
+- One conversation presentation owner: hidden, compact or expanded state with mutually exclusive native windows. Compact content is fixed beside the pill while approached/hovered and dismisses on intentional pointer exit; explicit expansion adds history/composition and focuses its composer. Control–Shift–P toggles the remembered location. See [SIDE_PANEL.md](SIDE_PANEL.md).
 - Interaction coordinator: allocates interaction ID, manages request lifecycle, rejects stale callbacks.
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
 - Window context (implemented stage 1): invocation selects an external window; its capture lease passes through recording-ID binding into the submission queue. AX context and URL extraction remain proposals. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
-- Conversation store: thread mapping and minimal local transcript metadata.
+- Conversation coordinator: one selected chat/workspace, indexed ordinary Companion-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence.
 - Agent client: stream request/response events from replaceable runtime implementation.
 
 Initial runtime implementation: local Codex App Server subprocess. LangGraph/Aegra or another engine is an alternative behind this client, NOT a dependency of the Swift UI.
@@ -23,12 +24,21 @@ Conceptual agent events: message-delta, tool-started, tool-finished, approval-re
 - Recording ID: microphone capture session; old transcription cannot complete a new interaction.
 - Thread ID: durable conversation identity, not equal to window ID.
 - Turn ID: one execution in one agent thread.
+- Submission ID and origin: queued execution/narration stay bound to immutable voice or composer input.
 - Playback ID: audio output can stop while other work continues.
 
 ## Data path
-PTT-down → assign interaction + lease scene → microphone capture → PTT-up → STT → construct agent input → stream events → UI and optionally TTS. App/window changes after key-down cannot silently swap the leased referent.
+PTT-down → bind recording, external window and optional open composer draft → capture/transcription → PTT-up → authoritative final text → freeze submission → queue → agent events → shared presentation. Voice-origin answers speak automatically; composer-origin answers require explicit Speak. A new hold cancels playback and supersedes its callbacks. Recording prevents automatic playback; presentation changes do not change narration origin.
 
-When attachment is enabled, the source captures locally and sends actual `localImage` input to the configured Codex model. Metadata distinguishes invocation from capture completion and unavailable evidence. Target identity remains stable, but asynchronous capture does not establish exact content at shortcut-down. While Companion is foreground, typed/manual requests use the last activated external application's current visible window. No context classifier is implemented.
+Every voice press selects the original external window before UI changes. A valid capture becomes metadata plus actual `localImage`; failures remain unavailable evidence without substituting another window. Capture is asynchronous, so binding does not establish exact content at shortcut-down. AX/context classification is not implemented.
+
+Opening the composer captures nothing. Explicit context actions produce draft-owned preview leases; Send freezes those exact images. Voice begun with the expanded composer open binds its draft and combines typed text with final transcription. Draft screenshots remain distinct from the recording-bound screenshot; all leases transfer once to accepted-input ownership. Imports already in progress may finish in that draft, with automatic submission waiting for preparation. Empty/cancelled/failed transcription preserves the original draft. Presentation changes cannot redirect the recording's result.
+
+Staged immutable images are native inputs; generic files/video are local tool references. Skills apply only to the next accepted message. Submission identity, origin, chat, workspace and assets stay fixed through queueing. The coordinator owns timeline/queue; views own presentation. Tool payloads retain arguments/results, file changes and turn timing without deduplicating executions.
+
+New conversation uses Scratch; workspace selection is disabled as Coming soon. Ordinary history reopens indexed chats without replaying work and retains their original folders. Drafts remain per-chat in memory; Codex owns full transcripts. The metadata index ignores old relationship fields and preserves every indexed chat. Human-message editing and fork/version APIs are removed. Work and held queues block navigation; unavailable folders remain explicit errors.
+
+The native media boundary handles image previews and explicitly played video. Video attachments are file references, not model video ingestion. Skills use native workspace/global discovery; `~/.agents/AGENTS.md` bridging remains deferred because native global instructions belong to Codex's own home.
 
 ## Reliability rules
 - Only one app-owned microphone recording session active at a time.
@@ -41,3 +51,7 @@ When attachment is enabled, the source captures locally and sends actual `localI
 
 ## Future live voice
 Voice transport is not agent logic. LiveKit can later own VAD, turn detection, WebRTC and interruptions, while a LangGraph adapter or custom agent bridge owns reasoning/tools. Adding LiveKit must not require rewriting the scene manager or native UI.
+
+## Current verification boundary
+
+The 14 October compact/expanded and voice/composer increment needs focused/integration/build verification and signed acceptance. The reported slash freeze needs isolated reproduction, main-thread stacks and bounded callback/layout timings before a causal claim. Earlier build results do not establish its resolution. See [SIDE_PANEL.md](SIDE_PANEL.md) and [INTEGRATION_TESTING.md](INTEGRATION_TESTING.md).

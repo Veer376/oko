@@ -30,6 +30,16 @@ private struct CompanionContentPanelRoot: View {
 
 @MainActor
 final class PillPanelController {
+    private let animateTransitions: Bool
+    // Native geometry tests must not depend on compositor animation progress
+    // (for example, while a desktop shield obscures the XCTest host).
+    init(animateTransitions: Bool = true, automaticPointerSampling: Bool = true) {
+        self.animateTransitions = animateTransitions; self.automaticPointerSampling = automaticPointerSampling
+    }
+    private let automaticPointerSampling: Bool
+    private var compactPointer: CompactPointerPolicy?
+    var onCompactProtectionChanged: () -> Void = {}
+    var isCompactInteractionProtected: Bool { sharedContent && (compactPointer?.isProtected == true || conversation?.compactPreviewOpen == true) }
     private var panel: CompanionPanel?
     private var contentPanel: CompanionPanel?
     private let character = CompanionLivePresentation()
@@ -41,10 +51,52 @@ final class PillPanelController {
     private var timer: Timer?
     private var motionDismissal: PillMotionDismissal?
     private var expanded = false
+    private var conversation: SidePanelPresentation?
+    private var conversationActions = SidePanelActions()
+    private var sharedContent = false
     private var voice = VoiceDisplay()
     private var agent = CodexAgentDisplay()
 
     var isExpanded: Bool { expanded }
+
+    func configureConversation(presentation: SidePanelPresentation, actions: SidePanelActions) {
+        conversation = presentation; conversationActions = actions
+        if let card = contentPanel {
+            card.contentView = NSHostingView(rootView: CompactConversationView(presentation: presentation, actions: actions))
+        }
+    }
+
+    func showCompactContent() {
+        guard let conversation else { return }
+        if panel?.isVisible != true { show(voice, agent: agent) }
+        guard let pill = panel, let screen = currentScreen else { return }
+        if !sharedContent { compactPointer = .init(origin: NSEvent.mouseLocation) }
+        sharedContent = true; expanded = true; motionDismissal = nil
+        conversation.compactVisible = true
+        let envelope = PillFollowGeometry.expandedFrame(from: compactFrame, in: screen.visibleFrame,
+            requestedSize: NSSize(width: CompanionContentMetrics.width,
+                height: PillFollowGeometry.compactSize.height + 7 + SidePanelTokens.compactCardHeight))
+        let capsule = NSRect(x: envelope.minX, y: envelope.maxY - PillFollowGeometry.compactSize.height,
+            width: PillFollowGeometry.compactSize.width, height: PillFollowGeometry.compactSize.height)
+        pill.setFrame(capsule, display: true)
+        let card = createContentPanelIfNeeded()
+        // Stable hosting root and window survive repeated shows and streaming.
+        if !(card.contentView is NSHostingView<CompactConversationView>) {
+            card.contentView = NSHostingView(rootView: CompactConversationView(presentation: conversation, actions: conversationActions))
+        }
+        let height = min(SidePanelTokens.compactCardHeight, max(1, capsule.minY - 7 - screen.visibleFrame.minY))
+        let target = NSRect(x: capsule.minX, y: capsule.minY - 7 - height,
+            width: min(CompanionContentMetrics.width, screen.visibleFrame.width), height: height)
+        contentTarget = target; card.setFrame(target, display: true); card.orderFrontRegardless()
+    }
+
+    func hideCompactContent() {
+        let wasProtected = isCompactInteractionProtected
+        conversation?.compactVisible = false
+        sharedContent = false; compactPointer = nil
+        collapse()
+        if wasProtected { onCompactProtectionChanged() }
+    }
 
     func setSpeakingAudio(active: Bool) {
         character.setSpeakingAudio(active: active, level: active ? 0.55 : 0)
@@ -85,22 +137,24 @@ final class PillPanelController {
             startFollowing()
         } else {
             updateContent()
-            if expanded {
+            if expanded && !sharedContent {
                 updateExpandedCard()
             }
         }
     }
 
-    /// Control+Shift+P opens a response peek; the next deliberate cursor
-    /// movement closes it. Repeating the shortcut closes it immediately.
+    /// Legacy snapshot fixture path. Production conversation transitions are
+    /// owned by AppCoordinator and use showCompactContent/hideCompactContent.
     func toggleExpanded() {
         guard panel?.isVisible == true else { return }
         expanded ? collapse() : expand()
     }
 
     func hide() {
+        conversation?.compactVisible = false
         stopFollowing()
         expanded = false
+        sharedContent = false; compactPointer = nil
         motionDismissal = nil
         follower = nil
         currentScreen = nil
@@ -160,11 +214,11 @@ final class PillPanelController {
         let travel = hypot(window.frame.midX - compactFrame.midX,
                            window.frame.midY - compactFrame.midY)
         window.setFrame(compactFrame, display: true,
-                        animate: travel < 300 && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+                        animate: animateTransitions && travel < 300 && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }
 
     private func startFollowing() {
-        guard timer == nil else { return }
+        guard timer == nil, automaticPointerSampling else { return }
         // High-frequency direct placement keeps the capsule tightly attached
         // to the mouse without rebuilding its SwiftUI content per tick.
         let clock = Timer(timeInterval: 1.0 / 120, repeats: true) { [weak self] _ in
@@ -184,6 +238,22 @@ final class PillPanelController {
         guard let window = panel, window.isVisible else { return }
         let pointer = NSEvent.mouseLocation
         if expanded {
+            if sharedContent {
+                let owningScreen = NSScreen.screens.first { $0 === currentScreen }
+                    ?? screen(at: window.frame.origin)
+                    ?? NSScreen.main ?? NSScreen.screens.first
+                if let owningScreen {
+                    let allowed = owningScreen.visibleFrame
+                    let envelope = window.frame.union(contentPanel?.frame ?? window.frame)
+                    if currentScreen !== owningScreen || !allowed.contains(envelope) {
+                        currentScreen = owningScreen
+                        showCompactContent()
+                    }
+                }
+                sampleCompactPointer(pointer, buttons: NSEvent.pressedMouseButtons != 0,
+                    now: ProcessInfo.processInfo.systemUptime)
+                return
+            }
             // Permit movement from the original pointer position into the
             // card for scroll and text reading. Outside movement still closes.
             if motionDismissal?.shouldCollapse(at: pointer) == true {
@@ -227,6 +297,18 @@ final class PillPanelController {
         }
     }
 
+    /// Drives the same native path in deterministic fixtures without moving
+    /// the real cursor or generating global input events.
+    func sampleCompactPointer(_ point: NSPoint, buttons: Bool, now: TimeInterval) {
+        guard sharedContent, let card = contentPanel, let pill = panel, var policy = compactPointer else { return }
+        let protectedBefore = isCompactInteractionProtected
+        let dismiss = policy.sample(point, card: card.frame, pill: pill.frame, buttons: buttons,
+                                    preview: conversation?.compactPreviewOpen == true, now: now)
+        compactPointer = policy
+        if protectedBefore != isCompactInteractionProtected { onCompactProtectionChanged() }
+        if dismiss { conversationActions.onClose() }
+    }
+
     private func moveCompact(to frame: NSRect) {
         guard frame != compactFrame else { return }
         compactFrame = frame
@@ -265,6 +347,7 @@ final class PillPanelController {
 
     private func animateCard(to target: NSRect) {
         guard let contentPanel else { return }
+        guard animateTransitions else { contentPanel.setFrame(target, display: true); return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.26
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
@@ -288,7 +371,9 @@ final class PillPanelController {
         card.hasShadow = false
         card.isMovable = false
         card.isReleasedWhenClosed = false
-        card.contentView = NSHostingView(rootView: CompanionContentPanelRoot(model: content))
+        if let conversation {
+            card.contentView = NSHostingView(rootView: CompactConversationView(presentation: conversation, actions: conversationActions))
+        } else { card.contentView = NSHostingView(rootView: CompanionContentPanelRoot(model: content)) }
         contentPanel = card
         return card
     }

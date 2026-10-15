@@ -60,3 +60,34 @@ final class PillVisibilityLifetimeTests: XCTestCase {
         XCTAssertFalse(lifetime.isVisible)
     }
 }
+
+final class PillIdlePolicyTests: XCTestCase {
+    func testHiddenUntilInteractionAndBusyWorkRestartsEightSecondGrace() {
+        var policy = PillIdlePolicy()
+        XCTAssertFalse(policy.update(now: 100, busy: false, protected: false))
+        XCTAssertFalse(policy.isVisible)
+        policy.beginInteraction()
+        XCTAssertFalse(policy.update(now: 100, busy: true, protected: false))
+        XCTAssertNil(policy.deadline)
+        XCTAssertFalse(policy.update(now: 150, busy: false, protected: false))
+        XCTAssertEqual(policy.deadline, 158)
+        XCTAssertFalse(policy.update(now: 157.99, busy: false, protected: false))
+        XCTAssertTrue(policy.update(now: 158, busy: false, protected: false))
+        XCTAssertFalse(policy.isVisible)
+        XCTAssertFalse(policy.update(now: 200, busy: false, protected: false))
+        XCTAssertFalse(policy.isVisible, "Pointer sampling cannot revive the companion")
+    }
+    func testHoverPausesAndNewInteractionInvalidatesAnOldDeadline() {
+        var policy = PillIdlePolicy()
+        policy.beginInteraction(); policy.update(now: 0, busy: false, protected: false)
+        policy.update(now: 7, busy: false, protected: true)
+        XCTAssertNil(policy.deadline)
+        policy.update(now: 50, busy: false, protected: false)
+        XCTAssertEqual(policy.deadline, 58)
+        policy.beginInteraction(); policy.update(now: 57, busy: true, protected: false)
+        XCTAssertFalse(policy.update(now: 58, busy: true, protected: false))
+        policy.update(now: 60, busy: false, protected: false)
+        XCTAssertEqual(policy.deadline, 68)
+        XCTAssertTrue(policy.isVisible)
+    }
+}

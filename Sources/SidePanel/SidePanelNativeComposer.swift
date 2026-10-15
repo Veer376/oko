@@ -1,0 +1,204 @@
+import AppKit
+import SwiftUI
+
+enum SidePanelCommand: Equatable, Identifiable, Sendable {
+    case context, image, file
+    case skill(CodexSkill)
+    static let allCases: [Self] = [.context, .image, .file]
+    var rawValue: String {
+        switch self { case .context: "context"; case .image: "image"; case .file: "file"; case .skill(let skill): skill.name }
+    }
+    var id: String { if case .skill(let skill) = self { return "skill:" + skill.path }; return rawValue }
+    var title: String { "/" + rawValue }
+    var detail: String {
+        switch self {
+        case .context: "Capture the current window"; case .image: "Attach an image"; case .file: "Attach a file reference"
+        case .skill(let skill): skill.description + " · " + skill.path
+        }
+    }
+    var icon: String {
+        switch self { case .context: "macwindow"; case .image: "photo"; case .file: "paperclip"; case .skill: "sparkles" }
+    }
+    static func matching(_ text: String, skills: [CodexSkill] = []) -> [Self] {
+        guard text.hasPrefix("/"), !text.contains(where: \.isWhitespace) else { return [] }
+        let query = text.dropFirst().lowercased()
+        var identities = Set<String>()
+        return allCases.filter { $0.rawValue.hasPrefix(query) } + skills.filter {
+            $0.enabled && ($0.name.lowercased().contains(query) || $0.description.lowercased().contains(query))
+        }.map(Self.skill).filter { identities.insert($0.id).inserted }
+    }
+}
+
+/// NSTextView keeps IME, undo, accessibility and system text editing native.
+/// Only unmarked Enter, image/file paste and slash navigation are intercepted.
+struct SidePanelNativeComposer: NSViewRepresentable {
+    @Binding var text: String
+    let focusRequest: UUID
+    let commandsVisible: Bool
+    let onSend: () -> Void
+    let onMoveCommand: (Int) -> Void
+    let onChooseCommand: () -> Void
+    let onDismissCommands: () -> Void
+    let onFiles: ([URL]) -> Void
+    let onImage: (Data) -> Void
+    let onHeight: (CGFloat) -> Void
+    var isEditable = true
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        let view = ComposerTextView()
+        view.isRichText = false
+        view.importsGraphics = false
+        view.allowsUndo = true
+        view.isAutomaticQuoteSubstitutionEnabled = false
+        view.isAutomaticDashSubstitutionEnabled = false
+        view.drawsBackground = false
+        view.font = .systemFont(ofSize: SidePanelTokens.composerSize)
+        view.textColor = SidePanelTokens.ink
+        view.insertionPointColor = SidePanelTokens.accent
+        view.textContainerInset = .zero
+        view.textContainer?.lineFragmentPadding = 0
+        view.isVerticallyResizable = true
+        view.isHorizontallyResizable = false
+        view.autoresizingMask = [.width]
+        view.textContainer?.widthTracksTextView = true
+        view.delegate = context.coordinator
+        context.coordinator.configure(view)
+        scroll.documentView = view
+        return scroll
+    }
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard let view = scroll.documentView as? ComposerTextView else { return }
+        context.coordinator.parent = self
+        context.coordinator.configure(view)
+        view.isEditable = isEditable
+        view.isSelectable = true
+        context.coordinator.synchronizeText(view)
+        view.textColor = SidePanelTokens.ink
+        if context.coordinator.lastFocus != focusRequest {
+            context.coordinator.lastFocus = focusRequest
+            // Hosting may update before the panel is ordered/key. Recheck its
+            // actual visibility; hiding must not steal another window's input.
+            DispatchQueue.main.async { [weak view] in
+                guard let view, let window = view.window, window.isVisible, window.isKeyWindow else { return }
+                window.makeFirstResponder(view)
+            }
+        }
+    }
+    @MainActor final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: SidePanelNativeComposer
+        var lastFocus: UUID?
+        private var lastScheduledHeight: CGFloat?
+        private var heightRevision = 0
+        private var measurements = 0
+        private var lastObservation = -Double.infinity
+        private let diagnostics: DiagnosticStore
+        private let now: () -> TimeInterval
+        init(_ parent: SidePanelNativeComposer, diagnostics: DiagnosticStore = .shared,
+             now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
+            self.parent = parent; self.diagnostics = diagnostics; self.now = now
+        }
+        func synchronizeText(_ view: ComposerTextView) {
+            // The input method owns its marked range until it commits. A SwiftUI
+            // redraw must not replace that range or move its candidate selection.
+            guard !view.hasMarkedText(), view.string != parent.text else { return }
+            let location = min(view.selectedRange().location, (parent.text as NSString).length)
+            view.string = parent.text
+            view.setSelectedRange(NSRange(location: location, length: 0))
+            measure(view)
+        }
+        func configure(_ view: ComposerTextView) {
+            view.onSend = { [weak self] in self?.parent.onSend() }
+            view.onFiles = { [weak self] in self?.parent.onFiles($0) }
+            view.onImage = { [weak self] in self?.parent.onImage($0) }
+            view.onCommandKey = { [weak self] key in
+                guard let self, parent.commandsVisible else { return false }
+                switch key {
+                case 125: parent.onMoveCommand(1)
+                case 126: parent.onMoveCommand(-1)
+                case 36, 76, 48: parent.onChooseCommand()
+                case 53: parent.onDismissCommands()
+                default: return false
+                }
+                return true
+            }
+        }
+        func textDidChange(_ notification: Notification) {
+            guard let view = notification.object as? ComposerTextView else { return }
+            parent.text = view.string
+            measure(view)
+        }
+        func measure(_ view: NSTextView) {
+            guard let manager = view.layoutManager, let container = view.textContainer else { return }
+            measurements += 1
+            let began = now()
+            let observe = view.string.hasPrefix("/") && began - lastObservation >= 0.25
+            if observe {
+                lastObservation = began
+                diagnostics.emit("slashComposerLayoutStarted", subsystem: .ui,
+                    details: .init(composer: .init(inputByteCount: view.string.utf8.count,
+                        measurements: measurements, editorWidth: Double(view.bounds.width), markedText: view.hasMarkedText())))
+            }
+            manager.ensureLayout(for: container)
+            let height = min(SidePanelTokens.composerMaximumHeight,
+                max(SidePanelTokens.composerMinimumHeight, ceil(manager.usedRect(for: container).height)))
+            guard height.isFinite else { return }
+            let changed = lastScheduledHeight != height
+            if observe {
+                diagnostics.emit("slashComposerLayoutEnded", subsystem: .ui,
+                    details: .init(durationMS: Int((now() - began) * 1000),
+                        composer: .init(inputByteCount: view.string.utf8.count, measurements: measurements,
+                            editorWidth: Double(view.bounds.width), editorHeight: Double(height),
+                            heightPublished: changed, markedText: view.hasMarkedText())))
+                measurements = 0
+            }
+            guard changed else { return }
+            lastScheduledHeight = height
+            heightRevision &+= 1
+            let revision = heightRevision
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.heightRevision == revision else { return }
+                self.parent.onHeight(height)
+            }
+        }
+    }
+}
+
+@MainActor
+final class ComposerTextView: NSTextView {
+    var onSend: () -> Void = {}
+    var onCommandKey: (UInt16) -> Bool = { _ in false }
+    var onFiles: ([URL]) -> Void = { _ in }
+    var onImage: (Data) -> Void = { _ in }
+    var readPasteboard: () -> NSPasteboard = { .general }
+    override var needsPanelToBecomeKey: Bool { true }
+    override func keyDown(with event: NSEvent) {
+        // The input method owns Enter while composing marked text.
+        if Self.canNavigateCommands(flags: event.modifierFlags, marked: hasMarkedText()), onCommandKey(event.keyCode) { return }
+        if Self.shouldSubmit(keyCode: event.keyCode, flags: event.modifierFlags, marked: hasMarkedText()) {
+            onSend(); return
+        }
+        super.keyDown(with: event)
+    }
+    static func shouldSubmit(keyCode: UInt16, flags: NSEvent.ModifierFlags, marked: Bool) -> Bool {
+        !marked && (keyCode == 36 || keyCode == 76) && !flags.contains(.shift) && !flags.contains(.option)
+    }
+    static func canNavigateCommands(flags: NSEvent.ModifierFlags, marked: Bool) -> Bool {
+        !marked && flags.intersection([.shift, .option, .command, .control]).isEmpty
+    }
+    override func paste(_ sender: Any?) {
+        guard isEditable else { return }
+        let pasteboard = readPasteboard()
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        if !urls.isEmpty { onFiles(urls); return }
+        if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff) {
+            onImage(data); return
+        }
+        super.paste(sender)
+    }
+}
