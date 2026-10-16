@@ -208,9 +208,9 @@ final class CodexAgentCoordinator {
     private let onCompleted: @MainActor (String) -> Void
     private let onFailed: @MainActor () -> Void
     private let onStarted: @MainActor () -> Void
-    private let makeWorker: @MainActor () -> any CodexRunning
+    private let makeWorker: @MainActor (CodexRuntimeSettings) -> any CodexRunning
     private let defaults: UserDefaults
-    private let settings: CodexRuntimeSettings
+    private var settings: CodexRuntimeSettings
     private var dismissTask: Task<Void, Never>?
     private var renderTask: Task<Void, Never>?
     private var recentDelta = ""
@@ -236,7 +236,7 @@ final class CodexAgentCoordinator {
         self.onFailed = onFailed; self.onStarted = onStarted
         self.settings = settings; self.defaults = defaults
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
-        self.makeWorker = makeWorker ?? { CodexAppServer(settings: settings, diagnostics: diagnostics) }
+        self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics) }
         if let data = defaults.data(forKey: Self.indexKey),
            let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
            let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
@@ -247,15 +247,15 @@ final class CodexAgentCoordinator {
             conversation = stored
             records = [.init(conversation: stored)]
         } else {
-            conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+            conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path, modelIdentity: settings.modelIdentity)
             records = [.init(conversation: conversation)]
         }
         // Workspace selection is not exposed yet. Do not restore a legacy
         // project as the active workspace, or relabel its existing thread.
-        if conversation.workspace != settings.scratch.path {
-            conversation = records.filter { $0.conversation.workspace == settings.scratch.path }
+        if conversation.workspace != settings.scratch.path || conversation.modelIdentity != settings.modelIdentity {
+            conversation = records.filter { $0.conversation.workspace == settings.scratch.path && $0.conversation.modelIdentity == settings.modelIdentity }
                 .max(by: { $0.updatedAt < $1.updatedAt })?.conversation
-                ?? .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+                ?? .init(runtimeHome: settings.home.path, workspace: settings.scratch.path, modelIdentity: settings.modelIdentity)
         }
         refreshMetadata(); persist()
     }
@@ -264,7 +264,7 @@ final class CodexAgentCoordinator {
     /// No display phase or transcript row changes until a real submission.
     func prepare() {
         guard task == nil, preparationTask == nil else { return }
-        let connection = worker ?? makeWorker(); worker = connection
+        let connection = worker ?? makeWorker(settings); worker = connection
         let pending = prepareConnection(connection)
         Task { _ = try? await pending.value }
     }
@@ -349,7 +349,7 @@ final class CodexAgentCoordinator {
         submission.trace?.event(.codexSubmitted); submission.trace?.event(.codexConnecting)
         display = CodexAgentDisplay(phase: .connecting, question: submission.text, threadID: threadID,
                                    queuedQuestions: queued.map(\.text))
-        let connection = worker ?? makeWorker(); worker = connection
+        let connection = worker ?? makeWorker(settings); worker = connection
         connection.setDiagnosticContext(context)
         diagnostics?.emit("runStarted", subsystem: .codex, context: context,
                                     details: .init(outcome: .started, queueCount: queued.count))
@@ -403,7 +403,7 @@ final class CodexAgentCoordinator {
                 guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
                 preparingScene = nil
                 diagnostics?.emit("contextReady", subsystem: .codex, context: context,
-                                  details: .init(codex: .init(effort: settings.effort)))
+                                  details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
                 display.sceneSummary = evidence?.summary
                 if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
                     timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
@@ -429,7 +429,7 @@ final class CodexAgentCoordinator {
                     firstTokenGeneration = current
                     submission.trace?.event(.codexFirstToken)
                     diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                                      details: .init(codex: .init(effort: settings.effort)))
+                                      details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
                 }
                 display.phase = wasStopping ? .interrupted : .completed; task = nil
                 flushTimeline()
@@ -496,7 +496,7 @@ final class CodexAgentCoordinator {
         if let first {
             firstTimelineAnswerSubmission = first
             diagnostics?.emit("firstTimelineAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(effort: settings.effort)))
+                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
         }
     }
 
@@ -505,7 +505,7 @@ final class CodexAgentCoordinator {
         guard !historyLoaded, historyTask == nil, let thread = threadID else { return }
         let token = UUID(), selectedConversation = conversation.id
         historyToken = token; timeline.isLoading = true; timeline.error = nil
-        let connection = worker ?? makeWorker(); worker = connection
+        let connection = worker ?? makeWorker(settings); worker = connection
         historyTask = Task { [weak self] in
             guard let self else { return }
             await retiring?.value
@@ -640,7 +640,7 @@ final class CodexAgentCoordinator {
     }
     private func refreshMetadata() {
         timeline.conversationID = conversation.id; timeline.workspace = conversation.workspace
-        timeline.chats = records.sorted { $0.updatedAt > $1.updatedAt }.map(\.summary)
+        timeline.chats = records.filter { $0.conversation.modelIdentity == settings.modelIdentity }.sorted { $0.updatedAt > $1.updatedAt }.map(\.summary)
         timeline.canNavigate = canNavigate
     }
     private func persist() {
@@ -657,7 +657,7 @@ final class CodexAgentCoordinator {
         }
     }
     @discardableResult func selectChat(_ id: UUID) -> Bool {
-        guard canNavigate, id != conversation.id, let record = records.first(where: { $0.conversation.id == id }) else { return false }
+        guard canNavigate, id != conversation.id, let record = records.first(where: { $0.conversation.id == id && $0.conversation.modelIdentity == settings.modelIdentity }) else { return false }
         do { if record.conversation.workspace != settings.scratch.path { try validateWorkspace(record.conversation.workspace) } }
         catch { timeline.error = (error as? CodexAgentError)?.userMessage; flushTimeline(); return false }
         savedTimelines[conversation.id] = timeline
@@ -670,7 +670,7 @@ final class CodexAgentCoordinator {
         let selected = conversation.id, current = generation
         await retiring?.value
         guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
-        let connection = worker ?? makeWorker(); worker = connection
+        let connection = worker ?? makeWorker(settings); worker = connection
         let skills = try await connection.listSkills(workspace: URL(fileURLWithPath: conversation.workspace))
         guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
         return skills
@@ -705,7 +705,7 @@ final class CodexAgentCoordinator {
         if isFirst {
             flushDeltas()
             diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(effort: settings.effort)))
+                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
             return
         }
         guard renderTask == nil else { return }
@@ -774,8 +774,23 @@ final class CodexAgentCoordinator {
         savedTimelines[conversation.id] = timeline
         let selectedWorkspace = settings.scratch.path
         retireWorker()
-        conversation = .init(runtimeHome: settings.home.path, workspace: selectedWorkspace)
+        conversation = .init(runtimeHome: settings.home.path, workspace: selectedWorkspace, modelIdentity: settings.modelIdentity)
         persist(); display = CodexAgentDisplay(); timeline = CodexTimelineSnapshot(); historyLoaded = false; flushTimeline()
+    }
+    /// Switching providers never resumes a thread created for another model.
+    @discardableResult func selectModel(_ localModel: String?) -> Bool {
+        guard canNavigate else { return false }
+        guard settings.selection != localModel else { return true }
+        savedTimelines[conversation.id] = timeline
+        retireWorker()
+        settings.select(localModel)
+        conversation = records.filter {
+            $0.conversation.modelIdentity == settings.modelIdentity && $0.conversation.workspace == settings.scratch.path
+        }.max(by: { $0.updatedAt < $1.updatedAt })?.conversation
+            ?? .init(runtimeHome: settings.home.path, workspace: settings.scratch.path, modelIdentity: settings.modelIdentity)
+        display = .init(); timeline = savedTimelines[conversation.id] ?? .init()
+        historyLoaded = false; persist(); flushTimeline(); loadHistory()
+        return true
     }
     func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
     func shutdown() async { resetRuntime(); await retiring?.value }
@@ -784,7 +799,7 @@ final class CodexAgentCoordinator {
         let current = generation
         await retiring?.value
         guard generation == current else { throw CodexAgentError.interrupted }
-        let connection = worker ?? makeWorker(); worker = connection
+        let connection = worker ?? makeWorker(settings); worker = connection
         guard let native = connection as? CodexAppServer else { throw CodexAgentError.launchFailed }
         let url = try await native.signIn()
         guard generation == current else { throw CodexAgentError.interrupted }

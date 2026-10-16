@@ -25,6 +25,13 @@ class DiagnosticsCLI(unittest.TestCase):
         self.assertEqual(safe, {'method': 'model/list', 'codex': {
             'model': 'gpt-6-luna', 'effort': 'low', 'warm': True}})
         self.assertNotIn('codex', diagnostics.details({'codex': {'model': 'private-model', 'effort': 'low'}}))
+        self.assertEqual(diagnostics.details({'codex': {'model': 'ollama-local'}}),
+                         {'codex': {'model': 'ollama-local', 'effort': None}})
+        self.assertEqual(diagnostics.details({'codex': {'model': 'cliproxyapi', 'effort': 'low'}}),
+                         {'codex': {'model': 'cliproxyapi', 'effort': 'low'}})
+        for model, effort in [('gpt-6-luna', 'none'), ('cliproxyapi', 'minimal')]:
+            self.assertEqual(diagnostics.details({'codex': {'model': model, 'effort': effort}}),
+                             {'codex': {'model': model, 'effort': effort}})
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

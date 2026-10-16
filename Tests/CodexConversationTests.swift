@@ -14,6 +14,34 @@ final class CodexConversationTests: XCTestCase {
         for _ in 0..<200 { if condition() { return }; try? await Task.sleep(for: .milliseconds(5)) }
         XCTFail("Fixture did not settle")
     }
+    func testModelSwitchKeepsSeparateChatsAndRestoresCloudSelection() async throws {
+        let worker = ConversationWorker(), defaults = storage()
+        let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
+        let cloud = session.conversationID
+        XCTAssertTrue(session.selectModel("qwen:4b"))
+        let local = session.conversationID
+        XCTAssertNotEqual(local, cloud)
+        XCTAssertEqual(session.timeline.chats.map(\.id), [local])
+        XCTAssertFalse(session.selectChat(cloud))
+        XCTAssertTrue(session.selectModel(CodexRuntimeSettings.proxySelection))
+        let proxy = session.conversationID
+        XCTAssertNotEqual(proxy, local)
+        XCTAssertNotEqual(proxy, cloud)
+        XCTAssertEqual(session.timeline.chats.map(\.id), [proxy])
+        XCTAssertFalse(session.selectChat(local))
+        XCTAssertTrue(session.selectModel(nil))
+        XCTAssertEqual(session.conversationID, cloud)
+        XCTAssertTrue(session.selectModel("qwen:4b"))
+        XCTAssertEqual(session.conversationID, local)
+        XCTAssertTrue(session.selectModel(CodexRuntimeSettings.proxySelection))
+        XCTAssertEqual(session.conversationID, proxy)
+        XCTAssertTrue(session.selectModel("qwen:4b"))
+        session.submit("one"); await wait { worker.prompts.count == 1 }
+        XCTAssertFalse(session.selectModel(nil))
+        worker.complete(); await wait { session.display.phase == .completed }
+        await session.shutdown()
+    }
+
     func testLegacyMigrationStartsInScratchAndPreservesOriginalChat() async throws {
         let defaults = storage(), workspace = try folder(), runtime = CodexRuntimeSettings.standard
         defer { try? FileManager.default.removeItem(at: workspace) }

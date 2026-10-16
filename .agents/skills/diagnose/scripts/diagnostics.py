@@ -117,8 +117,8 @@ def details(raw):
     if raw.get('phase') in {'idle', 'demo', 'preparing', 'listening', 'finalizing', 'ready', 'failed', 'connecting', 'working', 'stopping', 'interrupted', 'completed', 'buffering', 'playing', 'draining', 'cancelled'}:
         result['phase'] = raw['phase']
     codex = raw.get('codex')
-    if isinstance(codex, dict) and codex.get('model') == 'gpt-6-luna' and codex.get('effort') in {'low', 'medium'}:
-        result['codex'] = {'model': 'gpt-6-luna', 'effort': codex['effort']}
+    if isinstance(codex, dict) and ((codex.get('model') in {'gpt-6-luna', 'cliproxyapi'} and codex.get('effort') in {'none', 'minimal', 'low', 'medium'}) or (codex.get('model') == 'ollama-local' and codex.get('effort') is None)):
+        result['codex'] = {'model': codex['model'], 'effort': codex.get('effort')}
         if type(codex.get('warm')) is bool:
             result['codex']['warm'] = codex['warm']
     if isinstance(raw.get('audio'), dict):

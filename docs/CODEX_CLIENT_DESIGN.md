@@ -294,3 +294,10 @@ immediately; subsequent output remains coalesced. The opt-in benchmark and timin
 contracts are in [CODEX_LATENCY.md](CODEX_LATENCY.md). The one-second target and
 signed-app/live-provider results remain unverified. This current contract supersedes
 earlier descriptions of entirely lazy startup and inherited model effort.
+
+
+### Implemented local model selection (2026-10-16)
+
+The fixed Luna policy now applies to the cloud option only. The menu can select installed local Ollama models through the same Codex app-server boundary, with an Ollama-derived Codex catalog and isolated conversation identity per model. See [model selection](CODEX_MODELS.md) for routing, cancellation, capability checks, menu behavior and evidence limits.
+
+The menu also supports the validated Gemini Flash / Minimal selection through a separately managed local CLIProxyAPI Responses gateway. Minimal is the model's lowest supported setting, not a full thinking-off mode. It shares the existing client/turn boundary, with its own provider catalog, pre-dispatch availability checks, environment-only API key, and provider/model conversation identity. Configuration and measured limits are documented in [model selection](CODEX_MODELS.md).

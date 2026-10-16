@@ -4,6 +4,52 @@ import Combine
 /// Bridges the registered shortcut to the single voice session owner.
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
+    @Published private(set) var selectedCodexModel = UserDefaults.standard.string(forKey: "Codex.localModel")
+    @Published private(set) var localCodexModels: [OllamaLocalModel] = []
+    @Published private(set) var modelCatalogMessage: String?
+    @Published private(set) var loadingModelCatalog = false
+    private var modelCatalogTask: Task<Void, Never>?
+    var canSelectCodexModel: Bool { canChangePanelConversation && !loadingModelCatalog && !isQuitting }
+    var proxyConfigured: Bool { (try? CodexProxyConfiguration.load(home: CodexRuntimeSettings.standard.home)) != nil }
+    var codexModelLabel: String {
+        selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Gemini Flash · Antigravity · Minimal" : (selectedCodexModel ?? "GPT-6 Luna · Cloud · Low")
+    }
+
+    func refreshLocalCodexModels() {
+        guard modelCatalogTask == nil, !isQuitting else { return }
+        loadingModelCatalog = true
+        modelCatalogTask = Task { [weak self] in
+            guard let self else { return }
+            defer { loadingModelCatalog = false; modelCatalogTask = nil }
+            do {
+                let models = try await OllamaLocalCatalog.discover()
+                guard !Task.isCancelled, !isQuitting else { return }
+                localCodexModels = models
+                modelCatalogMessage = models.isEmpty ? "No local Ollama models installed." : nil
+                if let selectedCodexModel, selectedCodexModel != CodexRuntimeSettings.proxySelection, !models.contains(where: { $0.name == selectedCodexModel }) {
+                    modelCatalogMessage = "Selected model is unavailable locally. Choose another model."
+                }
+            } catch {
+                guard !Task.isCancelled, !isQuitting else { return }
+                localCodexModels = []
+                modelCatalogMessage = "Cannot reach local Ollama at 127.0.0.1:11434. Start Ollama, then refresh."
+            }
+        }
+    }
+
+    func selectCodexModel(_ name: String?) {
+        guard canSelectCodexModel else { return }
+        if name == CodexRuntimeSettings.proxySelection {
+            guard proxyConfigured else { return }
+        } else if let name, !localCodexModels.contains(where: { $0.name == name && $0.supportsTools }) { return }
+        let old = agent.conversationID
+        guard agent.selectModel(name) else { return }
+        selectedCodexModel = name
+        UserDefaults.standard.set(name, forKey: "Codex.localModel")
+        conversationTraceID = UUID(); activeTrace = nil
+        changePanelDraft(from: old)
+    }
+
     @Published var attachWindowContext = UserDefaults.standard.object(forKey: "attachWindowContext") as? Bool ?? true {
         didSet { UserDefaults.standard.set(attachWindowContext, forKey: "attachWindowContext") }
     }
@@ -137,6 +183,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     )
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
+        settings: { var settings = CodexRuntimeSettings.standard; settings.select(selectedCodexModel); return settings }(),
         diagnostics: .shared,
         publish: { [weak self] next in
             guard let self else { return }
@@ -529,7 +576,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     func quit() {
         diagnosticHeartbeat?.cancel(); idleWake?.task.cancel(); idleWake = nil
-        isQuitting = true; voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
+        isQuitting = true; modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         hideConversation(); pill.hide()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()

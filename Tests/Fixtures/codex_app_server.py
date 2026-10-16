@@ -60,9 +60,18 @@ for line in sys.stdin:
     elif method == 'account/read':
         reply(request, {'account': None if 'signed-out' in sys.argv else {'type': 'chatgpt'}, 'requiresOpenaiAuth': True})
     elif method == 'model/list':
-        efforts = ['medium'] if 'unsupported-effort' in sys.argv else ['low', 'medium']
-        reply(request, {'data': [{'id': 'gpt-6-luna', 'model': 'gpt-6-luna',
-              'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
+        efforts = ['medium'] if 'unsupported-effort' in sys.argv else ['none', 'minimal', 'low', 'medium']
+        catalog_path = os.path.join(os.environ['CODEX_HOME'], 'ollama-models.json')
+        proxy_catalog = os.path.join(os.environ['CODEX_HOME'], 'proxy-models.json')
+        if os.path.isfile(proxy_catalog):
+            catalog_path = proxy_catalog
+        if os.path.isfile(catalog_path):
+            with open(catalog_path) as catalog:
+                models = json.load(catalog)['models']
+            reply(request, {'data': [{'id': model['slug'], 'model': model['slug'], 'supportedReasoningEfforts': [{'reasoningEffort': effort['effort']} for effort in model.get('supported_reasoning_levels', [])]} for model in models], 'nextCursor': None})
+        else:
+            reply(request, {'data': [{'id': 'gpt-6-luna', 'model': 'gpt-6-luna',
+                  'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
     elif method == 'config/read':
         reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active, 'requests': request_log})
     elif method == 'skills/list':

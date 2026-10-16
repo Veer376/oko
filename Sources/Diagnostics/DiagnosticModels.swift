@@ -68,10 +68,10 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var codex: CodexLatencyDiagnostic?
 }
 
-/// Fixed model/effort values only; no provider or user strings.
+/// Fixed provider labels and supported effort only; no arbitrary model names.
 struct CodexLatencyDiagnostic: Codable, Sendable, Equatable {
     var model: String = CodexRuntimeSettings.model
-    let effort: CodexReasoningEffort
+    let effort: CodexReasoningEffort?
     var warm: Bool?
 }
 
