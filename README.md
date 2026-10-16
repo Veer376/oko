@@ -3,11 +3,15 @@
 Status: the current Paper & Ink increment unifies compact pill content and the expanded right panel, retains ordinary chat history/native skills, and binds voice versus composer speech to each submission (October 15, 2026). Workspace selection is Coming soon; new chats use Scratch and historical chats keep their folders. Human-message editing is removed. Automated verification passes; signed acceptance remains pending in [SIDE_PANEL.md](docs/SIDE_PANEL.md); installation/relaunch remains separately authorized.
 
 ## Purpose
+
+Computer control has an app-owned executor, forwarding CLI and bundled skill, with background delivery by default and one-request foreground allowance. Signed trials verified native AX discovery and background Notes creation/text edits. Stage Manager thumbnails are rejected as full-window screenshots; broader native input compatibility and visual grounding remain unaccepted. Model coordinates and private routing remain gated. See [COMPUTER_CONTROL.md](docs/COMPUTER_CONTROL.md).
+
 Build a native macOS push-to-talk AI companion. Hold a shortcut, speak, release and receive a streamed spoken answer. Composer submissions stay silent until their speaker icon is clicked. A stable snapshot of the initial app/window accompanies the request. Later work may include browser/native action, task delegation, and cross-app memory.
 
 ## Project map
 - [Product contract](docs/PRODUCT.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Computer control: ownership, commands and acceptance](docs/COMPUTER_CONTROL.md)
 - [Decisions](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Test plan](docs/TEST_PLAN.md)
@@ -68,7 +72,7 @@ Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/co
 
 ## Window context — stage 1
 
-Voice captures one external window at shortcut press and carries that scene through transcription and queueing. Composer screenshots are explicitly attached; a combined voice/composer submission preserves each separate scene. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. AX snapshots and native Mac actions are not implemented. See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
+Voice captures one external window at shortcut press and carries that scene through transcription and queueing. Composer screenshots are explicitly attached; a combined voice/composer submission preserves each separate scene. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. The computer-control skill separately obtains bounded AX snapshots and native actions; its measured compatibility is documented in [COMPUTER_CONTROL.md](docs/COMPUTER_CONTROL.md). See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
 
 See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).
 

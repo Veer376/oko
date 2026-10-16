@@ -38,6 +38,12 @@ enum CodexTimelineProjection {
                     }
                     continue
                 }
+                if text.hasPrefix(ComputerControlResources.metadataPrefix),
+                   let data = text.dropFirst(ComputerControlResources.metadataPrefix.count).data(using: .utf8),
+                   let runtime = try? JSONDecoder().decode(ControlValue.self, from: data) {
+                    row.controlForegroundAllowed = runtime["foregroundAllowed"].flag
+                    continue
+                }
                 if text.hasPrefix(CodexAttachment.metadataPrefix),
                    let data = text.dropFirst(CodexAttachment.metadataPrefix.count).data(using: .utf8),
                    let attachments = try? JSONDecoder().decode([CodexAttachment].self, from: data) {

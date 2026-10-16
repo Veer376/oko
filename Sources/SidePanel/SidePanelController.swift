@@ -17,6 +17,7 @@ struct SidePanelActions {
     var onExpand: () -> Void = {}
     var onCollapse: () -> Void = {}
     var onClose: () -> Void = {}
+    var onSetForegroundControl: (Bool) -> Void = { _ in }
 }
 
 @MainActor
@@ -34,6 +35,7 @@ final class SidePanelPresentation: ObservableObject {
     @Published var compactVisible = false
     @Published var visible = false
     @Published var focusRequest = UUID()
+    @Published var foregroundControlNext = false
     private var parsed: [String: (source: String, value: MarkdownContent)] = [:]
 
     func update(timeline: CodexTimelineSnapshot, agent: CodexAgentDisplay) {

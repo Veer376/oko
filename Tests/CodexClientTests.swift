@@ -26,6 +26,28 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    @MainActor func testBundledControlSkillAndRuntimeUseNativeWireAndSessionEndsWithTurn() async throws {
+        let settings = settings()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("control-wire-\(UUID())")
+        let service = ComputerControlService(root: root) { _, _ in .init(outcome: .verified, code: "fixture", message: "ok") }
+        defer { service.shutdown(); try? FileManager.default.removeItem(at: root) }
+        let resources = try XCTUnwrap(ComputerControlResources.bundled())
+        let worker = CodexAppServer(settings: settings, diagnostics: nil, controlService: service, controlResources: resources)
+        worker.setComputerControlPolicy(.init(foregroundAllowed: true))
+        let answer = try await worker.run(prompt: "inspect-input", threadID: nil, scene: nil, workspace: settings.scratch, onDelta: { _ in })
+        let input = try JSONDecoder().decode([CodexJSON].self, from: Data(answer.text.utf8))
+        XCTAssertTrue(input.contains { $0["type"].string == "skill" && $0["name"].string == "companion-computer-use" })
+        let text = try XCTUnwrap(input.compactMap { $0["text"].string }.first { $0.hasPrefix(ComputerControlResources.metadataPrefix) })
+        let metadata = try JSONDecoder().decode(ControlValue.self, from: Data(text.dropFirst(ComputerControlResources.metadataPrefix.count).utf8))
+        XCTAssertTrue(metadata["foregroundAllowed"].flag)
+        let file = try XCTUnwrap(metadata["sessionFile"].text)
+        let session = try JSONDecoder().decode(ControlSession.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+        let result: ControlReply = await withCheckedContinuation { waiter in
+            service.accept(.init(session: session, operationID: UUID(), command: "act"), peerUID: getuid()) { waiter.resume(returning: $0) }
+        }
+        XCTAssertEqual(result.code, "revoked")
+        await worker.shutdown()
+    }
     func testPreparationCoalescesWithRunAndHistoryAndReusesReadiness() async throws {
         let config = settings()
         // Use one set of paths for every waiter.
@@ -286,6 +308,57 @@ final class CodexClientTests: XCTestCase {
         XCTAssertEqual(rows.map(\.kind), [.user, .assistant])
         let config = try await client.configuration()
         XCTAssertEqual(config["activeTurn"], .null)
+        await client.close()
+    }
+
+    func testHistoryUsesPagedTurnsAndItemsWithoutLiftingFrameBound() async throws {
+        let client = CodexClient(settings: settings())
+        let rows = try await client.readHistory(threadID: "large-history")
+        XCTAssertEqual(rows.count, 18)
+        XCTAssertEqual(rows.first?.turnID, "history-0")
+        XCTAssertEqual(rows.last?.turnID, "history-2")
+        XCTAssertTrue(rows.allSatisfy { $0.text.count == 300_000 && $0.workspace == "/fixture" })
+        let config = try await client.configuration(), requests = config["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/read" }.first?["params"]["includeTurns"], .bool(false))
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/turns/list" }.count, 3)
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/items/list" }.count, 9)
+        XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" || $0["method"].string == "thread/resume" })
+        await client.close()
+    }
+
+    func testLargeStoredThreadResumeDoesNotHydrateHistory() async throws {
+        let client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: "resumed", threadID: "large-history") { _ in }
+        XCTAssertEqual(result.0, "answer resumed")
+        let requests = try await client.configuration()["requests"].array
+        let resume = try XCTUnwrap(requests.first { $0["method"].string == "thread/resume" })
+        XCTAssertEqual(resume["params"]["excludeTurns"], .bool(true))
+        XCTAssertFalse(requests.contains { $0["method"].string == "thread/read" })
+        await client.close()
+    }
+
+    func testHistoryRejectsCursorCyclesAndWrongTurnOwnership() async throws {
+        for thread in ["cycling-history", "wrong-history-turn"] {
+            let client = CodexClient(settings: settings())
+            do { _ = try await client.readHistory(threadID: thread); XCTFail("Expected invalid history") }
+            catch { XCTAssertEqual(error as? CodexAgentError, .invalidResponse) }
+            await client.close()
+        }
+    }
+
+    func testCancelledHistoryDoesNotPublishOrStartATurn() async throws {
+        let config = settings(), client = CodexClient(settings: config)
+        let task = Task { try await client.readHistory(threadID: "stall-history") }
+        let waiting = config.home.deletingLastPathComponent().appendingPathComponent("history-waiting")
+        for _ in 0..<200 {
+            if FileManager.default.fileExists(atPath: waiting.path) { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: waiting.path))
+        task.cancel()
+        do { _ = try await task.value; XCTFail("Expected cancellation") } catch {}
+        let result = try await client.configuration()
+        XCTAssertEqual(result["activeTurn"], .null)
         await client.close()
     }
 

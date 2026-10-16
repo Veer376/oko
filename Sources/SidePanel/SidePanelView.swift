@@ -252,11 +252,17 @@ struct SidePanelView: View {
                         Button("Attach image…") { pickFiles(imagesOnly: true) }
                         Button("Attach file…") { pickFiles(imagesOnly: false) }
                         Button("Refresh skills", action: actions.onLoadSkills)
+                        Divider()
+                        Toggle("Allow foreground control for next request", isOn: Binding(
+                            get: { presentation.foregroundControlNext }, set: { actions.onSetForegroundControl($0) }))
                     } label: { Image(systemName: "plus") }
                         .menuStyle(.borderlessButton).frame(width: SidePanelTokens.controlSize)
                         .disabled(!composer.canEdit).help("Attach context, files, or skills").accessibilityLabel("Attach context, files, or skills")
                     Text("/ for context, files & skills").font(SidePanelTokens.caption)
                         .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                    if presentation.foregroundControlNext {
+                        Text("Foreground allowed next").font(SidePanelTokens.caption).foregroundStyle(.orange)
+                    }
                     Spacer()
                     if active {
                         Button(presentation.agent.phase == .stopping ? "Force stop" : "Stop", action: actions.onStop)
@@ -556,6 +562,10 @@ struct SidePanelMessageRow: View {
                 ForEach(item.scenes) { scene in SidePanelSceneCard(scene: scene, onPreview: onPreview) }
                 ForEach(item.attachments) { attachment in SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview) }
                 if !item.skills.isEmpty { Text(item.skills.map { "/" + $0.name }.joined(separator: " · ")).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
+                if item.controlForegroundAllowed == true {
+                    Label("Foreground control allowed", systemImage: "cursorarrow.motionlines")
+                        .font(SidePanelTokens.caption).foregroundStyle(.orange)
+                }
                 if item.kind == .user, ["queued", "cancelled"].contains(item.status) {
                     Text(item.status.capitalized).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                 }

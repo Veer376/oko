@@ -1,5 +1,7 @@
 # macOS integration testing
 
+Computer-control transport/session/clipboard/geometry tests are included in `automated`. These use a controlled executor and fake pasteboard; no external application is operated. The separate [native acceptance matrix](COMPUTER_CONTROL.md#gates-and-acceptance) requires signed Companion, explicit permission setup, disposable app content and recorded model grounding. Fixture passes do not prove native background compatibility.
+
 Window-context stage 1 has a separate [signed-app checklist](SCENE_CAPTURE.md#signed-app-acceptance-checklist). `automated` includes simulated scene lifecycle/geometry/privacy tests; it does not exercise Screen Recording, real screenshots or model vision.
 
 The Paper & Ink panel has its own [contract and signed acceptance checklist](SIDE_PANEL.md#verification-and-native-acceptance). Composer/file fixtures and real hosted panel tests prove different boundaries from global-shortcut focus, IME, screen fidelity and live-model acceptance.

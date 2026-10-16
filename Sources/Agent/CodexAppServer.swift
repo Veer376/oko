@@ -23,6 +23,8 @@ protocol CodexRunning: AnyObject {
     func observeThread(_ handler: @escaping @MainActor (String) -> Void)
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void)
     func setDiagnosticContext(_ context: DiagnosticContext?)
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy)
+    func revokeComputerControl()
 }
 
 extension CodexRunning {
@@ -57,21 +59,31 @@ extension CodexRunning {
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) {}
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void) {}
     func setDiagnosticContext(_ context: DiagnosticContext?) {}
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy) {}
+    func revokeComputerControl() {}
 }
 
 /// Native adapter; its actor client/transport live across ordinary turns.
 @MainActor
 final class CodexAppServer: CodexRunning {
     private let client: CodexClient
+    private let controlService: ComputerControlService?
+    private let controlResources: ComputerControlResources?
+    private var controlPolicy = ComputerControlPolicy()
     private var threadObserver: (@MainActor (String) -> Void)?
     private var activityObserver: (@MainActor (String) -> Void)?
     private var contentObserver: (@MainActor (CodexClientEvent) -> Void)?
     private var activeRun: UUID?
     private var preparedConversation: CodexConversation?
     private var diagnosticContext: DiagnosticContext?
-    init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared) {
-        client = CodexClient(settings: settings, tools: tools, diagnostics: diagnostics)
+    init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared,
+         controlService: ComputerControlService? = nil, controlResources: ComputerControlResources? = ComputerControlResources.bundled()) {
+        self.controlService = controlService; self.controlResources = controlService == nil ? nil : controlResources
+        client = CodexClient(settings: settings, tools: tools, diagnostics: diagnostics,
+                             extraSkillRoots: controlService == nil ? [] : controlResources.map { [$0.skillRoot] } ?? [])
     }
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
+    func revokeComputerControl() { if let activeRun { controlService?.revoke(activeRun) } }
     func prepare(conversation: CodexConversation) async throws -> String? {
         let thread = try await client.prepare(conversation: conversation)
         try Task.checkCancellation()
@@ -116,13 +128,22 @@ final class CodexAppServer: CodexRunning {
         }
         let runID = diagnosticContext?.runID ?? UUID()
         activeRun = runID
-        defer { if activeRun == runID { activeRun = nil } }
-        let thread = threadObserver, activity = activityObserver, content = contentObserver
-        let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: preparedConversation?.id, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
-                                         diagnosticContext: diagnosticContext) { event in
+        defer { controlService?.revoke(runID); if activeRun == runID { activeRun = nil } }
+        var runSkills = skills
+        var controlRuntime: String?
+        if let controlService {
+            guard let resources = controlResources else { throw CodexAgentError.turnFailed("Companion's bundled computer-control skill or CLI is missing. Rebuild the app bundle.") }
+            let session = try controlService.begin(runID: runID, policy: controlPolicy)
+            controlRuntime = resources.runtimeInput(session: session, policy: controlPolicy)
+            if !runSkills.contains(where: { $0.path == resources.skill.path }) { runSkills.append(resources.skill) }
+        }
+        let thread = threadObserver, activity = activityObserver, content = contentObserver, controls = controlService
+        let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: preparedConversation?.id, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: runSkills, workspace: workspace, runID: runID,
+                                         diagnosticContext: diagnosticContext, controlRuntime: controlRuntime) { event in
             await MainActor.run {
                 content?(event)
                 switch event {
+                case .turnEnded: controls?.revoke(runID)
                 case .thread(let id): thread?(id); onWorking()
                 case .text(let text): onDelta(text)
                 case .activity(let name):
@@ -142,14 +163,16 @@ final class CodexAppServer: CodexRunning {
         return (result.0, result.1)
     }
     func stop() {
+        revokeComputerControl()
         guard let runID = activeRun else { return }
         Task { await client.interrupt(runID: runID) }
     }
     func forceStop() {
+        revokeComputerControl()
         guard let runID = activeRun else { return }
         Task { await client.forceInterrupt(runID: runID) }
     }
-    func shutdown() async { await client.close() }
+    func shutdown() async { revokeComputerControl(); await client.close() }
     func signIn() async throws -> URL { try await client.login() }
 }
 
@@ -169,6 +192,7 @@ final class CodexAgentCoordinator {
         let additionalScenes: [SceneCaptureLease]
         let identity: CodexSubmissionIdentity
         let acceptedAt: TimeInterval
+        let controlPolicy: ComputerControlPolicy
     }
     private var worker: (any CodexRunning)?
     private var task: Task<Void, Never>?
@@ -230,13 +254,14 @@ final class CodexAgentCoordinator {
          onCompleted: @escaping @MainActor (String) -> Void = { _ in },
          onFailed: @escaping @MainActor () -> Void = {}, onStarted: @escaping @MainActor () -> Void = {},
          diagnostics: DiagnosticStore? = nil,
+         controlService: ComputerControlService? = nil,
          monotonicNow: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
         self.publish = publish; self.onRawDelta = onRawDelta; self.onCompleted = onCompleted
         self.onFailed = onFailed; self.onStarted = onStarted
         self.settings = settings; self.defaults = defaults
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
-        self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics) }
+        self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics, controlService: controlService) }
         if let data = defaults.data(forKey: Self.indexKey),
            let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
            let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
@@ -294,7 +319,7 @@ final class CodexAgentCoordinator {
     @discardableResult func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil,
                 attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
                 additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
-                origin: CodexSubmissionOrigin = .composer) -> UUID? {
+                origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init()) -> UUID? {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
@@ -303,7 +328,7 @@ final class CodexAgentCoordinator {
         var ctx = trace?.diagnosticContext ?? diagnostics?.context(conversation: conversation.id)
         ctx?.submissionID = submissionID
         ctx?.sceneID = scene?.id
-        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin), acceptedAt: monotonicNow())
+        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin), acceptedAt: monotonicNow(), controlPolicy: controlPolicy)
         let previewID: UUID?
         switch preview {
         case .captured(let snapshot): previewID = snapshot.id
@@ -312,7 +337,8 @@ final class CodexAgentCoordinator {
         }
         timeline.items.append(.init(id: submissionID.uuidString, itemID: submissionID.uuidString, kind: .user,
             title: "You", text: text, status: "queued", attachments: attachments.map(\.attachment),
-            scene: previewID == scene?.id ? preview : nil, additionalScenes: additionalPreviews, origin: origin, workspace: submission.workspace, skills: skills))
+            scene: previewID == scene?.id ? preview : nil, additionalScenes: additionalPreviews, origin: origin, workspace: submission.workspace, skills: skills,
+            controlForegroundAllowed: controlPolicy.foregroundAllowed))
         if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) {
             if records[index].preview.isEmpty { records[index].preview = String((text.isEmpty ? "Attachments" : text).prefix(100)) }
             records[index].updatedAt = Date(); persist()
@@ -408,6 +434,7 @@ final class CodexAgentCoordinator {
                 if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
                     timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
                 }
+                connection.setComputerControlPolicy(submission.controlPolicy)
                 let result = try await connection.run(prompt: submission.text, threadID: threadID,
                     scene: evidence, additionalScenes: extraEvidence, attachments: submission.attachments.map(\.attachment), skills: submission.skills,
                     workspace: URL(fileURLWithPath: submission.workspace),
@@ -721,6 +748,7 @@ final class CodexAgentCoordinator {
         recentDelta = ""
     }
     func interrupt() {
+        worker?.revokeComputerControl()
         guard task != nil else { return }
         currentTrace?.event(.codexInterrupted)
         if preparingScene != nil || activeSubmission.map({ dispatchedAt[$0.id] == nil }) == true {
@@ -750,6 +778,7 @@ final class CodexAgentCoordinator {
         }
     }
     private func retireWorker() {
+        worker?.revokeComputerControl()
         preparingScene?.discard(); preparingScene = nil
         historyToken = nil; historyTask?.cancel(); historyTask = nil; timeline.isLoading = false
         if let activeSubmission {

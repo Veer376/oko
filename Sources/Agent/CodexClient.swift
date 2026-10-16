@@ -71,6 +71,7 @@ actor CodexClient {
     private let verifyProxyModel: @Sendable (CodexProxyConfiguration, String) async throws -> Void
     private let transport: CodexTransport
     private let tools: [CodexDynamicTool]
+    private let extraSkillRoots: [URL]
     private let diagnostics: DiagnosticStore?
     private var aliases: [String: UUID] = [:]
     private let requestDeadline: Double
@@ -102,12 +103,13 @@ actor CodexClient {
     private var serverTasks: [CodexRequestID: Task<Void, Never>] = [:]
 
     init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
-         requestDeadline: Double = 25,
+         requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
          discoverLocalModels: @escaping @Sendable () async throws -> [OllamaLocalModel] = { try await OllamaLocalCatalog.discover() },
          verifyProxyModel: @escaping @Sendable (CodexProxyConfiguration, String) async throws -> Void = { try await $0.requireModel($1) }) {
         self.settings = settings; self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
         self.tools = tools; self.diagnostics = diagnostics
         self.requestDeadline = requestDeadline
+        self.extraSkillRoots = extraSkillRoots
         self.verifyProxyModel = verifyProxyModel
         self.discoverLocalModels = discoverLocalModels
     }
@@ -177,6 +179,10 @@ actor CodexClient {
         }
         try await transport.send(.init(method: "initialized"), generation: token)
         guard epoch == token else { throw CodexAgentError.interrupted }
+        if !extraSkillRoots.isEmpty {
+            _ = try await rpc("skills/extraRoots/set", .object(["extraRoots": .array(extraSkillRoots.map { .string($0.path) })]))
+            guard epoch == token, !Task.isCancelled else { throw CodexAgentError.interrupted }
+        }
         initialized = true
         diagnostics?.emit("connectionInitialized", subsystem: .codex, context: active?.context,
                           details: .init(running: true))
@@ -219,7 +225,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
+    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, controlRuntime: String? = nil,
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         if stoppedBeforeStart == runID {
@@ -276,7 +282,8 @@ actor CodexClient {
             try check(runID)
             await event(.inputSent)
             try check(runID)
-            let textInput: [CodexJSON] = prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]
+            let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
+                (controlRuntime.map { [.object(["type": .string("text"), "text": .string($0)])] } ?? [])
             let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             let started = try await rpc("turn/start", .object([
                 "model": .string(settings.selectedModel), "effort": .string(settings.localModel == nil ? selectedEffort.rawValue : "none"),
@@ -416,7 +423,10 @@ actor CodexClient {
             "sandbox": .string(settings.executionSandbox.threadValue), "model": .string(settings.selectedModel),
             "modelProvider": .string(settings.providerID)]
         let method: String
-        if let thread = key.thread { method = "thread/resume"; params["threadId"] = .string(thread) }
+        if let thread = key.thread {
+            method = "thread/resume"; params["threadId"] = .string(thread)
+            params["excludeTurns"] = .bool(true) // History is hydrated through the paged read path.
+        }
         else {
             method = "thread/start"; params["ephemeral"] = .bool(false)
             if !tools.isEmpty { params["dynamicTools"] = .array(tools.map(\.definition)) }
@@ -477,11 +487,49 @@ actor CodexClient {
     func readHistory(threadID: String) async throws -> [CodexTimelineItem] {
         try await connect()
         let token = epoch
-        let result = try await rpc("thread/read", .object(["threadId": .string(threadID), "includeTurns": .bool(true)]))
+        // Full-history hydration can exceed the bounded JSON line transport.
+        // Installed 0.157.0 supports metadata + paged turn/item reads. Keep
+        // page ownership across every await; never replay a historical input.
+        let result = try await rpc("thread/read", .object(["threadId": .string(threadID), "includeTurns": .bool(false)]))
         try Task.checkCancellation()
         guard epoch == token, result["thread"]["id"].string == threadID,
-              case .array = result["thread"]["turns"] else { throw CodexAgentError.invalidResponse }
-        return CodexTimelineProjection.history(result["thread"])
+              case .object(var thread) = result["thread"] else { throw CodexAgentError.invalidResponse }
+        func pages(_ method: String, _ base: [String: CodexJSON]) async throws -> [CodexJSON] {
+            var rows: [CodexJSON] = [], cursor: String?, seen: Set<String> = []
+            repeat {
+                var params = base
+                if let cursor { params["cursor"] = .string(cursor) }
+                let response = try await rpc(method, .object(params))
+                try Task.checkCancellation()
+                guard epoch == token, case .array(let data) = response["data"] else { throw CodexAgentError.invalidResponse }
+                rows.append(contentsOf: data)
+                if response["nextCursor"] == .null { cursor = nil }
+                else {
+                    guard let next = response["nextCursor"].string, seen.insert(next).inserted else { throw CodexAgentError.invalidResponse }
+                    cursor = next
+                }
+            } while cursor != nil
+            return rows
+        }
+        let metadata = try await pages("thread/turns/list", ["threadId": .string(threadID), "itemsView": .string("notLoaded"),
+            "sortDirection": .string("asc"), "limit": .integer(20)])
+        var turns: [CodexJSON] = [], turnIDs: Set<String> = []
+        for value in metadata {
+            guard case .object(var turn) = value, let id = value["id"].string, turnIDs.insert(id).inserted else { throw CodexAgentError.invalidResponse }
+            let entries = try await pages("thread/items/list", ["threadId": .string(threadID), "turnId": .string(id),
+                "sortDirection": .string("asc"), "limit": .integer(4)])
+            var items: [CodexJSON] = [], itemIDs: Set<String> = []
+            for entry in entries {
+                guard entry["turnId"].string == id, case .object = entry["item"],
+                      let itemID = entry["item"]["id"].string, itemIDs.insert(itemID).inserted else { throw CodexAgentError.invalidResponse }
+                items.append(entry["item"])
+            }
+            turn["items"] = .array(items); turn["itemsView"] = .string("full"); turns.append(.object(turn))
+        }
+        try Task.checkCancellation()
+        guard epoch == token else { throw CodexAgentError.interrupted }
+        thread["turns"] = .array(turns)
+        return CodexTimelineProjection.history(.object(thread))
     }
 
     /// Native discovery includes user skills and workspace-scoped skills.

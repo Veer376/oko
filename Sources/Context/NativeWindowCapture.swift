@@ -57,10 +57,19 @@ struct NativeWindowCapture: WindowScreenshotCapturing {
     static func validate(_ target: SceneTarget) -> Bool {
         guard let app = NSRunningApplication(processIdentifier: target.processID), !app.isTerminated,
               app.launchDate == target.processLaunchedAt, app.bundleIdentifier == target.bundleID,
-              let rows = CGWindowListCopyWindowInfo(.optionIncludingWindow, target.windowID) as? [[String: Any]],
-              let row = rows.first(where: { ($0[kCGWindowNumber as String] as? UInt32) == target.windowID }),
+              let row = exactWindow(target.windowID),
               matches(target, row: row) else { return false }
         return true
+    }
+    /// Exact lookup must use the same catalogue as discovery. Some live
+    /// off-Space/minimized windows are absent from optionIncludingWindow.
+    /// Never substitute another window when the requested ID is absent.
+    static func exactWindow(_ id: CGWindowID,
+                            list: (CGWindowListOption, CGWindowID) -> [[String: Any]]? = {
+                                CGWindowListCopyWindowInfo($0, $1) as? [[String: Any]]
+                            }) -> [String: Any]? {
+        if let row = list(.optionIncludingWindow, id)?.first(where: { ($0[kCGWindowNumber as String] as? UInt32) == id }) { return row }
+        return list([.optionAll, .excludeDesktopElements], kCGNullWindowID)?.first { ($0[kCGWindowNumber as String] as? UInt32) == id }
     }
     static func matches(_ target: SceneTarget, row: [String: Any]) -> Bool {
         row[kCGWindowNumber as String] as? UInt32 == target.windowID &&

@@ -280,6 +280,8 @@ The adapter retains item lifecycle, arguments/results, structured files and turn
 
 Skills use native `skills/list`, including `~/.agents/skills`; selected native `skill` inputs apply to the next accepted message only. Same-name paths remain distinct and invalid selections are errors. No `$CODEX_HOME/AGENTS.md` rewrite occurs; explicit `~/.agents/AGENTS.md` bridging remains deferred. Embedded images/manual videos use native previews. Video attachments remain file references rather than native model ingestion.
 
+**Computer-control extension (15 October):** production workers register the bundled `companion-computer-use` root using 0.157.0's `skills/extraRoots/set`. Its skill input and current-run metadata accompany production turns without dynamic/MCP tools. Native sessions begin only on execution, preserve accepted foreground policy, and revoke on Stop/retirement/terminal turns. Test workers opt into this boundary explicitly. See [COMPUTER_CONTROL.md](COMPUTER_CONTROL.md).
+
 Voice-origin narration uses the existing streaming speech path; composer origin requires explicit Speak. Presentation changes do not change policy. New voice holds cancel/supersede narration and recording prevents automatic playback. Manual playback replaces the target. Stop/new chat/history navigation cancel playback; hiding preserves it.
 
 Current compact/expanded/voice automated verification passes; signed acceptance remains pending in [SIDE_PANEL.md](SIDE_PANEL.md). Baseline hosted slash testing did not reproduce the freeze; its cause and signed resolution remain unproven. The foundation's earlier build/deployment evidence does not establish this increment's behavior.
@@ -295,6 +297,10 @@ contracts are in [CODEX_LATENCY.md](CODEX_LATENCY.md). The one-second target and
 signed-app/live-provider results remain unverified. This current contract supersedes
 earlier descriptions of entirely lazy startup and inherited model effort.
 
+
+### Implemented history paging — 16 October 2026
+
+Native heavy-tool trials produced a 2,690,782-byte full-history response, exceeding the bounded 2 MiB JSON-line transport. The installed 0.157.0 schema/live handshake supports metadata-only `thread/read`, `thread/turns/list` (`itemsView=notLoaded`) and `thread/items/list`. The client now hydrates 20 turn metadata records per page and four full items per page within each turn, preserving order/workspace/turn timing. Resume uses `excludeTurns=true`. Every await rechecks cancellation/connection generation; cyclic cursors, duplicate IDs and foreign-turn items fail rather than publishing incomplete ownership. History reads do not resume or execute tools. A single oversized item can still exceed the bounded transport; this change addresses aggregate history hydration, not arbitrary per-item sizes. Native restoration/resume and remaining validation are in `COMPUTER_CONTROL_NATIVE_ACCEPTANCE.md`.
 
 ### Implemented local model selection (2026-10-16)
 

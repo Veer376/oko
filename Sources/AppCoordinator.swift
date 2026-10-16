@@ -46,10 +46,30 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard agent.selectModel(name) else { return }
         selectedCodexModel = name
         UserDefaults.standard.set(name, forKey: "Codex.localModel")
+        allowForegroundControlForNextRequest = false
         conversationTraceID = UUID(); activeTrace = nil
         changePanelDraft(from: old)
     }
 
+    @Published var allowForegroundControlForNextRequest = false {
+        didSet { panelPresentation.foregroundControlNext = allowForegroundControlForNextRequest }
+    }
+    @Published var experimentalBackgroundRouting = UserDefaults.standard.bool(forKey: "ComputerControl.experimentalRouting") {
+        didSet { UserDefaults.standard.set(experimentalBackgroundRouting, forKey: "ComputerControl.experimentalRouting") }
+    }
+    @Published var experimentalWindowIdentity = UserDefaults.standard.bool(forKey: "ComputerControl.experimentalWindowIdentity") {
+        didSet { UserDefaults.standard.set(experimentalWindowIdentity, forKey: "ComputerControl.experimentalWindowIdentity") }
+    }
+    private var nextControlPolicy: ComputerControlPolicy {
+        .init(foregroundAllowed: allowForegroundControlForNextRequest, experimentalRouting: experimentalBackgroundRouting,
+              experimentalWindowIdentity: experimentalWindowIdentity,
+              visualGroundingEnabled: ComputerControlResources.groundingAccepted(report: ComputerControlResources.groundingReport, model: selectedCodexModel == CodexRuntimeSettings.proxySelection ? CodexRuntimeSettings.proxyModelName : (selectedCodexModel ?? CodexRuntimeSettings.model)))
+    }
+    func requestControlAccessibility() {
+        // Public option key; the SDK imports the corresponding CFString as a mutable global.
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
+    }
     @Published var attachWindowContext = UserDefaults.standard.object(forKey: "attachWindowContext") as? Bool ?? true {
         didSet { UserDefaults.standard.set(attachWindowContext, forKey: "attachWindowContext") }
     }
@@ -92,7 +112,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         onLoadSkills: { [weak self] in self?.loadPanelSkills() },
         onExpand: { [weak self] in self?.expandConversation() },
         onCollapse: { [weak self] in self?.collapseConversation() },
-        onClose: { [weak self] in self?.hideConversation() }
+        onClose: { [weak self] in self?.hideConversation() },
+        onSetForegroundControl: { [weak self] in self?.allowForegroundControlForNextRequest = $0 }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation)
     private var latestSceneID: UUID?
@@ -185,6 +206,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         settings: { var settings = CodexRuntimeSettings.standard; settings.select(selectedCodexModel); return settings }(),
         diagnostics: .shared,
+        controlService: .shared,
         publish: { [weak self] next in
             guard let self else { return }
             agentDisplay = next
@@ -271,6 +293,13 @@ final class AppCoordinator: NSObject, ObservableObject {
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
             }
         }
+        #if DEBUG
+        // Native acceptance can expose the real composer without relying on
+        // automation of a windowless menu-bar extra. No alternate agent path.
+        if ProcessInfo.processInfo.arguments.contains("--show-conversation") {
+            Task { @MainActor [weak self] in self?.expandConversation() }
+        }
+        #endif
     }
 
     func keyDown() {
@@ -335,6 +364,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func reset() {
+        allowForegroundControlForNextRequest = false
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil; panelComposer.cancelVoiceAppend()
         recordingScene.cancel()
         latestSceneID = nil
@@ -378,7 +408,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         pillIdle.beginInteraction()
         activeTrace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
-        if let id = agent.submit(question, trace: activeTrace, origin: .composer) {
+        if let id = agent.submit(question, trace: activeTrace, origin: .composer, controlPolicy: nextControlPolicy) {
+            allowForegroundControlForNextRequest = false
             panelPresentation.setFocus(.submission(id))
         }
         refreshOverlay()
@@ -493,13 +524,15 @@ final class AppCoordinator: NSObject, ObservableObject {
                     let extras = [submission.scene].compactMap { $0 } + submission.additionalScenes
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: request.scene,
                         attachments: submission.attachments, preview: self.panelPresentation.voiceScene, skills: submission.skills,
-                        additionalScenes: extras, additionalPreviews: [draftPreview].compactMap { $0 } + draftAdditionalPreviews, origin: .voice(id)) {
+                        additionalScenes: extras, additionalPreviews: [draftPreview].compactMap { $0 } + draftAdditionalPreviews, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
+                        self.allowForegroundControlForNextRequest = false
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             }
         } else if let submitted = agent.submit(text, trace: request.trace, scene: request.scene,
-                                              preview: panelPresentation.voiceScene, origin: .voice(id)) {
+                                              preview: panelPresentation.voiceScene, origin: .voice(id), controlPolicy: nextControlPolicy) {
+            allowForegroundControlForNextRequest = false
             panelPresentation.setFocus(.submission(submitted))
         }
     }
@@ -575,8 +608,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     func quit() {
+        ComputerControlService.shared.shutdown()
         diagnosticHeartbeat?.cancel(); idleWake?.task.cancel(); idleWake = nil
-        isQuitting = true; modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
+        isQuitting = true
+        modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         hideConversation(); pill.hide()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
@@ -645,13 +680,15 @@ final class AppCoordinator: NSObject, ObservableObject {
         refreshOverlay()
         if let id = agent.submit(submission.text, trace: trace, scene: submission.scene,
                      attachments: submission.attachments, preview: preview, skills: submission.skills,
-                     additionalScenes: submission.additionalScenes, additionalPreviews: additionalPreviews, origin: .composer) {
+                     additionalScenes: submission.additionalScenes, additionalPreviews: additionalPreviews, origin: .composer, controlPolicy: nextControlPolicy) {
+            allowForegroundControlForNextRequest = false
             panelPresentation.setFocus(.submission(id))
         }
     }
 
     func newConversation() {
         guard canChangePanelConversation else { return }
+        allowForegroundControlForNextRequest = false
         let old = agent.conversationID
         stopSpeech(); agent.newConversation()
         activeTrace?.event(.conversationRestarted)

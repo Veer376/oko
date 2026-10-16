@@ -2,7 +2,7 @@ import Foundation
 import MachO
 
 enum DiagnosticSubsystem: String, Codable, Sendable {
-    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection, scene
+    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection, scene, control
 }
 
 enum DiagnosticOutcome: String, Codable, Sendable {
@@ -16,7 +16,7 @@ enum DiagnosticPhase: String, Codable, Sendable {
 enum DiagnosticMethod: String, Codable, Sendable {
     case initialize, accountRead = "account/read", login = "account/login/start", config = "config/read"
     case threadStart = "thread/start", threadResume = "thread/resume", turnStart = "turn/start"
-    case modelList = "model/list"
+    case modelList = "model/list", threadRead = "thread/read", threadTurnsList = "thread/turns/list", threadItemsList = "thread/items/list"
     case interrupt = "turn/interrupt", tool = "item/tool/call", unknown
 }
 
@@ -66,6 +66,20 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var composer: ComposerLayoutDiagnostic?
     var observedElapsedMS: Int?
     var codex: CodexLatencyDiagnostic?
+    var control: ControlExecutionDiagnostic?
+}
+
+/// Application identity is native-observed metadata. No labels, field contents,
+/// clipboard bytes, credential tokens, observation paths or arbitrary errors.
+struct ControlExecutionDiagnostic: Codable, Sendable, Equatable {
+    enum Operation: String, Codable, Sendable {
+        case doctor, apps, windows, snapshot, screenshot, menus, act, click, edit, key, type, paste, scroll, menu
+    }
+    let operation: Operation?
+    let applicationBundleID: String?
+    let macOSVersion: String
+    let mechanism: String
+    let dispatchedUnits: Int
 }
 
 /// Fixed provider labels and supported effort only; no arbitrary model names.

@@ -37,6 +37,7 @@ def finish(turn, text, status='completed'):
     if active == turn:
         active = None
 
+extra_skill_roots = []
 for line in sys.stdin:
     request = json.loads(line)
     method = request.get('method')
@@ -74,25 +75,60 @@ for line in sys.stdin:
                   'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
     elif method == 'config/read':
         reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active, 'requests': request_log})
+    elif method == 'skills/extraRoots/set':
+        extra_skill_roots = params['extraRoots']
+        reply(request, {})
     elif method == 'skills/list':
         cwd = params['cwds'][0]
         skills = [dict(name='fixture-skill', path=os.path.join(cwd, 'SKILL.md'), description='A fixture skill', scope='repo', enabled=True),
                   dict(name='disabled-skill', path=os.path.join(cwd, 'disabled', 'SKILL.md'), description='Disabled', scope='user', enabled=False)]
+        for root in extra_skill_roots:
+            if os.path.isdir(root):
+                for name in os.listdir(root):
+                    path = os.path.join(root, name, 'SKILL.md')
+                    if os.path.isfile(path):
+                        skills.append(dict(name=name, path=path, description='Bundled fixture', scope='user', enabled=True))
         reply(request, {'data': [dict(cwd=cwd, skills=skills, errors=[])]})
-    elif method == 'thread/read':
-        if params.get('threadId') == 'missing-thread':
+    elif method in ('thread/read', 'thread/turns/list', 'thread/items/list'):
+        thread = params.get('threadId')
+        if thread == 'missing-thread':
             send({'id': request['id'], 'error': {'code': -32600, 'message': 'missing thread'}})
+            continue
+        turns = completed_turns or [{'id': 'historic-turn', 'status': 'completed', 'startedAt': 1700000000, 'completedAt': 1700000002, 'durationMs': 2000, 'items': [
+            {'type': 'userMessage', 'id': 'historic-user', 'content': [{'type': 'text', 'text': 'Earlier question'}]},
+            {'type': 'agentMessage', 'id': 'historic-answer', 'phase': 'final_answer', 'text': 'Earlier answer'}]}]
+        if thread == 'large-history':
+            turns = [dict(id='history-' + str(n), status='completed', durationMs=2000, items=[
+                dict(type='commandExecution', id='command-' + str(i), command='fixture', status='completed', aggregatedOutput='x' * 300000)
+                for i in range(6)]) for n in range(3)]
+        if method == 'thread/read':
+            reply(request, {'thread': {'id': thread, 'cwd': '/fixture', 'turns': turns if params.get('includeTurns') else []}})
         else:
-            turns = completed_turns or [{'id': 'historic-turn', 'status': 'completed', 'startedAt': 1700000000, 'completedAt': 1700000002, 'durationMs': 2000, 'items': [
-                {'type': 'userMessage', 'id': 'historic-user', 'content': [{'type': 'text', 'text': 'Earlier question'}]},
-                {'type': 'agentMessage', 'id': 'historic-answer', 'phase': 'final_answer', 'text': 'Earlier answer'}]}]
-            reply(request, {'thread': {'id': params['threadId'], 'cwd': '/fixture', 'turns': turns}})
+            if method == 'thread/turns/list':
+                rows = [dict(t, items=[], itemsView='notLoaded') for t in turns]
+            else:
+                rows = [dict(turnId=t['id'] if thread != 'wrong-history-turn' else 'another-turn', item=i)
+                        for t in turns if t['id'] == params.get('turnId') for i in t['items']]
+            start = int(params.get('cursor', '0'))
+            count = min(params['limit'], 1 if method == 'thread/turns/list' else 2)
+            stop = start + count
+            next_cursor = str(stop) if stop < len(rows) else None
+            if thread == 'cycling-history':
+                next_cursor = '0'
+            if thread == 'stall-history' and method == 'thread/items/list':
+                root = os.path.dirname(os.environ['CODEX_HOME'])
+                open(os.path.join(root, 'history-waiting'), 'w').close()
+                continue
+            reply(request, {'data': rows[start:stop], 'nextCursor': next_cursor})
     elif method in ('thread/start', 'thread/resume'):
         if params.get('threadId') == 'missing-thread':
             send({'id': request['id'], 'error': {'code': -32600, 'message': 'missing thread'}})
         else:
             current_thread = params.get('threadId', 'fixture-thread')
-            reply(request, {'thread': {'id': current_thread}})
+            if method == 'thread/resume' and current_thread == 'large-history' and not params.get('excludeTurns'):
+                reply(request, {'thread': {'id': current_thread, 'turns': [{'items': [{'text': 'x' * 3000000}]}]}})
+            else:
+                reply(request, {'thread': {'id': current_thread}})
     elif method == 'turn/start':
         turn_number += 1
         active = 'turn-' + str(turn_number)

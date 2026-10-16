@@ -4,6 +4,21 @@ import XCTest
 
 @MainActor
 final class CodexAgentCoordinatorTests: XCTestCase {
+    func testQueuedForegroundPolicyIsImmutableAndRevocationIsSynchronousOnStop() async {
+        let worker = QueueCodexWorker()
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        session.submit("A", controlPolicy: .init(foregroundAllowed: true))
+        await wait { worker.prompts == ["A"] }
+        session.submit("B", controlPolicy: .init(foregroundAllowed: false))
+        XCTAssertEqual(worker.controlPolicies.map(\.foregroundAllowed), [true])
+        XCTAssertEqual(session.timeline.items.filter { $0.kind == .user }.map(\.controlForegroundAllowed), [true, false])
+        worker.complete("A done")
+        await wait { worker.prompts == ["A", "B"] }
+        XCTAssertEqual(worker.controlPolicies.map(\.foregroundAllowed), [true, false])
+        session.interrupt()
+        XCTAssertGreaterThan(worker.controlRevocations, 0)
+        await session.shutdown()
+    }
     private func waitForCapture(_ capturer: DeferredWindowCapturer) async {
         for _ in 0..<300 {
             if await capturer.targets.count == 1 { return }
@@ -519,6 +534,10 @@ final class CodexAgentCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class QueueCodexWorker: CodexRunning {
+    var controlPolicies: [ComputerControlPolicy] = []
+    var controlRevocations = 0
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicies.append(policy) }
+    func revokeComputerControl() { controlRevocations += 1 }
     var preparations = 0
     var holdPreparation = false
     private var preparationWaiter: CheckedContinuation<String?, Error>?

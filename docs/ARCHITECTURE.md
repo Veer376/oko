@@ -10,7 +10,7 @@ Native Swift app (one process):
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
 - Window context (implemented stage 1): invocation selects an external window; its capture lease passes through recording-ID binding into the submission queue. AX context and URL extraction remain proposals. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
-- Conversation coordinator: one selected chat/workspace, indexed ordinary Companion-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence.
+- Conversation coordinator: one selected chat/workspace, indexed ordinary Companion-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
 - Agent client: stream request/response events from replaceable runtime implementation.
 
 Initial runtime implementation: local Codex App Server subprocess. LangGraph/Aegra or another engine is an alternative behind this client, NOT a dependency of the Swift UI.
@@ -53,5 +53,7 @@ The native media boundary handles image previews and explicitly played video. Vi
 Voice transport is not agent logic. LiveKit can later own VAD, turn detection, WebRTC and interruptions, while a LangGraph adapter or custom agent bridge owns reasoning/tools. Adding LiveKit must not require rewriting the scene manager or native UI.
 
 ## Current verification boundary
+
+The computer-control skill now calls a forwarding CLI and an authenticated Unix socket into the signed application. `ComputerControlService` owns run leases, serialized mutation and recovery records; `NativeComputerControl` owns native observations/actions. Accepted submissions retain foreground policy; Stop/reset/terminal turns revoke the run. Coordinate grounding and private routing have separate gates. Source implementation does not establish native coverage. See [COMPUTER_CONTROL.md](COMPUTER_CONTROL.md).
 
 The 14 October compact/expanded and voice/composer increment needs focused/integration/build verification and signed acceptance. The reported slash freeze needs isolated reproduction, main-thread stacks and bounded callback/layout timings before a causal claim. Earlier build results do not establish its resolution. See [SIDE_PANEL.md](SIDE_PANEL.md) and [INTEGRATION_TESTING.md](INTEGRATION_TESTING.md).

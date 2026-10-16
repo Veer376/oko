@@ -99,6 +99,7 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var origin: CodexSubmissionOrigin = .composer
     var workspace: String?
     var skills: [CodexSkill] = []
+    var controlForegroundAllowed: Bool?
     var tool: CodexToolDetails?
     var turn: CodexTurnInfo?
 }

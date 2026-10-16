@@ -149,10 +149,14 @@ struct MacVoiceCompanionApp: App {
                             .disabled(typedQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
                         Divider()
-                        DisclosureGroup("Window context") {
+                        DisclosureGroup("Context and computer control") {
                             Toggle("Capture window context for voice", isOn: $coordinator.attachWindowContext)
                             Text(coordinator.sceneContextMessage).font(.system(size: 11)).foregroundStyle(.secondary)
                             Button("Allow Screen Recording…") { coordinator.requestScreenRecording() }
+                            Button("Allow computer control (Accessibility)…") { coordinator.requestControlAccessibility() }
+                            Toggle("Allow foreground control for next request", isOn: $coordinator.allowForegroundControlForNextRequest)
+                            Toggle("Experimental window identity (unvalidated)", isOn: $coordinator.experimentalWindowIdentity)
+                            Toggle("Experimental background routing (unvalidated)", isOn: $coordinator.experimentalBackgroundRouting)
                         }
                         Picker("Speech", selection: $coordinator.selectedSpeechProvider) {
                             ForEach(SpeechProviderChoice.allCases) { provider in
