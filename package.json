@@ -1,0 +1,26 @@
+{
+  "name": "companion-computer-use",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "companion-computer-use": "dist/server.js"
+  },
+  "scripts": {
+    "build": "npm --prefix vendor/opensky run build && tsc",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "opensky-cua": "file:vendor/opensky",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,257 @@
+diff --git a/src/driver.ts b/src/driver.ts
+index 744b64b..dc87c37 100644
+--- a/src/driver.ts
++++ b/src/driver.ts
+@@ -245,7 +245,7 @@ export class CuaDriverClient implements DriverClient {
+       const opened = appPath ? await this.exec(
+         "/usr/bin/open",
+         ["-g", appPath,
+-          ...["PATH", "CUA_DRIVER_WINDOW_CHANGE_TIMEOUT_MS", "CUA_DRIVER_WINDOW_CHANGE_POLL_MS"].flatMap(name =>
++          ...["PATH", "CUA_HOME", "CUA_DRIVER_WINDOW_CHANGE_TIMEOUT_MS", "CUA_DRIVER_WINDOW_CHANGE_POLL_MS"].flatMap(name =>
+             this.driverEnv()[name] === undefined ? [] : ["--env", `${name}=${this.driverEnv()[name]}`]),
+           "--args", ...this.withSocket(serveArgs)],
+         3_000,
+diff --git a/src/index.ts b/src/index.ts
+index ca4796a..b305edc 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -28,6 +28,8 @@ export type {
+   OpenSkyTarget,
+   SelectionType,
+   TargetHandle,
++  RecoveryDiagnostic,
++  RefetchIdentity,
+ } from "./types.js";
+ export type {
+   App as CuaApp,
+diff --git a/src/opensky.ts b/src/opensky.ts
+index 4283710..e95c217 100644
+--- a/src/opensky.ts
++++ b/src/opensky.ts
+@@ -18,6 +18,7 @@ import { parseXdotoolKey, toHotkeyKeys, toMacDriverKey } from "./keys.js";
+ import { detectTarget, homeDir } from "./platform.js";
+ import { mkdirPrivate, writeFilePrivate } from "./secure-fs.js";
+ import { SessionStore, sessionFile, type StoredSnapshot } from "./session-store.js";
++import { refetchIdentityKeys } from "./types.js";
+ import type {
+   App,
+   AppState,
+@@ -34,6 +35,8 @@ import type {
+   OpenSkyCapabilities,
+   OpenSkyTarget,
+   SnapshotElement,
++  RefetchIdentity,
++  RecoveryDiagnostic,
+   TargetHandle,
+   TargetIdentity,
+   TargetRequestIdentity,
+@@ -95,6 +98,7 @@ export class OpenSky implements OpenSkyApi {
+   private closeReceipt?: TransportCloseReceipt;
+   private cleanupPersistencePending = false;
+   private readonly store: SessionStore;
++  private readonly onRecovery?:OpenSkyOptions["onRecovery"];
+   private readonly screenshotDir: string;
+   private readonly autoLaunch: boolean;
+   private readonly screenshotFormat?: "png" | "jpeg";
+@@ -132,6 +136,7 @@ export class OpenSky implements OpenSkyApi {
+   private readonly quarantinedTargets = new Set<TargetHandle>();
+ 
+   constructor(options: OpenSkyOptions = {}) {
++    this.onRecovery = options.onRecovery;
+     if (options.transport !== undefined && !["cli", "mcp"].includes(options.transport)) {
+       throw invalidParams("transport must be cli or mcp");
+     }
+@@ -2018,13 +2023,21 @@ export class OpenSky implements OpenSkyApi {
+       this.markAction(resolved);
+       return;
+     }
++    const pages=args.pages??1;
++    if(this.target==="mac") {
++      if (!Number.isFinite(pages)||pages<=0||pages>50) throw invalidParams("native scroll pages must be positive and no greater than 50");
++      if(args.element_index!==undefined&&!Number.isInteger(pages)) {
++        throw new OpenSkyError("Fractional native pages currently require screenshot coordinates; no input sent", "unsupported_option");
++      }
++    }
+     if (typeof args.element_index !== "number") await this.requireUsableInputWindow(resolved);
+     const payload: Record<string, unknown> = {
+       pid: resolved.pid,
+       window_id: resolved.windowId,
+       direction,
+-      by: "page",
+-      amount: args.pages ?? 1,
++      // The native coordinate API carries page units without converting them
++      // to integer wheel notches. Legacy indexed and non-Mac routes retain theirs.
++      ...(this.target==="mac"&&typeof args.x==="number"?{pages}:{by:"page",amount:pages}),
+     };
+     if (typeof args.element_index === "number") {
+       Object.assign(payload, this.elementTarget(resolved, args.element_index));
+@@ -2648,10 +2661,24 @@ export class OpenSky implements OpenSkyApi {
+         "native_observation_bindings_unavailable", { delivery: "not_dispatched" },
+       );
+     }
++    const collectedElementCount = rawElements.length;
++    // Hidden menu/collection rows still count against identifier uniqueness.
++    // Only this native collection can establish the witness, never persisted
++    // driver input or the reduced display inventory.
++    const identityCollectionComplete = structured.degraded !== true && structured.truncated !== true
++      && structured.nodes_pending === 0
++      && structured.total_element_count === collectedElementCount
++      && structured.returned_element_count === collectedElementCount;
++    const identifierCounts = new Map<string, number>();
++    for (const element of rawElements) if (element.identifier) {
++      identifierCounts.set(element.identifier, (identifierCounts.get(element.identifier) ?? 0) + 1);
++    }
++    rawElements = rawElements.map(element => ({...element,
++      refetchIdentifierUnique: identityCollectionComplete && !!element.identifier && identifierCounts.get(element.identifier) === 1,
++    }));
+     const menuCapabilities = this.target === "mac"
+       ? projectClosedMenuActions(rawTree, rawElements) : { tree: rawTree, elements: rawElements };
+     rawElements = menuCapabilities.elements;
+-    const collectedElementCount = rawElements.length;
+     const sanitized = sanitizeTreeText(menuCapabilities.tree, rawElements);
+     const collection = this.target === "mac" && options.collectionScope !== "all" && options.maxDepth === undefined && resolved.contentScope !== "web"
+       ? projectNativeCollectionRows(sanitized, rawElements, structured.native_collections)
+@@ -3102,14 +3129,24 @@ export class OpenSky implements OpenSkyApi {
+     resolved: ResolvedApp, elementIndex: number, previous: StoredSnapshot,
+   ): Promise<Record<string, unknown> | undefined> {
+     const key = windowKey(resolved);
++    const pid = resolved.pid, windowId = resolved.windowId;
++    const decide = (event:RecoveryDiagnostic) => { try { this.onRecovery?.(event); } catch { /* Diagnostics do not authorize or interrupt input. */ } };
++    const refuse = (decision:RecoveryDiagnostic["decision"], changedFields?:RecoveryDiagnostic["changedFields"]) => {
++      decide({decision,...(changedFields?.length ? {changedFields} : {})});return undefined;
++    };
+     const original = previous.elements.find(element => element.element_index === elementIndex);
+     const eligible = (element: SnapshotElement) => element.role === "AXButton"
+       && element.enabled !== false && element.readOnly !== true
+       && element.actions?.includes("AXPress") === true;
+-    if (!original?.identifier || !eligible(original) || !resolved.windowId
++    if (!original?.identifier || original.refetchIdentifierUnique !== true || !eligible(original) || !resolved.windowId
+       || previous.elements.filter(element => element.identifier === original.identifier).length !== 1
+-      || this.memory.trees[key] !== previous) return undefined;
++      ) return refuse("ineligible_target");
++    if (this.memory.trees[key] !== previous) return refuse("snapshot_changed");
++    const originalIdentity = normalizeRefetchIdentity(original.refetchIdentity);
++    if (!readyRefetchIdentity(originalIdentity)) return refuse("identity_unavailable");
+     await this.requireUsableInputWindow(resolved);
++    if (resolved.pid !== pid || resolved.windowId !== windowId) return refuse("window_changed");
++    if (this.memory.trees[key] !== previous) return refuse("snapshot_changed");
+     const snapshot = await this.snapshotWindow(resolved, { includeScreenshot: false });
+     // Mac currently publishes elements_complete=false even for uncapped
+     // walks. Require all discovered nodes returned and no explicit cap marker;
+@@ -3117,23 +3154,25 @@ export class OpenSky implements OpenSkyApi {
+     if (snapshot.degraded || snapshot.totalElementCount === undefined
+       || snapshot.totalElementCount !== snapshot.returnedElementCount
+       || snapshot.tree.includes("AX tree truncated") || !snapshot.snapshotId
+-      || this.memory.trees[key] !== previous) return undefined;
++      || snapshot.rawElementCount !== snapshot.returnedElementCount) return refuse("incomplete_snapshot");
++    if (resolved.pid !== pid || resolved.windowId !== windowId || snapshot.pid !== pid || snapshot.windowId !== windowId) return refuse("window_changed");
++    if (this.memory.trees[key] !== previous) return refuse("snapshot_changed");
+     const matches = snapshot.elements.filter(element => element.identifier === original.identifier);
+-    if (matches.length !== 1) return undefined;
++    if (matches.length !== 1 || matches[0]!.refetchIdentifierUnique !== true) return refuse("ambiguous_identifier");
+     const current = matches[0]!;
+-    const sameFrame = original.frame && current.frame && original.frame.w > 0 && original.frame.h > 0
+-      && ["x", "y", "w", "h"].every(field =>
+-        original.frame![field as keyof NonNullable<SnapshotElement["frame"]>] ===
+-        current.frame![field as keyof NonNullable<SnapshotElement["frame"]>]);
+-    if (!eligible(current) || current.label !== original.label || !sameFrame
+-      || current.element_index !== elementIndex || !current.element_token) return undefined;
++    if (!eligible(current) || !current.element_token) return refuse("current_target_unavailable");
++    if (!readyRefetchIdentity(current.refetchIdentity)) return refuse("identity_unavailable");
++    const changedFields = refetchIdentityKeys.filter(field => JSON.stringify(originalIdentity.attributes[field]) !== JSON.stringify(current.refetchIdentity!.attributes[field]));
++    if (changedFields.length) return refuse("identity_changed",changedFields);
+     this.memory.trees[key] = {
+       tree: snapshot.tree, elements: snapshot.elements, snapshotId: snapshot.snapshotId,
+       observationBaseline: previous.observationBaseline ?? {
+         tree: previous.tree, elements: previous.elements, viewKind: previous.viewKind,
+       },
+     };
+-    return this.elementTarget(resolved, elementIndex);
++    const target = this.elementTarget(resolved, current.element_index);
++    decide({decision:"rebound",moved:JSON.stringify(original.frame)!==JSON.stringify(current.frame)});
++    return target;
+   }
+ 
+   private browserElement(resolved: ResolvedApp, elementIndex: number, action: string): SnapshotElement {
+@@ -3974,6 +4013,30 @@ export function windowScore(window: Record<string, unknown>): number {
+   return score;
+ }
+ 
++function normalizeRefetchIdentity(value:unknown):RefetchIdentity|undefined {
++  const identity=asRecord(value), attributes=asRecord(identity?.attributes);
++  if(identity?.version!==1||!attributes)return undefined;
++  const normalized={} as RefetchIdentity["attributes"];
++  for(const field of refetchIdentityKeys){
++    const attribute=asRecord(attributes[field]);
++    if(!attribute)return undefined;
++    if(attribute.state==="unsupported"||attribute.state==="no_value")normalized[field]={state:attribute.state};
++    else if(attribute.state==="unavailable"){
++      if(attribute.code!==undefined&&!Number.isSafeInteger(attribute.code))return undefined;
++      normalized[field]={state:"unavailable",...(attribute.code!==undefined?{code:attribute.code as number}:{})};
++    } else if(attribute.state==="value"){
++      const kinds=field==="value"?["string","number","boolean"]:field==="url"?["string","url"]:["string"];
++      if(typeof attribute.value!=="string"||Buffer.byteLength(attribute.value,"utf8")>4096||!kinds.includes(String(attribute.kind)))return undefined;
++      normalized[field]={state:"value",kind:attribute.kind as "string"|"number"|"boolean"|"url",value:attribute.value};
++    } else return undefined;
++  }
++  return {version:1,attributes:normalized};
++}
++
++function readyRefetchIdentity(value:RefetchIdentity|undefined):value is RefetchIdentity {
++  return value!==undefined&&refetchIdentityKeys.every(field=>value.attributes[field].state!=="unavailable");
++}
++
+ function normalizeElements(value: unknown): SnapshotElement[] {
+   return asArray<Record<string, unknown>>(value).flatMap((item) => {
+     if (typeof item.element_index !== "number") return [];
+@@ -3984,6 +4047,7 @@ function normalizeElements(value: unknown): SnapshotElement[] {
+         element_token: optionalString(item.element_token),
+         nativeObjectId: optionalString(item.native_object_id),
+         role: optionalString(item.role),
++        refetchIdentity: normalizeRefetchIdentity(item.refetch_identity),
+         label: optionalString(item.label),
+         labelSource: optionalString(item.label_source),
+         value: scalarText(item.value),
+diff --git a/src/types.ts b/src/types.ts
+index e9d14f0..7c9731f 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -346,6 +346,18 @@ export interface BrowserBinding {
+   };
+ }
+ 
++export const refetchIdentityKeys = ["role", "subrole", "roleDescription", "title", "description", "value", "valueDescription", "help", "identifier", "url", "placeholderValue"] as const;
++export type RefetchIdentityKey = typeof refetchIdentityKeys[number];
++export type RefetchAttribute = {state:"value";kind:"string"|"number"|"boolean"|"url";value:string}
++  | {state:"unsupported"|"no_value"} | {state:"unavailable";code?:number};
++export interface RefetchIdentity {version:1;attributes:Record<RefetchIdentityKey,RefetchAttribute>}
++export type RecoveryDecision = "ineligible_target"|"identity_unavailable"|"snapshot_changed"|"window_changed"|"incomplete_snapshot"|"ambiguous_identifier"|"identity_changed"|"current_target_unavailable"|"rebound";
++export interface RecoveryDiagnostic {
++  decision:RecoveryDecision;
++  changedFields?:RefetchIdentityKey[];
++  moved?:boolean;
++}
++
+ export interface SnapshotElement {
+   element_index: number;
+   /** Current helper index; element_index is OpenSky's stable public index. */
+@@ -361,6 +373,10 @@ export interface SnapshotElement {
+   /** Driver-reported semantic frame provenance (for example main or oopif). */
+   browserFrame?: string;
+   role?: string;
++  /** Raw typed native matching evidence; display labels never replace these fields. */
++  refetchIdentity?:RefetchIdentity;
++  /** Computed from all collected native rows before presentation filtering; never inherited from driver input. */
++  refetchIdentifierUnique?: boolean;
+   label?: string;
+   /** Driver provenance of the display label fallback: title, description, value or identifier. */
+   labelSource?: string;
+@@ -422,6 +438,8 @@ export interface OpenSkyCapabilities {
+ }
+ 
+ export interface OpenSkyOptions {
++  /** Bounded recovery decisions without raw attributes. Observer errors cannot affect input. */
++  onRecovery?:(event:RecoveryDiagnostic)=>void;
+   /** Injected clients remain caller-owned and are never disposed by OpenSky. */
+   driver?: DriverClient;
+   /** Experimental persistent MCP; CLI remains the default until platform acceptance. */

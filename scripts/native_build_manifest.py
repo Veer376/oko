@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Bind the packaged binary to the exact reviewed native source diff."""
+import hashlib
+import json
+import argparse
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parent.parent
+
+def source_identity():
+    source = ROOT/'vendor/cua'
+    untracked = subprocess.check_output(['git','-C',str(source),'ls-files','--others','--exclude-standard'])
+    if untracked:
+        raise SystemExit('Untracked native source is not represented by the recorded patch; preserve and record it before building.')
+    head = subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip()
+    diff = subprocess.check_output(['git','-C',str(source),'diff','--binary','--no-ext-diff','--no-textconv','HEAD'])
+    return {'commit':head,'diff_sha256':hashlib.sha256(diff).hexdigest(),'rust':'1.99.1','macos_deployment_target':'14.0'}
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    phase = parser.add_mutually_exclusive_group(required=True)
+    phase.add_argument('--begin', action='store_true')
+    phase.add_argument('--finish', action='store_true')
+    args = parser.parse_args()
+    output = ROOT/'build/native'
+    output.mkdir(parents=True, exist_ok=True)
+    baseline = output/'source-at-build-start.json'
+    manifest_path = output/'manifest.json'
+    if args.begin:
+        manifest_path.unlink(missing_ok=True)
+        baseline.write_text(json.dumps(source_identity(),indent=2)+'\n')
+        return
+    if not baseline.is_file():
+        raise SystemExit('No native build source baseline; run build-native.sh.')
+    expected = json.loads(baseline.read_text())
+    if source_identity() != expected:
+        manifest_path.unlink(missing_ok=True)
+        raise SystemExit('Native source changed during build; no installable manifest was written. Rebuild from frozen sources.')
+    binary = ROOT/'build/native/release/cua-driver'
+    manifest = {'source':expected,'binary_sha256':hashlib.file_digest(binary.open('rb'),'sha256').hexdigest()}
+    manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
+
+if __name__ == '__main__': main()

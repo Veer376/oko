@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "expires_after": "4h",
+  "idle_timeout": "30m",
+  "resources": {
+    "apps": [
+      {
+        "bundle_id": "dev.macvoicecompanion.computeruse.fixture",
+        "launch": true,
+        "windows": "all",
+        "terminate": "deny"
+      }
+    ],
+    "clipboard": {
+      "read": [
+        "text",
+        "types"
+      ],
+      "write": [
+        "text"
+      ]
+    },
+    "desktop": {
+      "display": true
+    }
+  },
+  "allow": {
+    "tools": [
+      "start_session",
+      "end_session",
+      "get_session",
+      "list_apps",
+      "list_windows",
+      "get_window_state",
+      "get_accessibility_tree",
+      "check_permissions",
+      "health_report",
+      "get_config",
+      "set_value",
+      "select_text",
+      "type_text",
+      "press_key",
+      "hotkey",
+      "click",
+      "double_click",
+      "right_click",
+      "scroll",
+      "drag",
+      "native_paste",
+      "invoke_menu",
+      "launch_app"
+    ]
+  }
+}
