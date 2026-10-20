@@ -7,3 +7,8 @@ xcuserdata/
 *.xcresult
 *.app
 *.profraw
+
+# Generated Python caches
+__pycache__/
+*.py[cod]
+
