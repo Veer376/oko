@@ -19,6 +19,9 @@ targets:
       - path: Sources
       - path: Resources
         buildPhase: resources
+        excludes:
+          - "**/__pycache__/**"
+          - "**/*.pyc"
     dependencies:
       - package: MarkdownUI
         product: MarkdownUI

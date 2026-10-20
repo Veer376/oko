@@ -1,0 +1,25 @@
+{
+  "status": "incompatible",
+  "testedRuntime": "mlx-audio==0.5.9",
+  "checkpointRevision": "8ee4e917e76c0f0bd3d0e1f5355c2a8074c0988e",
+  "required": {
+    "n_embd": 768,
+    "n_layer": 12,
+    "n_head": 12
+  },
+  "installedRuntime": {
+    "n_embd": 1024,
+    "n_layer": 24,
+    "n_head": 16
+  },
+  "currentUpstream": {
+    "n_embd": 1024,
+    "n_layer": 24,
+    "n_head": 16
+  },
+  "currentUpstreamCommit": "4510ba631faf5676b2bf4633161756664d154e28",
+  "reason": "Runtime T3 calls create_gpt2_config() without Nano configuration. Constructor and from_local select Turbo. Model card requires unavailable accompanying runtime/converter fixes.",
+  "quantizedVariant": "No compatible Nano MLX quantized candidate found in the recorded Hugging Face search.",
+  "weightsDownloaded": false,
+  "attemptedSynthesis": false
+}

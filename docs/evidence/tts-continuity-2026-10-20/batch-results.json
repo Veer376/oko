@@ -1,0 +1,18 @@
+[
+  {
+    "sample": "sentence",
+    "mode": "batch",
+    "phrases": 1,
+    "audioSeconds": 6.1575,
+    "generationSeconds": 1.574392791999344,
+    "path": "/private/tmp/companion-continuity-samples/sentence-batch.wav"
+  },
+  {
+    "sample": "long",
+    "mode": "batch",
+    "phrases": 3,
+    "audioSeconds": 12.9525,
+    "generationSeconds": 2.770095792000575,
+    "path": "/private/tmp/companion-continuity-samples/long-batch.wav"
+  }
+]

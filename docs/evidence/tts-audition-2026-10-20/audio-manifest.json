@@ -1,0 +1,44 @@
+{
+  "nano-1.wav": {
+    "sha256": "174c8ddfbc9e098a618af6fa30ca9b306a2caeb486368354da70d55ca15610ad",
+    "sampleRate": 24000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "frames": 665280
+  },
+  "kokoro-2.wav": {
+    "sha256": "7dfcf8c3c214bb576c5ffd1e5b126db20c990558e12250620f3b95d5c1afa7f0",
+    "sampleRate": 24000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "frames": 826200
+  },
+  "nano-2.wav": {
+    "sha256": "b8f7b14646770db74178c89380b8e65bfb8515fb8121316b60aa31fbf593a053",
+    "sampleRate": 24000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "frames": 680640
+  },
+  "kokoro-1.wav": {
+    "sha256": "af5c4d6cbdb76ee99831ec0303fb6a309353b6d8219d8026ec9633a345fb6713",
+    "sampleRate": 24000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "frames": 826200
+  },
+  "pocket-1.wav": {
+    "sha256": "f461afbd9c80f26b1a2951b1e133272ad3c37434eb25ced2e0df58f5640da36c",
+    "sampleRate": 24000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "frames": 660480
+  },
+  "pocket-2.wav": {
+    "sha256": "123519974ffdc8a8fe42f3627b8de991d30e93898b3fd723e7b5fefeaa11be32",
+    "sampleRate": 24000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "frames": 666240
+  }
+}

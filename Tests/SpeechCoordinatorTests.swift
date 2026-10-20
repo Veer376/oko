@@ -4,6 +4,32 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testLocalDeadlineRemainsWithWorkerDuringPreparationWhileRemoteKeepsWatchdog() async {
+        for timeout: Double? in [nil, 12] {
+            let provider = FakeSpeechProvider()
+            provider.firstAudioTimeout = timeout
+            var prepared: CheckedContinuation<Void, Never>?
+            var deadline: CheckedContinuation<Void, Never>?
+            var deadlineCalls = 0
+            provider.preparation = { await withCheckedContinuation { prepared = $0 } }
+            let coordinator = SpeechCoordinator(makeProvider: { provider }, onPlaying: { _ in },
+                onWarning: { _ in }, firstAudioWait: { seconds in
+                    XCTAssertEqual(seconds, 12)
+                    deadlineCalls += 1
+                    await withCheckedContinuation { deadline = $0 }
+                })
+            coordinator.begin(preload: true)
+            coordinator.complete(finalText: "A complete answer.")
+            await wait { prepared != nil }
+            if timeout != nil { await wait { deadlineCalls == 1 } }
+            XCTAssertEqual(deadlineCalls, timeout == nil ? 0 : 1)
+            XCTAssertTrue(provider.sessions[0].messages.isEmpty)
+            prepared?.resume(); prepared = nil
+            await wait { provider.sessions[0].finishCount == 1 }
+            coordinator.cancel()
+            deadline?.resume(); deadline = nil
+        }
+    }
     func testPreloadWithoutTextOrAudioAndLazyDefault() async {
         let setup = setupSpeech()
         setup.speech.begin(preload: true)
@@ -37,6 +63,25 @@ final class SpeechCoordinatorTests: XCTestCase {
         XCTAssertTrue(old.messages.isEmpty)
         XCTAssertEqual(setup.provider.sessions[1].prepareCount, 1)
         XCTAssertEqual(setup.provider.sessions[1].messages.count, 1)
+        setup.speech.cancel()
+    }
+
+    func testBoundedPolicyHoldsIncompleteTextAndCompletesWithoutIsolatedTail() async {
+        let setup = setupSpeech()
+        setup.provider.segmentationPolicy = .boundedClauses
+        setup.speech.begin()
+        let prefix = "I can help you compare these options and choose a reliable approach "
+        setup.speech.receive(delta: prefix)
+        await wait { !setup.provider.sessions.isEmpty }
+        // Explicitly wait beyond the legacy timer. A new provider policy must
+        // not manufacture a phrase merely to win first-audio latency.
+        try? await Task.sleep(for: .milliseconds(400))
+        XCTAssertTrue(setup.provider.sessions[0].messages.isEmpty)
+        setup.speech.receive(delta: "to keep the voice connected.")
+        setup.speech.complete(finalText: prefix + "to keep the voice connected.")
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[0].messages.map(\.text), [prefix + "to keep the voice connected."])
+        XCTAssertEqual(setup.provider.sessions[0].messages.first?.boundary, .sentence)
         setup.speech.cancel()
     }
 
@@ -211,6 +256,8 @@ private final class TestSpeech {
 @MainActor
 private final class FakeSpeechProvider: SpeechStreamingProvider {
     var sessions = [FakeSpeechSession]()
+    var segmentationPolicy: SpeechSegmentationPolicy = .adaptive
+    var firstAudioTimeout: Double? = 12
     var connectDelay: Duration = .zero
     var preparation: (@MainActor () async throws -> Void)?
     func connect(onAudio: @escaping @MainActor (Data) async -> Void,
@@ -227,7 +274,7 @@ private final class FakeSpeechProvider: SpeechStreamingProvider {
 
 @MainActor
 private final class FakeSpeechSession: SpeechTextSession {
-    struct Message { let text: String; let flush: Bool }
+    struct Message { let text: String; let flush: Bool; let boundary: SpeechPhrase.Boundary }
     var messages = [Message]()
     var prepareCount = 0
     var preparation: (@MainActor () async throws -> Void)?
@@ -245,7 +292,7 @@ private final class FakeSpeechSession: SpeechTextSession {
         self.onFailure = onFailure
     }
     func prepare() async throws { prepareCount += 1; try await preparation?() }
-    func send(_ text: String, flush: Bool) async throws { messages.append(.init(text: text, flush: flush)) }
+    func send(_ phrase: SpeechPhrase, flush: Bool) async throws { messages.append(.init(text: phrase.text, flush: flush, boundary: phrase.boundary)) }
     func finish() async throws { finishCount += 1 }
     func playbackFinished() { playbackFinishedCount += 1; cancel() }
     func cancel() { cancelled = true }

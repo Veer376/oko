@@ -194,7 +194,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
-    private let localSpeech = LocalSpeechProvider()
+    private let localSpeech = LocalSpeechRuntime()
+    @Published var selectedKokoroVoice: KokoroVoice = KokoroVoice(
+        rawValue: UserDefaults.standard.string(forKey: "kokoroVoice") ?? ""
+    ) ?? .heart {
+        didSet {
+            guard oldValue != selectedKokoroVoice else { return }
+            if selectedSpeechProvider == .kokoro { stopSpeech(); localSpeech.shutdown() }
+            UserDefaults.standard.set(selectedKokoroVoice.rawValue, forKey: "kokoroVoice")
+        }
+    }
     @Published var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
         rawValue: UserDefaults.standard.string(forKey: "speechProvider") ?? ""
     ) ?? .chatterbox {
@@ -207,7 +216,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var speech = SpeechCoordinator(
         makeProvider: { [unowned self] in
             switch selectedSpeechProvider {
-            case .chatterbox: localSpeech
+            case .chatterbox: ChatterboxSpeechProvider(runtime: localSpeech)
+            case .kokoro: KokoroSpeechProvider(voice: selectedKokoroVoice, runtime: localSpeech)
+            case .chatterboxNano: NanoSpeechProvider(runtime: localSpeech)
             case .elevenLabs: ElevenLabsSpeechProvider()
             }
         },

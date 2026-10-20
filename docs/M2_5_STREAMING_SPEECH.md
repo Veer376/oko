@@ -3,6 +3,10 @@
 ## Current behavior
 
 October 15 update: the menu now selects experimental local Chatterbox 4-bit or ElevenLabs; new preferences default local. See [local speech](LOCAL_TTS.md) for short-phrase native streaming, worker ownership, 30-second warm idle and setup. The ElevenLabs transport below remains available unchanged. Active narrated Codex requests now preload local weights before answer text; idle expiry remains bounded while waiting. Natural playback completion now has a separate session release callback, allowing local warm reuse while explicit cancellation always retires synthesis.
+October 20 update: Chatterbox now uses bounded sentence/clause planning with explicit continuation boundaries; ElevenLabs retains adaptive partial flushing. Both share the same speech lifecycle and player. See [local speech](LOCAL_TTS.md) for the provider layout and verification limits.
+
+October 20 provider integration: Kokoro BF16 and Nano CPU are selectable alongside Turbo and ElevenLabs; the default and existing preferences remain unchanged. All local adapters share one worker owner and the bounded sentence/clause policy. Kokoro/Nano return completed phrases progressively; Turbo retains native audio streaming. Local worker load/progress deadlines replace the remote first-audio watchdog for local providers. The PCM player and ElevenLabs transport are unchanged. See [local speech](LOCAL_TTS.md) for voice controls, explicit setup and remaining acceptance.
+
 
 The existing push-to-talk, transcription and read-only Codex loop is unchanged. Codex text deltas drive a new speech coordinator directly, independently of the existing 75 ms UI batching. Speech can begin while Codex is still generating text.
 

@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech|local-providers) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech|local-providers]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -26,14 +26,19 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-speech ]]; then
+if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-speech || "$mode" == local-providers ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject only the opt-in flag into a temporary .xctestrun next to its
   # built products. Never inject API secrets (the app reads its existing env file).
   case "$mode" in
+    local-providers)
+      flag=COMPANION_RUN_LOCAL_PROVIDERS_TEST
+      suite=LocalProviderLiveTests
+      echo "Opt-in cached Kokoro/Nano lifecycle test (local synthesis; audio discarded)."
+      ;;
     local-speech)
       flag=COMPANION_RUN_LOCAL_TTS_TEST
-      suite=LocalSpeechLiveTests
+      suite=ChatterboxLiveTests
       echo "Opt-in cached Chatterbox streaming test (local synthesis; audio discarded)."
       ;;
     live-elevenlabs)
@@ -91,7 +96,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in ComputerUseBridgeTests CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechProviderTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in ComputerUseBridgeTests CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi
@@ -100,4 +105,8 @@ else
   else
     xcodebuild test "${options[@]}" "${selectors[@]}" CODE_SIGNING_ALLOWED=NO
   fi
+fi
+
+if [[ "$mode" == automated || "$mode" == all ]]; then
+  python3 -B -m unittest discover -s Tests -p "test_*worker.py"
 fi

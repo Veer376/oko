@@ -173,6 +173,13 @@ struct MacVoiceCompanionApp: App {
                                 Text(provider.title).tag(provider)
                             }
                         }
+                        if coordinator.selectedSpeechProvider == .kokoro {
+                            Picker("Voice", selection: $coordinator.selectedKokoroVoice) {
+                                ForEach(KokoroVoice.allCases) { voice in
+                                    Text(voice.title).tag(voice)
+                                }
+                            }
+                        }
                         if let warning = coordinator.speechWarning {
                             Text(warning).font(.system(size: 11)).foregroundStyle(.orange)
                         }

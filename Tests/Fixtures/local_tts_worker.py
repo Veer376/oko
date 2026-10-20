@@ -3,6 +3,14 @@ import sys, os, json, base64, time, signal
 from pathlib import Path
 root = Path(sys.argv[1])
 mode = os.environ.get('LOCAL_TTS_FIXTURE', 'normal')
+if 'PREVIOUS_WORKER_PID' in os.environ:
+    try:
+        os.kill(int(os.environ['PREVIOUS_WORKER_PID']), 0)
+    except ProcessLookupError:
+        pass
+    else:
+        (root / 'overlap').write_text('previous worker still alive')
+        sys.exit(9)
 (root / 'started').write_text(str(os.getpid()))
 
 def emit(kind, **fields):

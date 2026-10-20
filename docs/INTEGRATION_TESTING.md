@@ -62,3 +62,7 @@ Baseline hosted-native fixture with 1,000 skills, `/fix` typing and deletion pas
 - [ ] Answer-only replies show no Worked section. Actual tools/reasoning retain it. Response controls show total turn duration, excluding queue/capture/transcription; interrupted/error state stays truthful and old unknown timings are omitted.
 
 Automated pointer/idle policies, hosted native fixtures and monotonic timing fixtures establish source behavior only. No signed application restart, desktop capture or hardware playback is part of these checks.
+
+## Cached local provider checks
+
+After explicit `python3 scripts/voice/setup.py all`, run `scripts/test-integration.sh local-providers` to exercise the installed Kokoro/Nano runtimes. It discards generated PCM and opens no microphone or speaker. Coverage includes every installed Kokoro preset, switching between models, idle retirement and first-packet cancellation. `scripts/test-integration.sh local-speech` separately checks the existing Turbo setup. These are opt-in model tests, not signed-app listening/hardware acceptance; do not infer naturalness from them.

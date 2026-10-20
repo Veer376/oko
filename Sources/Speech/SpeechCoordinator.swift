@@ -1,7 +1,7 @@
 import Foundation
 
 private enum SpeechCommand: Sendable {
-    case phrase(text: String, flush: Bool)
+    case phrase(SpeechPhrase, flush: Bool)
     case complete
 }
 
@@ -18,6 +18,7 @@ final class SpeechCoordinator {
     private let onPlaying: @MainActor (Bool) -> Void
     private let onWarning: @MainActor (String?) -> Void
     private let onFinished: @MainActor () -> Void
+    private let firstAudioWait: @MainActor (Double) async throws -> Void
 
     private(set) var turnID: UUID?
     private var input: AsyncStream<SpeechCommand>.Continuation?
@@ -35,6 +36,7 @@ final class SpeechCoordinator {
     private var playbackActive = false
     private var lengthWarningSent = false
     private var diagnosticContext: DiagnosticContext?
+    private var firstAudioTimeout: Double?
     var isPlaying: Bool { playbackActive }
     var isBusy: Bool { turnID != nil }
 
@@ -50,13 +52,15 @@ final class SpeechCoordinator {
         },
         onPlaying: @escaping @MainActor (Bool) -> Void,
         onWarning: @escaping @MainActor (String?) -> Void,
-        onFinished: @escaping @MainActor () -> Void = {}
+        onFinished: @escaping @MainActor () -> Void = {},
+        firstAudioWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
     ) {
         self.makeProvider = makeProvider
         self.makePlayer = makePlayer
         self.onPlaying = onPlaying
         self.onWarning = onWarning
         self.onFinished = onFinished
+        self.firstAudioWait = firstAudioWait
     }
 
     func begin(context: DiagnosticContext? = nil, preload: Bool = false) {
@@ -66,14 +70,16 @@ final class SpeechCoordinator {
         diagnosticContext = context; diagnosticContext?.playbackID = id
         diagnostic("synthesisStarted", outcome: .started)
         if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
-        text = SpeechTextSegmenter()
+        let provider = makeProvider()
+        firstAudioTimeout = provider.firstAudioTimeout
+        text = SpeechTextSegmenter(policy: provider.segmentationPolicy)
         onWarning(nil)
         let (stream, continuation) = AsyncStream<SpeechCommand>.makeStream()
         input = continuation
         senderTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let sink = try await makeProvider().connect(
+                let sink = try await provider.connect(
                     onAudio: { [weak self] data in await self?.acceptAudio(data, id: id) },
                     onFinished: { [weak self] in self?.remoteFinished(id: id) },
                     onFailure: { [weak self] reason in self?.fail(reason, id: id) }
@@ -91,8 +97,8 @@ final class SpeechCoordinator {
                 for await command in stream {
                     guard turnID == id, !Task.isCancelled else { break }
                     switch command {
-                    case .phrase(let text, let flush):
-                        try await sink.send(text, flush: flush)
+                    case .phrase(let phrase, let flush):
+                        try await sink.send(phrase, flush: flush)
                     case .complete:
                         try await sink.finish()
                         guard self.turnID == id, !Task.isCancelled else { return }
@@ -118,6 +124,7 @@ final class SpeechCoordinator {
             // Speech has a fixed per-turn budget; never keep buffering unbounded LLM output.
             onWarning("Spoken response is limited in length. The full text remains available.")
         }
+        guard text.policy == .adaptive else { return }
         if !segments.isEmpty {
             wordTimer?.cancel()
             wordTimer = nil
@@ -156,10 +163,11 @@ final class SpeechCoordinator {
             firstPhraseSent = true
             // The first sentence forces prompt audio; later phrases use the
             // provider's continuity schedule until final completion.
-            input?.yield(.phrase(text: phrase.text, flush: isFirst))
-            if isFirst {
+            input?.yield(.phrase(phrase, flush: isFirst))
+            if isFirst, let timeout = firstAudioTimeout {
+                let wait = firstAudioWait
                 firstAudioTimer = Task { [weak self] in
-                    do { try await Task.sleep(for: .seconds(12)) }
+                    do { try await wait(timeout) }
                     catch { return }
                     guard let self, self.turnID == id, !self.receivedAudio else { return }
                     self.fail(.timedOut, id: id)

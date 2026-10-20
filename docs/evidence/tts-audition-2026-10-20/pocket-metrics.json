@@ -1,0 +1,45 @@
+{
+  "model": "pocket",
+  "checkpoint": "english_2026-09_2",
+  "packageVersion": "4.0.0",
+  "torchVersion": "2.14.1",
+  "voice": "alba preset",
+  "device": "cpu",
+  "threads": 4,
+  "loadSeconds": 2.214795124999,
+  "loadedMemoryBytes": {
+    "resident": 684605440,
+    "footprint": 743163272
+  },
+  "peakSampledBytes": {
+    "resident": 899956736,
+    "footprint": 904709704
+  },
+  "runs": [
+    {
+      "file": "pocket-1.wav",
+      "firstAudioSeconds": 0.0471556660013448,
+      "generationSeconds": 2.9572525000003225,
+      "audioSeconds": 27.52,
+      "rtf": 0.1074583030523373,
+      "chunks": 342,
+      "postRunMemoryBytes": {
+        "resident": 863354880,
+        "footprint": 904562224
+      }
+    },
+    {
+      "file": "pocket-2.wav",
+      "firstAudioSeconds": 0.026288707998901373,
+      "generationSeconds": 2.9869128329992236,
+      "audioSeconds": 27.76,
+      "rtf": 0.10759772453167231,
+      "chunks": 347,
+      "postRunMemoryBytes": {
+        "resident": 863174656,
+        "footprint": 904545840
+      }
+    }
+  ],
+  "paragraph": "Okay, I found the issue in the request handler. We were rebuilding the cache every time a response arrived. That made the interface feel slow, even though the server was doing fine. I also caught a race condition between cancellation and the next request. The fix is pretty small: keep one worker, validate the JSON, and ignore stale callbacks. Before we ship it, I want to check memory pressure and run the same test a few more times. If the numbers stay steady, we can merge it and get back to building the useful stuff."
+}
