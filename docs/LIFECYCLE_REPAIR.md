@@ -1,6 +1,6 @@
 # Expiry, cleanup and recovery repair — 2026-10-20
 
-Status: implemented and tested in a staged signed helper/runtime pair. Personal installation has **not** been replaced because its legacy cleanup evidence is incomplete.
+Status: installed and running after a verified Mac reboot retired the legacy processes. Matching signed helper/runtime release `dc80b091c3ff306308dd` and the signed Companion are active; existing macOS permissions and saved native scope are preserved.
 
 ## Ownership and behavior
 
@@ -31,10 +31,12 @@ Shell remains unrestricted. These are managed-runtime guarantees, not enforcemen
 
 Automated coverage includes valid reuse, idle/absolute expiry, saved grants, denial/revocation/malformed policy/missing TCC, current versus foreign reservations, native pending/partial cleanup, serialized cleanup retry, late acknowledgements, permanent failure, old callbacks, stale contexts, two-client admission, crash/lost-channel fences and text-only retirement. These checks establish the tested boundaries; they do not establish all real-application effects or performance/reference parity.
 
-## Rollout blocker and remaining acceptance
+## Installed rollout and remaining acceptance
 
-The personal helper is a legacy build. Its failed connection reservation names PID 92403, which is gone; live native inventory is empty, but that helper does not expose cleanup-hook completion. The repair does not delete this reservation, restart the helper or replace its bundle on that evidence alone. The existing personal helper and installed runtime are left paired at their prior versions. Chrome's new saved native scope is pending there.
+The legacy cleanup blocker was resolved by a verified kernel boot-session change, not by assuming that a missing PID proved cleanup. Previous helper state, reservations, runtime profile and signed apps were archived under the private `checkpoints/post-reboot-51b0339a-aad5-40a5-9097-7325448d458d` directory before replacement. Deployment evidence: `research/evidence/lifecycle-repair/post-reboot-deployment.json`.
 
-The signed candidate is staged at `build/package/Companion Computer Use.app`; the runtime snapshot/profile is under `/tmp/ccu-lifecycle-acceptance/installed`. The latest signed Companion candidate is `/tmp/companion-lifecycle-signed/Build/Products/Debug/MacVoiceCompanion.app`.
+Matching release `dc80b091c3ff306308dd` is installed. Native authorization is valid; Accessibility and screen recording are granted; Chrome and the disposable fixture are in the saved native scope. Production expiry limits and designated signing requirements are unchanged.
 
-After legacy retirement is established, install the matching helper/runtime together, then complete actual signed Companion Stop/Force Stop/Reconnect and fresh-request acceptance. The successful MCP host harness does not substitute for that GUI test. Automatic recovery from a crashed owner remains unavailable when independent native/browser retirement proof is missing. Browser profile repair, authorization popup and stronger shell enforcement remain separate follow-ups.
+Actual installed Companion acceptance observed a fixture mutation, clicked Companion's Stop, independently confirmed no later mutation, and completed a fresh native request. The sibling fixture remained unchanged, native sessions and unresolved cleanup reached zero, and desktop admission released. The owned disposable fixture was stopped. Evidence: `research/evidence/lifecycle-repair/post-reboot-signed/report.json`. The built-in UI harness operated only Companion's controls; Companion's own `companion_js` performed target mutations. An earlier attempt timed out before the Stop click and is retained as an invalid Stop experiment.
+
+Actual Force Stop and Reconnect buttons have not been separately exercised on this installed GUI build; automated lifecycle cases passed. A later double-click Stop trial produced only a Stop diagnostic, so it does not establish Force Stop. Automatic recovery from a crashed owner remains unavailable when independent native/browser retirement proof is missing. Browser profile repair, authorization popup and stronger shell enforcement remain separate follow-ups. The existing external model proxy was restarted without credential or model-selection changes; no proxy startup service was added.
