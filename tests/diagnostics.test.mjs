@@ -155,3 +155,10 @@ test('CLI close health permits only bounded counters and never follows marker sy
   const outside=join(dir,'outside');await writeFile(outside,'PRIVATE');await rm(marker);await symlink(outside,marker);
   out=inspect();assert.equal(out.status,0,out.stderr);assert.equal(JSON.parse(out.stdout).readErrors,1);assert.ok(!out.stdout.includes('PRIVATE'));
 });
+
+test('host retirement reasons survive the metadata journal and read-only inspector without authority values',async t=>{
+ const dir=await base(t),journal=new DiagnosticJournal(dir,identity);
+ for(const reason of ['host_stop','host_turn_end','host_expired','host_disconnect'])journal.record({event:'revoke',reason,lease:'SECRET',turnId:'SECRET'});
+ await journal.close();const result=spawnSync('python3',['scripts/diagnostics.py','--directory',dir,'inspect','--run',journal.health().runId],{encoding:'utf8'});
+ assert.equal(result.status,0,result.stderr);assert.doesNotMatch(result.stdout,/SECRET|lease|turnId/);assert.deepEqual(JSON.parse(result.stdout).records.map(x=>x.reason),['host_stop','host_turn_end','host_expired','host_disconnect']);
+});

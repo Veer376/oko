@@ -4,6 +4,7 @@ import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {CuaDriverClient} from 'opensky-cua';
+import {DaemonSocketDriverClient} from '../dist/daemon-driver.js';
 import {OpenSkyProvider} from '../dist/provider.js';
 import {createServer} from '../dist/server.js';
 import {readFile,writeFile,appendFile,mkdir,chmod,readdir,open,unlink} from 'node:fs/promises';
@@ -19,7 +20,8 @@ const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const write=(p,v)=>writeFile(p,JSON.stringify(v,null,2)+'\n');
 if(process.argv.includes('--server')){
  const log=arg('--native-log');if(!log)throw new Error('Exact native log required');
- const raw=new CuaDriverClient({...config,env:{...process.env,CUA_HOME:config.homeDir},autoStart:false,autoInstall:false,timeoutMs:null});
+ const Driver=process.argv.includes('--daemon-native')?DaemonSocketDriverClient:CuaDriverClient;
+ const raw=new Driver({...config,env:{...process.env,CUA_HOME:config.homeDir},autoStart:false,autoInstall:false,timeoutMs:null});
  const driver={sessionOwnership:raw.sessionOwnership,status:()=>raw.status(),async call(tool,args){
   const started=performance.now();let value,failure;
   try{value=await raw.call(tool,args);return value;}catch(error){failure=true;throw error;}

@@ -8,6 +8,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID,createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {settledObservation} from './lib/settled-observation.mjs';
 if(!process.argv.includes('--run'))throw new Error('Use --run for disposable native gesture acceptance');
 const root=dirname(dirname(fileURLToPath(import.meta.url))),configPath=join(root,'build/fixture-runtime.json'),config=JSON.parse(await readFile(configPath,'utf8'));
 const directory=join(root,'research/evidence/native-gestures',new Date().toISOString().replaceAll(':','-')+'-'+randomUUID());await mkdir(join(directory,'artifacts'),{recursive:true});
@@ -20,9 +21,9 @@ const oracleDir=join(root,'research/evidence/native-fixture'),oracle=async()=>JS
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitFor(predicate,label){for(let i=0;i<160;i++){const value=await oracle();if(predicate(value))return value;await pause(50);}throw new Error('Timed out: '+label);}
 async function command(action){const id=randomUUID();await writeFile(join(oracleDir,'command.json'),JSON.stringify({id,action,window:0}));return waitFor(s=>s.lastCommand===id,action);}
-const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket},stderr:'pipe'});
+const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket,COMPANION_CUA_NATIVE_TRANSPORT:config.nativeTransport??'cli'},stderr:'pipe'});
 const client=new Client({name:'native-gesture-acceptance',version:'0.1.0'},{capabilities:{}}),cells=[],checks=[];let images=0,failure;
-async function cell(code,label){const result=await client.callTool({name:'js',arguments:{code,timeout_ms:30000}},undefined,{timeout:35000});cells.push({label,code,result});for(const block of result.content??[])if(block.type==='image')await writeFile(join(directory,`image-${++images}.png`),Buffer.from(block.data,'base64'));assert.equal(!!result.isError,false,label);return result;}
+async function cell(code,label){const startedWall=Date.now(),started=performance.now();const result=await client.callTool({name:'js',arguments:{code,timeout_ms:30000}},undefined,{timeout:35000});cells.push({label,code,result,startedWall,returnedWall:Date.now(),elapsedMs:performance.now()-started});for(const block of result.content??[])if(block.type==='image')await writeFile(join(directory,`image-${++images}.png`),Buffer.from(block.data,'base64'));assert.equal(!!result.isError,false,label);return result;}
 try{
  await command('showGestures');const initial=await waitFor(s=>s.gestures.visible&&s.gestures.key,'gesture window key');assert.equal(initial.gestures.held,false);
  await client.connect(transport);
@@ -34,18 +35,20 @@ try{
  await command('observeMouse');
  const beforeScroll=await oracle();
  await cell('await app.scroll([width*0.5,height*0.3],"down",1);','scroll-down-one-page');
- const scrolled=await waitFor(s=>s.gestures.scrollY>beforeScroll.gestures.scrollY,'independent scroll offset advances');
+ const pageSettlement=await settledObservation(oracle,s=>s.gestures.scrollY,beforeScroll.gestures.scrollY+beforeScroll.gestures.windowHeight);
+ const scrolled=pageSettlement.state;
  assert.equal(scrolled.gestures.scrollY-beforeScroll.gestures.scrollY,beforeScroll.gestures.windowHeight,'One coordinate page equals the observed full-window logical height');
  assert.equal(scrolled.mouseEventsDropped,0,'Mouse capture must not overflow');
  assert.deepEqual(scrolled.windows.map(w=>w.text),initial.windows.map(w=>w.text));
- checks.push({scenario:'coordinate-page-matches-reference-window-height',status:'pass',before:beforeScroll,after:scrolled});
+ checks.push({scenario:'coordinate-page-matches-reference-window-height',status:'pass',before:beforeScroll,after:scrolled,settlement:pageSettlement});
  await cell('await app.scroll([width*0.5,height*0.3],"up",5);','reset-before-half-page');
  await waitFor(s=>s.gestures.scrollY===0,'viewport reset for half page');
  const beforeHalf=await oracle();
  await cell('await app.scroll([width*0.5,height*0.3],"down",0.5);','fractional-half-page');
- const half=await waitFor(s=>s.gestures.scrollY>0,'half page effect');
+ const halfSettlement=await settledObservation(oracle,s=>s.gestures.scrollY,Math.round(beforeHalf.gestures.windowHeight*0.5));
+ const half=halfSettlement.state;
  assert.equal(half.gestures.scrollY,Math.round(beforeHalf.gestures.windowHeight*0.5));
- checks.push({scenario:'coordinate-half-page-preserves-fraction',status:'pass',before:beforeHalf,after:half});
+ checks.push({scenario:'coordinate-half-page-preserves-fraction',status:'pass',before:beforeHalf,after:half,settlement:halfSettlement});
  await cell('await app.getAXStateAndScreenshot({disableDiffing:true});','observe-after-scroll');
  const beforeDrag=await oracle();
  await cell('await app.drag([width*0.2,height*0.82],[width*0.7,height*0.82]);','drag-within-pad');

@@ -1,5 +1,5 @@
 diff --git a/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs b/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs
-index f989f2568..a98a1925b 100644
+index f989f2568..d2f3371e4 100644
 --- a/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs
 +++ b/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs
 @@ -36,6 +36,10 @@ tokio::task_local! {
@@ -13,7 +13,7 @@ index f989f2568..a98a1925b 100644
  }
  
  /// Return the immutable authorization context bound to the current dispatch.
-@@ -48,6 +52,92 @@ pub(crate) fn current_dispatch_authorization_context(
+@@ -48,6 +52,114 @@ pub(crate) fn current_dispatch_authorization_context(
      DISPATCH_AUTHORIZATION_CONTEXT.try_with(Arc::clone).ok()
  }
  
@@ -70,6 +70,28 @@ index f989f2568..a98a1925b 100644
 +        Self { scopes }
 +    }
 +
++    /// Resource ownership only: never derives authority from public labels.
++    /// Nested work belongs to every canonical lifecycle that delegated it.
++    pub fn belongs_to_session(&self, session_id: &str) -> bool {
++        self.scopes.iter().any(|scope| scope.runtime_session.as_deref() == Some(session_id))
++    }
++
++    /// Match a runtime's opaque owner for synchronous resource teardown.
++    pub fn belongs_to_runtime(&self, runtime_scope: &str) -> bool {
++        self.scopes.iter().any(|scope| scope.context.runtime_scope_key() == runtime_scope)
++    }
++
++    /// Observations may be consumed only by the same innermost canonical
++    /// session. Unbound legacy calls share only the unbound legacy slot.
++    pub fn same_owner(&self, other: &Self) -> bool {
++        match (self.scopes.last(), other.scopes.last()) {
++            (Some(a), Some(b)) => a.runtime_session == b.runtime_session
++                && a.context.runtime_scope_key() == b.context.runtime_scope_key(),
++            (None, None) => true,
++            _ => false,
++        }
++    }
++
 +    pub fn check(&self) -> Result<(), DispatchRevoked> {
 +        // Every ancestor owns its own immutable authorization context and
 +        // private lifecycle. Ending/revoking an outer action must also fence
@@ -106,7 +128,7 @@ index f989f2568..a98a1925b 100644
  #[doc(hidden)]
  pub fn current_dispatch_runtime_scope() -> Option<String> {
      DISPATCH_RUNTIME_SCOPE
-@@ -1265,13 +1355,62 @@ impl ToolRegistry {
+@@ -1265,13 +1377,62 @@ impl ToolRegistry {
          serde_json::from_value(scope.get("fingerprint")?.clone()).ok()
      }
  
@@ -174,7 +196,7 @@ index f989f2568..a98a1925b 100644
          let result = tool.invoke(serde_json::json!({})).await;
          let Some(app) = result
              .structured_content
-@@ -1283,13 +1422,14 @@ impl ToolRegistry {
+@@ -1283,13 +1444,14 @@ impl ToolRegistry {
                      .find(|app| app.get("pid").and_then(Value::as_i64) == Some(pid))
              })
          else {
@@ -190,7 +212,7 @@ index f989f2568..a98a1925b 100644
      }
  
      /// Content-free authorization status for this exact runtime.
-@@ -2209,11 +2349,6 @@ impl ToolRegistry {
+@@ -2209,11 +2371,6 @@ impl ToolRegistry {
          } else {
              None
          };
@@ -202,7 +224,7 @@ index f989f2568..a98a1925b 100644
  
          // Reserve and capture the turn before dispatch so recorded evidence
          // shows the application immediately before the action changed it.
-@@ -2249,6 +2384,45 @@ impl ToolRegistry {
+@@ -2249,6 +2406,45 @@ impl ToolRegistry {
          } else {
              None
          };
@@ -248,7 +270,7 @@ index f989f2568..a98a1925b 100644
          let pending_turn = should_record
              .then(|| {
                  // Use the same trusted identities the recording owner was minted from.
-@@ -2286,9 +2460,17 @@ impl ToolRegistry {
+@@ -2286,9 +2482,17 @@ impl ToolRegistry {
          // Desktop pixels read off a capped get_desktop_state image are mapped
          // back to the uncapped capture before any platform interprets them.
          crate::desktop_capture_scale::map_desktop_args(&mut args);
@@ -267,7 +289,7 @@ index f989f2568..a98a1925b 100644
          )
          .await;
          match resolved_name {
-@@ -2607,7 +2789,9 @@ impl ToolRegistry {
+@@ -2607,7 +2811,9 @@ impl ToolRegistry {
  
          if context.capability_manifest().is_some() {
              if let Some(pid) = resource.get("pid").and_then(Value::as_i64) {
@@ -278,7 +300,7 @@ index f989f2568..a98a1925b 100644
              }
          }
          self.protected_resource_grants
-@@ -2711,7 +2895,9 @@ impl ToolRegistry {
+@@ -2711,7 +2917,9 @@ impl ToolRegistry {
  
          if context.capability_manifest().is_some() {
              if let Some(pid) = resource.get("pid").and_then(Value::as_i64) {
@@ -289,7 +311,7 @@ index f989f2568..a98a1925b 100644
              }
          }
          self.protected_resource_grants
-@@ -3725,6 +3911,327 @@ mod runtime_isolation_tests {
+@@ -3725,6 +3933,327 @@ mod runtime_isolation_tests {
          }
      }
  
@@ -617,7 +639,7 @@ index f989f2568..a98a1925b 100644
      struct AcceptingProvider {
          requests: AtomicUsize,
      }
-@@ -5905,6 +6412,590 @@ resources:
+@@ -5905,6 +6434,602 @@ resources:
          assert_eq!(max_active.load(Ordering::SeqCst), 1);
      }
  
@@ -834,6 +856,10 @@ index f989f2568..a98a1925b 100644
 +                    .and_then(|scope| scope.runtime_session.as_deref()),
 +                Some(session.as_str())
 +            );
++            assert!(checkpoint.belongs_to_session(&session));
++            assert!(!checkpoint.belongs_to_session(&foreign));
++            assert!(checkpoint.belongs_to_runtime(&scope));
++            assert!(checkpoint.same_owner(&checkpoint.clone()));
 +            let ending = scenario == "end" || scenario == "end_with_forged_args";
 +            if ending {
 +                crate::session::end_session(&session);
@@ -861,6 +887,9 @@ index f989f2568..a98a1925b 100644
 +            &serde_json::json!({"session":"forged","_session_id":"forged"}),
 +        );
 +        assert!(outside.scopes.is_empty());
++        assert!(!outside.belongs_to_session("forged"));
++        assert!(!outside.belongs_to_runtime("forged"));
++
 +    }
 +
 +    struct CanonicalCheckpointOuter {
@@ -939,6 +968,11 @@ index f989f2568..a98a1925b 100644
 +            let checkpoint = ready_rx.await.unwrap();
 +            assert!(checkpoint.check().is_ok());
 +            assert_eq!(checkpoint.scopes.len(), 2);
++            assert!(checkpoint.belongs_to_session(&outer_session));
++            assert!(checkpoint.belongs_to_session(&inner_session));
++            assert!(checkpoint.belongs_to_runtime(&scope));
++            assert!(checkpoint.belongs_to_runtime(&inner_scope));
++
 +            assert_eq!(checkpoint.scopes[0].context.runtime_scope_key(), scope);
 +            assert_eq!(
 +                checkpoint.scopes[1].context.runtime_scope_key(),
@@ -1263,6 +1297,71 @@ index 77cac7dd7..5a5f1f578 100644
          assert_ne!(cua_driver_contract::CONTRACT_VERSION, "0.7.0");
          let update = crate::version_check::check_update_state(true);
          assert_eq!(update.source, "opensky_source");
+diff --git a/libs/cua-driver/rust/crates/cua-driver/src/serve.rs b/libs/cua-driver/rust/crates/cua-driver/src/serve.rs
+index 00049bb9d..adf94ec39 100644
+--- a/libs/cua-driver/rust/crates/cua-driver/src/serve.rs
++++ b/libs/cua-driver/rust/crates/cua-driver/src/serve.rs
+@@ -847,6 +847,10 @@ async fn authenticate_history_cli_request(
+ 
+ fn service_authorization_status(trusted_host_connection: bool) -> serde_json::Value {
+     let mut status = cua_driver_core::authorization::status_json_with_provider(None);
++    // The status endpoint identifies its own serving process. A caller may
++    // choose a socket independently of --pid-file; that file can be stale or
++    // belong to another instance and is never endpoint identity evidence.
++    status["daemon_pid"] = serde_json::json!(std::process::id());
+     if trusted_host_connection {
+         let object = status
+             .as_object_mut()
+@@ -2380,6 +2384,10 @@ pub fn run_stop_cmd(socket_path: &str) {
+ }
+ 
+ /// `cua-driver status` implementation.
++fn status_endpoint_pid(status: &serde_json::Value) -> Option<u32> {
++    status["daemon_pid"].as_u64().and_then(|pid| u32::try_from(pid).ok()).filter(|pid| *pid > 0)
++}
++
+ pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
+     if is_daemon_listening(socket_path) {
+         let request = DaemonRequest {
+@@ -2404,10 +2412,16 @@ pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
+         }
+         println!("Cua Driver daemon is running");
+         println!("  socket: {socket_path}");
+-        if let Some(pid) = read_pid_file(pid_file_path) {
++        let endpoint_pid = response.as_ref().ok().and_then(|r| r.result.as_ref()).and_then(status_endpoint_pid);
++        if let Some(pid) = endpoint_pid {
+             println!("  pid: {pid}");
+         } else {
+-            println!("  pid: unknown (no pid file)");
++            println!("  pid: unknown (endpoint did not report process identity)");
++        }
++        if let Some(recorded) = read_pid_file(pid_file_path) {
++            if Some(recorded) != endpoint_pid {
++                println!("  pid file: recorded {recorded}; not confirmed as this endpoint's process");
++            }
+         }
+         if let Ok(response) = response {
+             if let Some(status) = response.result {
+@@ -3114,7 +3128,18 @@ mod connection_reaping_tests {
+ 
+ #[cfg(test)]
+ mod service_authorization_status_tests {
+-    use super::service_authorization_status;
++    use super::{service_authorization_status, status_endpoint_pid};
++
++    #[test]
++    fn status_process_identity_comes_from_the_endpoint_payload() {
++        assert_eq!(status_endpoint_pid(&service_authorization_status(false)), Some(std::process::id()));
++        for value in [serde_json::json!({}), serde_json::json!({"daemon_pid": 0}),
++                      serde_json::json!({"daemon_pid": -1}), serde_json::json!({"daemon_pid": "42"}),
++                      serde_json::json!({"daemon_pid": 4294967296_u64})] {
++            assert_eq!(status_endpoint_pid(&value), None);
++        }
++        assert_eq!(status_endpoint_pid(&serde_json::json!({"daemon_pid": 42})), Some(42));
++    }
+ 
+     #[test]
+     fn only_an_embedded_authenticated_service_reports_binding_ready() {
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs b/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs
 index 8c9d098be..85b064803 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs
@@ -4670,7 +4769,7 @@ index 19761c62b..a288e7f88 100644
 +    }
 +}
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/input/skylight.rs b/libs/cua-driver/rust/crates/platform-macos/src/input/skylight.rs
-index 39a50e923..441fe2ab6 100644
+index 39a50e923..11c878cb7 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/input/skylight.rs
 +++ b/libs/cua-driver/rust/crates/platform-macos/src/input/skylight.rs
 @@ -17,6 +17,7 @@
@@ -4741,7 +4840,7 @@ index 39a50e923..441fe2ab6 100644
  
      if prev_ok {
          unsafe { set_front(prev_psn.as_ptr() as *const c_void, 0, 0x400) };
-@@ -1458,8 +1482,20 @@ pub fn with_foreground_hid_activation(
+@@ -1458,8 +1482,123 @@ pub fn with_foreground_hid_activation(
      target_pid: libc::pid_t,
      target_wid: u32,
      action: impl FnOnce() -> anyhow::Result<()>,
@@ -4756,13 +4855,116 @@ index 39a50e923..441fe2ab6 100644
 +    target_wid: u32,
 +    stop: Option<&DispatchRevocation>,
 +    action: impl FnOnce() -> anyhow::Result<()>,
++) -> anyhow::Result<()> {
++    with_foreground_hid_activation_inner(target_pid, target_wid, stop, false, action)
++}
++
++/// Native value editors may need a normal exact-window raise when another
++/// document of the same application is key. This remains inside the serialized
++/// foreground interval; an accepted AXRaise never replaces the focus proof.
++pub fn with_foreground_value_activation_checked(
++    target_pid: libc::pid_t,
++    target_wid: u32,
++    stop: &DispatchRevocation,
++    action: impl FnOnce() -> anyhow::Result<()>,
++) -> anyhow::Result<()> {
++    with_foreground_hid_activation_inner(target_pid, target_wid, Some(stop), true, action)
++}
++
++fn validate_value_window(target_pid: libc::pid_t, target_wid: u32) -> anyhow::Result<()> {
++    let window = crate::windows::window_info_by_id(target_wid)
++        .ok_or_else(|| anyhow::anyhow!("exact value target window is no longer present"))?;
++    anyhow::ensure!(
++        window.pid == target_pid && window.layer == 0 && window.is_on_screen
++            && window.bounds.width >= 2.0 && window.bounds.height >= 2.0,
++        "exact value target is not a visible ordinary window of the requested process"
++    );
++    Ok(())
++}
++
++fn raise_value_window(
++    target_pid: libc::pid_t,
++    target_wid: u32,
++    stop: Option<&DispatchRevocation>,
++) -> anyhow::Result<()> {
++    use crate::ax::bindings::{
++        ax_get_window_id, copy_ax_windows, copy_string_attr, perform_action,
++        AXUIElementCreateApplication,
++    };
++    unsafe {
++        let app = AXUIElementCreateApplication(target_pid);
++        anyhow::ensure!(!app.is_null(), "exact value target application is unavailable");
++        let windows = copy_ax_windows(app);
++        CFRelease(app as CFTypeRef);
++        let target = windows.into_iter().fold(None, |target, window| {
++            if target.is_none() && ax_get_window_id(window) == Some(target_wid)
++                && copy_string_attr(window, "AXRole").as_deref() == Some("AXWindow")
++            {
++                Some(window)
++            } else {
++                CFRelease(window as CFTypeRef);
++                target
++            }
++        });
++        let Some(target) = target else {
++            anyhow::bail!("exact value target AX window is unavailable");
++        };
++        let result = (|| {
++            validate_value_window(target_pid, target_wid)?;
++            check_foreground_stop(stop)?;
++            // Only the ordinary raise action. AXMain/AXFocused writes could
++            // manufacture an AX focus indication behind an actual modal.
++            // Unsupported/ignored raises still require the normal focus proof.
++            perform_action(target, "AXRaise");
++            Ok(())
++        })();
++        CFRelease(target as CFTypeRef);
++        result
++    }
++}
++
++// Own the ordering shared by native preparation and the exact-focus refusal.
++// The callbacks are the real OS boundary, keeping this lifecycle hermetic in tests.
++fn with_confirmed_foreground_window(
++    check: impl Fn() -> anyhow::Result<()>,
++    mut request: impl FnMut(usize) -> anyhow::Result<()>,
++    mut focused: impl FnMut() -> bool,
++    action: impl FnOnce() -> anyhow::Result<()>,
++    failure_hint: impl FnOnce() -> String,
++) -> anyhow::Result<()> {
++    check()?;
++    request(0)?;
++    if !focused() {
++        check()?;
++        request(1)?;
++    }
++    let confirmed = focused();
++    check()?;
++    if confirmed {
++        return action();
++    }
++    anyhow::bail!(
++        "exact target window did not become focused for foreground HID delivery{}",
++        failure_hint()
++    )
++}
++
++fn with_foreground_hid_activation_inner(
++    target_pid: libc::pid_t,
++    target_wid: u32,
++    stop: Option<&DispatchRevocation>,
++    raise_value_target: bool,
++    action: impl FnOnce() -> anyhow::Result<()>,
  ) -> anyhow::Result<()> {
      let _turn = foreground_turn();
 +    check_foreground_stop(stop)?;
++    if raise_value_target {
++        validate_value_window(target_pid, target_wid)?;
++    }
      let set_front = set_front_process_fn()
          .ok_or_else(|| anyhow::anyhow!("foreground HID delivery is unavailable"))?;
  
-@@ -1484,32 +1520,37 @@ pub fn with_foreground_hid_activation(
+@@ -1484,32 +1623,36 @@ pub fn with_foreground_hid_activation(
          // renderer focus even though WindowServer keeps the app frontmost.
          // The AX window proof lets us deliver directly without weakening the
          // exact-window guard or disturbing the current key target.
@@ -4781,21 +4983,12 @@ index 39a50e923..441fe2ab6 100644
 -    // key window: ask once more before giving up.
 -    if !await_window_focused(target_pid, target_wid) {
 -        unsafe { set_front(target_psn.as_ptr() as *const c_void, target_wid, 0x400) };
-+    let result = (|| {
-+        check_foreground_stop(stop)?;
-         make_exact_window_key(target_pid, target_wid);
+-        make_exact_window_key(target_pid, target_wid);
 -    }
 -    if !await_window_focused(target_pid, target_wid) {
 -        if prev_ok {
 -            unsafe { set_front(prev_psn.as_ptr() as *const c_void, 0, 0x400) };
-+        // A slow app can take longer than one wait. Stop must fence the
-+        // second activation request as well as the eventual input body.
-+        if !await_window_focused(target_pid, target_wid) {
-+            check_foreground_stop(stop)?;
-+            unsafe { set_front(target_psn.as_ptr() as *const c_void, target_wid, 0x400) };
-+            check_foreground_stop(stop)?;
-+            make_exact_window_key(target_pid, target_wid);
-         }
+-        }
 -        anyhow::bail!(
 -            "exact target window did not become focused for foreground HID delivery{}",
 -            focus_failure_hint(target_pid, target_wid)
@@ -4803,19 +4996,246 @@ index 39a50e923..441fe2ab6 100644
 -    }
 -
 -    let result = action();
-+        let focused = await_window_focused(target_pid, target_wid);
-+        check_foreground_stop(stop)?;
-+        if !focused {
-+            anyhow::bail!(
-+                "exact target window did not become focused for foreground HID delivery{}",
-+                focus_failure_hint(target_pid, target_wid)
-+            );
-+        }
-+        action()
-+    })();
++    let result = with_confirmed_foreground_window(
++        || check_foreground_stop(stop),
++        |attempt| {
++            // A slow app can take longer than one wait. Stop must fence the
++            // second activation request as well as the eventual input body.
++            if attempt > 0 {
++                check_foreground_stop(stop)?;
++                unsafe { set_front(target_psn.as_ptr() as *const c_void, target_wid, 0x400) };
++            }
++            check_foreground_stop(stop)?;
++            make_exact_window_key(target_pid, target_wid);
++            if raise_value_target && attempt == 0 {
++                raise_value_window(target_pid, target_wid, stop)?;
++            }
++            Ok(())
++        },
++        || await_window_focused(target_pid, target_wid),
++        action,
++        || focus_failure_hint(target_pid, target_wid),
++    );
      std::thread::sleep(std::time::Duration::from_millis(40));
  
      if prev_ok {
+@@ -1588,9 +1731,66 @@ mod tests {
+     use super::{
+         focus_failure_hint_from, foreground_turn, make_key_window_record, note_post_status,
+         preserves_exact_existing_focus, reset_windowserver_connection_invalid_for_test,
+-        windowserver_connection_invalid, WINDOWSERVER_INVALID_CONNECTION,
++        windowserver_connection_invalid, with_confirmed_foreground_window,
++        WINDOWSERVER_INVALID_CONNECTION,
+     };
+ 
++    #[test]
++    fn foreground_window_preparation_precedes_focus_proof_and_value_body() {
++        let events = std::cell::RefCell::new(Vec::new());
++        with_confirmed_foreground_window(
++            || { events.borrow_mut().push("check"); Ok(()) },
++            |attempt| { assert_eq!(attempt, 0); events.borrow_mut().push("prepare"); Ok(()) },
++            || { events.borrow_mut().push("focused"); true },
++            || { events.borrow_mut().push("value"); Ok(()) },
++            || panic!("confirmed focus must not produce a refusal"),
++        ).unwrap();
++        assert_eq!(*events.borrow(), ["check", "prepare", "focused", "focused", "check", "value"]);
++    }
++
++    #[test]
++    fn accepted_raise_does_not_allow_value_dispatch_behind_a_modal() {
++        let requests = std::cell::Cell::new(0);
++        let error = with_confirmed_foreground_window(
++            || Ok(()),
++            |attempt| { assert_eq!(attempt, requests.get()); requests.set(attempt + 1); Ok(()) },
++            || false, // The modal keeps the application's focus elsewhere.
++            || panic!("an accepted activation request is not focus proof"),
++            || ": another window remains focused".into(),
++        ).unwrap_err();
++        assert_eq!(requests.get(), 2);
++        assert_eq!(error.to_string(), "exact target window did not become focused for foreground HID delivery: another window remains focused");
++    }
++
++    #[test]
++    fn stop_after_preparation_fences_retry_and_value_dispatch() {
++        for focus_observed in [false, true] {
++            let stopped = std::cell::Cell::new(false);
++            let requests = std::cell::Cell::new(0);
++            let error = with_confirmed_foreground_window(
++                || { anyhow::ensure!(!stopped.get(), "stopped"); Ok(()) },
++                |_| { requests.set(requests.get() + 1); stopped.set(true); Ok(()) },
++                || focus_observed,
++                || panic!("Stop must fence value dispatch even after focus becomes visible"),
++                || panic!("Stop must not be relabelled as focus refusal"),
++            ).unwrap_err();
++            assert_eq!(error.to_string(), "stopped");
++            assert_eq!(requests.get(), 1, "Stop must fence a second activation");
++        }
++    }
++
++    #[test]
++    fn invalid_exact_window_preparation_never_dispatches_the_value_body() {
++        let error = with_confirmed_foreground_window(
++            || Ok(()),
++            |_| anyhow::bail!("target ownership changed"),
++            || panic!("invalid ownership cannot be treated as merely slow focus"),
++            || panic!("invalid ownership must never dispatch a value"),
++            || panic!("ownership failure must not become a focus hint"),
++        ).unwrap_err();
++        assert_eq!(error.to_string(), "target ownership changed");
++    }
++
+     #[test]
+     fn a_1002_post_status_is_remembered_and_other_failures_are_not() {
+         reset_windowserver_connection_invalid_for_test();
+diff --git a/libs/cua-driver/rust/crates/platform-macos/src/key_focus_guard.rs b/libs/cua-driver/rust/crates/platform-macos/src/key_focus_guard.rs
+index 4d1fee14c..345414563 100644
+--- a/libs/cua-driver/rust/crates/platform-macos/src/key_focus_guard.rs
++++ b/libs/cua-driver/rust/crates/platform-macos/src/key_focus_guard.rs
+@@ -237,9 +237,9 @@ struct Watch {
+     epoch: u64,
+ }
+ 
+-/// Keep restoring the user's window above `target`, and undoing the target's
+-/// self-activation, for a short while after the action. One watcher per
+-/// target; a later action extends it.
++/// Restore menu-induced ordering only while the original app is foreground.
++/// Activation suppression belongs to the scoped action suppressor, not this
++/// menu tail. One watcher per target; a later action extends it.
+ fn watch_order_after_action(target: i32, front: i32, order: bool, epoch: u64) {
+     static WATCHING: OnceLock<Mutex<HashMap<i32, Watch>>> = OnceLock::new();
+     let watching = WATCHING.get_or_init(|| Mutex::new(HashMap::new()));
+@@ -266,7 +266,6 @@ fn watch_order_after_action(target: i32, front: i32, order: bool, epoch: u64) {
+             // that stays open); cap the restores so the user's app is not
+             // re-activated in a loop.
+             let mut restores = 0;
+-            let mut reverts = 0;
+             loop {
+                 std::thread::sleep(ORDER_POLL);
+                 let current = watching
+@@ -275,13 +274,23 @@ fn watch_order_after_action(target: i32, front: i32, order: bool, epoch: u64) {
+                     .get(&target)
+                     .copied();
+                 let Some(current) = current else { return };
+-                // An activation the driver asked for since (bring_to_front,
+-                // foreground delivery) is not reverted.
+-                if reverts < MAX_RESTORES_PER_WATCH
+-                    && current.epoch == crate::window_change_detector::intentional_epoch()
+-                    && revert_self_activation(target, current.front)
++                // A later real or intentional activation retires this order
++                // watch. Never front/key an old window by posting mouse input.
++                if Instant::now() >= current.until
++                    || current.epoch != crate::window_change_detector::intentional_epoch()
++                    || skylight::front_process_pid() != Some(current.front)
+                 {
+-                    reverts += 1;
++                    let mut map = watching.lock()
++                        .unwrap_or_else(std::sync::PoisonError::into_inner);
++                    // A newer watch may have replaced the one we observed.
++                    if map.get(&target).is_some_and(|watch|
++                        watch.until == current.until && watch.epoch == current.epoch
++                            && watch.front == current.front)
++                    {
++                        map.remove(&target);
++                        return;
++                    }
++                    continue;
+                 }
+                 if current.order
+                     && restores < MAX_RESTORES_PER_WATCH
+@@ -428,21 +437,23 @@ pub struct Lease {
+     /// A target window already sat above the user's window when the action
+     /// started (the user arranged it so); then nothing is restored.
+     above_before: bool,
+-    /// [`crate::window_change_detector::intentional_epoch`] when armed. If
+-    /// the driver activated an app itself since, the target's activation is
+-    /// not reverted.
++    /// [`crate::window_change_detector::intentional_epoch`] when armed.
++    /// Intentional activation also retires menu ordering restoration.
+     epoch: u64,
+ }
+ 
+ impl Drop for Lease {
+     fn drop(&mut self) {
+-        if self.epoch == crate::window_change_detector::intentional_epoch() {
+-            revert_self_activation(self.pid, self.front);
+-        }
+-        if !self.above_before {
+-            restore_front_if_raised(self.pid, self.front);
++        // This lease protects background menu key focus; it does not own
++        // application activation. The action suppressor owns that scope.
++        if self.epoch == crate::window_change_detector::intentional_epoch()
++            && skylight::front_process_pid() == Some(self.front)
++        {
++            if !self.above_before {
++                restore_front_if_raised(self.pid, self.front);
++            }
++            watch_order_after_action(self.pid, self.front, !self.above_before, self.epoch);
+         }
+-        watch_order_after_action(self.pid, self.front, !self.above_before, self.epoch);
+         let mut st = lock();
+         if let Some((leases, until, _)) = st.guarded.get_mut(&self.pid) {
+             *leases = leases.saturating_sub(1);
+@@ -516,13 +527,24 @@ pub fn protect(target_pid: i32) -> Option<Lease> {
+ /// its key-window-gated item disabled).
+ fn is_guarded(pid: i32) -> bool {
+     let epoch = crate::window_change_detector::intentional_epoch();
++    let front = skylight::front_process_pid();
+     let st = lock();
+     st.guarded.get(&pid).is_some_and(|&(leases, until, armed)| {
+-        guard_applies(leases, until, armed, Instant::now(), epoch)
++        background_guard_applies(pid, front, leases, until, armed, Instant::now(), epoch)
+     })
+ }
+ 
+-/// Pure part of [`is_guarded`], for tests.
++/// An actual foreground target must regain normal key focus, even if a menu
++/// tail remains. Unknown foreground ownership is not permission to steal it.
++fn background_guard_applies(
++    target: i32, front: Option<i32>, leases: usize, until: Instant,
++    armed: u64, now: Instant, epoch: u64,
++) -> bool {
++    front.is_some_and(|pid| pid != target)
++        && guard_applies(leases, until, armed, now, epoch)
++}
++
++/// Pure lifetime part of [`is_guarded`], for tests.
+ fn guard_applies(leases: usize, until: Instant, armed: u64, now: Instant, epoch: u64) -> bool {
+     armed == epoch && (leases > 0 || now < until)
+ }
+@@ -621,6 +643,11 @@ extern "C" fn tap_callback(
+                 .name("cua-key-focus-release".into())
+                 .spawn(move || {
+                     wait_for_menu_window(thief_pid, MENU_WAIT);
++                    // The wait can outlive admission, an intentional switch,
++                    // or a real activation. Recheck before restoring/releasing.
++                    if !is_guarded(thief_pid) {
++                        return;
++                    }
+                     let front = lock().tap.as_ref().map(|tap| tap.pid);
+                     if let Some(front) = front {
+                         restore_front_if_raised(thief_pid, front);
+@@ -892,6 +919,21 @@ mod tests {
+         assert!(!guard_applies(0, now, 5, later, 5));
+     }
+ 
++    #[test]
++    fn real_activation_releases_the_background_guard_but_not_other_targets() {
++        let now = Instant::now();
++        let until = now + TAIL;
++        // Both an in-flight lease and its asynchronous menu tail yield to
++        // real foreground ownership; a different background target stays guarded.
++        for leases in [0, 1] {
++            assert!(!background_guard_applies(7, Some(7), leases, until, 1, now, 1));
++            assert!(!background_guard_applies(7, None, leases, until, 1, now, 1));
++            assert!(background_guard_applies(7, Some(8), leases, until, 1, now, 1));
++            assert!(!background_guard_applies(7, Some(8), leases, until, 1, now, 2));
++        }
++        assert!(!background_guard_applies(7, Some(8), 0, now, 1, now, 1));
++    }
++
+     #[test]
+     fn the_drivers_own_theft_is_swallowed() {
+         assert_eq!(
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/permissions/panel.rs b/libs/cua-driver/rust/crates/platform-macos/src/permissions/panel.rs
 index 06a5df8a6..1e255a1f8 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/permissions/panel.rs
@@ -5091,7 +5511,7 @@ index d9dfb7c71..37c067121 100644
              driver_bundle_id_for_executable(
                  "/Applications/CuaDriver.app/Contents/MacOS/cua-driver"
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs b/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs
-index 9316e44dc..9747e8250 100644
+index 9316e44dc..65a672ab6 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs
 +++ b/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs
 @@ -18,7 +18,7 @@ use async_trait::async_trait;
@@ -5546,23 +5966,25 @@ index 9316e44dc..9747e8250 100644
      crate::input::ax_actions::focus_element(element_ptr)?;
      if !crate::input::ax_actions::is_element_focused(pid, element_ptr) {
          anyhow::bail!("editable click could not confirm the exact field has focus");
-@@ -1910,21 +2037,38 @@ fn focus_editable_click(element_ptr: usize, pid: i32, role: &str) -> anyhow::Res
- /// window nothing is key, so the press flips the control but the document
- /// does not change. Browsers and Electron shells run page content in their own
- /// process and take no part in this.
+@@ -1902,31 +2029,6 @@ fn focus_editable_click(element_ptr: usize, pid: i32, role: &str) -> anyhow::Res
+ ///
+ /// `element` is the cached AX element pointer and its snapshot index; `window`
+ /// is the target (pid, window_id).
+-/// Whether a background AXPress needs its window to be the app's key window.
+-///
+-/// A toolbar or format-bar control in a native app sends its action to the
+-/// first responder through the key window (TextEdit's Bold checkbox applies
+-/// the trait to the text view that way). With the app behind the user's
+-/// window nothing is key, so the press flips the control but the document
+-/// does not change. Browsers and Electron shells run page content in their own
+-/// process and take no part in this.
 -fn press_needs_key_window(action: &str, front_pid: Option<i32>, pid: i32, native: bool) -> bool {
 -    action == "AXPress" && native && front_pid != Some(pid)
-+fn press_needs_key_window(
-+    action: &str, front_pid: Option<i32>, pid: i32, is_native: impl FnOnce() -> bool,
-+) -> bool {
-+    // Classification enumerates processes and may spawn ps. It cannot affect
-+    // this decision for another action or an already-frontmost app.
-+    action == "AXPress" && front_pid != Some(pid) && is_native()
- }
- 
- /// Make the target window AppKit-key without raising it, activating the app
- /// or taking key status from the user's window (the focus record only, as the
- /// background pixel click does), then let AppKit settle.
+-}
+-
+-/// Make the target window AppKit-key without raising it, activating the app
+-/// or taking key status from the user's window (the focus record only, as the
+-/// background pixel click does), then let AppKit settle.
 -fn prime_key_window_for_background_press(pid: i32, window_id: u32, action: &str) {
 -    let native = !super::type_text::is_browser_pid(pid)
 -        && !crate::browser::electron_js::ElectronJs::is_electron(pid);
@@ -5570,31 +5992,13 @@ index 9316e44dc..9747e8250 100644
 -        && crate::input::skylight::activate_without_raise_with(pid, window_id, false)
 -    {
 -        std::thread::sleep(std::time::Duration::from_millis(80));
-+fn prime_key_window_for_background_press(
-+    pid: i32,
-+    window_id: u32,
-+    action: &str,
-+    stop: &DispatchRevocation,
-+) -> anyhow::Result<()> {
-+    if press_needs_key_window(action, apps::frontmost_pid(), pid, || {
-+        !super::type_text::is_browser_pid(pid)
-+            && !crate::browser::electron_js::ElectronJs::is_electron(pid)
-+    }) {
-+        // Classification can take time. Recheck before changing focus if the
-+        // user brought the target forward while those read-only probes ran.
-+        if apps::frontmost_pid() == Some(pid) {
-+            return Ok(());
-+        }
-+        stop.check()?;
-+        if crate::input::skylight::activate_without_raise_with(pid, window_id, false) {
-+            std::thread::sleep(std::time::Duration::from_millis(80));
-+        }
-     }
-+    Ok(())
- }
- 
+-    }
+-}
+-
  fn perform_ax_click(
-@@ -1935,11 +2079,14 @@ fn perform_ax_click(
+     element: (usize, usize),
+     window: (i32, u32),
+@@ -1935,11 +2037,14 @@ fn perform_ax_click(
      selection_pixel: Option<SelectionPixelTarget>,
      modifiers: &[String],
      foreground: bool,
@@ -5609,7 +6013,7 @@ index 9316e44dc..9747e8250 100644
          crate::ax::collection_selection::select(element_ptr, pid, window_id)?;
          return Ok((format!("Selected collection item [{idx}]; confirmed parent AXSelectedChildren membership. Keyboard focus is not established by this selection."), false, false, true, false));
      }
-@@ -1971,6 +2118,7 @@ fn perform_ax_click(
+@@ -1971,6 +2076,7 @@ fn perform_ax_click(
              anyhow::bail!("selected collection click needs an exact visible pointer target; no click was sent");
          }
          if modifiers.is_empty() && !selected_collection {
@@ -5617,7 +6021,7 @@ index 9316e44dc..9747e8250 100644
              if let Some(selected_role) =
                  crate::input::ax_actions::select_nearest_container(element_ptr)
              {
-@@ -1992,7 +2140,7 @@ fn perform_ax_click(
+@@ -1992,7 +2098,7 @@ fn perform_ax_click(
          // can receive AXFocusedUIElement. Deliver the verified pointer route.
          if modifiers.is_empty()
              && !selected_collection
@@ -5626,7 +6030,7 @@ index 9316e44dc..9747e8250 100644
          {
              return Ok((
                  format!("✅ Focused [{idx}] {role}; confirmed exact AXFocusedUIElement identity."),
-@@ -2012,6 +2160,7 @@ fn perform_ax_click(
+@@ -2012,6 +2118,7 @@ fn perform_ax_click(
                  anyhow::bail!("selection target stopped exposing AXSelected before delivery");
              };
              let modifier_refs: Vec<&str> = modifiers.iter().map(String::as_str).collect();
@@ -5634,20 +6038,22 @@ index 9316e44dc..9747e8250 100644
              if foreground && !modifier_refs.is_empty() {
                  crate::input::mouse::click_at_xy_desktop_with_modifiers_preserving_cursor(
                      target.screen_x,
-@@ -2107,9 +2256,11 @@ fn perform_ax_click(
+@@ -2107,9 +2214,11 @@ fn perform_ax_click(
      let toggle_before = is_toggle_press(&ax_action, &role, &advertised)
          .then(read_value)
          .flatten();
-+    stop.check()?;
-     if !foreground {
+-    if !foreground {
 -        prime_key_window_for_background_press(pid, window_id, &ax_action);
-+        prime_key_window_for_background_press(pid, window_id, &ax_action, stop)?;
-     }
+-    }
++    stop.check()?;
++    // AX actions are semantic dispatch. Broad synthetic key priming changes
++    // AppKit activation state and can disable a later legitimate activation.
++    // Focus-dependent simulated input has a separate, explicit route.
 +    stop.check()?;
      let err = unsafe { crate::ax::bindings::perform_action(element, &ax_action) };
      if err != crate::ax::bindings::kAXErrorSuccess {
          // Checked before the row-selection fallback, which writes AXSelected
-@@ -2139,6 +2290,7 @@ fn perform_ax_click(
+@@ -2139,6 +2248,7 @@ fn perform_ax_click(
          // kAXErrorCannotComplete. Use the same verified selection fallback
          // before surfacing the dispatch error.
          if role != "AXMenuItem" && ax_action == "AXPress" && modifiers.is_empty() {
@@ -5655,7 +6061,7 @@ index 9316e44dc..9747e8250 100644
              if let Some(selected_role) =
                  crate::input::ax_actions::select_nearest_container(element_ptr)
              {
-@@ -2157,7 +2309,7 @@ fn perform_ax_click(
+@@ -2157,7 +2267,7 @@ fn perform_ax_click(
          if role != "AXMenuItem"
              && ax_action == "AXPress"
              && modifiers.is_empty()
@@ -5664,7 +6070,7 @@ index 9316e44dc..9747e8250 100644
          {
              return Ok((format!("✅ Focused [{idx}] {role} after unsupported press; confirmed exact AXFocusedUIElement identity."), false, false, true, false));
          }
-@@ -2312,6 +2464,20 @@ fn validate_click_action(action: &str, element_target: bool) -> anyhow::Result<(
+@@ -2312,6 +2422,20 @@ fn validate_click_action(action: &str, element_target: bool) -> anyhow::Result<(
  mod tests {
      use super::*;
  
@@ -5685,28 +6091,28 @@ index 9316e44dc..9747e8250 100644
      /// The pixel focus rung keeps working after unknown AX action names
      /// started refusing: background pixel typing into Electron depended on it.
      #[test]
-@@ -2423,16 +2589,16 @@ mod tests {
+@@ -2421,20 +2545,6 @@ mod tests {
+     /// Surface 5: schema must advertise the new `button` field with the three
+     /// canonical values and default to "left". Hermes / Codex / Claude Code
      /// consumers branch on this enum being present.
-     #[test]
-     fn background_press_needs_the_key_window_only_in_a_native_background_app() {
+-    #[test]
+-    fn background_press_needs_the_key_window_only_in_a_native_background_app() {
 -        assert!(press_needs_key_window("AXPress", Some(1), 2, true));
-+        assert!(press_needs_key_window("AXPress", Some(1), 2, || true));
-         assert!(
+-        assert!(
 -            !press_needs_key_window("AXPress", Some(2), 2, true),
-+            !press_needs_key_window("AXPress", Some(2), 2, || panic!("frontmost must skip classification")),
-             "frontmost"
-         );
-         assert!(
+-            "frontmost"
+-        );
+-        assert!(
 -            !press_needs_key_window("AXPress", Some(1), 2, false),
-+            !press_needs_key_window("AXPress", Some(1), 2, || false),
-             "browser or Electron"
-         );
+-            "browser or Electron"
+-        );
 -        assert!(!press_needs_key_window("AXShowMenu", Some(1), 2, true));
-+        assert!(!press_needs_key_window("AXShowMenu", Some(1), 2, || panic!("non-press must skip classification")));
-     }
- 
+-    }
+-
      #[test]
-@@ -2553,3 +2719,27 @@ mod tests {
+     fn schema_advertises_button_enum() {
+         let d = def();
+@@ -2553,3 +2663,27 @@ mod tests {
          );
      }
  }
@@ -6762,8 +7168,21 @@ index 65cb5f632..e85de2f17 100644
      fn app(bundle_id: Option<&str>, launch_path: Option<&str>) -> AppInfo {
          AppInfo {
              name: "Example".into(),
+diff --git a/libs/cua-driver/rust/crates/platform-macos/src/tools/mod.rs b/libs/cua-driver/rust/crates/platform-macos/src/tools/mod.rs
+index 24ceb7a96..24fa02b55 100644
+--- a/libs/cua-driver/rust/crates/platform-macos/src/tools/mod.rs
++++ b/libs/cua-driver/rust/crates/platform-macos/src/tools/mod.rs
+@@ -1075,6 +1075,8 @@ pub fn register_all(
+     // resolve element_index → window-local screenshot coords for click.png.
+     crate::recording_hooks::set_snapshots(state.snapshots.clone());
+ 
++    crate::window_change_detector::register_cleanup(registry);
++
+     // Drop a disconnecting session's config overrides + owned cursor on
+     // `session_end`. The daemon fans the session id out to this hook;
+     // recording ownership is handled separately on the core RecordingSession.
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/tools/native_paste.rs b/libs/cua-driver/rust/crates/platform-macos/src/tools/native_paste.rs
-index f36e1cc96..e4027871b 100644
+index f36e1cc96..b146144db 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/tools/native_paste.rs
 +++ b/libs/cua-driver/rust/crates/platform-macos/src/tools/native_paste.rs
 @@ -20,7 +20,7 @@ use cua_driver_core::{
@@ -6908,7 +7327,20 @@ index f36e1cc96..e4027871b 100644
              board.clearContents();
              if !board.setString_forType(&text, NSPasteboardTypeString) {
                  return Err(ClipboardWriteFailure::MayHaveMutated(
-@@ -585,6 +622,7 @@ impl Tool for NativePasteTool {
+@@ -512,6 +549,12 @@ fn observe_after_dispatch(
+     // replayed while waiting: a delayed mutation remains one dispatched Cmd+V.
+     for delay_ms in [20, 50, 100] {
+         std::thread::sleep(std::time::Duration::from_millis(delay_ms));
++        // Another writer retires this token. Further settling cannot establish
++        // ownership of that original change count; keep the existing unknown
++        // outcome and leave the newer clipboard untouched.
++        if unsafe { NSPasteboard::generalPasteboard().changeCount() } != token.change_count {
++            return false;
++        }
+         let value_matches = unsafe {
+             copy_string_attr(element as AXUIElementRef, "AXValue").as_deref() == Some(expected)
+         };
+@@ -585,6 +628,7 @@ impl Tool for NativePasteTool {
      }
  }
  async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
@@ -6916,7 +7348,7 @@ index f36e1cc96..e4027871b 100644
      let pid = match args.require_i32("pid") {
          Ok(pid) if pid > 0 => pid,
          Ok(_) => return ToolResult::error("pid must be positive"),
-@@ -686,6 +724,9 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -686,6 +730,9 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
          }
      };
      let _clipboard_guard = CLIPBOARD_WRITE_LOCK.lock().await;
@@ -6926,7 +7358,7 @@ index f36e1cc96..e4027871b 100644
  
      let element = prepared.element.0;
      let before = prepared.before.clone();
-@@ -705,18 +746,27 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -705,18 +752,27 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
      }
  
      let clipboard_payload = payload.clone();
@@ -6955,7 +7387,7 @@ index f36e1cc96..e4027871b 100644
          Ok(Err(ClipboardWriteFailure::BeforeMutation(reason))) => {
              return refusal("clipboard_item_refused", reason, pid, window_id)
          }
-@@ -733,6 +783,9 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -733,6 +789,9 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
      };
  
      let result = async {
@@ -6965,7 +7397,7 @@ index f36e1cc96..e4027871b 100644
          let clipboard_payload = payload.clone();
          let element = prepared.element.0;
          let before = prepared.before.clone();
-@@ -763,7 +816,11 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -763,7 +822,11 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
          let expected_selection = expected_post_selection(prepared.selection, &text);
          let require_selection_proof = prepared.expected == prepared.before;
          let foreground = delivery_mode.is_foreground();
@@ -6977,7 +7409,7 @@ index f36e1cc96..e4027871b 100644
              if !foreground {
                  return match crate::input::keyboard::press_key(pid, "v", &["cmd"]) {
                      Ok(()) => PasteDispatch::Dispatched {
-@@ -790,6 +847,7 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -790,6 +853,7 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
                              "Target focus, value, selection, or clipboard content changed during foreground activation"
                          );
                      }
@@ -6985,7 +7417,7 @@ index f36e1cc96..e4027871b 100644
                      // The chord can fail after posting some transitions.
                      // Mark the attempt before entering the input primitive.
                      input_started = true;
-@@ -813,7 +871,10 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -813,7 +877,10 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
                      foreground_verified,
                  },
                  Err(error) if input_started => PasteDispatch::MayHaveDispatched(error.to_string()),
@@ -6997,7 +7429,7 @@ index f36e1cc96..e4027871b 100644
              }
          })
          .await;
-@@ -821,6 +882,9 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -821,6 +888,9 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
              Ok(PasteDispatch::Dispatched {
                  foreground_verified,
              }) => foreground_verified,
@@ -7007,7 +7439,7 @@ index f36e1cc96..e4027871b 100644
              Ok(PasteDispatch::NoInputAfterClipboardWrite(reason)) => {
                  return input_refused_after_clipboard_write(reason, pid, window_id)
              }
-@@ -894,6 +958,65 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
+@@ -894,6 +964,65 @@ async fn invoke_paste(args: Value, policy: ClipboardPolicy) -> ToolResult {
  mod tests {
      use super::*;
  
@@ -7074,7 +7506,7 @@ index f36e1cc96..e4027871b 100644
      fn utf16_offsets_respect_astral_character_boundaries() {
          assert_eq!(utf16_offset_to_byte("a😀b", 0), Some(0));
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/tools/press_key.rs b/libs/cua-driver/rust/crates/platform-macos/src/tools/press_key.rs
-index 99dabc59f..cea1b650e 100644
+index 99dabc59f..43e9c807c 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/tools/press_key.rs
 +++ b/libs/cua-driver/rust/crates/platform-macos/src/tools/press_key.rs
 @@ -7,7 +7,7 @@ use cua_driver_core::{
@@ -7086,7 +7518,86 @@ index 99dabc59f..cea1b650e 100644
      tool_args::parse_typed_projection,
  };
  use libc;
-@@ -178,6 +178,16 @@ fn delivery_failed(error: impl std::fmt::Display) -> ToolResult {
+@@ -16,7 +16,8 @@ use std::sync::Arc;
+ 
+ use crate::apps;
+ use crate::ax::bindings::{
+-    copy_bool_attr, copy_string_attr, focused_element_of_pid, AXUIElementRef,
++    copy_bool_attr, copy_string_attr, copy_text_range_attr, focused_element_of_pid, AXTextRange,
++    AXUIElementRef,
+ };
+ use crate::focus_guard;
+ use crate::window_change_detector::WindowChangeDetector;
+@@ -39,6 +40,7 @@ static DEF: std::sync::OnceLock<ToolDef> = std::sync::OnceLock::new();
+ struct AxKeyState {
+     value: Option<String>,
+     selected: Option<bool>,
++    text_range: Option<AXTextRange>,
+ }
+ 
+ #[derive(Debug)]
+@@ -84,8 +86,9 @@ fn read_ax_key_state(pid: i32, window_id: Option<u32>, element_ptr: usize) -> Op
+     let state = AxKeyState {
+         value: unsafe { copy_string_attr(element, "AXValue") },
+         selected: unsafe { copy_bool_attr(element, "AXSelected") },
++        text_range: unsafe { copy_text_range_attr(element) },
+     };
+-    (state.value.is_some() || state.selected.is_some()).then_some(state)
++    (state.value.is_some() || state.selected.is_some() || state.text_range.is_some()).then_some(state)
+ }
+ 
+ fn dispatch_with_ax_oracle(
+@@ -107,25 +110,41 @@ fn dispatch_with_ax_oracle(
+     };
+     let before = element_ptr.and_then(|ptr| read_ax_key_state(pid, window_id, ptr));
+     let result = dispatch();
+-    // Native controls normally publish their new value/selection on the next
+-    // run-loop turn. Keep this bounded and reuse the exact retained element so
+-    // a focus move cannot become false confirmation from a different control.
+-    if before.is_some() {
+-        std::thread::sleep(std::time::Duration::from_millis(60));
+-    }
+-    let after = element_ptr.and_then(|ptr| read_ax_key_state(pid, window_id, ptr));
++    // Observe only this retained element, including its UTF-16 caret/selection.
++    // Return once an effect is observed rather than always sleeping the whole
++    // verification bound. A missing/unchanged attribute is never confirmation.
++    let confirmed = result.is_ok() && before.as_ref().is_some_and(|before| {
++        poll_key_effect(before, || {
++            element_ptr.and_then(|ptr| read_ax_key_state(pid, window_id, ptr))
++        })
++    });
+     if owns_element {
+         if let Some(ptr) = element_ptr {
+             unsafe { CFRelease(ptr as _) };
+         }
+     }
+     result?;
+-    Ok(matches!((before, after), (Some(before), Some(after)) if ax_state_changed(&before, &after)))
++    Ok(confirmed)
++}
++
++fn poll_key_effect(before: &AxKeyState, mut read: impl FnMut() -> Option<AxKeyState>) -> bool {
++    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(60);
++    loop {
++        if read().is_some_and(|after| ax_state_changed(before, &after)) {
++            return true;
++        }
++        let remaining = deadline.saturating_duration_since(std::time::Instant::now());
++        if remaining.is_zero() {
++            return false;
++        }
++        std::thread::sleep(remaining.min(std::time::Duration::from_millis(5)));
++    }
+ }
+ 
+ fn ax_state_changed(before: &AxKeyState, after: &AxKeyState) -> bool {
+     matches!((&before.value, &after.value), (Some(before), Some(after)) if before != after)
+         || matches!((before.selected, after.selected), (Some(before), Some(after)) if before != after)
++        || matches!((before.text_range, after.text_range), (Some(before), Some(after)) if before != after)
+ }
+ 
+ fn action_record(confirmed: bool, foreground: bool) -> ActionExecutionRecord {
+@@ -178,6 +197,16 @@ fn delivery_failed(error: impl std::fmt::Display) -> ToolResult {
      }))
  }
  
@@ -7103,7 +7614,7 @@ index 99dabc59f..cea1b650e 100644
  fn def() -> &'static ToolDef {
      DEF.get_or_init(|| ToolDef {
          name: "press_key".into(),
-@@ -221,6 +231,7 @@ impl Tool for PressKeyTool {
+@@ -221,6 +250,7 @@ impl Tool for PressKeyTool {
      }
  
      async fn invoke(&self, args: Value) -> ToolResult {
@@ -7111,7 +7622,7 @@ index 99dabc59f..cea1b650e 100644
          use cua_driver_core::tool_args::ArgsExt;
          if args.opt_str("scope").as_deref() == Some("desktop")
              && args.get("pid").is_none()
-@@ -235,6 +246,7 @@ impl Tool for PressKeyTool {
+@@ -235,6 +265,7 @@ impl Tool for PressKeyTool {
              let key_for_input = key.clone();
              let result = tokio::task::spawn_blocking(move || {
                  let modifier_refs: Vec<&str> = modifiers.iter().map(String::as_str).collect();
@@ -7119,7 +7630,7 @@ index 99dabc59f..cea1b650e 100644
                  crate::input::keyboard::press_key_global(&key_for_input, &modifier_refs)
              })
              .await;
-@@ -245,7 +257,9 @@ impl Tool for PressKeyTool {
+@@ -245,7 +276,9 @@ impl Tool for PressKeyTool {
                          "path": "hid",
                          "effect": "unverifiable"
                      })),
@@ -7130,7 +7641,7 @@ index 99dabc59f..cea1b650e 100644
                  Err(error) => ToolResult::error(format!("desktop press_key task failed: {error}")),
              };
          }
-@@ -338,6 +352,9 @@ impl Tool for PressKeyTool {
+@@ -338,6 +371,9 @@ impl Tool for PressKeyTool {
              Err(refusal) => return refusal,
          };
  
@@ -7140,7 +7651,7 @@ index 99dabc59f..cea1b650e 100644
          // px form: pixel-click to focus, then the key goes to the focused element.
          // Reuses click's translation + delivery_mode; after it, deliver via the
          // plain background path (the focus-click already handled fronting if fg).
-@@ -418,7 +435,9 @@ impl Tool for PressKeyTool {
+@@ -418,7 +454,9 @@ impl Tool for PressKeyTool {
                  // Pre-focus the element under suppression so its
                  // side-effects are captured by the snapshot + lease.
                  if let Some(guard) = pre_focus_guard.clone() {
@@ -7150,7 +7661,7 @@ index 99dabc59f..cea1b650e 100644
                          crate::input::ax_actions::focus_element(guard.as_ptr())
                      })
                      .await;
-@@ -426,6 +445,7 @@ impl Tool for PressKeyTool {
+@@ -426,6 +464,7 @@ impl Tool for PressKeyTool {
                  }
  
                  tokio::task::spawn_blocking(move || {
@@ -7158,7 +7669,7 @@ index 99dabc59f..cea1b650e 100644
                      let pre_focus_ptr = pre_focus_guard.as_ref().map(|guard| guard.as_ptr());
                      let m: Vec<&str> = modifiers.iter().map(String::as_str).collect();
                      // Foreground rung: keep the exact target frontmost through a genuine
-@@ -449,10 +469,12 @@ impl Tool for PressKeyTool {
+@@ -449,10 +488,12 @@ impl Tool for PressKeyTool {
                                      // repeat the best-effort AX focus write inside
                                      // the guarded foreground interval immediately
                                      // before the physical key transition.
@@ -7171,7 +7682,7 @@ index 99dabc59f..cea1b650e 100644
                                      crate::input::keyboard::press_key_bare_global(&key, &m)
                                  },
                              )
-@@ -460,6 +482,7 @@ impl Tool for PressKeyTool {
+@@ -460,6 +501,7 @@ impl Tool for PressKeyTool {
                      }
                      // background (default): auth-envelope post, no raise.
                      dispatch_with_ax_oracle(pid, window_id, pre_focus_ptr, || {
@@ -7179,7 +7690,7 @@ index 99dabc59f..cea1b650e 100644
                          crate::input::keyboard::press_key(pid, &key, &m)
                      })
                  })
-@@ -498,7 +521,9 @@ impl Tool for PressKeyTool {
+@@ -498,7 +540,9 @@ impl Tool for PressKeyTool {
                  .with_structured(structured)
                  .with_action_record(action_record(confirmed, fg))
              }
@@ -7190,10 +7701,25 @@ index 99dabc59f..cea1b650e 100644
          }
      }
  }
-@@ -507,6 +532,22 @@ impl Tool for PressKeyTool {
+@@ -507,6 +551,37 @@ impl Tool for PressKeyTool {
  mod tests {
      use super::*;
  
++    #[test]
++    fn key_oracle_observes_selection_and_never_confirms_lost_attributes() {
++        let before = AxKeyState {
++            value: Some("same text".into()), selected: None,
++            text_range: Some(AXTextRange { location: 4, length: 0 }),
++        };
++        let moved = AxKeyState { text_range: Some(AXTextRange { location: 3, length: 0 }), ..before.clone() };
++        let mut reads = 0;
++        assert!(poll_key_effect(&before, || { reads += 1; Some(moved.clone()) }));
++        assert_eq!(reads, 1, "already-published effects do not wait the full verification bound");
++        assert!(!ax_state_changed(&before, &before));
++        assert!(!ax_state_changed(&before, &AxKeyState { value: None, selected: None, text_range: None }));
++        assert!(!poll_key_effect(&before, || None));
++    }
++
 +    #[test]
 +    fn stopped_key_outcome_survives_delivery_mapping_without_success_or_retry_claim() {
 +        let outcome = map_delivery_outcome(Err(DispatchRevoked("session_ended").into()));
@@ -7980,7 +8506,7 @@ index fce9ab4e2..158986a6f 100644
  mod tests {
      use super::*;
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/tools/set_value.rs b/libs/cua-driver/rust/crates/platform-macos/src/tools/set_value.rs
-index ad24b18aa..f9fe5aeee 100644
+index ad24b18aa..ae6c8ccfd 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/tools/set_value.rs
 +++ b/libs/cua-driver/rust/crates/platform-macos/src/tools/set_value.rs
 @@ -15,7 +15,7 @@
@@ -8041,7 +8567,7 @@ index ad24b18aa..f9fe5aeee 100644
                      crate::apple_events::finder_rename(&rename_path, &new_name)
                  })
                  .await;
-@@ -284,6 +298,9 @@ impl Tool for SetValueTool {
+@@ -284,11 +298,15 @@ impl Tool for SetValueTool {
              "set_value.AXValue",
              || async move {
                  tokio::task::spawn_blocking(move || {
@@ -8050,8 +8576,15 @@ index ad24b18aa..f9fe5aeee 100644
 +                    stop.check()?;
                      if foreground {
                          let mut outcome = None;
-                         crate::input::skylight::with_foreground_hid_activation(
-@@ -304,6 +321,7 @@ impl Tool for SetValueTool {
+-                        crate::input::skylight::with_foreground_hid_activation(
++                        crate::input::skylight::with_foreground_value_activation_checked(
+                             pid,
+                             window_id,
++                            &stop,
+                             || {
+                                 let role = unsafe {
+                                     copy_string_attr(
+@@ -304,6 +322,7 @@ impl Tool for SetValueTool {
                                          pid,
                                          element_guard.as_ptr(),
                                          role.as_deref().unwrap(),
@@ -8059,7 +8592,7 @@ index ad24b18aa..f9fe5aeee 100644
                                      )?;
                                  }
                                  outcome = Some(set_value_blocking(
-@@ -312,6 +330,7 @@ impl Tool for SetValueTool {
+@@ -312,6 +331,7 @@ impl Tool for SetValueTool {
                                      pid,
                                      window_id,
                                      &value,
@@ -8067,7 +8600,7 @@ index ad24b18aa..f9fe5aeee 100644
                                  )?);
                                  Ok(())
                              },
-@@ -326,6 +345,7 @@ impl Tool for SetValueTool {
+@@ -326,6 +346,7 @@ impl Tool for SetValueTool {
                              pid,
                              window_id,
                              &value,
@@ -8075,7 +8608,7 @@ index ad24b18aa..f9fe5aeee 100644
                          )
                      }
                  })
-@@ -369,7 +389,14 @@ impl Tool for SetValueTool {
+@@ -369,7 +390,14 @@ impl Tool for SetValueTool {
              }
              Ok(Err(e)) => {
                  let result = ToolResult::error(format!("set_value failed: {e}"));
@@ -8091,7 +8624,7 @@ index ad24b18aa..f9fe5aeee 100644
                      result.with_structured(serde_json::json!({
                          "code": "set_value_focus_unverified", "effect": "refused",
                          "stage": "before_value_write", "pid": pid, "window_id": window_id,
-@@ -615,6 +642,7 @@ fn set_value_blocking(
+@@ -615,6 +643,7 @@ fn set_value_blocking(
      pid: i32,
      window_id: u32,
      value: &str,
@@ -8099,7 +8632,7 @@ index ad24b18aa..f9fe5aeee 100644
  ) -> anyhow::Result<SetValueOutcome> {
      let element = element_ptr as AXUIElementRef;
  
-@@ -630,6 +658,7 @@ fn set_value_blocking(
+@@ -630,6 +659,7 @@ fn set_value_blocking(
              window_id,
              value,
              &element_title,
@@ -8107,7 +8640,7 @@ index ad24b18aa..f9fe5aeee 100644
          )
          .map(|detail| SetValueOutcome {
              detail,
-@@ -651,12 +680,14 @@ fn set_value_blocking(
+@@ -651,12 +681,14 @@ fn set_value_blocking(
          // Read the value before writing so an unchanged field can be reported as
          // idempotent rather than silently indistinguishable from a fresh write.
          let before = unsafe { copy_string_attr(element, "AXValue") };
@@ -8122,7 +8655,7 @@ index ad24b18aa..f9fe5aeee 100644
                      unsafe { set_string_attr(element, "AXValue", value) }
                  }
              }
-@@ -696,6 +727,7 @@ fn set_value_blocking(
+@@ -696,6 +728,7 @@ fn set_value_blocking(
              // An AX write bypasses NSTextView's edit model, so a document is
              // not marked edited and would never save the new text (DS-07).
              let document = if changed == Some(true) {
@@ -8130,7 +8663,7 @@ index ad24b18aa..f9fe5aeee 100644
                  unsafe { crate::document_edit::ensure_marked_after_ax_write(pid, element, true) }
              } else {
                  crate::document_edit::DocumentEdited::NotADocument
-@@ -715,7 +747,7 @@ fn set_value_blocking(
+@@ -715,7 +748,7 @@ fn set_value_blocking(
          } else if let Some(target) = numeric_target {
              // Both direct writes failed for a numeric target — fall back to
              // stepping the control via AXIncrement / AXDecrement actions.
@@ -8139,7 +8672,7 @@ index ad24b18aa..f9fe5aeee 100644
                  let after = unsafe { copy_string_attr(element, "AXValue") };
                  let (verified, changed) =
                      classify_write(before.as_deref(), after.as_deref(), value, true);
-@@ -825,11 +857,15 @@ fn classify_write(
+@@ -825,11 +858,15 @@ fn classify_write(
  ///
  /// Returns `true` once the control's value lands within half of the last
  /// observed step of `target`, `false` if it can't be read or can't be moved.
@@ -8157,7 +8690,7 @@ index ad24b18aa..f9fe5aeee 100644
      };
  
      // Half of the last observed step. Start near-zero so we never declare the
-@@ -842,7 +878,7 @@ fn step_to_value(element: AXUIElementRef, target: f64) -> bool {
+@@ -842,7 +879,7 @@ fn step_to_value(element: AXUIElementRef, target: f64) -> bool {
      // Hard cap to prevent runaway on a control that never quite converges.
      for _ in 0..500 {
          if (current - target).abs() <= step_radius {
@@ -8166,7 +8699,7 @@ index ad24b18aa..f9fe5aeee 100644
          }
  
          let action = if current < target {
-@@ -850,17 +886,18 @@ fn step_to_value(element: AXUIElementRef, target: f64) -> bool {
+@@ -850,17 +887,18 @@ fn step_to_value(element: AXUIElementRef, target: f64) -> bool {
          } else {
              "AXDecrement"
          };
@@ -8187,7 +8720,7 @@ index ad24b18aa..f9fe5aeee 100644
          }
  
          // Refine the stop threshold to half of the actual step the control took.
-@@ -872,7 +909,7 @@ fn step_to_value(element: AXUIElementRef, target: f64) -> bool {
+@@ -872,7 +910,7 @@ fn step_to_value(element: AXUIElementRef, target: f64) -> bool {
      }
  
      // Exhausted the iteration cap without converging.
@@ -8196,7 +8729,7 @@ index ad24b18aa..f9fe5aeee 100644
  }
  
  // ── AXPopUpButton path ───────────────────────────────────────────────────────
-@@ -1033,42 +1070,49 @@ fn select_chromium_popup_by_typeahead(
+@@ -1033,42 +1071,49 @@ fn select_chromium_popup_by_typeahead(
      window_id: u32,
      value: &str,
      element_title: &str,
@@ -8255,7 +8788,7 @@ index ad24b18aa..f9fe5aeee 100644
          }
          if std::time::Instant::now() >= deadline {
              tracing::debug!(
-@@ -1077,7 +1121,7 @@ fn select_chromium_popup_by_typeahead(
+@@ -1077,7 +1122,7 @@ fn select_chromium_popup_by_typeahead(
                  current,
                  "type-ahead did not select the option; opening the menu"
              );
@@ -8264,7 +8797,7 @@ index ad24b18aa..f9fe5aeee 100644
          }
          std::thread::sleep(POPUP_POLL_INTERVAL);
      }
-@@ -1090,7 +1134,9 @@ fn select_popup_option(
+@@ -1090,7 +1135,9 @@ fn select_popup_option(
      window_id: u32,
      value: &str,
      element_title: &str,
@@ -8274,7 +8807,7 @@ index ad24b18aa..f9fe5aeee 100644
      if let Some(detail) = select_chromium_popup_by_typeahead(
          element,
          element_index,
-@@ -1098,7 +1144,8 @@ fn select_popup_option(
+@@ -1098,7 +1145,8 @@ fn select_popup_option(
          window_id,
          value,
          element_title,
@@ -8284,7 +8817,7 @@ index ad24b18aa..f9fe5aeee 100644
          return Ok(detail);
      }
      let mut options = popup_options(element);
-@@ -1111,6 +1158,7 @@ fn select_popup_option(
+@@ -1111,6 +1159,7 @@ fn select_popup_option(
          if options.is_empty() {
              let app_name = crate::apps::get_app_name_for_pid(pid).unwrap_or_default();
              if app_name == "Safari" {
@@ -8292,7 +8825,7 @@ index ad24b18aa..f9fe5aeee 100644
                  return set_select_via_js(element_index, element_title, value);
              }
          }
-@@ -1137,7 +1185,11 @@ fn select_popup_option(
+@@ -1137,7 +1186,11 @@ fn select_popup_option(
          // pressing again would close it.
          if !already_open {
              let popup_address = element as usize;
@@ -8304,7 +8837,7 @@ index ad24b18aa..f9fe5aeee 100644
                  let popup = popup_address as AXUIElementRef;
                  crate::ax::bindings::AXUIElementSetMessagingTimeout(
                      popup,
-@@ -1152,6 +1204,11 @@ fn select_popup_option(
+@@ -1152,6 +1205,11 @@ fn select_popup_option(
          let mut stable_polls = 0;
          loop {
              options = popup_options(element);
@@ -8316,7 +8849,7 @@ index ad24b18aa..f9fe5aeee 100644
              let seen = option_pairs(&options);
              if matching_option(&seen, value).is_some() {
                  break;
-@@ -1188,44 +1245,52 @@ fn select_popup_option(
+@@ -1188,44 +1246,52 @@ fn select_popup_option(
          }
      }
  
@@ -8707,3 +9240,631 @@ index 0f8688558..955a5172f 100644
              },
          )
          .expect("preflight refusal must not attempt the invalid pid");
+diff --git a/libs/cua-driver/rust/crates/platform-macos/src/window_change_detector.rs b/libs/cua-driver/rust/crates/platform-macos/src/window_change_detector.rs
+index becd8b6f1..6a659e713 100644
+--- a/libs/cua-driver/rust/crates/platform-macos/src/window_change_detector.rs
++++ b/libs/cua-driver/rust/crates/platform-macos/src/window_change_detector.rs
+@@ -32,15 +32,16 @@
+ //! // changes.result_suffix() — append to ToolResult text.
+ //! ```
+ //!
+-//! Dropping the `Snapshot` ends the suppression lease (RAII). `detect()`
+-//! also drops the lease before returning — the lease's `Drop` is
+-//! idempotent so explicit-detect + later-drop is safe.
++//! Dropping the `Snapshot` ends the suppression lease (RAII). After delivery,
++//! `detect()` reads current changes once and transfers a quiet snapshot to the
++//! bounded observer. Action return is not a claim that the application settled.
+ 
+ use std::collections::HashSet;
+ use std::sync::atomic::{AtomicU64, Ordering};
+ use std::sync::Mutex;
+ use std::time::{Duration, Instant};
+ 
++use cua_driver_core::tool::DispatchRevocation;
+ use cua_driver_core::window_observation::WindowObservationBounds;
+ 
+ use crate::apps;
+@@ -76,6 +77,7 @@ pub struct Snapshot {
+     /// A change the previous action's detached tail saw after that action
+     /// had returned; reported on this action's result.
+     earlier: Option<Late>,
++    owner: DispatchRevocation,
+ }
+ 
+ /// Result of `detect()` — what changed during the action window.
+@@ -199,14 +201,6 @@ const DEFAULT_TIMEOUT: Duration = Duration::from_millis(1000);
+ /// Default inter-poll interval.
+ const DEFAULT_POLL_INTERVAL: Duration = Duration::from_millis(25);
+ 
+-/// How long the action result itself waits for a window change. Menus,
+-/// popovers and sheets map well inside this. When nothing has changed by
+-/// then the result returns, and the rest of the observation deadline runs
+-/// detached (see [`Tail`]): the focus-steal lease stays armed and a late
+-/// window is reported on the next action's result. Before this, every
+-/// action that opened nothing paid the whole deadline.
+-const REPORT_WINDOW: Duration = Duration::from_millis(300);
+-
+ /// A late change older than this is not reported on a later result.
+ const LATE_REPORT_MAX_AGE: Duration = Duration::from_secs(10);
+ 
+@@ -215,6 +209,7 @@ const LATE_REPORT_MAX_AGE: Duration = Duration::from_secs(10);
+ /// starts its next action or intentional activation ([`end_tail`]).
+ struct Tail {
+     id: u64,
++    owner: DispatchRevocation,
+     _lease: Option<SuppressionLease>,
+ }
+ 
+@@ -222,8 +217,9 @@ static TAIL: Mutex<Option<Tail>> = Mutex::new(None);
+ static NEXT_TAIL_ID: AtomicU64 = AtomicU64::new(1);
+ 
+ /// A change a detached tail saw after its action had returned.
+-#[derive(Debug, Clone)]
++#[derive(Clone)]
+ struct Late {
++    owner: DispatchRevocation,
+     at: Instant,
+     new_windows: Vec<WindowEvent>,
+     foreground_changed: bool,
+@@ -244,6 +240,32 @@ pub fn end_tail() {
+     drop(tail);
+ }
+ 
++/// Register with the platform registry so acknowledgement follows resource
++/// release. Matching uses captured canonical ancestry, never caller arguments.
++pub(crate) fn register_cleanup(registry: &mut cua_driver_core::tool::ToolRegistry) {
++    registry.retain_session_end_hook(cua_driver_core::session::register_scoped_session_end_hook(
++        |session| retire_owned(|owner| owner.belongs_to_session(session)),
++    ));
++    if let Some(runtime) = cua_driver_core::tool::current_dispatch_runtime_scope() {
++        registry.retain_runtime_cleanup(move || {
++            retire_owned(|owner| owner.belongs_to_runtime(&runtime));
++        });
++    }
++}
++
++fn retire_owned(matches: impl Fn(&DispatchRevocation) -> bool) {
++    // Same lock order as late publication. Cleanup cannot acknowledge and
++    // then have an already-observed result repopulate the retired late slot.
++    let mut tail = lock(&TAIL);
++    if tail.as_ref().is_some_and(|tail| matches(&tail.owner)) {
++        tail.take();
++    }
++    let mut late = lock(&LATE);
++    if late.as_ref().is_some_and(|late| matches(&late.owner)) {
++        late.take();
++    }
++}
++
+ /// Advanced whenever the driver itself makes an app frontmost (bring_to_front,
+ /// launch_app, any foreground delivery). The key-focus guard reverts a
+ /// background target's self-activation only while this has not moved since
+@@ -261,10 +283,22 @@ pub fn intentional_epoch() -> u64 {
+ }
+ 
+ /// Take a late change recorded by a detached tail, if it is recent.
+-fn take_late() -> Option<Late> {
+-    lock(&LATE)
+-        .take()
+-        .filter(|late| late.at.elapsed() <= LATE_REPORT_MAX_AGE)
++fn take_late(owner: &DispatchRevocation) -> Option<Late> {
++    let mut slot = lock(&LATE);
++    if slot
++        .as_ref()
++        .is_some_and(|late| late.at.elapsed() > LATE_REPORT_MAX_AGE || late.owner.check().is_err())
++    {
++        slot.take();
++    }
++    if slot
++        .as_ref()
++        .is_some_and(|late| late.owner.same_owner(owner))
++    {
++        slot.take()
++    } else {
++        None
++    }
+ }
+ 
+ /// Resolve the post-action observation bounds from raw host values against
+@@ -346,7 +380,7 @@ impl WindowChangeDetector {
+         end_tail();
+         let window_ids: HashSet<u32> = host_windows().into_iter().map(|w| w.window_id).collect();
+         let mut snapshot = Self::capture_from(window_ids, prior_front, suppress_focus, allowed_pid);
+-        snapshot.earlier = take_late();
++        snapshot.earlier = take_late(&snapshot.owner);
+         snapshot
+     }
+ 
+@@ -382,6 +416,7 @@ impl WindowChangeDetector {
+             front_pid: prior_front,
+             _lease: lease,
+             earlier: None,
++            owner: DispatchRevocation::capture(&serde_json::Value::Null),
+         }
+     }
+ }
+@@ -392,9 +427,8 @@ impl Snapshot {
+         self.front_pid
+     }
+ 
+-    /// Poll for up to `DEFAULT_TIMEOUT` for new windows or a
+-    /// foreground-app change. Returns as soon as a change is detected
+-    /// or the timeout elapses.
++    /// Read post-delivery window/foreground changes, then observe the quiet
++    /// remainder asynchronously. The result does not await application settlement.
+     ///
+     /// An embedding host that already observes the target continuously
+     /// can bound this window through `CUA_DRIVER_WINDOW_CHANGE_TIMEOUT_MS` /
+@@ -402,8 +436,7 @@ impl Snapshot {
+     /// Unset or unparsable values keep the defaults, so public callers see
+     /// no behavior change.
+     ///
+-    /// The result waits at most [`REPORT_WINDOW`] when nothing changes; the
+-    /// rest of the deadline runs detached with the wildcard suppression lease
++    /// The original deadline runs detached with the wildcard suppression lease
+     /// still held, until the driver's next action or intentional activation
+     /// ends it ([`end_tail`]). A window that shows during that remainder is
+     /// reported on the next action's result. A shorter timeout therefore also
+@@ -433,12 +466,11 @@ impl Snapshot {
+             return Changes::not_polled().with_earlier(earlier);
+         }
+         let started = Instant::now();
+-        let report = REPORT_WINDOW.min(bounds.timeout);
+         let mut observe = observe;
+-        let changes = match self.poll_until(started + report, bounds.poll, &mut observe) {
+-            Ok(changes) => changes,
+-            Err(quiet) => {
+-                quiet.continue_detached(started + bounds.timeout, bounds.poll, observe);
++        let changes = match self.observe_once(&mut observe) {
++            Some(changes) => changes,
++            None => {
++                self.continue_detached(started + bounds.timeout, bounds.poll, observe);
+                 Changes::no_change()
+             }
+         };
+@@ -477,25 +509,6 @@ impl Snapshot {
+         })
+     }
+ 
+-    /// Poll until a change shows (`Ok`, the lease is dropped) or `deadline`
+-    /// passes with none (`Err`, the snapshot and its lease handed back).
+-    fn poll_until(
+-        self,
+-        deadline: Instant,
+-        poll_interval: Duration,
+-        observe: &mut impl FnMut() -> (Vec<WindowInfo>, Option<i32>),
+-    ) -> Result<Changes, Self> {
+-        loop {
+-            std::thread::sleep(poll_interval);
+-            if let Some(changes) = self.observe_once(observe) {
+-                return Ok(changes);
+-            }
+-            if Instant::now() >= deadline {
+-                return Err(self);
+-            }
+-        }
+-    }
+-
+     /// Keep observing on a background thread until `deadline`, holding the
+     /// focus-steal lease, after the action's result has returned. A change
+     /// seen here is recorded for the next action's result. [`end_tail`] (the
+@@ -510,10 +523,19 @@ impl Snapshot {
+             return;
+         }
+         let id = NEXT_TAIL_ID.fetch_add(1, Ordering::Relaxed);
+-        *lock(&TAIL) = Some(Tail {
+-            id,
+-            _lease: self._lease.take(),
+-        });
++        {
++            let mut tail = lock(&TAIL);
++            // Linearize publication with cleanup. A worker resuming after Stop
++            // cannot re-arm a lease whose session hook already completed.
++            if self.owner.check().is_err() {
++                return;
++            }
++            *tail = Some(Tail {
++                id,
++                owner: self.owner.clone(),
++                _lease: self._lease.take(),
++            });
++        }
+         let still_mine = move || lock(&TAIL).as_ref().is_some_and(|tail| tail.id == id);
+         let spawned = std::thread::Builder::new()
+             .name("cua-window-watch".into())
+@@ -523,11 +545,24 @@ impl Snapshot {
+                     if !still_mine() {
+                         return;
+                     }
++                    if self.owner.check().is_err() {
++                        let mut tail = lock(&TAIL);
++                        if tail.as_ref().is_some_and(|tail| tail.id == id) {
++                            tail.take();
++                        }
++                        return;
++                    }
+                     if let Some(changes) = self.observe_once(&mut observe) {
+-                        if !still_mine() {
++                        let mut tail = lock(&TAIL);
++                        if !tail.as_ref().is_some_and(|tail| tail.id == id) {
++                            return;
++                        }
++                        if self.owner.check().is_err() {
++                            tail.take();
+                             return;
+                         }
+                         *lock(&LATE) = Some(Late {
++                            owner: self.owner.clone(),
+                             at: Instant::now(),
+                             new_windows: changes.new_windows,
+                             foreground_changed: changes.foreground_changed,
+@@ -551,7 +586,10 @@ impl Snapshot {
+             });
+         if spawned.is_err() {
+             // No thread: release the lease now rather than holding it forever.
+-            end_tail();
++            let mut tail = lock(&TAIL);
++            if tail.as_ref().is_some_and(|tail| tail.id == id) {
++                tail.take();
++            }
+         }
+     }
+ 
+@@ -808,6 +846,8 @@ mod tests {
+     /// reads as a quiet one.
+     #[test]
+     fn a_poll_that_ran_is_polled_even_when_it_times_out() {
++        let _serial = lock(&TAIL_TEST_LOCK);
++        end_tail();
+         let snap = WindowChangeDetector::capture_from(HashSet::from([1]), Some(7), false, None);
+         let observations = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+         let counter = observations.clone();
+@@ -820,12 +860,15 @@ mod tests {
+         assert!(observations.load(Ordering::SeqCst) >= 1);
+         assert!(changes.new_windows.is_empty());
+         assert!(!changes.foreground_changed);
++        end_tail();
+     }
+ 
+     /// A poll reports a newly opened window and a foreground change as soon
+     /// as it observes them.
+     #[test]
+     fn a_poll_reports_new_windows_and_foreground_changes() {
++        let _serial = lock(&TAIL_TEST_LOCK);
++        end_tail();
+         let snap = WindowChangeDetector::capture_from(HashSet::from([1]), Some(7), false, None);
+         let changes =
+             snap.detect_bounded_with(observation_bounds_from(Some("1000"), Some("1")), || {
+@@ -868,34 +911,38 @@ mod tests {
+     /// The tail state is process-wide; tests that touch it run one at a time.
+     static TAIL_TEST_LOCK: Mutex<()> = Mutex::new(());
+ 
+-    /// A quiet action returns after the report window, not the whole
+-    /// deadline, and the remainder keeps running detached.
++    /// Quiet delivery returns after one observation. The observer/protection
++    /// deadline is retained independently rather than shortened for latency.
+     #[test]
+-    fn a_quiet_poll_returns_after_the_report_window_and_detaches_the_rest() {
++    fn quiet_delivery_reads_once_and_detaches_the_unchanged_deadline() {
+         let _serial = lock(&TAIL_TEST_LOCK);
+         end_tail();
+         let snap = WindowChangeDetector::capture_from(HashSet::from([1]), Some(7), false, None);
+-        let started = Instant::now();
+-        let changes = snap
+-            .detect_bounded_with(observation_bounds_from(Some("3000"), Some("10")), || {
++        let reads = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
++        let observed = reads.clone();
++        let changes = snap.detect_bounded_with(
++            observation_bounds_from(Some("3000"), Some("1000")),
++            move || {
++                observed.fetch_add(1, Ordering::SeqCst);
+                 (vec![win(1, 7, "App", "Main")], Some(7))
+-            });
+-        let elapsed = started.elapsed();
++            },
++        );
+         assert!(changes.polled);
+         assert!(!changes.needs_restore());
+-        assert!(elapsed >= REPORT_WINDOW, "returned after {elapsed:?}");
+-        assert!(
+-            elapsed < Duration::from_millis(1500),
+-            "returned after {elapsed:?}"
++        assert_eq!(
++            reads.load(Ordering::SeqCst),
++            1,
++            "no quiet-window poll precedes return"
+         );
+         assert!(lock(&TAIL).is_some(), "the remainder runs detached");
+         end_tail();
+         assert!(lock(&TAIL).is_none());
+     }
+ 
+-    /// A deadline inside the report window behaves as before: no tail.
++    /// Even a short nonzero deadline retains its observer after return, then
++    /// releases it at expiry. A zero deadline remains explicitly different.
+     #[test]
+-    fn a_short_deadline_leaves_no_detached_tail() {
++    fn a_short_deadline_keeps_its_tail_until_expiry() {
+         let _serial = lock(&TAIL_TEST_LOCK);
+         end_tail();
+         let snap = WindowChangeDetector::capture_from(HashSet::from([1]), Some(7), false, None);
+@@ -904,6 +951,11 @@ mod tests {
+                 (vec![win(1, 7, "App", "Main")], Some(7))
+             });
+         assert!(!changes.needs_restore());
++        assert!(lock(&TAIL).is_some());
++        let deadline = Instant::now() + Duration::from_secs(2);
++        while lock(&TAIL).is_some() && Instant::now() < deadline {
++            std::thread::sleep(Duration::from_millis(10));
++        }
+         assert!(lock(&TAIL).is_none());
+     }
+ 
+@@ -939,7 +991,7 @@ mod tests {
+         let mut next =
+             WindowChangeDetector::capture_from(HashSet::from([1, 2]), Some(7), false, None);
+         end_tail();
+-        next.earlier = take_late();
++        next.earlier = take_late(&next.owner);
+         let second = next.detect_bounded_with(observation_bounds_from(Some("0"), None), || {
+             panic!("a zero timeout must not observe the host")
+         });
+@@ -947,7 +999,10 @@ mod tests {
+             second.result_suffix(),
+             "\n\n🪟 After the previous action returned, it opened new window(s): App (\"Save\")."
+         );
+-        assert!(take_late().is_none(), "reported once");
++        assert!(
++            take_late(&DispatchRevocation::capture(&serde_json::Value::Null)).is_none(),
++            "reported once"
++        );
+     }
+ 
+     /// The next action ends the previous tail before it acts, so a lingering
+@@ -974,4 +1029,246 @@ mod tests {
+         assert_eq!(observations.load(Ordering::SeqCst), after_end);
+         assert!(lock(&LATE).is_none());
+     }
++
++    struct SnapshotProbe {
++        def: cua_driver_core::tool::ToolDef,
++        snapshot: std::sync::Arc<Mutex<Option<Snapshot>>>,
++    }
++
++    #[async_trait::async_trait]
++    impl cua_driver_core::tool::Tool for SnapshotProbe {
++        fn def(&self) -> &cua_driver_core::tool::ToolDef {
++            &self.def
++        }
++        async fn invoke(&self, _args: serde_json::Value) -> cua_driver_core::protocol::ToolResult {
++            // Exercise canonical ownership without querying the desktop or
++            // creating a real focus-suppression entry in a hermetic test.
++            *lock(&self.snapshot) = Some(WindowChangeDetector::capture_from(
++                HashSet::from([1]),
++                Some(7),
++                false,
++                None,
++            ));
++            cua_driver_core::protocol::ToolResult::text("captured")
++        }
++    }
++
++    fn observer_context(
++    ) -> std::sync::Arc<cua_driver_core::session_authorization::EffectiveAuthorizationContext> {
++        use cua_driver_core::authorization::PermissionMode;
++        use cua_driver_core::session_authorization::{
++            SessionAuthorizationRegistry, SessionModeCeiling,
++        };
++        let ceiling = SessionModeCeiling::for_trusted_sessions(
++            [PermissionMode::Unrestricted],
++            true,
++            Duration::from_secs(60),
++            Duration::from_secs(30),
++        )
++        .unwrap();
++        SessionAuthorizationRegistry::with_ceiling(ceiling)
++            .compatibility_context(PermissionMode::Unrestricted, None)
++            .unwrap()
++    }
++
++    async fn probe_snapshot(
++        registry: &cua_driver_core::tool::ToolRegistry,
++        slot: &Mutex<Option<Snapshot>>,
++        context: std::sync::Arc<
++            cua_driver_core::session_authorization::EffectiveAuthorizationContext,
++        >,
++        session: &str,
++    ) -> Snapshot {
++        let result = registry
++            .invoke_with_context(
++                "get_config",
++                serde_json::json!({"session":session}),
++                context,
++            )
++            .await;
++        assert_ne!(result.is_error, Some(true), "{result:?}");
++        lock(slot).take().unwrap()
++    }
++
++    #[tokio::test]
++    async fn session_cleanup_retires_only_its_window_observer() {
++        let _serial = lock(&TAIL_TEST_LOCK);
++        end_tail();
++        lock(&LATE).take();
++        let context = observer_context();
++        let mut registry = cua_driver_core::tool::ToolRegistry::new();
++        register_cleanup(&mut registry);
++        let slot = std::sync::Arc::new(Mutex::new(None));
++        registry.register(Box::new(SnapshotProbe {
++            def: cua_driver_core::tool::ToolDef {
++                name: "get_config".into(),
++                description: "hermetic observer lifecycle".into(),
++                input_schema: serde_json::json!({"type":"object"}),
++                read_only: true,
++                destructive: false,
++                idempotent: false,
++                open_world: false,
++            },
++            snapshot: slot.clone(),
++        }));
++        let snap = probe_snapshot(&registry, &slot, context.clone(), "a").await;
++        let changes = snap
++            .detect_bounded_with(observation_bounds_from(Some("3000"), Some("1000")), || {
++                (vec![win(1, 7, "App", "Main")], Some(7))
++            });
++        assert!(changes.polled);
++        assert!(lock(&TAIL).is_some());
++        // The same public label in a different runtime is a different owner.
++        let other_context = observer_context();
++        let other = probe_snapshot(&registry, &slot, other_context.clone(), "a").await;
++        let other_owner = other.owner.clone();
++        drop(other);
++        cua_driver_core::session::fire_session_end(&other_context.runtime_session_key("a"));
++        assert!(
++            lock(&TAIL).is_some(),
++            "same public label must not cross runtimes"
++        );
++        cua_driver_core::session::fire_session_end(&context.runtime_session_key("foreign"));
++        assert!(
++            lock(&TAIL).is_some(),
++            "foreign cleanup must preserve the owner"
++        );
++        cua_driver_core::session::fire_session_end(&context.runtime_session_key("a"));
++        let remained = lock(&TAIL).is_some();
++        end_tail();
++        assert!(
++            !remained,
++            "session cleanup acknowledged while its detached observer remained"
++        );
++
++        // Snapshot captured before Stop but resumed afterward cannot re-arm.
++        let snap = probe_snapshot(&registry, &slot, context.clone(), "pending").await;
++        cua_driver_core::session::fire_session_end(&context.runtime_session_key("pending"));
++        snap.detect_bounded_with(observation_bounds_from(Some("3000"), Some("1000")), || {
++            (vec![win(1, 7, "App", "Main")], Some(7))
++        });
++        assert!(
++            lock(&TAIL).is_none(),
++            "retired work must not re-arm its observer"
++        );
++
++        // A late result is never consumed by another session/runtime.
++        let snap = probe_snapshot(&registry, &slot, context.clone(), "late").await;
++        let owner = snap.owner.clone();
++        let opened = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
++        let flag = opened.clone();
++        snap.detect_bounded_with(
++            observation_bounds_from(Some("3000"), Some("1")),
++            move || {
++                let mut windows = vec![win(1, 7, "App", "Main")];
++                if flag.load(Ordering::SeqCst) {
++                    windows.push(win(2, 7, "App", "Save"));
++                }
++                (windows, Some(7))
++            },
++        );
++        opened.store(true, Ordering::SeqCst);
++        let deadline = Instant::now() + Duration::from_secs(2);
++        while lock(&LATE).is_none() && Instant::now() < deadline {
++            std::thread::sleep(Duration::from_millis(1));
++        }
++        assert!(lock(&LATE).is_some());
++        assert!(take_late(&other_owner).is_none());
++        assert!(
++            lock(&LATE).is_some(),
++            "foreign read must not consume the owner's report"
++        );
++        assert!(take_late(&owner).is_some());
++        assert!(take_late(&owner).is_none(), "own report is consumed once");
++        cua_driver_core::session::fire_session_end(&context.runtime_session_key("late"));
++        assert!(lock(&TAIL).is_none());
++
++        // Pause a native observation across cleanup. Its eventual result must
++        // not repopulate LATE after cleanup has already acknowledged.
++        struct ObserverDrop(std::sync::mpsc::Sender<()>);
++        impl Drop for ObserverDrop {
++            fn drop(&mut self) {
++                let _ = self.0.send(());
++            }
++        }
++        let snap = probe_snapshot(&registry, &slot, context.clone(), "race").await;
++        let (entered_tx, entered_rx) = std::sync::mpsc::channel();
++        let (release_tx, release_rx) = std::sync::mpsc::channel();
++        let (dropped_tx, dropped_rx) = std::sync::mpsc::channel();
++        let lifetime = ObserverDrop(dropped_tx);
++        let mut initial = true;
++        snap.detect_bounded_with(
++            observation_bounds_from(Some("3000"), Some("1")),
++            move || {
++                let _lifetime = &lifetime;
++                if initial {
++                    initial = false;
++                    return (vec![win(1, 7, "App", "Main")], Some(7));
++                }
++                entered_tx.send(()).unwrap();
++                release_rx.recv_timeout(Duration::from_secs(2)).unwrap();
++                (
++                    vec![win(1, 7, "App", "Main"), win(2, 7, "App", "Save")],
++                    Some(7),
++                )
++            },
++        );
++        entered_rx.recv_timeout(Duration::from_secs(2)).unwrap();
++        cua_driver_core::session::fire_session_end(&context.runtime_session_key("race"));
++        assert!(lock(&TAIL).is_none());
++        release_tx.send(()).unwrap();
++        dropped_rx.recv_timeout(Duration::from_secs(2)).unwrap();
++        assert!(
++            lock(&LATE).is_none(),
++            "late observation must not republish after retirement"
++        );
++    }
++
++    #[tokio::test]
++    async fn runtime_cleanup_retires_its_observer_and_late_report() {
++        let _serial = lock(&TAIL_TEST_LOCK);
++        end_tail();
++        lock(&LATE).take();
++        let context = observer_context();
++        let mut registry =
++            cua_driver_core::tool::with_runtime_scope(context.runtime_scope_key(), || {
++                let mut registry = cua_driver_core::tool::ToolRegistry::new();
++                register_cleanup(&mut registry);
++                registry
++            });
++        let slot = std::sync::Arc::new(Mutex::new(None));
++        registry.register(Box::new(SnapshotProbe {
++            def: cua_driver_core::tool::ToolDef {
++                name: "get_config".into(),
++                description: "hermetic observer lifecycle".into(),
++                input_schema: serde_json::json!({"type":"object"}),
++                read_only: true,
++                destructive: false,
++                idempotent: false,
++                open_world: false,
++            },
++            snapshot: slot.clone(),
++        }));
++        let snap = probe_snapshot(&registry, &slot, context.clone(), "a").await;
++        // Retain a late report without racing a host observation.
++        *lock(&LATE) = Some(Late {
++            owner: snap.owner.clone(),
++            at: Instant::now(),
++            new_windows: vec![WindowEvent {
++                window_id: 2,
++                pid: 7,
++                app_name: "App".into(),
++                title: "Save".into(),
++            }],
++            foreground_changed: false,
++        });
++        snap.detect_bounded_with(observation_bounds_from(Some("3000"), Some("1000")), || {
++            (vec![win(1, 7, "App", "Main")], Some(7))
++        });
++        assert!(lock(&TAIL).is_some());
++        assert!(lock(&LATE).is_some());
++        drop(registry);
++        assert!(lock(&TAIL).is_none());
++        assert!(lock(&LATE).is_none());
++    }
+ }

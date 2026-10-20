@@ -5,10 +5,11 @@ import { isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageOutput } from '../vendor/opensky/dist/node-repl.js';
 import {DiagnosticJournal,type DiagnosticEvent} from './diagnostics.js';
+import {validateBrowser,browserDocumentation,type BrowserProvider,type BrowserCallRecord} from './browser-contract.js';
 import { nativeDocumentation, validateNative, NoDispatchError, type Content, type NativeProvider, type NativeCallRecord } from './contract.js';
 
-export interface ExecutionResult { [key:string]:unknown; content:Content[]; isError?:boolean; structuredContent:{outcome:'completed'|'failed'|'unknown';generation:number;nativePending:number;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;diagnostics?:ReturnType<DiagnosticJournal['health']>} }
-type Execution={id:number;generation:number;startedAt:number;revocationReason?:DiagnosticEvent['reason'];content:Content[];resolve:(result:ExecutionResult)=>void;timer:NodeJS.Timeout;signal:AbortController;revoked:boolean;dispatched:Set<string>;unknown:boolean;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number};
+export interface ExecutionResult { [key:string]:unknown; content:Content[]; isError?:boolean; structuredContent:{outcome:'completed'|'failed'|'unknown';generation:number;nativePending:number;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserPending:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number;diagnostics?:ReturnType<DiagnosticJournal['health']>} }
+type Execution={id:number;generation:number;startedAt:number;authorize?:()=>void;revocationReason?:DiagnosticEvent['reason'];content:Content[];resolve:(result:ExecutionResult)=>void;timer:NodeJS.Timeout;signal:AbortController;revoked:boolean;dispatched:Set<string>;unknown:boolean;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number};
 
 /** One supervised evaluator and one native-operation lane per MCP connection. */
 export class Runtime {
@@ -19,11 +20,13 @@ export class Runtime {
   private generation=0;
   private closed=false;
   private inFlight=new Set<string>();
+  private browserInFlight=new Set<string>();
+  private drainWaiters=new Set<()=>void>();
   private nativeRetirement?:Promise<void>;
   private nativeCleanup:'idle'|'pending'|'failed'='idle';
   private moduleDirectories:string[]=[];
   private ended=new Set<string>();
-  constructor(private readonly provider:NativeProvider,private readonly diagnostics?:DiagnosticJournal){}
+  constructor(private readonly provider:NativeProvider,private readonly diagnostics?:DiagnosticJournal,private readonly browser?:BrowserProvider){}
   private async ensureWorker():Promise<void> {
     if(this.closed)throw new Error('Runtime closed');
     if(this.starting)return this.starting;
@@ -42,14 +45,15 @@ export class Runtime {
     worker.stderr?.on('data',()=>{/* Worker diagnostics cannot corrupt MCP stdout or expose evaluated content. */});
     return this.starting;
   }
-  async execute(code:string,timeoutMs=30000,signal?:AbortSignal):Promise<ExecutionResult>{
+  async execute(code:string,timeoutMs=30000,signal?:AbortSignal,authorize?:()=>void):Promise<ExecutionResult>{
+    authorize?.();
     if(this.closed)throw new Error('Runtime closed');
     if(this.active)throw new Error('Evaluator busy; wait for the active cell or reset it');
     // Reserve before awaiting startup so two simultaneous requests cannot both enter.
     const id=++this.sequence;
     const result=new Promise<ExecutionResult>(resolve=>{
       const timer=setTimeout(()=>{if(this.active?.id!==id)return;this.revoke('Execution timed out; kernel reset. Native effects already dispatched may be unknown','timeout');this.killWorker();this.finish('Execution timed out; kernel reset',true);},Math.min(timeoutMs,2147483647));
-      this.active={id,generation:this.generation,startedAt:performance.now(),content:[],resolve,timer,signal:new AbortController(),revoked:false,dispatched:new Set(),unknown:false,nativeCalls:[],nativeCallsOmitted:0};
+      this.active={id,generation:this.generation,startedAt:performance.now(),authorize,content:[],resolve,timer,signal:new AbortController(),revoked:false,dispatched:new Set(),unknown:false,nativeCalls:[],nativeCallsOmitted:0,browserCalls:[],browserCallsOmitted:0};
       this.diagnostics?.record({event:'execution_start',execution:id,generation:this.generation});
     });
     const abort=()=>{if(this.active?.id!==id)return;this.revoke('Execution cancelled; dispatched native effects may be unknown','cancelled');this.killWorker();this.finish('Execution cancelled; kernel reset',true);};
@@ -58,6 +62,7 @@ export class Runtime {
       if(signal?.aborted)abort();
       if(this.activeId()===id) {
         await this.ensureWorker();
+        authorize?.();
         if(this.activeId()===id)this.worker!.send({kind:'evaluate',execution:id,code,timeoutMs:Math.min(timeoutMs,2147483647),moduleDirectories:this.moduleDirectories});
       }
     } catch(error){if(this.activeId()===id)this.finish(String(error),true);}
@@ -68,6 +73,7 @@ export class Runtime {
     if(worker!==this.worker)return;
     const active=this.active;
     if(!active||message.execution!==active.id)return;
+    try{active.authorize?.();}catch{return;}
     if(message.kind==='execution_timeout'){
       this.revoke('Execution timed out; kernel reset. Native effects already dispatched may be unknown','worker_timeout');
       this.killWorker();this.finish('Execution timed out; kernel reset',true);return;
@@ -90,44 +96,62 @@ export class Runtime {
     }
     if(message.kind!=='rpc')return;
     const respond=(value:unknown,error?:string)=>{if(this.worker===worker&&this.active?.id===active.id&&worker.connected)worker.send({kind:'rpc_result',id:message.id,...(error?{error}:{value})});};
-    let validated:ReturnType<typeof validateNative>;
+    const browserCall=message.method==='browser';
+    let validated:ReturnType<typeof validateNative>|{method:'browser';args:ReturnType<typeof validateBrowser>};
     try {
       if(active.revoked||active.generation!==this.generation)throw new Error('Execution revoked; no native input sent');
       if(this.nativeCleanup!=='idle')throw new NoDispatchError(`Native session cleanup ${this.nativeCleanup}; reset retries exact cleanup, no input sent`);
       if(this.inFlight.size)throw new Error('Native executor busy or prior dispatched operation unresolved; no input sent');
-      validated=validateNative(message.method,message.args);
+      if(browserCall){
+        const args=validateBrowser(message.args);
+        if(!this.browser){if(args.operation==='list'){respond([]);return;}throw new NoDispatchError('Browser provider unavailable; configure an explicit isolated browser executable');}
+        validated={method:'browser',args};
+      }else validated=validateNative(message.method,message.args);
     } catch(error){this.diagnostics?.record({event:'native_end',execution:active.id,generation:active.generation,outcome:'refused',reason:'no_dispatch'});respond(undefined,error instanceof Error?error.message:String(error));return;}
     const operationId=randomUUID();
     const startedAt=performance.now();
     const trace=(event:DiagnosticEvent)=>this.diagnostics?.record({...event,execution:active.id,generation:active.generation,operationId,late:this.active!==active||active.revoked});
     trace({event:'native_start',method:validated.method});
-    this.inFlight.add(operationId);active.dispatched.add(operationId);
+    this.inFlight.add(operationId);active.dispatched.add(operationId);if(browserCall)this.browserInFlight.add(operationId);
     try {
-      const value=await this.provider.call(validated.method,validated.args,{operationId,generation:active.generation,signal:active.signal.signal,recordNativeCall:record=>{
+      const dispatchContext={operationId,generation:active.generation,signal:active.signal.signal,authorize:active.authorize,recordNativeCall:(record:NativeCallRecord)=>{
         // The journal validates this adapter receipt against closed enums;
         // arbitrary provider strings never become diagnostic payloads.
         trace({event:'native_receipt',...record} as DiagnosticEvent);
         if(this.active!==active)return;
         if(active.nativeCalls.length<256)active.nativeCalls.push({...record,operationId});else ++active.nativeCallsOmitted;
-      },recordDiagnostic:trace});
+      },recordDiagnostic:trace};
+      const value=validated.method==='browser'?await this.browser!.call(validated.args,dispatchContext):await this.provider.call(validated.method,validated.args,dispatchContext);
       trace({event:'native_end',method:validated.method,outcome:active.revoked?'unknown':'completed',...(active.revocationReason?{reason:active.revocationReason}:{}),elapsedMs:performance.now()-startedAt});
+      if(browserCall)this.recordBrowser(active,validated.args as ReturnType<typeof validateBrowser>,active.revoked?'unknown':'completed',startedAt);
       if(active.revoked||active.generation!==this.generation){active.unknown=true;respond(undefined,'Operation outcome unknown after revocation; no retry was attempted');}
       else respond(value);
     } catch(error){
       trace({event:'native_end',method:validated.method,outcome:error instanceof NoDispatchError?'refused':'unknown',reason:error instanceof NoDispatchError?'no_dispatch':active.revocationReason??'provider_error',elapsedMs:performance.now()-startedAt});
+      if(browserCall)this.recordBrowser(active,validated.args as ReturnType<typeof validateBrowser>,error instanceof NoDispatchError?'refused':'unknown',startedAt);
       // Provider failures may follow input delivery. Never replay the operation.
       if(error instanceof NoDispatchError)respond(undefined,error.message);
       else {active.unknown=true;respond(undefined,`Native operation failed; effects may be unknown: ${error instanceof Error?error.message:String(error)}`);}
-    } finally {this.inFlight.delete(operationId);active.dispatched.delete(operationId);}
+    } finally {
+      this.inFlight.delete(operationId);this.browserInFlight.delete(operationId);active.dispatched.delete(operationId);
+      if(!this.inFlight.size){for(const resolve of this.drainWaiters)resolve();this.drainWaiters.clear();}
+    }
+  }
+  private recordBrowser(active:Execution,request:ReturnType<typeof validateBrowser>,outcome:BrowserCallRecord['outcome'],startedAt:number):void {
+    if(this.active!==active)return;
+    if(active.browserCalls.length<256)active.browserCalls.push({operation:request.operation,outcome,elapsedMs:performance.now()-startedAt});else ++active.browserCallsOmitted;
   }
   private revoke(reason:string,code:DiagnosticEvent['reason']='reset'):void {
     const active=this.active;++this.generation;
     this.diagnostics?.record({event:'revoke',execution:active?.id,generation:this.generation,reason:code,pending:this.inFlight.size});
     // Native retirement owns its own lifetime; killing the evaluator must not
     // kill the exact session cleanup needed before another generation acts.
-    if(this.provider.revoke){
+    if(this.provider.revoke||this.browser){
       this.nativeCleanup='pending';
-      const retirement=Promise.resolve().then(()=>this.provider.revoke!());
+      const retirement=(async()=>{
+        const results=await Promise.allSettled([Promise.resolve().then(()=>this.provider.revoke?.()),Promise.resolve().then(()=>this.browser?.revoke())]);
+        if(results.some(result=>result.status==='rejected'))throw new Error('Provider cleanup unconfirmed');
+      })();
       this.nativeRetirement=retirement;
       void retirement.then(()=>{if(this.nativeRetirement===retirement)this.nativeCleanup='idle';this.diagnostics?.record({event:'cleanup',outcome:'completed',reason:'cleanup_confirmed'});},()=>{if(this.nativeRetirement===retirement)this.nativeCleanup='failed';this.diagnostics?.record({event:'cleanup',outcome:'unknown',reason:'cleanup_failed'});});
     }
@@ -142,10 +166,25 @@ export class Runtime {
     if(error)active.content.push({type:'text',text:error});
     const outcome=active.unknown?'unknown':isError?'failed':'completed';
     this.diagnostics?.record({event:'execution_end',execution:active.id,generation:active.generation,outcome,elapsedMs:performance.now()-active.startedAt,pending:this.inFlight.size,...(active.revocationReason?{reason:active.revocationReason}:isError?{reason:'evaluation_error' as const}:{})});
-    active.resolve({content:active.content,isError:isError||undefined,structuredContent:{outcome,generation:active.generation,nativePending:this.inFlight.size,nativeCalls:[...active.nativeCalls],nativeCallsOmitted:active.nativeCallsOmitted,...(this.diagnostics?{diagnostics:this.diagnostics.health()}:{})}});
+    active.resolve({content:active.content,isError:isError||undefined,structuredContent:{outcome,generation:active.generation,nativePending:this.inFlight.size-this.browserInFlight.size,browserPending:this.browserInFlight.size,browserCalls:[...active.browserCalls],browserCallsOmitted:active.browserCallsOmitted,nativeCalls:[...active.nativeCalls],nativeCallsOmitted:active.nativeCallsOmitted,...(this.diagnostics?{diagnostics:this.diagnostics.health()}:{})}});
   }
   private killWorker(){const worker=this.worker;this.worker=undefined;this.starting=undefined;worker?.kill('SIGKILL');}
-  async reset():Promise<{nativePending:number;nativeCleanup:'idle'|'pending'|'failed'}>{this.revoke('Kernel reset; dispatched native effects may be unknown');this.killWorker();this.finish('Kernel reset',true);return {nativePending:this.inFlight.size,nativeCleanup:this.nativeCleanup};}
+  async reset(reason:DiagnosticEvent['reason']='reset'):Promise<{nativePending:number;nativeCleanup:'idle'|'pending'|'failed'}>{this.revoke('Kernel reset; dispatched native effects may be unknown',reason);this.killWorker();this.finish('Kernel reset',true);return {nativePending:this.inFlight.size,nativeCleanup:this.nativeCleanup};}
+  /** Host acknowledgement waits for provider retirement AND dispatched replies.
+   * This does not prove absence of application effects after delivered input. */
+  async retire(reason:DiagnosticEvent['reason']='reset'):Promise<void>{
+    this.moduleDirectories=[];
+    await this.reset(reason);
+    let waiter:(()=>void)|undefined;
+    const drained=this.inFlight.size?new Promise<void>(resolve=>{waiter=resolve;this.drainWaiters.add(resolve);}):Promise.resolve();
+    try{await Promise.all([this.nativeRetirement,drained]);}finally{if(waiter)this.drainWaiters.delete(waiter);}
+  }
+  async settle():Promise<void>{
+    let waiter:(()=>void)|undefined;
+    const drained=this.inFlight.size?new Promise<void>(resolve=>{waiter=resolve;this.drainWaiters.add(resolve);}):Promise.resolve();
+    try{await Promise.all([this.nativeRetirement,drained]);if(this.nativeCleanup==='failed')throw new Error('Cleanup unconfirmed');}
+    finally{if(waiter)this.drainWaiters.delete(waiter);}
+  }
   turnEnded(event:{hook_event_name:string;session_id:string;turn_id:string}):{nativePending:number;duplicate?:boolean}{
     const key=JSON.stringify([event.session_id,event.turn_id]);
     if(this.ended.has(key))return {nativePending:this.inFlight.size,duplicate:true};
@@ -154,16 +193,18 @@ export class Runtime {
     if(this.active){this.revoke('Turn ended; native dispatch revoked; pending effects may be unknown','turn_ended');this.killWorker();this.finish('Turn ended; kernel reset to fence deferred work',true);}
     return {nativePending:this.inFlight.size};
   }
-  async addModuleDirectory(path:string):Promise<void>{
+  async addModuleDirectory(path:string,authorize?:()=>void):Promise<void>{
+    authorize?.();
     if(!isAbsolute(path))throw new Error('Module directory must be absolute');
     const canonical=await realpath(path);
     if(basename(canonical)!=='node_modules'||!(await stat(canonical)).isDirectory())throw new Error('Expected an existing node_modules directory');
-    if(!this.moduleDirectories.includes(canonical))this.moduleDirectories.push(canonical);
+    authorize?.();if(!this.moduleDirectories.includes(canonical))this.moduleDirectories.push(canonical);
   }
   async close():Promise<void>{
     try{
       if(!this.closed){this.closed=true;this.diagnostics?.record({event:'cleanup',reason:'close',pending:this.inFlight.size});await this.reset();}
-      await this.provider.close?.();
+      const cleanup=await Promise.allSettled([Promise.resolve().then(()=>this.provider.close?.()),Promise.resolve().then(()=>this.browser?.close())]);
+      if(cleanup.some(result=>result.status==='rejected'))throw new Error('Provider close unconfirmed');
       // Retirement callbacks retain their own lifetime, including late native
       // receipts. A final provider close supersedes an earlier failed attempt.
       await this.nativeRetirement?.catch(()=>undefined);
@@ -171,5 +212,5 @@ export class Runtime {
       await this.diagnostics?.close();
     }catch(error){this.diagnostics?.record({event:'cleanup',outcome:'unknown',reason:'cleanup_failed'});await this.diagnostics?.flush();throw error;}
   }
-  documentation(){return nativeDocumentation;}
+  documentation(){return nativeDocumentation+' '+browserDocumentation;}
 }

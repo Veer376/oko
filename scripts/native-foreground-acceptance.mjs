@@ -11,7 +11,10 @@ import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 if(!process.argv.includes('--run'))throw new Error('Use --run to operate only the disposable fixture and foreground sentinel');
 const root=dirname(dirname(fileURLToPath(import.meta.url))), exec=promisify(execFile);
-const config=JSON.parse(await readFile(join(root,'research/native-fixture-runtime.json'),'utf8'));
+const configArgument=process.argv.indexOf('--config');
+if(configArgument>=0&&!process.argv[configArgument+1])throw new Error('--config requires a path');
+const configPath=configArgument<0?join(root,'build/fixture-runtime.json'):process.argv[configArgument+1];
+const config=JSON.parse(await readFile(configPath,'utf8'));
 const fixtureDir=join(root,'research/evidence/native-fixture');
 const evidence=join(root,'research/evidence/native-foreground',new Date().toISOString().replaceAll(':','-')+'-'+randomUUID());
 const sentinelDir=join(evidence,'sentinel');await mkdir(sentinelDir,{recursive:true});
@@ -26,7 +29,7 @@ async function command(directory,action){
   catch(error){records.push({setupCommand:{directory,action,id,attempt},state:await read(directory),error:String(error)});if(action!=='focus'||attempt===1)throw error;}
  }
 }
-async function connect(policy){const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket,COMPANION_CUA_FOREGROUND:policy},stderr:'pipe'});const client=new Client({name:'foreground-preservation-'+policy,version:'0.1.0'},{capabilities:{}});await client.connect(transport);return client;}
+async function connect(policy){const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket,COMPANION_CUA_NATIVE_TRANSPORT:config.nativeTransport??'cli',COMPANION_CUA_FOREGROUND:policy},stderr:'pipe'});const client=new Client({name:'foreground-preservation-'+policy,version:'0.1.0'},{capabilities:{}});await client.connect(transport);return client;}
 async function cell(client,code,label){const result=await client.callTool({name:'js',arguments:{code,timeout_ms:60000}},undefined,{timeout:65000});records.push({label,code,result});for(const block of result.content??[])if(block.type==='text')process.stdout.write(block.text+'\n');process.stdout.write(JSON.stringify({label,error:!!result.isError,nativeCalls:result.structuredContent?.nativeCalls})+'\n');return result;}
 const findIndex=(kind)=>`let observed=await fixture.getAXState({emit:false,disableDiffing:true});let line=observed.split("\\n").find(line=>line.includes("id=fixture.${kind}.A"));if(!line)throw new Error("Missing fixture A ${kind}");let index=Number(/\\[(\\d+)\\]/.exec(line)[1]);`;
 async function prepare(client,kind){await command(fixtureDir,'focus');const result=await cell(client,'var fixture=await cua.getApp("dev.macvoicecompanion.computeruse.fixture");'+findIndex(kind),'prepare-'+kind);assert.equal(!!result.isError,false);await command(sentinelDir,'focus');await delay(250);await command(sentinelDir,'baseline');const before=await read(sentinelDir);assert.ok(before.active&&before.key,'Sentinel must own foreground before dispatch');return {sentinel:before,fixture:await read(fixtureDir)};}

@@ -1,3 +1,25 @@
+diff --git a/docs/harness-friction.md b/docs/harness-friction.md
+index 08ebfeb..ba9309a 100644
+--- a/docs/harness-friction.md
++++ b/docs/harness-friction.md
+@@ -6537,3 +6537,17 @@ SET432 actual Linux closure: Bookworm38981264234 passes516whole SDK/two skips,26
+ 
+ 
+ SET432 distribution closure: SDK0.2.30 is published fromeadb0e1 with the exact qualified452 compiled runtime. All72 packed files match; independent Node22/24 installs expose the public exports,9e driver pin and CLI0.2.30 with zero desktop calls. Public tarball/checksum bytes and tag target round-trip identically. Issue72 is closed with the actual Mac/Bookworm evidence. No installed Mac driver, signer or grant changes, no npm registry publication, no Mac66 closure or paid score change.
++
++
++## COMPANION-001 — Local native scroll contract assertion drift
++
++The portable Companion patch sends Mac coordinate page distances as `pages`, preserving fractional page counts. The existing pre-input-refusal/foreground-fallback contract owner still expected the upstream `by`/`amount` wire shape and failed despite receiving the exact target and six-page distance. Update those two assertions to the implemented `pages: 6` shape; keep the exact PID/window/session/delivery assertions and the neighboring uncertain-delivery no-replay owner unchanged. No SDK runtime or driver change is made by this correction.
++
++Evidence: the Companion workspace's `build/native-milestone-sdk-tests.log` retains the original failure; `build/native-milestone-sdk-final-tests.log` retains the focused rerun. This is contract verification, not new real-driver acceptance. The initial foreground batch failed its controlled-desktop conditions; a subsequent controlled idle run passed39 signed native checks and34 host-controlled Stop assertions. Those remain candidate-only safety evidence, not reference compatibility acceptance. No general harness principle changes.
++
++
++## COMPANION-002 — Preserve native error codes across the optional daemon adapter
++
++The Companion workspace's opt-in per-request daemon-socket adapter initially retained structured error details but omitted `structuredContent.code` when it was not a recognized refusal shape. Native Stop produced pending cleanup and a final exact inactive receipt, but the acceptance coordinator could not recognize the pending state. The adapter now retains the same fallback code as `CuaDriverClient`; the existing `parseDriverRefusal` is publicly exported for shared normalization. No native/session-ownership implementation changed. A pending-code regression and a rejected code-loss mutant distinguish the defect.
++
++Evidence lives in Companion's `research/native-latency-correction.json`, including the failed signed trial and corrected 39 native / 34 inherited-host assertions, 181 JavaScript and 48 Python checks. Eighty pre-normalization timing trials and eight final-code rechecks remain separately identified. Recovery and cold HTML each retain a roughly 13 ms excess beyond the configured allowance; no full paired compatibility gate or installed-Companion acceptance is claimed.
 diff --git a/src/driver.ts b/src/driver.ts
 index 744b64b..dc87c37 100644
 --- a/src/driver.ts
@@ -12,9 +34,18 @@ index 744b64b..dc87c37 100644
            "--args", ...this.withSocket(serveArgs)],
          3_000,
 diff --git a/src/index.ts b/src/index.ts
-index ca4796a..b305edc 100644
+index ca4796a..e5527e9 100644
 --- a/src/index.ts
 +++ b/src/index.ts
+@@ -7,7 +7,7 @@ export {
+   CuaTargetNotFoundError,
+   CuaUnsupportedError,
+ } from "./cua.js";
+-export { CuaDriverClient, OpenSkyDriverClient, parseDriverOutput } from "./driver.js";
++export { CuaDriverClient, OpenSkyDriverClient, parseDriverOutput, parseDriverRefusal } from "./driver.js";
+ export { StdioMcpDriverClient } from "./mcp-driver.js";
+ export type { StdioMcpDriverOptions, TransportCloseReceipt } from "./mcp-driver.js";
+ export { AsyncRepl, AsyncReplError, wrapAsync, startInteractiveRepl } from "./async-repl.js";
 @@ -28,6 +28,8 @@ export type {
    OpenSkyTarget,
    SelectionType,
@@ -255,3 +286,20 @@ index e9d14f0..7c9731f 100644
    /** Injected clients remain caller-owned and are never disposed by OpenSky. */
    driver?: DriverClient;
    /** Experimental persistent MCP; CLI remains the default until platform acceptance. */
+diff --git a/test/opensky.test.ts b/test/opensky.test.ts
+index 94cb8b4..1d2264d 100644
+--- a/test/opensky.test.ts
++++ b/test/opensky.test.ts
+@@ -1201,10 +1201,10 @@ describe("OpenSky against cua-driver", () => {
+     const scrolls = after.calls.filter((call: { tool: string }) => call.tool === "scroll");
+     assert.equal(scrolls.length, 2);
+     assert.deepEqual(scrolls[0].args, {
+-      pid: 900, window_id: 2001, direction: "down", by: "page", amount: 6, x: 100, y: 200, session: "opensky",
++      pid: 900, window_id: 2001, direction: "down", pages: 6, x: 100, y: 200, session: "opensky",
+     });
+     assert.deepEqual(scrolls[1].args, {
+-      pid: 900, window_id: 2001, direction: "down", by: "page", amount: 6, x: 100, y: 200,
++      pid: 900, window_id: 2001, direction: "down", pages: 6, x: 100, y: 200,
+       delivery_mode: "foreground", session: "opensky",
+     });
+   });

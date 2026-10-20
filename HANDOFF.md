@@ -1,8 +1,30 @@
-# Computer-use reconstruction: status and delegation handoff
+> Work resumed on 20 October 2026. Current source/result authority is [REMAINING.md](REMAINING.md), [the resumed native checkpoint](docs/NATIVE_CHECKPOINT_2026-10-20.md) and [the coverage inventory](docs/NATIVE_COVERAGE_MAP.md). V2 acceptance identities distinguish execution routes and recompute retained producer evidence. The newly signed exact-window value correction requires its own live evidence; earlier helper `965e0db1…` passes remain historical. CLI/installed Companion defaults are unchanged, and no full stage is accepted. Older build/count/next-work statements below are historical.
 
-Ownership decision updated 19 October 2026: **ChatGPT owns D01–D08 and C01 end to end; Codex owns C02–C06.** The native defect finder owns correction and verification. Shared-file/live-resource coordination does not transfer that responsibility.
+# Computer-use reconstruction: status and remaining work
 
-Evidence snapshot: 19 October 2026, after the native click latency correction. This is project state and a task backlog, not a claim of complete Codex equivalence. Read the current code/build fingerprints before starting work; later chats may change this snapshot.
+Ownership decision superseded 19 October 2026: **Codex owns D01–D08 and C01–C06. External chat delegation is cancelled.** The earlier split remains in Git history only. Preserve ChatGPT’s baseline work and continue investigation, corrections, verification and architecture in this chat.
+
+Evidence snapshot: 19 October 2026, after the scoped background focus correction. This is project state and a task backlog, not a claim of complete Codex equivalence. Read the current code/build fingerprints before starting work; later chats may change this snapshot.
+
+Latest correction: broad synthetic priming is removed from semantic AX dispatch. The menu guard no longer owns application-activation reversal, retires stale ordering work and yields to actual foreground ownership. Final signed-fixture discovery: two delayed activations retain real target foreground/key state; two quiet clicks preserve sentinel active/key state; no sentinel input. All 39 signed native regressions pass, including eleven Stop/recovery variants. See `research/native-background-focus-correction.md`.
+
+Verification: 721 Rust tests (six ignored), 104 JavaScript tests, 29 Python tests, six serialization checks and twelve signed oracle checks. Failed attempts remain retained: invalid native event coordinates broke fixture JSON publication; test-only typing pacing and explicit post-Stop fixture reveal make interruption/recovery preconditions measurable. The final helper SHA is `5e719a522b1400ec6577abccde3d47cf6368b16c3ad0449d559dd7b873349f1d`, patch `c073b708a4655e1924b22adeb65cce8d3ee60fec53f88f9e9b3efbe7f8615d8a`. All 1473 installed/frozen reference entries verified unchanged; owned apps/helper stopped.
+
+Reference focus follow-up adds 13 dossiers for separate focus/new-front notification state paths; exported/closed evidence: `research/native-reference-focus-notification.json`. Next: menu/responder/Catalyst/representative-app checks, remaining capture/reporting semantics and the full frozen paired native corpus. No ten/thirty or whole-stage compatibility gate has passed. Explicit browser restoration, host authority/genuine host Stop, browser implementation and Companion integration remain open.
+
+Current execution backlog: [REMAINING.md](REMAINING.md). Browser implementation overlaps remaining native investigation; staged acceptance requirements are unchanged. Historical pending paragraphs are evidence history.
+
+Latest Companion integration milestone supersedes older statements that no main-app source was changed: the injected Swift bridge now owns real MCP/host subprocess transports and captured-run authority. Confirmed-turn dispatch, Stop/terminal/cancellation, policy injection, error/images/receipt conversion and worker-replacement fencing are implemented. All 283 app automated tests, fifteen bridge cases, one real Node-runtime JavaScript smoke, 154 JS and 36 Python tests pass. The first Stop test exposed premature host-channel closure; the correction and failed attempt are retained. Signed helper hash is unchanged. The installed/default app backend has not switched; signed actual Stop/combined workflows, helper supervision, lock/intervention and compatibility gates remain pending. See `research/companion-integration.json` and the app's `docs/COMPUTER_USE_MCP.md`.
+
+Standalone host authority is now implemented as an opt-in inherited control pipe (`COMPANION_CUA_HOST_FD`) with expiring per-turn capabilities, immediate admission fencing, native per-step revalidation and acknowledged provider/dispatch retirement. It is separate from agent MCP tools; host mode excludes compatibility `turn_ended`. Expiry, disconnect, stale grants, duplicate control requests, cleanup failure/retry and MCP EOF have subprocess/runtime tests. See [docs/HOST_CONTROL.md](docs/HOST_CONTROL.md) and the current host-authority evidence report. This is not signed Companion integration. The app's dynamic tool bridge must carry and validate the accepted run before `tool.run`; its existing reply-time check is too late for that purpose.
+
+Latest frozen host milestone: 150 JavaScript tests, 35 Python tests, 39 signed native regression checks, 14 host-controlled running-Chrome checks and ten isolated-browser checks pass. These supersede older suite counts below. Reports: `research/host-authority.json`, `research/extension-host-acceptance.json` and `research/native-regression.json`. The Chrome host trial invokes the trusted authority owner directly; real inherited-pipe transport is independently tested through spawned MCP processes. Actual signed native host Stop and Companion integration remain unverified.
+
+New signed native host milestone supersedes that final qualification: eleven inherited-pipe Stop/recovery scenarios pass 34 assertions; latest suites pass 153 JS and 36 Python tests. Reports: `research/native-host-acceptance.json` and `research/native-host-regression.json`. A prior trial confirmed Stop but failed recovery when native desktop bounds were Stage Manager thumbnails; the user reported interacting during that trial. A separate coordinator variable-shadowing bug prevented its aggregate publication. Both failures remain retained; the reporting bug is fixed, and ordinary-window host tests now require independent native desktop geometry before input. Actual Companion Stop-button integration, signed expiry/disconnect breadth, per-turn policy and paired reference stages remain open.
+
+Current browser/runtime milestone: ten candidate-only browser checks, 113 JavaScript and 32 Python tests pass. The shared runtime reran all sixteen native regression stages / 39 signed checks. Reports: `research/browser-runtime-milestone.json`, `research/browser-isolated-acceptance.json`, `research/native-regression.json`. Native helper unchanged. Fifty-two browser rows expose partial candidate surfaces and are unresolved; zero capabilities are matched. The regression runner's later config/setup hardening has isolated tests; shared native/runtime sources remain identical to the live native run. Browser-only selector fencing was added afterward and reran the browser corpus.
+
+Running-Chrome requirement clarified: reuse the user's Microsoft Playwright extension/token and existing authenticated profile; isolated Chromium remains a test backend. `src/extension-provider.ts`, `src/extension-worker.ts` and `src/extension-credentials.ts` implement a supervised connection with private credential loading, extension-granted inventory, explicit borrowed-tab claims, borrowed-close refusal and detach-on-retirement. Product config uses `COMPANION_CUA_BROWSER_MODE=existing`. Thirteen candidate-only live checks now pass, including existing-tab input, active-pointer cancellation, hidden-state restoration, stale handles and profile-cookie recovery (`research/extension-acceptance.json`). `src/extension-focus.ts` owns temporary exact-tab focus-emulation leases for background pointer actionability, with a pinned internal-session dependency and no forced clicks/tab selection. Failed trials and mechanism evidence remain in `research/extension-focus.json`. Full compatibility and signed Companion integration remain pending.
 
 ## 1. What we are building, and where
 
@@ -10,7 +32,7 @@ Evidence snapshot: 19 October 2026, after the native click latency correction. T
 
 | Location | Role |
 | --- | --- |
-| `/Users/aryaveer/Projects/companion-computer-use` | Current reconstruction, MCP runtime, pinned native sources, fixtures, comparison tools and research. Start delegated computer-use work here. |
+| `/Users/aryaveer/Projects/companion-computer-use` | Current reconstruction, MCP runtime, pinned native sources, fixtures, comparison tools and research. Current computer-use implementation work happens here. |
 | `/Users/aryaveer/Projects/mac-voice-companion` | The voice application and its existing computer-control/context implementation. The new MCP has not replaced that backend. Preserve its unrelated dirty changes. |
 | `~/Applications/Companion Computer Use.app` | Our signed standalone native helper. This app currently owns the user-granted AX/capture permission identity for this reconstruction. |
 | `~/Library/Application Support/CompanionComputerUse` | Shared helper socket/state and bounded diagnostic journals. Per-client SDK state is isolated underneath it. |
@@ -64,45 +86,44 @@ Primary implementation owners: `src/server.ts`, `src/runtime.ts`, `src/worker.ts
 
 ## 4. Browser wrapper and other deferred v1 work
 
-**The working public browser wrapper is NOT implemented.**
+**An experimental public browser wrapper and isolated Chromium provider are now implemented; reference/browser compatibility is NOT accepted.**
 
-- `src/facade.ts` returns `browsers: []`; it does not expose `getBrowser`, `getTab`, `createBrowserTab`, browser discovery or the tab DOM/locator APIs.
-- `src/contract.ts` permits native methods only. `src/provider.ts` selects `preferTypedBrowser: false` and excludes SDK browser/navigation/raw-driver capabilities.
-- Vendored browser/CDP facilities and recovered reference declarations exist. They are implementation material, not a connected or accepted public backend.
-- Chrome can be treated as a native application through AX. That does not provide DOM snapshots, frame-aware locators, stable tab identity or background-tab semantics.
+- `src/browser-facade.ts`, `src/browser-contract.ts` and `src/browser-provider.ts` provide configured-provider discovery, selection, owned tab handles, document-fenced string locators, navigation, main-document ARIA snapshots and screenshots. `COMPANION_CUA_BROWSER_EXECUTABLE` explicitly enables a fresh headless Chromium process; personal profiles and the installed extension are not attached.
+- `src/runtime.ts` shares admission/cancellation across native and browser work, reports browser calls separately, and fences replacement input until both providers retire. Existing native SDK configuration remains `preferTypedBrowser:false`; the independent browser adapter never falls back to native Chrome AX.
+- Expanded frame DOM, dialogs, clipboard, coordinate actions and preview remain unavailable. The independent Playwright-extension provider implements scoped borrowed-tab access; live grant/claim and the standalone host-gate trial pass. Signed Companion/browser host integration is pending. OpenAI extension/native-messaging compatibility remains unimplemented and is not required for this transport. Candidate-only MCP/lab checks do not establish reference parity.
 - The reference browser inventory has 148 declared members across 22 interfaces, including properties/helpers. These are not 148 implemented actions. Conditional exports, audio and preview need separate availability decisions.
 - User-reported extension: `hehggadaopoacecdllhhajmbjkdcmajg`, version `1.26.1005.11759`. Working side chat did not establish computer-control connectivity.
 - The matching public CRX and bundled native host were investigated. Standard Chrome registration for `com.openai.codexextension` was absent when checked. Installed profile reads returned EPERM, and the actual enabled/connected control backend remained unresolved. These are historical observations; recheck before diagnosing today's state. No registration or security settings were changed.
 
-Still deferred: browser adapter and DOM/tab contract; portable authenticated host/session authority; helper supervision/recovery owned by the host; live preview/streaming; lock/intervention behavior; conditional audio; signed Companion integration; representative cross-app/browser workflows. A screenshot returned to the agent is implemented observation, not a live-preview or background-control guarantee.
+Still deferred: full browser DOM/frame contract and installed-extension transport; portable authenticated host/session authority; helper supervision/recovery owned by the host; live preview/streaming; lock/intervention behavior; conditional audio; signed Companion integration; representative cross-app/browser workflows. A screenshot returned to the agent is implemented observation, not a live-preview or background-control guarantee.
 
 Permissions do not transfer merely because code is copied into Companion. Decide whether Companion retains this helper or executes inside its own signed process, then validate the actual responsible process/TCC/signing behavior. Other agents may use our MCP when given a compatible local connection and explicit authority; OpenAI's private host session is not inherited.
 
 ## 5. Evidence at this snapshot
 
 Current signed native binary SHA-256:
-`f497a4f9cebd837cf2d0e3b3db006a629d1c1c8856ecb3fbb09ad516a12769e4`
+`5e719a522b1400ec6577abccde3d47cf6368b16c3ad0449d559dd7b873349f1d`
 
 Current native patch SHA-256:
-`7957d19559c4fbd6320b1e08b8378d669da0af1536d5db754c0d9fad1c9366ce`
+`c073b708a4655e1924b22adeb65cce8d3ee60fec53f88f9e9b3efbe7f8615d8a`
 
 | Evidence | What it proves |
 | --- | --- |
 | 721 Rust tests passed; six ignored | Current native isolated tests. Not universal OS/app behavior. |
-| 88 JS tests; 25 Python tests passed | Evaluator/provider/diagnostic/reporting checks. Not signed native or reference parity. |
-| 39 signed native checks passed with profiling disabled | One host/disposable fixture: input, foreground policy, window/process lifecycle, multi-client, gesture and eleven Stop/recovery operation variants. |
+| 113 JS tests; 32 Python tests passed after browser implementation | Evaluator/provider/diagnostic/reporting checks. Not signed native or reference parity. |
+| 39 signed native checks rerun after browser/shared-runtime implementation | One host/disposable fixture: input, foreground policy, window/process lifecycle, multi-client, gesture and eleven Stop/recovery operation variants. |
 | Earlier eight paired stale-target discovery cases | Same observed effects on that frozen candidate/reference cohort, one pair per case. Historical after the latest native build; not a repeated-trial gate. |
-| Current before/after click profiling | Nine valid samples per workload per build; 36 intended original-button effects, no sentinel or additional one-second late effect. Sequential candidate cohorts, not a new reference comparison. |
-| Current latency median / p95 | Normal: 602.8/620.3 → 483.4/508.6 ms. Reorder/move recovery: 739.5/768.3 → 673.1/703.6 ms. |
+| Historical before/after click profiling | Nine valid samples per workload per build; 36 intended original-button effects, no sentinel or additional one-second late effect. Sequential candidate cohorts, not a new reference comparison. |
+| Historical latency median / p95 | Normal: 602.8/620.3 → 483.4/508.6 ms. Reorder/move recovery: 739.5/768.3 → 673.1/703.6 ms. |
 | Reference map | 216 rows, 33 experiment families, 168 variants; zero rows promoted to `matched`. All stage gates remain unpassed. |
 
 The baseline profile planned ten samples per workload, completed nine per workload, then refused a setup before input. Earlier startup/telemetry failures are retained. Historical observation comparison also has an excluded trial and unresolved latency gaps. Report exclusions rather than replacing them silently.
 
-Helper and disposable test apps were stopped after acceptance. The signed helper remains installed. Runtime build artifacts are local. The reconstruction Git repository currently has no initial commit; content-hashed evidence revisions are not Git commits. Establish a reviewed baseline/snapshot before simultaneous development. Reference/evidence directories must be shared separately if another chat lacks local access.
+Helper and disposable test apps were stopped after acceptance. The signed helper remains installed. Runtime build artifacts are local. The reconstruction now has initial commit `3427ac658ece03947007be28ca021e1749db5557`. Its 74 entries contain the selected source/docs and vendor gitlinks; ignored research/build/evidence files remain local. Content-hashed evidence revisions remain distinct from Git commits. Reference/evidence directories must be shared separately if another chat lacks local access.
 
 Evidence entry points:
 
-- `research/native-click-latency-validation.json` and `research/native-click-latency.md`: latest build/checks and remaining cost.
+- `research/native-click-latency-validation.json` and `research/native-click-latency.md`: historical click profile and remaining cost.
 - `research/native-refetch-recovery-validation.json`: historical eight paired recovery cases.
 - `research/native-observation-comparison.json`: historical AX/image paired observations and exclusions.
 - `research/compatibility-matrix.json`, `research/reference-experiments.json`, `research/reference-map-revision.json`: coverage and gates.
@@ -111,6 +132,8 @@ Evidence entry points:
 - `research/host-reference-map.json`: static host boundaries and untraced native addons.
 
 ## 6. Problems and missing evidence, ordered
+
+Scoped native correction verified: broad AX priming and automatic late-guard activation reversal are removed. Menu/responder/Catalyst and representative-app coverage remains open; full reference acceptance and latency are still unmet.
 
 1. **Remaining latency:** the candidate waits roughly 300 ms for synchronous window-change reporting, with a one-second total observation/protection deadline. Recover the reference's return/protection contract before changing that policy. Classification waste was fixed; reference latency remains unmet. Measure recovery's extra refusal/refresh cost separately.
 2. **Refusal/recovery semantics:** candidate and reference error contracts differ. Exact notification-triggered invalidation, transformed attributes, missing-versus-empty handling and operation-specific `ignoreValueChange` flags are not fully recovered. Current matching is deliberately narrower.
@@ -122,48 +145,22 @@ Evidence entry points:
 8. **Host/Companion integration:** supervision, authority, signing/TCC ownership, preview, lock/intervention and combined voice/native/browser workflows remain separate work.
 9. **Operational delivery:** production MCP registration, packaging/bootstrap and trusted-client policy are not finished. No private OpenAI authorization should be replicated or reused.
 
-## 7. Recommended division of work
+## 7. Current ownership and execution order
 
-ChatGPT owns D01–D08 and C01: native investigation, correction, optimization and verification. Native defects may require changes in the native helper, SDK, existing MCP/provider/runtime, diagnostics or harnesses; ownership follows the behavior, not a directory prefix. There is no routine requirement to hand a native fix back to Codex. Codex owns C02–C06: new browser/host implementations, Companion integration, new services and final architectural/compatibility coordination.
+External delegation is cancelled. Codex owns every D01–D08 investigation/testing task and C01–C06 implementation/coordination task end to end. No separate chat is authorized by this document to make concurrent changes or drive the desktop. The previous task split is historical, not a current workflow.
 
-A native correction stays with ChatGPT through reproduction, implementation, required build/signing work, regression evidence and review response. A change that introduces a new cross-layer contract, new host authority, new unsupported capability or signing/security policy needs an agreed interface/scope with C06 before implementation. That is a boundary decision, not reassignment of every native defect. Independent review before integration complements the owner's verification.
+The user approved accelerating browser implementation alongside remaining native investigation. [REMAINING.md](REMAINING.md) owns the current order and bounded native safety gate. Preserve the reviewed initial commit, frozen evidence and failed attempts. Candidate batches validate implementation; the original frozen paired stage gates remain necessary before compatibility promotion or signed Companion replacement.
 
-| Task | Delegate to another chat | Deliverable / completion boundary | Depends on |
-| --- | --- | --- | --- |
-| D01 — evidence reconciliation | Read current code, retained reports and this file; distinguish current, historical and missing evidence. Reconcile main-app context worktree discrepancy. | Build/version-qualified status and failure inventory with source/receipt links. No new pass from an old build. | Local file access; no UI needed. |
-| D02 — test coverage/harness preparation | Turn native experiment specifications into runnable deterministic scenarios. Identify producer/oracle gaps; test reporting and exclusion logic. Harness/reporting-only changes in separately owned files. | Executable scenarios for normal/stale/timeout/cancel/recovery; verified independent oracle and exact setup/operation/initial-state matching. | D01; ChatGPT reviews native scenario validity; C06 coordinates changes to shared acceptance contracts. |
-| D03 — latency/observation research | Inspect phase traces and recover the reference post-action return/report/protection behavior with bounded REA/source questions. Propose changes and quantify costs. | Causal timeline, exact evidence and expected invariant; implement and verify existing-native corrections under C01. Changes to shared protection/reporting contracts require coordination. No timeout reduction based solely on desired speed. | D01; REA/reference artifact access for private native questions. |
-| D04 — paired native execution | Run reviewed frozen native scenarios sequentially through reference and candidate, retain failures, analyze correctness/median/p95. Start observation and stale-target families, then routes/lifecycle. | Ten exploratory pairs per eligible deterministic scenario, corrections frozen, then thirty final pairs; counts, exclusions, uncertainty and regressions. | D02; frozen candidate; native UI slot; reference CUA tool or supported reference client. |
-| D05 — fault/diagnostic reproduction | Reproduce lost/malformed replies, cancellation, EOF/signals/crashes, multi-client contention, clipboard races and journal retention/capture loss in disposable labs. | Minimal reproduction, boundary where invariant fails, preserved trace and proposed correction. ChatGPT owns the corresponding existing-native runtime/helper/SDK fix and verification under C01; new host/browser architecture stays with Codex. | D02; some tests offline, others require exclusive live slot. |
-| D06 — browser reconnaissance/lab | Recheck permitted extension/native-host evidence; map message/authority/tab boundaries; design disposable DOM/frame/navigation lab and acceptance cases. | Connection diagnosis, protocol/identity requirements, source digests and runnable browser fixtures. Do not equate side chat with control connection. | D01; permitted artifacts/browser tooling. Browser backend implementation follows reviewed contract. |
-| D07 — representative acceptance | Native disposable documents, Chromium apps, secure/unavailable fields, layouts and geometry/display cases; host lock/intervention cases only when explicitly scheduled. | Target-side effect, unrelated-app/foreground/pointer/clipboard observations, capture health, cancellation/recovery results and environment limits. | Relevant implementation ready; app-specific authorization/setup. |
-| D08 — independent report review | Recompute hashes/verdicts; check timing scopes, zero-success cases, duplicates/exclusions, journal privacy/retention and declared capability availability. | Specific reporting defects or evidence gaps with minimal reproductions. No promotion from file counts or signatures. | Can start offline; reviews D02/D04/D05 outputs. |
+## 8. Source, build and live-test discipline
 
-**C01 — ChatGPT:** investigate, fix, optimize and verify existing native behavior across SDK/helper/runtime/provider boundaries; own reproduction, source patches, native builds, signing under the agreed live-resource slot, regression reruns and review response.
-
-Codex retains these implementation/coordination tasks:
-
-| Core task | Work retained here |
-| --- | --- |
-| C02 — browser backend and public wrapper | Implement provider/transport/session authority, tab/frame/document lifetime, browser facade and observations/actions. Existing vendor code may be reused after contract validation. Use D06 research/lab and delegated acceptance. |
-| C03 — portable host authority | Trusted host session/turn admission, actual Stop, retirement, supervision/crash recovery and permission/signing ownership. Agent-supplied labels are not authenticated authority. |
-| C04 — Companion integration | Resolve actual main checkout/worktree state; add reviewed backend boundary, signed native acceptance, Stop/voice/queue recovery and then combined workflows. No blanket main-app rewrite. |
-| C05 — conditional services | Make explicit v1 decisions for preview/streaming, audio, IAB/CDP modes and auxiliary browser exports. Mark unsupported features unavailable rather than substituting weaker behavior. |
-| C06 — compatibility coordination | Own the matrix, architectural decisions, accepted deviations, shared build identity, live-test scheduling and stage promotion. |
-
-Suggested first work after the reviewed baseline: **D01 + D02 + D08**, then native diagnosis/corrections through **D03/D05 + C01**. Browser research/lab preparation under D06 can proceed offline. Codex develops C02–C05 in its separate checkout. Only one owner may use the shared live-testing/install slot at a time; C06 schedules it and owns final matrix/gate publication.
-
-## 8. Rules for reliable handoff between chats
-
-- One chat controls the live desktop at a time. Native/browser fixtures, foreground state, clipboard and shared helper are common resources even with separate source checkouts. Local fixture coordinator locks do not schedule every external agent.
-- Freeze the candidate before a cohort. Do not rebuild/install/restart shared tested components halfway through it. Changes to shared targeting/delivery/lifecycle require the relevant full stage rerun; old passes remain historical.
-- Use new evidence directories. Retain failed/invalid trials and exact original reference receipts; never transcribe an inferred reference result or silently replay uncertain input.
-- Classify findings as implementation defect, compatibility difference, environment/precondition failure, invalid experiment or unresolved. A refusal or missing log alone does not identify the cause.
-- Record accepted request, delivery, observed application effect and settlement separately. Stop needs client request, native acknowledgement, last input, cleanup and recovery boundaries.
-- Match exact scenario code and normalized initial conditions. Test ten exploratory and thirty final pairs per declared deterministic scenario; report success counts/uncertainty, reference failures and median/p95. Investigate regressions above max(20%, 100 ms); unresolved trade-offs stay unaccepted until documented and reviewed.
-- Do not bypass reference authorization, inaccessible browser-profile boundaries, TCC or signing. No global security/credential changes or user-app restarts. Disposable app launches/faults need the selected task's explicit scope; this document is not blanket production authority.
-- ChatGPT returns native fixes with commits, reproducers, test receipts and build fingerprints; it also owns responding to review. Codex handles final integration/architecture and matrix/gate publication under C06. A shared file needs an agreed editing owner before either chat changes it; directory ownership alone is insufficient. Reports and raw evidence remain local/untracked unless separately reviewed for inclusion.
-- A chat without local execution/reference tools can analyze shared artifacts and prepare scenarios, but cannot establish live acceptance. Give it a compatible local connector and the actual files if live execution is desired. This MCP is not automatically available in every ChatGPT chat. Tool access and usage accounting must be checked independently; this handoff does not guarantee a free execution tier.
+- Preserve baseline `3427ac6` and existing dirty vendor work. Local vendor modifications must match the recorded reviewed patches; root submodule dirtiness is expected when those patches are applied.
+- One owner controls live UI, installed helper replacement, fixtures/mailboxes, pointer/clipboard and browser activity. Separate source or sockets do not isolate those resources.
+- Freeze source/runtime/SDK/binary identity and launch/capability settings before a cohort. Do not rebuild/install mid-cohort. Rerun the relevant full stage after shared targeting/delivery/lifecycle changes.
+- Keep proprietary reference files, credentials, generated evidence/config and build outputs local and ignored. Review actual content before staging selected source changes; no blanket `git add .`.
+- Retain failed/invalid trials and exact original receipts. Classify defects, compatibility differences, setup failures and unresolved behavior separately. Do not automatically replay uncertain input.
+- Record request acceptance, delivery, observed target effect and bounded settlement separately. Capture health and timing scope must accompany conclusions.
+- No TCC bypass, credential reuse, global security change or user-app restart to force a result. Use the specifically authorized disposable helper/fixtures and verify owned PIDs before stopping them.
+- The coordinator publishes the compatibility matrix and stage decisions after reviewing measured evidence. Unit tests and matching signatures alone do not establish parity.
 
 ## 9. Starting commands and evidence return format
 
@@ -197,7 +194,7 @@ Relevant tools, to inspect before using:
 
 Live scripts are opt-in and assume reviewed config, existing signed helper, valid fixture-only authority, grants and the expected disposable fixture/oracle directory. Some producers use different oracle directories. Do not run the retired `scripts/observation-cohort.mjs`, reuse a stale PID, blindly call all scripts, or treat the 39 candidate checks as 39 paired reference cases.
 
-Every delegated finding should include:
+Each investigation/fix report should include:
 
 ```text
 Task ID and scope:
@@ -212,24 +209,11 @@ Proposed correction or next discriminating experiment:
 Changed files; tests actually run; skips and limitations:
 ```
 
-Copyable starting message, **only after the reviewed Git baseline and work locations are agreed**:
+## 10. Baseline review status
 
-> Read `/Users/aryaveer/Projects/companion-computer-use/HANDOFF.md`. You own D01–D08 and C01, including investigation, correction, optimization and verification of existing native defects across the helper, SDK, runtime/provider, diagnostics and test harnesses. Start with current-build evidence reconciliation and reproduce the selected native issue; retain ownership through implementation and review response. Codex owns C02–C06: new browser/host implementations, Companion integration, new services and final architecture/compatibility coordination. Use your separate checkout/vendor trees/build outputs from the reviewed baseline. Agree shared-file ownership before editing overlapping code or patch files. Acquire the single shared install/live-testing slot before changing the signed installed helper or driving native/browser UI; freeze each tested build and retain failed trials. Coordinate new public contracts, authority or security/signing changes with C06. Return commit IDs, exact source/build/signature fingerprints, reproduction/effect evidence, tests/skips and remaining gaps. No evidence or authorization may be inferred from an unavailable tool, old build or inaccessible file.
+ChatGPT created initial commit `3427ac6` and strengthened `.gitignore` to exclude the complete local research tree, build/dependency/tool output and common credential/log patterns. A follow-up inspection confirmed all 71 inventory hashes matched, both vendor diffs matched their recorded patches with no untracked vendor source, and no research/build/evidence or key/log paths were in the tracked tree. This path/hash check is not a comprehensive secret/provenance audit certificate.
 
-## 10. Reviewed baseline and concurrent workflow
-
-This workflow is agreed project policy to establish before concurrent mutations. Branches, independent checkouts and a global live-resource lock have **not** been created by this document. Existing producer-specific fixture locks do not implement this whole workflow.
-
-1. **Review the initial commit first.** Use the explicit candidate inventory in `INITIAL_COMMIT_REVIEW.md`; inspect staged names, actual content and vendor patches. Keep proprietary/extracted reference artifacts, credentials, generated reports/evidence, host-specific config, caches and build outputs out. Some self-authored research specifications/docs may be selected individually after provenance/content review. Do not blanket-add `research/`.
-2. **Commit a coherent reproducible source tree.** Include exact upstream submodule pins and reviewed local patches, dependency/source locks, source/tests/build scripts and reviewed documentation. Check current vendor diffs against recorded patches. Verify the selected tree can bootstrap from the pins without relying on ignored private artifacts. Known research/native-acceptance tooling that expects local evidence/config must document that prerequisite or be corrected by its owner; successful current-machine runs do not prove clean-checkout reproducibility. Stage exactly reviewed paths; inspect the complete cached diff and secrets/provenance before the local initial commit. Record its SHA and reviewed baseline identity. No push is implied.
-3. **Separate source and build state.** Create two independent checkouts from that baseline (for example `codex/native-corrections` for ChatGPT and `codex/browser-host` for Codex). Verify vendor/submodule physical working directories are independent; a shared symlinked vendor tree is not isolation. Use separate `node_modules`, `dist`, `CARGO_TARGET_DIR`, build/manifests, trial output directories and client configuration. Do not edit the same checkout concurrently.
-4. **Allocate overlapping files explicitly.** Native/browser code may both touch `vendor/opensky/src/opensky.ts`, `src/facade.ts`, `src/contract.ts`, `src/provider.ts`, dispatch/runtime code, tests, source locks and `patches/*`. Agree who is editing an overlap and which interface/commit the other side consumes. Keep unrelated native/browser changes in separate commits; regenerate patches only from the owning checkout's complete reviewed diff. Codex publishes the shared matrix/gate decisions; ChatGPT supplies evidence/change proposals for them.
-5. **Serialize live resources.** One shared install/live slot covers the installed helper path/identity, build replacement/relaunch, capability configuration, fixtures/mailboxes, desktop foreground/pointer/clipboard and live browser activity. Record owner/chat, task, commit + dirty/patch hashes, binary hash, helper PID, config/socket, fixture paths and release status in a shared local coordination record outside the tracked source tree. Verify the owner is finished before takeover; an expired timestamp alone does not authorize takeover. Separate sockets or browser profiles do not isolate the same desktop, permissions or installed helper. Offline work can proceed in parallel.
-6. **Install reviewed, identified builds.** The native owner builds/tests and records exact patch/manifests. In its reserved slot, confirm no other run is active, settle sessions, stop only the verified owned PID, verify source/binary/signature, then replace the helper using the existing signed identity. Preserve the prior identified build for rollback. Do not change TCC, credentials, bundle/team identity or global security policy as a routine fix. New authority/signing changes require the separately agreed scope.
-7. **Freeze and verify each cohort.** Record commit, any dirty state, vendor pins/patch hashes, runtime/SDK hashes, signed binary and launch/capability settings. No mutation/rebuild/install during a frozen cohort. Retain immutable original receipts and independent effects, including exclusions. Rerun the relevant full stage after shared targeting, event delivery or lifecycle changes; peer review does not erase this requirement.
-8. **Integrate deliberately.** ChatGPT owns the native fix, verification and review response. Codex/person provides independent review and C06 handles cross-layer integration and final capability claims; review is not a handback of implementation. Merge/cherry-pick reviewed commits rather than copying mutable directories. Resolve source/patch conflicts in the integration checkout, regenerate and verify the combined patches, then rebuild/retest the combined build. Retain source commits and local evidence before rollback. No stage promotion from unit tests alone.
-
-Until step 2 establishes the reviewed baseline and steps 3–5 establish isolation/ownership, the other chat can inspect and review evidence but should not start concurrent source changes or live runs. Existing fixture-only authorization does not automatically authorize broader browser/app access or permission changes.
+`INITIAL_COMMIT_REVIEW.md` retains the original reviewed inventory. Later source corrections are separate working changes and do not retroactively change that baseline inventory. Independent development checkouts and an external-chat live-resource scheduling system are no longer prerequisites because delegation is cancelled.
 
 ## 11. Full experiment backlog
 

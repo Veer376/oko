@@ -178,3 +178,23 @@ test('actual SDK coordinate scroll preserves fractional page units through nativ
  assert.equal(sent[0].args.pages,0.5);assert.equal(sent[0].args.amount,undefined);assert.equal(sent[0].args.by,undefined);
  assert.equal(sent[0].args.pid,123);assert.equal(sent[0].args.window_id,1);
 });
+
+test('actual SDK revalidates host authority between native steps even before a timer abort arrives',async t=>{
+ let authorized=true;
+ const {provider,calls}=await providerFixture(t,async tool=>{
+  assert.equal(tool,'list_apps');authorized=false;
+  return [{name:'Fixture',bundle_id:'fixture.app',pid:123,running:true}];
+ });
+ const c={...context(),authorize(){if(!authorized)throw new NoDispatchError('expired');}};
+ await assert.rejects(provider.call('get_app_state',{app:'Fixture'},c),error=>!(error instanceof NoDispatchError)&&/earlier dispatched effects may be unknown/.test(error.message));
+ assert.equal(c.signal.aborted,false);assert.deepEqual(calls.map(x=>x.tool),['list_apps']);
+ await provider.close();assert.deepEqual(calls.map(x=>x.tool),['list_apps','end_session']);
+});
+
+test('coordinate policy rejects explicit positions and drag before native dispatch without blocking semantic input',async()=>{
+ const f=driverFixture(async()=>[]),provider=new OpenSkyProvider({binaryPath:'/unused/bin',appPath:'/unused.app',coordinatePolicy:'deny'},f.driver);
+ try{
+  for(const [method,args] of [['click',{app:'fixture',x:1,y:2}],['scroll',{app:'fixture',x:1,y:2,direction:'down'}],['drag',{app:'fixture',from_x:1,from_y:2,to_x:3,to_y:4}]])await assert.rejects(provider.call(method,args,context()),/Coordinate input policy/);
+  assert.equal(f.calls.length,0);await provider.call('list_apps',{},context());assert.equal(f.calls[0].tool,'list_apps');
+ }finally{await provider.close();}
+});

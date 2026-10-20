@@ -210,10 +210,17 @@ def summarize(corpus):
         count = len(pairs); required = 30 if key[4] == 'final' else 10
         critical = any(not assertion['passed'] and assertion['critical'] for sides in indices.values() for trial in sides.values() for assertion in trial['assertions'])
         successes = [sum(pair[side]['outcome'] == 'pass' for pair in pairs) for side in [0, 1]]
-        times = [[pair[side]['timings']['operation_ms'] for pair in pairs] for side in [0, 1]]
+        execution_times = [[pair[side]['timings']['operation_ms'] for pair in pairs] for side in [0, 1]]
+        execution_distributions = [{'median_ms': statistics.median(values) if values else None,
+                                    'p95_ms': percentile(values, .95)} for values in execution_times]
+        # A fast refusal or failed insertion is not the latency of completing
+        # the same task. Keep those durations, but compare only paired effects
+        # that independently succeeded on both implementations.
+        latency_pairs = [pair for pair in pairs if all(trial['outcome'] == 'pass' for trial in pair)]
+        times = [[pair[side]['timings']['operation_ms'] for pair in latency_pairs] for side in [0, 1]]
         distributions = [{'median_ms': statistics.median(values) if values else None,
                           'p95_ms': percentile(values, .95)} for values in times]
-        timing_comparable = bool(pairs) and all(pair[side]['timings']['clock'] == 'monotonic' for pair in pairs for side in [0, 1]) and all(isinstance(pair[0]['timings'].get('scope'), str) and bool(pair[0]['timings']['scope'].strip()) and pair[0]['timings']['scope'] == pair[1]['timings'].get('scope') for pair in pairs)
+        timing_comparable = bool(latency_pairs) and all(pair[side]['timings']['clock'] == 'monotonic' for pair in latency_pairs for side in [0, 1]) and all(isinstance(pair[0]['timings'].get('scope'), str) and bool(pair[0]['timings']['scope'].strip()) and pair[0]['timings']['scope'] == pair[1]['timings'].get('scope') for pair in latency_pairs)
         latency_checks = {}
         for quantile in ['median_ms', 'p95_ms']:
             reference_ms, candidate_ms = [d[quantile] for d in distributions]
@@ -250,6 +257,9 @@ def summarize(corpus):
                         'reference_successes': successes[0], 'candidate_successes': successes[1],
                         'reference_latency': distributions[0], 'candidate_latency': distributions[1], 'excluded': excluded})
         results[-1]['latency_comparable'] = timing_comparable
+        results[-1]['latency_pair_count'] = len(latency_pairs)
+        results[-1]['latency_population'] = 'paired successful effects only'
+        results[-1]['execution_latency_all_outcomes'] = dict(zip(['reference', 'candidate'], execution_distributions))
         results[-1]['latency_checks'] = latency_checks
         results[-1]['success_estimates'] = {
             side: success_estimate(successes[index], count)

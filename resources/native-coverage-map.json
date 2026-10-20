@@ -1,0 +1,2069 @@
+{
+  "schema_version": 1,
+  "updated": "2026-10-20",
+  "catalog": "resources/reference-experiments.json",
+  "catalog_version": "native-reference-2026-10-20.v2",
+  "scope": {
+    "native": 85,
+    "cross_stage_reliability": 20,
+    "total": 105,
+    "cross_stage_families": [
+      "repl.deadlines",
+      "lifecycle.stop",
+      "lifecycle.disconnect",
+      "lifecycle.clients"
+    ]
+  },
+  "authority": "Coverage inventory only. No row grants acceptance or validates retained historical summary claims. Exact v2 candidate/corpus validation belongs to scripts/native-milestone-status.py.",
+  "classification_definitions": {
+    "paired_historical": "Retained reference/candidate comparisons exist; their old version, discovery depth or capture limitations do not establish current acceptance.",
+    "candidate_only": "Related signed-fixture or unit mechanism evidence exists; full variant may remain unexercised. See candidate_support scope.",
+    "missing_runner": "No complete paired producer or verified direct candidate evidence identified; related family runner is not equivalent to coverage.",
+    "hardware_settings": "Physical hardware or explicitly unchanged global setting blocks the declared scenario.",
+    "unsupported": "Public provider explicitly refuses this option; underlying native code presence does not make it supported."
+  },
+  "counts": {
+    "candidate_only": 35,
+    "missing_runner": 39,
+    "paired_historical": 24,
+    "hardware_settings": 3,
+    "unsupported": 4
+  },
+  "families": {
+    "native.inventory": {
+      "source_paths": [
+        "src/provider.ts",
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/list_apps.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/get_desktop_state.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-probe.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.identity": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/list_windows.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/get_window_state.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-target-lifecycle.mjs",
+        "scripts/native-identity-discovery.mjs",
+        "scripts/lib/native-identity-trial.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage.",
+      "related_test_paths": [
+        "tests/native-identity-trial.test.mjs"
+      ]
+    },
+    "native.refetch": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-refetch-discovery.mjs",
+        "scripts/summarize-refetch-repetition.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.observation": {
+      "source_paths": [
+        "src/facade.ts",
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/get_window_state.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-observation-comparison.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.geometry": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/px_frame.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/pixel_route.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-gesture-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.capture_states": {
+      "source_paths": [
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/get_window_state.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/capture_binding.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/capture.rs"
+      ],
+      "related_runner_paths": [],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.click": {
+      "source_paths": [
+        "src/provider.ts",
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-cohort.mjs",
+        "scripts/native-foreground-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.drag": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/drag.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-gesture-acceptance.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.scroll": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/scroll.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-gesture-acceptance.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.keys": {
+      "source_paths": [
+        "src/provider.ts",
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/type_text.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/press_key.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/hotkey.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-cohort.mjs",
+        "scripts/native-input-acceptance.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.selection": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/select_text.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-cohort.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.value": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/set_value.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-cohort.mjs",
+        "scripts/native-target-lifecycle.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.paste": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/native_paste.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/native_rich_paste.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-cohort.mjs",
+        "scripts/native-input-acceptance.mjs",
+        "scripts/native-rich-paste-profile.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.secondary": {
+      "source_paths": [
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/click.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-cohort.mjs",
+        "scripts/native-stop-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "native.background": {
+      "source_paths": [
+        "src/dispatch-driver.ts",
+        "vendor/opensky/src/opensky.ts",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/desktop_pointer_guard.rs"
+      ],
+      "related_runner_paths": [
+        "scripts/native-foreground-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "repl.deadlines": {
+      "source_paths": [
+        "src/runtime.ts",
+        "src/worker.ts",
+        "src/dispatch-driver.ts"
+      ],
+      "related_runner_paths": [],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "lifecycle.stop": {
+      "source_paths": [
+        "src/runtime.ts",
+        "src/provider.ts",
+        "src/host-authority.ts",
+        "src/dispatch-driver.ts"
+      ],
+      "related_runner_paths": [
+        "scripts/native-stop-acceptance.mjs",
+        "scripts/native-regression.py"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "lifecycle.disconnect": {
+      "source_paths": [
+        "src/server.ts",
+        "src/runtime.ts",
+        "src/provider.ts",
+        "src/daemon-driver.ts"
+      ],
+      "related_runner_paths": [],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    },
+    "lifecycle.clients": {
+      "source_paths": [
+        "src/provider.ts",
+        "src/host-authority.ts",
+        "vendor/opensky/src/session-store.ts"
+      ],
+      "related_runner_paths": [
+        "scripts/native-multi-client-acceptance.mjs"
+      ],
+      "warning": "Family paths locate implemented mechanisms/partial runners; each row states actual coverage."
+    }
+  },
+  "evidence_summary_paths": [
+    "docs/NATIVE_MILESTONE_1.md",
+    "research/native-latency-correction.json",
+    "research/native-refetch-discovery.json",
+    "research/native-observation-comparison.json",
+    "research/native-milestone-acceptance-ledger.json"
+  ],
+  "limits": [
+    "Local research summaries are optional untracked evidence indexes; raw receipts, private bundles, credentials and generated evidence are excluded from this public inventory.",
+    "Helper identity alone does not freeze facade/runtime/transport/configuration; the opt-in daemon benchmarks and corrected error normalization have different runtime identities.",
+    "Historical full campaigns and candidate-only checks cannot silently satisfy exact-build ten/thirty paired gates.",
+    "No global TCC, display, keyboard-layout or running-user-app state was changed for this inventory."
+  ],
+  "uncatalogued_gaps": [
+    {
+      "id": "permission_loss",
+      "batch": "lifecycle_faults",
+      "description": "Accessibility and Screen Recording grants revoked during an admitted/retained session, restored afterward; no TCC mutation is authorized by this inventory.",
+      "source_paths": [
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/check_permissions.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/get_window_state.rs",
+        "src/provider.ts"
+      ],
+      "paired_runner_status": "missing_paired_producer",
+      "required_oracle": "Permission/error truth, no wrong input, session fencing, cleanup and fresh authorized recovery; separate permission types."
+    },
+    {
+      "id": "representative_native_apps",
+      "batch": "native_breadth",
+      "description": "Disposable documents in representative AppKit and Chromium/Electron apps; menus, responder chains and Catalyst behavior remain outside the current105 IDs.",
+      "source_paths": [
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/invoke_menu.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/menu_equivalent.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/press_key.rs",
+        "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/set_value.rs"
+      ],
+      "paired_runner_status": "missing_paired_producer",
+      "required_oracle": "Independent document/menu effects, foreground/pointer sentinel, exact app/window identity, cancellation and cleanup. Do not use real user documents."
+    }
+  ],
+  "rows": [
+    {
+      "id": "repl.deadlines.sync_loop",
+      "family": "repl.deadlines",
+      "variant": "sync_loop",
+      "catalog_stage": "repl",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/worker-deadline.test.mjs",
+            "tests/runtime.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "repl.deadlines.async_wait",
+      "family": "repl.deadlines",
+      "variant": "async_wait",
+      "catalog_stage": "repl",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/runtime.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "repl.deadlines.queued_native",
+      "family": "repl.deadlines",
+      "variant": "queued_native",
+      "catalog_stage": "repl",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/runtime.test.mjs",
+            "tests/provider.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "repl.deadlines.admitted_native",
+      "family": "repl.deadlines",
+      "variant": "admitted_native",
+      "catalog_stage": "repl",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/runtime.test.mjs",
+            "tests/provider.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "repl.deadlines.lost_reply",
+      "family": "repl.deadlines",
+      "variant": "lost_reply",
+      "catalog_stage": "repl",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/lost-reply.test.mjs",
+            "tests/daemon-driver.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.inventory.normal",
+      "family": "native.inventory",
+      "variant": "normal",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.inventory.partial_provider_failure",
+      "family": "native.inventory",
+      "variant": "partial_provider_failure",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.identity.sibling_switch",
+      "family": "native.identity",
+      "variant": "sibling_switch",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-target-lifecycle.mjs",
+          "scope": "Sibling A/B switch and mutation isolation."
+        },
+        {
+          "kind": "producer_available",
+          "path": "scripts/native-identity-discovery.mjs",
+          "scope": "Bounded independent-oracle discovery only; producer availability grants no acceptance."
+        }
+      ],
+      "remaining": "Freeze corrected candidate after native correction is verified; retain pre-correction failures and versioned discovery; complete validated ten exploratory/thirty final paired corpus. Native correction is in progress and unverified.",
+      "discovery_producer": {
+        "path": "scripts/native-identity-discovery.mjs",
+        "runner_variant": "sibling_switch",
+        "status": "available_discovery",
+        "acceptance_integrated": false
+      },
+      "discovery_checkpoint": {
+        "provenance": "Coordinator-reported retained discovery checkpoint; this inventory does not revalidate raw receipts.",
+        "candidate_and_reference": {
+          "candidate": {
+            "trials": 1,
+            "expected_effect": 0,
+            "observed": "Safe refusal; retained-target action did not occur."
+          },
+          "reference": {
+            "trials": 1,
+            "expected_effect": 1,
+            "observed": "Retained target acted correctly."
+          }
+        },
+        "paired_acceptance": false,
+        "limits": [
+          "No final paired count.",
+          "Candidate/runtime versions remain scoped to each discovery trial.",
+          "No implemented correction is claimed verified."
+        ]
+      }
+    },
+    {
+      "id": "native.identity.ambiguous_name",
+      "family": "native.identity",
+      "variant": "ambiguous_name",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.identity.sheet",
+      "family": "native.identity",
+      "variant": "sheet",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "producer_available",
+          "path": "scripts/native-identity-discovery.mjs",
+          "scope": "Bounded independent-oracle discovery only; producer availability grants no acceptance."
+        },
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/native-identity-trial.test.mjs"
+          ],
+          "scope": "Checker/producer assertions only; no live attached-modal-sheet comparison yet."
+        }
+      ],
+      "remaining": "Freeze corrected candidate after native correction is verified; retain pre-correction failures and versioned discovery; complete validated ten exploratory/thirty final paired corpus. Native correction is in progress and unverified.",
+      "discovery_producer": {
+        "path": "scripts/native-identity-discovery.mjs",
+        "runner_variant": "modal_sheet",
+        "status": "available_discovery",
+        "acceptance_integrated": false
+      }
+    },
+    {
+      "id": "native.identity.closed_window",
+      "family": "native.identity",
+      "variant": "closed_window",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-target-lifecycle.mjs",
+          "scope": "Retained closed-window action refuses."
+        },
+        {
+          "kind": "producer_available",
+          "path": "scripts/native-identity-discovery.mjs",
+          "scope": "Bounded independent-oracle discovery only; producer availability grants no acceptance."
+        }
+      ],
+      "remaining": "Freeze corrected candidate after native correction is verified; retain pre-correction failures and versioned discovery; complete validated ten exploratory/thirty final paired corpus. Native correction is in progress and unverified.",
+      "discovery_producer": {
+        "path": "scripts/native-identity-discovery.mjs",
+        "runner_variant": "closed_window",
+        "status": "available_discovery",
+        "acceptance_integrated": false
+      },
+      "discovery_checkpoint": {
+        "provenance": "Coordinator-reported retained discovery checkpoint; this inventory does not revalidate raw receipts.",
+        "candidate_and_reference": {
+          "candidate": {
+            "trials": 10,
+            "expected_effect": 10,
+            "observed": "Refused; fields and late input unchanged."
+          },
+          "reference": {
+            "trials": 1,
+            "expected_effect": 0,
+            "observed": "Hidden retained B mutated with no returned error."
+          }
+        },
+        "paired_acceptance": false,
+        "limits": [
+          "No final paired count.",
+          "Candidate/runtime versions remain scoped to each discovery trial.",
+          "No implemented correction is claimed verified."
+        ]
+      }
+    },
+    {
+      "id": "native.identity.restarted_pid",
+      "family": "native.identity",
+      "variant": "restarted_pid",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-target-lifecycle.mjs",
+          "scope": "Old process refuses; fresh process works."
+        },
+        {
+          "kind": "producer_available",
+          "path": "scripts/native-identity-discovery.mjs",
+          "scope": "Bounded independent-oracle discovery only; producer availability grants no acceptance."
+        }
+      ],
+      "remaining": "Freeze corrected candidate after native correction is verified; retain pre-correction failures and versioned discovery; complete validated ten exploratory/thirty final paired corpus. Native correction is in progress and unverified.",
+      "discovery_producer": {
+        "path": "scripts/native-identity-discovery.mjs",
+        "runner_variant": "restarted_pid",
+        "status": "available_discovery",
+        "acceptance_integrated": false
+      },
+      "discovery_checkpoint": {
+        "provenance": "Coordinator-reported retained discovery checkpoint; this inventory does not revalidate raw receipts.",
+        "candidate_and_reference": {
+          "candidate": {
+            "trials": 10,
+            "expected_effect": 10,
+            "observed": "Refused; fields and late input unchanged."
+          },
+          "reference": {
+            "trials": 1,
+            "expected_effect": 1,
+            "observed": "Retained old-process action refused."
+          }
+        },
+        "paired_acceptance": false,
+        "limits": [
+          "No final paired count.",
+          "Candidate/runtime versions remain scoped to each discovery trial.",
+          "No implemented correction is claimed verified."
+        ]
+      }
+    },
+    {
+      "id": "native.identity.stage_manager",
+      "family": "native.identity",
+      "variant": "stage_manager",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.refetch.reordered_retained",
+      "family": "native.refetch",
+      "variant": "reordered_retained",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.refetch.removed_replaced_at_position",
+      "family": "native.refetch",
+      "variant": "removed_replaced_at_position",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.refetch.same_attributes_new_identity",
+      "family": "native.refetch",
+      "variant": "same_attributes_new_identity",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty. Recovery p95 retains a reported approximately13ms threshold miss; retain exact identity/uniqueness checks."
+    },
+    {
+      "id": "native.refetch.ambiguous_candidates",
+      "family": "native.refetch",
+      "variant": "ambiguous_candidates",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.refetch.value_only_change",
+      "family": "native.refetch",
+      "variant": "value_only_change",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.refetch.moved_retained",
+      "family": "native.refetch",
+      "variant": "moved_retained",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.refetch.order_only_retained",
+      "family": "native.refetch",
+      "variant": "order_only_retained",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.refetch.reinsert_retained",
+      "family": "native.refetch",
+      "variant": "reinsert_retained",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "discovery_producer_no_final_cohort",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.observation.focused_A_full_capture",
+      "family": "native.observation",
+      "variant": "focused_A_full_capture",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.observation.focused_B_full_capture",
+      "family": "native.observation",
+      "variant": "focused_B_full_capture",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.observation.unchanged_diff",
+      "family": "native.observation",
+      "variant": "unchanged_diff",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.observation.one_control_change",
+      "family": "native.observation",
+      "variant": "one_control_change",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.observation.screenshot_between_indices",
+      "family": "native.observation",
+      "variant": "screenshot_between_indices",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.observation.two_windows",
+      "family": "native.observation",
+      "variant": "two_windows",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.geometry.retina",
+      "family": "native.geometry",
+      "variant": "retina",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.geometry.resized",
+      "family": "native.geometry",
+      "variant": "resized",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.geometry.nonzero_origin",
+      "family": "native.geometry",
+      "variant": "nonzero_origin",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.geometry.negative_display_origin",
+      "family": "native.geometry",
+      "variant": "negative_display_origin",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "hardware_settings",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "No physical secondary display available."
+    },
+    {
+      "id": "native.geometry.secondary_display",
+      "family": "native.geometry",
+      "variant": "secondary_display",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "hardware_settings",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "No physical secondary display available."
+    },
+    {
+      "id": "native.capture_states.covered",
+      "family": "native.capture_states",
+      "variant": "covered",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.capture_states.minimized",
+      "family": "native.capture_states",
+      "variant": "minimized",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.capture_states.off_space",
+      "family": "native.capture_states",
+      "variant": "off_space",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.capture_states.closed",
+      "family": "native.capture_states",
+      "variant": "closed",
+      "catalog_stage": "native",
+      "batch": "target_identity_observation",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.click.indexed",
+      "family": "native.click",
+      "variant": "indexed",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "click",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.click.coordinate",
+      "family": "native.click",
+      "variant": "coordinate",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.click.left",
+      "family": "native.click",
+      "variant": "left",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.click.right",
+      "family": "native.click",
+      "variant": "right",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.click.middle",
+      "family": "native.click",
+      "variant": "middle",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.click.double",
+      "family": "native.click",
+      "variant": "double",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.click.chord",
+      "family": "native.click",
+      "variant": "chord",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "unsupported",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Modifier-assisted clicks refuse before dispatch."
+    },
+    {
+      "id": "native.click.hold",
+      "family": "native.click",
+      "variant": "hold",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "unsupported",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Timed click holds refuse before dispatch."
+    },
+    {
+      "id": "native.drag.background",
+      "family": "native.drag",
+      "variant": "background",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.drag.foreground_if_reference_uses_it",
+      "family": "native.drag",
+      "variant": "foreground_if_reference_uses_it",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.drag.mid_stop",
+      "family": "native.drag",
+      "variant": "mid_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Held partial drag, native cleanup and fresh generation; --operation drag."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.drag.blocked_target",
+      "family": "native.drag",
+      "variant": "blocked_target",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.scroll.coordinate_1",
+      "family": "native.scroll",
+      "variant": "coordinate_1",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-gesture-acceptance.mjs",
+          "scope": "Vertical one-page distance and settlement."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.scroll.coordinate_half",
+      "family": "native.scroll",
+      "variant": "coordinate_half",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-gesture-acceptance.mjs",
+          "scope": "Vertical half-page distance and settlement."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.scroll.indexed_1",
+      "family": "native.scroll",
+      "variant": "indexed_1",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.scroll.indexed_half",
+      "family": "native.scroll",
+      "variant": "indexed_half",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "unsupported",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Fractional indexed scrolling refuses rather than substitutes whole pages."
+    },
+    {
+      "id": "native.scroll.horizontal",
+      "family": "native.scroll",
+      "variant": "horizontal",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.scroll.mid_stop",
+      "family": "native.scroll",
+      "variant": "mid_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Coordinate/indexed retirement and bounded animation settlement."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.keys.unicode",
+      "family": "native.keys",
+      "variant": "unicode",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "unicode",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.keys.astral",
+      "family": "native.keys",
+      "variant": "astral",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-input-acceptance.mjs",
+          "scope": "Astral character is part of compound Unicode input/selection; isolated variant not proven."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.keys.combining",
+      "family": "native.keys",
+      "variant": "combining",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-cohort.mjs",
+          "scope": "Combining sequence included in Unicode payload; isolated variant not proven."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.keys.key",
+      "family": "native.keys",
+      "variant": "key",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "key-left",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.keys.chord",
+      "family": "native.keys",
+      "variant": "chord",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "key-select-all",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.keys.hold",
+      "family": "native.keys",
+      "variant": "hold",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "unsupported",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Timed key holds refuse before dispatch."
+    },
+    {
+      "id": "native.keys.keyboard_layout",
+      "family": "native.keys",
+      "variant": "keyboard_layout",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "hardware_settings",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Alternate active keyboard layout has not been authorized/configured."
+    },
+    {
+      "id": "native.keys.mid_stop",
+      "family": "native.keys",
+      "variant": "mid_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Partial long-string typing stopped; not timed-key-hold support."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.selection.text",
+      "family": "native.selection",
+      "variant": "text",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "selection",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.selection.cursor_before",
+      "family": "native.selection",
+      "variant": "cursor_before",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "cursor-before",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.selection.cursor_after",
+      "family": "native.selection",
+      "variant": "cursor_after",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "cursor-after",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.selection.ambiguous_match",
+      "family": "native.selection",
+      "variant": "ambiguous_match",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.selection.stale_index",
+      "family": "native.selection",
+      "variant": "stale_index",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.selection.mid_stop",
+      "family": "native.selection",
+      "variant": "mid_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Delayed select_text retirement; --operation select_text."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.value.normal",
+      "family": "native.value",
+      "variant": "normal",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "value",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.value.stale_index",
+      "family": "native.value",
+      "variant": "stale_index",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.value.delayed_ax_stop",
+      "family": "native.value",
+      "variant": "delayed_ax_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Fixture stall and admitted set_value retirement."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.value.closed_window",
+      "family": "native.value",
+      "variant": "closed_window",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-target-lifecycle.mjs",
+          "scope": "Stale closed B setValue refuses, sibling remains unchanged."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.paste.text",
+      "family": "native.paste",
+      "variant": "text",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "paste-text",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.paste.markdown",
+      "family": "native.paste",
+      "variant": "markdown",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "paste-markdown",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty. Cold-process samples must remain separate from warm trials; one cold lifetime is not a distribution."
+    },
+    {
+      "id": "native.paste.html",
+      "family": "native.paste",
+      "variant": "html",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "paste-html",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty. Cold-process samples must remain separate from warm trials; one cold lifetime is not a distribution."
+    },
+    {
+      "id": "native.paste.multiple_items",
+      "family": "native.paste",
+      "variant": "multiple_items",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.paste.newer_writer",
+      "family": "native.paste",
+      "variant": "newer_writer",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "paired_historical",
+      "paired_runner_status": "historical_paired_producer",
+      "runner_case": "paste-newer-writer",
+      "candidate_support": [
+        {
+          "kind": "historical_comparison",
+          "scope": "Version-scoped effects/timing evidence; frozen v2 authority must revalidate corpus and exact candidate, not summary status."
+        }
+      ],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.paste.write_failure",
+      "family": "native.paste",
+      "variant": "write_failure",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.paste.pre_write_stop",
+      "family": "native.paste",
+      "variant": "pre_write_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Stop before paste clipboard mutation; terminal status not_mutated."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.paste.post_write_stop",
+      "family": "native.paste",
+      "variant": "post_write_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "vendor/cua/libs/cua-driver/rust/crates/platform-macos/src/tools/native_paste.rs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.secondary.normal",
+      "family": "native.secondary",
+      "variant": "normal",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.secondary.unsupported_action",
+      "family": "native.secondary",
+      "variant": "unsupported_action",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "existing_case_no_verified_pair",
+      "runner_case": "secondary-unsupported",
+      "candidate_support": [],
+      "remaining": "Freeze selected candidate/configuration, validate producer/corpus, complete ten exploratory and thirty final pairs; retain failures and timing uncertainty."
+    },
+    {
+      "id": "native.secondary.stale_index",
+      "family": "native.secondary",
+      "variant": "stale_index",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.secondary.delayed_stop",
+      "family": "native.secondary",
+      "variant": "delayed_stop",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Delayed secondary press retirement; --operation secondary."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.background.semantic",
+      "family": "native.background",
+      "variant": "semantic",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-foreground-acceptance.mjs",
+          "scope": "Background semantic button click; distinct sentinel sees no foreground/pointer/input change."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.background.pointer",
+      "family": "native.background",
+      "variant": "pointer",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.background.key",
+      "family": "native.background",
+      "variant": "key",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.background.temporary_foreground",
+      "family": "native.background",
+      "variant": "temporary_foreground",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-foreground-acceptance.mjs",
+          "scope": "Allowed setValue foreground route restores sentinel."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.background.foreground_denied",
+      "family": "native.background",
+      "variant": "foreground_denied",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-foreground-acceptance.mjs",
+          "scope": "Denied setValue route refuses before mutation."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "native.background.user_intervention",
+      "family": "native.background",
+      "variant": "user_intervention",
+      "catalog_stage": "native",
+      "batch": "native_breadth",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.stop.queued",
+      "family": "lifecycle.stop",
+      "variant": "queued",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/provider.test.mjs",
+            "tests/runtime.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.stop.blocked_ax",
+      "family": "lifecycle.stop",
+      "variant": "blocked_ax",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Stalled fixture, pending-cleanup receipt and final retirement."
+        },
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/provider.test.mjs",
+            "tests/host-authority.test.mjs",
+            "tests/daemon-driver.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.stop.mid_sequence",
+      "family": "lifecycle.stop",
+      "variant": "mid_sequence",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Partial typing/drag/scroll; not every input route."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.stop.cleanup_pending",
+      "family": "lifecycle.stop",
+      "variant": "cleanup_pending",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Exact pending cleanup receipt and confirmed terminal cleanup."
+        },
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/provider.test.mjs",
+            "tests/host-authority.test.mjs",
+            "tests/daemon-driver.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.stop.fresh_turn",
+      "family": "lifecycle.stop",
+      "variant": "fresh_turn",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-stop-acceptance.mjs",
+          "scope": "Fresh generation after cleanup; host-controlled retired lease refusal."
+        },
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/provider.test.mjs",
+            "tests/host-authority.test.mjs",
+            "tests/daemon-driver.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.disconnect.eof",
+      "family": "lifecycle.disconnect",
+      "variant": "eof",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/shutdown.test.mjs",
+            "tests/host-channel.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.disconnect.sigterm",
+      "family": "lifecycle.disconnect",
+      "variant": "sigterm",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/shutdown.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.disconnect.worker_crash",
+      "family": "lifecycle.disconnect",
+      "variant": "worker_crash",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/runtime.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.disconnect.helper_crash",
+      "family": "lifecycle.disconnect",
+      "variant": "helper_crash",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.disconnect.empty_reply",
+      "family": "lifecycle.disconnect",
+      "variant": "empty_reply",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/lost-reply.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.disconnect.malformed_reply",
+      "family": "lifecycle.disconnect",
+      "variant": "malformed_reply",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/lost-reply.test.mjs",
+            "tests/daemon-driver.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.clients.sequential",
+      "family": "lifecycle.clients",
+      "variant": "sequential",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "signed_fixture_partial",
+          "path": "scripts/native-multi-client-acceptance.mjs",
+          "scope": "Two real clients, sequential effects and independent cache cleanup."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.clients.concurrent_background",
+      "family": "lifecycle.clients",
+      "variant": "concurrent_background",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/provider.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.clients.foreground_contention",
+      "family": "lifecycle.clients",
+      "variant": "foreground_contention",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "missing_runner",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [],
+      "remaining": "Implement full paired producer and target-side oracle."
+    },
+    {
+      "id": "lifecycle.clients.one_client_stop",
+      "family": "lifecycle.clients",
+      "variant": "one_client_stop",
+      "catalog_stage": "lifecycle",
+      "batch": "lifecycle_faults",
+      "coverage_class": "candidate_only",
+      "paired_runner_status": "missing_paired_producer",
+      "runner_case": null,
+      "candidate_support": [
+        {
+          "kind": "unit_partial",
+          "paths": [
+            "tests/provider.test.mjs",
+            "tests/host-authority.test.mjs"
+          ],
+          "scope": "Related candidate mechanism only; no paired reference/final acceptance inferred."
+        }
+      ],
+      "remaining": "Implement full paired producer and target-side oracle."
+    }
+  ],
+  "paired_runner_counts": {
+    "missing_paired_producer": 79,
+    "discovery_producer_no_final_cohort": 12,
+    "historical_paired_producer": 13,
+    "existing_case_no_verified_pair": 1
+  },
+  "freeze_producer": "scripts/freeze-native-candidate.mjs"
+}

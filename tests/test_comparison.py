@@ -140,7 +140,7 @@ class ComparisonTests(unittest.TestCase):
 
     def test_zero_success_counts_do_not_hide_failure_or_reference_improvement(self):
         for ref_pass, cand_pass, expected in [(True, False, 'failed_success_rate'),
-                                               (False, True, 'meets_declared_scenario_gate'),
+                                               (False, True, 'insufficient_timing_evidence'),
                                                (False, False, 'insufficient_evidence')]:
             with self.subTest(reference_pass=ref_pass, candidate_pass=cand_pass):
                 self.corpus = self.root / ('counts-' + str(ref_pass) + '-' + str(cand_pass))
@@ -151,6 +151,31 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual(result['status'], expected)
                 self.assertEqual(result['reference_successes'], 10*ref_pass)
                 self.assertEqual(result['candidate_successes'], 10*cand_pass)
+
+    def test_failed_reference_duration_is_not_successful_task_latency(self):
+        for i in range(10):
+            self.add(index=i, after={'count': 0, 'sibling': 0, 'dropped': 0},
+                     timings={'clock': 'monotonic', 'operation_ms': 1, 'scope': 'fixture.click'})
+            self.add('candidate', index=i, timings={'clock': 'monotonic', 'operation_ms': 1000, 'scope': 'fixture.click'})
+        result = comparison.summarize(self.corpus)['results'][0]
+        self.assertEqual(result['status'], 'insufficient_timing_evidence')
+        self.assertEqual(result['latency_pair_count'], 0)
+        self.assertIsNone(result['reference_latency']['median_ms'])
+        self.assertIsNone(result['latency_checks']['median_ms']['regression'])
+        self.assertEqual(result['execution_latency_all_outcomes']['reference']['median_ms'], 1)
+        self.assertEqual(result['execution_latency_all_outcomes']['candidate']['median_ms'], 1000)
+        self.assertEqual(result['paired_success_counts']['candidate_only_success'], 10)
+
+    def test_failed_pair_does_not_distort_matched_success_latency(self):
+        for i in range(10):
+            for side in ['reference', 'candidate']:
+                self.add(side, index=i, after={'count': int(i != 9), 'sibling': 0, 'dropped': 0},
+                         timings={'clock': 'monotonic', 'operation_ms': 10000 if i == 9 and side == 'candidate' else 10, 'scope': 'fixture.click'})
+        result = comparison.summarize(self.corpus)['results'][0]
+        self.assertEqual(result['latency_pair_count'], 9)
+        self.assertEqual(result['candidate_latency']['p95_ms'], 10)
+        self.assertEqual(result['execution_latency_all_outcomes']['candidate']['p95_ms'], 10000)
+        self.assertFalse(result['latency_checks']['p95_ms']['regression'])
 
 
 if __name__ == '__main__':

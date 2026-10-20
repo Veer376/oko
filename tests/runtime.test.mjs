@@ -39,7 +39,7 @@ test('native facade methods, raw computer, images and emit suppression',async t=
  assert.deepEqual(calls.map(c=>c.method),['get_app_state','get_app_state','get_app_state','list_apps','set_value','type_text']);
  assert.equal(calls[0].args.disableDiff,true);
  assert.equal(calls[4].args.app,'handle:fixture');
- assert.equal(text(await runtime.execute('nodeRepl.write(typeof cua.getBrowser);nodeRepl.write(cua.computer.target)')),'undefined\nmac');
+ assert.equal(text(await runtime.execute('nodeRepl.write(typeof cua.getBrowser);nodeRepl.write(cua.computer.target)')),'function\nmac');
 });
 test('all 12 app methods translate options without silently losing fields',async t=>{
  const {runtime,calls}=fixture(t);

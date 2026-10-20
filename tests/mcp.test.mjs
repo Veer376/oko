@@ -11,7 +11,7 @@ test('MCP initialize/list/call/reset/module-dir/turn-ended and native ImageConte
  const client=new Client({name:'contract-test',version:'1.0.0'},{capabilities:{}});
  await server.connect(serverTransport);await client.connect(clientTransport);
  t.after(async()=>{await client.close();await runtime.close();});
- const list=await client.listTools();assert.deepEqual(list.tools.map(tool=>tool.name),['js','js_reset','js_add_node_module_dir','turn_ended']);
+ const list=await client.listTools();assert.deepEqual(list.tools.map(tool=>tool.name),['get_status','js','js_reset','js_add_node_module_dir','turn_ended']);
  const response=await client.callTool({name:'js',arguments:{code:'let app=await cua.getApp("fixture");await app.getScreenshot();nodeRepl.write("ready")'}});
  assert.equal(response.isError,undefined);assert.equal(response.content.find(item=>item.type==='image').mimeType,'image/png');
  assert.equal(response.structuredContent.outcome,'completed');assert.equal(calls.length,2);

@@ -6,8 +6,9 @@ import { homedir } from 'node:os';
 import { CuaDriverClient, OpenSky } from 'opensky-cua';
 import { NoDispatchError, type NativeMethod, type NativeProvider, type DispatchContext } from './contract.js';
 import { DispatchDriver, type NativeDriver } from './dispatch-driver.js';
+import { DaemonSocketDriverClient } from './daemon-driver.js';
 
-type ProviderConfig={binaryPath:string;appPath:string;socket?:string;homeDir?:string;foregroundPolicy?:'allow'|'deny'};
+type ProviderConfig={binaryPath:string;appPath:string;socket?:string;homeDir?:string;foregroundPolicy?:'allow'|'deny';coordinatePolicy?:'allow'|'deny';nativeTransport?:'cli'|'daemon'};
 type Generation={sdk:OpenSky;driver:DispatchDriver;stateDirectory:string;pending:Set<Promise<unknown>>;retired:boolean};
 
 /** Native credentials, helper configuration and SDK ownership never enter evaluated JS. */
@@ -28,7 +29,9 @@ export class OpenSkyProvider implements NativeProvider {
     if(!isAbsolute(this.homeDir)||(config.socket!==undefined&&!isAbsolute(config.socket)))throw new Error('Native homeDir and socket must be absolute');
     // Explicit labels live in SDK payloads, never the CLI's implicit-session
     // option (which enables automatic session revival and operation replay).
-    this.native=driver??new CuaDriverClient({env:{...process.env,CUA_HOME:this.homeDir},binaryPath:config.binaryPath,appPath:config.appPath,socket:config.socket,autoStart:false,autoInstall:false,timeoutMs:null,allowExistingBrowserProfiles:false});
+    const options={env:{...process.env,CUA_HOME:this.homeDir},binaryPath:config.binaryPath,appPath:config.appPath,socket:config.socket,autoStart:false,autoInstall:false,timeoutMs:null,allowExistingBrowserProfiles:false};
+    if(config.nativeTransport==='daemon'&&!config.socket)throw new Error('Daemon transport requires an explicit socket');
+    this.native=driver??(config.nativeTransport==='daemon'?new DaemonSocketDriverClient({...options,socket:config.socket!}):new CuaDriverClient(options));
     this.current=this.createGeneration();
   }
   private createGeneration():Generation {
@@ -67,6 +70,7 @@ export class OpenSkyProvider implements NativeProvider {
   async call(method:NativeMethod,args:Record<string,unknown>,context:DispatchContext):Promise<unknown> {
     if(this.closed||this.retirementPending||this.retirementFailed||this.current?.retired)throw new NoDispatchError('Native generation fenced; exact native session cleanup is pending or unconfirmed');
     if(context.signal.aborted) throw new NoDispatchError('Session revoked before native dispatch');
+    if(this.config.coordinatePolicy==='deny'&&(method==='drag'||(['click','scroll'].includes(method)&&args.x!==undefined)))throw new NoDispatchError('Coordinate input policy refuses this operation before native dispatch');
     if ((method==='click' && (args.key!==undefined||args.duration!==undefined)) || (method==='press_key'&&args.duration!==undefined)) throw new NoDispatchError('unsupported_option: native adapter does not implement click chord/hold or key hold; no input sent');
     const generation=this.current??(this.current=this.createGeneration());
     const pending=generation.driver.run(context,async()=>{

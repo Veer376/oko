@@ -22,6 +22,10 @@ export class DispatchDriver implements NativeDriver {
   private diagnostic(event:DiagnosticEvent):void {try{this.operations.getStore()?.context.recordDiagnostic?.(event);}catch{/* Capture failure cannot change input delivery. */}}
   private admit():Operation {
     const operation=this.operations.getStore();
+    try{operation?.context.authorize?.();}catch{
+      if(operation?.dispatches)throw new Error('Host authority expired during SDK workflow; earlier dispatched effects may be unknown');
+      throw new NoDispatchError('Current host authority required before this SDK workflow step');
+    }
     if(!operation||this.closing||operation.context.signal.aborted) {
       const reason='Native dispatch revoked before this SDK workflow step; no retry was attempted';
       if(operation?.dispatches)throw new Error(`${reason}; earlier dispatched effects may be unknown`);

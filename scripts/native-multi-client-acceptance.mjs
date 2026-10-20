@@ -27,7 +27,7 @@ const clientsPath=join(config.homeDir,'clients');
 const directories=async()=>{try{return new Set(await readdir(clientsPath));}catch(error){if(error.code==='ENOENT')return new Set();throw error;}};
 const records=[],checks=[],clients=[];
 async function connect(name){
- const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket},stderr:'pipe'});
+ const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket,COMPANION_CUA_NATIVE_TRANSPORT:config.nativeTransport??'cli'},stderr:'pipe'});
  const client=new Client({name,version:'0.1.0'},{capabilities:{}});await client.connect(transport);clients.push(client);return client;
 }
 async function cell(client,code,label){const result=await client.callTool({name:'js',arguments:{code,timeout_ms:30000}},undefined,{timeout:35000});records.push({label,code,result});assert.equal(!!result.isError,false,label);return result;}

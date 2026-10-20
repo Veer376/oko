@@ -16,7 +16,7 @@ ENUMS = {
     "method": "list_apps get_app_state click drag paste perform_secondary_action press_key scroll select_text set_value type_text".split(),
     "tool": "list_apps list_windows get_window_state click double_click right_click drag scroll type_text press_key hotkey set_value select_text native_paste bring_to_front launch_app invoke_menu end_session close_window browser_prepare get_browser_state browser_click browser_key browser_navigate browser_pointer browser_type".split(),
     "outcome": "completed refused unknown failed".split(),
-    "reason": "provider_error no_dispatch cancelled timeout worker_exit reset turn_ended close cleanup_failed cleanup_confirmed invalid_output pending_work worker_timeout startup_error evaluation_error".split(),
+    "reason": "provider_error no_dispatch cancelled timeout worker_exit reset turn_ended close cleanup_failed cleanup_confirmed invalid_output pending_work worker_timeout startup_error evaluation_error host_stop host_turn_end host_expired host_disconnect".split(),
     "decision": "ineligible_target identity_unavailable snapshot_changed window_changed incomplete_snapshot ambiguous_identifier identity_changed current_target_unavailable rebound".split(),
     "requestedDelivery": "background foreground unspecified".split(),
     "actualDelivery": "background foreground not_applicable unknown".split(),

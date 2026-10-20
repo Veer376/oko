@@ -12,7 +12,10 @@ import assert from 'node:assert/strict';
 
 if (!process.argv.includes('--run')) throw new Error('Use --run to operate/restart only the disposable Companion Native Fixture');
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
-const config=JSON.parse(await readFile(join(root,'research/native-fixture-runtime.json'),'utf8'));
+const configArgument=process.argv.indexOf('--config');
+if(configArgument>=0&&!process.argv[configArgument+1])throw new Error('--config requires a path');
+const configPath=configArgument<0?join(root,'build/fixture-runtime.json'):process.argv[configArgument+1];
+const config=JSON.parse(await readFile(configPath,'utf8'));
 const oracleDir=join(root,'research/evidence/native-fixture');
 const evidence=join(root,'research/evidence/native-target-lifecycle',new Date().toISOString().replaceAll(':','-'));
 await mkdir(evidence,{recursive:true});
@@ -21,7 +24,7 @@ const state=async()=>JSON.parse(await readFile(join(oracleDir,'state.json'),'utf
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitFor(predicate,label){for(let i=0;i<100;i++){const s=await state();if(predicate(s))return s;await delay(100);}throw new Error('Oracle timeout: '+label);}
 async function command(action,window=0){const id=randomUUID();await writeFile(join(oracleDir,'command.json'),JSON.stringify({id,action,window}));const s=await waitFor(s=>s.lastCommand===id&&(action!=='focus'||s.windows[window].key===true),action);records.push({fixtureCommand:{id,action,window},state:s});return s;}
-const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket},stderr:'pipe'});
+const transport=new StdioClientTransport({command:process.execPath,args:[join(root,'dist/server.js')],cwd:root,env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_BINARY:config.binaryPath,COMPANION_CUA_APP:config.appPath,COMPANION_CUA_HOME:config.homeDir,COMPANION_CUA_SOCKET:config.socket,COMPANION_CUA_NATIVE_TRANSPORT:config.nativeTransport??'cli'},stderr:'pipe'});
 const client=new Client({name:'native-target-lifecycle',version:'0.1.0'},{capabilities:{}});
 async function cell(code,label){
   const result=await client.callTool({name:'js',arguments:{code,timeout_ms:60000}},undefined,{timeout:65000});
