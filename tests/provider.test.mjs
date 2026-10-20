@@ -27,7 +27,7 @@ test('actual SDK app discovery is fenced between low-level calls after abort',as
  const controller=new AbortController();
  const pending=provider.call('get_app_state',{app:'Fixture'},context(controller.signal));
  await started;controller.abort();release();
- await assert.rejects(pending,error=>!(error instanceof NoDispatchError)&&/earlier dispatched effects may be unknown/.test(error.message));
+ await assert.rejects(pending,NoDispatchError);
  assert.deepEqual(calls.map(call=>call.tool),['list_apps']);
  // Revocation fences future workflow steps, but exact session finalization remains possible.
  await provider.close();
@@ -47,7 +47,7 @@ test('driver operation context stays isolated when another operation remains liv
  const pending=guarded.run(context(first.signal),async()=>{await guarded.call('list_apps',{session:'first'});entered();await new Promise(resolve=>release=resolve);await guarded.call('type_text',{session:'first'});});
  await started;first.abort();
  await guarded.run(context(second.signal),()=>guarded.call('list_apps',{session:'second'}));
- release();await assert.rejects(pending,/earlier dispatched/);
+ release();await assert.rejects(pending,NoDispatchError);
  assert.deepEqual(fixture.calls.map(call=>[call.tool,call.args.session]),[['list_apps','first'],['list_apps','second']]);
  guarded.beginClose();await guarded.call('end_session',{session:'first'});
  await assert.rejects(guarded.call('end_session',{session:'foreign'}),NoDispatchError);
@@ -130,7 +130,7 @@ test('Stop requests the exact pending native session, drains old workflow, then 
  const oldState=provider.stateDirectory;
  const running=provider.call('get_app_state',{app:'Fixture'},context());
  // Install a rejection handler before retirement deliberately interrupts the workflow.
- const outcome=assert.rejects(running,/earlier dispatched effects may be unknown/);
+ const outcome=assert.rejects(running,NoDispatchError);
  await enteredPromise;
  const retirement=provider.revoke();await stopped;
  const oldSession=calls[0].args.session;
@@ -186,7 +186,7 @@ test('actual SDK revalidates host authority between native steps even before a t
   return [{name:'Fixture',bundle_id:'fixture.app',pid:123,running:true}];
  });
  const c={...context(),authorize(){if(!authorized)throw new NoDispatchError('expired');}};
- await assert.rejects(provider.call('get_app_state',{app:'Fixture'},c),error=>!(error instanceof NoDispatchError)&&/earlier dispatched effects may be unknown/.test(error.message));
+ await assert.rejects(provider.call('get_app_state',{app:'Fixture'},c),NoDispatchError);
  assert.equal(c.signal.aborted,false);assert.deepEqual(calls.map(x=>x.tool),['list_apps']);
  await provider.close();assert.deepEqual(calls.map(x=>x.tool),['list_apps','end_session']);
 });
@@ -197,4 +197,14 @@ test('coordinate policy rejects explicit positions and drag before native dispat
   for(const [method,args] of [['click',{app:'fixture',x:1,y:2}],['scroll',{app:'fixture',x:1,y:2,direction:'down'}],['drag',{app:'fixture',from_x:1,from_y:2,to_x:3,to_y:4}]])await assert.rejects(provider.call(method,args,context()),/Coordinate input policy/);
   assert.equal(f.calls.length,0);await provider.call('list_apps',{},context());assert.equal(f.calls[0].tool,'list_apps');
  }finally{await provider.close();}
+});
+
+test('validated refusal retains delivery and accounts for earlier mutations in one workflow',async()=>{
+ const {controlFailure,ControlFailure}=await import('../dist/control-error.js');
+ let refuse=false;const f=driverFixture(async()=>{if(refuse)throw controlFailure('policy_idle_expired','authorization','idle timeout exceeded','reconnect');return {effect:'confirmed'};});
+ const driver=new DispatchDriver(f.driver),records=[],c={...context(),recordNativeCall:x=>records.push(x)};
+ await assert.rejects(driver.run(c,async()=>{refuse=true;await driver.call('set_value',{session:'owned'});}),e=>e instanceof ControlFailure&&e.issue.delivery==='not_dispatched');
+ assert.equal(records.at(-1).outcome,'refused');refuse=false;
+ await assert.rejects(driver.run(c,async()=>{await driver.call('set_value',{session:'owned'});refuse=true;await driver.call('set_value',{session:'owned'});}),e=>e instanceof ControlFailure&&e.issue.delivery==='dispatched');
+ assert.deepEqual(records.slice(-2).map(x=>x.outcome),['completed','refused']);
 });

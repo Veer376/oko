@@ -1,3 +1,4 @@
+import {nativeDocumentation} from './contract.js';
 import {browserFacadeFactory} from './browser-facade.js';
 /** Installed in the evaluator realm. Only JSON strings cross the host membrane. */
 export const facadeFactory = `
@@ -61,7 +62,7 @@ const cua={...browserAPI,computer:Object.freeze(computer),
   async listApps(options){const o=strict(options,['emit']);observeOptions(o);const apps=await rpc('list_apps');if(o.emit!==false)write(apps);return apps;},
   async getState(options){const o=strict(options,['emit']);observeOptions(o);const state={apps:[],browsers:[]};try{state.apps=await rpc('list_apps');}catch(error){state.errors=[String(error.message??error)];}try{state.browsers=await browserRPC('list');}catch(error){(state.errors??=[]).push(String(error.message??error));}if(o.emit!==false)write(state);return state;},
   async getApp(app){if(typeof app!=='string'||!app.trim())throw new Error('App target must be a nonempty string');const s=await rpc('get_app_state',{app,disableDiff:true});write(s.text);return bound(s.targetHandle??s.app??app);},
-  async rewriteDocumentation(){if(docsEmitted)return;docsEmitted=true;write(${JSON.stringify('Native CUA: getState/listApps/getApp, then bound app observations/actions. Browser support is experimental and requires an explicitly configured provider; listBrowsers reports availability. Stop/reset fences future dispatch; already-dispatched effects may be unknown. ')});}
+  async rewriteDocumentation(){if(docsEmitted)return;docsEmitted=true;write(${JSON.stringify(nativeDocumentation)});}
 };
 cua.initialize=cua.getState;
 globalThis.cua=trackedAPI(cua);

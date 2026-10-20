@@ -1,3 +1,4 @@
+import {errorCodes,failurePhases,cleanupStates} from './control-error.js';
 import { constants } from 'node:fs';
 import { open, mkdir, lstat, readdir, readFile, rename, unlink, rm, type FileHandle } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -9,11 +10,12 @@ const tools=['list_apps','list_windows','get_window_state','click','double_click
 const reasons=['provider_error','no_dispatch','cancelled','timeout','worker_exit','reset','turn_ended','close','cleanup_failed','cleanup_confirmed','invalid_output','pending_work','worker_timeout','startup_error','evaluation_error','host_stop','host_turn_end','host_expired','host_disconnect'] as const;
 const decisions=['ineligible_target','identity_unavailable','snapshot_changed','window_changed','incomplete_snapshot','ambiguous_identifier','identity_changed','current_target_unavailable','rebound'] as const;
 const fields=['role','subrole','roleDescription','title','description','value','valueDescription','help','identifier','url','placeholderValue'] as const;
-const enums={event:events,method:[...methodNames,'browser'],tool:tools,reason:reasons,decision:decisions,
+const enums={code:errorCodes,failurePhase:failurePhases,cleanup:cleanupStates,event:events,method:[...methodNames,'browser'],tool:tools,reason:reasons,decision:decisions,
   outcome:['completed','refused','unknown','failed'],requestedDelivery:['background','foreground','unspecified'],
   actualDelivery:['background','foreground','not_applicable','unknown'],route:['accessibility','synthetic_events','global_input','system_api','dom','trusted_input'],
   effect:['confirmed','partial','unverifiable','suspected_noop','refused']} as const;
 export interface DiagnosticEvent {
+  correlationID?:string;code?:typeof errorCodes[number];failurePhase?:typeof failurePhases[number];cleanup?:typeof cleanupStates[number];
   event:typeof events[number]; execution?:number; generation?:number; operationId?:string; method?:NativeMethod|'browser';
   tool?:typeof tools[number]; outcome?:'completed'|'refused'|'unknown'|'failed'; reason?:typeof reasons[number];
   elapsedMs?:number; late?:boolean; pending?:number; requestedDelivery?:typeof enums.requestedDelivery[number];
@@ -33,6 +35,7 @@ function sanitize(input:unknown):Record<string,unknown>|undefined {
   for(const key of ['execution','generation','pending']){const value=get(key);if(Number.isSafeInteger(value)&&value>=0)result[key]=value;}
   const elapsed=get('elapsedMs');if(typeof elapsed==='number'&&Number.isFinite(elapsed)&&elapsed>=0)result.elapsedMs=elapsed;
   for(const key of ['late','moved']){const value=get(key);if(typeof value==='boolean')result[key]=value;}
+  const correlation=get('correlationID');if(typeof correlation==='string'&&uuid.test(correlation))result.correlationID=correlation.toLowerCase();
   const operation=get('operationId');if(typeof operation==='string'&&uuid.test(operation))result.operationId=operation.toLowerCase();
   const changed=get('changedFields');if(Array.isArray(changed)){
     const safe:string[]=[];for(let i=0;i<Math.min(changed.length,fields.length);i++){const value=Object.getOwnPropertyDescriptor(changed,String(i))?.value;if(typeof value==='string'&&(fields as readonly string[]).includes(value)&&!safe.includes(value))safe.push(value);}

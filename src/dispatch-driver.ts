@@ -1,10 +1,11 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { OpenSky, RecoveryDiagnostic } from 'opensky-cua';
+import {OpenSkyError,type OpenSky,type RecoveryDiagnostic} from 'opensky-cua';
+import {ControlFailure,controlFailure,type Delivery} from './control-error.js';
 import { NoDispatchError, type DispatchContext, type NativeCallRecord } from './contract.js';
 import type {DiagnosticEvent} from './diagnostics.js';
 
 export type NativeDriver = OpenSky['driver'];
-type Operation = { context:DispatchContext; dispatches:number };
+type Operation = { context:DispatchContext; dispatches:number;delivery:Delivery };
 
 /** Fence SDK workflow steps in the parent. An admitted transport call is not cancellable here. */
 export class DispatchDriver implements NativeDriver {
@@ -14,7 +15,7 @@ export class DispatchDriver implements NativeDriver {
   private closing=false;
   constructor(private readonly driver:NativeDriver,private readonly foregroundPolicy:'allow'|'deny'='allow') { this.sessionOwnership=driver.sessionOwnership; }
   run<T>(context:DispatchContext,operation:()=>Promise<T>):Promise<T> {
-    return this.operations.run({context,dispatches:0},async()=>{this.admit();return operation();});
+    return this.operations.run({context,dispatches:0,delivery:'not_dispatched'},async()=>{this.admit();return operation();});
   }
   recordRecovery(event:RecoveryDiagnostic):void {
     this.diagnostic({event:'recovery',...event});
@@ -23,12 +24,12 @@ export class DispatchDriver implements NativeDriver {
   private admit():Operation {
     const operation=this.operations.getStore();
     try{operation?.context.authorize?.();}catch{
-      if(operation?.dispatches)throw new Error('Host authority expired during SDK workflow; earlier dispatched effects may be unknown');
+      if(operation?.delivery!==undefined&&operation.delivery!=='not_dispatched')throw new Error('Host authority expired during SDK workflow; earlier dispatched effects may be unknown');
       throw new NoDispatchError('Current host authority required before this SDK workflow step');
     }
     if(!operation||this.closing||operation.context.signal.aborted) {
       const reason='Native dispatch revoked before this SDK workflow step; no retry was attempted';
-      if(operation?.dispatches)throw new Error(`${reason}; earlier dispatched effects may be unknown`);
+      if(operation?.delivery!==undefined&&operation.delivery!=='not_dispatched')throw new Error(`${reason}; earlier dispatched effects may be unknown`);
       throw new NoDispatchError(reason);
     }
     return operation;
@@ -52,7 +53,7 @@ export class DispatchDriver implements NativeDriver {
     if(this.foregroundPolicy==='deny'&&(requestedDelivery==='foreground'||['bring_to_front','launch_app','invoke_menu','select_text'].includes(tool))){
       admitted.context.recordNativeCall?.({tool,outcome:'refused',requestedDelivery});
       const reason=`Foreground policy refuses ${tool} before this dispatch`;
-      if(admitted.dispatches)throw new Error(`${reason}; earlier SDK steps may already have run`);
+      if(admitted.delivery!=='not_dispatched')throw new Error(`${reason}; earlier SDK steps may already have run`);
       throw new NoDispatchError(reason);
     }
     ++admitted.dispatches;
@@ -67,11 +68,22 @@ export class DispatchDriver implements NativeDriver {
         this.beginClose();
         throw new Error('Native reply missing or malformed; effects may be unknown; no retry was attempted. Reset requires exact session cleanup before further input');
       }
-      if(nativeMutations.has(tool))admitted.context.recordNativeCall?.(nativeRecord(tool,requestedDelivery,result.structured));
+      if(nativeMutations.has(tool)){
+        const receipt=nativeRecord(tool,requestedDelivery,result.structured);
+        if(receipt.outcome!=='refused'&&admitted.delivery!=='unknown')admitted.delivery='dispatched';
+        admitted.context.recordNativeCall?.(receipt);
+      }
       return result;
     } catch(error){
-      if(nativeMutations.has(tool))admitted.context.recordNativeCall?.({tool,outcome:'unknown',requestedDelivery});
-      throw error;
+      let failure=error;
+      if(error instanceof OpenSkyError&&error.details&&typeof error.details==='object'&&'delivery' in error.details&&error.details.delivery==='not_dispatched')failure=controlFailure('transport_failure','transport',error.message,'reconnect');
+      const refused=failure instanceof ControlFailure&&failure.issue.delivery==='not_dispatched'||failure instanceof NoDispatchError;
+      if(nativeMutations.has(tool)){
+        admitted.context.recordNativeCall?.({tool,outcome:refused?'refused':'unknown',requestedDelivery});
+        if(!refused)admitted.delivery='unknown';
+      }
+      if(failure instanceof ControlFailure&&admitted.delivery!=='not_dispatched')throw new ControlFailure(failure.message,{...failure.issue,delivery:admitted.delivery});
+      throw failure;
     }
   }
   async status():Promise<Awaited<ReturnType<NativeDriver['status']>>> { this.admit();return this.driver.status(); }

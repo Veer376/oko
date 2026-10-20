@@ -1,5 +1,118 @@
+diff --git a/libs/cua-driver/rust/crates/cua-driver-core/src/authorization.rs b/libs/cua-driver/rust/crates/cua-driver-core/src/authorization.rs
+index a0c47991d..fa552281d 100644
+--- a/libs/cua-driver/rust/crates/cua-driver-core/src/authorization.rs
++++ b/libs/cua-driver/rust/crates/cua-driver-core/src/authorization.rs
+@@ -1126,6 +1126,11 @@ pub fn authorize_tool_call(
+     tool: &str,
+     args: &Value,
+ ) -> Result<RiskAssessment, crate::policy::AuthorizationError> {
++    // Exact termination removes authority. Schema validation and runtime-owned
++    // session namespacing still run at the registry, including owner checks.
++    if exact_session_termination(tool, args) {
++        return Ok(classify_tool_call(tool, args));
++    }
+     let context = crate::session_authorization::configured_registry()
+         .and_then(|registry| registry.legacy_context())
+         .map_err(crate::policy::AuthorizationError::Loading)?;
+@@ -1141,6 +1146,9 @@ pub fn authorize_tool_call_with_context(
+     context: &crate::session_authorization::EffectiveAuthorizationContext,
+ ) -> Result<RiskAssessment, crate::policy::AuthorizationError> {
+     let tool = crate::tool::renamed_tool(tool).unwrap_or(tool);
++    if exact_session_termination(tool, args) {
++        return Ok(classify_tool_call(tool, args));
++    }
+     enforce_hard_invariants(tool, args)?;
+     if context.is_expired() {
+         return Err(crate::policy::AuthorizationError::Denied(
+@@ -1184,6 +1192,12 @@ pub fn authorize_tool_call_with_context(
+     Ok(risk)
+ }
+ 
++fn exact_session_termination(tool: &str, args: &Value) -> bool {
++    tool == "end_session"
++        && args.get("session").and_then(Value::as_str)
++            .is_some_and(|label| !label.trim().is_empty() && label != "default")
++}
++
+ fn enforce_hard_invariants(
+     tool: &str,
+     args: &Value,
+@@ -1378,8 +1392,13 @@ pub fn status_json_with_provider(authorization_host: Option<&'static str>) -> se
+         .and_then(|manifest| *manifest)
+         .map(|manifest| {
+             let (allow, deny, ask) = manifest.counts();
++            // Inspection must evaluate time, but must never renew idle authority.
++            let usable = manifest.check_lifetime().is_ok();
+             serde_json::json!({
+                 "version": manifest.version(),
++                "usable": usable,
++                "lifetime_state": if manifest.is_expired() { "absolute_expired" }
++                    else if manifest.is_idle_expired() { "idle_expired" } else { "valid" },
+                 "sha256": manifest.sha256(),
+                 "expires_unix_ms": manifest.expires_unix_ms(),
+                 "idle_timeout_seconds": manifest.idle_timeout().map(|duration| duration.as_secs()),
+diff --git a/libs/cua-driver/rust/crates/cua-driver-core/src/session.rs b/libs/cua-driver/rust/crates/cua-driver-core/src/session.rs
+index b9f99913a..cbfbf7a16 100644
+--- a/libs/cua-driver/rust/crates/cua-driver-core/src/session.rs
++++ b/libs/cua-driver/rust/crates/cua-driver-core/src/session.rs
+@@ -1388,7 +1388,13 @@ pub fn retry_session_cleanup(session_id: &str) -> SessionCleanupReport {
+     let complete = progress.completed.len() == progress.hooks.len();
+     let failures = progress.failures.clone();
+     if complete {
+-        all.remove(session_id);
++        // Retain lightweight completion evidence beside the existing ended
++        // tombstone. Absence during hook initialization must remain distinct
++        // from completed cleanup when the host evaluates quiescent retirement.
++        // Drop callback captures immediately instead of retaining resources.
++        progress.hooks.clear();
++        progress.completed.clear();
++        progress.failures.clear();
+     }
+     SessionCleanupReport {
+         complete,
+@@ -1418,6 +1424,18 @@ pub fn session_cleanup_status(session_id: &str) -> SessionCleanupReport {
+     }
+ }
+ 
++/// Content-free proof used by the local host before replacing a quiescent helper.
++/// Ended records with failed hooks remain blockers even after leaving live inventory.
++pub fn unresolved_cleanup_count_with_prefix(prefix: &str) -> usize {
++    // A tombstone is installed before hooks are initialized. That short gap
++    // is unresolved too; an empty live inventory alone is not retirement proof.
++    let ended = ended_sessions().lock().unwrap();
++    let progress = cleanup_progress().lock().unwrap();
++    ended.keys().filter(|id| id.starts_with(prefix)
++        && progress.get(*id).is_none_or(|state|
++            state.running || state.completed.len() != state.hooks.len())).count()
++}
++
+ /// Revoke every currently tracked session. This is intentionally callable by
+ /// a local operator control path without requiring an authorization grant:
+ /// revocation can only remove authority, never create it.
+@@ -2102,6 +2120,21 @@ mod tests {
+         assert!(end_session_for_owner(sid, owner));
+     }
+ 
++    #[test]
++    fn completed_cleanup_is_distinct_from_uninitialized_tombstones() {
++        let prefix = format!("cleanup-proof-{}:", std::process::id());
++        let id = format!("{prefix}owned");
++        assert!(mark_session_ended(&id, Some("owned-transport"), SessionEndReason::Explicit));
++        assert_eq!(unresolved_cleanup_count_with_prefix(&prefix), 1);
++        initialize_session_cleanup(&id);
++        assert_eq!(unresolved_cleanup_count_with_prefix(&prefix), 1);
++        assert!(retry_session_cleanup(&id).complete);
++        assert_eq!(unresolved_cleanup_count_with_prefix(&prefix), 0);
++        assert!(retry_session_cleanup(&id).complete);
++        assert_eq!(unresolved_cleanup_count_with_prefix(&prefix), 0);
++        forget_ended_sessions_with_prefix(&prefix);
++    }
++
+     #[test]
+     fn end_waits_for_in_flight_dispatch_and_cleanup_runs_once() {
+         let sid = "test-in-flight-end-session-F7A8B9";
 diff --git a/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs b/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs
-index f989f2568..d2f3371e4 100644
+index f989f2568..b4c2ba965 100644
 --- a/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs
 +++ b/libs/cua-driver/rust/crates/cua-driver-core/src/tool.rs
 @@ -36,6 +36,10 @@ tokio::task_local! {
@@ -212,7 +325,33 @@ index f989f2568..d2f3371e4 100644
      }
  
      /// Content-free authorization status for this exact runtime.
-@@ -2209,11 +2371,6 @@ impl ToolRegistry {
+@@ -1821,6 +1983,25 @@ impl ToolRegistry {
+             }
+         }
+ 
++        // Termination is removal of authority, never an action grant. Retain
++        // schema validation and the exact runtime/transport owner mapping above,
++        // but do not refresh or require the expired action lease for cleanup.
++        if resolved_name == "end_session"
++            && public_args.get("session").and_then(Value::as_str)
++                .is_some_and(|label| !label.trim().is_empty() && label != "default")
++        {
++            if let Some(detail) = unknown_argument {
++                return ToolResult::error(format!("end_session: {detail}"))
++                    .with_structured(serde_json::json!({"code": "invalid_arguments"}));
++            }
++            let mut result = tool.invoke(args.clone()).await;
++            if let Some(session) = runtime_session.as_deref() {
++                crate::desktop_capture_scale::forget_session(session);
++            }
++            restore_public_runtime_result(&mut result, &runtime_prefix);
++            return result;
++        }
++
+         // Reject modality violations before reserving a recording turn. A
+         // rejected action has no before/after evidence and must not leave a
+         // pending recorder entry behind.
+@@ -2209,11 +2390,6 @@ impl ToolRegistry {
          } else {
              None
          };
@@ -224,7 +363,7 @@ index f989f2568..d2f3371e4 100644
  
          // Reserve and capture the turn before dispatch so recorded evidence
          // shows the application immediately before the action changed it.
-@@ -2249,6 +2406,45 @@ impl ToolRegistry {
+@@ -2249,6 +2425,45 @@ impl ToolRegistry {
          } else {
              None
          };
@@ -270,7 +409,7 @@ index f989f2568..d2f3371e4 100644
          let pending_turn = should_record
              .then(|| {
                  // Use the same trusted identities the recording owner was minted from.
-@@ -2286,9 +2482,17 @@ impl ToolRegistry {
+@@ -2286,9 +2501,17 @@ impl ToolRegistry {
          // Desktop pixels read off a capped get_desktop_state image are mapped
          // back to the uncapped capture before any platform interprets them.
          crate::desktop_capture_scale::map_desktop_args(&mut args);
@@ -289,7 +428,7 @@ index f989f2568..d2f3371e4 100644
          )
          .await;
          match resolved_name {
-@@ -2607,7 +2811,9 @@ impl ToolRegistry {
+@@ -2607,7 +2830,9 @@ impl ToolRegistry {
  
          if context.capability_manifest().is_some() {
              if let Some(pid) = resource.get("pid").and_then(Value::as_i64) {
@@ -300,7 +439,7 @@ index f989f2568..d2f3371e4 100644
              }
          }
          self.protected_resource_grants
-@@ -2711,7 +2917,9 @@ impl ToolRegistry {
+@@ -2711,7 +2936,9 @@ impl ToolRegistry {
  
          if context.capability_manifest().is_some() {
              if let Some(pid) = resource.get("pid").and_then(Value::as_i64) {
@@ -311,7 +450,38 @@ index f989f2568..d2f3371e4 100644
              }
          }
          self.protected_resource_grants
-@@ -3725,6 +3933,327 @@ mod runtime_isolation_tests {
+@@ -3636,6 +3863,30 @@ mod runtime_isolation_tests {
+             .unwrap()
+     }
+ 
++    #[tokio::test]
++    async fn exact_owned_cleanup_survives_idle_and_absolute_expiry_without_reviving_actions() {
++        for (expires, idle) in [("10s", "1s"), ("1s", "1s")] {
++            let context = bounded_context(&format!(r#"{{"version":3,"expires_after":"{expires}","idle_timeout":"{idle}","resources":{{}},"allow":{{"tools":["start_session","end_session","get_session"]}}}}"#));
++            let mut registry = super::ToolRegistry::new();
++            registry.register(Box::new(crate::session_tools::StartSessionTool));
++            registry.register(Box::new(crate::session_tools::EndSessionTool));
++            registry.register(Box::new(crate::session_tools::GetSessionTool));
++            let label = format!("expiry-cleanup-{expires}");
++            let args = serde_json::json!({"session": label});
++            let start = registry.invoke_with_context("start_session", args.clone(), context.clone()).await;
++            assert_ne!(start.is_error, Some(true), "{start:?}");
++            tokio::time::sleep(Duration::from_millis(1100)).await;
++            let refused = registry.invoke_with_context("get_session", args.clone(), context.clone()).await;
++            assert_eq!(refused.is_error, Some(true));
++            assert_eq!(refused.structured_content.as_ref().unwrap()["delivery"], "not_dispatched");
++            let ended = registry.invoke_with_context("end_session", args.clone(), context.clone()).await;
++            assert_ne!(ended.is_error, Some(true), "{ended:?}");
++            assert_eq!(ended.structured_content.as_ref().unwrap()["active"], false);
++            let refused = registry.invoke_with_context("start_session", args, context).await;
++            assert_eq!(refused.is_error, Some(true), "cleanup must not renew authority");
++        }
++    }
++
+     struct ReplayProbe {
+         hits: Arc<AtomicUsize>,
+         def: super::ToolDef,
+@@ -3725,6 +3976,327 @@ mod runtime_isolation_tests {
          }
      }
  
@@ -639,7 +809,7 @@ index f989f2568..d2f3371e4 100644
      struct AcceptingProvider {
          requests: AtomicUsize,
      }
-@@ -5905,6 +6434,602 @@ resources:
+@@ -5905,6 +6477,602 @@ resources:
          assert_eq!(max_active.load(Ordering::SeqCst), 1);
      }
  
@@ -1242,6 +1412,30 @@ index f989f2568..d2f3371e4 100644
      #[test]
      fn independent_input_requires_adapter_attestation_and_an_exact_background_window() {
          use super::requires_desktop_coordination;
+@@ -6066,6 +7234,7 @@ resources:
+ fn permission_denied_result(message: String) -> ToolResult {
+     ToolResult::error(message.clone()).with_structured(serde_json::json!({
+         "status": "refused",
++        "delivery": "not_dispatched",
+         "refusal": {
+             "code": "permission_denied",
+             "message": message,
+@@ -6086,6 +7255,7 @@ fn protected_consent_refusal(error: crate::consent::ConsentError) -> ToolResult
+     let message = error.to_string();
+     ToolResult::error(message.clone()).with_structured(serde_json::json!({
+         "status": "refused",
++        "delivery": "not_dispatched",
+         "refusal": {
+             "code": code,
+             "message": message,
+@@ -6112,6 +7282,7 @@ fn ended_session_refusal_message(public_label: Option<&str>) -> String {
+ fn protected_refusal(code: &str, message: &str) -> ToolResult {
+     ToolResult::error(message).with_structured(serde_json::json!({
+         "status": "refused",
++        "delivery": "not_dispatched",
+         "refusal": {
+             "code": code,
+             "message": message,
 diff --git a/libs/cua-driver/rust/crates/cua-driver/src/bundle.rs b/libs/cua-driver/rust/crates/cua-driver/src/bundle.rs
 index 77cac7dd7..5a5f1f578 100644
 --- a/libs/cua-driver/rust/crates/cua-driver/src/bundle.rs
@@ -1297,22 +1491,175 @@ index 77cac7dd7..5a5f1f578 100644
          assert_ne!(cua_driver_contract::CONTRACT_VERSION, "0.7.0");
          let update = crate::version_check::check_update_state(true);
          assert_eq!(update.source, "opensky_source");
+diff --git a/libs/cua-driver/rust/crates/cua-driver/src/sdk_adapter.rs b/libs/cua-driver/rust/crates/cua-driver/src/sdk_adapter.rs
+index b41e6263e..fbd8b4f24 100644
+--- a/libs/cua-driver/rust/crates/cua-driver/src/sdk_adapter.rs
++++ b/libs/cua-driver/rust/crates/cua-driver/src/sdk_adapter.rs
+@@ -55,6 +55,8 @@ pub struct SdkAdapter {
+     _session_end_hook: cua_driver_core::session::SessionEndHookRegistration,
+     _session_revive_hook: cua_driver_core::session::SessionReviveHookRegistration,
+     session_lifecycle: tokio::sync::Mutex<()>,
++    retirement_admission: tokio::sync::RwLock<()>,
++    retiring: std::sync::atomic::AtomicBool,
+ }
+ 
+ impl SdkAdapter {
+@@ -68,6 +70,11 @@ impl SdkAdapter {
+         ),
+         String,
+     > {
++        let _admission = self.retirement_admission.try_read()
++            .map_err(|_| "helper retirement admission is busy".to_owned())?;
++        if self.retiring.load(std::sync::atomic::Ordering::Acquire) {
++            return Err("helper retirement admission is closed".into());
++        }
+         // Only the trusted launcher selects this mode. The runtime's immutable
+         // ceiling still rejects incompatible sessions.
+         let public_session = format!("http-{}", uuid::Uuid::new_v4());
+@@ -140,6 +147,8 @@ impl SdkAdapter {
+             _session_end_hook: session_end_hook,
+             _session_revive_hook: session_revive_hook,
+             session_lifecycle: tokio::sync::Mutex::new(()),
++            retirement_admission: tokio::sync::RwLock::new(()),
++            retiring: std::sync::atomic::AtomicBool::new(false),
+         }))
+     }
+ 
+@@ -186,6 +195,10 @@ impl SdkAdapter {
+     }
+ 
+     pub async fn invoke_raw(&self, name: &str, arguments: Value) -> Result<Value, String> {
++        let _admission = self.retirement_admission.read().await;
++        if self.retiring.load(std::sync::atomic::Ordering::Acquire) {
++            return Err("helper retirement admission is closed; no action dispatched".into());
++        }
+         let _lifecycle = if matches!(name, "start_session" | "end_session") {
+             Some(self.session_lifecycle.lock().await)
+         } else {
+@@ -410,14 +423,38 @@ impl SdkAdapter {
+         json!({
+             "sessions": sessions,
+             "count": count,
++            "unresolved_cleanup": cua_driver_core::session::unresolved_cleanup_count_with_prefix(&self.runtime_prefix),
++            "lifecycle_version": 1,
+         })
+     }
+ 
++    /// Atomically close ordinary admission only if no native call, session,
++    /// delegated client or cleanup hook still owns resources. Never drain input
++    /// by killing a process and mistake that for retirement proof.
++    pub fn retire_if_quiescent(&self) -> Result<Value, String> {
++        let _exclusive = self.retirement_admission.try_write()
++            .map_err(|_| "native call pending; helper retirement refused")?;
++        let inventory = self.operator_sessions_json();
++        let status = cua_driver_core::authorization::status_json();
++        let delegated = status["delegated_session_counts"].as_object()
++            .is_some_and(|counts| counts.values().any(|count| count.as_u64().unwrap_or(1) != 0));
++        if inventory["count"] != 0 || inventory["unresolved_cleanup"] != 0 || delegated {
++            return Err("native sessions, delegated clients or cleanup remain unresolved".into());
++        }
++        self.retiring.store(true, std::sync::atomic::Ordering::Release);
++        Ok(json!({"retired":true,"cleanup":"confirmed","daemon_pid":std::process::id(),"lifecycle_version":1}))
++    }
++
+     pub fn create_trusted_session_for_transport(
+         &self,
+         options: TrustedSessionOptions,
+         transport_session: &str,
+     ) -> Result<Arc<CuaDriverSession>, String> {
++        let _admission = self.retirement_admission.try_read()
++            .map_err(|_| "helper retirement admission is busy".to_owned())?;
++        if self.retiring.load(std::sync::atomic::Ordering::Acquire) {
++            return Err("helper retirement admission is closed".into());
++        }
+         self.driver
+             .create_trusted_session_for_transport(options, transport_session)
+             .map_err(|error| error.to_string())
 diff --git a/libs/cua-driver/rust/crates/cua-driver/src/serve.rs b/libs/cua-driver/rust/crates/cua-driver/src/serve.rs
-index 00049bb9d..adf94ec39 100644
+index 00049bb9d..b06f43198 100644
 --- a/libs/cua-driver/rust/crates/cua-driver/src/serve.rs
 +++ b/libs/cua-driver/rust/crates/cua-driver/src/serve.rs
-@@ -847,6 +847,10 @@ async fn authenticate_history_cli_request(
+@@ -845,8 +845,22 @@ async fn authenticate_history_cli_request(
+     .unwrap_or(false)
+ }
  
- fn service_authorization_status(trusted_host_connection: bool) -> serde_json::Value {
+-fn service_authorization_status(trusted_host_connection: bool) -> serde_json::Value {
++fn service_authorization_status(trusted_host_connection: bool, suspended: bool) -> serde_json::Value {
      let mut status = cua_driver_core::authorization::status_json_with_provider(None);
 +    // The status endpoint identifies its own serving process. A caller may
 +    // choose a socket independently of --pid-file; that file can be stale or
 +    // belong to another instance and is never endpoint identity evidence.
 +    status["daemon_pid"] = serde_json::json!(std::process::id());
++    status["companion_lifecycle_version"] = serde_json::json!(2);
++    #[cfg(target_os = "macos")]
++    {
++        // Read-only preflight remains observable after action policy expiry;
++        // it neither prompts for TCC nor refreshes the helper idle lease.
++        status["macos_permissions"] = serde_json::to_value(
++            platform_macos::permissions::status::current_status()
++        ).expect("permission booleans serialize");
++    }
++    status["authorization_suspended"] = serde_json::json!(suspended);
      if trusted_host_connection {
          let object = status
              .as_object_mut()
-@@ -2380,6 +2384,10 @@ pub fn run_stop_cmd(socket_path: &str) {
+@@ -1157,7 +1171,7 @@ pub async fn run_serve(
+                             "authorization_status" => {
+                                 let resp =
+                                     DaemonResponse::ok(service_authorization_status(
+-                                        trusted_host_connection,
++                                        trusted_host_connection, reg.is_authorization_suspended(),
+                                     ));
+                                 let _ = writer.write_all(
+                                     (serde_json::to_string(&resp).unwrap() + "\n").as_bytes()
+@@ -1340,6 +1354,18 @@ pub async fn run_serve(
+                                     (serde_json::to_string(&resp).unwrap() + "\n").as_bytes()
+                                 ).await;
+                             }
++                            "retire_if_quiescent" => {
++                                let expected = req.args.as_ref().and_then(|args| args.get("expected_pid")).and_then(serde_json::Value::as_u64);
++                                let resp = if expected != Some(std::process::id() as u64) {
++                                    DaemonResponse::err("helper retirement identity mismatch", 77)
++                                } else {
++                                    match reg.retire_if_quiescent() {
++                                        Ok(proof) => DaemonResponse::ok(proof),
++                                        Err(error) => DaemonResponse::err(error, 75),
++                                    }
++                                };
++                                let _ = writer.write_all((serde_json::to_string(&resp).unwrap() + "\n").as_bytes()).await;
++                            }
+                             "sessions_list" => {
+                                 let resp = DaemonResponse::ok(reg.operator_sessions_json());
+                                 let _ = writer.write_all(
+@@ -1948,7 +1974,7 @@ pub async fn run_serve(
+                             "authorization_status" => {
+                                 let resp =
+                                     DaemonResponse::ok(service_authorization_status(
+-                                        trusted_host_connection,
++                                        trusted_host_connection, reg.is_authorization_suspended(),
+                                     ));
+                                 let _ = writer.write_all(
+                                     (serde_json::to_string(&resp).unwrap() + "\n").as_bytes()
+@@ -2130,6 +2156,18 @@ pub async fn run_serve(
+                                     (serde_json::to_string(&resp).unwrap() + "\n").as_bytes()
+                                 ).await;
+                             }
++                            "retire_if_quiescent" => {
++                                let expected = req.args.as_ref().and_then(|args| args.get("expected_pid")).and_then(serde_json::Value::as_u64);
++                                let resp = if expected != Some(std::process::id() as u64) {
++                                    DaemonResponse::err("helper retirement identity mismatch", 77)
++                                } else {
++                                    match reg.retire_if_quiescent() {
++                                        Ok(proof) => DaemonResponse::ok(proof),
++                                        Err(error) => DaemonResponse::err(error, 75),
++                                    }
++                                };
++                                let _ = writer.write_all((serde_json::to_string(&resp).unwrap() + "\n").as_bytes()).await;
++                            }
+                             "sessions_list" => {
+                                 let resp = DaemonResponse::ok(reg.operator_sessions_json());
+                                 let _ = writer.write_all(
+@@ -2380,6 +2418,10 @@ pub fn run_stop_cmd(socket_path: &str) {
  }
  
  /// `cua-driver status` implementation.
@@ -1323,7 +1670,7 @@ index 00049bb9d..adf94ec39 100644
  pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
      if is_daemon_listening(socket_path) {
          let request = DaemonRequest {
-@@ -2404,10 +2412,16 @@ pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
+@@ -2404,10 +2446,16 @@ pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
          }
          println!("Cua Driver daemon is running");
          println!("  socket: {socket_path}");
@@ -1342,7 +1689,7 @@ index 00049bb9d..adf94ec39 100644
          }
          if let Ok(response) = response {
              if let Some(status) = response.result {
-@@ -3114,7 +3128,18 @@ mod connection_reaping_tests {
+@@ -3114,14 +3162,25 @@ mod connection_reaping_tests {
  
  #[cfg(test)]
  mod service_authorization_status_tests {
@@ -1351,7 +1698,7 @@ index 00049bb9d..adf94ec39 100644
 +
 +    #[test]
 +    fn status_process_identity_comes_from_the_endpoint_payload() {
-+        assert_eq!(status_endpoint_pid(&service_authorization_status(false)), Some(std::process::id()));
++        assert_eq!(status_endpoint_pid(&service_authorization_status(false, false)), Some(std::process::id()));
 +        for value in [serde_json::json!({}), serde_json::json!({"daemon_pid": 0}),
 +                      serde_json::json!({"daemon_pid": -1}), serde_json::json!({"daemon_pid": "42"}),
 +                      serde_json::json!({"daemon_pid": 4294967296_u64})] {
@@ -1362,6 +1709,15 @@ index 00049bb9d..adf94ec39 100644
  
      #[test]
      fn only_an_embedded_authenticated_service_reports_binding_ready() {
+-        let standalone = service_authorization_status(false);
++        let standalone = service_authorization_status(false, false);
+         assert_eq!(standalone["session_mode_delegation_ready"], false);
+ 
+-        let embedded = service_authorization_status(true);
++        let embedded = service_authorization_status(true, false);
+         assert_eq!(embedded["session_mode_delegation_enabled"], true);
+         assert_eq!(embedded["session_mode_delegation_ready"], true);
+         assert_eq!(
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs b/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs
 index 8c9d098be..85b064803 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs

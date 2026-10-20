@@ -1,6 +1,6 @@
 # Host-controlled execution — protocol 1
 
-Implemented as an opt-in runtime boundary. Eleven signed native-helper Stop/recovery scenarios pass through the inherited host pipe, with 34 assertions. Companion now has an injected source bridge with real-runtime JavaScript wire acceptance. Its installed/default backend has not switched; signed Companion acceptance and reference parity remain unproven.
+Companion and desktop Codex use the separate installed MCP runtime. Historical native Stop acceptance and current lifecycle repair evidence cover different builds and boundaries. See [lifecycle repair](LIFECYCLE_REPAIR.md) for the current tested candidate, errors and deployment blocker.
 
 ## Ownership
 
@@ -24,7 +24,7 @@ Authentication here means possession of that inherited host transport and an iss
 
 ## Control messages
 
-The stream carries newline-delimited JSON and first emits `{"event":"ready","protocol":1}`. The host uses increasing positive integer request IDs. Responses contain the same `id` and either `result` or a fixed `error`.
+The stream carries newline-delimited JSON. A trusted bootstrap failure emits `startup_failed` with the shared typed error before MCP startup. A ready runtime first emits `{"event":"ready","protocol":1}`. The host uses increasing positive integer request IDs. Responses contain the same `id` and either `result` or a fixed `error`.
 
 | Request | Result / behavior |
 | --- | --- |
@@ -34,7 +34,7 @@ The stream carries newline-delimited JSON and first emits `{"event":"ready","pro
 
 The MCP caller supplies the issued `lease` with `js`, `js_reset` and `js_add_node_module_dir`. The host-control transport itself never enters evaluated JavaScript. Host mode excludes the unauthenticated compatibility `turn_ended` tool. A model cannot grant or extend a turn through MCP.
 
-The preferred Companion bridge will inject the capability for a captured accepted run, keeping it out of model-authored JavaScript. Merely looking up whichever run is active when a delayed tool request executes would give stale work fresh authority.
+The Companion bridge injects the capability for a captured accepted run, keeping it out of model-authored JavaScript. Merely looking up whichever run is active when a delayed tool request executes would give stale work fresh authority.
 
 Cached identical control requests return the same receipt without repeating the operation. Conflicting reuse closes the channel. The latest 256 receipts are retained; older request IDs are refused without replay. A cached begin receipt does not renew or reactivate its capability. At most 4096 distinct turns are accepted per process; restart through the host after that bound.
 
@@ -52,7 +52,7 @@ Expiry and host Stop immediately invalidate the capability. Runtime admission is
 
 A confirmed acknowledgement requires provider retirement and settlement of all tracked dispatched replies. Native session/runtime cleanup now also retires its detached window observer lease and pending late report; stopped work cannot republish them. Ownership is captured from canonical dispatch ancestry. See [observer lifecycle](WINDOW_OBSERVER_LIFECYCLE.md). It does not prove that an application undid input, cancelled network side effects or finished its animations. Browser detach preserves physical tabs; native cleanup uses the exact owned session. Input is never replayed automatically.
 
-The default cleanup deadline is 15 seconds. Failed or timed-out cleanup stays fenced even if work later finishes; an explicit host `end` retry can confirm recovery. A fresh turn is unavailable until confirmation. Host disconnect is terminal for this process. A turn ending also clears evaluator bindings and registered module roots; ordinary `js_reset` retains its prior module-root behavior.
+The default cleanup deadline is 15 seconds. Failed or timed-out cleanup stays fenced even if work later finishes; an explicit host `end` retry can confirm recovery. Unconfirmed retirement receipts include the shared typed error. A fresh turn is unavailable until confirmation. Host disconnect is terminal for this process. A turn ending also clears evaluator bindings and registered module roots; ordinary `js_reset` retains its prior module-root behavior.
 
 Ordinary diagnostics retain fixed `host_stop`, `host_turn_end`, `host_expired` and `host_disconnect` reasons, not capabilities or arbitrary host turn labels.
 
@@ -60,9 +60,7 @@ Ordinary diagnostics retain fixed `host_stop`, `host_turn_end`, `host_expired` a
 
 `mac-voice-companion/Sources/ComputerControl/ComputerUseBridge.swift` owns the accepted-run binding and injected capability. `ComputerUseTransport.swift` owns the MCP child, two protocol lanes, explicit inherited descriptor and child reaping. `CodexClient` checks the captured run/thread/confirmed turn before tool invocation. The coordinator retains one bridge across worker replacement so unresolved cleanup cannot be discarded. Stop/Force Stop, terminal, cancellation and shutdown are wired in source. Foreground/visual policy is injected per accepted run; native coordinate denial is enforced before dispatch. Text/images, error status and structured delivery/effect metadata are preserved.
 
-Fifteen disposable bridge cases and a real Node-runtime JavaScript smoke pass. Full app automated checks pass 283 tests; standalone checks pass 154 JS and 36 Python tests. The regression that exposed premature host-channel closure during tool cancellation is retained with its correction in `research/companion-integration.json`.
-
-The integration remains opt-in dependency injection. Production configuration/enablement, signed actual Stop-button/voice/native/browser workflows, helper readiness/loss supervision, expiry/disconnect breadth and lock/intervention remain required. Retaining the signed helper preserves its permission-owner role; permissions do not transfer into Companion. The app's `docs/COMPUTER_USE_MCP.md` owns the current integration contract.
+Current Companion automated integration passes 264 tests; backend Node/Python and signed helper/MCP results are recorded in [lifecycle repair](LIFECYCLE_REPAIR.md). Actual signed Companion Stop/Force Stop acceptance on the repaired pair remains pending safe deployment. The app's `docs/COMPUTER_USE_MCP.md` owns its integration contract.
 
 The real-pipe subprocess tests and disposable Chrome host-gate trial validate different boundaries. The Chrome trial calls the trusted authority owner directly; its transport is in-memory MCP. Neither substitutes for the final signed end-to-end deployment.
 

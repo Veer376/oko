@@ -18,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--identity', required=True, help='Existing codesigning identity SHA-1')
     parser.add_argument('--team', required=True)
+    parser.add_argument('--stage-only', action='store_true', help='Sign a staged candidate without changing the installed helper')
     parser.add_argument('--replace', action='store_true', help='Replace only our verified, stopped helper')
     args = parser.parse_args()
     if len(args.identity) != 40 or any(c not in '0123456789abcdefABCDEF' for c in args.identity):
@@ -31,7 +32,7 @@ def main():
     if hashlib.sha256(source_patch).hexdigest() != build['source']['diff_sha256']:
         raise SystemExit('Recorded native patch does not match the completed build source.')
     destination = Path.home()/'Applications'/f'{NAME}.app'
-    if destination.exists():
+    if destination.exists() and not args.stage_only:
         if not args.replace: raise SystemExit(f'Refusing to overwrite an installed helper: {destination}')
         old_info = plistlib.loads((destination/'Contents/Info.plist').read_bytes())
         old_signature = subprocess.run(['codesign','--display','--verbose=4',str(destination)],capture_output=True,text=True,check=True).stderr
@@ -41,6 +42,9 @@ def main():
         if str(destination/'Contents/MacOS/opensky-driver') in [x.strip() for x in running]:
             raise SystemExit('The installed helper is running; settle its work before replacing it.')
     stage = ROOT/'build/package'/f'{NAME}.app'
+    running = subprocess.check_output(['ps','-axo','comm='],text=True).splitlines()
+    if str(stage/'Contents/MacOS/opensky-driver') in [line.strip() for line in running]:
+        raise SystemExit('The staged helper is running; settle its work before packaging another candidate.')
     if stage.exists(): shutil.rmtree(stage)
     macos = stage/'Contents/MacOS'
     macos.mkdir(parents=True)
@@ -71,6 +75,9 @@ def main():
                                capture_output=True,text=True,check=True).stderr
     if f'TeamIdentifier={args.team}\n' not in signature:
         raise SystemExit('Signed helper team differs from the selected team; installation stopped.')
+    if args.stage_only:
+        print(json.dumps({'bundle':str(stage),'bundle_id':BUNDLE_ID,'team':args.team,'binary_sha256':hashlib.file_digest(executable.open('rb'),'sha256').hexdigest(),'installed':False}))
+        return
     destination.parent.mkdir(parents=True,exist_ok=True)
     if destination.exists():
         backup = ROOT/'build/package/previous-helper.app'

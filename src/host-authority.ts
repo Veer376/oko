@@ -1,9 +1,10 @@
 import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {controlFailure,type ControlIssue} from './control-error.js';
 import {NoDispatchError} from './contract.js';
 
 export type HostEndReason='stop'|'turn_end'|'expired'|'disconnect';
 type Lease={token:string;turnId:string;deadline:number;timer?:NodeJS.Timeout};
-export type HostReceipt={phase:'idle'|'retiring'|'failed'|'closed';cleanup:'confirmed'|'pending'|'unconfirmed'};
+export type HostReceipt={error?:ControlIssue;phase:'idle'|'retiring'|'failed'|'closed';cleanup:'confirmed'|'pending'|'unconfirmed'};
 type Retiring={phase:'retiring';lease?:Lease;destination:'idle'|'closed';completion:Promise<HostReceipt>};
 type State={phase:'idle';last?:Lease}|{phase:'active';lease:Lease}|Retiring|{phase:'failed';lease?:Lease}|{phase:'closed';cleanup:'confirmed'|'unconfirmed'};
 const same=(a:unknown,b:string)=>typeof a==='string'&&/^[A-Za-z0-9_-]{43}$/.test(a)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
@@ -32,7 +33,7 @@ export class HostAuthority {
     const state=this.state;
     if(state.phase==='active'&&performance.now()>=state.lease.deadline){void this.retire(state.lease,'idle','expired');}
     else if(state.phase==='active'&&same(token,state.lease.token))return;
-    throw new NoDispatchError('Current host turn authority required; no execution admitted');
+    throw controlFailure('authorization_denied','authorization','Current host turn authority is absent or expired. A new accepted turn is required; changing app names cannot repair it.','reconnect');
   }
   end(token:unknown,reason:HostEndReason='stop'):Promise<HostReceipt>{
     if(!['stop','turn_end'].includes(reason))return Promise.reject(new Error('Invalid host end reason'));
@@ -73,7 +74,7 @@ export class HostAuthority {
         return {phase:state.destination,cleanup:'confirmed'};
       }catch{
         if(this.state===state)this.state=state.destination==='closed'?{phase:'closed',cleanup:'unconfirmed'}:{phase:'failed',lease};
-        return {phase:state.destination==='closed'?'closed':'failed',cleanup:'unconfirmed'};
+        return {phase:state.destination==='closed'?'closed':'failed',cleanup:'unconfirmed',error:controlFailure('cleanup_unconfirmed','cleanup','Cleanup is unconfirmed. Retry exact-session retirement over this control channel; do not replay input.','reconnect','unknown','unconfirmed').issue};
       }finally{if(timeout)clearTimeout(timeout);}
     })().then(complete);
     return state.completion;

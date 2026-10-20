@@ -1,27 +1,33 @@
 // Acceptance-only launcher: independent agent MCP and trusted inherited host pipe.
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
+import {issueFromWire,ControlFailure} from '../../dist/control-error.js';
 import {JSONRPCMessageSchema} from '@modelcontextprotocol/sdk/types.js';
 
 export class HostTestTransport {
-  constructor(args,{cwd,env}={}){this.args=args;this.cwd=cwd;this.env=env;this.sequence=0;this.pending=new Map();}
+  constructor(args,{cwd,env,executable=process.execPath}={}){this.args=args;this.cwd=cwd;this.env=env;this.executable=executable;this.sequence=0;this.pending=new Map();}
   async start(){
     if(this.child)throw Error('Acceptance transport already started');
     this.ready=new Promise((resolve,reject)=>{this.readyResolve=resolve;this.readyReject=reject;});
-    this.child=spawn(process.execPath,this.args,{cwd:this.cwd,env:this.env??{PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:process.env.TMPDIR},stdio:['pipe','pipe','pipe','pipe']});
+    this.child=spawn(this.executable,this.args,{cwd:this.cwd,env:this.env??{PATH:process.env.PATH,HOME:process.env.HOME,TMPDIR:process.env.TMPDIR},stdio:['pipe','pipe','pipe','pipe']});
     this.exited=new Promise(resolve=>{this.child.once('exit',(code,signal)=>{
       this.exit={code,signal};this.rejectPending();this.readyReject(Error('Host test process exited'));resolve(this.exit);this.onclose?.();
     });});
     this.child.once('error',()=>{this.readyReject(Error('Host test process failed'));this.rejectPending();});
     this.child.stdin.on('error',()=>this.onerror?.(Error('MCP input unavailable')));
     this.child.stdio[3].on('error',()=>this.rejectPending());
-    this.child.stderr.on('data',()=>{/* Discard raw diagnostics; never retain credentials. */});
+    this.child.stderr.on('data',bytes=>{
+      // Keep only closed error categories, never raw stderr or credentials.
+      const text=bytes.toString('utf8');
+      for(const code of ['ERR_MODULE_NOT_FOUND','ERR_INVALID_FD_TYPE','ENOENT','EACCES','SyntaxError','Invalid inherited host descriptor','Inherited host control stream unavailable'])if(text.includes(code))this.startupCategory=code;
+    });
     createInterface({input:this.child.stdout}).on('line',line=>{
       try{this.onmessage?.(JSONRPCMessageSchema.parse(JSON.parse(line)));}catch{this.onerror?.(Error('Invalid MCP test frame'));}
     });
     createInterface({input:this.child.stdio[3]}).on('line',line=>{
       try{
         const message=JSON.parse(line);
+        if(message.event==='startup_failed'){const issue=issueFromWire(message.error);if(issue){this.startupIssue=issue;this.readyReject(new ControlFailure('Trusted bootstrap failed: '+issue.code,issue));return;}}
         if(message.event==='ready'&&message.protocol===1){this.readyResolve();return;}
         const entry=this.pending.get(message.id);if(!entry)return;
         this.pending.delete(message.id);clearTimeout(entry.timer);
@@ -30,7 +36,7 @@ export class HostTestTransport {
     });
     let timer;
     try{await Promise.race([this.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Host test startup timeout')),10000);})]);}
-    catch(error){await this.close();throw error;}finally{clearTimeout(timer);}
+    catch(error){await this.close().catch(()=>{});throw error;}finally{clearTimeout(timer);}
   }
   rejectPending(){for(const entry of this.pending.values()){clearTimeout(entry.timer);entry.reject(Error('Host test channel closed'));}this.pending.clear();}
   async send(message){

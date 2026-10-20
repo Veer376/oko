@@ -18,6 +18,10 @@ class NativeRegressionRunnerTests(unittest.TestCase):
         (self.root / 'build').mkdir()
         self.runner = self.root / 'scripts/native-regression.py'
         shutil.copyfile(ROOT / 'scripts/native-regression.py', self.runner)
+        # Keep the runner's real admission helper, confined to this fixture.
+        gate = (ROOT / 'scripts/desktop_test_gate.py').read_text()
+        gate = gate.replace('Path.home()', 'Path(' + repr(str(self.root)) + ')')
+        (self.root / 'scripts/desktop_test_gate.py').write_text(gate)
         self.config = self.root / 'custom-config.json'
         self.config.write_text(json.dumps({
             'binaryPath': str(self.root / 'missing-helper'),

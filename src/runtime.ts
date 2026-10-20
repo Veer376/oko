@@ -1,3 +1,4 @@
+import {ControlFailure,controlFailure,type ControlIssue} from './control-error.js';
 import { fork, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { realpath, stat } from 'node:fs/promises';
@@ -8,8 +9,8 @@ import {DiagnosticJournal,type DiagnosticEvent} from './diagnostics.js';
 import {validateBrowser,browserDocumentation,type BrowserProvider,type BrowserCallRecord} from './browser-contract.js';
 import { nativeDocumentation, validateNative, NoDispatchError, type Content, type NativeProvider, type NativeCallRecord } from './contract.js';
 
-export interface ExecutionResult { [key:string]:unknown; content:Content[]; isError?:boolean; structuredContent:{outcome:'completed'|'failed'|'unknown';generation:number;nativePending:number;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserPending:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number;diagnostics?:ReturnType<DiagnosticJournal['health']>} }
-type Execution={id:number;generation:number;startedAt:number;authorize?:()=>void;revocationReason?:DiagnosticEvent['reason'];content:Content[];resolve:(result:ExecutionResult)=>void;timer:NodeJS.Timeout;signal:AbortController;revoked:boolean;dispatched:Set<string>;unknown:boolean;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number};
+export interface ExecutionResult { [key:string]:unknown; content:Content[]; isError?:boolean; structuredContent:{error?:ControlIssue;failures?:ControlIssue[];outcome:'completed'|'failed'|'unknown';generation:number;nativePending:number;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserPending:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number;diagnostics?:ReturnType<DiagnosticJournal['health']>} }
+type Execution={failure?:ControlIssue;failures:ControlIssue[];id:number;generation:number;startedAt:number;authorize?:()=>void;revocationReason?:DiagnosticEvent['reason'];content:Content[];resolve:(result:ExecutionResult)=>void;timer:NodeJS.Timeout;signal:AbortController;revoked:boolean;dispatched:Set<string>;unknown:boolean;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number};
 
 /** One supervised evaluator and one native-operation lane per MCP connection. */
 export class Runtime {
@@ -53,7 +54,7 @@ export class Runtime {
     const id=++this.sequence;
     const result=new Promise<ExecutionResult>(resolve=>{
       const timer=setTimeout(()=>{if(this.active?.id!==id)return;this.revoke('Execution timed out; kernel reset. Native effects already dispatched may be unknown','timeout');this.killWorker();this.finish('Execution timed out; kernel reset',true);},Math.min(timeoutMs,2147483647));
-      this.active={id,generation:this.generation,startedAt:performance.now(),authorize,content:[],resolve,timer,signal:new AbortController(),revoked:false,dispatched:new Set(),unknown:false,nativeCalls:[],nativeCallsOmitted:0,browserCalls:[],browserCallsOmitted:0};
+      this.active={id,generation:this.generation,startedAt:performance.now(),authorize,content:[],failures:[],resolve,timer,signal:new AbortController(),revoked:false,dispatched:new Set(),unknown:false,nativeCalls:[],nativeCallsOmitted:0,browserCalls:[],browserCallsOmitted:0};
       this.diagnostics?.record({event:'execution_start',execution:id,generation:this.generation});
     });
     const abort=()=>{if(this.active?.id!==id)return;this.revoke('Execution cancelled; dispatched native effects may be unknown','cancelled');this.killWorker();this.finish('Execution cancelled; kernel reset',true);};
@@ -127,11 +128,13 @@ export class Runtime {
       if(active.revoked||active.generation!==this.generation){active.unknown=true;respond(undefined,'Operation outcome unknown after revocation; no retry was attempted');}
       else respond(value);
     } catch(error){
-      trace({event:'native_end',method:validated.method,outcome:error instanceof NoDispatchError?'refused':'unknown',reason:error instanceof NoDispatchError?'no_dispatch':active.revocationReason??'provider_error',elapsedMs:performance.now()-startedAt});
-      if(browserCall)this.recordBrowser(active,validated.args as ReturnType<typeof validateBrowser>,error instanceof NoDispatchError?'refused':'unknown',startedAt);
-      // Provider failures may follow input delivery. Never replay the operation.
-      if(error instanceof NoDispatchError)respond(undefined,error.message);
-      else {active.unknown=true;respond(undefined,`Native operation failed; effects may be unknown: ${error instanceof Error?error.message:String(error)}`);}
+      const refusal=error instanceof NoDispatchError||error instanceof ControlFailure&&error.issue.delivery==='not_dispatched';
+      const failure=error instanceof ControlFailure?error:controlFailure('execution_failed','dispatch',error instanceof Error?error.message:String(error),'fresh_observation',refusal?'not_dispatched':'unknown');
+      active.failure=failure.issue;if(active.failures.length<16)active.failures.push(failure.issue);
+      trace({event:'native_end',method:validated.method,outcome:refusal?'refused':'unknown',reason:refusal?'no_dispatch':active.revocationReason??'provider_error',failurePhase:failure.issue.phase,cleanup:failure.issue.cleanup,code:failure.issue.code,correlationID:failure.issue.correlationID,elapsedMs:performance.now()-startedAt});
+      if(browserCall)this.recordBrowser(active,validated.args as ReturnType<typeof validateBrowser>,refusal?'refused':'unknown',startedAt);
+      if(!refusal)active.unknown=true;
+      respond(undefined,`${failure.issue.code}: ${failure.message}. Recovery: ${failure.issue.recovery}; delivery: ${failure.issue.delivery}; reference: ${failure.issue.correlationID}`);
     } finally {
       this.inFlight.delete(operationId);this.browserInFlight.delete(operationId);active.dispatched.delete(operationId);
       if(!this.inFlight.size){for(const resolve of this.drainWaiters)resolve();this.drainWaiters.clear();}
@@ -166,7 +169,10 @@ export class Runtime {
     if(error)active.content.push({type:'text',text:error});
     const outcome=active.unknown?'unknown':isError?'failed':'completed';
     this.diagnostics?.record({event:'execution_end',execution:active.id,generation:active.generation,outcome,elapsedMs:performance.now()-active.startedAt,pending:this.inFlight.size,...(active.revocationReason?{reason:active.revocationReason}:isError?{reason:'evaluation_error' as const}:{})});
-    active.resolve({content:active.content,isError:isError||undefined,structuredContent:{outcome,generation:active.generation,nativePending:this.inFlight.size-this.browserInFlight.size,browserPending:this.browserInFlight.size,browserCalls:[...active.browserCalls],browserCallsOmitted:active.browserCallsOmitted,nativeCalls:[...active.nativeCalls],nativeCallsOmitted:active.nativeCallsOmitted,...(this.diagnostics?{diagnostics:this.diagnostics.health()}:{})}});
+    const delivered=active.nativeCalls.some(call=>call.outcome==='completed')||active.browserCalls.some(call=>call.outcome==='completed'&&!['list','tabs','state','screenshot'].includes(call.operation));
+    const delivery=active.unknown?'unknown':delivered?'dispatched':'not_dispatched';
+    const failure=isError?{...(active.failure??controlFailure('execution_failed','evaluation','Execution failed','fresh_observation').issue),delivery,cleanup:this.nativeCleanup==='failed'?'unconfirmed':this.nativeCleanup==='pending'?'pending':'not_required'} as ControlIssue:undefined;
+    active.resolve({content:active.content,isError:isError||undefined,structuredContent:{...(failure?{error:failure}:{}),...(active.failures.length?{failures:active.failures}:{}),outcome,generation:active.generation,nativePending:this.inFlight.size-this.browserInFlight.size,browserPending:this.browserInFlight.size,browserCalls:[...active.browserCalls],browserCallsOmitted:active.browserCallsOmitted,nativeCalls:[...active.nativeCalls],nativeCallsOmitted:active.nativeCallsOmitted,...(this.diagnostics?{diagnostics:this.diagnostics.health()}:{})}});
   }
   private killWorker(){const worker=this.worker;this.worker=undefined;this.starting=undefined;worker?.kill('SIGKILL');}
   async reset(reason:DiagnosticEvent['reason']='reset'):Promise<{nativePending:number;nativeCleanup:'idle'|'pending'|'failed'}>{this.revoke('Kernel reset; dispatched native effects may be unknown',reason);this.killWorker();this.finish('Kernel reset',true);return {nativePending:this.inFlight.size,nativeCleanup:this.nativeCleanup};}
@@ -182,7 +188,7 @@ export class Runtime {
   async settle():Promise<void>{
     let waiter:(()=>void)|undefined;
     const drained=this.inFlight.size?new Promise<void>(resolve=>{waiter=resolve;this.drainWaiters.add(resolve);}):Promise.resolve();
-    try{await Promise.all([this.nativeRetirement,drained]);if(this.nativeCleanup==='failed')throw new Error('Cleanup unconfirmed');}
+    try{await Promise.all([this.nativeRetirement,drained]);if(this.nativeCleanup==='failed')throw controlFailure('cleanup_unconfirmed','cleanup','Exact native cleanup is unconfirmed. Retry cleanup through Reconnect; do not replay input.','reconnect','unknown','unconfirmed');}
     finally{if(waiter)this.drainWaiters.delete(waiter);}
   }
   turnEnded(event:{hook_event_name:string;session_id:string;turn_id:string}):{nativePending:number;duplicate?:boolean}{

@@ -25,3 +25,11 @@ test('acceptance transport fails closed when host control is refused and does no
  await assert.rejects(transport.control('begin',{turnId:'two',ttlMs:60000}),/refused/);assert.equal(transport.pending.size,0);
  await client.close();await transport.close();await assert.rejects(transport.control('status'),/unavailable/);
 });
+
+test('real server starts when the entry script is reached through a symlink',async t=>{
+ const {mkdtemp,symlink,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join,resolve}=await import('node:path');
+ const root=await mkdtemp(join(tmpdir(),'mcp-entry-alias-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const entry=join(root,'server.js');await symlink(resolve('dist/server.js'),entry);
+ const transport=new HostTestTransport([entry],{env:{PATH:process.env.PATH,HOME:process.env.HOME,COMPANION_CUA_HOST_FD:'3',COMPANION_CUA_BINARY:'/unused/bin',COMPANION_CUA_APP:'/unused.app',COMPANION_CUA_HOME:root}});
+ await transport.start();await transport.close();
+});

@@ -10,6 +10,7 @@ def main():
  base=Path(a.root);base.mkdir(parents=True,exist_ok=True,mode=0o700)
  profile_path=base/'connection.json';old=json.loads(profile_path.read_text()) if profile_path.exists() else {}
  if (base.parent/'desktop-control.lock').exists():raise SystemExit('Desktop control is active or unconfirmed; installation refused')
+ if any((base.parent/'personal/connections').glob('*.json')):raise SystemExit('Connected or unresolved runtime reservations remain; installation refused')
  subprocess.run(['npm','run','build'],cwd=ROOT,check=True)
  stage=Path(tempfile.mkdtemp(prefix='.stage-',dir=base))
  try:
@@ -29,7 +30,7 @@ def main():
   inventory=hashes(stage);release=hashlib.sha256(json.dumps(inventory,sort_keys=True).encode()).hexdigest()[:20];destination=base/'releases'/release;destination.parent.mkdir(exist_ok=True)
   if destination.exists():shutil.rmtree(stage)
   else:stage.rename(destination)
-  selected=a.select_app or old.get('selectedApps',['dev.macvoicecompanion.computeruse.fixture'])
+  selected=old.get('selectedApps',['dev.macvoicecompanion.computeruse.fixture'])+a.select_app
   if not all(isinstance(x,str) and x and all(c.isalnum() or c in '.-_' for c in x) for x in selected):raise ValueError('Invalid application bundle identifier')
   app=Path(a.app).resolve();binary=app/'Contents/MacOS/opensky-driver'
   profile={'version':1,'release':release,'runtime':str(destination),'files':inventory,'node':str(Path(a.node).absolute()),'helperApp':str(app),'helperSHA256':hashlib.sha256(binary.read_bytes()).hexdigest(),'home':str(base.parent/'personal'),'desktopLease':str(base.parent/'desktop-control.lock'),'selectedApps':sorted(set(selected)),'chromeExecutable':'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','chromeTokenFile':str(Path.home()/'.config/playwright-extension/chrome.env')}

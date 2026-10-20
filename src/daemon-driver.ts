@@ -1,6 +1,7 @@
 import {connect} from 'node:net';
 import {isAbsolute} from 'node:path';
 import {CuaDriverClient,OpenSkyError,parseDriverOutput,parseDriverRefusal} from 'opensky-cua';
+import {controlFailure,ControlFailure} from './control-error.js';
 import type {NativeDriver} from './dispatch-driver.js';
 
 type Options=ConstructorParameters<typeof CuaDriverClient>[0]&{socket:string};
@@ -20,6 +21,7 @@ export class DaemonSocketDriverClient implements NativeDriver {
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<=0||!Number.isSafeInteger(maxBytes)||maxBytes<=0)throw new Error('Positive bounded transport limits required');
   this.helper=new CuaDriverClient({...options,autoStart:false,autoInstall:false,session:undefined});
  }
+ forgetRetiredIdentity(){this.daemonPid=undefined;}
  status(){return this.helper.status();}
  ensureDaemon(){return this.helper.ensureDaemon();}
  listTools(){return this.helper.listTools();}
@@ -34,8 +36,16 @@ export class DaemonSocketDriverClient implements NativeDriver {
   const parsed=parseDriverOutput(JSON.stringify(envelope));
   const refusal=parseDriverRefusal(parsed.result.structured,parsed.result.text);
   const raw=record(parsed.result.raw),structured=record(parsed.result.structured);
-  if(parsed.isError||refusal)throw new OpenSkyError(refusal?.message||parsed.message||'Native daemon operation failed',
-   refusal?.code??(typeof structured?.code==='string'&&structured.code?structured.code:undefined),parsed.result.structured);
+  if(parsed.isError||refusal){
+   const message=refusal?.message||parsed.message||'Native daemon operation failed';
+   // Only a daemon-validated refusal receipt proves no registry dispatch.
+   if(structured?.delivery==='not_dispatched'){
+    const code=message.includes('idle timeout exceeded')?'policy_idle_expired':message.includes('capability manifest expired')?'policy_absolute_expired':message.includes('outside the capability manifest')?'app_not_approved':refusal?.code==='authorization_suspended'?'authorization_revoked':'authorization_denied';
+    const recovery=code==='app_not_approved'?'approve_app':code.startsWith('policy_')?'reconnect':'repair_configuration';
+    throw controlFailure(code,'authorization',message+(code.startsWith('policy_')?'. Renaming the app cannot renew this policy.':''),recovery);
+   }
+   throw new OpenSkyError(message,refusal?.code??(typeof structured?.code==='string'&&structured.code?structured.code:undefined),parsed.result.structured);
+  }
   const images=Array.isArray(raw?.content)?raw.content.map(record).filter(x=>x?.type==='image'):[];
   if(images.length>1)throw failure('Multiple native images cannot be mapped to one screenshot','daemon_image_ambiguous','unknown');
   if(structured&&images.length===1){
@@ -60,7 +70,7 @@ export class DaemonSocketDriverClient implements NativeDriver {
     const remaining=buffer.subarray(newline+1);if(remaining.length){end(transportError('Unexpected additional daemon response','daemon_response_ambiguous'));return;}
     let response:Record<string,unknown>|undefined;try{response=record(JSON.parse(buffer.subarray(0,newline).toString('utf8')));}catch{/* refuse below */}buffer=Buffer.alloc(0);
     if(!response||typeof response.ok!=='boolean'){end(transportError('Malformed native daemon reply','daemon_response_invalid'));return;}
-    if(!response.ok){end(transportError(typeof response.error==='string'?response.error:'Native daemon refused request','daemon_request_refused'));return;}
+    if(!response.ok){if(response.code===75&&typeof response.error==='string'&&response.error.startsWith('permissions_pending:')){end(controlFailure('missing_macos_permission','authorization','The helper permission gate refused before native dispatch. Enable Accessibility and Screen Recording.','grant_macos_permission'));return;}end(transportError(typeof response.error==='string'?response.error:'Native daemon refused request','daemon_request_refused'));return;}
     if(phase==='metadata'){
      const meta=record(response.result);
      if(!meta||meta.contract_version!=='0.8.0-opensky.1'||meta.tools_list_schema_version!=='1'

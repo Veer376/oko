@@ -34,6 +34,10 @@ export class OpenSkyProvider implements NativeProvider {
     this.native=driver??(config.nativeTransport==='daemon'?new DaemonSocketDriverClient({...options,socket:config.socket!}):new CuaDriverClient(options));
     this.current=this.createGeneration();
   }
+  resetRetiredDaemonIdentity():void {
+    if(this.current||this.retirementPending||this.retirementFailed)throw new Error('Native retirement required before identity reset');
+    if(this.native instanceof DaemonSocketDriverClient)this.native.forgetRetiredIdentity();
+  }
   private createGeneration():Generation {
     const stateDirectory=join(this.homeDir,'clients',randomUUID());
     const driver=new DispatchDriver(this.native,this.config.foregroundPolicy);

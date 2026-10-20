@@ -282,3 +282,17 @@ test('failed native cleanup stays fenced until reset retries retirement successf
  await runtime.reset();await new Promise(resolve=>setImmediate(resolve));
  assert.equal((await runtime.execute('await cua.listApps()')).isError,undefined);assert.deepEqual(calls,['list_apps']);
 });
+
+test('pre-dispatch policy refusals remain certain; earlier delivered steps are not erased',async t=>{
+ const {controlFailure}=await import('../dist/control-error.js');
+ let delivered=false;
+ const {runtime}=fixture(t,async(method,args,context)=>{
+  if(method==='get_app_state')return {app:'fixture',targetHandle:'owned',text:'fixture'};
+  if(method==='set_value'&&!delivered){delivered=true;context.recordNativeCall({tool:'set_value',outcome:'completed',requestedDelivery:'background'});return;}
+  throw controlFailure('policy_idle_expired','authorization','Policy expired; changing app name cannot renew it.','reconnect');
+ });
+ const refused=await runtime.execute('await cua.listApps({emit:false})');
+ assert.equal(refused.structuredContent.error.code,'policy_idle_expired');assert.equal(refused.structuredContent.error.delivery,'not_dispatched');assert.equal(refused.structuredContent.outcome,'failed');
+ const partial=await runtime.execute('let app=await cua.getApp("fixture");await app.setValue(1,"fixture");await cua.listApps({emit:false})');
+ assert.equal(partial.structuredContent.error.code,'policy_idle_expired');assert.equal(partial.structuredContent.error.delivery,'dispatched');
+});
