@@ -44,6 +44,10 @@ for line in sys.stdin:
     if method is None:
         if request.get('id') in ('tool-call', 'unknown-call'):
             finish(tool_turn, 'tool response received')
+        elif request.get('id') == 'companion-call':
+            finish(tool_turn, json.dumps(request.get('result', {})))
+        elif request.get('id') == 'early-tool-call':
+            finish(tool_turn, 'early tool response received')
         continue
     params = request.get('params', {})
     request_log.append({'method': method, 'params': params})
@@ -156,6 +160,14 @@ for line in sys.stdin:
             finish(early_turn, 'नमस्ते early completion')
             reply(request, {'turn': {'id': early_turn}})
             continue
+        if prompt == 'early-tool':
+            tool_turn = active
+            send({'id': 'early-tool-call', 'method': 'item/tool/call',
+                  'params': {'threadId': current_thread, 'turnId': active, 'tool': 'fixture', 'arguments': {}}})
+            time.sleep(0.1)
+            open(os.path.join(os.path.dirname(os.environ['CODEX_HOME']), 'tool-acknowledged'), 'w').close()
+            reply(request, {'turn': {'id': active}})
+            continue
         reply(request, {'turn': {'id': active, 'status': 'inProgress', 'startedAt': 1700000000}})
         event('item/started', active, item={'type': 'userMessage', 'id': 'user-' + active, 'content': params['input']})
         event('item/completed', active, item={'type': 'userMessage', 'id': 'user-' + active, 'content': params['input']})
@@ -181,6 +193,16 @@ for line in sys.stdin:
                   'method': 'item/tool/call' if prompt == 'tool' else 'future/unknown',
                   'params': {'threadId': 'fixture-thread', 'turnId': active, 'callId': 'call-1',
                              'tool': 'fixture', 'arguments': {'value': 42}}})
+        elif prompt.startswith('companion-tool:'):
+            tool_turn = active
+            send({'id': 'companion-call', 'method': 'item/tool/call',
+                  'params': {'threadId': current_thread, 'turnId': active,
+                             'tool': 'companion_js', 'arguments': {'code': prompt.split(':', 1)[1]}}})
+        elif prompt == 'foreign-tool':
+            send({'id': 'foreign-call', 'method': 'item/tool/call',
+                  'params': {'threadId': current_thread, 'turnId': 'obsolete', 'tool': 'fixture', 'arguments': {}}})
+            time.sleep(0.1)
+            finish(active, 'foreign tool refused')
         elif prompt == 'eof':
             sys.exit(0)
         elif prompt == 'wrong-turn':

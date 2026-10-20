@@ -19,24 +19,9 @@ targets:
       - path: Sources
       - path: Resources
         buildPhase: resources
-        excludes:
-          - ComputerSkills
-      - path: Resources/ComputerSkills
-        type: folder
-        buildPhase: resources
     dependencies:
       - package: MarkdownUI
         product: MarkdownUI
-      - target: CompanionControlCLI
-        link: false
-    postBuildScripts:
-      - name: Bundle control CLI
-        script: |
-          install -m 755 "$BUILT_PRODUCTS_DIR/companion-control" "$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/companion-control"
-        inputFiles:
-          - "$(BUILT_PRODUCTS_DIR)/companion-control"
-        outputFiles:
-          - "$(TARGET_BUILD_DIR)/$(EXECUTABLE_FOLDER_PATH)/companion-control"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype
@@ -49,16 +34,6 @@ targets:
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_OBJC_BRIDGING_HEADER: Sources/MacVoiceCompanion-Bridging-Header.h
         ENABLE_HARDENED_RUNTIME: NO
-  CompanionControlCLI:
-    type: tool
-    platform: macOS
-    sources:
-      - path: Tools/CompanionControl
-      - path: Sources/ComputerControl/ComputerControlWire.swift
-    settings:
-      base:
-        PRODUCT_NAME: companion-control
-        SWIFT_STRICT_CONCURRENCY: complete
   MacVoiceCompanionTests:
     type: bundle.unit-test
     platform: macOS

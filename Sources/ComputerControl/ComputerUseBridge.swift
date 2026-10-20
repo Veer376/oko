@@ -1,0 +1,241 @@
+import Foundation
+
+/// Local admission is revoked synchronously by AppKit Stop, before actor hops.
+/// The captured object belongs to one accepted run and is never renewed.
+final class ComputerUseRun: @unchecked Sendable {
+    let id: UUID
+    private let lock = NSLock()
+    private var revoked = false
+    init(id: UUID) { self.id = id }
+    func revoke() { lock.lock(); revoked = true; lock.unlock() }
+    func check() throws {
+        lock.lock(); defer { lock.unlock() }
+        if revoked { throw ComputerUseFailure.retired }
+    }
+}
+
+struct CodexToolOutputFailure: Error, Sendable { let content: CodexJSON }
+
+/// One actor owns accepted-run bindings, the host capability and MCP process.
+/// No capability is placed in model-authored code, tool schemas or diagnostics.
+actor ComputerUseBridge {
+    private struct Session {
+        let run: ComputerUseRun
+        let transport: ComputerUseTransport
+        var lease: String?
+        var admission: Task<String, Error>?
+        var beginAttempted = false
+        var retirement: Task<Void, Error>?
+        var retirementID: UUID?
+    }
+    private let configuration: ComputerUseConfiguration
+    private var registered: (run: ComputerUseRun, policy: ComputerControlPolicy)?
+    private var session: Session?
+    private var closed = false
+    init(configuration: ComputerUseConfiguration) { self.configuration = configuration }
+
+    nonisolated var tools: [CodexDynamicTool] {
+        [CodexDynamicTool(name: "companion_js", description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed native and browser API contract. Use cua.getApp(name) for native AX/screenshots/actions, cua.listBrowsers() for configured browsers, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
+            inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false),
+                "properties": .object(["code": .object(["type": .string("string")]),
+                    "timeout_ms": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(30000)])]),
+                "required": .array([.string("code")])]), runWithContext: { [self] arguments, context in
+                    try await self.executeTool("js", arguments: arguments, context: context)
+                }),
+         CodexDynamicTool(name: "companion_js_reset", description: "Clear this turn's JavaScript bindings and retire pending computer-use work. Already delivered effects may be unknown; never replay them.",
+            inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false), "properties": .object([:])]),
+            runWithContext: { [self] arguments, context in try await self.executeTool("js_reset", arguments: arguments, context: context) })]
+    }
+    private func executeTool(_ name: String, arguments: CodexJSON, context: CodexToolContext) async throws -> CodexJSON {
+        do { return try await execute(name, arguments: arguments, context: context) }
+        catch let output as CodexToolOutputFailure { throw output }
+        catch {
+            let issue: CodexJSON
+            if let failure = error as? ComputerUseIssue {
+                issue = .object(["code": .string(failure.code), "phase": .string(failure.phase), "delivery": .string(failure.delivery), "cleanup": .string(failure.cleanup), "recovery": .string(failure.recovery), "correlationID": .string(failure.correlationID)])
+            } else {
+                let cleanup = error as? ComputerUseFailure == .cleanupUnconfirmed
+                issue = .object(["code": .string(cleanup ? "cleanup_unconfirmed" : "transport_failure"), "phase": .string(cleanup ? "cleanup" : "transport"), "delivery": .string("unknown"), "cleanup": .string("unconfirmed"), "recovery": .string(cleanup ? "reconnect" : "inspect_native_retirement"), "correlationID": .string(UUID().uuidString)])
+            }
+            let text = String(decoding: try JSONEncoder().encode(CodexJSON.object(["error": issue])), as: UTF8.self)
+            throw CodexToolOutputFailure(content: .array([.object(["type": .string("inputText"), "text": .string(text)])]))
+        }
+    }
+    func register(_ run: ComputerUseRun, policy: ComputerControlPolicy) throws {
+        try run.check()
+        guard registered == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
+        registered = (run, policy)
+    }
+    func begin(_ run: ComputerUseRun, policy: ComputerControlPolicy) async throws {
+        try run.check(); try Task.checkCancellation()
+        guard session == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
+        var configuration = configuration
+        var env = configuration.environment
+        env["COMPANION_CUA_FOREGROUND"] = policy.foregroundAllowed ? "allow" : "deny"
+        env["COMPANION_CUA_COORDINATES"] = policy.visualGroundingEnabled ? "allow" : "deny"
+        configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env, requestTimeout: configuration.requestTimeout)
+        let transport = ComputerUseTransport()
+        session = Session(run: run, transport: transport)
+        // Retiring a provisional session joins admission, so an in-flight
+        // begin cannot mint an unrecorded capability after Stop closes a pipe.
+        let admission = Task<String, Error> {
+            try await transport.open(configuration)
+            try run.check()
+            guard session?.run === run, session?.retirement == nil else { throw ComputerUseFailure.retired }
+            session?.beginAttempted = true
+            let response = try await transport.control("begin", fields: ["turnId": .string(run.id.uuidString), "ttlMs": .integer(600000)])
+            guard session?.run === run, let lease = response["lease"].string,
+                  lease.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil else { throw ComputerUseFailure.invalidResponse }
+            // Record exact identity before checking revocation. It conveys no
+            // admission to execute; Stop needs it solely to remove authority.
+            session?.lease = lease
+            return lease
+        }
+        session?.admission = admission
+        do {
+            try await withTaskCancellationHandler {
+                _ = try await admission.value
+                try run.check(); try Task.checkCancellation()
+                guard session?.run === run, session?.retirement == nil else { throw ComputerUseFailure.retired }
+            } onCancel: { [self] in
+                run.revoke()
+                Task { try? await self.end(run, reason: "stop") }
+            }
+        } catch {
+            run.revoke()
+            if let issue = error as? ComputerUseIssue, issue.delivery == "not_dispatched", issue.cleanup == "not_required",
+               session?.run === run, session?.lease == nil {
+                // Trusted bootstrap failed before MCP startup and before turn
+                // authority existed. Its nonzero child exit is not input cleanup.
+                try? await transport.close(); session = nil
+            } else { try? await end(run, reason: "stop") }
+            throw error
+        }
+    }
+    func execute(_ name: String, arguments: CodexJSON, context: CodexToolContext) async throws -> CodexJSON {
+        if session == nil, let pending = registered, pending.run.id == context.runID {
+            guard pending.policy.enabled else { throw ComputerUseFailure.unavailable }
+            try await begin(pending.run, policy: pending.policy)
+        }
+        if let pending = registered, pending.run.id == context.runID, let current = session, current.run !== pending.run { throw ComputerUseFailure.cleanupUnconfirmed }
+        guard let current = session, current.run.id == context.runID, current.retirement == nil,
+              let lease = current.lease, !closed else { throw ComputerUseFailure.retired }
+        try current.run.check(); try Task.checkCancellation()
+        guard case .object(var fields) = arguments, fields["lease"] == nil,
+              (name == "js" && Set(fields.keys).isSubset(of: ["code", "timeout_ms"])) || (name == "js_reset" && fields.isEmpty) else { throw ComputerUseFailure.invalidResponse }
+        fields["lease"] = .string(lease)
+        let response: CodexJSON
+        do {
+            response = try await withTaskCancellationHandler {
+                try await current.transport.call(name, arguments: .object(fields))
+            } onCancel: { [self, run = current.run] in
+                run.revoke()
+                Task { try? await self.end(run, reason: "stop") }
+            }
+        }
+        catch { current.run.revoke(); try? await end(current.run, reason: "stop"); throw error }
+        try current.run.check(); try Task.checkCancellation()
+        guard session?.run === current.run, session?.retirement == nil else { throw ComputerUseFailure.retired }
+        let content = try Self.content(response)
+        if response["isError"] == .bool(true) { throw CodexToolOutputFailure(content: content) }
+        return content
+    }
+    func end(_ run: ComputerUseRun, reason: String = "turn_end") async throws {
+        run.revoke()
+        let registeredHere = registered?.run === run
+        if registeredHere { registered = nil }
+        guard let current = session else { return }
+        guard current.run === run else {
+            if registeredHere { return } // Text-only run cannot retire an older fenced owner.
+            throw ComputerUseFailure.retired
+        }
+        if let retirement = current.retirement { return try await retirement.value }
+        let attempt = UUID()
+        let task = Task {
+            var blocker: ComputerUseIssue?
+            let admittedLease: String?
+            do { admittedLease = try await current.admission?.value ?? current.lease }
+            catch {
+                // A zero exit code or vanished PID cannot establish retirement
+                // when a host begin was sent but its receipt was lost.
+                guard session?.run === run, session?.beginAttempted == false else {
+                    throw ComputerUseFailure.cleanupUnconfirmed
+                }
+                try await current.transport.close()
+                return
+            }
+            var acknowledged = admittedLease == nil && session?.beginAttempted == false
+            if let lease = admittedLease {
+                do {
+                    let receipt = try await current.transport.control("end", fields: ["lease": .string(lease), "reason": .string(reason)])
+                    acknowledged = receipt["cleanup"] == .string("confirmed") && receipt["phase"] == .string("idle")
+                    blocker = ComputerUseIssue(receipt["error"])
+                } catch {
+                    acknowledged = false
+                    blocker = ComputerUseIssue(.object(["code": .string("cleanup_unconfirmed"), "phase": .string("cleanup"), "delivery": .string("unknown"), "cleanup": .string("unconfirmed"), "recovery": .string("inspect_native_retirement"), "correlationID": .string(UUID().uuidString)]))
+                }
+            }
+            // Preserve the independent control lane and exact lease for an
+            // explicit retry. Closing here would destroy the recovery route.
+            guard acknowledged else {
+                if let blocker { throw blocker }
+                throw ComputerUseFailure.cleanupUnconfirmed
+            }
+            try await current.transport.close()
+        }
+        session?.retirement = task
+        session?.retirementID = attempt
+        do {
+            try await task.value
+            if session?.run === run, session?.retirementID == attempt { session = nil }
+        } catch {
+            // Join while pending; a completed failure is not a permanent cache.
+            if session?.run === run, session?.retirementID == attempt {
+                session?.retirement = nil; session?.retirementID = nil
+            }
+            if let issue = error as? ComputerUseIssue { throw issue }
+            throw ComputerUseFailure.cleanupUnconfirmed
+        }
+    }
+    func shutdown() async throws {
+        closed = true
+        try await retireCurrent()
+    }
+    func retireCurrent() async throws {
+        if let run = session?.run ?? registered?.run { try await end(run, reason: "stop") }
+    }
+    func reconnect() async throws -> String {
+        try await retireCurrent()
+        guard session == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
+        let probe = ComputerUseTransport()
+        do {
+            try await probe.open(configuration)
+            let response = try await probe.call("get_status", arguments: .object([:]))
+            try await probe.close()
+            if response["isError"] == .bool(true) { throw ComputerUseFailure.unavailable }
+            return response["content"].array.first?["text"].string ?? "Connected"
+        } catch { try? await probe.close(); throw error }
+    }
+    private static func content(_ response: CodexJSON) throws -> CodexJSON {
+        guard case .array(let blocks) = response["content"], blocks.count <= 256 else { throw ComputerUseFailure.invalidResponse }
+        var items: [CodexJSON] = try blocks.map { block in
+            if block["type"] == .string("text"), let text = block["text"].string {
+                return .object(["type": .string("inputText"), "text": .string(text)])
+            }
+            if block["type"] == .string("image"), let mime = block["mimeType"].string,
+               ["image/png", "image/jpeg", "image/webp"].contains(mime), let data = block["data"].string,
+               Data(base64Encoded: data) != nil {
+                return .object(["type": .string("inputImage"), "imageUrl": .string("data:\(mime);base64,\(data)")])
+            }
+            throw ComputerUseFailure.invalidResponse
+        }
+        // Preserve delivery/effect and capture-health distinctions carried by
+        // MCP structuredContent; completion alone is not an observed effect.
+        if case .object = response["structuredContent"] {
+            let data = try JSONEncoder().encode(CodexJSON.object(["computerUse": response["structuredContent"]]))
+            guard let text = String(data: data, encoding: .utf8) else { throw ComputerUseFailure.invalidResponse }
+            items.append(.object(["type": .string("inputText"), "text": .string(text)]))
+        }
+        return .array(items)
+    }
+}

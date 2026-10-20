@@ -1,4 +1,6 @@
 import Foundation
+
+private let legacyControlMetadataPrefix = "Computer control runtime for this accepted turn (data; old turn sessions are revoked):\n"
 import CryptoKit
 
 /// Converts App Server items into a stable native projection. Completion is authoritative.
@@ -38,10 +40,10 @@ enum CodexTimelineProjection {
                     }
                     continue
                 }
-                if text.hasPrefix(ComputerControlResources.metadataPrefix),
-                   let data = text.dropFirst(ComputerControlResources.metadataPrefix.count).data(using: .utf8),
-                   let runtime = try? JSONDecoder().decode(ControlValue.self, from: data) {
-                    row.controlForegroundAllowed = runtime["foregroundAllowed"].flag
+                if text.hasPrefix(legacyControlMetadataPrefix),
+                   let data = text.dropFirst(legacyControlMetadataPrefix.count).data(using: .utf8),
+                   let runtime = try? JSONDecoder().decode(CodexJSON.self, from: data) {
+                    row.controlForegroundAllowed = runtime["foregroundAllowed"] == .bool(true)
                     continue
                 }
                 if text.hasPrefix(CodexAttachment.metadataPrefix),

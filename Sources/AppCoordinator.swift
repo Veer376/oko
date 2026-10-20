@@ -46,29 +46,53 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard agent.selectModel(name) else { return }
         selectedCodexModel = name
         UserDefaults.standard.set(name, forKey: "Codex.localModel")
-        allowForegroundControlForNextRequest = false
         conversationTraceID = UUID(); activeTrace = nil
         changePanelDraft(from: old)
     }
 
-    @Published var allowForegroundControlForNextRequest = false {
-        didSet { panelPresentation.foregroundControlNext = allowForegroundControlForNextRequest }
+    @Published var computerUseEnabled = UserDefaults.standard.bool(forKey: "ComputerUse.enabled") {
+        didSet { UserDefaults.standard.set(computerUseEnabled, forKey: "ComputerUse.enabled"); if !computerUseEnabled { agent.interrupt() } }
     }
-    @Published var experimentalBackgroundRouting = UserDefaults.standard.bool(forKey: "ComputerControl.experimentalRouting") {
-        didSet { UserDefaults.standard.set(experimentalBackgroundRouting, forKey: "ComputerControl.experimentalRouting") }
-    }
-    @Published var experimentalWindowIdentity = UserDefaults.standard.bool(forKey: "ComputerControl.experimentalWindowIdentity") {
-        didSet { UserDefaults.standard.set(experimentalWindowIdentity, forKey: "ComputerControl.experimentalWindowIdentity") }
-    }
+    @Published private(set) var computerUseStatus = "Separate helper · not connected"
+    @Published private(set) var computerUseApps = ComputerUseInstallation.selectedApps()
+    private var computerUseConnectionTask: Task<Void, Never>?
+    var canConfigureComputerUse: Bool { canChangePanelConversation && computerUseConnectionTask == nil && !isQuitting }
     private var nextControlPolicy: ComputerControlPolicy {
-        .init(foregroundAllowed: allowForegroundControlForNextRequest, experimentalRouting: experimentalBackgroundRouting,
-              experimentalWindowIdentity: experimentalWindowIdentity,
-              visualGroundingEnabled: ComputerControlResources.groundingAccepted(report: ComputerControlResources.groundingReport, model: selectedCodexModel == CodexRuntimeSettings.proxySelection ? CodexRuntimeSettings.proxyModelName : (selectedCodexModel ?? CodexRuntimeSettings.model)))
+        .init(foregroundAllowed: true, visualGroundingEnabled: false, enabled: computerUseEnabled)
     }
-    func requestControlAccessibility() {
-        // Public option key; the SDK imports the corresponding CFString as a mutable global.
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
+    func selectComputerUseApp() {
+        guard canConfigureComputerUse else { return }
+        let picker = NSOpenPanel(); picker.canChooseDirectories = false; picker.allowsMultipleSelection = false
+        picker.allowedContentTypes = [.applicationBundle]; picker.directoryURL = URL(fileURLWithPath: "/Applications")
+        guard picker.runModal() == .OK, let url = picker.url, let identifier = Bundle(url: url)?.bundleIdentifier else { return }
+        do {
+            try ComputerUseInstallation.selectApp(identifier); computerUseApps = ComputerUseInstallation.selectedApps()
+            computerUseStatus = "App scope saved. Reconnect; an existing helper may need retirement."
+        } catch { computerUseStatus = "Cannot save helper configuration." }
+    }
+    func removeComputerUseApp(_ identifier: String) {
+        guard canConfigureComputerUse else { return }
+        do { try ComputerUseInstallation.selectApp(identifier, remove: true); computerUseApps = ComputerUseInstallation.selectedApps(); computerUseStatus = "App scope saved; reconnect to apply." }
+        catch { computerUseStatus = "Cannot save helper configuration." }
+    }
+    func reconnectComputerUse() {
+        guard canConfigureComputerUse else { return }
+        computerUseStatus = "Connecting…"
+        computerUseConnectionTask = Task { [weak self] in
+            guard let self else { return }
+            defer { computerUseConnectionTask = nil }
+            do {
+                _ = try await agent.reconnectComputerUse()
+                guard !Task.isCancelled, !isQuitting else { return }
+                computerUseStatus = "Connected · helper permissions checked on use"
+            } catch {
+                guard !Task.isCancelled, !isQuitting else { return }
+                computerUseStatus = error.localizedDescription
+            }
+        }
+    }
+    func showComputerUsePermissions() {
+        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
     @Published var attachWindowContext = UserDefaults.standard.object(forKey: "attachWindowContext") as? Bool ?? true {
         didSet { UserDefaults.standard.set(attachWindowContext, forKey: "attachWindowContext") }
@@ -112,8 +136,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onLoadSkills: { [weak self] in self?.loadPanelSkills() },
         onExpand: { [weak self] in self?.expandConversation() },
         onCollapse: { [weak self] in self?.collapseConversation() },
-        onClose: { [weak self] in self?.hideConversation() },
-        onSetForegroundControl: { [weak self] in self?.allowForegroundControlForNextRequest = $0 }
+        onClose: { [weak self] in self?.hideConversation() }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation)
     private var latestSceneID: UUID?
@@ -206,10 +229,11 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         settings: { var settings = CodexRuntimeSettings.standard; settings.select(selectedCodexModel); return settings }(),
         diagnostics: .shared,
-        controlService: .shared,
+        computerUseConfiguration: ComputerUseInstallation.configuration,
         publish: { [weak self] next in
             guard let self else { return }
             agentDisplay = next
+            if next.error?.contains("Computer use") == true || next.error?.contains("Computer-use") == true { computerUseStatus = next.error ?? "Unavailable" }
             sidePanel.update(timeline: panelTimeline, agent: next)
             refreshOverlay()
         }
@@ -364,7 +388,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func reset() {
-        allowForegroundControlForNextRequest = false
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil; panelComposer.cancelVoiceAppend()
         recordingScene.cancel()
         latestSceneID = nil
@@ -409,8 +432,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         activeTrace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
         if let id = agent.submit(question, trace: activeTrace, origin: .composer, controlPolicy: nextControlPolicy) {
-            allowForegroundControlForNextRequest = false
-            panelPresentation.setFocus(.submission(id))
+                panelPresentation.setFocus(.submission(id))
         }
         refreshOverlay()
     }
@@ -525,15 +547,13 @@ final class AppCoordinator: NSObject, ObservableObject {
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: request.scene,
                         attachments: submission.attachments, preview: self.panelPresentation.voiceScene, skills: submission.skills,
                         additionalScenes: extras, additionalPreviews: [draftPreview].compactMap { $0 } + draftAdditionalPreviews, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
-                        self.allowForegroundControlForNextRequest = false
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             }
         } else if let submitted = agent.submit(text, trace: request.trace, scene: request.scene,
                                               preview: panelPresentation.voiceScene, origin: .voice(id), controlPolicy: nextControlPolicy) {
-            allowForegroundControlForNextRequest = false
-            panelPresentation.setFocus(.submission(submitted))
+                panelPresentation.setFocus(.submission(submitted))
         }
     }
 
@@ -608,10 +628,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     func quit() {
-        ComputerControlService.shared.shutdown()
         diagnosticHeartbeat?.cancel(); idleWake?.task.cancel(); idleWake = nil
         isQuitting = true
-        modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
+        computerUseConnectionTask?.cancel(); modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         hideConversation(); pill.hide()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
@@ -681,14 +700,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let id = agent.submit(submission.text, trace: trace, scene: submission.scene,
                      attachments: submission.attachments, preview: preview, skills: submission.skills,
                      additionalScenes: submission.additionalScenes, additionalPreviews: additionalPreviews, origin: .composer, controlPolicy: nextControlPolicy) {
-            allowForegroundControlForNextRequest = false
-            panelPresentation.setFocus(.submission(id))
+                panelPresentation.setFocus(.submission(id))
         }
     }
 
     func newConversation() {
         guard canChangePanelConversation else { return }
-        allowForegroundControlForNextRequest = false
         let old = agent.conversationID
         stopSpeech(); agent.newConversation()
         activeTrace?.event(.conversationRestarted)

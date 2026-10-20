@@ -153,10 +153,20 @@ struct MacVoiceCompanionApp: App {
                             Toggle("Capture window context for voice", isOn: $coordinator.attachWindowContext)
                             Text(coordinator.sceneContextMessage).font(.system(size: 11)).foregroundStyle(.secondary)
                             Button("Allow Screen Recording…") { coordinator.requestScreenRecording() }
-                            Button("Allow computer control (Accessibility)…") { coordinator.requestControlAccessibility() }
-                            Toggle("Allow foreground control for next request", isOn: $coordinator.allowForegroundControlForNextRequest)
-                            Toggle("Experimental window identity (unvalidated)", isOn: $coordinator.experimentalWindowIdentity)
-                            Toggle("Experimental background routing (unvalidated)", isOn: $coordinator.experimentalBackgroundRouting)
+                            Toggle("Enable computer use", isOn: $coordinator.computerUseEnabled)
+                            Text(coordinator.computerUseStatus).font(.system(size: 11)).foregroundStyle(.secondary)
+                            ForEach(coordinator.computerUseApps, id: \.self) { identifier in
+                                HStack {
+                                    Text(identifier).font(.system(size: 11)).foregroundStyle(.secondary)
+                                    Spacer()
+                                    Button { coordinator.removeComputerUseApp(identifier) } label: { Image(systemName: "minus.circle") }
+                                        .help("Remove application").accessibilityLabel("Remove " + identifier).disabled(!coordinator.canConfigureComputerUse)
+                                }
+                            }
+                            Button("Select application…") { coordinator.selectComputerUseApp() }.disabled(!coordinator.canConfigureComputerUse)
+                            Button("Reconnect") { coordinator.reconnectComputerUse() }.disabled(!coordinator.canConfigureComputerUse)
+                            Button("Helper permissions…") { coordinator.showComputerUsePermissions() }
+                            Text("Allow Accessibility and Screen Recording for Companion Computer Use. Enabled requests can bring selected applications forward.").font(.system(size: 11)).foregroundStyle(.secondary)
                         }
                         Picker("Speech", selection: $coordinator.selectedSpeechProvider) {
                             ForEach(SpeechProviderChoice.allCases) { provider in

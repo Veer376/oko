@@ -95,3 +95,7 @@ Signed-app acceptance remains separate:
 Video analysis, workspace selection, explicit global-instruction bridging, conversation search, approval UI, multiple agents and richer screen context remain pending in `notes.md`.
 
 Latency update (October 15): first nonempty answer text publishes immediately; later timeline/delta updates retain 75 ms coalescing. Metadata preparation starts on panel open and shortcut press. See [CODEX_LATENCY.md](CODEX_LATENCY.md) for measurement and acceptance limits.
+
+Model selection lives in the menu bar. Chats are scoped to the selected provider/model; switching restores that model's Scratch chat and draft without moving another model's history. See [Codex model selection](CODEX_MODELS.md).
+
+Computer use now uses the separate MCP helper. Foreground activation is part of enabled requests; the old one-turn foreground and experimental routing switches are removed. See [COMPUTER_USE_MCP.md](COMPUTER_USE_MCP.md).

@@ -72,7 +72,7 @@ Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/co
 
 ## Window context — stage 1
 
-Voice captures one external window at shortcut press and carries that scene through transcription and queueing. Composer screenshots are explicitly attached; a combined voice/composer submission preserves each separate scene. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. The computer-control skill separately obtains bounded AX snapshots and native actions; its measured compatibility is documented in [COMPUTER_CONTROL.md](docs/COMPUTER_CONTROL.md). See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
+Voice captures one external window at shortcut press and carries that scene through transcription and queueing. Composer screenshots are explicitly attached; a combined voice/composer submission preserves each separate scene. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. The separate MCP backend provides selected-app AX/native actions and authorized existing-Chrome DOM control; its integration and acceptance limits are documented in [COMPUTER_USE_MCP.md](docs/COMPUTER_USE_MCP.md). See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
 
 See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).
 
@@ -85,3 +85,7 @@ Opening captures nothing. **Add current window** or `/context` creates the exact
 If the expanded composer was open at voice press, the recording binds that draft. Live transcription appears after preserved typed text; finalization submits combined text, draft inputs and the recording-bound screenshot. Explicit screenshots remain separate. Silence/cancellation/failure preserves the draft without submitting. Speech follows immutable request origin: automatic for voice, manual for composer. New voice capture cancels playback; presentation changes do not change speech policy.
 
 The workspace entry is disabled as **Coming soon**, showing the actual folder. New chat uses Scratch; history reopens earlier chats with their original folder bindings and memory-only drafts. Editing/version controls are removed. Embedded images/manual videos and clickable usage-limit URLs remain supported; video analysis and global `~/.agents/AGENTS.md` bridging are deferred. Slash-freeze cause and signed resolution require targeted evidence. See [the contract and acceptance checklist](docs/SIDE_PANEL.md).
+
+Model selection in the menu bar supports installed local Ollama models alongside Luna. See [Codex model selection](docs/CODEX_MODELS.md) for setup, availability checks and verification limits.
+
+Computer use runs through a separately installed MCP backend and signed helper. See [setup and ownership](docs/COMPUTER_USE_MCP.md).

@@ -1,10 +1,25 @@
 import Foundation
 
+struct CodexToolContext: Sendable {
+    let runID: UUID
+    let threadID: String
+    let turnID: String
+}
+
 struct CodexDynamicTool: Sendable {
     let name: String
     let description: String
     let inputSchema: CodexJSON
-    let run: @Sendable (CodexJSON) async throws -> CodexJSON
+    let invoke: @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON
+    init(name: String, description: String, inputSchema: CodexJSON,
+         run: @escaping @Sendable (CodexJSON) async throws -> CodexJSON) {
+        self.name = name; self.description = description; self.inputSchema = inputSchema
+        invoke = { arguments, _ in try await run(arguments) }
+    }
+    init(name: String, description: String, inputSchema: CodexJSON,
+         runWithContext: @escaping @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON) {
+        self.name = name; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
+    }
     var definition: CodexJSON {
         .object(["type": .string("function"), "name": .string(name),
                  "description": .string(description), "inputSchema": inputSchema])
@@ -101,6 +116,7 @@ actor CodexClient {
     private var active: Active?
     private var stoppedBeforeStart: UUID?
     private var serverTasks: [CodexRequestID: Task<Void, Never>] = [:]
+    private var stoppedToolRun: UUID?
 
     init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
          requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
@@ -278,8 +294,6 @@ actor CodexClient {
             defer { if let runEpoch { diagnostics?.allowProcessContent(runEpoch, false) } }
             active?.thread = selected
             active?.context?.threadAlias = alias("thread:" + selected)
-            await event(.thread(selected))
-            try check(runID)
             await event(.inputSent)
             try check(runID)
             let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
@@ -297,6 +311,8 @@ actor CodexClient {
             diagnostics?.emit("turnAcknowledged", subsystem: .codex, context: active?.context,
                               details: .init(outcome: .started))
             active?.turn = turn
+            await event(.thread(selected))
+            try check(runID)
             emitObservedMilestones(turn: turn)
             active?.drainingEvents = true
             await event(.turnStarted(turn))
@@ -716,12 +732,17 @@ actor CodexClient {
         let thread = active?.thread, turn = params["turnId"].string, runID = active?.id
         serverTasks[id] = Task { [weak self, tools] in
             let response: CodexPacket
-            if method == "item/tool/call", params["threadId"].string == thread,
+            if method == "item/tool/call", let thread, params["threadId"].string == thread, let turn, let runID,
                let tool = tools.first(where: { $0.name == params["tool"].string }) {
                 do {
-                    let content = try await tool.run(params["arguments"])
+                    guard let self else { throw CodexAgentError.interrupted }
+                    try await self.authorizeTool(epoch: token, runID: runID, thread: thread, turn: turn)
+                    try Task.checkCancellation()
+                    let content = try await tool.invoke(params["arguments"], .init(runID: runID, threadID: thread, turnID: turn))
                     try Task.checkCancellation()
                     response = .init(id: id, result: .object(["success": .bool(true), "contentItems": content]))
+                } catch let error as CodexToolOutputFailure {
+                    response = .init(id: id, result: .object(["success": .bool(false), "contentItems": error.content]))
                 } catch {
                     response = .init(id: id, result: .object(["success": .bool(false), "contentItems": .array([])]))
                 }
@@ -731,6 +752,20 @@ actor CodexClient {
                 response = .init(id: id, error: .object(["code": .integer(-32601), "message": .string("This client does not implement this request.")]))
             }
             await self?.finishServerRequest(response, epoch: token, turn: turn, runID: runID)
+        }
+    }
+
+    private func authorizeTool(epoch token: UUID, runID: UUID, thread: String, turn: String) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(requestDeadline))
+        while true {
+            try Task.checkCancellation()
+            guard epoch == token, active?.id == runID, active?.thread == thread, stoppedToolRun != runID else { throw CodexAgentError.interrupted }
+            if let accepted = active?.turn {
+                guard accepted == turn, active?.buckets[turn]?.terminal == nil else { throw CodexAgentError.interrupted }
+                return
+            }
+            guard ContinuousClock.now < deadline else { throw CodexAgentError.timedOut }
+            try await Task.sleep(for: .milliseconds(5))
         }
     }
 
@@ -748,6 +783,8 @@ actor CodexClient {
             return
         }
         let stoppingID = active?.id
+        stoppedToolRun = stoppingID
+        serverTasks.values.forEach { $0.cancel() }; serverTasks.removeAll()
         diagnostics?.emit("stopRequested", subsystem: .codex, context: active?.context,
                           details: .init(outcome: .cancelled))
         guard let thread = active?.thread, let turn = active?.turn else {
@@ -765,6 +802,7 @@ actor CodexClient {
             if active == nil { stoppedBeforeStart = runID }
             return
         }
+        stoppedToolRun = runID
         await close(error: .interrupted)
     }
 

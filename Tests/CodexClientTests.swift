@@ -26,28 +26,6 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
-    @MainActor func testBundledControlSkillAndRuntimeUseNativeWireAndSessionEndsWithTurn() async throws {
-        let settings = settings()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("control-wire-\(UUID())")
-        let service = ComputerControlService(root: root) { _, _ in .init(outcome: .verified, code: "fixture", message: "ok") }
-        defer { service.shutdown(); try? FileManager.default.removeItem(at: root) }
-        let resources = try XCTUnwrap(ComputerControlResources.bundled())
-        let worker = CodexAppServer(settings: settings, diagnostics: nil, controlService: service, controlResources: resources)
-        worker.setComputerControlPolicy(.init(foregroundAllowed: true))
-        let answer = try await worker.run(prompt: "inspect-input", threadID: nil, scene: nil, workspace: settings.scratch, onDelta: { _ in })
-        let input = try JSONDecoder().decode([CodexJSON].self, from: Data(answer.text.utf8))
-        XCTAssertTrue(input.contains { $0["type"].string == "skill" && $0["name"].string == "companion-computer-use" })
-        let text = try XCTUnwrap(input.compactMap { $0["text"].string }.first { $0.hasPrefix(ComputerControlResources.metadataPrefix) })
-        let metadata = try JSONDecoder().decode(ControlValue.self, from: Data(text.dropFirst(ComputerControlResources.metadataPrefix.count).utf8))
-        XCTAssertTrue(metadata["foregroundAllowed"].flag)
-        let file = try XCTUnwrap(metadata["sessionFile"].text)
-        let session = try JSONDecoder().decode(ControlSession.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
-        let result: ControlReply = await withCheckedContinuation { waiter in
-            service.accept(.init(session: session, operationID: UUID(), command: "act"), peerUID: getuid()) { waiter.resume(returning: $0) }
-        }
-        XCTAssertEqual(result.code, "revoked")
-        await worker.shutdown()
-    }
     func testPreparationCoalescesWithRunAndHistoryAndReusesReadiness() async throws {
         let config = settings()
         // Use one set of paths for every waiter.
@@ -480,8 +458,8 @@ final class CodexClientTests: XCTestCase {
     func testProxyRoutesExactProviderModelEffortAndKeepsKeyOutOfArguments() async throws {
         var config = settings()
         config.select(CodexRuntimeSettings.proxySelection)
-        config.proxyConfiguration = .init(baseURL: "http://127.0.0.1:18877/v1", apiKey: "fixture-proxy-secret")
         let expectedModel = CodexRuntimeSettings.proxyModelName
+        config.proxyConfiguration = .init(baseURL: "http://127.0.0.1:18877/v1", apiKey: "fixture-proxy-secret")
         let client = CodexClient(settings: config, verifyProxyModel: { _, model in
             XCTAssertEqual(model, expectedModel)
         })

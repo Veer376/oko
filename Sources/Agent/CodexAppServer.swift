@@ -67,8 +67,8 @@ extension CodexRunning {
 @MainActor
 final class CodexAppServer: CodexRunning {
     private let client: CodexClient
-    private let controlService: ComputerControlService?
-    private let controlResources: ComputerControlResources?
+    private let computerUse: ComputerUseBridge?
+    private var computerUseRun: ComputerUseRun?
     private var controlPolicy = ComputerControlPolicy()
     private var threadObserver: (@MainActor (String) -> Void)?
     private var activityObserver: (@MainActor (String) -> Void)?
@@ -77,19 +77,25 @@ final class CodexAppServer: CodexRunning {
     private var preparedConversation: CodexConversation?
     private var diagnosticContext: DiagnosticContext?
     init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared,
-         controlService: ComputerControlService? = nil, controlResources: ComputerControlResources? = ComputerControlResources.bundled()) {
-        self.controlService = controlService; self.controlResources = controlService == nil ? nil : controlResources
-        client = CodexClient(settings: settings, tools: tools, diagnostics: diagnostics,
-                             extraSkillRoots: controlService == nil ? [] : controlResources.map { [$0.skillRoot] } ?? [])
+         computerUse: ComputerUseBridge? = nil) {
+        self.computerUse = computerUse
+        client = CodexClient(settings: settings, tools: tools + (computerUse?.tools ?? []), diagnostics: diagnostics)
     }
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
-    func revokeComputerControl() { if let activeRun { controlService?.revoke(activeRun) } }
+    func revokeComputerControl() {
+        if let run = computerUseRun {
+            run.revoke()
+            Task { try? await computerUse?.end(run, reason: "stop") }
+        }
+    }
     func prepare(conversation: CodexConversation) async throws -> String? {
         let thread = try await client.prepare(conversation: conversation)
         try Task.checkCancellation()
         var prepared = conversation; prepared.threadID = thread
         preparedConversation = prepared
-        return thread
+        // Codex does not persist an empty thread until its first turn.
+        // Keep the warmed thread in the client; publish only durable turn identity.
+        return conversation.threadID
     }
     nonisolated static func executable() -> URL? {
         let manager = FileManager.default, home = manager.homeDirectoryForCurrentUser.path
@@ -127,40 +133,51 @@ final class CodexAppServer: CodexRunning {
             throw CodexAgentError.invalidResponse
         }
         let runID = diagnosticContext?.runID ?? UUID()
+        guard activeRun == nil else { throw CodexAgentError.turnFailed("A Companion turn is already active.") }
         activeRun = runID
-        defer { controlService?.revoke(runID); if activeRun == runID { activeRun = nil } }
-        var runSkills = skills
-        var controlRuntime: String?
-        if let controlService {
-            guard let resources = controlResources else { throw CodexAgentError.turnFailed("Companion's bundled computer-control skill or CLI is missing. Rebuild the app bundle.") }
-            let session = try controlService.begin(runID: runID, policy: controlPolicy)
-            controlRuntime = resources.runtimeInput(session: session, policy: controlPolicy)
-            if !runSkills.contains(where: { $0.path == resources.skill.path }) { runSkills.append(resources.skill) }
+        let hostRun = computerUse.map { _ in ComputerUseRun(id: runID) }
+        computerUseRun = hostRun
+        defer {
+            hostRun?.revoke()
+            if activeRun == runID { activeRun = nil; computerUseRun = nil }
         }
-        let thread = threadObserver, activity = activityObserver, content = contentObserver, controls = controlService
-        let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: preparedConversation?.id, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: runSkills, workspace: workspace, runID: runID,
-                                         diagnosticContext: diagnosticContext, controlRuntime: controlRuntime) { event in
-            await MainActor.run {
-                content?(event)
-                switch event {
-                case .turnEnded: controls?.revoke(runID)
-                case .thread(let id): thread?(id); onWorking()
-                case .text(let text): onDelta(text)
-                case .activity(let name):
-                    let label: String
-                    switch name {
-                    case "commandExecution": label = "Running a command"
-                    case "fileChange": label = "Editing files"
-                    case "webSearch": label = "Searching the web"
-                    case "mcpToolCall", "dynamicToolCall": label = "Using a tool"
-                    default: label = "Working"
+        let thread = threadObserver, activity = activityObserver, content = contentObserver, bridge = computerUse
+        do {
+            if let bridge, let hostRun { try await bridge.register(hostRun, policy: controlPolicy) }
+            let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: preparedConversation?.id, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
+                                             diagnosticContext: diagnosticContext) { event in
+                await MainActor.run {
+                    content?(event)
+                    switch event {
+                    case .turnEnded: hostRun?.revoke()
+                    case .thread(let id): thread?(id); onWorking()
+                    case .text(let text): onDelta(text)
+                    case .activity(let name):
+                        let label: String
+                        switch name {
+                        case "commandExecution": label = "Running a command"
+                        case "fileChange": label = "Editing files"
+                        case "webSearch": label = "Searching the web"
+                        case "mcpToolCall", "dynamicToolCall": label = "Using a tool"
+                        default: label = "Working"
+                        }
+                        activity?(label)
+                    default: break
                     }
-                    activity?(label)
-                default: break
                 }
+                if case .turnEnded = event, let bridge, let hostRun { try? await bridge.end(hostRun) }
             }
+            if let bridge, let hostRun { try await bridge.end(hostRun) }
+            return (result.0, result.1)
+        } catch {
+            if let bridge, let hostRun {
+                hostRun.revoke()
+                do { try await bridge.end(hostRun, reason: "stop") }
+                catch { throw CodexAgentError.turnFailed(error.localizedDescription) }
+            }
+            if error is ComputerUseFailure || error is ComputerUseIssue { throw CodexAgentError.turnFailed(error.localizedDescription) }
+            throw error
         }
-        return (result.0, result.1)
     }
     func stop() {
         revokeComputerControl()
@@ -172,7 +189,11 @@ final class CodexAppServer: CodexRunning {
         guard let runID = activeRun else { return }
         Task { await client.forceInterrupt(runID: runID) }
     }
-    func shutdown() async { revokeComputerControl(); await client.close() }
+    func shutdown() async {
+        let run = computerUseRun
+        revokeComputerControl(); await client.close()
+        if let run { try? await computerUse?.end(run, reason: "stop") }
+    }
     func signIn() async throws -> URL { try await client.login() }
 }
 
@@ -233,6 +254,8 @@ final class CodexAgentCoordinator {
     private let onFailed: @MainActor () -> Void
     private let onStarted: @MainActor () -> Void
     private let makeWorker: @MainActor (CodexRuntimeSettings) -> any CodexRunning
+    /// Survives worker/conversation replacement so failed retirement stays fenced.
+    private let computerUse: ComputerUseBridge?
     private let defaults: UserDefaults
     private var settings: CodexRuntimeSettings
     private var dismissTask: Task<Void, Never>?
@@ -254,14 +277,17 @@ final class CodexAgentCoordinator {
          onCompleted: @escaping @MainActor (String) -> Void = { _ in },
          onFailed: @escaping @MainActor () -> Void = {}, onStarted: @escaping @MainActor () -> Void = {},
          diagnostics: DiagnosticStore? = nil,
-         controlService: ComputerControlService? = nil,
+         computerUseConfiguration: ComputerUseConfiguration? = nil,
          monotonicNow: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
         self.publish = publish; self.onRawDelta = onRawDelta; self.onCompleted = onCompleted
         self.onFailed = onFailed; self.onStarted = onStarted
         self.settings = settings; self.defaults = defaults
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
-        self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics, controlService: controlService) }
+        let bridge = computerUseConfiguration.map { ComputerUseBridge(configuration: $0) }
+        self.computerUse = bridge
+        self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics,
+            computerUse: bridge) }
         if let data = defaults.data(forKey: Self.indexKey),
            let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
            let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
@@ -281,6 +307,10 @@ final class CodexAgentCoordinator {
             conversation = records.filter { $0.conversation.workspace == settings.scratch.path && $0.conversation.modelIdentity == settings.modelIdentity }
                 .max(by: { $0.updatedAt < $1.updatedAt })?.conversation
                 ?? .init(runtimeHome: settings.home.path, workspace: settings.scratch.path, modelIdentity: settings.modelIdentity)
+        }
+        if bridge != nil, !defaults.bool(forKey: "ComputerUse.dynamicTools.v1") {
+            conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path, modelIdentity: settings.modelIdentity)
+            defaults.set(true, forKey: "ComputerUse.dynamicTools.v1")
         }
         refreshMetadata(); persist()
     }
@@ -822,7 +852,12 @@ final class CodexAgentCoordinator {
         return true
     }
     func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
-    func shutdown() async { resetRuntime(); await retiring?.value }
+    func reconnectComputerUse() async throws -> String {
+        guard canNavigate, let computerUse else { throw ComputerUseFailure.unavailable }
+        retireWorker(); await retiring?.value
+        return try await computerUse.reconnect()
+    }
+    func shutdown() async { resetRuntime(); await retiring?.value; try? await computerUse?.shutdown() }
     func signIn() async throws -> URL {
         guard task == nil else { throw CodexAgentError.turnFailed("Stop Codex before signing in.") }
         let current = generation
