@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech|local-providers) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech|local-providers]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech|local-providers|local-stt) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|local-speech|local-providers|local-stt]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -26,11 +26,16 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-speech || "$mode" == local-providers ]]; then
+if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-speech || "$mode" == local-providers || "$mode" == local-stt ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject only the opt-in flag into a temporary .xctestrun next to its
   # built products. Never inject API secrets (the app reads its existing env file).
   case "$mode" in
+    local-stt)
+      flag=COMPANION_RUN_LOCAL_STT_TEST
+      suite=MoonshineLiveTests
+      echo "Opt-in cached Moonshine streaming test (file only; no microphone or speakers)."
+      ;;
     local-providers)
       flag=COMPANION_RUN_LOCAL_PROVIDERS_TEST
       suite=LocalProviderLiveTests
@@ -71,6 +76,7 @@ if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" 
   trap 'rm -f "$temporary"' EXIT
   python3 - "$original" "$temporary" "$flag" <<'PY'
 import plistlib
+import os
 import sys
 
 source, destination, flag = sys.argv[1:]
@@ -80,6 +86,11 @@ for configuration in plan["TestConfigurations"]:
     for target in configuration.get("TestTargets", []):
         target.setdefault("EnvironmentVariables", {})[flag] = "1"
         target.setdefault("TestingEnvironmentVariables", {})[flag] = "1"
+        if flag == "COMPANION_RUN_LOCAL_STT_TEST":
+            for name in ("COMPANION_MOONSHINE_MODEL", "COMPANION_MOONSHINE_WAV"):
+                if name in os.environ:
+                    target["EnvironmentVariables"][name] = os.environ[name]
+                    target["TestingEnvironmentVariables"][name] = os.environ[name]
 with open(destination, "wb") as handle:
     plistlib.dump(plan, handle)
 PY
@@ -96,7 +107,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in ComputerUseBridgeTests CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in ComputerUseBridgeTests CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests MoonshineConfigurationTests MoonshineTranscriptTests MoonshineRuntimeTests MoonshineVoiceTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi
@@ -109,4 +120,5 @@ fi
 
 if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 -B -m unittest discover -s Tests -p "test_*worker.py"
+  python3 -B -m unittest discover -s Tests -p "test_moonshine_setup.py"
 fi

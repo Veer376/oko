@@ -118,7 +118,8 @@ actor GeminiLiveChannel: LiveTranscriptionChannel {
     private var finishWaiter: CheckedContinuation<String, Error>?
     private var pendingFinishResult: Result<String, Error>?
     private var settleTask: Task<Void, Never>?
-    private var transcript = LiveTranscriptAccumulator()
+    private var transcript = GeminiTranscriptAccumulator()
+    private var revision: UInt64 = 0
     private var connected = false
     private var ending = false
     private var closed = false
@@ -168,12 +169,12 @@ actor GeminiLiveChannel: LiveTranscriptionChannel {
         try await socket.send(GeminiWire.audio(bytes))
     }
 
-    func finish() async throws -> String {
+    func finish() async throws -> LiveTranscriptionResult {
         guard connected, !closed, !ending else { throw TranscriptionError.network }
         ending = true
         do { try await socket.send(GeminiWire.activityEnd) }
         catch { throw TranscriptionError.network }
-        return try await withCheckedThrowingContinuation { continuation in
+        let text: String = try await withCheckedThrowingContinuation { continuation in
             if let result = pendingFinishResult {
                 pendingFinishResult = nil
                 continuation.resume(with: result)
@@ -186,6 +187,7 @@ actor GeminiLiveChannel: LiveTranscriptionChannel {
                 await self?.completeFinishOnTimeout()
             }
         }
+        return .transcript(text)
     }
 
     private func completeFinishOnTimeout() async {
@@ -219,11 +221,11 @@ actor GeminiLiveChannel: LiveTranscriptionChannel {
                 }
                 if let text = parsed.interim, !text.isEmpty {
                     transcript.apply(.interim(text))
-                    onEvent(.interim(text))
+                    publishSnapshot()
                 }
                 if let text = parsed.final, !text.isEmpty {
                     transcript.apply(.final(text))
-                    onEvent(.final(text))
+                    publishSnapshot()
                     if ending {
                         // Segment finality can precede turnComplete; wait briefly
                         // for another segment instead of forcing a 5-second delay.
@@ -243,6 +245,12 @@ actor GeminiLiveChannel: LiveTranscriptionChannel {
                 break
             }
         }
+    }
+
+    private func publishSnapshot() {
+        revision += 1
+        onEvent(.snapshot(.init(text: transcript.displayText,
+            provisional: !transcript.interim.isEmpty, revision: revision)))
     }
 
     private func settleFinal() {

@@ -16,6 +16,7 @@ enum TraceEvent: String, Codable, Sendable {
     case microphoneFirstFrames, microphoneFirstSignal, microphoneInterrupted
     case transcriptionConnecting, transcriptionConnected, transcriptionFirstInterim
     case transcriptionFirstFinal, transcriptionFinalizing, transcriptionCompleted
+    case transcriptionNoSpeech
     case transcriptionFirstAudioSent, transcriptionBufferedAudioFlushed
     case transcriptionFallbackStarted, transcriptionFallbackSucceeded, transcriptionFallbackFailed
     case transcriptionPreviewRequested, transcriptionPreviewCompleted, transcriptionPreviewFailed
@@ -32,6 +33,7 @@ enum TraceFailure: String, Codable, Sendable {
     case providerNotConfigured, providerUnauthorized, providerRateLimited
     case providerUnsupportedAudio, providerUnavailable, providerNetwork
     case providerTimeout, providerInvalidResponse, providerEmpty
+    case localModelMissing, localModelLoad, localInference, localTimeout, localBacklog
     case codexNotInstalled, codexLaunchFailed, codexClosed, codexInvalidResponse
     case codexTimeout, codexFailed, codexInterrupted, codexForbiddenRequest
     case shortcutReset, userCancelled, unknown
@@ -226,7 +228,7 @@ final class InteractionTraceSession {
             owner.diagnostics?.span("MicrophoneReadiness", context: diagnosticContext, begin: false)
         }
         if name == .transcriptionFinalizing { owner.diagnostics?.span("TranscriptionFinalization", context: diagnosticContext, begin: true) }
-        if name == .transcriptionCompleted || name == .interactionFailed || name == .interactionCancelled {
+        if name == .transcriptionCompleted || name == .transcriptionNoSpeech || name == .interactionFailed || name == .interactionCancelled {
             owner.diagnostics?.span("TranscriptionFinalization", context: diagnosticContext, begin: false)
         }
     }
@@ -259,6 +261,11 @@ extension TranscriptionError {
         case .timeout: .providerTimeout
         case .invalidResponse: .providerInvalidResponse
         case .empty: .providerEmpty
+        case .localModelMissing: .localModelMissing
+        case .localModelLoad: .localModelLoad
+        case .localInference: .localInference
+        case .localTimeout: .localTimeout
+        case .localBacklog: .localBacklog
         }
     }
 }

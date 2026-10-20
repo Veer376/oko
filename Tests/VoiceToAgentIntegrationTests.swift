@@ -89,7 +89,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let defaults = isolatedDefaults()
         let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         var delivered = [String]()
-        let voice = GeminiVoiceController(
+        let voice = StreamingVoiceController(
             recorder: mic, provider: IntegrationGeminiProvider(channel: channel),
             publish: { _ in },
             onFinalTranscript: { text, recordingID in
@@ -161,7 +161,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let mic = IntegrationMicrophone()
         let channel = IntegrationLiveChannel(final: "Should not be submitted")
         var submissions = [String]()
-        let voice = GeminiVoiceController(
+        let voice = StreamingVoiceController(
             recorder: mic, provider: IntegrationGeminiProvider(channel: channel),
             publish: { _ in },
             onFinalTranscript: { text, _ in submissions.append(text) }
@@ -264,7 +264,7 @@ private actor IntegrationLiveChannel: LiveTranscriptionChannel {
     var totalBytes: Int { byteCount }
     init(final: String) { self.finalText = final }
     func sendPCM(_ bytes: Data) async throws { byteCount += bytes.count }
-    func finish() async throws -> String { finalText }
+    func finish() async throws -> LiveTranscriptionResult { .transcript(finalText) }
     func cancel() async {}
 }
 

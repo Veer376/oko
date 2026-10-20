@@ -195,6 +195,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
     private let localSpeech = LocalSpeechRuntime()
+    private let localTranscription = MoonshineRuntime()
     @Published var selectedKokoroVoice: KokoroVoice = KokoroVoice(
         rawValue: UserDefaults.standard.string(forKey: "kokoroVoice") ?? ""
     ) ?? .heart {
@@ -271,8 +272,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         let controller: any VoiceInteractionHandling
         switch selectedProvider {
+        case .moonshine:
+            controller = StreamingVoiceController(
+                recorder: MicrophoneCapture(), provider: MoonshineProvider(runtime: localTranscription),
+                publish: publish, onFinalTranscript: transcriptReady
+            )
         case .gemini:
-            controller = GeminiVoiceController(
+            controller = StreamingVoiceController(
                 recorder: MicrophoneCapture(), provider: GeminiLiveProvider(),
                 publish: publish, onFinalTranscript: transcriptReady
             )
@@ -411,6 +417,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         isRecordingHeld = false
         shortcut.resetHeldState()
         voice.cancel()
+        localTranscription.shutdown()
         stopSpeech()
         localSpeech.shutdown()
         agent.resetRuntime()

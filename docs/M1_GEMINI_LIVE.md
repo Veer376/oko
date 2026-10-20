@@ -17,7 +17,7 @@ Official sources:
 | Component | Purpose |
 |---|---|
 | `VoiceInteractionHandling` | Provider-neutral start/release/cancel/preview/limit contract consumed by `AppCoordinator` |
-| `GeminiVoiceController` | Main-actor PTT session owner; asynchronously starts capture and socket; serializes outgoing PCM, enforces session identity and bounded buffers |
+| `StreamingVoiceController` | Main-actor PTT session owner; asynchronously starts capture and socket; serializes outgoing PCM, enforces session identity and bounded buffers |
 | `LiveTranscriptionProvider` | Creates a session-specific live channel, delivers typed interim/final/error events |
 | `LiveTranscriptionChannel` | `sendPCM`, `finish` and `cancel`; hides network transport and model |
 | `GeminiLiveChannel` | Actor-owned WebSocket: setup handshake, activity-start/end, receive loop, finalize deadline and cancellation |

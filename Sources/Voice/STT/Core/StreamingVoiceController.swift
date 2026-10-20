@@ -1,10 +1,10 @@
 import Foundation
 
 /// Live recognizer session owner. A press opens exactly one microphone and one
-/// socket. All UI state changes occur on MainActor. The capture-side events are
-/// ordered; a bounded PCM queue bridges the UI actor and socket latency.
+/// provider stream. UI state stays on MainActor; ordered, bounded PCM delivery
+/// bridges capture with network or local inference latency.
 @MainActor
-final class GeminiVoiceController: VoiceInteractionHandling {
+final class StreamingVoiceController: VoiceInteractionHandling {
     private var trace: InteractionTraceSession?
     private var loggedFirstFrames = false
     private var loggedFirstSignal = false
@@ -29,7 +29,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
     private var held: Bool { capture.isHeld }
     private var hasSignal = false
     private var channel: (any LiveTranscriptionChannel)?
-    private var transcript = LiveTranscriptAccumulator()
+    private var transcriptRevision: UInt64 = 0
     private var pending = [Data]()
     private var pendingBytes = 0
     private var queuedAudioBytes = 0
@@ -69,7 +69,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         let id = capture.begin()
         display = VoiceDisplay(
             phase: .preparing,
-            warning: "Connecting to Gemini Live…",
+            warning: provider.presentation.preparing,
             streaming: true
         )
         if let problem = provider.configurationIssue {
@@ -95,7 +95,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 }
                 channel = opened
                 trace?.event(.transcriptionConnected)
-                if capture.hasFrames, hasSignal, held {
+                if capture.hasFrames, hasSignal || provider.presentation.local, held {
                     display.phase = .listening
                 }
                 display.warning = nil
@@ -103,7 +103,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 return opened
             } catch {
                 guard sessionID == id, !Task.isCancelled else { return nil }
-                let issue = (error as? TranscriptionError) ?? .network
+                let issue = (error as? TranscriptionError) ?? provider.presentation.unexpectedFailure
                 fail(id, issue.userMessage, reason: issue.traceFailure)
                 return nil
             }
@@ -128,7 +128,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 cancelEmptyCapture()
                 return
             }
-            guard recording.isUsable else {
+            guard provider.presentation.local || recording.isUsable else {
                 let hasNoSignal = recording.rms <= 0.00002
                 fail(id, hasNoSignal ? MicrophoneError.noSignal.message
                      : "Recording was too short. Hold the shortcut longer.",
@@ -144,7 +144,8 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             let opened = await connectTask?.value
             guard sessionID == id, !Task.isCancelled else { return }
             guard let open = opened else {
-                fail(id, TranscriptionError.network.userMessage, reason: .providerNetwork)
+                let error = provider.presentation.unexpectedFailure
+                fail(id, error.userMessage, reason: error.traceFailure)
                 return
             }
             beginSending(id: id)
@@ -152,8 +153,14 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             guard sessionID == id, !Task.isCancelled else { return }
             if sentAudioBytes > 0 { trace?.event(.transcriptionBufferedAudioFlushed) }
             do {
-                let finalText = try await open.finish()
+                let result = try await open.finish()
                 guard sessionID == id, !Task.isCancelled else { return }
+                guard case .transcript(let finalText) = result else {
+                    trace?.event(.transcriptionNoSpeech)
+                    cancelCurrent()
+                    display = VoiceDisplay()
+                    return
+                }
                 let text = finalText.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !text.isEmpty else { throw TranscriptionError.empty }
                 publishFinal(text, id: id)
@@ -162,7 +169,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 return
             } catch {
                 guard sessionID == id, !Task.isCancelled else { return }
-                let failure = (error as? TranscriptionError ?? .network)
+                let failure = (error as? TranscriptionError ?? provider.presentation.unexpectedFailure)
                 fail(id, failure.userMessage, reason: failure.traceFailure)
             }
         }
@@ -224,7 +231,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
             display.elapsed = duration
             display.signalLevel = rms
             display.microphoneActive = true
-            if channel != nil, hasSignal {
+            if channel != nil, hasSignal || provider.presentation.local {
                 display.phase = .listening
                 display.warning = nil
             }
@@ -243,19 +250,20 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         switch event {
         case .failure(let error):
             fail(id, error.userMessage, reason: error.traceFailure)
-        case .interim, .final:
-            if case .interim = event, !loggedFirstInterim {
+        case .snapshot(let snapshot):
+            guard snapshot.revision > transcriptRevision else { return }
+            transcriptRevision = snapshot.revision
+            if snapshot.provisional, !snapshot.text.isEmpty, !loggedFirstInterim {
                 loggedFirstInterim = true
                 trace?.event(.transcriptionFirstInterim)
             }
-            if case .final = event, !loggedFirstFinal {
+            if !snapshot.provisional, !snapshot.text.isEmpty, !loggedFirstFinal {
                 loggedFirstFinal = true
                 trace?.event(.transcriptionFirstFinal)
             }
-            transcript.apply(event)
-            trace?.captureText(transcript.displayText, kind: .transcript)
-            display.transcript = transcript.displayText
-            display.provisional = !transcript.interim.isEmpty
+            trace?.captureText(snapshot.text, kind: .transcript)
+            display.transcript = snapshot.text
+            display.provisional = snapshot.provisional
             if display.phase == .listening { display.warning = nil }
         }
     }
@@ -265,8 +273,9 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         queuedAudioBytes += pcm.count
         pendingBytes += pcm.count
         guard pendingBytes <= maxPendingBytes else {
-            fail(id, "Gemini connection is too slow to accept audio. Recording stopped.",
-                 reason: .providerUnavailable)
+            let error: TranscriptionError = provider.presentation.local ? .localBacklog : .serviceUnavailable
+            fail(id, provider.presentation.local ? error.userMessage : "Gemini connection is too slow to accept audio. Recording stopped.",
+                 reason: error.traceFailure)
             return
         }
         pending.append(pcm)
@@ -293,7 +302,7 @@ final class GeminiVoiceController: VoiceInteractionHandling {
                 }
                 catch {
                     if sessionID == id, !Task.isCancelled {
-                        let failure = (error as? TranscriptionError ?? .network)
+                        let failure = (error as? TranscriptionError ?? provider.presentation.unexpectedFailure)
                         fail(id, failure.userMessage, reason: failure.traceFailure)
                     }
                     break
@@ -341,6 +350,6 @@ final class GeminiVoiceController: VoiceInteractionHandling {
         pendingBytes = 0
         queuedAudioBytes = 0
         sentAudioBytes = 0
-        transcript = LiveTranscriptAccumulator()
+        transcriptRevision = 0
     }
 }

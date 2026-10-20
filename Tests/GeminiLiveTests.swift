@@ -42,7 +42,7 @@ final class GeminiWireTests: XCTestCase {
     }
 
     func testFinalSegmentsAppendButInterimReplaces() {
-        var transcript = LiveTranscriptAccumulator()
+        var transcript = GeminiTranscriptAccumulator()
         transcript.apply(.interim("hello"))
         transcript.apply(.interim("hello world"))
         XCTAssertEqual(transcript.displayText, "hello world")
@@ -62,7 +62,7 @@ final class GeminiWireTests: XCTestCase {
         try await stream.connect()
         try await stream.sendPCM(Data([2, 3, 4, 5]))
         let text = try await stream.finish()
-        XCTAssertEqual(text, "Hello from live transcription.")
+        XCTAssertEqual(text, .transcript("Hello from live transcription."))
         let messages = await socket.sentMessages()
         XCTAssertEqual(messages.count, 4)
         XCTAssertTrue(messages[0].contains("gemini-3.5-transcribe-live"))
@@ -110,14 +110,14 @@ private actor ScriptedGeminiSocket: GeminiSocket {
 }
 
 @MainActor
-final class GeminiVoiceControllerTests: XCTestCase {
+final class StreamingVoiceControllerTests: XCTestCase {
     func testNoFrameReleaseCancelsWithoutFinalizationOrSubmissionAndCanRepress() async {
         let microphone = FakeGeminiMicrophone()
         microphone.fixture = WAVEncoding.encode([])
         let channel = FakeLiveChannel()
         let emitter = FakeGeminiEvents()
         var delivered = [String]()
-        let voice = GeminiVoiceController(recorder: microphone,
+        let voice = StreamingVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: channel, events: emitter)) { _ in }
             onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
@@ -126,7 +126,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         voice.release()
         XCTAssertTrue(microphone.halted)
         await wait { voice.display.phase == .idle }
-        await emitter.emit(.final("Late text must not submit"), session: old)
+        await emitter.emit(.snapshot(.init(text: "Late text must not submit", provisional: false, revision: 1)), session: old)
         await Task.yield()
         XCTAssertTrue(delivered.isEmpty)
         XCTAssertTrue(voice.display.transcript.isEmpty)
@@ -147,7 +147,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let microphone = FakeGeminiMicrophone()
         microphone.delayStart = true
         let channel = FakeLiveChannel()
-        let voice = GeminiVoiceController(recorder: microphone,
+        let voice = StreamingVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: channel, connectionDelayMillis: 150)) { _ in }
             onFinalTranscript: { _, _ in XCTFail("Cancelled startup must not submit") }
         voice.press()
@@ -168,7 +168,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 800))
         let channel = FakeLiveChannel()
         var delivered = [String]()
-        let voice = GeminiVoiceController(recorder: microphone,
+        let voice = StreamingVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: channel)) { _ in }
             onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
@@ -184,7 +184,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
 
     func testMicrophoneActivityRequiresActualFramesAfterEngineStart() async {
         let microphone = FakeGeminiMicrophone()
-        let voice = GeminiVoiceController(recorder: microphone,
+        let voice = StreamingVoiceController(recorder: microphone,
             provider: FakeGeminiProvider(channel: FakeLiveChannel())) { _ in }
         voice.press()
         await wait { microphone.didStart }
@@ -199,7 +199,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 4_000))
         let channel = FakeLiveChannel()
         var delivered = [String]()
-        let voice = GeminiVoiceController(
+        let voice = StreamingVoiceController(
             recorder: microphone, provider: FakeGeminiProvider(channel: channel)
         ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
@@ -222,7 +222,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
                 microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: frames))
                 let channel = FakeLiveChannel(finishFailure: failure)
                 var delivered = [String]()
-                let voice = GeminiVoiceController(
+                let voice = StreamingVoiceController(
                     recorder: microphone, provider: FakeGeminiProvider(channel: channel)
                 ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
                 voice.press()
@@ -244,7 +244,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let microphone = FakeGeminiMicrophone()
         let channel = FakeLiveChannel()
         var delivered = [String]()
-        let voice = GeminiVoiceController(
+        let voice = StreamingVoiceController(
             recorder: microphone,
             provider: FakeGeminiProvider(channel: channel, failing: true, connectionDelayMillis: 120)
         ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
@@ -264,7 +264,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let microphone = FakeGeminiMicrophone()
         let channel = FakeLiveChannel(finishDelayMillis: 150)
         var delivered = [String]()
-        let voice = GeminiVoiceController(
+        let voice = StreamingVoiceController(
             recorder: microphone, provider: FakeGeminiProvider(channel: channel)
         ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
         voice.press()
@@ -283,7 +283,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
     func testWhitespaceFinalDoesNotSubmit() async {
         let microphone = FakeGeminiMicrophone()
         var delivered = [String]()
-        let voice = GeminiVoiceController(
+        let voice = StreamingVoiceController(
             recorder: microphone,
             provider: FakeGeminiProvider(channel: FakeLiveChannel(finalText: " \n"))
         ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
@@ -305,7 +305,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
                 .appendingPathComponent("gemini-trace-\(UUID().uuidString)")
         ))
         let trace = store.begin(conversationID: UUID(), provider: "gemini", trigger: .shortcut)
-        let controller = GeminiVoiceController(
+        let controller = StreamingVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: channel)
         ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
@@ -335,7 +335,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
 
     func testProviderFailureFailsClosedAndMicCanRestart() async {
         let recorder = FakeGeminiMicrophone()
-        let controller = GeminiVoiceController(
+        let controller = StreamingVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: FakeLiveChannel(), failing: true)
         ) { _ in }
@@ -350,7 +350,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
     func testReleaseBeforeGeminiConnectionCompletesFlushesWholeAudio() async {
         let recorder = FakeGeminiMicrophone()
         let channel = FakeLiveChannel()
-        let controller = GeminiVoiceController(
+        let controller = StreamingVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: channel, connectionDelayMillis: 420)
         ) { _ in }
@@ -371,7 +371,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         let recorder = FakeGeminiMicrophone()
         let channel = FakeLiveChannel()
         let emitter = FakeGeminiEvents()
-        let controller = GeminiVoiceController(
+        let controller = StreamingVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: channel, events: emitter)
         ) { _ in }
@@ -389,7 +389,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
     func testOldGeminiEventsCannotChangeNewSession() async {
         let recorder = FakeGeminiMicrophone()
         let emitter = FakeGeminiEvents()
-        let controller = GeminiVoiceController(
+        let controller = StreamingVoiceController(
             recorder: recorder,
             provider: FakeGeminiProvider(channel: FakeLiveChannel(), events: emitter)
         ) { _ in }
@@ -399,7 +399,7 @@ final class GeminiVoiceControllerTests: XCTestCase {
         controller.cancel()
         controller.press()
         await wait { controller.sessionID != old && controller.display.warning == nil }
-        await emitter.emit(.final("A stale command."), session: old)
+        await emitter.emit(.snapshot(.init(text: "A stale command.", provisional: false, revision: 1)), session: old)
         try? await Task.sleep(for: .milliseconds(60))
         XCTAssertFalse(controller.display.transcript.contains("stale"))
         controller.cancel()
@@ -494,12 +494,12 @@ private actor FakeLiveChannel: LiveTranscriptionChannel {
         self.finalText = finalText
     }
     func sendPCM(_ data: Data) { bytes += data.count }
-    func finish() async throws -> String {
+    func finish() async throws -> LiveTranscriptionResult {
         finishes += 1
         // Deliberately return even after cancellation to exercise the controller's guard.
         if finishDelayMillis > 0 { try? await Task.sleep(for: .milliseconds(finishDelayMillis)) }
         if let finishFailure { throw finishFailure }
-        return finalText
+        return .transcript(finalText)
     }
     func cancel() {}
     func totalAudioBytes() -> Int { bytes }

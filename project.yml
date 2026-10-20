@@ -3,6 +3,9 @@ options:
   minimumXcodeGenVersion: 2.40.0
   createIntermediateGroups: true
 packages:
+  Moonshine:
+    url: https://github.com/moonshine-ai/moonshine-swift
+    exactVersion: 0.1.5
   MarkdownUI:
     url: https://github.com/gonzalezreal/swift-markdown-ui
     exactVersion: 2.4.1
@@ -23,6 +26,8 @@ targets:
           - "**/__pycache__/**"
           - "**/*.pyc"
     dependencies:
+      - package: Moonshine
+        product: MoonshineVoice
       - package: MarkdownUI
         product: MarkdownUI
     settings:

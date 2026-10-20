@@ -1,50 +1,5 @@
 import Foundation
 
-enum TranscriptionError: Error, Equatable, Sendable {
-    case notConfigured
-    case unauthorized
-    case rateLimited(retryAfter: TimeInterval?)
-    case unsupportedAudio
-    case serviceUnavailable
-    case network
-    case timeout
-    case invalidResponse
-    case empty
-
-    var userMessage: String {
-        switch self {
-        case .notConfigured: "Transcription API key not configured."
-        case .unauthorized: "Transcription authorization failed. Check your provider API key."
-        case .rateLimited: "Live transcription paused — Groq rate limit."
-        case .unsupportedAudio: "The audio was rejected by Groq."
-        case .serviceUnavailable: "Transcription service is temporarily unavailable."
-        case .network: "Transcription network error. Please retry."
-        case .timeout: "Final transcription timed out. Please try again."
-        case .invalidResponse: "Transcription provider returned an invalid response."
-        case .empty: "No recognizable speech was returned."
-        }
-    }
-
-    var previewMessage: String {
-        switch self {
-        case .timeout: "Live transcript update delayed. Recording continues."
-        case .network: "Live transcript temporarily unavailable. Recording continues."
-        default: userMessage
-        }
-    }
-
-    static func from(status: Int, retryAfter: String?) -> Self {
-        switch status {
-        case 401, 403: .unauthorized
-        case 429:
-            .rateLimited(retryAfter: retryAfter.flatMap(Double.init).map { min(max($0, 1), 3_600) })
-        case 400, 413, 415, 422: .unsupportedAudio
-        case 500...599: .serviceUnavailable
-        default: .invalidResponse
-        }
-    }
-}
-
 /// Shared across requests and successive PTT sessions. Org limits can still be
 /// stricter; HTTP 429 remains authoritative even if this local guard permits.
 actor GroqRequestBudget {
@@ -65,32 +20,6 @@ actor GroqRequestBudget {
             throw TranscriptionError.rateLimited(retryAfter: wait)
         }
         timestamps.append(now)
-    }
-}
-
-enum TranscriptPurpose: Sendable {
-    case preview
-    case final
-}
-
-protocol TranscriptionProvider: Sendable {
-    var configurationIssue: TranscriptionError? { get }
-    func transcribe(_ clip: AudioClip, purpose: TranscriptPurpose, language: String?) async throws -> String
-}
-
-extension TranscriptionProvider {
-    var configurationIssue: TranscriptionError? { nil }
-}
-
-protocol TranscriptionHTTPTransport: Sendable {
-    func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse)
-}
-
-struct SessionHTTPTransport: TranscriptionHTTPTransport {
-    func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw TranscriptionError.invalidResponse }
-        return (data, http)
     }
 }
 
@@ -174,56 +103,5 @@ struct GroqWhisperProvider: TranscriptionProvider {
 private extension Data {
     mutating func addField(_ name: String, value: String, boundary: String) {
         append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8))
-    }
-}
-
-enum DevelopmentCredentials {
-    /// Development-only env lookup; never copy a key into the app resources.
-    /// A distributed build should use Keychain or a user-authenticated backend.
-    static func groqKey() -> String? {
-        key(named: "GROQ_API_KEY")
-    }
-
-    static func geminiKey() -> String? {
-        key(named: "GEMINI_API_KEY")
-            ?? key(named: "GOOGLE_API_KEY")
-    }
-
-    static func elevenLabsKey() -> String? {
-        key(named: "ELEVENLABS_API_KEY")
-    }
-
-    static func elevenLabsVoiceID() -> String {
-        // Public example voice (George); overridable without recompilation.
-        key(named: "ELEVENLABS_VOICE_ID") ?? "JBFqnCBsd6RMkjVDRZzb"
-    }
-
-    private static func key(named name: String) -> String? {
-        if let value = ProcessInfo.processInfo.environment[name], !value.isEmpty {
-            return value
-        }
-        let path = FileManager.default.homeDirectoryForCurrentUser
-            .appending(path: ".config/projects/.env")
-        guard let contents = try? String(contentsOf: path, encoding: .utf8) else { return nil }
-        return parseKey(named: name, contents: contents)
-    }
-
-    static func parseKey(named name: String, contents: String) -> String? {
-        for line in contents.split(whereSeparator: \.isNewline) {
-            let clean = line.trimmingCharacters(in: .whitespaces)
-            guard !clean.hasPrefix("#") else { continue }
-            let normalized = clean.hasPrefix("export ") ? String(clean.dropFirst(7)) : clean
-            let pieces = normalized.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-            guard pieces.count == 2,
-                  pieces[0].trimmingCharacters(in: .whitespaces) == name else { continue }
-            var value = String(pieces[1]).trimmingCharacters(in: .whitespaces)
-            if (value.hasPrefix("\"") && value.hasSuffix("\""))
-                || (value.hasPrefix("'") && value.hasSuffix("'")) {
-                value.removeFirst()
-                value.removeLast()
-            }
-            return value.isEmpty ? nil : value
-        }
-        return nil
     }
 }

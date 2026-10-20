@@ -66,3 +66,7 @@ Automated pointer/idle policies, hosted native fixtures and monotonic timing fix
 ## Cached local provider checks
 
 After explicit `python3 scripts/voice/setup.py all`, run `scripts/test-integration.sh local-providers` to exercise the installed Kokoro/Nano runtimes. It discards generated PCM and opens no microphone or speaker. Coverage includes every installed Kokoro preset, switching between models, idle retirement and first-packet cancellation. `scripts/test-integration.sh local-speech` separately checks the existing Turbo setup. These are opt-in model tests, not signed-app listening/hardware acceptance; do not infer naturalness from them.
+
+## Cached local STT checks
+
+After explicit Moonshine setup, `COMPANION_MOONSHINE_WAV=/absolute/path/to/canonical-16khz-mono-pcm16.wav scripts/test-integration.sh local-stt` opts into file-only native streaming. Optional `COMPANION_MOONSHINE_MODEL` selects an installed fixture directory. No microphone, speaker, model download or agent is used. Automated mode separately includes Moonshine lifecycle/controller tests and the Gemini/Groq/capture regressions. Read [LOCAL_STT.md](LOCAL_STT.md) for the known in-process native memory-retention limit and signed acceptance gaps.
