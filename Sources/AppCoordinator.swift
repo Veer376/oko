@@ -12,7 +12,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     var canSelectCodexModel: Bool { canChangePanelConversation && !loadingModelCatalog && !isQuitting }
     var proxyConfigured: Bool { (try? CodexProxyConfiguration.load(home: CodexRuntimeSettings.standard.home)) != nil }
     var codexModelLabel: String {
-        selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Gemini Flash · Antigravity · Minimal" : (selectedCodexModel ?? "GPT-6 Luna · Cloud · Low")
+        selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Gemini 3.8 Flash High · Antigravity · Minimal" : (selectedCodexModel ?? "GPT-6 Luna · Cloud · Low")
     }
 
     func refreshLocalCodexModels() {

@@ -31,8 +31,8 @@ struct MacVoiceCompanionApp: App {
                                 coordinator.selectCodexModel(CodexRuntimeSettings.proxySelection)
                             } label: {
                                 if coordinator.selectedCodexModel == CodexRuntimeSettings.proxySelection {
-                                    Label("Gemini Flash · Antigravity · Minimal", systemImage: "checkmark")
-                                } else { Text("Gemini Flash · Antigravity · Minimal") }
+                                    Label("Gemini 3.8 Flash High · Antigravity · Minimal", systemImage: "checkmark")
+                                } else { Text("Gemini 3.8 Flash High · Antigravity · Minimal") }
                             }
                             .disabled(!coordinator.proxyConfigured)
                             Divider()

@@ -10,7 +10,7 @@ enum CodexExecutionSandbox: Sendable {
 
 struct CodexRuntimeSettings: Sendable {
     static let model = "gpt-6-luna"
-    static let proxyModelName = "gemini-3-flash"
+    static let proxyModelName = "gemini-3.8-flash-high"
     static let proxySelection = "cliproxyapi:" + proxyModelName
     var localModel: String?
     var proxyModel: String?
@@ -82,7 +82,7 @@ struct CodexRuntimeSettings: Sendable {
             }
             try proxyConfiguration.validate()
             var entry = OllamaLocalModel(name: proxyModel, capabilities: ["tools", "vision"], contextWindow: 65536).catalogEntry
-            entry["description"] = .string("Gemini Flash via CLIProxyAPI / Antigravity")
+            entry["description"] = .string("Gemini 3.8 Flash High via CLIProxyAPI / Antigravity")
             entry["default_reasoning_level"] = .string("minimal")
             entry["supported_reasoning_levels"] = .array([.object(["effort": .string("minimal"), "description": .string("Minimal (thinking cannot be disabled)")])])
             try JSONEncoder().encode(CodexJSON.object(["models": .array([.object(entry)])]))

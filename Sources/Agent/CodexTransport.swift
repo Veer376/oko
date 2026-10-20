@@ -27,7 +27,7 @@ private final class CodexProcessIO: @unchecked Sendable {
                     try settings.prepare()
                     let child = Process(), stdout = Pipe(), stdin = Pipe(), stderr = Pipe()
                     child.executableURL = binary
-                    child.arguments = settings.arguments
+                    child.arguments = settings.launchArguments
                     child.currentDirectoryURL = settings.scratch
                     child.environment = settings.environment
                     child.standardInput = stdin; child.standardOutput = stdout; child.standardError = stderr

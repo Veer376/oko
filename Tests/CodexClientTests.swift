@@ -481,16 +481,17 @@ final class CodexClientTests: XCTestCase {
         var config = settings()
         config.select(CodexRuntimeSettings.proxySelection)
         config.proxyConfiguration = .init(baseURL: "http://127.0.0.1:18877/v1", apiKey: "fixture-proxy-secret")
+        let expectedModel = CodexRuntimeSettings.proxyModelName
         let client = CodexClient(settings: config, verifyProxyModel: { _, model in
-            XCTAssertEqual(model, "gemini-3-flash")
+            XCTAssertEqual(model, expectedModel)
         })
         _ = try await client.run(prompt: "one", threadID: nil) { _ in }
         let requests = try await client.configuration()["requests"].array
         let start = try XCTUnwrap(requests.first { $0["method"].string == "thread/start" })
         XCTAssertEqual(start["params"]["modelProvider"].string, "companion-proxy")
-        XCTAssertEqual(start["params"]["model"].string, "gemini-3-flash")
+        XCTAssertEqual(start["params"]["model"].string, expectedModel)
         let turn = try XCTUnwrap(requests.first { $0["method"].string == "turn/start" })
-        XCTAssertEqual(turn["params"]["model"].string, "gemini-3-flash")
+        XCTAssertEqual(turn["params"]["model"].string, expectedModel)
         XCTAssertEqual(turn["params"]["effort"].string, "minimal")
         XCTAssertTrue(config.launchArguments.contains("model_reasoning_effort=\"minimal\""))
         XCTAssertEqual(config.effort, .minimal)
