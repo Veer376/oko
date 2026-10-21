@@ -9,6 +9,7 @@ struct SidePanelPreview: Identifiable, Sendable {
     let path: String
     let title: String
     let isImage: Bool
+    var context: WindowContextPacket? = nil
     var id: String { path }
     var url: URL {
         if let url = URL(string: path), ["https", "http", "file"].contains(url.scheme ?? "") { return url }
@@ -93,6 +94,7 @@ struct SidePanelAttachmentCard: View {
     let attachment: CodexAttachment
     var onPreview: @MainActor (SidePanelPreview) -> Void
     var onRemove: (() -> Void)?
+    var onAccessibility: (() -> Void)? = nil
     @State private var expanded = false
     private var available: Bool { FileManager.default.fileExists(atPath: attachment.path) }
     var body: some View {
@@ -114,12 +116,15 @@ struct SidePanelAttachmentCard: View {
                 }
             }
             if expanded {
-                Text(!available ? "Preview expired/unavailable" : attachment.kind == .image ? "Image · attached pixels" : "File · path reference")
+                Text(!available ? "Preview expired/unavailable" : attachment.context?.summary ?? (attachment.kind == .image ? "Image · attached pixels" : "File · path reference"))
                     .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                if attachment.context?.axStatus == "permissionDenied", let onAccessibility {
+                    Button("Accessibility settings…", action: onAccessibility)
+                }
                 Text(attachment.createdAt.formatted(date: .abbreviated, time: .shortened)).font(SidePanelTokens.caption)
-                Button { onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image)) }
+                Button { onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image, context: attachment.context)) }
                     label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                    .buttonStyle(.plain).help("Open preview").accessibilityLabel("Open attachment preview").disabled(!available)
+                    .buttonStyle(.plain).help("Open preview").accessibilityLabel("Open attachment preview").disabled(!available && attachment.context == nil)
             }
         }
         .padding(SidePanelTokens.smallGap)
@@ -198,7 +203,17 @@ struct SidePanelPreviewView: View {
                 Spacer()
                 Button(action: onClose) { Image(systemName: "xmark") }.help("Close preview").accessibilityLabel("Close preview")
             }
-            if preview.isVideo {
+            if let context = preview.context {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
+                        if !available { Text("Saved artifacts are unavailable or expired; the historical context below remains attached.").font(SidePanelTokens.caption) }
+                        Text(context.prettyJSON).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                        if let path = context.screenshotPath, FileManager.default.fileExists(atPath: path) {
+                            SidePanelImageView(url: URL(fileURLWithPath: path), thumbnail: false)
+                        }
+                    }
+                }
+            } else if preview.isVideo {
                 SidePanelVideoView(url: preview.url).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if preview.isImage {
                 SidePanelImageView(url: preview.url, thumbnail: false)

@@ -19,6 +19,18 @@ final class SceneTargetTracker: NSObject {
     private func remember(_ app: NSRunningApplication?) {
         if let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier { lastExternal = app }
     }
+    /// Fix the source before Companion presents. AX acquisition can happen later.
+    func contextSource() -> WindowContextSource? {
+        let foreground = NSWorkspace.shared.frontmostApplication
+        let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
+        guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let launched = app.launchDate else { return nil }
+        let candidate = try? select().get()
+        let target = candidate.flatMap { target in
+            target.processID == app.processIdentifier && target.processLaunchedAt == launched && target.bundleID == bundle ? target : nil
+        }
+        return .init(application: app.localizedName ?? bundle, bundleID: bundle, processID: app.processIdentifier,
+                     launchedAt: launched, screenshotTarget: target)
+    }
     func select() -> Result<SceneTarget, SceneCaptureFailure> {
         guard CGPreflightScreenCaptureAccess() else { return .failure(.permissionDenied) }
         let foreground = NSWorkspace.shared.frontmostApplication

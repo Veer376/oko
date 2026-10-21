@@ -2,22 +2,22 @@ import AppKit
 import SwiftUI
 
 enum SidePanelCommand: Equatable, Identifiable, Sendable {
-    case context, image, file
+    case context, screenshot, image, file
     case skill(CodexSkill)
-    static let allCases: [Self] = [.context, .image, .file]
+    static let allCases: [Self] = [.context, .screenshot, .image, .file]
     var rawValue: String {
-        switch self { case .context: "context"; case .image: "image"; case .file: "file"; case .skill(let skill): skill.name }
+        switch self { case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .skill(let skill): skill.name }
     }
     var id: String { if case .skill(let skill) = self { return "skill:" + skill.path }; return rawValue }
     var title: String { "/" + rawValue }
     var detail: String {
         switch self {
-        case .context: "Capture the current window"; case .image: "Attach an image"; case .file: "Attach a file reference"
+        case .context: "Attach focused-field context and screenshot path"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
         case .skill(let skill): skill.description + " · " + skill.path
         }
     }
     var icon: String {
-        switch self { case .context: "macwindow"; case .image: "photo"; case .file: "paperclip"; case .skill: "sparkles" }
+        switch self { case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .skill: "sparkles" }
     }
     static func matching(_ text: String, skills: [CodexSkill] = []) -> [Self] {
         guard text.hasPrefix("/"), !text.contains(where: \.isWhitespace) else { return [] }

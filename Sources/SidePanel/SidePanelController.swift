@@ -6,6 +6,8 @@ import MarkdownUI
 struct SidePanelActions {
     var onSend: () -> Void = {}
     var onAddContext: () -> Void = {}
+    var onAddScreenshot: () -> Void = {}
+    var onContextAccessibility: () -> Void = {}
     var onNewConversation: () -> Void = {}
     var onStop: () -> Void = {}
     var onResumeQueue: () -> Void = {}
@@ -30,6 +32,7 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var contentFocus: ConversationContentFocus = .none
     @Published private(set) var voice = VoiceDisplay()
     @Published private(set) var voiceScene: SceneEvidence?
+    @Published private(set) var voiceContext: CodexAttachment?
     @Published var compactPreviewOpen = false
     @Published var compactVisible = false
     @Published var visible = false
@@ -45,6 +48,7 @@ final class SidePanelPresentation: ObservableObject {
         if self.agent != agent { self.agent = agent }
     }
     func setFocus(_ focus: ConversationContentFocus) { contentFocus = focus }
+    func updateVoiceContext(_ attachment: CodexAttachment?) { if voiceContext != attachment { voiceContext = attachment } }
     func updateVoiceScene(_ evidence: SceneEvidence?) { if voiceScene != evidence { voiceScene = evidence } }
     func updateVoice(_ display: VoiceDisplay) {
         // Provider dismissal does not dismiss the interaction's visible result.

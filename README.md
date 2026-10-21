@@ -70,9 +70,9 @@ Companion uses its own `~/Library/Application Support/MacVoiceCompanion/Codex/co
 
 ![Rendered M2 answer overlay](docs/assets/pill-m2-preview.png)
 
-## Window context — stage 1
+## Invocation context
 
-Voice captures one external window at shortcut press and carries that scene through transcription and queueing. Composer screenshots are explicitly attached; a combined voice/composer submission preserves each separate scene. **Attach window screenshot to Codex** defaults on; **Allow Screen Recording…** requests permission only on your action. Captured PNGs are actual image inputs. Failures report unavailable context without substituting another window. The separate MCP backend provides selected-app AX/native actions and authorized existing-Chrome DOM control; its integration and acceptance limits are documented in [COMPUTER_USE_MCP.md](docs/COMPUTER_USE_MCP.md). See [the current contract and signed-app acceptance checklist](docs/SCENE_CAPTURE.md); automated regressions do not establish native capture or model accuracy.
+Voice context and `/context` attach bounded focused-field/selection evidence and a saved screenshot path. Source identity is selected before presentation; focus and image acquisition times are independent and explicit. `/screenshot` attaches actual image pixels. Context is historical evidence, not an editing handle; existing computer-use tools acquire fresh action references. See [the context contract](docs/WINDOW_CONTEXT.md) and [explicit screenshot behavior](docs/SCENE_CAPTURE.md). Signed slash-command capture passed for a native text-view fixture and Chrome New Tab, including selected Unicode text. Electron, broader editor/shortcut coverage and editing compatibility remain unverified.
 
 See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).
 

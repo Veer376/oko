@@ -50,6 +50,7 @@ final class SidePanelComposerModel: ObservableObject {
     private let store: any AttachmentStoring
     private var scene: SceneCaptureLease?
     private var sceneResolution: Task<Void, Never>?
+    private var contextCapture: (id: UUID, task: Task<CodexAttachment, Error>)?
     private var attachmentLeases: [AttachmentLease] = []
     private var generation = UUID()
     private var pendingImports = 0
@@ -66,6 +67,7 @@ final class SidePanelComposerModel: ObservableObject {
 
     /// Capture at the user gesture, before a picker/provider callback can suspend.
     var draftID: UUID { generation }
+    var contextStore: any AttachmentStoring { store }
 
     func selectSkill(_ skill: CodexSkill) {
         guard skill.enabled else { error = "This skill is disabled: \(skill.name)"; return }
@@ -78,6 +80,7 @@ final class SidePanelComposerModel: ObservableObject {
         let draft = SidePanelDraft(text: text, scene: scene, context: context, attachments: attachmentLeases,
                                   skills: skills, additionalScenes: additionalScenes, additionalContext: additionalContext)
         generation = UUID(); sceneResolution?.cancel(); sceneResolution = nil
+        contextCapture?.task.cancel(); contextCapture = nil
         cancelVoiceAppend(); finishPreparationWaiters(false); clearAdditional(discard: false)
         recoverableVoiceID = nil
         text = ""; scene = nil; context = nil; attachmentLeases = []; attachments = []; skills = []
@@ -137,6 +140,48 @@ final class SidePanelComposerModel: ObservableObject {
         attachmentLeases.first { $0.attachment.id == id }?.discard()
         attachmentLeases.removeAll { $0.attachment.id == id }
         attachments.removeAll { $0.id == id }
+    }
+
+    /// Mark pending input synchronously at the gesture; Send cannot overtake
+    /// the task's first actor hop. Resolution stays owned by this draft generation.
+    @discardableResult
+    func beginContextCapture(_ source: WindowContextSource?, invokedAt: Date = Date(),
+                             capturer: any WindowContextCapturing = NativeWindowContext()) -> Task<Void, Never> {
+        guard canEdit else { return Task {} }
+        let token = generation, request = UUID(), store = store
+        contextCapture?.task.cancel()
+        let task = Task { try await store.stageContext(source, invokedAt: invokedAt, capturer: capturer) }
+        contextCapture = (request, task); beginImport()
+        return Task { [self] in
+            defer {
+                if contextCapture?.id == request { contextCapture = nil }
+                finishImport(generation: token, cancelled: false)
+            }
+            do {
+                let attachment = try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+                guard generation == token, contextCapture?.id == request, !Task.isCancelled else { await store.discard(attachment.id); return }
+                for old in attachmentLeases.filter({ $0.attachment.context != nil }) { old.discard() }
+                attachmentLeases.removeAll { $0.attachment.context != nil }; attachments.removeAll { $0.context != nil }
+                append(attachment)
+            } catch {
+                guard generation == token, contextCapture?.id == request, !Task.isCancelled else { return }
+                self.error = error.localizedDescription; importFailure = self.error
+            }
+        }
+    }
+
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date = Date(),
+                      capturer: any WindowContextCapturing = NativeWindowContext()) async {
+        let task = beginContextCapture(source, invokedAt: invokedAt, capturer: capturer)
+        await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+
+    @discardableResult
+    func recoverVoiceContext(_ lease: AttachmentLease, invocationID: UUID) -> Bool {
+        guard recoverableVoiceID == invocationID, voiceAppend == nil else { return false }
+        recoverableVoiceID = nil
+        attachmentLeases.append(lease); attachments.append(lease.attachment)
+        return true
     }
 
     func stageFiles(_ files: [URL], draftID: UUID? = nil) async {
@@ -213,6 +258,7 @@ final class SidePanelComposerModel: ObservableObject {
     func reset() {
         cancelVoiceAppend(); finishPreparationWaiters(false)
         generation = UUID(); importFailure = nil; recoverableVoiceID = nil
+        contextCapture?.task.cancel(); contextCapture = nil
         clearAdditional(discard: true)
         removeScene(); attachmentLeases.forEach { $0.discard() }
         attachmentLeases = []; attachments = []; skills = []; text = ""; error = nil
@@ -350,5 +396,5 @@ final class SidePanelComposerModel: ObservableObject {
         switch evidence { case .captured(let capture): capture.id; case .unavailable(let id, _, _, _): id }
     }
 
-    deinit { sceneResolution?.cancel(); additionalResolution.values.forEach { $0.cancel() } }
+    deinit { contextCapture?.task.cancel(); sceneResolution?.cancel(); additionalResolution.values.forEach { $0.cancel() } }
 }

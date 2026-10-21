@@ -20,7 +20,7 @@ struct CompactConversationView: View {
                             Text(presentation.voice.title).font(SidePanelTokens.caption)
                         }
                         if !presentation.voice.transcript.isEmpty {
-                            message(.init(id: "voice", itemID: "voice", kind: .user, text: presentation.voice.transcript, scene: presentation.voiceScene))
+                            message(.init(id: "voice", itemID: "voice", kind: .user, text: presentation.voice.transcript, attachments: [presentation.voiceContext].compactMap { $0 }, scene: presentation.voiceScene))
                         }
                         if let warning = presentation.voice.warning { SidePanelErrorText(text: warning) }
                     } else if items.isEmpty {

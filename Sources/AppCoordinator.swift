@@ -97,10 +97,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var attachWindowContext = UserDefaults.standard.object(forKey: "attachWindowContext") as? Bool ?? true {
         didSet { UserDefaults.standard.set(attachWindowContext, forKey: "attachWindowContext") }
     }
-    @Published private(set) var sceneContextMessage = "Window screenshots attach to requests when Screen Recording is allowed."
+    @Published private(set) var sceneContextMessage = "Focused-field context attaches to voice requests; screenshots are saved as paths."
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
-    private let recordingScene = RecordingSceneBinding()
+    private let recordingContext = RecordingContextBinding()
     private let panelComposer = SidePanelComposerModel()
     private var panelDrafts: [UUID: SidePanelDraft] = [:]
     private var skillsTask: Task<Void, Never>?
@@ -126,6 +126,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var panelActions = SidePanelActions(
         onSend: { [weak self] in self?.submitPanelDraft() },
         onAddContext: { [weak self] in self?.addPanelContext() },
+        onAddScreenshot: { [weak self] in self?.addPanelScreenshot() },
+        onContextAccessibility: { [weak self] in self?.showComputerUsePermissions() },
         onNewConversation: { [weak self] in self?.newConversation() },
         onStop: { [weak self] in self?.stopAnswer() },
         onResumeQueue: { [weak self] in self?.resumeCodexQueue() },
@@ -139,7 +141,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         onClose: { [weak self] in self?.hideConversation() }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation)
-    private var latestSceneID: UUID?
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -262,12 +263,12 @@ final class AppCoordinator: NSObject, ObservableObject {
                 panelComposer.updateVoiceAppend(id, display: next.transcript, finalizing: next.phase == .finalizing)
             }
             if next.phase == .failed || (next.phase == .idle && voiceSubmissionTask == nil) {
-                panelComposer.cancelVoiceAppend(); recordingScene.cancel()
+                panelComposer.cancelVoiceAppend(); recordingContext.cancel(); panelPresentation.updateVoiceContext(nil)
             }
             refreshOverlay()
         }
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
-            guard let self, let request = recordingScene.take(id) else { return }
+            guard let self, let request = recordingContext.take(id) else { return }
             acceptVoiceTranscript(text, request: request)
         }
         let controller: any VoiceInteractionHandling
@@ -352,13 +353,21 @@ final class AppCoordinator: NSObject, ObservableObject {
         // asynchronous audio/transcription. Capture never delays mic startup.
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
         panelComposer.cancelVoiceAppend()
-        recordingScene.cancel()
-        let scene = beginScene()
+        recordingContext.cancel()
+        let invocationID = UUID()
+        let source = attachWindowContext ? sceneTracker.contextSource() : nil
+        let context = attachWindowContext ? InvocationContextLease(source: source, store: panelComposer.contextStore) { [weak self] attachment, error in
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID,
+                  panelPresentation.contentFocus == .voice(invocationID) else { return }
+            panelPresentation.updateVoiceContext(attachment)
+            sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
+        } : nil
+        sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
         agent.prepare()
         pillIdle.beginInteraction()
-        narrationPolicy.voiceInvoked(scene.id)
-        panelPresentation.setFocus(.voice(scene.id)); panelPresentation.updateVoiceScene(nil)
-        if presentationState.mode == .expanded { _ = panelComposer.beginVoiceAppend(scene.id) }
+        narrationPolicy.voiceInvoked(invocationID)
+        panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
+        if presentationState.mode == .expanded { _ = panelComposer.beginVoiceAppend(invocationID) }
         presentationState.voiceInvoked(); applyPresentation(focusComposer: false)
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
@@ -367,7 +376,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             trigger: manualRecording ? .menu : .shortcut
         )
         activeTrace = trace
-        trace.bindScene(scene.id)
+        trace.bindScene(invocationID)
         refreshOverlay()
         trace.event(manualRecording ? .manualStart : .shortcutPressed)
         voice.setTrace(trace)
@@ -376,8 +385,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         agent.dismiss()
         voice.press()
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
-            recordingScene.bind(id, scene: scene, trace: trace)
-        } else { scene.discard() }
+            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace)
+        } else { context?.discard() }
         holdLimitTask?.cancel()
         holdLimitTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(WAVEncoding.maxSeconds))
@@ -406,8 +415,8 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func reset() {
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil; panelComposer.cancelVoiceAppend()
-        recordingScene.cancel()
-        latestSceneID = nil
+        recordingContext.cancel()
+        panelPresentation.updateVoiceContext(nil)
         if shortcutHeld {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
         }
@@ -460,22 +469,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
             : "Allow Companion in System Settings → Privacy & Security → Screen Recording, then retry."
     }
-    private func beginScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil) -> SceneCaptureLease {
-        let selected = attachWindowContext ? (target ?? sceneTracker.select()) : .failure(.disabled)
-        let lease = SceneCaptureLease(target: selected, capturer: NativeWindowCapture(), store: sceneStore, diagnostics: .shared) { [weak self] id, evidence in
-            guard let self else { return }
-            if narrationPolicy.latestVoice == id { panelPresentation.updateVoiceScene(evidence) }
-            guard latestSceneID == id else { return }
-            sceneContextMessage = evidence.summary
-        }
-        latestSceneID = lease.id
-        switch selected {
-        case .success(let target): sceneContextMessage = "Capturing window: \(target.application) · \(target.title)"
-        case .failure(let reason): sceneContextMessage = reason.message
-        }
-        return lease
-    }
-
     func copyInteractionTrace() {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -538,40 +531,43 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
         }
     }
-    private func acceptVoiceTranscript(_ text: String, request: RecordingSceneBinding.Request) {
-        let id = request.scene.id
-        guard !isQuitting, narrationPolicy.latestVoice == id, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            request.scene.discard(); panelComposer.cancelVoiceAppend(id); refreshOverlay(); return
-        }
-        if panelComposer.voiceAppend?.invocationID == id {
-            let draftPreview = panelComposer.context
-            let draftAdditionalPreviews = panelComposer.additionalContext
-            voiceSubmissionTask = Task { [weak self] in
-                guard let self else { request.scene.discard(); return }
-                var transferred = false
-                defer {
-                    if !transferred {
-                        if Task.isCancelled || narrationPolicy.latestVoice != id ||
-                           !panelComposer.recoverVoiceScene(request.scene, invocationID: id) { request.scene.discard() }
-                        if narrationPolicy.latestVoice == id { panelPresentation.updateVoiceScene(nil) }
-                    }
-                    if narrationPolicy.latestVoice == id { voiceSubmissionTask = nil; refreshOverlay() }
+    private func acceptVoiceTranscript(_ text: String, request: RecordingContextBinding.Request) {
+        voiceSubmissionTask = Task { [weak self] in
+            guard let self else { request.context?.discard(); return }
+            let attachment = await request.context?.take()
+            let id = request.invocationID
+            guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
+                  !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                attachment?.discard(); panelComposer.cancelVoiceAppend(id)
+                if narrationPolicy.latestVoice == id { voiceSubmissionTask = nil }
+                return
+            }
+            var transferred = false
+            defer {
+                if !transferred, let attachment {
+                    if Task.isCancelled || narrationPolicy.latestVoice != id ||
+                       !panelComposer.recoverVoiceContext(attachment, invocationID: id) { attachment.discard() }
                 }
+                if narrationPolicy.latestVoice == id {
+                    voiceSubmissionTask = nil; panelPresentation.updateVoiceContext(nil); refreshOverlay()
+                }
+            }
+            if panelComposer.voiceAppend?.invocationID == id {
+                let draftPreview = panelComposer.context, additional = panelComposer.additionalContext
                 _ = await panelComposer.finishVoiceAppend(id, text: text) { submission in
                     guard !self.isQuitting, self.narrationPolicy.latestVoice == id else {
                         submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }; return
                     }
-                    let extras = [submission.scene].compactMap { $0 } + submission.additionalScenes
-                    if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: request.scene,
-                        attachments: submission.attachments, preview: self.panelPresentation.voiceScene, skills: submission.skills,
-                        additionalScenes: extras, additionalPreviews: [draftPreview].compactMap { $0 } + draftAdditionalPreviews, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
+                    if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
+                        attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
+                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
+            } else if let submitted = agent.submit(text, trace: request.trace,
+                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy) {
+                transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
-        } else if let submitted = agent.submit(text, trace: request.trace, scene: request.scene,
-                                              preview: panelPresentation.voiceScene, origin: .voice(id), controlPolicy: nextControlPolicy) {
-                panelPresentation.setFocus(.submission(submitted))
         }
     }
 
@@ -626,6 +622,11 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     func stopAnswer() {
         pillIdle.beginInteraction()
+        // Context may still be preparing before the agent owns a turn.
+        // Stop must fence that handoff as well as the active agent operation.
+        voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
+        recordingContext.cancel(); panelComposer.cancelVoiceAppend(); panelPresentation.updateVoiceContext(nil)
+        if case .voice = panelPresentation.contentFocus { panelPresentation.setFocus(.none) }
         stopSpeech()
         agent.interrupt()
         refreshOverlay()
@@ -700,6 +701,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func addPanelContext() {
+        guard panelComposer.canEdit else { return }
+        panelComposer.beginContextCapture(sceneTracker.contextSource())
+    }
+    private func addPanelScreenshot() {
         guard panelComposer.canEdit else { return }
         panelComposer.setScene(makePanelScene(explicit: true))
     }

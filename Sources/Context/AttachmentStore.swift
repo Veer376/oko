@@ -18,8 +18,15 @@ enum AttachmentFailure: Error, LocalizedError, Sendable, Equatable {
 protocol AttachmentStoring: Sendable {
     func stageFile(_ source: URL, createdAt: Date) async throws -> CodexAttachment
     func stageImage(_ data: Data, createdAt: Date) async throws -> CodexAttachment
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> CodexAttachment
     func discard(_ id: UUID) async
     func release(_ id: UUID) async
+}
+
+extension AttachmentStoring {
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> CodexAttachment {
+        throw AttachmentFailure.unavailable
+    }
 }
 
 /// Owns immutable copies; draft and queued leases pin their UUID directories.
@@ -62,6 +69,44 @@ actor AttachmentStore: AttachmentStoring {
         return try saveImage(image, name: "Pasted image.png", createdAt: createdAt)
     }
 
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> CodexAttachment {
+        let capture: WindowContextCapture
+        do { capture = try await capturer.capture(source, invokedAt: invokedAt) }
+        catch {
+            try Task.checkCancellation()
+            if error is CancellationError { throw error }
+            var packet = WindowContextPacket(source: source, invokedAt: invokedAt)
+            packet.axStatus = "captureFailed"; packet.screenshotStatus = "captureFailed"
+            packet.warnings = ["Context acquisition failed; no prior observation substituted."]
+            capture = .init(packet: packet)
+        }
+        try Task.checkCancellation()
+        guard capture.packet.source == source else { throw AttachmentFailure.unavailable }
+        return try saveBundle(name: "Context · " + (source?.application ?? "unavailable"), kind: .file,
+                              createdAt: invokedAt, filename: "snapshot.json") { path in
+            var packet = capture.packet
+            packet.snapshotPath = path.path
+            packet.nodesPath = path.deletingLastPathComponent().appendingPathComponent("nodes.json").path
+            if let image = capture.image {
+                let imageURL = path.deletingLastPathComponent().appendingPathComponent("window.png")
+                try image.png.write(to: imageURL, options: .atomic)
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: imageURL.path)
+                packet.screenshotPath = imageURL.path
+                packet.screenshotStatus = "captured"; packet.imageWidth = image.width; packet.imageHeight = image.height
+                packet.imageCapturedAt = WindowContextPacket.timestamp(image.capturedAt)
+            }
+            let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
+            try encoder.encode(packet.json).write(to: path, options: .atomic)
+            let diagnostics = path.deletingLastPathComponent().appendingPathComponent("diagnostics.json")
+            try encoder.encode(packet).write(to: diagnostics, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: diagnostics.path)
+            let nodes = path.deletingLastPathComponent().appendingPathComponent("nodes.json")
+            try encoder.encode(capture.nodes).write(to: nodes, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: nodes.path)
+            return packet
+        }
+    }
+
     private func orientedImage(_ source: CGImageSource) -> CGImage? {
         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? NSNumber,
@@ -85,29 +130,39 @@ actor AttachmentStore: AttachmentStoring {
 
     private func save(name: String, kind: CodexAttachment.Kind, createdAt: Date,
                       write: (URL) throws -> Void) throws -> CodexAttachment {
+        let suffix = (name as NSString).pathExtension
+        let filename = kind == .image ? "image.png" : "file" + (suffix.isEmpty || suffix.utf8.count > 32 ? "" : "." + suffix)
+        return try saveBundle(name: name, kind: kind, createdAt: createdAt, filename: filename) { path in
+            try write(path); return nil
+        }
+    }
+
+    private func saveBundle(name: String, kind: CodexAttachment.Kind, createdAt: Date, filename: String,
+                            write: (URL) throws -> WindowContextPacket?) throws -> CodexAttachment {
         try Task.checkCancellation()
         let manager = FileManager.default, id = UUID()
         try manager.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         prune(now: createdAt)
-        let directory = root.appendingPathComponent(id.uuidString, isDirectory: true)
+        let directory = root.appendingPathComponent(id.uuidString)
         try manager.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         do {
-            let suffix = (name as NSString).pathExtension
-            let filename = kind == .image ? "image.png" : "file" + (suffix.isEmpty || suffix.utf8.count > 32 ? "" : "." + suffix)
             let path = directory.appendingPathComponent(filename)
-            try write(path)
+            let packet = try write(path)
             try Task.checkCancellation()
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path.path)
-            let attachment = CodexAttachment(id: id, name: name, path: path.path, kind: kind, createdAt: createdAt)
+            let attachment = CodexAttachment(id: id, name: name, path: path.path, kind: kind, createdAt: createdAt, context: packet)
             let manifest = directory.appendingPathComponent("manifest.json")
             try JSONEncoder().encode(attachment).write(to: manifest, options: .atomic)
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: manifest.path)
             pins.insert(id)
+            if let packet {
+                let byteCount = CodexAttachment.inputItems([attachment]).compactMap { $0["text"].string }.reduce(0) { $0 + $1.utf8.count }
+                var context = DiagnosticStore.shared.context(); context.sceneID = id
+                DiagnosticStore.shared.emit("contextAttachmentStored", subsystem: .scene, context: context,
+                                            details: .init(durationMS: packet.durationMS, byteCount: byteCount))
+            }
             return attachment
-        } catch {
-            try? manager.removeItem(at: directory)
-            throw error
-        }
+        } catch { try? manager.removeItem(at: directory); throw error }
     }
 
     func discard(_ id: UUID) {

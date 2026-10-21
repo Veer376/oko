@@ -68,17 +68,42 @@ struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
     let kind: Kind
     let createdAt: Date
 
+    var context: WindowContextPacket? = nil
+
     static let metadataPrefix = "Attached files metadata:\n"
     static func inputItems(_ attachments: [Self]) -> [CodexJSON] {
         guard !attachments.isEmpty else { return [] }
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-        let data = (try? encoder.encode(attachments)) ?? Data()
+        let metadata = attachments.map { attachment -> CodexJSON in
+            var value: [String: CodexJSON] = [
+                "id": .string(attachment.id.uuidString), "name": .string(attachment.name),
+                "path": .string(attachment.path), "kind": .string(attachment.kind.rawValue),
+                "createdAt": .number(attachment.createdAt.timeIntervalSinceReferenceDate)
+            ]
+            if let context = attachment.context { value["context"] = context.json }
+            return .object(value)
+        }
+        let data = (try? encoder.encode(metadata)) ?? Data()
         var items: [CodexJSON] = [.object(["type": .string("text"),
             "text": .string(metadataPrefix + String(decoding: data, as: UTF8.self))])]
         items += attachments.filter { $0.kind == .image }.map {
             .object(["type": .string("localImage"), "path": .string($0.path)])
         }
         return items
+    }
+}
+
+extension CodexAttachment {
+    private enum CodingKeys: String, CodingKey { case id, name, path, kind, createdAt, context }
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id); name = try values.decode(String.self, forKey: .name)
+        path = try values.decode(String.self, forKey: .path); kind = try values.decode(Kind.self, forKey: .kind)
+        createdAt = try values.decode(Date.self, forKey: .createdAt)
+        if !values.contains(.context) { context = nil }
+        else if try values.decodeNil(forKey: .context) { context = nil }
+        else if let legacy = try? values.decode(WindowContextPacket.self, forKey: .context) { context = legacy }
+        else { context = try values.decode(WindowContextEvidence.self, forKey: .context).packet }
     }
 }
 

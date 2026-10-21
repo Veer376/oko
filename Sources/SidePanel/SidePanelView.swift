@@ -170,7 +170,7 @@ struct SidePanelView: View {
                 VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
                     Text("Draft context").font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     SidePanelSceneCard(scene: context, onPreview: { preview = $0 },
-                        onRefresh: composer.canEdit ? actions.onAddContext : nil,
+                        onRefresh: composer.canEdit ? actions.onAddScreenshot : nil,
                         onRemove: composer.canEdit ? { composer.removeScene() } : nil, onAllow: actions.onAllowScreenRecording)
                 }
             }
@@ -179,6 +179,9 @@ struct SidePanelView: View {
                     Text("Voice context").font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     SidePanelSceneCard(scene: scene, onPreview: { preview = $0 })
                 }
+            }
+            if transientVoice, let attachment = presentation.voiceContext {
+                SidePanelAttachmentCard(attachment: attachment, onPreview: { preview = $0 })
             }
             ForEach(composer.additionalContext) { evidence in
                 VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
@@ -201,7 +204,7 @@ struct SidePanelView: View {
                     HStack(spacing: SidePanelTokens.smallGap) {
                         ForEach(composer.attachments) { attachment in
                             SidePanelAttachmentCard(attachment: attachment, onPreview: { preview = $0 },
-                                onRemove: { composer.removeAttachment(attachment.id) }).disabled(!composer.canEdit)
+                                onRemove: { composer.removeAttachment(attachment.id) }, onAccessibility: actions.onContextAccessibility).disabled(!composer.canEdit)
 
                         }
                     }.padding(.vertical, SidePanelTokens.lineWidth)
@@ -249,6 +252,7 @@ struct SidePanelView: View {
                 HStack(spacing: SidePanelTokens.gap) {
                     Menu {
                         Button("Capture window context", action: actions.onAddContext)
+                        Button("Attach screenshot", action: actions.onAddScreenshot)
                         Button("Attach image…") { pickFiles(imagesOnly: true) }
                         Button("Attach file…") { pickFiles(imagesOnly: false) }
                         Button("Refresh skills", action: actions.onLoadSkills)
@@ -325,6 +329,7 @@ struct SidePanelView: View {
         composer.text = ""
         switch command {
         case .context: actions.onAddContext()
+        case .screenshot: actions.onAddScreenshot()
         case .image: pickFiles(imagesOnly: true)
         case .file: pickFiles(imagesOnly: false)
         case .skill(let skill): composer.selectSkill(skill)

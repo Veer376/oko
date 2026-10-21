@@ -1,0 +1,455 @@
+import Foundation
+import ApplicationServices
+import XCTest
+@testable import MacVoiceCompanion
+
+private func invocationSource(_ pid: Int32 = 42) -> WindowContextSource {
+    .init(application: "Fixture", bundleID: "fixture.app", processID: pid, launchedAt: Date(timeIntervalSince1970: 10))
+}
+private struct FixedInvocationCapture: WindowContextCapturing {
+    var image = true
+    var status = "captured"
+    func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
+        var packet = WindowContextPacket(source: source, invokedAt: invokedAt)
+        packet.axStatus = status; packet.focusQueryStatus = "available"; packet.windowMembershipStatus = "ancestorWindow"
+        packet.focusedField = .init(signature: .init(role: "AXTextArea", identifier: "fixture.editor"),
+            text: .init(status: "available", text: "Original selection", startUTF16: 0),
+            selection: .init(status: "selected", startUTF16: 9, lengthUTF16: 9, text: "selection"))
+        packet.axStartedAt = WindowContextPacket.timestamp(invokedAt); packet.axEndedAt = packet.axStartedAt
+        packet.screenshotStatus = image ? "captured" : "permissionDenied"
+        return .init(packet: packet, image: image ? .init(png: Data([1,2,3]), width: 800, height: 600, capturedAt: invokedAt) : nil)
+    }
+}
+private struct FailedInvocationCapture: WindowContextCapturing {
+    func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
+        throw CocoaError(.fileReadUnknown)
+    }
+}
+
+private actor HeldInvocationCapture: WindowContextCapturing {
+    private var waiter: CheckedContinuation<WindowContextCapture, Error>?
+    private var source: WindowContextSource?
+    private var date = Date(timeIntervalSince1970: 0)
+    var started: Bool { waiter != nil }
+    func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
+        self.source = source; date = invokedAt
+        return try await withCheckedThrowingContinuation { waiter = $0 }
+    }
+    func complete() async throws {
+        let result = try await FixedInvocationCapture().capture(source, invokedAt: date)
+        waiter?.resume(returning: result); waiter = nil
+    }
+}
+
+/// Fake OS responses, not a preconstructed capture: the production reader must
+/// query focus, prove membership, extract UTF-16 selection and reject changes.
+private final class FixtureContextAXAccess: ContextAXAccess {
+    let app = AXUIElementCreateApplication(4200)
+    let window = AXUIElementCreateApplication(4201)
+    let editor = AXUIElementCreateApplication(4202)
+    let otherWindow = AXUIElementCreateApplication(4203)
+    var isTrusted = true
+    var uptime: TimeInterval = 0
+    var processAlive = true
+    var quartzStates = ["unchanged"]
+    var title = "New Tab - Google Chrome - Profile"
+    var bounds = CGRect(x: 109, y: 29, width: 1171, height: 803)
+    var value = "Context probe: replace these words."
+    var selectedText = "replace these words."
+    var range = NSRange(location: 15, length: 20)
+    var focusAvailable = true
+    var windowFallback = false
+    var duplicateWindow = false
+    var foreignMembership = false
+    var missingWindowRelationship = false
+    var missingParentRelationship = false
+    var protectedField = false
+    var partialTree = false
+    var changeSelection = false
+    var selectionAvailable = true
+    var selectedTextAvailable = true
+    var manualEnabled = false
+    var manualResult = AXError.attributeUnsupported
+    var onWait: (() -> Void)?
+    private(set) var waits = 0
+    private(set) var optIns = 0
+    private(set) var focusReads = 0
+    private(set) var selectionReads = 0
+    private(set) var editorTextReads = 0
+
+    func source() -> WindowContextSource {
+        let target = SceneTarget(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10), bundleID: "com.google.Chrome",
+                                 application: "Google Chrome", windowID: 370, title: "New Tab", bounds: .init(x: 109, y: 29, width: 1171, height: 803))
+        return .init(application: "Google Chrome", bundleID: "com.google.Chrome", processID: 42,
+                     launchedAt: target.processLaunchedAt, screenshotTarget: target)
+    }
+    func processMatches(_ source: WindowContextSource) -> Bool { processAlive }
+    func application(_ processID: Int32) -> AXUIElement { app }
+    func invocationWindowStatus(_ target: SceneTarget) -> String {
+        if quartzStates.count > 1 { return quartzStates.removeFirst() }
+        return quartzStates[0]
+    }
+    func settable(_ node: AXUIElement, _ name: String) -> Bool? { CFEqual(node, editor) ? true : nil }
+    func requestManualAccessibility(_ app: AXUIElement) -> AXError { optIns += 1; return manualResult }
+    func waitForAccessibility() { waits += 1; uptime += 0.05; onWait?() }
+
+    func attribute(_ node: AXUIElement, _ name: String) -> (value: CFTypeRef?, error: AXError) {
+        func available(_ value: CFTypeRef) -> (value: CFTypeRef?, error: AXError) { (value, .success) }
+        if CFEqual(node, app) {
+            switch name {
+            case kAXRoleAttribute: return available("AXApplication" as CFString)
+            case "AXManualAccessibility": return manualEnabled ? available(kCFBooleanTrue) : (nil, .attributeUnsupported)
+            case kAXFocusedWindowAttribute: return available(window)
+            case kAXWindowsAttribute: return available((duplicateWindow ? [window, otherWindow] : [window]) as CFArray)
+            case kAXFocusedUIElementAttribute:
+                focusReads += 1
+                return focusAvailable && !windowFallback ? available(editor) : (nil, .noValue)
+            default: return (nil, .attributeUnsupported)
+            }
+        }
+        if CFEqual(node, window) || CFEqual(node, otherWindow) {
+            switch name {
+            case kAXRoleAttribute: return available("AXWindow" as CFString)
+            case kAXTitleAttribute: return available(title as CFString)
+            case kAXPositionAttribute:
+                var point = bounds.origin
+                return available(AXValueCreate(.cgPoint, &point)!)
+            case kAXSizeAttribute:
+                var size = bounds.size
+                return available(AXValueCreate(.cgSize, &size)!)
+            case kAXChildrenAttribute: return partialTree ? (nil, .cannotComplete) : available([editor] as CFArray)
+            case kAXFocusedUIElementAttribute: return focusAvailable && windowFallback ? available(editor) : (nil, .noValue)
+            default: return (nil, .attributeUnsupported)
+            }
+        }
+        if CFEqual(node, editor) {
+            switch name {
+            case kAXRoleAttribute: return available((protectedField ? "AXSecureTextField" : "AXTextArea") as CFString)
+            case kAXPlaceholderValueAttribute: return available("Ask Google" as CFString)
+            case kAXWindowAttribute: return missingWindowRelationship ? (nil, .noValue) : available(foreignMembership ? otherWindow : window)
+            case kAXParentAttribute: return missingParentRelationship ? (nil, .noValue) : available(window)
+            case kAXValueAttribute: editorTextReads += 1; return available(value as CFString)
+            case kAXSelectedTextAttribute:
+                editorTextReads += 1
+                guard selectedTextAvailable else { return (nil, .noValue) }
+                return available((changeSelection && selectionReads > 1 ? "Context" : selectedText) as CFString)
+            case kAXSelectedTextRangeAttribute:
+                selectionReads += 1
+                guard selectionAvailable else { return (nil, .noValue) }
+                var selectedRange = changeSelection && selectionReads > 1 ? CFRange(location: 0, length: 7) : CFRange(location: range.location, length: range.length)
+                return available(AXValueCreate(.cfRange, &selectedRange)!)
+            default: return (nil, .attributeUnsupported)
+            }
+        }
+        return (nil, .attributeUnsupported)
+    }
+}
+
+@MainActor
+final class WindowContextTests: XCTestCase {
+    private func directory() throws -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("invocation-context-\(UUID())")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        return root
+    }
+    private func settle(_ predicate: @escaping @MainActor () async -> Bool) async {
+        for _ in 0..<300 {
+            if await predicate() { return }
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        XCTFail("Context fixture did not settle")
+    }
+    private func contents(_ root: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+    }
+    func testCanonicalPacketAgreesWithWireSavedEvidenceAndPreviewWithoutImageUpload() async throws {
+        let root = try directory(), store = AttachmentStore(root: root)
+        let attachment = try await store.stageContext(invocationSource(), invokedAt: Date(timeIntervalSince1970: 20), capturer: FixedInvocationCapture())
+        let packet = try XCTUnwrap(attachment.context)
+        let saved = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: URL(fileURLWithPath: attachment.path)))
+        XCTAssertEqual(saved, packet.json)
+        XCTAssertEqual(try JSONDecoder().decode(CodexJSON.self, from: Data(packet.prettyJSON.utf8)), saved)
+        let wire = CodexAttachment.inputItems([attachment])
+        XCTAssertEqual(wire.count, 1); XCTAssertEqual(wire[0]["type"].string, "text")
+        let text = try XCTUnwrap(wire[0]["text"].string)
+        let metadata = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
+        XCTAssertEqual(metadata.array[0]["context"], saved)
+        XCTAssertEqual(saved["live"], .bool(false)); XCTAssertEqual(saved["actionAuthority"], .bool(false))
+        XCTAssertEqual(saved["invokedAt"].string, "1970-01-01T00:00:20.000Z")
+        let restored = try JSONDecoder().decode([CodexAttachment].self, from: Data(text.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
+        XCTAssertEqual(restored.first?.id, attachment.id)
+        XCTAssertEqual(restored.first?.context?.json, packet.json)
+        let diagnosticsPath = URL(fileURLWithPath: attachment.path).deletingLastPathComponent().appendingPathComponent("diagnostics.json").path
+        let diagnostics = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: URL(fileURLWithPath: diagnosticsPath)))
+        XCTAssertEqual(diagnostics["focusQueryStatus"].string, "available")
+        XCTAssertEqual(saved["focusQueryStatus"], .null)
+        XCTAssertEqual(saved["durationMS"], .null)
+        XCTAssertEqual(saved["focusedField"]["field"]["selection"]["text"].string, "selection")
+        for path in [attachment.path, try XCTUnwrap(packet.screenshotPath), diagnosticsPath] {
+            XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int, 0o600)
+        }
+        print("Invocation fixture model metadata: \(text.utf8.count) UTF-8 bytes; not a token measurement")
+        await store.discard(attachment.id); XCTAssertTrue(contents(root).isEmpty)
+    }
+    func testSelectionBeyondPrefixPreservesOffsetsAndBothContextSides() {
+        let prefix = String(repeating: "a", count: 4000) + "😀", selected = "नमस्ते selection"
+        let text = prefix + selected + String(repeating: "z", count: 4000)
+        let range = NSRange(location: prefix.utf16.count, length: selected.utf16.count)
+        let selection = ContextTextFormatting.selection(value: text, selected: selected, range: range, protected: false)
+        XCTAssertEqual(selection.text, selected); XCTAssertEqual(selection.startUTF16, 4002)
+        let surrounding = ContextTextFormatting.surrounding(text, range: range, protected: false)
+        XCTAssertEqual(surrounding.text?.count, 1000); XCTAssertEqual(surrounding.afterText?.count, 1000)
+        XCTAssertEqual(surrounding.afterStartUTF16, prefix.utf16.count + selected.utf16.count)
+        XCTAssertTrue(surrounding.truncated)
+        XCTAssertTrue(surrounding.text?.hasSuffix("😀") == true)
+    }
+    func testSelectionStatesUnicodeAndProtectedContent() {
+        XCTAssertEqual(ContextTextFormatting.selection(value: "abc", selected: nil, range: nil, protected: false).status, "unavailable")
+        let caret = ContextTextFormatting.selection(value: "😀x", selected: nil, range: NSRange(location: 2, length: 0), protected: false)
+        XCTAssertEqual(caret.status, "caret"); XCTAssertEqual(caret.text, ""); XCTAssertEqual(caret.startUTF16, 2)
+        XCTAssertEqual(ContextTextFormatting.selection(value: "😀x", selected: nil, range: NSRange(location: 1, length: 1), protected: false).status, "invalidRange")
+        XCTAssertEqual(ContextTextFormatting.selection(value: nil, selected: nil, range: NSRange(location: NSNotFound, length: 0), protected: false).status, "invalidRange")
+        XCTAssertEqual(ContextTextFormatting.selection(value: "abc", selected: "z", range: NSRange(location: 0, length: 1), protected: false).status, "inconsistent")
+        XCTAssertNil(ContextTextFormatting.selection(value: "secret", selected: "secret", range: NSRange(location: 0, length: 6), protected: true).text)
+        XCTAssertNil(ContextTextFormatting.surrounding("secret", range: nil, protected: true).text)
+        let big = String(repeating: "😀", count: 7000)
+        let bounded = ContextTextFormatting.selection(value: big, selected: big, range: NSRange(location: 0, length: big.utf16.count), protected: false)
+        XCTAssertEqual(bounded.text?.count, 6000); XCTAssertEqual(bounded.lengthUTF16, 14000); XCTAssertTrue(bounded.truncated)
+    }
+    func testInvocationWindowComparisonTreatsTitleDifferencesAsInconclusive() {
+        let bounds = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = SceneTarget(processID: 42, processLaunchedAt: Date(), bundleID: "fixture.app", application: "Fixture",
+                                 windowID: 1, title: "Original", bounds: bounds)
+        XCTAssertNil(ContextTextFormatting.matchesInvocationWindow(target, title: "Different", bounds: bounds))
+        XCTAssertEqual(ContextTextFormatting.matchesInvocationWindow(target, title: "Original", bounds: bounds.offsetBy(dx: 1, dy: 0)), false)
+        XCTAssertEqual(ContextTextFormatting.matchesInvocationWindow(target, title: "Original", bounds: bounds), true)
+        XCTAssertNil(ContextTextFormatting.matchesInvocationWindow(nil, title: "Original", bounds: bounds))
+        XCTAssertNil(ContextTextFormatting.matchesInvocationWindow(target, title: "Original", bounds: nil))
+        let source = WindowContextSource(application: "Fixture", bundleID: "fixture.app", processID: 42,
+                                         launchedAt: Date(timeIntervalSince1970: 10), screenshotTarget: target)
+        let denied = WindowContextPacket(source: source, invokedAt: Date())
+        XCTAssertNil(denied.windowTitle); XCTAssertEqual(denied.screenshotWindowID, 1)
+        XCTAssertEqual(denied.json["window"]["status"].string, "unavailable")
+        XCTAssertEqual(denied.json["screenshot"]["window"]["title"].string, "Original")
+        XCTAssertEqual(denied.screenshotWindowAssociation, "unverified")
+        XCTAssertEqual(denied.json["source"]["screenshotTarget"], .null, "Internal acquisition target is not a model action handle")
+    }
+
+    private func readAX(_ fixture: FixtureContextAXAccess, cancellation: ContextCancellation = .init()) throws -> WindowContextCapture {
+        try ContextAXCaptureReader(access: fixture).read(fixture.source(), invokedAt: Date(timeIntervalSince1970: 20), cancellation: cancellation)
+    }
+    func testAXReaderCapturesChromeSelectionDespiteDifferentQuartzAndAXTitleForms() throws {
+        let fixture = FixtureContextAXAccess(), capture = try readAX(fixture), packet = capture.packet
+        XCTAssertEqual(packet.axStatus, "captured")
+        XCTAssertEqual(packet.focusedField?.signature.role, "AXTextArea")
+        XCTAssertEqual(packet.focusedField?.signature.placeholder, "Ask Google")
+        XCTAssertEqual(packet.focusedField?.selection.text, "replace these words.")
+        XCTAssertEqual(packet.focusedField?.selection.startUTF16, 15)
+        XCTAssertEqual(packet.focusedField?.selection.lengthUTF16, 20)
+        XCTAssertEqual(packet.windowTitle, fixture.title)
+        XCTAssertEqual(packet.invocationWindowTitle, "New Tab")
+        XCTAssertEqual(packet.screenshotWindowAssociation, "boundsMatchTitleDiffers")
+        XCTAssertEqual(packet.windowMembershipStatus, "windowAttribute")
+        XCTAssertGreaterThan(fixture.focusReads, 1)
+        XCTAssertFalse(capture.nodes.isEmpty)
+    }
+    func testAXReaderRejectsActualInvocationWindowSwitchBeforeOrDuringAcquisition() throws {
+        let before = FixtureContextAXAccess(); before.quartzStates = ["changed"]
+        let rejected = try readAX(before).packet
+        XCTAssertEqual(rejected.axStatus, "windowChanged"); XCTAssertNil(rejected.focusedField)
+        XCTAssertEqual(before.focusReads, 0)
+        XCTAssertEqual(rejected.windowTitle, before.title, "Do not overwrite the AX observation with Quartz metadata")
+        let during = FixtureContextAXAccess(); during.quartzStates = ["unchanged", "changed"]
+        let changed = try readAX(during)
+        XCTAssertEqual(changed.packet.axStatus, "sourceChanged"); XCTAssertNil(changed.packet.focusedField); XCTAssertTrue(changed.nodes.isEmpty)
+    }
+    func testAXReaderRejectsBoundsMismatchAndAmbiguousWindowsWithoutInferringFieldMembership() throws {
+        let mismatch = FixtureContextAXAccess(); mismatch.bounds.origin.x += 10
+        let packet = try readAX(mismatch).packet
+        XCTAssertEqual(packet.focusQueryStatus, "notQueried:boundsMismatch"); XCTAssertNil(packet.focusedField)
+        XCTAssertEqual(packet.windowBounds?.first, 119); XCTAssertEqual(packet.invocationWindowBounds?.first, 109)
+        let ambiguous = FixtureContextAXAccess(); ambiguous.duplicateWindow = true
+        XCTAssertEqual(try readAX(ambiguous).packet.focusQueryStatus, "notQueried:ambiguousWindow")
+        XCTAssertEqual(ambiguous.focusReads, 0)
+        let unverified = FixtureContextAXAccess(); unverified.missingWindowRelationship = true; unverified.missingParentRelationship = true
+        let noMembership = try readAX(unverified).packet
+        XCTAssertNil(noMembership.focusedField); XCTAssertEqual(noMembership.axStatus, "partial")
+        XCTAssertEqual(unverified.selectionReads, 0)
+        let foreign = FixtureContextAXAccess(); foreign.foreignMembership = true
+        XCTAssertEqual(try readAX(foreign).packet.windowMembershipStatus, "differentWindow")
+        XCTAssertEqual(foreign.selectionReads, 0)
+    }
+    func testAXReaderReportsMissingFocusAsPartialAndRestoresExplicitUnavailableReason() throws {
+        let fixture = FixtureContextAXAccess(); fixture.focusAvailable = false
+        let packet = try readAX(fixture).packet
+        XCTAssertEqual(packet.axStatus, "partial"); XCTAssertNil(packet.focusedField)
+        XCTAssertTrue(packet.warnings.contains { $0.contains("selected text was not captured") })
+        XCTAssertEqual(packet.json["focusedField"]["status"].string, "unavailable")
+        XCTAssertTrue(packet.json["focusedField"]["reason"].string?.contains("noValue") == true)
+        let restored = try JSONDecoder().decode(WindowContextEvidence.self, from: JSONEncoder().encode(packet.evidence)).packet
+        XCTAssertEqual(restored.json, packet.json)
+        XCTAssertEqual(fixture.waits, 0, "Unsupported opt-in must not add a materialization delay")
+    }
+    func testAXReaderRequestsModernAccessibilityAndWaitsForLazyFocusWithinBudget() throws {
+        let fixture = FixtureContextAXAccess(); fixture.focusAvailable = false; fixture.manualResult = .success
+        fixture.onWait = { [weak fixture] in fixture?.focusAvailable = true }
+        let packet = try readAX(fixture).packet
+        XCTAssertEqual(packet.accessibilityStatus, "requested"); XCTAssertEqual(fixture.optIns, 1); XCTAssertEqual(fixture.waits, 1)
+        XCTAssertEqual(packet.focusedField?.selection.text, "replace these words.")
+        let unavailable = FixtureContextAXAccess(); unavailable.focusAvailable = false; unavailable.manualResult = .success
+        let timedOut = try readAX(unavailable).packet
+        XCTAssertNil(timedOut.focusedField); XCTAssertEqual(timedOut.axStatus, "partial")
+        XCTAssertLessThanOrEqual(unavailable.waits, 21)
+        let enabled = FixtureContextAXAccess(); enabled.manualEnabled = true
+        _ = try readAX(enabled)
+        XCTAssertEqual(enabled.optIns, 0); XCTAssertEqual(enabled.waits, 0)
+    }
+    func testAXReaderCancellationStopsMaterializationAndNoPermissionsDoNotQueryAX() throws {
+        let fixture = FixtureContextAXAccess(), cancellation = ContextCancellation()
+        fixture.focusAvailable = false; fixture.manualResult = .success
+        fixture.onWait = { cancellation.cancel() }
+        XCTAssertThrowsError(try readAX(fixture, cancellation: cancellation)) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertEqual(fixture.waits, 1); XCTAssertEqual(fixture.focusReads, 1)
+        let denied = FixtureContextAXAccess(); denied.isTrusted = false
+        XCTAssertEqual(try readAX(denied).packet.axStatus, "permissionDenied")
+        XCTAssertEqual(denied.optIns, 0); XCTAssertEqual(denied.focusReads, 0)
+    }
+    func testAXReaderWindowFallbackAncestorMembershipProtectedAndChangedSelections() throws {
+        let fallback = FixtureContextAXAccess(); fallback.windowFallback = true; fallback.missingWindowRelationship = true
+        let packet = try readAX(fallback).packet
+        XCTAssertEqual(packet.focusQuerySource, "window"); XCTAssertEqual(packet.windowMembershipStatus, "ancestorWindow")
+        XCTAssertEqual(packet.focusedField?.selection.text, "replace these words.")
+        let protected = FixtureContextAXAccess(); protected.protectedField = true
+        let secured = try readAX(protected).packet
+        XCTAssertEqual(secured.focusedField?.selection.status, "protected"); XCTAssertNil(secured.focusedField?.text.text)
+        XCTAssertEqual(protected.editorTextReads, 0)
+        let changed = FixtureContextAXAccess(); changed.changeSelection = true
+        let rejected = try readAX(changed)
+        XCTAssertEqual(rejected.packet.axStatus, "fieldChanged"); XCTAssertNil(rejected.packet.focusedField); XCTAssertTrue(rejected.nodes.isEmpty)
+        let partial = FixtureContextAXAccess(); partial.partialTree = true
+        let truncated = try readAX(partial).packet
+        XCTAssertEqual(truncated.axStatus, "partial"); XCTAssertTrue(truncated.truncated)
+        XCTAssertEqual(truncated.focusedField?.selection.text, "replace these words.")
+    }
+    func testAXReaderExtractsUnicodeBeyondPrefixAndDistinguishesCaretFromUnavailableSelection() throws {
+        let unicode = FixtureContextAXAccess(), prefix = String(repeating: "a", count: 4000) + "😀"
+        unicode.value = prefix + "नमस्ते selection" + String(repeating: "z", count: 4000)
+        unicode.selectedText = "नमस्ते selection"; unicode.range = .init(location: prefix.utf16.count, length: unicode.selectedText.utf16.count)
+        unicode.selectedTextAvailable = false // Derive from the exact native range/value.
+        let field = try XCTUnwrap(readAX(unicode).packet.focusedField)
+        XCTAssertEqual(field.selection.text, unicode.selectedText); XCTAssertEqual(field.selection.startUTF16, 4002)
+        XCTAssertEqual(field.text.text?.count, 1000); XCTAssertEqual(field.text.afterText?.count, 1000)
+        let caret = FixtureContextAXAccess(); caret.range = .init(location: 15, length: 0); caret.selectedText = ""
+        XCTAssertEqual(try readAX(caret).packet.focusedField?.selection.status, "caret")
+        let unavailable = FixtureContextAXAccess(); unavailable.selectionAvailable = false; unavailable.selectedTextAvailable = false
+        let readable = try XCTUnwrap(readAX(unavailable).packet.focusedField)
+        XCTAssertEqual(readable.text.text, unavailable.value); XCTAssertEqual(readable.selection.status, "unavailable")
+        XCTAssertNil(readable.selection.text)
+    }
+    func testLegacyContextAttachmentStillDecodesAndNewMetadataRestoresTimelineContext() async throws {
+        let root = try directory(), store = AttachmentStore(root: root)
+        let attachment = try await store.stageContext(invocationSource(), invokedAt: Date(timeIntervalSince1970: 20), capturer: FixedInvocationCapture())
+        // Local manifest/history still carries acquisition data; old contexts have
+        // none of the new optional diagnostic fields and remain decodable.
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(attachment)) as? [String: Any])
+        var packet = try XCTUnwrap(legacy["context"] as? [String: Any])
+        for key in ["focusQuerySource", "focusQueryAttempts", "accessibilityStatus", "invocationWindowStatus", "invocationWindowTitle", "invocationWindowBounds", "restoredFocusReason"] { packet.removeValue(forKey: key) }
+        legacy["context"] = packet
+        let restoredLegacy = try JSONDecoder().decode(CodexAttachment.self, from: JSONSerialization.data(withJSONObject: legacy))
+        XCTAssertEqual(restoredLegacy.context?.focusedField?.selection.text, "selection")
+        let item: CodexJSON = .object(["id": .string("context-message"), "type": .string("userMessage"), "content": .array(CodexAttachment.inputItems([attachment]))])
+        let row = try XCTUnwrap(CodexTimelineProjection.item(item, turnID: "context-turn"))
+        XCTAssertEqual(row.attachments.first?.context?.json, attachment.context?.json)
+        await store.discard(attachment.id)
+    }
+
+    func testExcerptUsesUTF8BudgetAndSnapshotLocalIDs() {
+        let node = ContextAXNode(snapshotLocalID: "5", parentLocalID: nil, depth: 0, signature: .init(role: "AXTextArea"),
+                                 text: .init(status: "available", text: String(repeating: "न", count: 20)))
+        let result = ContextTextFormatting.excerpt([node], budget: 20)
+        XCTAssertTrue(result.1); XCTAssertLessThanOrEqual(result.0.utf8.count, 20)
+        XCTAssertTrue(ContextTextFormatting.excerpt([node]).0.contains("[snapshot:5]"))
+    }
+    func testCaptureGestureBlocksSendBeforeTheCaptureTaskStarts() async throws {
+        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root)), held = HeldInvocationCapture()
+        model.text = "Request"
+        let task = model.beginContextCapture(invocationSource(), capturer: held)
+        XCTAssertTrue(model.isPreparing); XCTAssertNil(model.takeSubmission())
+        await settle { await held.started }
+        try await held.complete(); await task.value
+        XCTAssertTrue(model.canSend)
+        model.reset(); await settle { self.contents(root).isEmpty }
+    }
+
+    func testNewestRefreshWinsAndResetDropsLateCapture() async throws {
+        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root))
+        let first = HeldInvocationCapture(), second = HeldInvocationCapture()
+        let a = Task { await model.stageContext(invocationSource(1), capturer: first) }
+        await settle { await first.started }
+        let b = Task { await model.stageContext(invocationSource(2), capturer: second) }
+        await settle { await second.started }
+        try await second.complete(); await b.value
+        try await first.complete(); await a.value
+        XCTAssertEqual(model.attachments.count, 1); XCTAssertEqual(model.attachments[0].context?.source?.processID, 2)
+        XCTAssertEqual(contents(root).count, 1)
+        let held = HeldInvocationCapture()
+        let late = Task { await model.stageContext(invocationSource(3), capturer: held) }
+        await settle { await held.started }
+        model.reset(); model.text = "New draft"
+        try await held.complete(); await late.value
+        await settle { self.contents(root).isEmpty }
+        XCTAssertTrue(model.attachments.isEmpty); XCTAssertEqual(model.text, "New draft"); XCTAssertFalse(model.isPreparing)
+    }
+    func testVoiceLeaseTransfersOnceAndRejectsCancelledLatePublication() async throws {
+        let root = try directory(), store = AttachmentStore(root: root), held = HeldInvocationCapture()
+        var publications = 0
+        let lease = InvocationContextLease(source: invocationSource(), store: store, capturer: held) { _, _ in publications += 1 }
+        await settle { await held.started }
+        lease.discard(); try await held.complete()
+        let cancelled = await lease.take(); XCTAssertNil(cancelled); XCTAssertEqual(publications, 0)
+        await settle { self.contents(root).isEmpty }
+        let accepted = InvocationContextLease(source: invocationSource(), store: store, capturer: FixedInvocationCapture())
+        let attachment = await accepted.take(); XCTAssertNotNil(attachment)
+        let repeatTake = await accepted.take(); XCTAssertNil(repeatTake)
+        accepted.discard(); XCTAssertTrue(FileManager.default.fileExists(atPath: attachment!.attachment.path))
+        attachment?.discard(); await settle { self.contents(root).isEmpty }
+    }
+    func testRecordingIdentityDoesNotConsumeAnotherInvocationsContext() {
+        let binding = RecordingContextBinding(), a = UUID(), b = UUID(), invocation = UUID()
+        binding.bind(a, invocationID: invocation, context: nil, trace: nil)
+        XCTAssertNil(binding.take(b)); XCTAssertEqual(binding.take(a)?.invocationID, invocation); XCTAssertNil(binding.take(a))
+    }
+    func testAcquisitionFailureIsNewEmptyEvidenceAndExpiredFilesStayUnavailable() async throws {
+        let root = try directory(), store = AttachmentStore(root: root), model = SidePanelComposerModel(store: store)
+        await model.stageContext(invocationSource(1), capturer: FixedInvocationCapture())
+        let oldPath = model.attachments[0].path
+        await model.stageContext(invocationSource(2), capturer: FailedInvocationCapture())
+        let current = try XCTUnwrap(model.attachments.first)
+        XCTAssertEqual(current.context?.axStatus, "captureFailed")
+        XCTAssertEqual(current.context?.source?.processID, 2)
+        XCTAssertNil(current.context?.focusedField)
+        await settle { !FileManager.default.fileExists(atPath: oldPath) }
+        let submission = try XCTUnwrap(model.takeSubmission())
+        submission.attachments.forEach { $0.retainForHistory() }
+        await settle { self.contents(root).count == 1 }
+        await settle {
+            await store.prune(now: current.createdAt.addingTimeInterval(AttachmentStore.retention + 1))
+            return !FileManager.default.fileExists(atPath: current.path)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: current.path))
+        XCTAssertEqual(submission.attachments[0].attachment.context, current.context)
+    }
+
+    func testPartialAXDoesNotDiscardIndependentImageAndQueueKeepsPacket() async throws {
+        let root = try directory(), store = AttachmentStore(root: root), model = SidePanelComposerModel(store: store)
+        await model.stageContext(invocationSource(), capturer: FixedInvocationCapture(status: "permissionDenied"))
+        let submission = try XCTUnwrap(model.takeSubmission())
+        model.reset()
+        let attachment = try XCTUnwrap(submission.attachments.first)
+        XCTAssertEqual(attachment.attachment.context?.axStatus, "permissionDenied")
+        XCTAssertNotNil(attachment.attachment.context?.screenshotPath)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: attachment.attachment.path))
+        attachment.discard(); await settle { self.contents(root).isEmpty }
+    }
+}

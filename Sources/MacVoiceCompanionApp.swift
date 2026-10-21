@@ -152,6 +152,7 @@ struct MacVoiceCompanionApp: App {
                         DisclosureGroup("Context and computer control") {
                             Toggle("Capture window context for voice", isOn: $coordinator.attachWindowContext)
                             Text(coordinator.sceneContextMessage).font(.system(size: 11)).foregroundStyle(.secondary)
+                            Button("Context Accessibility settings…") { coordinator.showComputerUsePermissions() }
                             Button("Allow Screen Recording…") { coordinator.requestScreenRecording() }
                             Toggle("Enable computer use", isOn: $coordinator.computerUseEnabled)
                             Text(coordinator.computerUseStatus).font(.system(size: 11)).foregroundStyle(.secondary)

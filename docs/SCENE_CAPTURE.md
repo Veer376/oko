@@ -1,12 +1,14 @@
-# Window context — stage 1
+# Window screenshots — explicit image attachments
 
 Implemented and installed/relaunched with explicit approval on 12 October 2026; signed-app capture and live-model acceptance pending. The installed executable matches tested staging and retains the previous signing requirement. That stage captured one window per invocation. The current 14 October source contract also keeps explicit composer screenshots separate from a recording-bound screenshot in one submission; its fixture verification passes; signed acceptance remains pending. Accessibility snapshots, selected text, pointer targeting, drawing, recording history and native actions remain subsequent capabilities.
+
+Current source: automatic voice context and `/context` now use [invocation context](WINDOW_CONTEXT.md), which sends semantic text and a saved screenshot path. `/screenshot` retains this document's explicit image-input behavior. The older installation/acceptance evidence below applies to screenshot capture, not signed acceptance of the new semantic feature.
 
 ## User contract
 
 - **Attach window screenshot to Codex** defaults on. Ordinary capture checks permission without prompting. **Allow Screen Recording…** is the explicit permission-request action.
 - Voice invocation selects the frontmost visible standard window of the external foreground application before Companion presents its UI. This is Quartz window-order selection, not an accessibility proof of keyboard focus.
-- Opening the right-panel composer captures nothing. Add current window or `/context` explicitly selects and previews the external window; Send uses that exact draft lease. Follow-ups do not capture or reuse screenshots automatically. The menu typed-input path retains its invocation capture behavior. While Companion is foreground, selection uses the last activated external application and its current visible windows, never Companion's composer. Without a live external target, context is unavailable.
+- Opening the right-panel composer captures nothing. Add screenshot or `/screenshot` explicitly selects and previews the external window; Send uses that exact draft lease. Follow-ups do not capture or reuse screenshots automatically. The menu typed-input path retains its invocation capture behavior. While Companion is foreground, selection uses the last activated external application and its current visible windows, never Companion's composer. Without a live external target, context is unavailable.
 - Voice begun with the expanded composer open binds its existing draft before presentation changes. Final submission combines typed/final voice text, draft attachments/skills, explicit screenshot context and the recording-bound screenshot. Each scene retains its own source/time; presentation changes cannot redirect the recording or replace a draft image. See [SIDE_PANEL.md](SIDE_PANEL.md).
 - The same scene stays attached through transcription and queueing. Switching applications does not substitute another window or create a conversation.
 - The screenshot is an actual `localImage` input sent to Codex's configured model provider. The menu shows the latest capture status and the active request's attachment status.
