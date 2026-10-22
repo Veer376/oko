@@ -309,7 +309,7 @@ struct ContextAXCaptureReader {
     }
     private func signature(_ node: AXUIElement, protected: Bool) -> ContextElementSignature {
         .init(role: text(node, kAXRoleAttribute) ?? "AXUnknown", subrole: text(node, kAXSubroleAttribute),
-              label: protected ? "Protected field" : [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute].compactMap { text(node, $0) }.first.map { String($0.prefix(500)) },
+              label: protected ? "Protected field" : [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute].compactMap { text(node, $0) }.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }).map { String($0.prefix(500)) },
               identifier: protected ? nil : text(node, kAXIdentifierAttribute).map { String($0.prefix(500)) },
               placeholder: protected ? nil : text(node, kAXPlaceholderValueAttribute).map { String($0.prefix(500)) })
     }

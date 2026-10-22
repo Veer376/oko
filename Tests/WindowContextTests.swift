@@ -192,6 +192,40 @@ final class WindowContextTests: XCTestCase {
         print("Invocation fixture model metadata: \(text.utf8.count) UTF-8 bytes; not a token measurement")
         await store.discard(attachment.id); XCTAssertTrue(contents(root).isEmpty)
     }
+    func testSlimProjectionPreservesMeaningAndKeepsDiagnosticsLocal() throws {
+        var packet = WindowContextPacket(source: invocationSource(), invokedAt: Date())
+        packet.focusedField = .init(signature: .init(role: "AXTextArea", label: "", identifier: "editor"),
+            ancestors: [.init(role: "AXGroup", label: ""), .init(role: "AXGroup", label: "Reply composer")],
+            snapshotLocalID: "96", text: .init(status: "available", text: "abc", startUTF16: 0),
+            selection: .init(status: "selected", startUTF16: 1, lengthUTF16: 1, text: "b"),
+            valueSettable: true, selectionTextSettable: true)
+        packet.compactAX = "unrelated tabs and suggestions"; packet.screenshotWindowID = 370
+        packet.invocationWindowTitle = "Quartz title"; packet.snapshotPath = "/snapshot.json"
+        let json = packet.json, field = json["focusedField"]["field"]
+        XCTAssertEqual(json["schemaVersion"], .integer(3))
+        for key in ["snapshotLocalID", "valueSettable", "selectionTextSettable"] { XCTAssertEqual(field[key], .null) }
+        XCTAssertEqual(field["signature"]["label"], .null)
+        XCTAssertEqual(field["ancestors"].array.count, 1)
+        XCTAssertEqual(field["ancestors"].array.first?["label"].string, "Reply composer")
+        XCTAssertEqual(field["selection"]["text"].string, "b")
+        XCTAssertEqual(field["text"]["text"].string, "abc")
+        XCTAssertEqual(json["ax"]["excerpt"], .null)
+        XCTAssertEqual(json["screenshot"]["windowID"], .null)
+        XCTAssertEqual(json["screenshot"]["window"], .null)
+        XCTAssertEqual(json["snapshotPath"], .null)
+        let raw = try JSONDecoder().decode(CodexJSON.self, from: JSONEncoder().encode(packet))
+        XCTAssertEqual(raw["compactAX"].string, packet.compactAX)
+        XCTAssertEqual(raw["focusedField"]["valueSettable"], .bool(true))
+        packet.focusedField?.ancestors = [.init(role: "AXGroup")]
+        XCTAssertEqual(packet.json["focusedField"]["field"]["ancestors"], .null)
+        // Version-2 model metadata remains readable and projects to the slim contract.
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(packet.evidence)) as? [String: Any])
+        legacy["schemaVersion"] = 2; legacy["snapshotPath"] = "/old/snapshot.json"
+        var ax = try XCTUnwrap(legacy["ax"] as? [String: Any]); ax["excerpt"] = "old tree"; legacy["ax"] = ax
+        let restored = try JSONDecoder().decode(WindowContextEvidence.self, from: JSONSerialization.data(withJSONObject: legacy)).packet
+        XCTAssertEqual(restored.json, packet.json)
+    }
+
     func testSelectionBeyondPrefixPreservesOffsetsAndBothContextSides() {
         let prefix = String(repeating: "a", count: 4000) + "😀", selected = "नमस्ते selection"
         let text = prefix + selected + String(repeating: "z", count: 4000)
@@ -231,7 +265,8 @@ final class WindowContextTests: XCTestCase {
         let denied = WindowContextPacket(source: source, invokedAt: Date())
         XCTAssertNil(denied.windowTitle); XCTAssertEqual(denied.screenshotWindowID, 1)
         XCTAssertEqual(denied.json["window"]["status"].string, "unavailable")
-        XCTAssertEqual(denied.json["screenshot"]["window"]["title"].string, "Original")
+        XCTAssertEqual(denied.json["screenshot"]["window"], .null)
+        XCTAssertEqual(denied.invocationWindowTitle, "Original")
         XCTAssertEqual(denied.screenshotWindowAssociation, "unverified")
         XCTAssertEqual(denied.json["source"]["screenshotTarget"], .null, "Internal acquisition target is not a model action handle")
     }

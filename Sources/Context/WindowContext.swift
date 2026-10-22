@@ -145,13 +145,43 @@ struct WindowContextEvidence: Codable, Equatable, Sendable {
     struct Focus: Codable, Equatable, Sendable {
         var status: String
         var reason: String?
-        var field: ContextFocusedField?
+        var field: Field?
+    }
+    /// Slim field projection; raw capabilities and node links remain local.
+    struct Field: Codable, Equatable, Sendable {
+        var signature: ContextElementSignature
+        var ancestors: [ContextElementSignature]?
+        var protectedContent: Bool
+        var text: ContextText
+        var selection: ContextSelection
+
+        init(_ field: ContextFocusedField) {
+            signature = Self.cleaned(field.signature)
+            let useful = field.ancestors.map(Self.cleaned).filter {
+                $0.label != nil || $0.identifier != nil || $0.placeholder != nil
+            }
+            ancestors = useful.isEmpty ? nil : useful
+            protectedContent = field.protectedContent; text = field.text; selection = field.selection
+        }
+        private static func cleaned(_ value: ContextElementSignature) -> ContextElementSignature {
+            var result = value
+            func nonblank(_ text: String?) -> String? {
+                text.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            }
+            result.label = nonblank(value.label); result.identifier = nonblank(value.identifier)
+            result.placeholder = nonblank(value.placeholder); result.subrole = nonblank(value.subrole)
+            return result
+        }
+        var observation: ContextFocusedField {
+            .init(signature: signature, ancestors: ancestors ?? [], protectedContent: protectedContent,
+                  text: text, selection: selection)
+        }
     }
     struct AX: Codable, Equatable, Sendable {
         var status: String
         var startedAt: String?
         var endedAt: String?
-        var excerpt: String
+        var excerpt: String?
         var truncated: Bool
         var nodesPath: String?
     }
@@ -162,10 +192,10 @@ struct WindowContextEvidence: Codable, Equatable, Sendable {
         var width: Int?
         var height: Int?
         var windowID: UInt32?
-        var window: Window
+        var window: Window?
         var association: String
     }
-    var schemaVersion = 2
+    var schemaVersion = 3
     var kind = "invocation_context"
     var live = false
     var actionAuthority = false
@@ -184,15 +214,13 @@ struct WindowContextEvidence: Codable, Equatable, Sendable {
                        title: packet.windowTitle, document: packet.document, bounds: packet.windowBounds)
         focusedField = .init(status: packet.focusedField == nil ? "unavailable" : "available",
                             reason: packet.focusedField == nil ? packet.restoredFocusReason ?? "\(packet.axStatus); focus=\(packet.focusQueryStatus); membership=\(packet.windowMembershipStatus)" : nil,
-                            field: packet.focusedField)
+                            field: packet.focusedField.map(Field.init))
         ax = .init(status: packet.axStatus, startedAt: packet.axStartedAt, endedAt: packet.axEndedAt,
-                   excerpt: packet.compactAX, truncated: packet.truncated, nodesPath: packet.nodesPath)
+                   excerpt: nil, truncated: packet.truncated, nodesPath: packet.nodesPath)
         screenshot = .init(status: packet.screenshotStatus, path: packet.screenshotPath, capturedAt: packet.imageCapturedAt,
-                           width: packet.imageWidth, height: packet.imageHeight, windowID: packet.screenshotWindowID,
-                           window: .init(status: packet.screenshotWindowID == nil ? "unavailable" : "invocationTarget",
-                                         title: packet.invocationWindowTitle, bounds: packet.invocationWindowBounds),
+                           width: packet.imageWidth, height: packet.imageHeight, windowID: nil, window: nil,
                            association: packet.screenshotWindowAssociation)
-        snapshotPath = packet.snapshotPath; warnings = packet.warnings
+        snapshotPath = nil; warnings = packet.warnings
     }
 
     /// History can restore the display contract without manufacturing lost diagnostics.
@@ -201,11 +229,11 @@ struct WindowContextEvidence: Codable, Equatable, Sendable {
         result.windowQueryStatus = window.status == "observed" ? "available" : "notQueried"
         result.axStartedAt = ax.startedAt; result.axEndedAt = ax.endedAt
         result.windowTitle = window.title; result.document = window.document; result.windowBounds = window.bounds
-        result.focusedField = focusedField.field; result.axStatus = ax.status; result.compactAX = ax.excerpt; result.truncated = ax.truncated
+        result.focusedField = focusedField.field?.observation; result.axStatus = ax.status; result.compactAX = ax.excerpt ?? ""; result.truncated = ax.truncated
         result.nodesPath = ax.nodesPath; result.snapshotPath = snapshotPath; result.warnings = warnings
         result.screenshotStatus = screenshot.status; result.screenshotPath = screenshot.path; result.imageCapturedAt = screenshot.capturedAt
         result.imageWidth = screenshot.width; result.imageHeight = screenshot.height; result.screenshotWindowID = screenshot.windowID
-        result.invocationWindowTitle = screenshot.window.title; result.invocationWindowBounds = screenshot.window.bounds
+        result.invocationWindowTitle = screenshot.window?.title; result.invocationWindowBounds = screenshot.window?.bounds
         result.screenshotWindowAssociation = screenshot.association
         result.restoredFocusReason = focusedField.reason
         return result
