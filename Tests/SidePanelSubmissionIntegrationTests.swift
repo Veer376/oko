@@ -42,7 +42,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         await session.shutdown()
     }
 
-    func testClearQueuedDraftDiscardsItsCopyWithoutStoppingActiveTurn() async throws {
+    func testSteeringPreservesItsStagedCopyAndDoesNotStartAnotherTurn() async throws {
         let root = temporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         let source = root.appendingPathComponent("original.txt")
@@ -64,13 +64,14 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
             makeWorker: { CodexAppServer(settings: settings, diagnostics: nil) }, publish: { _ in })
         session.submit("hold")
         await wait { session.display.phase == .working && !session.display.answer.isEmpty }
-        session.submit(submission.text, scene: submission.scene, attachments: submission.attachments)
-        XCTAssertEqual(session.display.queuedQuestions.count, 1)
+        session.submit("hold-steer", scene: submission.scene, attachments: submission.attachments)
+        XCTAssertTrue(session.display.queuedQuestions.isEmpty)
+        await wait { session.timeline.items.contains { $0.kind == .user && $0.attachments == [shown] && $0.status == "completed" } }
         await store.prune(now: .distantFuture)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: shown.path), "Queued inputs remain pinned")
-        session.clearQueue()
-        await wait { !FileManager.default.fileExists(atPath: shown.path) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: shown.path), "Accepted steering media stays pinned until the turn settles")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: shown.path))
         XCTAssertEqual(session.display.phase, .working)
+        XCTAssertEqual(session.timeline.turns.count, 1, "A direction belongs to the original turn")
         XCTAssertEqual(try String(contentsOf: source, encoding: .utf8), "changed original")
         await session.shutdown()
     }

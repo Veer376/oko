@@ -1,0 +1,150 @@
+// Adapted from DynamicNotchKit cd0b3e5 (MIT). See ORIGIN.md and LICENSE.
+import SwiftUI
+
+/// Screen observation belongs to the host. No detached animation tasks may
+/// reopen a retired window. Animation uses the original fixed native coordinate
+/// space; measured shape bounds own input without feeding layout back to AppKit.
+@MainActor
+public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTrailing: View>: ObservableObject, DynamicNotchControllable {
+    public private(set) var windowController: NSWindowController?
+    public let style: DynamicNotchStyle
+    public let hoverBehavior: DynamicNotchHoverBehavior
+    @Published public internal(set) var namespace: Namespace.ID?
+    public var transitionConfiguration = DynamicNotchTransitionConfiguration()
+    /// Optional host controls in the existing camera band. The center remains excluded.
+    public var expandedHeader: ((CGSize) -> AnyView)?
+    let expandedContent: Expanded
+    let compactLeadingContent: CompactLeading
+    let compactTrailingContent: CompactTrailing
+    @Published var disableCompactLeading = false
+    @Published var disableCompactTrailing = false
+    @Published private(set) var state: DynamicNotchState = .hidden
+    @Published private(set) var notchSize: CGSize = .zero
+    @Published private(set) var menubarHeight: CGFloat = 0
+    @Published public private(set) var isHovering = false
+    private var selectedScreen: NSScreen?
+    private var generation: UInt64 = 0
+    private var visibleRect: CGRect = .zero
+    public var visibleFrame: CGRect? {
+        guard state != .hidden, !visibleRect.isEmpty, let panel = windowController?.window else { return nil }
+        return CGRect(x: panel.frame.minX + visibleRect.minX,
+                      y: panel.frame.maxY - visibleRect.maxY,
+                      width: visibleRect.width, height: visibleRect.height)
+    }
+
+    /// The host's existing pointer monitors drive pass-through. A fixed backing
+    /// window must never intercept the transparent area around the visible shape.
+    public func updatePointerLocation(_ point: CGPoint) {
+        refreshInput(at: point)
+        if visibleFrame?.contains(point) != true { updateHoverState(false) }
+    }
+    private func refreshInput(at point: CGPoint) {
+        windowController?.window?.ignoresMouseEvents = visibleFrame?.contains(point) != true
+    }
+
+    public init(hoverBehavior: DynamicNotchHoverBehavior = [], style: DynamicNotchStyle = .auto,
+                @ViewBuilder expanded: () -> Expanded,
+                @ViewBuilder compactLeading: () -> CompactLeading = { EmptyView() },
+                @ViewBuilder compactTrailing: () -> CompactTrailing = { EmptyView() }) {
+        self.hoverBehavior = hoverBehavior; self.style = style
+        expandedContent = expanded(); compactLeadingContent = compactLeading(); compactTrailingContent = compactTrailing()
+    }
+    public convenience init(hoverBehavior: DynamicNotchHoverBehavior = [], style: DynamicNotchStyle = .auto,
+                            @ViewBuilder expanded: () -> Expanded) where CompactLeading == EmptyView, CompactTrailing == EmptyView {
+        self.init(hoverBehavior: hoverBehavior, style: style, expanded: expanded,
+                  compactLeading: { EmptyView() }, compactTrailing: { EmptyView() })
+        disableCompactLeading = true; disableCompactTrailing = true
+    }
+    func updateHoverState(_ hovering: Bool) {
+        guard state != .hidden, isHovering != hovering else { return }
+        isHovering = hovering
+        if hoverBehavior.contains(.hapticFeedback) {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .default)
+        }
+    }
+    public func expand(on screen: NSScreen = NSScreen.screens[0]) async { await _expand(on: screen, skipHide: true) }
+    public func compact(on screen: NSScreen = NSScreen.screens[0]) async { await _compact(on: screen, skipHide: true) }
+    func _expand(on screen: NSScreen, skipHide: Bool) async { present(.expanded, on: screen) }
+    func _compact(on screen: NSScreen, skipHide: Bool) async {
+        if style.isFloating || (disableCompactLeading && disableCompactTrailing) { dismiss() }
+        else { present(.compact, on: screen) }
+    }
+    public func hide() async {
+        guard state != .hidden else { return }
+        generation &+= 1
+        let token = generation
+        let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        withAnimation(reduced ? nil : (transitionConfiguration.closingAnimation ?? style.closingAnimation)) {
+            state = .hidden; isHovering = false
+        }
+        if !reduced {
+            try? await Task.sleep(for: .milliseconds(250))
+            guard generation == token, !Task.isCancelled else { return }
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.15
+                context.timingFunction = CAMediaTimingFunction(name: .easeIn)
+                windowController?.window?.animator().alphaValue = 0
+            } completionHandler: {}
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        guard generation == token, !Task.isCancelled else { return }
+        dismiss()
+    }
+    public func dismiss() {
+        generation &+= 1
+        state = .hidden; isHovering = false
+        windowController?.window?.contentView = nil
+        windowController?.close(); windowController = nil; selectedScreen = nil; visibleRect = .zero
+    }
+    private func present(_ next: DynamicNotchState, on screen: NSScreen) {
+        guard !Task.isCancelled else { return }
+        if selectedScreen !== screen { dismiss() }
+        selectedScreen = screen
+        notchSize = screen.notchFrameWithMenubarAsBackup.size; menubarHeight = screen.menubarHeight
+        generation &+= 1
+        let opening = windowController == nil
+        let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let animation: Animation? = reduced ? nil : (opening
+            ? (transitionConfiguration.openingAnimation ?? style.openingAnimation)
+            : (transitionConfiguration.conversionAnimation ?? style.conversionAnimation))
+        if opening {
+            let panel = DynamicNotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            let effective = style == .auto ? (screen.hasNotch ? DynamicNotchStyle.notch : .floating) : style
+            let host = NSHostingView(rootView: NotchContentView(dynamicNotch: self, style: effective))
+            host.sizingOptions = [] // Animation must not resize the native coordinate space.
+            // Keep NSHostingView's changing intrinsic constraints below an
+            // AppKit-owned root. Direct hosting can still rewrite NSWindow's
+            // extrema on a later layout pass even with sizingOptions empty.
+            let container = NSView(frame: .zero)
+            host.frame = container.bounds
+            host.autoresizingMask = [.width, .height]
+            container.addSubview(host)
+            panel.contentView = container
+            panel.isReleasedWhenClosed = false
+            windowController = NSWindowController(window: panel)
+            // Match the tested upstream top-centered backing window. Only
+            // display migration recreates it; hover/morph never moves its origin.
+            let size = CGSize(width: screen.frame.width / 2, height: screen.frame.height / 2)
+            panel.setFrame(CGRect(x: screen.frame.midX - size.width / 2,
+                                  y: screen.frame.maxY - size.height,
+                                  width: size.width, height: size.height), display: false)
+            panel.ignoresMouseEvents = true
+        }
+        withAnimation(animation) { state = next }
+        if opening, !reduced { windowController?.window?.alphaValue = 0 }
+        windowController?.window?.orderFrontRegardless()
+        if opening, !reduced {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.15
+                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                windowController?.window?.animator().alphaValue = 1
+            }
+        } else { windowController?.window?.alphaValue = 1 }
+    }
+    func updateVisibleRect(_ rect: CGRect) {
+        guard rect.minX.isFinite, rect.minY.isFinite, rect.width.isFinite, rect.height.isFinite,
+              rect.width > 0, rect.height > 0 else { return }
+        visibleRect = rect
+        refreshInput(at: NSEvent.mouseLocation)
+    }
+}

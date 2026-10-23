@@ -302,6 +302,7 @@ actor CodexClient {
             let started = try await rpc("turn/start", .object([
                 "model": .string(settings.selectedModel), "effort": .string(settings.localModel == nil ? selectedEffort.rawValue : "none"),
                 "serviceTierForTurn": settings.isOpenAI ? .string("default") : .null,
+                "clientUserMessageId": diagnosticContext?.submissionID.map { .string($0.uuidString) } ?? .null,
                 "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + CodexAttachment.inputItems(attachments) + sceneInputs),
                 "approvalPolicy": .string("never"), "sandboxPolicy": settings.executionSandbox.turnPolicy
             ]))
@@ -342,6 +343,7 @@ actor CodexClient {
             // Failed start acknowledgement or cancellation may leave a remote
             // turn executing. Close the owned process; never blindly replay it.
             if !terminalConfirmed, epoch == runEpoch { await close(error: error as? CodexAgentError ?? .interrupted) }
+            else if !terminalConfirmed { await closing?.task.value }
             throw error
         }
     }
@@ -574,6 +576,49 @@ actor CodexClient {
             }
         }
         return result
+    }
+
+    /// Additional input belongs to one acknowledged turn. Rejection must not
+    /// close that turn or silently replay the input as a future turn/start.
+    func steer(runID: UUID, expectedTurnID: String, inputID: UUID, prompt: String,
+               scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment],
+               skills: [CodexSkill], workspace: URL, onDispatched: @Sendable () async -> Void) async throws {
+        let connection = epoch
+        func checkTarget() throws {
+            try check(runID)
+            guard epoch == connection, stoppedToolRun != runID, active?.turn == expectedTurnID,
+                  active?.buckets[expectedTurnID]?.terminal == nil else { throw CodexAgentError.interrupted }
+        }
+        try checkTarget()
+        guard let thread = active?.thread else { throw CodexAgentError.interrupted }
+        if !skills.isEmpty {
+            let available = try await listSkills(workspace: workspace)
+            try checkTarget()
+            for skill in skills {
+                guard skill.enabled, FileManager.default.isReadableFile(atPath: skill.path),
+                      available.contains(where: { $0.path == skill.path && $0.name == skill.name && $0.enabled }) else {
+                    throw CodexAgentError.turnFailed("Selected skill is unavailable. Remove it or select it again.")
+                }
+            }
+        }
+        let scenes = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
+        if let name = settings.localModel, scenes.contains(where: { $0["type"].string == "localImage" }) || attachments.contains(where: { $0.kind == .image }) {
+            let models = try await discoverLocalModels(); try checkTarget()
+            guard models.contains(where: { $0.name == name && $0.supportsVision }) else {
+                throw CodexAgentError.turnFailed("This model does not support images.")
+            }
+        }
+        let text: [CodexJSON] = prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]
+        await onDispatched()
+        try checkTarget()
+        let response = try await rpc("turn/steer", .object([
+            "threadId": .string(thread), "expectedTurnId": .string(expectedTurnID),
+            "clientUserMessageId": .string(inputID.uuidString),
+            "input": .array(text + skills.map(\.input) + CodexAttachment.inputItems(attachments) + scenes)
+        ]))
+        // A correlated successful acknowledgement remains valid even if this
+        // turn completed while the reply was in flight. Never retarget it.
+        guard response["turnId"].string == expectedTurnID else { throw CodexAgentError.invalidResponse }
     }
 
     private func check(_ id: UUID) throws {

@@ -1,0 +1,42 @@
+/* Generated from Design/tokens.json; no website is included. */
+:root {
+  color-scheme: light dark;
+  --companion-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --companion-canvas: light-dark(#F7F8FA, #111216);
+  --companion-surface: light-dark(#FFFFFF, #191B21);
+  --companion-text: light-dark(#1B1D23, #ECEEF4);
+  --companion-secondary: light-dark(#626979, #A7ACBA);
+  --companion-border: light-dark(#DEE1E8, #323641);
+  --companion-accent: light-dark(#5B5CEB, #A5A7FF);
+  --companion-tint: light-dark(#ECEEF4, #242731);
+  --companion-warning: light-dark(#AD392D, #FFAD9F);
+  --companion-body: 14px;
+  --companion-caption: 12px;
+  --companion-label: 12px;
+  --companion-heading: 20px;
+  --companion-inset: 20px;
+  --companion-control: 32px;
+  --companion-radius: 18px;
+  --companion-cardRadius: 12px;
+  --companion-controlRadius: 8px;
+  --companion-space-4: 4px;
+  --companion-space-8: 8px;
+  --companion-space-12: 12px;
+  --companion-space-16: 16px;
+  --companion-space-20: 20px;
+  --companion-space-24: 24px;
+  --companion-space-32: 32px;
+  --companion-motion-feedback: 160ms;
+  --companion-motion-expansion: 320ms;
+}
+[data-companion-theme="light"] { color-scheme: light; }
+[data-companion-theme="dark"] { color-scheme: dark; }
+@media (prefers-contrast: more) {
+  :root {
+    --companion-secondary: light-dark(#434957, #D5D9E5);
+    --companion-border: light-dark(#747B8B, #8C94A6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --companion-motion-feedback: 0ms; --companion-motion-expansion: 0ms; }
+}

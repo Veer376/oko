@@ -1,0 +1,32 @@
+{
+  "date": "20261023-200500",
+  "installed": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-cfldvdirzsavrmfzkvctyyeozguw/Build/Products/Debug/MacVoiceCompanion.app",
+  "candidate": "/private/tmp/companion-notch-signed/Build/Products/Debug/MacVoiceCompanion.app",
+  "backup": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-cfldvdirzsavrmfzkvctyyeozguw/Build/Products/Debug/Companion-before-notch-motion-20261023-200500.app",
+  "sha256": "e7aa30ca1e48fa046f0fb6ed846a7bf5acd1d0a58293232c2f7272e3c96cd790",
+  "designatedRequirementMatches": true,
+  "signature": "deep strict passed",
+  "draft": "Empty draft observed through native accessibility before relaunch",
+  "scope": "Event icon/layout only; broader unshipped changes restored before this build.",
+  "checks": {
+    "islandPackageTests": 13,
+    "nativePanelTests": 4,
+    "dependencyGeometryTests": 5,
+    "signedDebugBuild": "passed",
+    "independentVisualReview": "passed; physical animation smoothness not claimed",
+    "postRelaunch": "Idle empty draft preserved; new Ready accessibility labels confirm corrected notch code is running."
+  },
+  "sourceAndFixtureSHA256": {
+    "Packages/MVCIsland/Sources/MVCIslandUI/Notch/NotchSurface.swift": "98761bd5836d9d2e36aa0a88ef46025f54a4973e71c433bd36282ba2d2d24a43",
+    "Packages/MVCIsland/Sources/MVCIslandUI/Notch/CompactWingAnimationState.swift": "389a8d2acb4cef9645d4f898743ad1b92c7a9260a6529f28dab14ae32299aef3",
+    "Packages/MVCIsland/Tests/MVCIslandUITests/IslandHoverRegionTests.swift": "8dc399a34a2e583a0ba704cf8a6a448f971694e92489ed66b99152d1b1668d40",
+    "Tests/NativePanelIntegrationTests.swift": "06087f8bba16f610efe2918d076888ab54dfe1890264accc093ba54b9bb4c749",
+    "docs/evidence/notch-panel/island-horizontal-burst.png": "89e6e99ba38c946c686e4a61be869b2875087ec2fda7136bd8007f3ae6d0a319"
+  },
+  "logs": [
+    "/private/tmp/notch-event-leading-package.log",
+    "/private/tmp/notch-event-leading-native.log",
+    "/private/tmp/notch-event-leading-motion.log",
+    "/private/tmp/notch-event-leading-signed.log"
+  ]
+}

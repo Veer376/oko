@@ -2,7 +2,6 @@ import Foundation
 
 enum VoicePhase: Equatable, Sendable {
     case idle
-    case demo
     case preparing
     case listening
     case finalizing
@@ -48,7 +47,6 @@ struct VoiceDisplay: Equatable, Sendable {
     var title: String {
         switch phase {
         case .idle: "Ready"
-        case .demo: "Pill preview"
         case .preparing: "Preparing voice"
         case .listening: "Listening"
         case .finalizing: "Transcribing"
@@ -60,7 +58,6 @@ struct VoiceDisplay: Equatable, Sendable {
     var subtitle: String {
         switch phase {
         case .idle: "Hold shortcut to speak"
-        case .demo: "No microphone active"
         case .preparing: microphoneActive ? "Microphone active; preparing transcription" : "Checking microphone input"
         case .listening: "Release to finish"
         case .finalizing: "Microphone is off"

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Main-actor state owner. All external callbacks must match the session ID;
-/// Capture and provider never touch the pill themselves.
+/// Capture and provider never own presentation themselves.
 @MainActor
 final class VoiceSessionController: VoiceInteractionHandling {
     private var trace: InteractionTraceSession?

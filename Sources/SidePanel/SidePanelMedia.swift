@@ -109,10 +109,10 @@ struct SidePanelAttachmentCard: View {
                         Text(attachment.name).font(SidePanelTokens.label).lineLimit(1)
                         Image(systemName: expanded ? "chevron.down" : "chevron.right").font(SidePanelTokens.caption)
                     }
-                }.buttonStyle(.plain).help("Attachment details").accessibilityLabel("Attachment details: \(attachment.name)")
+                }.buttonStyle(CompanionIconButtonStyle()).help("Attachment details").accessibilityLabel("Attachment details: \(attachment.name)")
                 if let onRemove {
                     Button(action: onRemove) { Image(systemName: "xmark") }
-                        .buttonStyle(.plain).help("Remove attachment").accessibilityLabel("Remove attachment: \(attachment.name)")
+                        .buttonStyle(CompanionIconButtonStyle()).help("Remove attachment").accessibilityLabel("Remove attachment: \(attachment.name)")
                 }
             }
             if expanded {
@@ -124,7 +124,7 @@ struct SidePanelAttachmentCard: View {
                 Text(attachment.createdAt.formatted(date: .abbreviated, time: .shortened)).font(SidePanelTokens.caption)
                 Button { onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image, context: attachment.context)) }
                     label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                    .buttonStyle(.plain).help("Open preview").accessibilityLabel("Open attachment preview").disabled(!available && attachment.context == nil)
+                    .buttonStyle(CompanionIconButtonStyle()).help("Open preview").accessibilityLabel("Open attachment preview").disabled(!available && attachment.context == nil)
             }
         }
         .padding(SidePanelTokens.smallGap)
@@ -159,7 +159,7 @@ struct SidePanelSceneCard: View {
                                 .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                         }
                         Spacer(minLength: 0)
-                    } }.buttonStyle(.plain).accessibilityLabel("Preview captured window: \(snapshot.target.application), \(snapshot.target.title)")
+                    } }.buttonStyle(CompanionIconButtonStyle()).accessibilityLabel("Preview captured window: \(snapshot.target.application), \(snapshot.target.title)")
                 } label: {
                     HStack(spacing: SidePanelTokens.smallGap) {
                         SidePanelImageView(url: URL(fileURLWithPath: snapshot.imagePath))
@@ -176,9 +176,9 @@ struct SidePanelSceneCard: View {
             }
             if onRefresh != nil || onRemove != nil {
                 HStack(spacing: SidePanelTokens.gap) {
-                    if let onRefresh { Button(action: onRefresh) { Image(systemName: "arrow.clockwise") }.help("Refresh window context").accessibilityLabel("Refresh window context") }
-                    if let onRemove { Button(action: onRemove) { Image(systemName: "xmark") }.help("Remove window context").accessibilityLabel("Remove window context") }
-                }.font(SidePanelTokens.caption).buttonStyle(.plain)
+                    if let onRefresh { Button(action: onRefresh) { Image(systemName: "arrow.clockwise") }.buttonStyle(CompanionIconButtonStyle()).help("Refresh window context").accessibilityLabel("Refresh window context") }
+                    if let onRemove { Button(action: onRemove) { Image(systemName: "xmark") }.buttonStyle(CompanionIconButtonStyle()).help("Remove window context").accessibilityLabel("Remove window context") }
+                }.font(SidePanelTokens.caption).buttonStyle(CompanionIconButtonStyle())
             }
         }
         .padding(SidePanelTokens.smallGap)
@@ -201,7 +201,7 @@ struct SidePanelPreviewView: View {
             HStack {
                 Text(preview.title).font(SidePanelTokens.label).lineLimit(1)
                 Spacer()
-                Button(action: onClose) { Image(systemName: "xmark") }.help("Close preview").accessibilityLabel("Close preview")
+                Button(action: onClose) { Image(systemName: "xmark") }.buttonStyle(CompanionIconButtonStyle()).help("Close preview").accessibilityLabel("Close preview")
             }
             if let context = preview.context {
                 ScrollView {
@@ -224,17 +224,17 @@ struct SidePanelPreviewView: View {
                     .font(SidePanelTokens.body)
                 Text(preview.title).font(SidePanelTokens.caption).textSelection(.enabled)
                 Button { NSWorkspace.shared.open(preview.url) } label: { Image(systemName: "arrow.up.forward") }
-                    .help("Open file").accessibilityLabel("Open file").disabled(!available)
+                    .buttonStyle(CompanionIconButtonStyle()).help("Open file").accessibilityLabel("Open file").disabled(!available)
                 Spacer()
             }
             if preview.url.isFileURL {
                 Button { NSWorkspace.shared.activateFileViewerSelecting([preview.url]) } label: { Image(systemName: "folder") }
-                    .help("Reveal in Finder").accessibilityLabel("Reveal in Finder").disabled(!available)
+                    .buttonStyle(CompanionIconButtonStyle()).help("Reveal in Finder").accessibilityLabel("Reveal in Finder").disabled(!available)
             }
         }
         .padding(SidePanelTokens.inset)
         .frame(width: size.width, height: size.height)
-        .background(Color(nsColor: SidePanelTokens.paper)).foregroundStyle(Color(nsColor: SidePanelTokens.ink))
+        .background(Color(nsColor: SidePanelTokens.canvas)).foregroundStyle(Color(nsColor: SidePanelTokens.ink))
     }
 }
 
@@ -338,7 +338,7 @@ struct SidePanelVideoView: View {
                             .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.warning))
                     }
                     Button { playback.play(url) } label: { Label(url.lastPathComponent, systemImage: "play.circle") }
-                        .buttonStyle(.plain).font(SidePanelTokens.label).help("Play video").accessibilityLabel("Play video: \(url.lastPathComponent)")
+                        .buttonStyle(CompanionIconButtonStyle()).font(SidePanelTokens.label).help("Play video").accessibilityLabel("Play video: \(url.lastPathComponent)")
                 }.frame(minHeight: SidePanelTokens.thumbnailHeight)
             }
         }

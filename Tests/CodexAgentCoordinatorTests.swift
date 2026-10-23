@@ -4,21 +4,6 @@ import XCTest
 
 @MainActor
 final class CodexAgentCoordinatorTests: XCTestCase {
-    func testQueuedForegroundPolicyIsImmutableAndRevocationIsSynchronousOnStop() async {
-        let worker = QueueCodexWorker()
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        session.submit("A", controlPolicy: .init(foregroundAllowed: true))
-        await wait { worker.prompts == ["A"] }
-        session.submit("B", controlPolicy: .init(foregroundAllowed: false))
-        XCTAssertEqual(worker.controlPolicies.map(\.foregroundAllowed), [true])
-        XCTAssertEqual(session.timeline.items.filter { $0.kind == .user }.map(\.controlForegroundAllowed), [true, false])
-        worker.complete("A done")
-        await wait { worker.prompts == ["A", "B"] }
-        XCTAssertEqual(worker.controlPolicies.map(\.foregroundAllowed), [true, false])
-        session.interrupt()
-        XCTAssertGreaterThan(worker.controlRevocations, 0)
-        await session.shutdown()
-    }
     private func waitForCapture(_ capturer: DeferredWindowCapturer) async {
         for _ in 0..<300 {
             if await capturer.targets.count == 1 { return }
@@ -30,28 +15,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         .init(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10), bundleID: "test.app",
               application: "Test", windowID: id, title: "Window \(id)", bounds: CGRect(x: 0, y: 0, width: 800, height: 600))
     }
-    func testQueuedRequestKeepsItsOwnCompletedCaptureUntilItsTurnStarts() async throws {
-        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("queued-scene-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let scene = SceneCaptureLease(target: .success(sceneTarget(22)), capturer: capturer, store: .init(root: root))
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        session.submit("A")
-        await wait { worker.prompts == ["A"] }
-        session.submit("B", scene: scene)
-        await waitForCapture(capturer)
-        await capturer.complete()
-        guard case .captured(let snapshot) = await scene.resolve() else { return XCTFail("Expected B scene") }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: snapshot.imagePath))
-        worker.complete("A done")
-        await wait { worker.prompts == ["A", "B"] }
-        XCTAssertEqual(worker.scenes, [nil, .captured(snapshot)])
-        XCTAssertEqual(snapshot.target.windowID, 22)
-        worker.complete("B done")
-        await wait { session.display.phase == .completed }
-        await session.shutdown()
-    }
-
     func testStopDuringCaptureAllowsNextTurnAndRejectsLateImage() async {
         let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("stopped-scene-\(UUID())")
@@ -74,26 +37,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
-    func testClearingQueuedCaptureDiscardsImageWithoutRunningThatRequest() async {
-        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("cleared-scene-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        session.submit("A")
-        await wait { worker.prompts == ["A"] }
-        session.submit("B", scene: scene)
-        await waitForCapture(capturer)
-        await capturer.complete()
-        guard case .captured(let snapshot) = await scene.resolve() else { return XCTFail("Expected scene") }
-        session.clearQueue()
-        await wait { !FileManager.default.fileExists(atPath: snapshot.imagePath) }
-        worker.complete("A done")
-        await wait { session.display.phase == .completed }
-        XCTAssertEqual(worker.prompts, ["A"])
-        await session.shutdown()
-    }
-
     func testResetThenNewConversationDuringCaptureRejectsLateOriginalRequest() async {
         let first = QueueCodexWorker(), second = QueueCodexWorker(), capturer = DeferredWindowCapturer()
         var workers = [first, second]
@@ -112,27 +55,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await wait { session.display.phase == .completed }
         await session.shutdown()
     }
-    func testQueuedFrozenPreviewIsImmediateAndClearNeverSendsIt() async throws {
-        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("queued-preview-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let scene = SceneCaptureLease(target: .success(sceneTarget(22)), capturer: capturer, store: .init(root: root))
-        await waitForCapture(capturer); await capturer.complete()
-        let evidence = await scene.resolve()
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        session.submit("A"); await wait { worker.prompts == ["A"] }
-        session.submit("B", scene: scene, preview: evidence)
-        XCTAssertEqual(session.timeline.items.last?.scene, evidence)
-        XCTAssertEqual(session.timeline.items.last?.status, "queued")
-        XCTAssertEqual(worker.prompts, ["A"])
-        session.clearQueue()
-        XCTAssertEqual(session.timeline.items.last?.status, "cancelled")
-        if case .captured(let snapshot) = evidence { await wait { !FileManager.default.fileExists(atPath: snapshot.imagePath) } }
-        worker.complete("done"); await wait { session.display.phase == .completed }
-        XCTAssertEqual(worker.prompts, ["A"])
-        await session.shutdown()
-    }
-
     func testTimelineObserverCoalescesBurstAndFlushesTerminalImmediately() async {
         let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         var snapshots: [CodexTimelineSnapshot] = []
@@ -253,27 +175,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
-    func testAttachmentOnlySubmissionAndQueueClearOwnArtifacts() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("queued-attachment-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let source = root.appendingPathComponent("document.txt"); try Data("contents".utf8).write(to: source)
-        let store = AttachmentStore(root: root.appendingPathComponent("store"))
-        let first = try await store.stageFile(source), second = try await store.stageFile(source)
-        let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        session.submit("", attachments: [.init(attachment: first, store: store)])
-        await wait { worker.prompts.count == 1 }
-        XCTAssertEqual(worker.attachments[0], [first])
-        session.submit("queued", attachments: [.init(attachment: second, store: store)])
-        session.clearQueue()
-        await wait { !FileManager.default.fileExists(atPath: second.path) }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: first.path))
-        worker.complete("done"); await wait { session.display.phase == .completed }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: first.path))
-        XCTAssertEqual(session.timeline.items.first?.attachments, [first])
-        await session.shutdown()
-    }
-
     func testBackgroundPreparationJoinsSubmissionWithoutPublishingAnAnswer() async {
         let worker = QueueCodexWorker(); worker.holdPreparation = true
         let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
@@ -290,21 +191,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         XCTAssertEqual(worker.threads, ["prepared-thread"])
         worker.complete("Answer"); await wait { session.display.phase == .completed }
         await session.shutdown()
-    }
-
-    func testStopDuringPreparationNeverDispatchesAndKeepsQueuePaused() async {
-        let worker = QueueCodexWorker(); worker.holdPreparation = true
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        session.submit("A"); session.submit("B")
-        await wait { worker.preparations == 1 }
-        session.interrupt()
-        worker.finishPreparation("stale-thread")
-        await Task.yield()
-        XCTAssertEqual(session.display.phase, .interrupted)
-        XCTAssertEqual(session.display.queuedQuestions, ["B"])
-        XCTAssertTrue(worker.prompts.isEmpty)
-        XCTAssertNil(session.threadID)
-        session.clearQueue(); await session.shutdown()
     }
 
     func testStopAfterTerminalEventDoesNotDiscardConsumedInput() async throws {
@@ -355,82 +241,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         XCTFail("Session did not settle", file: file, line: line)
     }
 
-    func testQueuedDiagnosticsAndStaleCallbacksRetainOriginalContext() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("queue-diagnostics-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let store = DiagnosticStore(directory: root), worker = QueueCodexWorker()
-        let traces = InteractionTraceStore(writer: TraceFileWriter(directory: root), diagnostics: store, persistLegacy: false)
-        let conversation = UUID()
-        let a = traces.begin(conversationID: conversation, provider: "typed", trigger: .typedQuestion)
-        let b = traces.begin(conversationID: conversation, provider: "typed", trigger: .typedQuestion)
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }, diagnostics: store) { _ in }
-        session.submit("A", trace: a); await wait { worker.prompts == ["A"] }
-        session.submit("B", trace: b)
-        let stale = worker.callbacks[0]
-        worker.complete("A done"); await wait { worker.prompts == ["A", "B"] }
-        stale("obsolete A"); worker.complete("B done")
-        await wait { session.display.phase == .completed }; await session.shutdown(); await store.flush()
-        XCTAssertEqual(worker.contexts.count, 2)
-        XCTAssertEqual(worker.contexts[0]?.interactionID, a.id)
-        XCTAssertEqual(worker.contexts[1]?.interactionID, b.id)
-        XCTAssertNotEqual(worker.contexts[0]?.runID, worker.contexts[1]?.runID)
-        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
-        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "jsonl" }.flatMap {
-                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
-            }
-        XCTAssertEqual(rows.first { $0.event == "deltaDiscarded" }?.context.interactionID, a.id)
-        XCTAssertEqual(rows.first { $0.event == "submissionDequeued" }?.context.interactionID, b.id)
-        XCTAssertNotNil(rows.first { $0.event == "submissionQueued" }?.context.submissionID)
-    }
-
-    func testQueuedTurnsReuseWorkerAndConversation() async {
-        let worker = QueueCodexWorker(), storage = defaults()
-        var starts = 0
-        let session = CodexAgentCoordinator(defaults: storage, makeWorker: { starts += 1; return worker }) { _ in }
-        session.submit("A")
-        await wait { worker.prompts == ["A"] }
-        session.submit("B"); session.submit("C")
-        XCTAssertEqual(session.display.queuedQuestions, ["B", "C"])
-        XCTAssertFalse(worker.wasStopped)
-        worker.complete("Answer A")
-        await wait { worker.prompts == ["A", "B"] }
-        worker.complete("Answer B")
-        await wait { worker.prompts == ["A", "B", "C"] }
-        worker.complete("Answer C")
-        await wait { session.display.phase == .completed }
-        XCTAssertEqual(starts, 1)
-        XCTAssertEqual(session.display.answer, "Answer C")
-        XCTAssertEqual(worker.threads, [nil, "thread", "thread"])
-        XCTAssertTrue(session.display.queuedQuestions.isEmpty)
-        let restored = CodexAgentCoordinator(defaults: storage, makeWorker: { QueueCodexWorker() }) { _ in }
-        XCTAssertEqual(restored.threadID, "thread")
-        await session.shutdown()
-    }
-
-    func testStopPausesQueueAndRejectsLateSpeechUntilExplicitResume() async {
-        let worker = QueueCodexWorker()
-        var speech: [String] = []
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }, onRawDelta: { speech.append($0) }) { _ in }
-        session.submit("A")
-        await wait { worker.prompts.count == 1 }
-        session.submit("B")
-        let stale = worker.callbacks[0]
-        session.interrupt(); stale("obsolete")
-        await wait { session.display.phase == .interrupted }
-        XCTAssertEqual(worker.prompts, ["A"])
-        XCTAssertEqual(session.display.queuedQuestions, ["B"])
-        XCTAssertTrue(speech.isEmpty)
-        session.resumeQueue()
-        await wait { worker.prompts.count == 2 }
-        stale("late A")
-        worker.complete("B done")
-        await wait { session.display.phase == .completed }
-        XCTAssertEqual(session.display.answer, "B done")
-        XCTAssertTrue(speech.isEmpty)
-        await session.shutdown()
-    }
-
     func testStopBeforeScheduledStartupDoesNotCallWorker() async {
         let worker = QueueCodexWorker()
         let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
@@ -441,70 +251,6 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await wait { worker.prompts == ["B"] }
         worker.complete("done")
         await wait { session.display.phase == .completed }
-        await session.shutdown()
-    }
-
-    func testFailureHoldsQueueAndThreadIsSavedBeforeAnswer() async {
-        let worker = QueueCodexWorker(), storage = defaults()
-        let session = CodexAgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
-        session.submit("A")
-        await wait { worker.prompts.count == 1 }
-        XCTAssertEqual(session.threadID, "thread")
-        session.submit("B")
-        worker.fail(.serverClosed)
-        await wait { session.display.phase == .failed }
-        XCTAssertEqual(worker.prompts, ["A"])
-        session.clearQueue()
-        XCTAssertTrue(session.display.queuedQuestions.isEmpty)
-        await session.shutdown()
-        let restored = CodexAgentCoordinator(defaults: storage) { _ in }
-        XCTAssertEqual(restored.threadID, "thread")
-    }
-
-    func testResetThenNewConversationRejectsOldCallbacksAndClearsQueuedRequests() async {
-        let first = QueueCodexWorker(), second = QueueCodexWorker()
-        var workers = [first, second]
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { workers.removeFirst() }) { _ in }
-        session.submit("A")
-        await wait { first.prompts.count == 1 }
-        session.submit("B")
-        let stale = first.callbacks[0]
-        session.resetRuntime(); session.newConversation(); session.submit("C")
-        await wait { second.prompts == ["C"] }
-        stale("obsolete")
-        second.complete("C done")
-        await wait { session.display.phase == .completed }
-        XCTAssertEqual(second.threads, [nil])
-        XCTAssertEqual(session.display.answer, "C done")
-        await session.shutdown()
-    }
-
-    func testTurnClockExcludesPreparationAndQueueAndAcceptsAuthoritativeCompletion() async {
-        var now: TimeInterval = 10
-        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("timed-scene-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }, monotonicNow: { now }) { _ in }
-        session.submit("A", scene: scene)
-        await waitForCapture(capturer)
-        XCTAssertNil(session.timeline.turns.first?.startedAt)
-        now = 100; await capturer.complete()
-        await wait { worker.prompts == ["A"] }
-        session.submit("B")
-        now = 150
-        worker.emit(.turnEnded(id: "mock-turn-1", status: "completed"))
-        XCTAssertEqual(session.timeline.turns.first?.durationMS, 50000)
-        worker.emit(.turnInfo(.init(id: "mock-turn-1", status: "completed", durationMS: 842)))
-        now = 160
-        worker.emit(.turnEnded(id: "mock-turn-1", status: "completed"))
-        XCTAssertEqual(session.timeline.turns.first?.durationMS, 842)
-        worker.complete("A done")
-        await wait { worker.prompts == ["A", "B"] }
-        now = 161.25
-        worker.complete("B done")
-        await wait { session.display.phase == .completed }
-        XCTAssertEqual(session.timeline.turns.map(\.durationMS), [842, 1250])
         await session.shutdown()
     }
 

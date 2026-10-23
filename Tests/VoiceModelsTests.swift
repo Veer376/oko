@@ -76,17 +76,15 @@ final class VoiceSessionTests: XCTestCase {
         await wait { controller.display.warning?.contains("Live transcript update delayed") == true }
         XCTAssertEqual(controller.display.phase, .listening)
         XCTAssertTrue(controller.display.microphoneActive)
-        XCTAssertNotEqual(CompanionContentSelector.select(
+        XCTAssertNotEqual(activityFixture(
             voice: controller.display, agent: CodexAgentDisplay()
-        )?.kind, .error)
+        ).phase, .failed)
         controller.release()
         XCTAssertNil(controller.display.warning, "Preview warning cannot survive into finalization")
         await wait { controller.display.phase == .failed }
         XCTAssertTrue(controller.display.warning?.contains("Final transcription timed out") == true)
         XCTAssertEqual(controller.display.failureCategory, .transcription)
-        XCTAssertEqual(CompanionContentSelector.select(
-            voice: controller.display, agent: CodexAgentDisplay()
-        )?.subtitle, VoiceFailureCategory.transcription.guidance)
+        XCTAssertTrue(activityFixture(voice: controller.display, agent: CodexAgentDisplay()).detail.contains(VoiceFailureCategory.transcription.guidance))
     }
 
     func testEmptyPreviewDoesNotShowNeedsAttentionOrSilenceWarning() async {
@@ -101,9 +99,9 @@ final class VoiceSessionTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(100))
         XCTAssertEqual(controller.display.phase, .listening)
         XCTAssertNil(controller.display.warning)
-        XCTAssertNotEqual(CompanionContentSelector.select(
+        XCTAssertNotEqual(activityFixture(
             voice: controller.display, agent: CodexAgentDisplay()
-        )?.kind, .error)
+        ).phase, .failed)
         controller.cancel()
     }
 

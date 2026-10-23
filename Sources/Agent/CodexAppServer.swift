@@ -13,6 +13,9 @@ protocol CodexRunning: AnyObject {
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+               onDispatched: @escaping @MainActor () -> Void) async throws
     func prepare(conversation: CodexConversation) async throws -> String?
     func listSkills(workspace: URL) async throws -> [CodexSkill]
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void)
@@ -28,6 +31,11 @@ protocol CodexRunning: AnyObject {
 }
 
 extension CodexRunning {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+               onDispatched: @escaping @MainActor () -> Void) async throws {
+        throw CodexAgentError.turnFailed("This runtime does not support steering.")
+    }
     // Legacy test workers may leave eager preparation to run(). Native always
     // returns a thread ID and shares preparation with its actual run path.
     func prepare(conversation: CodexConversation) async throws -> String? { conversation.threadID }
@@ -179,6 +187,14 @@ final class CodexAppServer: CodexRunning {
             throw error
         }
     }
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+               onDispatched: @escaping @MainActor () -> Void) async throws {
+        guard let runID = activeRun else { throw CodexAgentError.interrupted }
+        try await client.steer(runID: runID, expectedTurnID: expectedTurnID, inputID: inputID, prompt: prompt,
+                               scene: scene, additionalScenes: additionalScenes, attachments: attachments,
+                               skills: skills, workspace: workspace) { await onDispatched() }
+    }
     func stop() {
         revokeComputerControl()
         guard let runID = activeRun else { return }
@@ -223,7 +239,17 @@ final class CodexAgentCoordinator {
     private var firstTimelineAnswerSubmission: UUID?
 
     private var generation = 0
-    private var queued: [Submission] = []
+    private var queued: [Submission] = [] // Historical recovery API; new inputs never enter this queue.
+    private var pendingSteers: [Submission] = []
+    private var steeringTask: Task<Void, Never>?
+    private var steeringToken: UUID?
+    private var inFlightSteer: Submission?
+    private var confirmedInputs: Set<UUID> = []
+    private var appliedSteers: Set<UUID> = []
+    private var dispatchedSteers: Set<UUID> = []
+    private var turnInputs: [UUID: Submission] = [:]
+    private var steeringLeases: [UUID: [UUID: Submission]] = [:]
+    var steeringPendingCount: Int { pendingSteers.count + (inFlightSteer.map { confirmedInputs.contains($0.id) ? 0 : 1 } ?? 0) }
     private var preparingScene: SceneCaptureLease?
     private var activeSubmission: Submission?
     private var executionObserver: (@MainActor (CodexExecutionEvent) -> Void)?
@@ -239,7 +265,7 @@ final class CodexAgentCoordinator {
     private var savedTimelines: [UUID: CodexTimelineSnapshot] = [:]
     var conversationID: UUID { conversation.id }
     var workspace: String { conversation.workspace }
-    var canNavigate: Bool { task == nil && queued.isEmpty }
+    var canNavigate: Bool { task == nil && queued.isEmpty && pendingSteers.isEmpty && steeringTask == nil }
     static let indexKey = "companionCodexConversations.v2"
     var threadID: String? { conversation.threadID }
     private(set) var display = CodexAgentDisplay() { didSet {
@@ -368,7 +394,7 @@ final class CodexAgentCoordinator {
         timeline.items.append(.init(id: submissionID.uuidString, itemID: submissionID.uuidString, kind: .user,
             title: "You", text: text, status: "queued", attachments: attachments.map(\.attachment),
             scene: previewID == scene?.id ? preview : nil, additionalScenes: additionalPreviews, origin: origin, workspace: submission.workspace, skills: skills,
-            controlForegroundAllowed: controlPolicy.foregroundAllowed))
+            controlForegroundAllowed: (activeSubmission?.controlPolicy ?? controlPolicy).foregroundAllowed))
         if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) {
             if records[index].preview.isEmpty { records[index].preview = String((text.isEmpty ? "Attachments" : text).prefix(100)) }
             records[index].updatedAt = Date(); persist()
@@ -377,16 +403,23 @@ final class CodexAgentCoordinator {
         diagnostics?.emit("submissionAccepted", subsystem: .codex, context: ctx,
                                     details: .init(outcome: .started, queueCount: queued.count))
         if task != nil || display.phase == .stopping || !queued.isEmpty {
-            queued.append(submission)
-            diagnostics?.emit("submissionQueued", subsystem: .codex, context: ctx, details: .init(queueCount: queued.count))
-            publishQueue(); return submissionID
+            if task != nil, display.phase != .stopping, activeSubmission != nil {
+                pendingSteers.append(submission); turnInputs[submissionID] = submission
+                if let initial = activeSubmission { steeringLeases[initial.id, default: [:]][submissionID] = submission }
+                updateSubmission(submissionID, status: "steeringPending")
+                drainSteering()
+            } else { preserveUnconfirmed(submission) }
+            flushTimeline(); return submissionID
         }
         start(submission)
         return submissionID
     }
     private func start(_ submission: Submission) {
         guard submission.conversation == conversation.id else { discard(submission); return }
+        cancelSteering()
         activeSubmission = submission
+        confirmedInputs.removeAll(); appliedSteers.removeAll(); dispatchedSteers.removeAll()
+        turnInputs = [submission.id: submission]
         diagnostics?.emit("queueWaitEnded", subsystem: .codex, context: submission.context,
                           details: .init(durationMS: max(0, Int((monotonicNow() - submission.acceptedAt) * 1000))))
         updateSubmission(submission.id, status: "connecting")
@@ -404,7 +437,7 @@ final class CodexAgentCoordinator {
         currentDiagnosticContext = context
         submission.trace?.event(.codexSubmitted); submission.trace?.event(.codexConnecting)
         display = CodexAgentDisplay(phase: .connecting, question: submission.text, threadID: threadID,
-                                   queuedQuestions: queued.map(\.text))
+                                   queuedQuestions: queued.map(\.text), submissionIdentity: submission.identity)
         let connection = worker ?? makeWorker(settings); worker = connection
         connection.setDiagnosticContext(context)
         diagnostics?.emit("runStarted", subsystem: .codex, context: context,
@@ -430,6 +463,8 @@ final class CodexAgentCoordinator {
         task = Task { [weak self] in
             guard let self else { return }
             defer {
+                let steering = steeringLeases.removeValue(forKey: submission.id) ?? [:]
+                for input in steering.values { retainInput(input, forceRelease: true) }
                 dispatchedAt.removeValue(forKey: submission.id)
                 if externallyConsumed {
                     submission.scene?.retainForHistory(); submission.additionalScenes.forEach { $0.retainForHistory() }; submission.attachments.forEach { $0.retainForHistory() }
@@ -489,6 +524,7 @@ final class CodexAgentCoordinator {
                                       details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
                 }
                 display.phase = wasStopping ? .interrupted : .completed; task = nil
+                for input in pendingSteers { preserveUnconfirmed(input) }; pendingSteers.removeAll()
                 flushTimeline()
                 display.activity = nil
                 diagnostics?.emit("runCompleted", subsystem: .codex, context: context,
@@ -506,6 +542,7 @@ final class CodexAgentCoordinator {
                                       details: .init(outcome: .discarded)); return
                 }
                 flushDeltas(); task = nil
+                for input in pendingSteers { preserveUnconfirmed(input) }; pendingSteers.removeAll()
                 let stopped = display.phase == .stopping || (error as? CodexAgentError) == .interrupted
                 updateSubmission(submission.id, status: stopped ? "interrupted" : "failed")
                 finishLiveItems(status: stopped ? "interrupted" : "failed", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID)
@@ -592,6 +629,96 @@ final class CodexAgentCoordinator {
         }
     }
 
+    /// Pending directions have no independent execution lifecycle. They drain
+    /// in acceptance order into the original acknowledged turn only.
+    private func drainSteering() {
+        guard steeringTask == nil, !pendingSteers.isEmpty, let initial = activeSubmission,
+              let turn = timeline.items.first(where: { $0.id == initial.id.uuidString })?.turnID,
+              turn != initial.id.uuidString, let connection = worker, task != nil, display.phase != .stopping else { return }
+        let current = generation, token = UUID()
+        steeringToken = token
+        steeringTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if steeringToken == token { steeringTask = nil; steeringToken = nil; inFlightSteer = nil; flushTimeline() } }
+            while steeringToken == token, generation == current, !Task.isCancelled, !pendingSteers.isEmpty {
+                let input = pendingSteers.removeFirst()
+                inFlightSteer = input
+                // Retain even rejected/uncertain inputs for recovery in history.
+                defer {
+                    retainInput(input, cancelPendingCapture: !dispatchedSteers.contains(input.id))
+                    if steeringToken == token { inFlightSteer = nil }
+                }
+                guard generation == current, activeSubmission?.id == initial.id, task != nil,
+                      display.phase != .stopping, !Task.isCancelled else { preserveUnconfirmed(input); continue }
+                do {
+                    let scene = await input.scene?.resolve()
+                    var scenes: [SceneEvidence] = []
+                    for lease in input.additionalScenes { scenes.append(await lease.resolve()) }
+                    guard generation == current, activeSubmission?.id == initial.id, task != nil,
+                          display.phase != .stopping, !Task.isCancelled else { throw CodexAgentError.interrupted }
+                    if let index = timeline.items.firstIndex(where: { $0.id == input.id.uuidString }) {
+                        timeline.items[index].scene = scene; timeline.items[index].additionalScenes = scenes
+                        timeline.items[index].turnID = turn
+                    }
+                    try await connection.steer(expectedTurnID: turn, inputID: input.id, prompt: input.text,
+                        scene: scene, additionalScenes: scenes, attachments: input.attachments.map(\.attachment), skills: input.skills,
+                        workspace: URL(fileURLWithPath: input.workspace)) { [weak self] in
+                            guard let self, generation == current, steeringToken == token else { return }
+                            dispatchedSteers.insert(input.id)
+                            updateSubmission(input.id, status: "steering")
+                        }
+                    confirmInput(input)
+                    guard generation == current, steeringToken == token, input.conversation == conversation.id else { continue }
+                    applySteering(input, initial: initial)
+                } catch {
+                    if steeringToken == token, input.conversation == conversation.id { preserveUnconfirmed(input) }
+                }
+                flushTimeline()
+            }
+        }
+    }
+    private func applySteering(_ input: Submission, initial: Submission) {
+        guard input.id != initial.id, activeSubmission?.id == initial.id, task != nil,
+              display.phase != .stopping, appliedSteers.insert(input.id).inserted else { return }
+        flushDeltas(); display.question = input.text
+        executionObserver?(.steered(input: input.identity, turn: initial.identity, context: input.context, previousText: display.answer))
+    }
+    private func confirmInput(_ input: Submission) {
+        confirmedInputs.insert(input.id)
+        let rowID = input.id.uuidString, noticeID = rowID + ":steering-status"
+        if input.conversation == conversation.id {
+            updateSubmission(input.id, status: "completed")
+            timeline.items.removeAll { $0.id == noticeID }
+        } else if var saved = savedTimelines[input.conversation] {
+            if let index = saved.items.firstIndex(where: { $0.id == rowID }) { saved.items[index].status = "completed" }
+            saved.items.removeAll { $0.id == noticeID }; savedTimelines[input.conversation] = saved
+        }
+        retainInput(input)
+    }
+    private func retainInput(_ input: Submission, cancelPendingCapture: Bool = false, forceRelease: Bool = false) {
+        if !forceRelease, dispatchedSteers.contains(input.id), let initial = activeSubmission,
+           task != nil, steeringLeases[initial.id]?[input.id] != nil { return }
+        input.scene?.retainForHistory(cancelPendingCapture: cancelPendingCapture)
+        input.additionalScenes.forEach { $0.retainForHistory(cancelPendingCapture: cancelPendingCapture) }
+        input.attachments.forEach { $0.retainForHistory() }
+    }
+    private func preserveUnconfirmed(_ input: Submission) {
+        retainInput(input, cancelPendingCapture: !dispatchedSteers.contains(input.id))
+        guard !confirmedInputs.contains(input.id) else { return }
+        updateSubmission(input.id, status: "notConfirmed")
+        let id = input.id.uuidString + ":steering-status"
+        if !timeline.items.contains(where: { $0.id == id }) {
+            timeline.items.append(.init(id: id, itemID: id, kind: .notice,
+                text: "Direction not confirmed. Your input is preserved and was not retried.", status: "failed"))
+        }
+    }
+    private func cancelSteering() {
+        steeringToken = nil; steeringTask?.cancel(); steeringTask = nil
+        if let input = inFlightSteer { preserveUnconfirmed(input) }; inFlightSteer = nil
+        for input in pendingSteers { preserveUnconfirmed(input) }
+        pendingSteers.removeAll()
+    }
+
     private func discard(_ submission: Submission) {
         submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }
     }
@@ -632,14 +759,22 @@ final class CodexAgentCoordinator {
             if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
                 timeline.items[index].turnID = turn; timeline.items[index].status = "completed"
             }
+            drainSteering()
         case .item(let turn, let value, let completed):
             guard var row = CodexTimelineProjection.item(value, turnID: turn, completed: completed) else { return }
             row.workspace = submission.workspace
-            if row.kind == .user, let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
-                row.id = submission.id.uuidString
+            let echoedID = value["clientId"].string.flatMap(UUID.init(uuidString:))
+            let boundID = timeline.items.first { $0.kind == .user && $0.turnID == turn && $0.itemID == row.itemID }.flatMap { UUID(uuidString: $0.id) }
+            let input = (echoedID ?? boundID).flatMap { turnInputs[$0] } ?? (echoedID == nil && timeline.items.contains(where: { $0.id == submission.id.uuidString && $0.itemID == submission.id.uuidString }) ? submission : nil)
+            if row.kind == .user, let input, let index = timeline.items.firstIndex(where: { $0.id == input.id.uuidString }) {
+                confirmedInputs.insert(input.id)
+                applySteering(input, initial: submission)
+                timeline.items.removeAll { $0.id == input.id.uuidString + ":steering-status" }
+                row.id = input.id.uuidString
                 row.scene = timeline.items[index].scene ?? row.scene
-                row.additionalScenes = timeline.items[index].additionalScenes; row.origin = submission.identity.origin
-                row.attachments = submission.attachments.map(\.attachment); row.skills = submission.skills
+                row.controlForegroundAllowed = timeline.items[index].controlForegroundAllowed
+                row.additionalScenes = timeline.items[index].additionalScenes; row.origin = input.identity.origin
+                row.attachments = input.attachments.map(\.attachment); row.skills = input.skills
                 // History may have arrived before the acknowledgement established this identity.
                 // Reconcile the exact server turn/item, never message text or timestamps.
                 timeline.items.removeAll { $0.id != row.id && $0.turnID == turn && $0.itemID == row.itemID }
@@ -778,6 +913,7 @@ final class CodexAgentCoordinator {
         recentDelta = ""
     }
     func interrupt() {
+        cancelSteering()
         worker?.revokeComputerControl()
         guard task != nil else { return }
         currentTrace?.event(.codexInterrupted)
@@ -808,6 +944,7 @@ final class CodexAgentCoordinator {
         }
     }
     private func retireWorker() {
+        cancelSteering()
         worker?.revokeComputerControl()
         preparingScene?.discard(); preparingScene = nil
         historyToken = nil; historyTask?.cancel(); historyTask = nil; timeline.isLoading = false

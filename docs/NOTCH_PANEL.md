@@ -1,0 +1,162 @@
+# Notch, conversation panel and settings
+
+Implemented in the managed `notch-panel-redesign` worktree from Companion `88a36de31b10f62b03cd650cc1ad1be494eeeb0b`. This is the current source contract. The main checkout, older pill worktree and installed application were preserved. Website implementation, character animation bundles, model provisioning and approval capabilities are outside this change.
+
+## One conversation surface
+
+`SidePanelController` owns **one resizable conversation panel**. There is no small/large chat mode, cursor pill, compact conversation, follow timer or duplicate composer. Settings and media previews are sheets over that panel. The notch's hover expansion shows the current turn and a bounded Markdown reader. It has no composer or tool-history disclosure; its Settings action opens the sole panel's sheet.
+
+| Surface | Content and input |
+| --- | --- |
+| Idle physical notch | Quiet static monochrome marker; 22-point shoulders and no filler status icon. |
+| Live shoulders | Actual microphone/playback signal, silent-work indicator or one red failure symbol. Right shoulder is blank unless diagnostic capture is active. |
+| Event burst | One icon before the outer-left-aligned title; summary against the outer right edge. Bounded horizontal expansion for two seconds; no downward expansion or focus change. |
+| Hover expansion | Actual command/activity, completed Worked summary, current Markdown response, grow/reduce reader, Stop/Force Stop and Open Conversation. New/Settings occupy the camera-safe top band. |
+| Conversation panel | Complete transcript, tools, context, attachments, recovery, history, skills, native composer and gear. |
+| Settings sheet | General, Voice, Access and Diagnostics over the same retained draft/editor/reading position. |
+
+Command–Option remains the single push-to-talk registration. Control–Shift–P remains the single conversation toggle registration. A notch Open action opens/focuses the panel without toggling it closed. Voice invocation does not open or focus it. The menu retains Conversation, Settings, manual recording, Stop/Force Stop, active diagnostic-capture controls and Quit.
+
+The panel starts at **440 × 620 points**, with width **360–640** and height **360–900** subject to the current display's available space. Native limits and remembered frame are owned by the controller. Position and size persist per runtime display identifier; the previous width preference is reused. Display removal/scaling and screen changes re-clamp the frame. Only the header initiates dragging; text selection retains native behavior.
+
+Native content is hosted inside an AppKit content container. A directly installed `NSHostingView` was observed resetting window limits on later layout passes; disabling hosting sizing alone did not preserve them. The container keeps native size limits independent of content. Native tests assert frame/limits after layout, real Settings presentation and eight hide/show cycles. The transcript remains mounted when hidden, preserving the actual scroll view and reading position.
+
+## Shared visual signature
+
+[Design/tokens.json](../Design/tokens.json) is the portable source. `python3 scripts/generate-design-tokens.py` deterministically emits [native constants](../Packages/MVCIsland/Sources/MVCIslandUI/IslandDesignTokens.swift) and [CSS variables](../Design/companion.css). `--check` fails on stale output and runs in the automated/full integration scripts.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#F7F8FA` | `#111216` |
+| Surface | `#FFFFFF` | `#191B21` |
+| Text | `#1B1D23` | `#ECEEF4` |
+| Secondary | `#626979` | `#A7ACBA` |
+| Accent | `#5B5CEB` | `#A5A7FF` |
+
+The signature is neutral space, system sans text and a small four-bar signal. Periwinkle emphasizes selected/interactive state. Warning colors remain separate. Conversation content is opaque; no glass or character assets are required for legibility. A native window shadow supplies depth, with restrained borders and feedback on routine controls.
+
+Typography is 14-point conversation/composer, 12-point supporting text and 20-point main headings. Code/technical output uses monospace. Spacing follows 4/8/12/16/20/24/32, with 20-point content margins. Controls use 8-point corners, grouped content 12, and panel 18. Routine icon buttons have 32-point targets, tooltips and accessibility labels. Context/errors/live transcript and slash menus have bounded scrolling budgets, including at minimum panel height.
+
+Appearance defaults to System; Light/Dark choices persist. Generated adaptive colors select high-contrast boundaries/text using the actual macOS Increase Contrast preference. AppKit was observed normalizing named accessibility appearances to standard Aqua while that preference is off. The panel uses brief feedback (~160 ms). The notch preserves mvc-island’s original geometry, anchored wings, mint styling, shadow and motion foundation: 400 ms opening/conversion, 480 ms horizontal wing morph and the original delayed text reveal. Phase-specific symbols and the four-bar capture/playback signal adapt that foundation to Companion. Reduce Motion disables these custom animations; there is no idle animation. The original fixed, top-centered native backing window provides shadow space. An AppKit root container owns its bounds; shape CGRect measurements are converted to screen coordinates for hover and mouse pass-through without resizing the native window during animation. Listening reflects actual capture input level; speaking animation follows actual playback. Opaque content also supplies the Reduce Transparency fallback. These choices follow [Apple's motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion); actual OS accessibility-mode acceptance remains separate from high-contrast fixture rendering.
+
+## Ownership and truthful activity
+
+- `AppCoordinator`, the existing voice controllers, `CodexAgentCoordinator`, `SpeechCoordinator`, composer and context/attachment leases retain their service/data responsibilities.
+- `CompanionIslandModel` is a projection/event adapter. It publishes immutable snapshots containing identity/revision, display phase, bounded text/preview, finite input level, actual microphone activity, queue count, capture indicator and action availability.
+- `MVCIslandController` owns only presentation tasks, pointer monitors, display observation, native island surfaces and their timers. Its host actions are Open Conversation, Stop, guarded New Conversation and Settings. It registers no shortcuts and owns no conversation panel.
+- The existing execution/narration observer and timeline observer remain in place. The adapter uses existing callbacks rather than replacing either observer.
+
+Voice capture uses its invocation UUID. Agent activity uses the immutable **currently running** submission identity (voice retains its invocation UUID through handoff). Steering another input does not replace the immutable execution identity. Each accepted input keeps its own local row, media and origin; server clientId echoes reconcile to that row. Agent display identity is assigned at actual `start`, retained through terminal display and cleared with ordinary conversation replacement.
+
+| Phase | Authoritative source |
+| --- | --- |
+| Preparing | Voice startup or pending bound-context/submission preparation. |
+| Listening | Voice capture phase; microphone flag and level remain actual capture outputs. |
+| Transcribing | Finalization after microphone release. |
+| Connecting / Working | Current agent display, with supplied bounded activity/context summary. |
+| Preparing speech | Speech is busy and playback has not started; active reasoning still takes precedence. |
+| Speaking | `SpeechCoordinator.isPlaying`, not a text delta or synthesis request. |
+| Stopping | Agent stopping state; Force Stop remains available. |
+| Waiting | Legacy held-state compatibility; new follow-ups steer the active turn. |
+| Completed / Interrupted / Failed | Actual terminal service state; failures retain appropriate category guidance. |
+
+Ordinary voice completion returns quietly after playback/work ends; it does not announce Response ready. A silent composer answer can emit a bounded content excerpt when the panel is hidden. A typed speech failure emits Couldn’t speak and preserves text; nonfatal speech-length limits remain subdued notes. Manual playback is separate from automatic submission identity. Capture takes visual priority over older audio errors. Code/image-specific bursts and playback-timed cues are deferred; complete original Markdown renders in the reader.
+
+The event icon and color follow the notification's retained severity independently of live activity. A failure event uses one red leading symbol; the trailing wing shows only context while attention is visible. Existing event widths, curves, expiry and fixed native backing geometry remain.
+
+Events carry stable IDs and matching interaction identity. The reducer rejects old revisions, wrong-interaction notifications and stale timer tokens. Failure preempts lower-priority attention; progress coalesces and pending events are bounded to eight. A new interaction clears prior bursts. A fresh stream replays the latest snapshot after stop/start, without replaying past notifications.
+
+## Hover, display and native lifecycle
+
+Hover dwell is **150 ms** and exit grace **220 ms**. Hit regions use the native surface's measured visible frame; expanded content includes an eight-point approach/exit corridor. A wider burst's measured entry region remains reachable until the pointer enters the narrower card, preventing expansion/collapse loops at its outer shoulders. Streaming updates retain hover state. Expired attention cannot collapse expanded content beneath the pointer. Re-entry invalidates an old exit timer.
+
+The built-in physical notch is preferred. If none exists, activity is stationary at the selected display's top center while active/held or diagnostic capture is active; terminal bursts expire and idle hides. There is no cursor-follow fallback. Display reconciliation disposes the obsolete surface before rendering the replacement.
+
+The versioned DynamicNotchKit implementation retains the upstream half-screen backing coordinates and uses measured visible shape bounds for input (transparent backing ignores mouse events), nonactivating/non-key panels at status-bar level, synchronous state commits, explicit screen selection and immediate dismissal. `MVCIslandController` fences source/render/timer/display callbacks by lifecycle generation and cancels obsolete work. Stop removes pointer monitors and display observation, cancels tasks/timers and disposes native hosts. Both physical-notch and notchless dismissal break hosted-view retention before closing windows.
+
+Vendored provenance:
+
+- MVCIslandCore/UI: local `mvc-island` revision `a29b5f6cad31024345b45c270f775425677b11be`; [origin record](../Packages/MVCIsland/ORIGIN.md). The source had no separate license file. Demo panel/hotkey ownership, approval simulation, preview executables and animation assets are excluded.
+- DynamicNotchKit: revision `cd0b3e52d537db115ad3a9d89601f20e0bee8d27`; [origin](../Packages/DynamicNotchKit/ORIGIN.md), [MIT license](../Packages/DynamicNotchKit/LICENSE). Documentation movie assets and preview code are excluded. Host-managed input/lifecycle adaptations live in this versioned copy.
+- Both packages are repo-local through `project.yml`; MarkdownUI/Moonshine versions and existing provider lifecycles are unchanged.
+
+## Draft, Stop and settings flows
+
+At shortcut press, the external source is frozen before asynchronous capture. If the panel's composer is visible and Settings is closed, that draft is bound then. With Settings open, voice submits separately and the hidden draft stays intact. Later showing/hiding/settings changes cannot retarget a recording. Empty/cancelled/failed transcription preserves the base draft; accepted-input leases transfer only once. Imports and capture still use their original draft/recording generations.
+
+Closing/hiding the panel or hovering away changes presentation only. Explicit Stop cancels voice capture/finalization through its existing owner, cancels pending voice submission, releases recording-bound context, preserves the base draft, cancels playback and requests agent interruption. While agent stopping is pending, the same action uses the existing Force Stop path. Voice-origin inputs retain automatic narration and typed inputs remain silent. A confirmed voice direction restarts narration only for post-direction output, excluding its pre-direction baseline; an unmatchable revised final cannot replay older speech.
+
+Settings bind directly to existing preferences/actions:
+
+| Section | Content |
+| --- | --- |
+| General | Explicit preferred name, System/Light/Dark, reasoning model/catalog, existing Codex sign-in, shortcut health/manual fallback. |
+| Voice | Transcription provider, speech provider and existing voice selection. Changes are blocked during active work/playback/held input. Local/cloud behavior is stated explicitly. |
+| Access | Voice-context capture, existing macOS permission entry points, helper state, selected apps and reconnect. Broad file/shell development access remains explicitly described. |
+| Diagnostics | Existing capture, trace/log reveal, exports, content deletion and runtime reset. Active capture stays visible in the notch, panel and menu. |
+
+This redesign adds neither approvals/enforced project access nor automatic model installation. The selected-app list does not sandbox arbitrary file/shell operations.
+
+## Recorded flow checks
+
+Checked means deterministic/native-fixture evidence, not hardware acceptance. Initial commands/counts are in [verification.json](evidence/notch-panel/verification.json); current restoration, final-polish and signed-install results are in [restoration-acceptance.json](evidence/notch-panel/restoration-acceptance.json).
+
+- [x] Voice/text handoff, rapid repress, cancellation and late capture/transcription/agent callbacks: existing real controller/agent integration suites, with transport/capture doubles.
+- [x] Bound draft/context/attachments, delayed preparation, silence/failure recovery and immutable queue origins: composer, panel-submission, scene/context and voice-to-agent suites.
+- [x] Actual playback distinct from synthesis/text generation; typed/manual versus voice/automatic policy; late speech/cancel behavior: activity projection and existing speech/policy suites.
+- [x] Active submission identity remains stable when another request queues; voice identity survives agent handoff: agent coordinator and companion projection tests.
+- [x] Stop during preparing/listening/finalizing reaches the real injected voice owner; existing Stop/Force Stop and queue cleanup checks remain.
+- [x] No completion burst for history/manual speech; repeated updates do not restart attention; fresh subscriptions replay snapshots without stale notifications.
+- [x] Burst priority/expiry, dwell/exit/re-entry, streaming during hover, stale revisions/timers and bounded event queue: package reducer/geometry tests.
+- [x] One retained native window, root, editor and transcript scroll view; preserved draft and reading offset across real Settings and eight hide/reopen cycles.
+- [x] Remembered/clamped frame, native min/max limits after layout/settings and detached-display geometry; error content cannot resize the window.
+- [x] Enter/Shift–Enter/marked-text decisions, actual native slash navigation/selection/copy and large catalog fixtures. Signed IME behavior remains a separate item.
+- [x] Native fixture gallery: empty, conversation/code/tools, context, long answer and queue/error at 360/440/640 in both appearances; minimum-height voice/slash; all Settings sections; both named accessibility appearances (normalization noted below); every notch activity phase and horizontal burst.
+- [x] Measured dependency bounds, nonactivating panel safeguards, cancelled transition dismissal, controller source restart/timer cleanup and notchless host release.
+- [x] Focused checks, both package suites, automated integration, full suite, token consistency and unsigned Debug/Release builds.
+
+The files named `high-contrast.png` and `light-high-contrast.png` request named accessibility appearances. On this Mac, AppKit normalizes those names to standard Aqua/Dark Aqua while Increase Contrast is off; these are **not** evidence that the OS contrast mode ran. Actual system preference testing remains unchecked below.
+
+Visual inspection covers native content only: text baselines/wrapping, 20-point margins, code/attachment boundaries, control targets, warning wrapping, short-height scrolling and sheet layout. Fixtures contain synthetic content/images and never capture the user's desktop. [Gallery index](evidence/notch-panel/README.md).
+
+## Signed-app acceptance — installed; hardware checks pending
+
+The user authorized signed installation/relaunch. The candidate is installed with the existing designated requirement, its prior bundle retained as a backup, and its current unsent draft restored through the native editor. Settings and the labeled notch click preserve the conversation/draft. No TCC grants, credentials, signing configuration or system accessibility preferences were changed. CLIProxyAPI is now supervised by a per-user launchd service; live inference and termination recovery passed. See [signed acceptance](evidence/notch-panel/SIGNED_ACCEPTANCE.md). Remaining hardware checks are **unverified**, not implied by fixture passes:
+
+- [x] Consistently signed candidate installed/relaunched after specific approval; existing conversation/preferences retained and current unsent draft restored and verified.
+- [x] Actual installed Settings open/close and labeled notch click reopen the same conversation with its draft.
+- [x] Recorded initial physical hover expansion/collapse: previous detached thin-bar/leftward pre-shift reproduced before and absent in inspected signed after sequence. This does not complete every approach/input/display check below.
+- [ ] Physical notch approach from all directions, rapid hover re-entry, click during animation, menu collisions and pointer/button behavior.
+- [ ] Global Command–Option / Control–Shift–P once each, external focus preservation, native IME/keyboard navigation and text selection/dragging.
+- [ ] Spaces, full-screen, lock/sleep/wake and display removal/scaling on real hardware.
+- [ ] Notchless Mac and additional display hardware; unavailable hardware must remain recorded as a coverage gap.
+- [ ] Actual Reduce Motion, Reduce Transparency, Increase Contrast and VoiceOver operation. Named high-contrast fixture appearances do not prove OS preference handling.
+- [ ] Live microphone/transcription/playback interruption, speech quality, real service failures, queue Stop/Force Stop and fresh-request recovery in the signed app.
+- [ ] Installed helper Reconnect/Force Stop and existing-Chrome profile acceptance remain separate existing acceptance work.
+
+A fixture pass is not an installed-app focus/permission/device result. No performance or release-readiness claim follows from this redesign.
+
+
+### Hover flicker correction — 23 October 2026
+
+A physical recording showed the reported thin-bar flicker and leftward motion before expansion. The shapes/curves matched the pinned mvc-island source; the adapted native window code did not. SwiftUI shape-size callbacks were resizing/recentering NSPanel while the shape itself animated. A controlled native regression failed before the correction (48 of96 samples changed window frame, including origin482 to392 points at expansion). The fix restores the original fixed top-centered host, with an AppKit root container preventing later NSHostingView intrinsic constraints from resizing it. Measured visible CGRect, including asymmetric offsets, controls hover and transparent mouse pass-through separately. After the fix, all96 samples retained the same native frame and center; safe-area top remained zero. Generation/cancellation and host service/state ownership are preserved.
+
+Source comparison, recordings, signed identity, checks and remaining presentation-time input limits: [NOTCH_HOVER_FLICKER.md](evidence/notch-panel/NOTCH_HOVER_FLICKER.md).
+
+## Event layout correction — 23 October 2026
+
+The event-only signed candidate is installed and relaunched; its binary hash matches the candidate and its existing designated requirement is preserved. The previous app bundle is retained. The draft was empty before relaunch and remains empty afterward. The running notch exposes the updated activity label/value. Package, native fixture and independent visual review results are recorded in [event-layout-acceptance.json](evidence/notch-panel/event-layout-acceptance.json). This changes horizontal event content/layout; the broader proposed content/state design remains pending. Physical animation acceptance is not inferred from static fixtures.
+
+## Full content and steering revision — 23 October 2026
+
+The reader uses the existing MarkdownUI parser and bounded image loaders, including headings, lists, code, tables, quotations, links and images. It begins at an 82-point response viewport. First downward scroll over the response grows it; an icon provides a keyboard/accessibility alternative. The same scroll view remains mounted. Height is capped within the existing half-screen native backing envelope; streaming never resizes the native window. Image/reference paths use the selected workspace. Full tool history and media sheets remain in the conversation panel. Remote Markdown images use the existing loader behavior; no extra model preprocessing or cue inference is added.
+
+Live command rows use real selected-turn tool arguments, bounded to two rows. Best-effort credential redaction and environment-value suppression apply before incidental-hover display; unrestricted stdout is excluded. Once tools finish, plain Worked text replaces the rows, using authoritative turn duration when known. It is not expandable.
+
+New and Settings occupy the camera-safe top band, with measured camera width and ViewThatFits fallback when clearance is insufficient. New uses the existing host navigation guard and preserves old drafts/history. Settings opens the existing sheet. Each control has its own action and no enclosing Open tap gesture. Preferred name is explicit user preference; email/account names are never inferred. Routine shortcut/composer tutorial labels are removed while shortcut health remains in Settings.
+
+Active input uses the pinned CLI0.157.0 turn/steer protocol with expectedTurnId and clientUserMessageId. Pending input waits only for its original turn acknowledgement; no second turn/start or automatic replay occurs. Exact server echo or RPC acknowledgement confirms that input. Rejection/uncertainty leaves a recoverable history row and its input, without overwriting a fresh draft or stopping the original turn. Stop cancels undispatched preparation and fences in-flight replies. Original execution generation, process and computer-control policy remain authoritative. Potentially consumed media stays pinned through terminal processing/owned process teardown. Matching late acknowledgements update only the corresponding old input, never a new run.
+
+The previous queue-specific tests were replaced by steering tests for order, pending-start acknowledgement, expected-turn rejection, Stop, echo-before-timeout, late acknowledgement, fresh-run races, input metadata, media ownership, one turn clock and voice origin. Legacy queue APIs remain only for compatibility; the app no longer enqueues new follow-ups or displays a queue control.
+
+Current verification is recorded in full-design-acceptance.json. Historical acceptance records above identify earlier candidates and do not imply physical acceptance of this revision.

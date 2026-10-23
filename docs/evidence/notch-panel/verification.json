@@ -1,0 +1,727 @@
+{
+  "date": "2026-10-23",
+  "userTimezone": "Asia/Kolkata",
+  "baseCommit": "88a36de31b10f62b03cd650cc1ad1be494eeeb0b",
+  "worktree": "/Users/aryaveer/.codex/worktrees/notch-panel-redesign/mac-voice-companion",
+  "candidateStatus": "Signed candidate installed; subsequent restoration and independent visual review recorded separately.",
+  "platform": {
+    "architecture": "arm64",
+    "macOS": "27.0.1",
+    "xcode": "27.1 (27A9275)",
+    "swift": "Apple Swift 6.4"
+  },
+  "checks": {
+    "fullSuite": {
+      "command": "COMPANION_TEST_DERIVED_DATA=/private/tmp/companion-notch-derived bash scripts/test-integration.sh all",
+      "xctestExecuted": 439,
+      "passed": 430,
+      "skipped": 9,
+      "failures": 0,
+      "pythonWorkerTests": 9,
+      "pythonSetupTests": 2,
+      "log": "/private/tmp/companion-notch-full.log"
+    },
+    "automatedCheckpoint": {
+      "command": "COMPANION_TEST_DERIVED_DATA=/private/tmp/companion-notch-derived bash scripts/test-integration.sh automated",
+      "xctestPassed": 394,
+      "failures": 0,
+      "pythonTests": 11,
+      "scope": "Earlier integration checkpoint; final production source rerun by the superset full suite.",
+      "log": "/private/tmp/companion-notch-automated.log"
+    },
+    "islandPackage": {
+      "command": "swift test --package-path Packages/MVCIsland --scratch-path /private/tmp/mvc-island-tests --jobs 4",
+      "corePassed": 9,
+      "uiPassed": 3,
+      "failures": 0,
+      "log": "/private/tmp/mvc-island-tests.log"
+    },
+    "nativeDependencyPackage": {
+      "command": "swift test --package-path Packages/DynamicNotchKit --scratch-path /private/tmp/mvc-dnk-tests --jobs 4",
+      "passed": 3,
+      "failures": 0,
+      "log": "/private/tmp/mvc-dnk-tests.log"
+    },
+    "finalNativePresentationChecks": {
+      "passed": 4,
+      "failures": 0,
+      "scope": "After the full run, strengthened the attachedSheet assertion and completion-burst fixture; all four native presentation/visual tests reran successfully. No production change followed the full run.",
+      "log": "/private/tmp/companion-sheet-acceptance.log"
+    },
+    "tokens": "python3 scripts/generate-design-tokens.py --check passed",
+    "diffWhitespace": "git diff --check passed",
+    "builds": {
+      "Debug": {
+        "app": "/private/tmp/companion-notch-derived/Build/Products/Debug/MacVoiceCompanion.app",
+        "signing": "CODE_SIGNING_ALLOWED=NO",
+        "binarySHA256": "96afd5a126c609a3a2949236aa2218c91083d949bcdcf96ecc579115eb9046e8"
+      },
+      "Release": {
+        "app": "/private/tmp/companion-notch-derived/Build/Products/Release/MacVoiceCompanion.app",
+        "signing": "CODE_SIGNING_ALLOWED=NO",
+        "binarySHA256": "2588ec80a4819abe490a98394907e2410a5cc1e51ce22352757f00cd567c772a"
+      }
+    }
+  },
+  "skippedTests": [
+    {
+      "test": "MacVoiceCompanionTests.ChatterboxLiveTests testCachedModelStreamsReusesAndUnloads",
+      "reason": "Opt-in: scripts/test-integration.sh local-speech"
+    },
+    {
+      "test": "MacVoiceCompanionTests.CodexLatencyBenchmarkTests testLatencyBenchmark",
+      "reason": "Use scripts/benchmark-codex-latency.py --fixture or --live."
+    },
+    {
+      "test": "MacVoiceCompanionTests.ComputerUseRuntimeSmokeTests testRealRuntimePersistenceHostStopAndFreshRun",
+      "reason": "Supply explicit built-runtime and Node paths for the JavaScript-only wire smoke test"
+    },
+    {
+      "test": "MacVoiceCompanionTests.ElevenLabsLiveSmokeTests testRealProviderGeneratesAndFinalizesShortPCMStream",
+      "reason": "Opt in with COMPANION_RUN_LIVE_ELEVENLABS_TEST=1; consumes ElevenLabs quota"
+    },
+    {
+      "test": "MacVoiceCompanionTests.ElevenLabsLiveSmokeTests testRealStreamingSpeechIsAudibleAndStopsAfterLastBuffer",
+      "reason": "Opt in with COMPANION_RUN_LIVE_ELEVENLABS_AUDIO_TEST=1; audible and billed"
+    },
+    {
+      "test": "MacVoiceCompanionTests.LocalProviderLiveTests testCachedVoicesAndNanoSwitchSeriallyThenIdleAndCancelCleanly",
+      "reason": "Opt-in: scripts/test-integration.sh local-providers"
+    },
+    {
+      "test": "MacVoiceCompanionTests.MoonshineLiveTests testNativeModelStreamsReusesFinalizesSilenceAndReleases",
+      "reason": "Opt-in: scripts/test-integration.sh local-stt"
+    },
+    {
+      "test": "MacVoiceCompanionTests.NativeMicrophoneSmokeTests testExistingAuthorizedInputProducesFramesAndStopsCleanly",
+      "reason": "Opt in with COMPANION_NATIVE_MIC_SMOKE=1; no automatic mic usage"
+    },
+    {
+      "test": "MacVoiceCompanionTests.NativeSpeechSmokeTests testSyntheticPCMPlaysAndFinishesWithoutResidualAudio",
+      "reason": "Opt in with COMPANION_SPEECH_SMOKE=1; may emit a short audible tone"
+    }
+  ],
+  "visualEvidence": {
+    "count": 56,
+    "kind": "Actual NSHostingView/AppKit fixture PNGs at native backing scale; synthetic content only",
+    "panelPointWidths": [
+      360,
+      440,
+      640
+    ],
+    "panelPointHeight": 620,
+    "shortHeightPoints": 360,
+    "settingsPointSize": [
+      420,
+      520
+    ],
+    "accessibilityObservation": "Named accessibility appearances normalized to standard Aqua/DarkAqua with system Increase Contrast disabled. These images do not establish actual OS accessibility-mode acceptance.",
+    "files": [
+      {
+        "file": "context-360-NSAppearanceNameAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 103735,
+        "sha256": "31a44f8016d697f74396713751e7d630601ac004dd6174338f8adc5df4f6dda5"
+      },
+      {
+        "file": "context-360-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 104408,
+        "sha256": "1888d958256ef73ecb0f02f1c453d1cea46257afaa569ca39471bc4c3ba21f91"
+      },
+      {
+        "file": "context-440-NSAppearanceNameAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 108375,
+        "sha256": "2aeb645eb697dc6a75e5911c9ddefe6571236fc2657e759b4b45f85ab60cf9d0"
+      },
+      {
+        "file": "context-440-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 108980,
+        "sha256": "7d721d99740b1a5fab8a9a409b350d8f556f0c90febecbc4b08e827c149c2552"
+      },
+      {
+        "file": "context-640-NSAppearanceNameAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 119513,
+        "sha256": "19f4a37b9d124ab7f985f6b8dbea95504abf10ad2a7b1d01b528cdf6a9836137"
+      },
+      {
+        "file": "context-640-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 120650,
+        "sha256": "83324b794b8cb77d0118f067ee94066da3d4e70e7de29e12266e378ae30cddb7"
+      },
+      {
+        "file": "conversation-360-NSAppearanceNameAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 133839,
+        "sha256": "9fd499ab4226568e8a43f0151665739b0e1eddd51526bc51ede89b9d312e1db3"
+      },
+      {
+        "file": "conversation-360-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 132798,
+        "sha256": "626a29d250556ee7b7d54735fdbc91ba6a9d1d2b2dbd110a8366911aa421f904"
+      },
+      {
+        "file": "conversation-440-NSAppearanceNameAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 138366,
+        "sha256": "8a1685fd8d91fb626d170c65d099861ea7ebcbd6a01de815ad9ec10ce922ecac"
+      },
+      {
+        "file": "conversation-440-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 137759,
+        "sha256": "61916635b1320419e6995fba7a38d7b09217dd21fb2a82ce0994fd2f58cbd8e8"
+      },
+      {
+        "file": "conversation-640-NSAppearanceNameAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 148387,
+        "sha256": "d10d84843849fe1e7c1de3d584673c458e22bed2917d5cc28cefd9ce50dc0fe1"
+      },
+      {
+        "file": "conversation-640-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 148326,
+        "sha256": "35b4edee29ae27ba4cab91c95624fd5554c9107f5c9d54fe090aad3197962439"
+      },
+      {
+        "file": "empty-360-NSAppearanceNameAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 78638,
+        "sha256": "da6f72b454314214ccbdb3c86272dab8c39fdac680373739b8e52e536a486274"
+      },
+      {
+        "file": "empty-360-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 80214,
+        "sha256": "d3c03ced78868663beff852b66df727c3c9a969ebe9c3a27d7207f74e82fad21"
+      },
+      {
+        "file": "empty-440-NSAppearanceNameAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 82549,
+        "sha256": "44f2154961b63032ccb4ee2a4498719d690fa5dda5a289524fd12744ed1f8462"
+      },
+      {
+        "file": "empty-440-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 84528,
+        "sha256": "603ee7966b545a4e621e209ff01dca9aaeebf54a58512567b4e03a5d9cc83395"
+      },
+      {
+        "file": "empty-640-NSAppearanceNameAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 89656,
+        "sha256": "162961d523cc9efd63da6c965e0d53ea1389d316adc0257be807112972492c97"
+      },
+      {
+        "file": "empty-640-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 91033,
+        "sha256": "3529dc9eeb45353b070d58a5ec5c1254ab1566634f351d14df1e5ffd75de0e7d"
+      },
+      {
+        "file": "high-contrast.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 84528,
+        "sha256": "603ee7966b545a4e621e209ff01dca9aaeebf54a58512567b4e03a5d9cc83395"
+      },
+      {
+        "file": "island-completed.png",
+        "pixels": [
+          712,
+          260
+        ],
+        "bytes": 25151,
+        "sha256": "3656b3ac3ddb1c7de80cecba63caed9f5ec1ecd9861a3038925220d3fb1e1404"
+      },
+      {
+        "file": "island-connecting.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28853,
+        "sha256": "25644d03973735f725a5251220dc9ed1065f76f08ed2d4ab52ec84f081c12476"
+      },
+      {
+        "file": "island-failed.png",
+        "pixels": [
+          712,
+          260
+        ],
+        "bytes": 24033,
+        "sha256": "15eaa9b472ae352fc6bd5fcb1613b2e88dea2a126bd64b25c63c92f9d55d16eb"
+      },
+      {
+        "file": "island-horizontal-burst.png",
+        "pixels": [
+          920,
+          64
+        ],
+        "bytes": 11354,
+        "sha256": "2250091f2bdb20570e72fcc93c1b7a0ae74882c35cd4503449ffe074388a7d3e"
+      },
+      {
+        "file": "island-idle.png",
+        "pixels": [
+          712,
+          260
+        ],
+        "bytes": 23430,
+        "sha256": "e5d9b6e8a147e4a29192938d89bbde4f639dcf44d7b99c345c8d8b0acb722053"
+      },
+      {
+        "file": "island-interrupted.png",
+        "pixels": [
+          712,
+          260
+        ],
+        "bytes": 24667,
+        "sha256": "1e16934a820f3a231489ae68ad9c121eeca23a7f75abbb9d1fc07cf505b4db02"
+      },
+      {
+        "file": "island-listening.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28311,
+        "sha256": "89444bd0cea25fa19617c9a049d833322d99622ad71112776de42ef4f7fd7fbc"
+      },
+      {
+        "file": "island-preparing.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28403,
+        "sha256": "3e88ddab5ef18142499a8b453cf5fa1a29518a28b035b947897f5026e8f59818"
+      },
+      {
+        "file": "island-preparingSpeech.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 29721,
+        "sha256": "d1b168e15ddeb1ea0fd384d46641ba5face5f379e32f2e4c766f7083c0045145"
+      },
+      {
+        "file": "island-speaking.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28826,
+        "sha256": "3d9d67ce21fad682f32d5a73020df140b20539c51123eb0b6373c238cbdcf9e4"
+      },
+      {
+        "file": "island-stopping.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 29061,
+        "sha256": "cfe3f9c4d973249160768b68b10faf874ece7b7faf04113e6d9508cf71200c87"
+      },
+      {
+        "file": "island-transcribing.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28705,
+        "sha256": "28168d3806f21546fe2db53b14f05a2353cb4bf1cccd0af06e9ce6e7fe45c3f8"
+      },
+      {
+        "file": "island-waiting.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28185,
+        "sha256": "ff71cacf41a8eba54d57c1e00ffaa72385650d0622ce86d0eb7f964b68fc5698"
+      },
+      {
+        "file": "island-working.png",
+        "pixels": [
+          712,
+          308
+        ],
+        "bytes": 28245,
+        "sha256": "20f0ed3264f371b789efdafe0c6c3f3603a1bde5a5ed62416874697a5cf0ff7f"
+      },
+      {
+        "file": "light-high-contrast.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 82549,
+        "sha256": "44f2154961b63032ccb4ee2a4498719d690fa5dda5a289524fd12744ed1f8462"
+      },
+      {
+        "file": "long-answer-360-NSAppearanceNameAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 159174,
+        "sha256": "27b4828f4d50fba8f49bfc196c2b692238d48f4c1c2b5594cf72d68989b78599"
+      },
+      {
+        "file": "long-answer-360-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 157506,
+        "sha256": "0d221e9562b9eb5342dead9f8e8bad8f68354ed9bd150812f09720d1a5ce4256"
+      },
+      {
+        "file": "long-answer-440-NSAppearanceNameAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 194893,
+        "sha256": "787a92502f55732f32d6b19c0952327303880b7f963cec70e7bba3a458c3ca6e"
+      },
+      {
+        "file": "long-answer-440-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 193131,
+        "sha256": "cf1bc5babecec8fe5f9d1bfa5f356cd90736104b083fd16bd6049153bcce1f99"
+      },
+      {
+        "file": "long-answer-640-NSAppearanceNameAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 190855,
+        "sha256": "7e9ccb3c624520f7708d2753f71ce5378b9cda082a99ab5cdad59a3df0823c93"
+      },
+      {
+        "file": "long-answer-640-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 189347,
+        "sha256": "557fef18ce2d70ed2a6077fd537ae9eb69ec6e41281e3abc9a1d2990cc9a2b25"
+      },
+      {
+        "file": "queue-error-360-NSAppearanceNameAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 129966,
+        "sha256": "68f9d03d0af880b1108104bf42e8bc4fc15f0941b99c5ea05342c162eb8a7ec0"
+      },
+      {
+        "file": "queue-error-360-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          720,
+          1240
+        ],
+        "bytes": 129415,
+        "sha256": "261f79196a3aabc320426ef37602e974f026f43712cf278f67ef83a715b9ab35"
+      },
+      {
+        "file": "queue-error-440-NSAppearanceNameAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 143192,
+        "sha256": "380f2d3f892cc79f5259cee8144c15f2649e14a2787eed26260fdf1ffd1baff7"
+      },
+      {
+        "file": "queue-error-440-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          880,
+          1240
+        ],
+        "bytes": 142940,
+        "sha256": "35c68761c65562b3f5a840cf079a1f0c4674c057bb6e7a3e4ede10102703b839"
+      },
+      {
+        "file": "queue-error-640-NSAppearanceNameAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 164511,
+        "sha256": "43eb2a431f2e0d2476b7585e817e1b9707868ec5d3370524887783c44e28e41f"
+      },
+      {
+        "file": "queue-error-640-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          1280,
+          1240
+        ],
+        "bytes": 164591,
+        "sha256": "cde7c9a035d7e6928efdcff665f3c7aff0b189c7eeb9850e9ea4ad828a4ad447"
+      },
+      {
+        "file": "settings-access-NSAppearanceNameAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 102582,
+        "sha256": "78ff51cb87059a4e13c89861483ea41b2f180dc5583939d035f4c13ac3ea6e91"
+      },
+      {
+        "file": "settings-access-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 103699,
+        "sha256": "d61fdffd229d86266d247a906d623c4b9a11e9f83528e2602d715969c1eb7d39"
+      },
+      {
+        "file": "settings-diagnostics-NSAppearanceNameAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 103654,
+        "sha256": "a15a790688e60144c99e6c198e22c460c48532340b77224ad83ba6298596c08d"
+      },
+      {
+        "file": "settings-diagnostics-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 105712,
+        "sha256": "a5d0dadb5b0570617ac6ea9f0f7a058bb764d4299270d1b04dafc9fdac2ec581"
+      },
+      {
+        "file": "settings-general-NSAppearanceNameAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 98326,
+        "sha256": "934f2d9345a6ba76fb35474721788a251db74ae8a8e2d12b79512b2d90f9bb55"
+      },
+      {
+        "file": "settings-general-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 100166,
+        "sha256": "e3b6f1297c783159f17dfad086a425824e206de177db47bf4aac20f1b5f83099"
+      },
+      {
+        "file": "settings-voice-NSAppearanceNameAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 94383,
+        "sha256": "12d59f8ae4963ed024dbe4aa488f8c7854db6041d1a5dea6020e0e292aa6dccf"
+      },
+      {
+        "file": "settings-voice-NSAppearanceNameDarkAqua.png",
+        "pixels": [
+          840,
+          1040
+        ],
+        "bytes": 96909,
+        "sha256": "55cf4e1605c8d7434b33debeebeee1c20fe5c72a8530340206f469708702d312"
+      },
+      {
+        "file": "short-height-slash.png",
+        "pixels": [
+          720,
+          720
+        ],
+        "bytes": 57466,
+        "sha256": "d23dc1eabab0190384b4cb947bc2a6987d6d244f400c95b901710b9e91f65210"
+      },
+      {
+        "file": "short-height-voice.png",
+        "pixels": [
+          720,
+          720
+        ],
+        "bytes": 77781,
+        "sha256": "f40a8d6d735a9ed22a27570cb333b9ba49e1764fac608f8ba3d9e788ff70f6ea"
+      }
+    ]
+  },
+  "pendingSignedAcceptance": [
+    "Installed-app replacement and relaunch",
+    "Physical notch hover/approach and clicks during transitions",
+    "Global shortcut and focus behavior, IME and VoiceOver",
+    "Menu collisions, Spaces/full-screen, sleep/lock",
+    "Real display removal/scaling and additional/notchless hardware",
+    "Actual Reduce Motion/Transparency/Increase Contrast modes",
+    "Live microphone, transcription, speech interruption and service-failure recovery"
+  ],
+  "preserved": "Main checkout, older pill worktree, installed app, credentials, TCC and signing configuration were not modified.",
+  "productionSourceDigest": "22dffe300a9a4392fdce7f8ae0a65df3a17caa5a78608ad605dae11ced7b053c",
+  "productionFileSHA256": {
+    "Design/companion.css": "9b95ceef5298da80bab148632e0e1fcf38ce310ea470b86fe38ba6d073daeb2b",
+    "Design/tokens.json": "7503c08463014a78357f474745f74195167a1d9a3d5e3e6bc810f85c449d588e",
+    "MacVoiceCompanion.xcodeproj/project.pbxproj": "08772f4cd096cfc7f1226997f497fe2a5458a5ba5164d6e517012c4130d84da5",
+    "Packages/DynamicNotchKit/LICENSE": "d088c595b3233ee06b79dc1e6d719146341fae748d1d9a22b02c65e75fa9afed",
+    "Packages/DynamicNotchKit/ORIGIN.md": "f0704aa161a894bed3642157c3451b031f4d46632affc5a54084eaa1e372ab30",
+    "Packages/DynamicNotchKit/Package.swift": "c6dc196ef68c7f05fe022197254bbf4709c2377653ea8c76d0e373d7434cf56c",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotch/DynamicNotch.swift": "bcea08c3b176847e4b5e23fd769d1f4bbc78bc711e72636a90503f7e2b5d0f22",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotch/DynamicNotchHoverBehavior.swift": "ce9543fde9d7a1db130ea9822d4ab83e4f43f8628e05bbe25b2151d7bf3696ef",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotch/DynamicNotchState.swift": "3b672883c97379202033e72f861bc28a8079acf667d18f9b2267877c51a27b0b",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotch/DynamicNotchStyle.swift": "ef60e3ed6901ff24606d2a28e3077cd96f5008db6096f2e078208438bca3f8de",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotch/DynamicNotchTransitionConfiguration.swift": "431df65d671cb309cf0e3e2a5337dd0bebf05d7fb52a95019d3796880d957520",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotchInfo/DynamicNotchInfo+HelperViews.swift": "6dbe1578e9e801aa0205066e87ca18f5878e68c87e718105b271e854bbe77266",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotchInfo/DynamicNotchInfo+Label.swift": "47b73ee36e20fb1f8f3aadaf9202184db81027d7fe88cb2ccf4555f98bc062c3",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotchInfo/DynamicNotchInfo.swift": "4e9cffc47bb4ebc2c29b132a89db95f5fdbb93ef42bce551038d87bcd6373784",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/BlurModifier.swift": "1a9191fbfd43c56cfd732806c03e60e2085f5afcce768fdbe9e0d55f45ecdcd6",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/DynamicNotchControllable.swift": "ed4609e59d555fbf72165f1bb0b0ca0c42903bd53a4c351943789453d3f5bd8a",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/DynamicNotchPanel.swift": "1cea5090c83c297a2a96c58d620f9b36ad9f6d508bae31a4cbee7f81b9679d41",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/EnvironmentValues+Extensions.swift": "d5e6d98513562afe8bd8f6bee7a80f2536d095a2031a74c331cc150ce1195fc2",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/NSScreen+Extensions.swift": "ba932d98ca0891a4e4345296799a1ea05767bd13d744456d6c7254442ff4fe10",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/VisualEffectView.swift": "ad1bdeda8a28ebbd6318f86e7860a03afe274be2ac57c5b90116d5114191f44b",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchContentView.swift": "cb4f446b769900ebb72d233abc87eb8d66662184ee578691ec15cafcaf2f534c",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchShape.swift": "a3dcebc55b21ece1b56494915c3ef0c41c39a66c9510861dd3eb2a5797de0031",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchView.swift": "fe4004d9bc2bc767724e96592b511307e0aecc424b3df3ef86dc4dbc4d769837",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchlessView.swift": "4b8c4b6b6433d0cd5e8da220900d6a53ab5af3ecd14c10085d0bb05086881ac7",
+    "Packages/MVCIsland/ORIGIN.md": "e944e46d3fdeb328e86cf0781387aa510591288f361eab7840ac2bca7312a450",
+    "Packages/MVCIsland/Package.swift": "9755016efb877ab5a35089584eb2ef2122a2e97d694ded9e4e25fe6917763db6",
+    "Packages/MVCIsland/Sources/MVCIslandCore/IslandEvent.swift": "bd24163fccfa354d8e2a327a21b3f2bf56fb7e94b7b846cefa7e1b0b496b275c",
+    "Packages/MVCIsland/Sources/MVCIslandCore/IslandPorts.swift": "a175b9dfb6502f3866e506d77704602a01dacf1806140bfa2e577ec3731be536",
+    "Packages/MVCIsland/Sources/MVCIslandCore/IslandReducer.swift": "48a9da808c6f901060cf5e33fd34bd804554126d16072e80a7da5315b6bef670",
+    "Packages/MVCIsland/Sources/MVCIslandCore/IslandState.swift": "d1a6710a5dc9f5aaddb44f838540099b01b7a29a2dae11fe79b6b59216cc5cb5",
+    "Packages/MVCIsland/Sources/MVCIslandUI/Floating/FloatingEventSurface.swift": "e0b0bdf912949f22ba862e49ca10c22269cfab8d70b7de62c379fbd35b5e0b64",
+    "Packages/MVCIsland/Sources/MVCIslandUI/Interaction/IslandDetailCard.swift": "0efe94fd212e5f3ce3266d0a753649fad9169e09df1376c5af090948c78b10af",
+    "Packages/MVCIsland/Sources/MVCIslandUI/Interaction/IslandHoverController.swift": "bef69130b32a91f4948628476dc12141864730351b299dc221e660923a81eeda",
+    "Packages/MVCIsland/Sources/MVCIslandUI/IslandDesignTokens.swift": "6b9026fd3969486c0d1824b72a0ac1a384fce78177ff74a8e8df1845ab8e67ce",
+    "Packages/MVCIsland/Sources/MVCIslandUI/IslandDisplayClassifier.swift": "136ad5c76d2c69f03435f373d9a425b0019626b4177945227819d16a41536a21",
+    "Packages/MVCIsland/Sources/MVCIslandUI/MVCIslandController.swift": "0eb84226032dfb0e14b7e7653f6663c82771922a09bd90ffab8227b566bbc48a",
+    "Packages/MVCIsland/Sources/MVCIslandUI/Notch/NotchSurface.swift": "7bbdbcb82f798bfcd4cc69e0180d95c179e761ed22ef75808d4b229397047c34",
+    "Sources/Agent/CodexAppServer.swift": "ec3a56598159e89d028fc65a0effd00c2cfa3a4f4ca6e20bd7391fe466b8e9bb",
+    "Sources/Agent/CodexProtocol.swift": "41da300b253bf09b8dbba43f7b840cee06bc5b4f97f67aba1a89128b7a707ef9",
+    "Sources/AppCoordinator.swift": "e85affc247c2e185feec44ee9deae261bda17e4ae062cf5da74122078bd29a77",
+    "Sources/MacVoiceCompanionApp.swift": "c45dc139481269de676923d928c926be7b267896c1a25c6ba4a2e75ad2e1c169",
+    "Sources/Presentation/CompanionIconButtonStyle.swift": "af5444731db2de7e6a0a95910a0a184d2cd78c669f32913e602556eb14b81fae",
+    "Sources/Presentation/CompanionIslandModel.swift": "e9e6e4f0335c9015225327ab03f48cb14a69628da72794cf35095ebde3018fb4",
+    "Sources/Presentation/CompanionSettingsView.swift": "e145c8feae2ceb3bf58328a63cf4b97bfa9785fe4f1164cac5c546c8f53b3b9e",
+    "Sources/SidePanel/ConversationPresentation.swift": "8fc0787971c6ff30d5b4f23464718e32c47b5f8dc2996099e056aebbd155236a",
+    "Sources/SidePanel/SidePanelController.swift": "0e1b617e93c277d0ee56e47936b66290cfe54288635dd78ff662138dbe8fe9bc",
+    "Sources/SidePanel/SidePanelMedia.swift": "e6016fc2e619dc255709bbbb521b2903018131469db346ed77c9aed062a1edff",
+    "Sources/SidePanel/SidePanelTokens.swift": "15fdd4ac29bbb665c2c6addea4e92118fd97b09d9539ce4dcbb97591174154d4",
+    "Sources/SidePanel/SidePanelView.swift": "e97aadeebc487d73691e91b2819451e792bc6488b2638df9eef8eae9e02ae909",
+    "Sources/Voice/STT/Core/VoiceDisplay.swift": "d64f6c8e6a801f8e5bcefd06019669c0106190656239c012c9993834725debfb",
+    "Sources/Voice/STT/Groq/VoiceSessionController.swift": "ba0a69dc62fd50ef0fa2e00873cb2981641e589385a44e00a7b69c0f921edf36",
+    "project.yml": "6a40e5084aae3647dde95e46cd121e319ff81086905dbd7a1452898bdbe83a1a",
+    "scripts/generate-design-tokens.py": "b5463fc5f7c3da55fad75e10b7887c17844b3de6072b05e6640b9a9de5f53314",
+    "scripts/test-integration.sh": "20be02aeedd72c0b09754d308a072bb97bc94615f32f92df9d74f240d6a3a95d"
+  },
+  "testFileSHA256": {
+    "Packages/DynamicNotchKit/Tests/DynamicNotchKitTests/DynamicNotchKitTests.swift": "209278bfba33c0664a5d3e3a1e7c92c9bbb50609ae385e81dc8f0c57e64915bc",
+    "Packages/MVCIsland/Tests/MVCIslandCoreTests/IslandReducerTests.swift": "7f2641fcf5f362b476d0524a243f3358146363e4bfdf9300aa8e634b3222a38b",
+    "Packages/MVCIsland/Tests/MVCIslandUITests/IslandHoverRegionTests.swift": "6504665c9558e3a77c9f0255ec86eb1bf9663f5c54a03a567344bb175607310a",
+    "Tests/CodexAgentCoordinatorTests.swift": "67359505b83c49c352ca7fb2c0f8b675a0461a95d70ae8eb33b993e07083b52e",
+    "Tests/CodexProtocolTests.swift": "f56dfb4af67cfebe3ff2837eaafd5cf3c21dad2947e730b0dcd64b78d85e36ba",
+    "Tests/CompanionIntegrationTests.swift": "49bada56ce0b8673ed2c11708155d65514e27e2d9e0444e09fb06c7640b181a0",
+    "Tests/NativePanelIntegrationTests.swift": "ad4dbd4b1b49422519b1c18e4824154d7e6043d65cdc8539a271077ded7ffd0b",
+    "Tests/SidePanelTests.swift": "a55636c4c6449a1a4b900d402cfae8840c1deb01750f91c4b919ef74d46f5697",
+    "Tests/VoiceModelsTests.swift": "a6f54516c5b0c2e8fceacc13dcc9a55de32b983edb137cd4602c22f06b6b10b8",
+    "Tests/VoiceToAgentIntegrationTests.swift": "a794c0671d1a1708a6fbbbf11b01700fa0c233bf1ccb2135a1ee6afaa42d9968"
+  },
+  "deletedFiles": [
+    "Sources/CompactPointerPolicy.swift",
+    "Sources/CompanionContentModel.swift",
+    "Sources/CompanionContentView.swift",
+    "Sources/CompanionPill/CompanionLivePresentation.swift",
+    "Sources/CompanionPill/CompanionPillTokens.swift",
+    "Sources/CompanionPill/PillLiquidBridge.swift",
+    "Sources/CompanionPill/PillMotionDirector.swift",
+    "Sources/InteractionState.swift",
+    "Sources/PillFollowGeometry.swift",
+    "Sources/PillPanelController.swift",
+    "Sources/PillPlacement.swift",
+    "Sources/PillVisibilityLifetime.swift",
+    "Sources/SidePanel/CompactConversationView.swift",
+    "Sources/SidePanel/CompactGlassButton.swift",
+    "Tests/CompactPointerPolicyTests.swift",
+    "Tests/InteractionStateTests.swift",
+    "Tests/PillFollowGeometryTests.swift",
+    "Tests/PillMotionDirectorTests.swift",
+    "Tests/PillVisibilityLifetimeTests.swift"
+  ],
+  "scope": "Historical initial redesign checkpoint before original-island restoration and visual polish; see restoration-acceptance.json for current artifact."
+}

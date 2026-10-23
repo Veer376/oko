@@ -140,29 +140,20 @@ final class CodexConversationTests: XCTestCase {
         await session.shutdown()
     }
 
-    func testActiveAndHeldQueueBlockNavigationAndKeepFrozenSkills() async throws {
+    func testActiveTurnBlocksNavigationAndFailedDirectionIsNotReplayed() async throws {
         let worker = ConversationWorker(), session = CodexAgentCoordinator(defaults: storage(), makeWorker: { worker }) { _ in }
-        let historic = session.conversationID
-        session.newConversation()
-        let current = session.conversationID, originalWorkspace = session.workspace
+        let historic = session.conversationID; session.newConversation()
+        let current = session.conversationID
         let skill = CodexSkill(name: "one", path: "/fixture/SKILL.md")
         session.submit("A", skills: [skill]); await wait { worker.prompts.count == 1 }
-        XCTAssertFalse(session.selectChat(historic))
-        session.newConversation()
-        XCTAssertEqual(session.conversationID, current)
-        session.submit("B", skills: [skill])
+        XCTAssertFalse(session.selectChat(historic)); session.newConversation(); XCTAssertEqual(session.conversationID, current)
+        let direction = try XCTUnwrap(session.submit("B", skills: [skill]))
         worker.fail(); await wait { session.display.phase == .failed }
-        XCTAssertFalse(session.canNavigate)
-        XCTAssertFalse(session.selectChat(historic))
-        session.newConversation()
-        XCTAssertEqual(session.conversationID, current)
-        session.resumeQueue(); await wait { worker.prompts.count == 2 }
-        XCTAssertEqual(worker.workspaces, [originalWorkspace, originalWorkspace])
-        XCTAssertEqual(worker.skills, [[skill], [skill]])
-        worker.complete(); await wait { session.display.phase == .completed }
-        XCTAssertTrue(session.canNavigate)
-        XCTAssertTrue(session.selectChat(historic))
-        await session.shutdown()
+        await wait { session.canNavigate }
+        XCTAssertEqual(worker.prompts, ["A"]); XCTAssertEqual(worker.skills, [[skill]])
+        let row = try XCTUnwrap(session.timeline.items.first { $0.id == direction.uuidString })
+        XCTAssertEqual(row.skills, [skill]); XCTAssertEqual(row.status, "notConfirmed")
+        XCTAssertTrue(session.selectChat(historic)); await session.shutdown()
     }
 
     func testClearingHeldQueueEnablesHistoryWithoutReplayingIt() async throws {
@@ -196,35 +187,6 @@ final class CodexConversationTests: XCTestCase {
         await session.shutdown()
     }
 
-    func testExecutionEventsKeepSubmissionOriginAcrossQueueAndRejectOldDeltas() async throws {
-        let worker = ConversationWorker(), session = CodexAgentCoordinator(defaults: storage(), makeWorker: { worker }) { _ in }
-        var started: [CodexSubmissionIdentity] = [], completed: [CodexSubmissionIdentity] = [], deltas: [CodexSubmissionIdentity] = []
-        session.observeExecution { event in
-            switch event {
-            case .started(let identity, _): started.append(identity)
-            case .completed(let identity, _): completed.append(identity)
-            case .delta(let identity, _): deltas.append(identity)
-            case .failed: break
-            }
-        }
-        let recording = UUID()
-        let voice = try XCTUnwrap(session.submit("Voice", origin: .voice(recording)))
-        await wait { worker.prompts.count == 1 }
-        let staleDelta = worker.delta
-        let typed = try XCTUnwrap(session.submit("Typed"))
-        XCTAssertEqual(started, [.init(id: voice, origin: .voice(recording))])
-        worker.emitDelta("Voice reply")
-        worker.complete(); await wait { worker.prompts.count == 2 }
-        staleDelta?("Late previous reply")
-        worker.emitDelta("Typed reply")
-        worker.complete(); await wait { session.display.phase == .completed }
-        let identities: [CodexSubmissionIdentity] = [.init(id: voice, origin: .voice(recording)), .init(id: typed, origin: .composer)]
-        XCTAssertEqual(started, identities)
-        XCTAssertEqual(completed, identities)
-        XCTAssertEqual(deltas, identities)
-        XCTAssertEqual(session.timeline.items.filter { $0.kind == .user }.map(\.origin), [.voice(recording), .composer])
-        await session.shutdown()
-    }
 }
 
 @MainActor

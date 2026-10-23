@@ -1,0 +1,112 @@
+import AppKit
+import SwiftUI
+import XCTest
+@testable import DynamicNotchKit
+
+@MainActor
+final class DynamicNotchKitTests: XCTestCase {
+    func testDismissBeforePresentationIsIdempotentAndDoesNotCreateWindow() {
+        let notch = DynamicNotch { Text("Fixture") } compactLeading: { Text("L") } compactTrailing: { Text("R") }
+        notch.dismiss(); notch.dismiss()
+        XCTAssertNil(notch.windowController); XCTAssertNil(notch.visibleFrame)
+    }
+    func testMeasuredBoundsAndCancelledTransitionsCannotReopenDismissedSurface() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let notch = DynamicNotch(hoverBehavior: [], style: .notch) { Text("Fixture").padding(20) }
+            compactLeading: { Text("L").frame(width: 26, height: 22) }
+            compactTrailing: { Text("R").frame(width: 26, height: 22) }
+        await notch.compact(on: screen)
+        for _ in 0..<4 { try await Task.sleep(for: .milliseconds(25)) }
+        let frame = try XCTUnwrap(notch.visibleFrame)
+        XCTAssertLessThan(frame.width, screen.frame.width / 2)
+        XCTAssertLessThan(frame.height, 100)
+        XCTAssertEqual(frame.maxY, screen.frame.maxY)
+        let panel = try XCTUnwrap(notch.windowController?.window)
+        XCTAssertEqual(panel.frame.width, screen.frame.width / 2)
+        XCTAssertEqual(panel.frame.height, screen.frame.height / 2)
+        notch.updatePointerLocation(CGPoint(x: frame.midX, y: frame.midY))
+        XCTAssertFalse(panel.ignoresMouseEvents)
+        notch.updatePointerLocation(CGPoint(x: panel.frame.minX + 1, y: panel.frame.minY + 1))
+        XCTAssertTrue(panel.ignoresMouseEvents, "Transparent backing must pass through input")
+        let interrupted = Task { await notch.expand(on: screen) }
+        interrupted.cancel()
+        notch.dismiss()
+        await interrupted.value
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertNil(notch.windowController); XCTAssertNil(panel.contentView); XCTAssertFalse(panel.isVisible)
+        XCTAssertNil(notch.visibleFrame)
+    }
+    func testLateClosingAnimationCannotRetireReopenedWindow() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let notch = DynamicNotch(style: .notch) { Text("Fixture") }
+            compactLeading: { Text("L") } compactTrailing: { Text("R") }
+        await notch.expand(on: screen)
+        let closing = Task { await notch.hide() }
+        try await Task.sleep(for: .milliseconds(30))
+        await notch.compact(on: screen)
+        await closing.value
+        XCTAssertEqual(notch.state, .compact)
+        XCTAssertTrue(try XCTUnwrap(notch.windowController?.window).isVisible)
+        XCTAssertNotNil(notch.visibleFrame)
+        notch.dismiss()
+    }
+    func testHoverAndConversionKeepNativeCoordinatesStable() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let notch = DynamicNotch(hoverBehavior: [.increaseShadow], style: .notch) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Ready").font(.system(size: 13, weight: .semibold))
+                Text("Hold Command–Option to speak").font(.system(size: 11))
+            }.foregroundStyle(.white).padding(17).frame(width: 356, alignment: .leading)
+        } compactLeading: { Image(systemName: "waveform").frame(width: 26, height: 18) }
+          compactTrailing: { Image(systemName: "circle.dotted").frame(width: 26, height: 18) }
+        defer { notch.dismiss() }
+        await notch.compact(on: screen)
+        try await Task.sleep(for: .milliseconds(600))
+        let window = try XCTUnwrap(notch.windowController?.window)
+        let initialFrame = window.frame
+        let capture = ProcessInfo.processInfo.environment["NOTCH_MOTION_CAPTURE"].map { URL(fileURLWithPath: $0) }
+        if let capture { try FileManager.default.createDirectory(at: capture, withIntermediateDirectories: true) }
+        var samples: [[String: Double]] = []
+        for phase in 0..<4 {
+            switch phase {
+            case 0: break
+            case 1: notch.updateHoverState(true)
+            case 2: await notch.expand(on: screen)
+            default: notch.updateHoverState(false); await notch.compact(on: screen)
+            }
+            for _ in 0..<24 {
+                try await Task.sleep(for: .milliseconds(17))
+                let host = try XCTUnwrap(window.contentView)
+                var sample: [String: Double] = ["phase": Double(phase), "time": Date.timeIntervalSinceReferenceDate]
+                for (key, rect) in [("window", window.frame), ("visible", notch.visibleFrame ?? .zero), ("host", host.bounds)] {
+                    sample[key + "X"] = rect.minX; sample[key + "Y"] = rect.minY
+                    sample[key + "W"] = rect.width; sample[key + "H"] = rect.height
+                }
+                sample["safeTop"] = host.safeAreaInsets.top
+                samples.append(sample)
+                if let capture, let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                    let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+                    try data.write(to: capture.appendingPathComponent(String(format: "%03d.png", samples.count - 1)))
+                }
+            }
+        }
+        if let capture {
+            try JSONSerialization.data(withJSONObject: samples, options: [.sortedKeys, .prettyPrinted])
+                .write(to: capture.appendingPathComponent("geometry.json"))
+        }
+        let moved = samples.filter { $0["windowX"] != initialFrame.minX || $0["windowY"] != initialFrame.minY ||
+            $0["windowW"] != initialFrame.width || $0["windowH"] != initialFrame.height }
+        XCTAssertTrue(moved.isEmpty, "Hover/conversion moved the native coordinate system in \(moved.count) samples; starting frame \(initialFrame)")
+    }
+    func testOverlayCannotTakeKeyboardFocusAndAvoidsScreenSaverLevel() {
+        let panel = DynamicNotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        XCTAssertFalse(panel.canBecomeKey); XCTAssertFalse(panel.canBecomeMain)
+        XCTAssertFalse(panel.isOpaque); XCTAssertTrue(panel.acceptsMouseMovedEvents)
+        XCTAssertEqual(panel.level, .statusBar)
+        XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
+    }
+}

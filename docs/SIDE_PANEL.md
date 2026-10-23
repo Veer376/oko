@@ -1,6 +1,6 @@
-# Paper & Ink conversation presentation
+# Historical Paper & Ink conversation presentation
 
-Current increment contract: 15 October 2026. Compact content beside the pill and the expanded right panel present one conversation. Automated verification passes for this source increment; the signed-app slash-freeze cause and native acceptance remain pending. Historical results below describe earlier builds. Installation/relaunch remains a separate authorized step. Native Mac control and video analysis are not implemented.
+This document records the 15 October 2026 compact/expanded implementation. It is superseded by [the current notch and single-panel contract](NOTCH_PANEL.md). The former pill, compact conversation, serif styling and Expand/Collapse behavior are removed. Historical test counts and native acceptance below describe their recorded builds only; retained conversation/input behavior is documented at its current owners and in the new contract.
 
 ## User behavior
 

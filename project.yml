@@ -3,6 +3,8 @@ options:
   minimumXcodeGenVersion: 2.40.0
   createIntermediateGroups: true
 packages:
+  MVCIsland:
+    path: Packages/MVCIsland
   Moonshine:
     url: https://github.com/moonshine-ai/moonshine-swift
     exactVersion: 0.1.5
@@ -26,6 +28,10 @@ targets:
           - "**/__pycache__/**"
           - "**/*.pyc"
     dependencies:
+      - package: MVCIsland
+        product: MVCIslandUI
+      - package: MVCIsland
+        product: MVCIslandCore
       - package: Moonshine
         product: MoonshineVoice
       - package: MarkdownUI

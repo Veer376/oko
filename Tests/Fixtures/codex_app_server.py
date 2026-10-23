@@ -228,6 +228,24 @@ for line in sys.stdin:
             finish(active, 'authoritative final')
         else:
             finish(active, 'answer ' + prompt)
+    elif method == 'turn/steer':
+        expected = params.get('expectedTurnId')
+        steer_prompt = next((item.get('text', '') for item in params['input'] if item.get('type') == 'text'), '')
+        if expected != active or steer_prompt == 'reject-steer':
+            send({'id': request['id'], 'error': {'code': -32602, 'message': 'active turn mismatch or rejected direction'}})
+            continue
+        event('item/completed', active, item={'type': 'userMessage', 'id': 'user-steer-' + params['clientUserMessageId'],
+              'clientId': params['clientUserMessageId'], 'content': params['input']})
+        if steer_prompt == 'echo-without-ack':
+            continue
+        steered_turn = active
+        if steer_prompt == 'complete-before-ack':
+            finish(steered_turn, 'Completed before acknowledgement')
+            reply(request, {'turnId': steered_turn})
+            continue
+        reply(request, {'turnId': steered_turn})
+        if steer_prompt != 'hold-steer':
+            finish(steered_turn, json.dumps(params['input']) if steer_prompt.startswith('inspect-steer') else 'Steered: ' + steer_prompt)
     elif method == 'turn/interrupt':
         reply(request, {})
         finish(params['turnId'], '', 'interrupted')

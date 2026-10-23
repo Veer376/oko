@@ -5,34 +5,29 @@ import XCTest
 
 @MainActor
 final class SidePanelTests: XCTestCase {
-    func testConversationPresentationRemembersOnlyExplicitLocation() {
-        var state = ConversationPresentationState()
-        XCTAssertEqual(state.mode, .hidden)
-        state.voiceInvoked(); XCTAssertEqual(state.mode, .compact)
-        state.expand(); XCTAssertEqual(state.preferredLocation, .expanded)
-        state.close(); state.voiceInvoked()
-        XCTAssertEqual(state.mode, .compact)
-        XCTAssertEqual(state.preferredLocation, .expanded)
-        state.close(); state.toggle(); XCTAssertEqual(state.mode, .expanded)
-        state.collapse(); state.close(); state.toggle(); XCTAssertEqual(state.mode, .compact)
-        state.toggle(); XCTAssertEqual(state.mode, .hidden)
-        var restored = ConversationPresentationState(preferredLocation: .expanded)
-        restored.toggle(); XCTAssertEqual(restored.mode, .expanded)
-        var invalid = ConversationPresentationState(preferredLocation: .hidden)
-        invalid.toggle(); XCTAssertEqual(invalid.mode, .compact)
+    func testSettingsPresentationDoesNotOwnOrReplaceDraftAndVoiceState() {
+        let presentation = SidePanelPresentation()
+        let invocation = UUID()
+        presentation.setFocus(.voice(invocation))
+        presentation.updateVoice(.init(phase: .listening, transcript: "Current request"))
+        presentation.settingsPresented = true
+        XCTAssertEqual(presentation.contentFocus, .voice(invocation))
+        XCTAssertEqual(presentation.voice.transcript, "Current request")
+        presentation.settingsPresented = false
+        XCTAssertEqual(presentation.contentFocus, .voice(invocation))
     }
-    func testCompactSelectionCannotBorrowOldAnswerWhileQueued() {
+    func testPreviewSelectionCannotBorrowOldAnswerWhileQueued() {
         let id = UUID()
         var user = CodexTimelineItem(id: id.uuidString, itemID: id.uuidString, kind: .user, text: "New question", status: "queued")
         let old = CodexTimelineItem(id: "old", turnID: "old-turn", itemID: "old", kind: .assistant, text: "Older answer")
         var timeline = CodexTimelineSnapshot(items: [old, user])
-        XCTAssertEqual(CompactConversationSelection.items(in: timeline, focus: .submission(id)), [user])
+        XCTAssertEqual(ConversationPreviewSelection.items(in: timeline, focus: .submission(id)), [user])
         user.turnID = "new-turn"
         let current = CodexTimelineItem(id: "current", turnID: "new-turn", itemID: "current", kind: .assistant, text: "Current answer")
         timeline.items = [old, user, current]
-        XCTAssertEqual(CompactConversationSelection.items(in: timeline, focus: .submission(id)), [user, current])
-        XCTAssertTrue(CompactConversationSelection.items(in: timeline, focus: .voice(UUID())).isEmpty)
-        XCTAssertTrue(CompactConversationSelection.items(in: timeline, focus: .none).isEmpty)
+        XCTAssertEqual(ConversationPreviewSelection.items(in: timeline, focus: .submission(id)), [user, current])
+        XCTAssertTrue(ConversationPreviewSelection.items(in: timeline, focus: .voice(UUID())).isEmpty)
+        XCTAssertTrue(ConversationPreviewSelection.items(in: timeline, focus: .none).isEmpty)
     }
     func testPresentationVoiceUpdatesDoNotReplaceConversationOrSpeech() {
         let presentation = SidePanelPresentation()
@@ -50,7 +45,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(coordinator.shortcutStatus, .unavailable)
         XCTAssertTrue(coordinator.agentDisplay.answer.isEmpty)
     }
-    func testCompactVoiceFailureSurvivesProviderDismissalUntilReplaced() {
+    func testVoiceFailureSurvivesProviderDismissalUntilReplaced() {
         let presentation = SidePanelPresentation()
         presentation.setFocus(.voice(UUID()))
         presentation.updateVoice(.init(phase: .failed, transcript: "Partial", warning: "Network failed"))
@@ -154,12 +149,13 @@ final class SidePanelTests: XCTestCase {
         let presentation = SidePanelPresentation()
         XCTAssertTrue(presentation.markdown(for: item).renderHTML().contains("href="))
     }
-    func testRightDockGeometryUsesVisibleBoundsAndClampsRememberedWidth() {
+    func testInitialPanelUsesTopRightPlacementAndClampsRememberedWidth() {
         let screen = CGRect(x: -1920, y: 240, width: 1920, height: 1040)
         let frame = SidePanelGeometry.frame(in: screen, width: 900)
         XCTAssertEqual(frame.width, SidePanelTokens.maximumWidth)
         XCTAssertEqual(frame.maxX, screen.maxX - SidePanelTokens.screenInset)
-        XCTAssertEqual(frame.minY, screen.minY + SidePanelTokens.screenInset)
+        XCTAssertEqual(frame.maxY, screen.maxY - SidePanelTokens.screenInset)
+        XCTAssertEqual(frame.height, 620)
         XCTAssertTrue(screen.contains(frame))
         XCTAssertEqual(SidePanelGeometry.frame(in: screen, width: 100).width, SidePanelTokens.minimumWidth)
         let tiny = CGRect(x: 0, y: 0, width: 300, height: 500)
@@ -276,7 +272,7 @@ final class SidePanelTests: XCTestCase {
         let allowed = try XCTUnwrap(NSScreen.screens.first { $0.visibleFrame.intersects(panel.frame) }).visibleFrame
         XCTAssertTrue(allowed.contains(panel.frame))
     }
-    func testRenderPaperAndInkFixtureUsesOnlyHostedFakeContent() async throws {
+    func testRenderCompanionFixtureUsesOnlyHostedFakeContent() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel()
         composer.text = "Explain what changed in this window"
@@ -302,7 +298,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertGreaterThan(bitmap.colorAt(x: bitmap.pixelsWide / 2, y: 2)?.alphaComponent ?? 0, 0.9,
             "The hidden native titlebar must not leave an empty transparent strip")
         let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-        try data.write(to: URL(fileURLWithPath: "/private/tmp/companion-paper-ink-preview.png"))
+        try data.write(to: URL(fileURLWithPath: "/private/tmp/companion-native-preview.png"))
         XCTAssertGreaterThan(data.count, 1000)
     }
 }

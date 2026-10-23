@@ -12,6 +12,7 @@ struct CodexSubmissionIdentity: Equatable, Sendable {
 
 enum CodexExecutionEvent {
     case started(CodexSubmissionIdentity, DiagnosticContext?)
+    case steered(input: CodexSubmissionIdentity, turn: CodexSubmissionIdentity, context: DiagnosticContext?, previousText: String)
     case delta(CodexSubmissionIdentity, String)
     case completed(CodexSubmissionIdentity, String)
     case failed(CodexSubmissionIdentity)

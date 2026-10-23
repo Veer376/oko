@@ -20,6 +20,9 @@ final class SpeechCoordinator {
     private let onFinished: @MainActor () -> Void
     private let firstAudioWait: @MainActor (Double) async throws -> Void
 
+    private(set) var automaticSubmissionID: UUID?
+    private(set) var failure: SpeechFailure?
+    private var omittedPrefix = ""
     private(set) var turnID: UUID?
     private var input: AsyncStream<SpeechCommand>.Continuation?
     private var senderTask: Task<Void, Never>?
@@ -63,8 +66,9 @@ final class SpeechCoordinator {
         self.firstAudioWait = firstAudioWait
     }
 
-    func begin(context: DiagnosticContext? = nil, preload: Bool = false) {
+    func begin(context: DiagnosticContext? = nil, preload: Bool = false, automaticSubmissionID: UUID? = nil, omittingPrefix: String = "") {
         cancel()
+        self.automaticSubmissionID = automaticSubmissionID; failure = nil; omittedPrefix = omittingPrefix
         let id = UUID()
         turnID = id
         diagnosticContext = context; diagnosticContext?.playbackID = id
@@ -146,7 +150,11 @@ final class SpeechCoordinator {
         finalizing = true
         wordTimer?.cancel()
         wordTimer = nil
-        emit(text.complete(finalText: finalText))
+        let spokenText: String
+        if omittedPrefix.isEmpty { spokenText = finalText }
+        else if finalText.hasPrefix(omittedPrefix) { spokenText = String(finalText.dropFirst(omittedPrefix.count)) }
+        else { spokenText = text.sourceText } // A revised/multi-message final cannot replay pre-steer speech.
+        emit(text.complete(finalText: spokenText))
         guard firstPhraseSent else {
             cancel() // no speakable text (e.g. entirely code or empty answer)
             return
@@ -254,6 +262,7 @@ final class SpeechCoordinator {
                                         details: .init(outcome: .failed, code: code))
         }
         cancel()
+        self.failure = failure
         onWarning(failure.userMessage)
     }
 

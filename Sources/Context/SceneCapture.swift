@@ -221,8 +221,9 @@ final class SceneCaptureLease {
         let task = task, store = store, id = id
         Task { _ = await task.value; await store.discard(id) }
     }
-    func retainForHistory() {
+    func retainForHistory(cancelPendingCapture: Bool = false) {
         guard disposition == .owned else { return }
+        if cancelPendingCapture { task.cancel() }
         disposition = .retained
         let task = task, store = store, id = id
         Task { _ = await task.value; await store.release(id) }

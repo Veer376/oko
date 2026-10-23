@@ -15,6 +15,9 @@ command -v xcodebuild >/dev/null || { echo "Install Xcode Command Line Tools bef
 
 # Isolate build artifacts from the running signed Companion app and its TCC identity.
 derived="${COMPANION_TEST_DERIVED_DATA:-${TMPDIR:-/tmp/}companion-integration-derived-data}"
+if [[ "$mode" == automated || "$mode" == all ]]; then
+  python3 scripts/generate-design-tokens.py --check
+fi
 xcodegen generate --spec project.yml
 
 options=(
@@ -107,7 +110,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in ComputerUseBridgeTests CompactPointerPolicyTests PillIdlePolicyTests PillVisibilityLifetimeTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests MoonshineConfigurationTests MoonshineTranscriptTests MoonshineRuntimeTests MoonshineVoiceTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in CompanionIntegrationTests ComputerUseBridgeTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests MoonshineConfigurationTests MoonshineTranscriptTests MoonshineRuntimeTests MoonshineVoiceTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi

@@ -50,9 +50,8 @@ final class CodexProtocolTests: XCTestCase {
     @MainActor
     func testStoppingIsVisibleAndPanelRemainsPassive() {
         XCTAssertEqual(CodexAgentDisplay(phase: .stopping).heading, "Stopping Codex")
-        let controller = PillPanelController()
-        XCTAssertTrue(controller.safetyProperties().clickThrough)
-        XCTAssertFalse(controller.safetyProperties().canBecomeKey)
-        XCTAssertFalse(controller.safetyProperties().canBecomeMain)
+        let value = activityFixture(voice: .init(), agent: .init(phase: .stopping))
+        XCTAssertEqual(value.phase, .stopping)
+        XCTAssertTrue(value.canStop)
     }
 }

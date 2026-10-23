@@ -66,8 +66,8 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         await wait { mic.started }
         mic.emit(.frames(duration: 1, rms: 0.2, hasSignal: true))
         XCTAssertEqual(voice.display.phase, .listening)
-        XCTAssertTrue(CompanionContentSelector.select(voice: voice.display,
-            agent: agent.display)?.kind == .transcription)
+        XCTAssertTrue(activityFixture(voice: voice.display,
+            agent: agent.display).phase == .listening)
 
         voice.release()
         XCTAssertTrue(mic.halted, "Release must stop hardware before provider/agent awaits")
@@ -75,9 +75,9 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         XCTAssertEqual(submitted, ["Explain Swift actors"])
         XCTAssertEqual(worker.seenPrompt, "Explain Swift actors")
         XCTAssertEqual(agent.display.answer, "I can explain Swift actors.")
-        let content = CompanionContentSelector.select(voice: voice.display, agent: agent.display)
-        XCTAssertEqual(content?.kind, .response)
-        XCTAssertEqual(content?.text, "I can explain Swift actors.")
+        let content = activityFixture(voice: voice.display, agent: agent.display)
+        XCTAssertEqual(content.phase, .completed)
+        XCTAssertEqual(content.responsePreview, "I can explain Swift actors.")
         voice.cancel()
         agent.newConversation()
     }
@@ -111,13 +111,13 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let uploadedBytes = await channel.totalBytes
         XCTAssertEqual(uploadedBytes, mic.fixture.frameCount * 2,
                        "Live chunks plus resampler tail must reconstruct the complete clip")
-        XCTAssertEqual(CompanionContentSelector.select(voice: voice.display,
-            agent: agent.display)?.kind, .response)
+        XCTAssertEqual(activityFixture(voice: voice.display,
+            agent: agent.display).phase, .completed)
         voice.cancel()
         agent.newConversation()
     }
 
-    func testRapidNewPressQueuesNextTurnWithoutInterruptingCodex() async {
+    func testRapidNewPressSteersWithoutInterruptingCodex() async {
         let mic = IntegrationMicrophone()
         let original = IntegrationCodexWorker(reply: "Obsolete answer", paused: true)
         let agent = CodexAgentCoordinator(defaults: isolatedDefaults(), makeWorker: { original }) { _ in }
@@ -146,7 +146,8 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
                           "Late events from the preceding press must not fail the new session")
         mic.emit(.frames(duration: 1.1, rms: 0.2, hasSignal: true))
         voice.release()
-        await wait { agent.display.queuedQuestions.count == 1 }
+        await wait { original.directions == ["Question"] }
+        XCTAssertTrue(agent.display.queuedQuestions.isEmpty)
         XCTAssertEqual(agent.display.phase, .working)
         original.completeAndContinue()
         await wait { agent.display.phase == .completed }
@@ -173,8 +174,8 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         XCTAssertTrue(mic.halted)
         XCTAssertFalse(voice.display.microphoneActive)
         XCTAssertTrue(submissions.isEmpty)
-        XCTAssertEqual(CompanionContentSelector.select(voice: voice.display,
-            agent: CodexAgentDisplay(phase: .completed, answer: "Old answer"))?.kind, .error)
+        XCTAssertEqual(activityFixture(voice: voice.display,
+            agent: CodexAgentDisplay(phase: .completed, answer: "Old answer")).phase, .failed)
 
         voice.press()
         await wait { mic.started }
@@ -270,6 +271,13 @@ private actor IntegrationLiveChannel: LiveTranscriptionChannel {
 
 @MainActor
 private final class IntegrationCodexWorker: CodexRunning {
+    var directions: [String] = []
+    private var content: (@MainActor (CodexClientEvent) -> Void)?
+    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
+        directions.append(prompt); onDispatched()
+    }
+
     let reply: String
     var paused: Bool
     private(set) var hasStarted = false
@@ -288,6 +296,7 @@ private final class IntegrationCodexWorker: CodexRunning {
         seenPrompt = prompt
         hasStarted = true
         callback = onDelta
+        content?(.inputSent); content?(.turnStarted("integration-turn"))
         onWorking()
         if paused {
             return try await withCheckedThrowingContinuation { pending = $0 }

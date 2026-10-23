@@ -1,16 +1,28 @@
+import SwiftUI
+import MVCIslandCore
+import MVCIslandUI
 import AppKit
 import Combine
 
 /// Bridges the registered shortcut to the single voice session owner.
 @MainActor
 final class AppCoordinator: NSObject, ObservableObject {
-    @Published private(set) var selectedCodexModel = UserDefaults.standard.string(forKey: "Codex.localModel")
+    // Fixture views may evaluate lazy settings capabilities. Keep their
+    // conversation metadata and preferences away from the installed app.
+    private static var isTestHost: Bool { ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil }
+    private static let preferences: UserDefaults = {
+        if isTestHost {
+            return UserDefaults(suiteName: "Companion.TestHost." + UUID().uuidString)!
+        }
+        return .standard
+    }()
+    @Published private(set) var selectedCodexModel = AppCoordinator.preferences.string(forKey: "Codex.localModel")
     @Published private(set) var localCodexModels: [OllamaLocalModel] = []
     @Published private(set) var modelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
     var canSelectCodexModel: Bool { canChangePanelConversation && !loadingModelCatalog && !isQuitting }
-    var proxyConfigured: Bool { (try? CodexProxyConfiguration.load(home: CodexRuntimeSettings.standard.home)) != nil }
+    var proxyConfigured: Bool { !Self.isTestHost && (try? CodexProxyConfiguration.load(home: CodexRuntimeSettings.standard.home)) != nil }
     var codexModelLabel: String {
         selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Gemini 3.8 Flash High · Antigravity · Minimal" : (selectedCodexModel ?? "GPT-6 Luna · Cloud · Low")
     }
@@ -45,16 +57,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         let old = agent.conversationID
         guard agent.selectModel(name) else { return }
         selectedCodexModel = name
-        UserDefaults.standard.set(name, forKey: "Codex.localModel")
+        AppCoordinator.preferences.set(name, forKey: "Codex.localModel")
         conversationTraceID = UUID(); activeTrace = nil
         changePanelDraft(from: old)
     }
 
-    @Published var computerUseEnabled = UserDefaults.standard.bool(forKey: "ComputerUse.enabled") {
-        didSet { UserDefaults.standard.set(computerUseEnabled, forKey: "ComputerUse.enabled"); if !computerUseEnabled { agent.interrupt() } }
+    @Published var computerUseEnabled = AppCoordinator.preferences.bool(forKey: "ComputerUse.enabled") {
+        didSet { AppCoordinator.preferences.set(computerUseEnabled, forKey: "ComputerUse.enabled"); if !computerUseEnabled { agent.interrupt() } }
     }
     @Published private(set) var computerUseStatus = "Separate helper · not connected"
-    @Published private(set) var computerUseApps = ComputerUseInstallation.selectedApps()
+    @Published private(set) var computerUseApps = AppCoordinator.isTestHost ? [] : ComputerUseInstallation.selectedApps()
     private var computerUseConnectionTask: Task<Void, Never>?
     var canConfigureComputerUse: Bool { canChangePanelConversation && computerUseConnectionTask == nil && !isQuitting }
     private var nextControlPolicy: ComputerControlPolicy {
@@ -94,8 +106,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     func showComputerUsePermissions() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
-    @Published var attachWindowContext = UserDefaults.standard.object(forKey: "attachWindowContext") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(attachWindowContext, forKey: "attachWindowContext") }
+    @Published var attachWindowContext = AppCoordinator.preferences.object(forKey: "attachWindowContext") as? Bool ?? true {
+        didSet { AppCoordinator.preferences.set(attachWindowContext, forKey: "attachWindowContext") }
     }
     @Published private(set) var sceneContextMessage = "Focused-field context attaches to voice requests; screenshots are saved as paths."
     private let sceneTracker = SceneTargetTracker()
@@ -107,12 +119,33 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var skillsToken = UUID()
     private var narrationPolicy = ConversationSpeechPolicy()
     private var voiceSubmissionTask: Task<Void, Never>?
-    private var presentationState = ConversationPresentationState(preferredLocation:
-        ConversationPresentationState.Mode(rawValue: UserDefaults.standard.string(forKey: "Conversation.location") ?? "") ?? .compact)
     private let panelPresentation = SidePanelPresentation()
     private var isQuitting = false
-    private var pillIdle = PillIdlePolicy()
-    private var idleWake: (deadline: TimeInterval, task: Task<Void, Never>)?
+    private let islandModel = CompanionIslandModel()
+    private var islandInteractionID = UUID().uuidString
+    private lazy var island = MVCIslandController(eventSource: islandModel, responseContent: { [weak self] text in AnyView(CompanionNotchResponse(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) }) { [weak self] action in
+        switch action {
+        case .openConversation: self?.expandConversation()
+        case .stop: self?.stopAnswer()
+        case .newConversation: self?.newConversation()
+        case .settings: self?.showSettings()
+        }
+    }
+    @Published var preferredName = AppCoordinator.preferences.string(forKey: "Companion.preferredName") ?? "" {
+        didSet { AppCoordinator.preferences.set(preferredName, forKey: "Companion.preferredName"); refreshOverlay() }
+    }
+    private var greeting: String {
+        let name = preferredName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? "Hi, how can I help you?" : "Hi \(String(name.prefix(40))), how can I help you?"
+    }
+    @Published var appearanceChoice = CompanionAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
+        didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); sidePanel.setAppearance(appearanceChoice.native) }
+    }
+    var canChangeVoiceSettings: Bool { canChangePanelConversation && !speech.isBusy }
+    var canStopCurrentInteraction: Bool { isInteractionActive || voiceSubmissionTask != nil }
+    func selectTranscriptionProvider(_ value: VoiceProviderChoice) { if canChangeVoiceSettings { selectedProvider = value } }
+    func selectSpeechProvider(_ value: SpeechProviderChoice) { if canChangeVoiceSettings { selectedSpeechProvider = value } }
+    func selectVoice(_ value: KokoroVoice) { if canChangeVoiceSettings { selectedKokoroVoice = value } }
     private var playingMessageID: String? {
         switch narrationPolicy.target {
         case .manual(let id): return id
@@ -136,11 +169,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         onSelectChat: { [weak self] in self?.selectPanelChat($0) },
         onSpeak: { [weak self] in self?.speakMessage($0) },
         onLoadSkills: { [weak self] in self?.loadPanelSkills() },
-        onExpand: { [weak self] in self?.expandConversation() },
-        onCollapse: { [weak self] in self?.collapseConversation() },
+        onOpenSettings: { [weak self] in self?.showSettings() },
         onClose: { [weak self] in self?.hideConversation() }
     )
-    private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation)
+    private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation, defaults: AppCoordinator.preferences,
+        settingsContent: { [unowned self] in AnyView(CompanionSettingsView(coordinator: self)) })
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -156,17 +189,16 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
     @Published private(set) var isRecordingHeld = false
-    @Published var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
-        rawValue: UserDefaults.standard.string(forKey: "transcriptionProvider") ?? ""
+    @Published private(set) var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
+        rawValue: AppCoordinator.preferences.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
         didSet {
             guard oldValue != selectedProvider else { return }
             reset()
             voiceController = nil
-            UserDefaults.standard.set(selectedProvider.rawValue, forKey: "transcriptionProvider")
+            AppCoordinator.preferences.set(selectedProvider.rawValue, forKey: "transcriptionProvider")
         }
     }
-    private let pill = PillPanelController()
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
@@ -197,22 +229,22 @@ final class AppCoordinator: NSObject, ObservableObject {
     )
     private let localSpeech = LocalSpeechRuntime()
     private let localTranscription = MoonshineRuntime()
-    @Published var selectedKokoroVoice: KokoroVoice = KokoroVoice(
-        rawValue: UserDefaults.standard.string(forKey: "kokoroVoice") ?? ""
+    @Published private(set) var selectedKokoroVoice: KokoroVoice = KokoroVoice(
+        rawValue: AppCoordinator.preferences.string(forKey: "kokoroVoice") ?? ""
     ) ?? .heart {
         didSet {
             guard oldValue != selectedKokoroVoice else { return }
             if selectedSpeechProvider == .kokoro { stopSpeech(); localSpeech.shutdown() }
-            UserDefaults.standard.set(selectedKokoroVoice.rawValue, forKey: "kokoroVoice")
+            AppCoordinator.preferences.set(selectedKokoroVoice.rawValue, forKey: "kokoroVoice")
         }
     }
-    @Published var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
-        rawValue: UserDefaults.standard.string(forKey: "speechProvider") ?? ""
+    @Published private(set) var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
+        rawValue: AppCoordinator.preferences.string(forKey: "speechProvider") ?? ""
     ) ?? .chatterbox {
         didSet {
             guard oldValue != selectedSpeechProvider else { return }
             stopSpeech(); localSpeech.shutdown()
-            UserDefaults.standard.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
+            AppCoordinator.preferences.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
         }
     }
     private lazy var speech = SpeechCoordinator(
@@ -226,12 +258,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onPlaying: { [weak self] active in
             guard let self else { return }
-            pill.setSpeakingAudio(active: active)
             refreshOverlay()
         },
         onWarning: { [weak self] warning in
             guard let self else { return }
-            speechWarning = warning; sidePanel.updatePlaying(messageID: playingMessageID, warning: warning)
+            speechWarning = warning; sidePanel.updatePlaying(messageID: playingMessageID, warning: warning); refreshOverlay()
         },
         onFinished: { [weak self] in
             guard let self else { return }
@@ -240,6 +271,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     )
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
+        defaults: AppCoordinator.preferences,
         settings: { var settings = CodexRuntimeSettings.standard; settings.select(selectedCodexModel); return settings }(),
         diagnostics: .shared,
         computerUseConfiguration: ComputerUseInstallation.configuration,
@@ -293,14 +325,22 @@ final class AppCoordinator: NSObject, ObservableObject {
         return controller
     }
 
+    /// An explicit voice boundary also lets fixture tests exercise the real
+    /// Stop path without constructing microphone hardware or registering keys.
+    init(voiceHandler: any VoiceInteractionHandling, display: VoiceDisplay) {
+        super.init()
+        voiceController = voiceHandler
+        voiceDisplay = display
+    }
+
     override init() {
         super.init()
         // The XCTest app host must not register live shortcuts, construct voice
         // providers, or migrate the running application's conversation defaults.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
-        pill.configureConversation(presentation: panelPresentation, actions: panelActions)
-        pill.onCompactProtectionChanged = { [weak self] in self?.refreshOverlay() }
+        sidePanel.setAppearance(appearanceChoice.native)
+        island.start()
         _ = voice
         _ = agent
         agent.observeExecution { [weak self] event in self?.routeNarration(event) }
@@ -311,6 +351,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             shown.canNavigate = canChangePanelConversation
             sidePanel.update(timeline: shown, agent: agentDisplay)
             sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+            refreshOverlay()
         }
         shortcut.start()
         _ = responseHotkey
@@ -332,6 +373,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 guard let self else { return }
                 diagnostics.mainActorAlive()
                 diagnosticCapture = diagnostics.captureSummary
+                refreshOverlay()
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
             }
         }
@@ -363,12 +405,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
         } : nil
         sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
-        agent.prepare()
-        pillIdle.beginInteraction()
+        agent.prepare(); agent.dismiss()
         narrationPolicy.voiceInvoked(invocationID)
         panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
-        if presentationState.mode == .expanded { _ = panelComposer.beginVoiceAppend(invocationID) }
-        presentationState.voiceInvoked(); applyPresentation(focusComposer: false)
+        islandInteractionID = invocationID.uuidString
+        if sidePanel.isVisible && !panelPresentation.settingsPresented { _ = panelComposer.beginVoiceAppend(invocationID) }
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
@@ -377,12 +418,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         )
         activeTrace = trace
         trace.bindScene(invocationID)
-        refreshOverlay()
         trace.event(manualRecording ? .manualStart : .shortcutPressed)
         voice.setTrace(trace)
         shortcutHeld = true
         isRecordingHeld = true
-        agent.dismiss()
         voice.press()
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace)
@@ -453,17 +492,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.refreshAuthorization()
     }
 
-    func submitTypedToCodex(_ question: String) {
-        guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        pillIdle.beginInteraction()
-        activeTrace = InteractionTraceStore.shared.begin(
-            conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
-        if let id = agent.submit(question, trace: activeTrace, origin: .composer, controlPolicy: nextControlPolicy) {
-                panelPresentation.setFocus(.submission(id))
-        }
-        refreshOverlay()
-    }
-
     func requestScreenRecording() {
         let granted = CGRequestScreenCaptureAccess()
         sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
@@ -520,7 +548,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .started(let identity, let context):
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
-            speech.begin(context: context, preload: true)
+            speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
+        case .steered(let input, let turn, let context, let previousText):
+            let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
+            if case .composer = input.origin { stopSpeech(); return }
+            guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
+            stopSpeech(); narrationPolicy.start(delivery)
+            speech.begin(context: context, preload: true, automaticSubmissionID: turn.id, omittingPrefix: previousText)
         case .delta(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
         case .completed(let identity, let text):
@@ -580,7 +614,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard !microphoneBlocksSpeech, item.kind == .assistant, item.status == "completed", !item.text.isEmpty,
               panelTimeline.items.contains(where: { $0.id == item.id && $0.text == item.text }) else { return }
         if playingMessageID == item.id { stopSpeech(); return }
-        pillIdle.beginInteraction()
         speech.begin(context: agent.currentDiagnosticContext)
         narrationPolicy.selectManual(item.id)
         sidePanel.updatePlaying(messageID: item.id)
@@ -608,7 +641,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase)
     }
     private func changePanelDraft(from old: UUID) {
-        pillIdle.beginInteraction()
         stopSpeech(); panelDrafts[old] = panelComposer.takeDraft()
         panelPresentation.setFocus(.none); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoice(.init())
         if let draft = panelDrafts.removeValue(forKey: agent.conversationID) { panelComposer.restoreDraft(draft) }
@@ -621,7 +653,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         conversationTraceID = UUID(); changePanelDraft(from: old)
     }
     func stopAnswer() {
-        pillIdle.beginInteraction()
+        // Stop includes capture/finalization, without resetting the runtime or
+        // taking the base draft. Late provider callbacks remain generation fenced.
+        if shortcutHeld || voiceDisplay.microphoneActive || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) {
+            holdLimitTask?.cancel(); holdLimitTask = nil
+            shortcutHeld = false; manualRecording = false; isRecordingHeld = false
+            shortcut.resetHeldState(); voice.cancel()
+        }
         // Context may still be preparing before the agent owns a turn.
         // Stop must fence that handoff as well as the active agent operation.
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
@@ -632,8 +670,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         refreshOverlay()
     }
 
-    func resumeCodexQueue() { pillIdle.beginInteraction(); agent.resumeQueue(); refreshOverlay() }
-    func clearCodexQueue() { pillIdle.beginInteraction(); agent.clearQueue(); refreshOverlay() }
+    func resumeCodexQueue() { agent.resumeQueue(); refreshOverlay() }
+    func clearCodexQueue() { agent.clearQueue(); refreshOverlay() }
     func signInToCodex() {
         codexAccountMessage = "Opening Codex sign-in…"
         Task {
@@ -647,10 +685,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     func quit() {
-        diagnosticHeartbeat?.cancel(); idleWake?.task.cancel(); idleWake = nil
+        diagnosticHeartbeat?.cancel()
         isQuitting = true
         computerUseConnectionTask?.cancel(); modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
-        hideConversation(); pill.hide()
+        hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
         Task { await localSpeech.waitForShutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
@@ -664,33 +702,20 @@ final class AppCoordinator: NSObject, ObservableObject {
         toggleSidePanel()
     }
 
+    func showConversation() { expandConversation() }
     func toggleSidePanel() {
-        presentationState.toggle()
-        if presentationState.mode != .hidden { pillIdle.beginInteraction() }
-        applyPresentation(focusComposer: presentationState.mode == .expanded)
-        if presentationState.mode != .hidden { agent.prepare(); agent.loadHistory(); loadPanelSkills() }
+        if sidePanel.isVisible { hideConversation() } else { expandConversation() }
     }
     private func expandConversation() {
-        pillIdle.beginInteraction(); presentationState.expand(); persistPresentationLocation(); applyPresentation(focusComposer: true)
+        let target = sceneTracker.select()
+        sidePanel.show(targetBounds: (try? target.get())?.bounds, focusComposer: true)
         agent.prepare(); agent.loadHistory(); loadPanelSkills()
     }
-    private func collapseConversation() {
-        pillIdle.beginInteraction(); presentationState.collapse(); persistPresentationLocation(); applyPresentation(focusComposer: false)
-    }
-    private func hideConversation() { presentationState.close(); applyPresentation(focusComposer: false) }
-    private func persistPresentationLocation() {
-        UserDefaults.standard.set(presentationState.preferredLocation.rawValue, forKey: "Conversation.location")
-    }
-    private func applyPresentation(focusComposer: Bool) {
-        switch presentationState.mode {
-        case .hidden: sidePanel.hide(); pill.hideCompactContent()
-        case .compact: sidePanel.hide(); pill.show(voiceDisplay, agent: agentDisplay); pill.showCompactContent()
-        case .expanded:
-            pill.hideCompactContent()
-            let target = sceneTracker.select()
-            sidePanel.show(targetBounds: (try? target.get())?.bounds, focusComposer: focusComposer)
-        }
-        refreshOverlay()
+    private func hideConversation() { sidePanel.hide() }
+    func showSettings() {
+        expandConversation()
+        panelPresentation.settingsPresented = true
+        refreshLocalCodexModels()
     }
 
     private func makePanelScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil,
@@ -714,7 +739,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         let preview = panelComposer.context
         let additionalPreviews = panelComposer.additionalContext
         guard let submission = panelComposer.takeSubmission() else { return }
-        pillIdle.beginInteraction()
         let trace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
         if let scene = submission.scene { trace.bindScene(scene.id) }
@@ -730,6 +754,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func newConversation() {
         guard canChangePanelConversation else { return }
         let old = agent.conversationID
+        islandInteractionID = UUID().uuidString
         stopSpeech(); agent.newConversation()
         activeTrace?.event(.conversationRestarted)
         conversationTraceID = UUID(); activeTrace = nil
@@ -740,7 +765,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if shortcutHeld || speech.isBusy { return true }
         switch voiceDisplay.phase {
         case .preparing, .listening, .finalizing: return true
-        case .idle, .demo, .ready, .failed: break
+        case .idle, .ready, .failed: break
         }
         switch agentDisplay.phase {
         case .connecting, .working, .stopping: return true
@@ -749,43 +774,40 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func refreshOverlay() {
-        if isQuitting { pill.hide(); return }
-        let now = ProcessInfo.processInfo.systemUptime
-        let expired = pillIdle.update(now: now,
-            busy: isInteractionActive || !agentDisplay.queuedQuestions.isEmpty || voiceSubmissionTask != nil || panelComposer.voiceAppend != nil,
-            protected: pill.isCompactInteractionProtected)
-        if expired, presentationState.mode == .compact {
-            presentationState.close(); sidePanel.hide(); pill.hideCompactContent()
-        }
-        scheduleIdleWake(now: now)
-        let context = activeTrace?.diagnosticContext
-        if let context { DiagnosticStore.shared.span("UILayout", context: context, begin: true) }
-        defer { if let context { DiagnosticStore.shared.span("UILayout", context: context, begin: false) } }
-        let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
-            running: isInteractionActive, visible: pillIdle.isVisible, expanded: presentationState.mode == .expanded)
-        if details != lastUIDiagnostic {
-            lastUIDiagnostic = details
-            DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: context, details: details)
-        }
-        if isQuitting { pill.hide(); return }
+        guard !isQuitting else { return }
         if panelPresentation.timeline.canNavigate != canChangePanelConversation {
             var shown = panelTimeline; shown.canNavigate = canChangePanelConversation
             sidePanel.update(timeline: shown, agent: agentDisplay)
         }
-        if pillIdle.isVisible { pill.show(voiceDisplay, agent: agentDisplay) }
-        else { pill.hide() }
-    }
-
-    private func scheduleIdleWake(now: TimeInterval) {
-        let deadline = pillIdle.deadline
-        guard idleWake?.deadline != deadline else { return }
-        idleWake?.task.cancel(); idleWake = nil
-        guard let deadline else { return }
-        let task = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(max(0, deadline - now))) } catch { return }
-            guard let self, self.idleWake?.deadline == deadline else { return }
-            self.idleWake = nil; self.refreshOverlay()
+        panelPresentation.canStop = canStopCurrentInteraction
+        panelPresentation.diagnosticCaptureActive = diagnosticCapture?.state == .capturing
+        let voiceRelevant: Bool
+        if case .voice = panelPresentation.contentFocus { voiceRelevant = true } else { voiceRelevant = false }
+        let voiceOwnsPreview = [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) || voiceSubmissionTask != nil ||
+            (voiceRelevant && voiceDisplay.phase == .failed)
+        let previewFocus = voiceOwnsPreview ? panelPresentation.contentFocus :
+            agentDisplay.submissionIdentity.map { ConversationContentFocus.submission($0.id) } ?? panelPresentation.contentFocus
+        var items = ConversationPreviewSelection.items(in: panelTimeline, focus: previewFocus)
+        if items.isEmpty, !voiceOwnsPreview, agentDisplay.submissionIdentity == nil,
+           let user = panelTimeline.items.last(where: { $0.kind == .user }), let turn = user.turnID {
+            items = panelTimeline.items.filter { $0.id == user.id || ($0.turnID == turn && $0.kind != .user) }
         }
-        idleWake = (deadline, task)
+        let preview = items.last(where: { $0.kind == .assistant })?.text ?? ""
+        let content = CompanionNotchContent(items: items, turns: panelTimeline.turns)
+        let audioFailure = speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id ? speech.failure?.userMessage : nil
+        panelPresentation.activity = islandModel.publish(id: islandInteractionID, voice: voiceDisplay, voiceRelevant: voiceRelevant,
+            agent: agentDisplay, speechPlaying: speech.isPlaying, speechBusy: speech.isBusy,
+            preparingSubmission: voiceSubmissionTask != nil, preview: preview,
+            captureActive: diagnosticCapture?.state == .capturing, speechWarning: speechWarning,
+            speechFailure: audioFailure, panelVisible: sidePanel.isVisible, request: agentDisplay.question.isEmpty ? items.last(where: { $0.kind == .user })?.text ?? "" : agentDisplay.question,
+            work: content.work, worked: content.worked, canNavigate: canChangePanelConversation, greeting: greeting,
+            inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : nil,
+            automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id)
+        let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
+            running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible)
+        if details != lastUIDiagnostic {
+            lastUIDiagnostic = details
+            DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: activeTrace?.diagnosticContext, details: details)
+        }
     }
 }

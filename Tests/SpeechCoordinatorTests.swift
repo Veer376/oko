@@ -4,6 +4,17 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testSteeredSpeechNeverRepeatsThePreviousAnswer() async {
+        for final in ["Old answer. New direction.", "Old\n\nanswer. New direction."] {
+            let setup = setupSpeech()
+            setup.speech.begin(automaticSubmissionID: UUID(), omittingPrefix: "Old answer. ")
+            setup.speech.receive(delta: "New direction.")
+            setup.speech.complete(finalText: final)
+            await wait { setup.provider.sessions.first?.finishCount == 1 }
+            XCTAssertEqual(setup.provider.sessions[0].messages.map(\.text).joined(), "New direction.")
+            setup.speech.cancel()
+        }
+    }
     func testLocalDeadlineRemainsWithWorkerDuringPreparationWhileRemoteKeepsWatchdog() async {
         for timeout: Double? in [nil, 12] {
             let provider = FakeSpeechProvider()

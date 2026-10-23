@@ -37,6 +37,8 @@ struct CodexAgentDisplay: Equatable, Sendable {
     var queuedQuestions: [String] = []
     var activity: String?
     var sceneSummary: String?
+    // The agent assigns this when a queued submission actually becomes current.
+    var submissionIdentity: CodexSubmissionIdentity?
     var isVisible: Bool {
         switch phase {
         case .idle: false

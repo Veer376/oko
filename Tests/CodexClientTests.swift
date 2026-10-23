@@ -26,6 +26,35 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testSteeringUsesExpectedTurnAndDoesNotStartAnotherTurn() async throws {
+        let client = CodexClient(settings: settings()), events = CodexTestEvents(), runID = UUID(), inputID = UUID()
+        let running = Task { try await client.run(prompt: "hold", threadID: nil, runID: runID) { await events.record($0) } }
+        for _ in 0..<200 { if await events.threads.count == 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
+        try await client.steer(runID: runID, expectedTurnID: "turn-1", inputID: inputID, prompt: "inspect-steer",
+                               scene: nil, additionalScenes: [], attachments: [], skills: [], workspace: settings().scratch) {}
+        _ = try await running.value
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 1)
+        let steer = try XCTUnwrap(requests.first { $0["method"].string == "turn/steer" })["params"]
+        XCTAssertEqual(steer["expectedTurnId"].string, "turn-1")
+        XCTAssertEqual(steer["clientUserMessageId"].string, inputID.uuidString)
+        XCTAssertEqual(steer["input"].array.first?["text"].string, "inspect-steer")
+        await client.close()
+    }
+    func testRejectedSteeringLeavesTheOriginalRunUsable() async throws {
+        let client = CodexClient(settings: settings()), events = CodexTestEvents(), runID = UUID()
+        let running = Task { try await client.run(prompt: "hold", threadID: nil, runID: runID) { await events.record($0) } }
+        for _ in 0..<200 { if await events.threads.count == 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
+        do {
+            try await client.steer(runID: runID, expectedTurnID: "turn-1", inputID: UUID(), prompt: "reject-steer",
+                                   scene: nil, additionalScenes: [], attachments: [], skills: [], workspace: settings().scratch) {}
+            XCTFail("Expected rejected direction")
+        } catch { XCTAssertNotNil(error as? CodexAgentError) }
+        try await client.steer(runID: runID, expectedTurnID: "turn-1", inputID: UUID(), prompt: "recover",
+                               scene: nil, additionalScenes: [], attachments: [], skills: [], workspace: settings().scratch) {}
+        let result = try await running.value
+        XCTAssertTrue(result.0.contains("recover")); await client.close()
+    }
     func testPreparationCoalescesWithRunAndHistoryAndReusesReadiness() async throws {
         let config = settings()
         // Use one set of paths for every waiter.

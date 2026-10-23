@@ -2,15 +2,18 @@ import AppKit
 import SwiftUI
 import MarkdownUI
 import UniformTypeIdentifiers
+import MVCIslandUI
 
 struct SidePanelView: View {
     @ObservedObject var composer: SidePanelComposerModel
     @ObservedObject var presentation: SidePanelPresentation
     let actions: SidePanelActions
     let onClose: () -> Void
+    var settingsContent: @MainActor () -> AnyView = { AnyView(EmptyView()) }
     @State private var preview: SidePanelPreview?
     @State private var visibleHistory = SidePanelTokens.historyBatch
     @State private var following = true
+    @State private var detailsHeight: CGFloat = 80
     @State private var composerHeight = SidePanelTokens.composerMinimumHeight
     @State private var commandIndex = 0
     @State private var commandsDismissed = false
@@ -29,20 +32,23 @@ struct SidePanelView: View {
     private var active: Bool { [.connecting, .working, .stopping].contains(presentation.agent.phase) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider().overlay(Color(nsColor: SidePanelTokens.line))
-            if presentation.visible { transcript } else { Color.clear }
-            composerArea
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                header
+                Divider().overlay(Color(nsColor: SidePanelTokens.line))
+                transcript
+                composerArea(availableHeight: geometry.size.height)
+            }
         }
         .font(SidePanelTokens.body)
         .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
-        .background(Color(nsColor: SidePanelTokens.paper), in: RoundedRectangle(cornerRadius: SidePanelTokens.radius))
+        .background(Color(nsColor: SidePanelTokens.canvas), in: RoundedRectangle(cornerRadius: SidePanelTokens.radius))
         .clipShape(RoundedRectangle(cornerRadius: SidePanelTokens.radius))
         .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.radius)
             .stroke(Color(nsColor: dropTargeted ? SidePanelTokens.accent : SidePanelTokens.line), lineWidth: SidePanelTokens.lineWidth))
         .ignoresSafeArea(.container, edges: .top)
         .onDrop(of: [UTType.fileURL.identifier], isTargeted: $dropTargeted, perform: receiveDrop)
+        .sheet(isPresented: $presentation.settingsPresented) { settingsContent() }
         .sheet(item: $preview) { item in SidePanelPreviewView(preview: item) { preview = nil } }
         .onChange(of: presentation.visible) { _, visible in if !visible { preview = nil } }
         .onChange(of: presentation.timeline.conversationID) { _, _ in
@@ -69,18 +75,20 @@ struct SidePanelView: View {
             Button { preview = nil; actions.onNewConversation() } label: { Image(systemName: "square.and.pencil")
                     .frame(width: SidePanelTokens.controlSize, height: SidePanelTokens.controlSize) }
                 .help("New conversation").accessibilityLabel("New conversation").disabled(!presentation.timeline.canNavigate)
-            Button(action: actions.onCollapse) { Image(systemName: "arrow.down.right.and.arrow.up.left")
+            Button(action: actions.onOpenSettings) { Image(systemName: "gearshape")
                     .frame(width: SidePanelTokens.controlSize, height: SidePanelTokens.controlSize) }
-                .help("Show beside pill").accessibilityLabel("Collapse conversation")
+                .help("Settings").accessibilityLabel("Settings")
             Button(action: onClose) { Image(systemName: "xmark")
                     .frame(width: SidePanelTokens.controlSize, height: SidePanelTokens.controlSize) }
                 .help("Hide panel · Control Shift P").accessibilityLabel("Hide conversation panel")
         }
-        .buttonStyle(.plain)
-        .padding(SidePanelTokens.inset)
+        .buttonStyle(CompanionIconButtonStyle())
+        .padding(.horizontal, SidePanelTokens.inset)
+        .padding(.vertical, 12)
+        .background(PanelDragHandle())
     }
     private var transcript: some View {
-        GeometryReader { _ in
+        GeometryReader { viewport in
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: SidePanelTokens.rowGap) {
@@ -92,11 +100,9 @@ struct SidePanelView: View {
                             HStack { ProgressView().controlSize(.small); Text("Loading conversation…") }
                                 .font(SidePanelTokens.caption)
                         }
-                        if presentation.timeline.items.isEmpty && !presentation.timeline.isLoading {
+                        if presentation.timeline.items.isEmpty && !presentation.timeline.isLoading && viewport.size.height >= 128 {
                             VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
-                                Text("A little space to think.").font(SidePanelTokens.title)
-                                Text("Write a message or hold Command + Option to speak. Inspect your window context below before sending.")
-                                    .font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                                Text(presentation.activity.greeting).font(SidePanelTokens.title)
                             }.padding(.vertical, SidePanelTokens.rowGap)
                         }
                         ForEach(SidePanelActivity.entries(Array(presentation.timeline.items.suffix(visibleHistory)), turns: presentation.timeline.turns)) { entry in
@@ -127,7 +133,7 @@ struct SidePanelView: View {
                 .onChange(of: presentation.timeline.items) { _, _ in
                     if following { scrollToLatest(proxy) }
                 }
-                .onAppear { scrollToLatest(proxy) }
+                .onAppear { if !presentation.timeline.items.isEmpty { scrollToLatest(proxy) } }
                 .overlay(alignment: .bottom) {
                     if !following {
                         Button { following = true; scrollToLatest(proxy) } label: {
@@ -144,21 +150,14 @@ struct SidePanelView: View {
     private func scrollToLatest(_ proxy: ScrollViewProxy) {
         proxy.scrollTo("latest", anchor: .bottom)
     }
-    private var composerArea: some View {
+    private var hasComposerDetails: Bool {
+        presentation.agent.error != nil || presentation.speechWarning != nil || composer.error != nil || composer.voiceAppend != nil ||
+        composer.isPreparing || composer.context != nil || !composer.additionalContext.isEmpty ||
+        !composer.attachments.isEmpty || !composer.skills.isEmpty || presentation.skillsError != nil ||
+        (transientVoice && (presentation.voiceScene != nil || presentation.voiceContext != nil || composer.voiceAppend == nil))
+    }
+    private var composerDetails: some View {
         VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
-            if !presentation.agent.queuedQuestions.isEmpty {
-                DisclosureGroup("\(presentation.agent.queuedQuestions.count) queued requests") {
-                    ScrollView { VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
-                        ForEach(Array(presentation.agent.queuedQuestions.enumerated()), id: \.offset) { _, question in
-                            Text(question).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    } }.frame(maxHeight: SidePanelTokens.composerMaximumHeight)
-                    HStack {
-                        Button("Resume", action: actions.onResumeQueue).disabled(active)
-                        Button("Clear queue", action: actions.onClearQueue)
-                    }
-                }.font(SidePanelTokens.caption)
-            }
             if let error = presentation.agent.error {
                 SidePanelErrorText(text: error)
             }
@@ -216,14 +215,41 @@ struct SidePanelView: View {
                         HStack(spacing: SidePanelTokens.smallGap) {
                             Image(systemName: "sparkles"); Text(skill.name).lineLimit(1)
                             Button { composer.removeSkill(skill.path) } label: { Image(systemName: "xmark") }
-                                .buttonStyle(.plain).disabled(!composer.canEdit).help("Remove skill").accessibilityLabel("Remove \(skill.name)")
+                                .buttonStyle(CompanionIconButtonStyle()).disabled(!composer.canEdit).help("Remove skill").accessibilityLabel("Remove \(skill.name)")
                         }.font(SidePanelTokens.caption).padding(SidePanelTokens.smallGap)
                             .background(Color(nsColor: SidePanelTokens.tint), in: Capsule()).help(skill.path)
                     }
                 } }
             }
+            if let append = composer.voiceAppend {
+                VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
+                    if !append.transcription.isEmpty { Text(append.transcription).font(SidePanelTokens.body).textSelection(.enabled) }
+                    HStack { ProgressView().controlSize(.small); Text(append.phase == .listening ? "Listening" : "Finalizing") }
+                        .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                }
+            }
+            if let error = composer.error { SidePanelErrorText(text: error) }
             if let error = presentation.skillsError { SidePanelErrorText(text: error) }
-            if !commands.isEmpty { commandPicker }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+    private func composerArea(availableHeight: CGFloat) -> some View {
+        let editorHeight = min(composerHeight, max(SidePanelTokens.composerMinimumHeight, availableHeight / 4))
+        // Reserve header, controls, margins and a readable transcript region.
+        let commandHeight = commands.isEmpty ? 0 : min(SidePanelTokens.commandMenuMaximumHeight, max(56, availableHeight - editorHeight - 260))
+        let detailLimit = min(commands.isEmpty ? 220 : 100, max(0, availableHeight - editorHeight - commandHeight - 260))
+        return VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
+            if hasComposerDetails {
+                ScrollView {
+                    composerDetails
+                        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+                            let value = ceil(height)
+                            if detailsHeight != value { detailsHeight = value }
+                        }
+                }
+                .frame(height: min(detailLimit, max(1, detailsHeight)))
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            if !commands.isEmpty { commandPicker(maximumHeight: commandHeight) }
             VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
                 ZStack(alignment: .topLeading) {
                     if composer.text.isEmpty {
@@ -239,15 +265,8 @@ struct SidePanelView: View {
                             Task { await composer.stagePastedImage(data, draftID: draftID) }
                         },
                         onHeight: { composerHeight = $0 }, isEditable: composer.canEdit)
-                        .frame(height: composerHeight)
+                        .frame(height: editorHeight)
                         .accessibilityLabel("Message Companion")
-                }
-                if let append = composer.voiceAppend {
-                    VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
-                        if !append.transcription.isEmpty { Text(append.transcription).font(SidePanelTokens.body).textSelection(.enabled) }
-                        HStack { ProgressView().controlSize(.small); Text(append.phase == .listening ? "Listening" : "Finalizing") }
-                            .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                    }
                 }
                 HStack(spacing: SidePanelTokens.gap) {
                     Menu {
@@ -259,37 +278,40 @@ struct SidePanelView: View {
                     } label: { Image(systemName: "plus") }
                         .menuStyle(.borderlessButton).frame(width: SidePanelTokens.controlSize)
                         .disabled(!composer.canEdit).help("Attach context, files, or skills").accessibilityLabel("Attach context, files, or skills")
-                    Text("/ for context, files & skills").font(SidePanelTokens.caption)
-                        .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     Spacer()
-                    if active {
-                        Button(presentation.agent.phase == .stopping ? "Force stop" : "Stop", action: actions.onStop)
-                            .font(SidePanelTokens.caption).buttonStyle(.plain)
+                    if presentation.canStop {
+                        Button(action: actions.onStop) { Image(systemName: presentation.agent.phase == .stopping ? "stop.circle.fill" : "stop.fill") }
+                            .buttonStyle(CompanionIconButtonStyle())
+                            .help(presentation.agent.phase == .stopping ? "Force stop" : "Stop")
+                            .accessibilityLabel(presentation.agent.phase == .stopping ? "Force stop" : "Stop")
                     }
                     Button(action: send) { Image(systemName: "arrow.up")
                             .frame(width: SidePanelTokens.controlSize, height: SidePanelTokens.controlSize) }
                         .buttonStyle(.plain).background(Color(nsColor: SidePanelTokens.ink),
-                            in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
+                            in: RoundedRectangle(cornerRadius: SidePanelTokens.controlRadius))
                         .foregroundStyle(Color(nsColor: SidePanelTokens.onInk)).disabled(!composer.canSend)
-                        .opacity(composer.canSend ? 1 : SidePanelTokens.disabledOpacity).accessibilityLabel(active ? "Queue message" : "Send message")
+                        .opacity(composer.canSend ? 1 : SidePanelTokens.disabledOpacity).accessibilityLabel(active ? "Steer current request" : "Send message")
                 }
             }
             .padding(SidePanelTokens.compactInset)
             .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
             .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius).stroke(Color(nsColor: SidePanelTokens.line)))
-            if let error = composer.error {
-                SidePanelErrorText(text: error)
+            if presentation.diagnosticCaptureActive {
+                HStack { Image(systemName: "record.circle"); Text("Diagnostic capture active") }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.warning))
             }
             HStack {
-                Text(active ? "Send queues the next turn" : "Enter to send · Shift Enter for a new line")
+                if presentation.activity.phase.isActive {
+                    IslandSignal(snapshot: presentation.activity).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                    Text(presentation.activity.title)
+                }
                 Spacer(minLength: 0)
-                Text("Codex · full access")
+                Text("Full access")
             }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
         }
         .padding(SidePanelTokens.inset)
-        .background(Color(nsColor: SidePanelTokens.paper))
+        .background(Color(nsColor: SidePanelTokens.canvas))
     }
-    private var commandPicker: some View {
+    private func commandPicker(maximumHeight: CGFloat) -> some View {
         let matches = commands
         let selection = matches.indices.contains(commandIndex) ? matches[commandIndex].id : nil
         return ScrollViewReader { proxy in
@@ -300,7 +322,7 @@ struct SidePanelView: View {
                     }
                 }
             }
-            .frame(height: min(SidePanelTokens.commandMenuMaximumHeight,
+            .frame(height: min(maximumHeight,
                                CGFloat(matches.count) * SidePanelTokens.commandRowHeight))
             .onChange(of: selection) { _, id in if let id { proxy.scrollTo(id) } }
         }.background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
@@ -395,11 +417,14 @@ struct SidePanelErrorText: View {
     var body: some View {
         HStack(alignment: .top, spacing: SidePanelTokens.smallGap) {
             Image(systemName: "exclamationmark.circle")
-            Markdown(text).markdownTheme(.paperAndInk).textSelection(.enabled)
+            Markdown(text).markdownTheme(.companion).textSelection(.enabled)
+                .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.openURL, OpenURLAction { url in
                     ["http", "https"].contains(url.scheme ?? "") ? .systemAction : .discarded
                 })
         }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.warning))
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -421,7 +446,7 @@ private struct SidePanelWorkingRow: View {
                         SidePanelToolGroup(step: step, onPreview: onPreview)
                     } else {
                         Markdown(presentation.markdown(for: step.items[0]), baseURL: URL(fileURLWithPath: step.items[0].workspace ?? presentation.timeline.workspace, isDirectory: true))
-                            .markdownTheme(.paperAndInk)
+                            .markdownTheme(.companion)
                             .markdownImageProvider(SidePanelMarkdownImageProvider(onPreview: onPreview))
                             .markdownInlineImageProvider(SidePanelInlineImageProvider())
                             .textSelection(.enabled)
@@ -500,7 +525,7 @@ private struct SidePanelToolRow: View {
                                 Spacer()
                                 Button { onPreview(.init(path: file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? tool.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path, title: URL(fileURLWithPath: file.path).lastPathComponent, isImage: false)) }
                                     label: { Image(systemName: "arrow.up.right.square") }
-                                    .buttonStyle(.plain).help("Open file").accessibilityLabel("Open \(file.path)")
+                                    .buttonStyle(CompanionIconButtonStyle()).help("Open file").accessibilityLabel("Open \(file.path)")
                             }
                         }.font(SidePanelTokens.caption)
                     }
@@ -533,7 +558,7 @@ private struct SidePanelToolRow: View {
             }.frame(maxHeight: SidePanelTokens.composerMaximumHeight)
             Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
                 label: { Image(systemName: "doc.on.doc") }
-                .buttonStyle(.plain).help("Copy").accessibilityLabel("Copy tool details")
+                .buttonStyle(CompanionIconButtonStyle()).help("Copy").accessibilityLabel("Copy tool details")
         }
     }
 }
@@ -549,7 +574,7 @@ struct SidePanelMessageRow: View {
                 if item.kind == .user { Text(item.text).font(SidePanelTokens.body).textSelection(.enabled) }
                 else {
                     Markdown(markdown, baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
-                        .markdownTheme(.paperAndInk)
+                        .markdownTheme(.companion)
                         .markdownImageProvider(SidePanelMarkdownImageProvider(onPreview: onPreview))
                         .markdownInlineImageProvider(SidePanelInlineImageProvider())
                         .textSelection(.enabled)
@@ -592,23 +617,23 @@ struct SidePanelMessageRow: View {
                     .help(presentation.playingMessageID == item.id ? "Stop speaking" : "Speak message")
                     .accessibilityLabel(presentation.playingMessageID == item.id ? "Stop speaking" : "Speak message")
             }
-        }.font(SidePanelTokens.caption).buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+        }.font(SidePanelTokens.caption).buttonStyle(CompanionIconButtonStyle()).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
     }
 }
 
 
 
 extension Theme {
-    static var paperAndInk: Theme {
+    static var companion: Theme {
         Theme()
             .text { FontSize(SidePanelTokens.bodySize); ForegroundColor(Color(nsColor: SidePanelTokens.ink)) }
             .link { ForegroundColor(Color(nsColor: SidePanelTokens.accent)) }
             .code { FontFamilyVariant(.monospaced); FontSize(.em(SidePanelTokens.codeScale)); BackgroundColor(Color(nsColor: SidePanelTokens.tint)) }
             .heading1 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle {
-                FontFamily(.custom(SidePanelTokens.editorialFamily)); FontSize(SidePanelTokens.titleSize)
+                FontWeight(.medium); FontSize(SidePanelTokens.titleSize)
             }.markdownMargin(top: SidePanelTokens.gap, bottom: SidePanelTokens.smallGap) } }
             .heading2 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle {
-                FontFamily(.custom(SidePanelTokens.editorialFamily)); FontSize(SidePanelTokens.headingSize)
+                FontWeight(.medium); FontSize(SidePanelTokens.headingSize)
             }.markdownMargin(top: SidePanelTokens.gap, bottom: SidePanelTokens.smallGap) } }
             .heading3 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.font(.system(size: SidePanelTokens.bodySize, weight: .semibold)).markdownMargin(top: SidePanelTokens.gap, bottom: SidePanelTokens.smallGap) } }
             .heading4 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle { FontWeight(.semibold); FontSize(SidePanelTokens.bodySize) }.markdownMargin(top: SidePanelTokens.gap, bottom: SidePanelTokens.smallGap) } }
@@ -644,9 +669,9 @@ extension Theme {
                         Button {
                             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(content, forType: .string)
                         } label: { Image(systemName: "doc.on.doc") }
-                        .font(SidePanelTokens.caption).buttonStyle(.plain).help("Copy code").accessibilityLabel("Copy code")
+                        .font(SidePanelTokens.caption).buttonStyle(CompanionIconButtonStyle()).help("Copy code").accessibilityLabel("Copy code")
                     }
-                    ScrollView(.horizontal) { label.content.font(SidePanelTokens.mono).fixedSize(horizontal: true, vertical: false) }
+                    ScrollView(.horizontal) { label.content.markdownTextStyle { FontFamilyVariant(.monospaced); FontSize(SidePanelTokens.captionSize) }.fixedSize(horizontal: true, vertical: false) }
                 }
                 .padding(SidePanelTokens.compactInset)
                 .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
@@ -669,10 +694,10 @@ struct SidePanelMarkdownBlock<Content: View>: View {
 /// Verify that boundary, then keep its non-Sendable label in main-actor
 /// storage. Only this globally isolated reference enters deferred builders.
 @MainActor
-private final class SidePanelStyleLabel<Content: View> {
+final class SidePanelStyleLabel<Content: View> {
     let content: Content
     init(_ content: Content) { self.content = content }
 }
-private func sidePanelStyleLabel<Content: View>(_ content: sending Content) -> SidePanelStyleLabel<Content> {
+func sidePanelStyleLabel<Content: View>(_ content: sending Content) -> SidePanelStyleLabel<Content> {
     MainActor.assumeIsolated { SidePanelStyleLabel(content) }
 }

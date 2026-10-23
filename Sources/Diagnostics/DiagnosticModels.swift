@@ -15,7 +15,7 @@ enum DiagnosticPhase: String, Codable, Sendable {
 
 enum DiagnosticMethod: String, Codable, Sendable {
     case initialize, accountRead = "account/read", login = "account/login/start", config = "config/read"
-    case threadStart = "thread/start", threadResume = "thread/resume", turnStart = "turn/start"
+    case threadStart = "thread/start", threadResume = "thread/resume", turnStart = "turn/start", turnSteer = "turn/steer"
     case modelList = "model/list", threadRead = "thread/read", threadTurnsList = "thread/turns/list", threadItemsList = "thread/items/list"
     case interrupt = "turn/interrupt", tool = "item/tool/call", unknown
 }

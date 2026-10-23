@@ -4,11 +4,11 @@
 
 Native Swift app (one process):
 
-- Interaction-scoped floating pill: recording/playback status and pointer tracking, independent of expanded content visibility. An eight-second idle deadline pauses during work or compact hover/previews.
-- One conversation presentation owner: hidden, compact or expanded state with mutually exclusive native windows. Compact content is fixed beside the pill while approached/hovered and dismisses on intentional pointer exit; explicit expansion adds history/composition and focuses its composer. Control–Shift–P toggles the remembered location. See [SIDE_PANEL.md](SIDE_PANEL.md).
+- Versioned `MVCIslandCore/UI` owns only notch/notchless presentation, pointer observation, native surfaces and cancellable event/hover timers. Immutable activity snapshots derive from the existing voice/agent/speech owners; host callbacks open conversation or Stop.
+- `SidePanelController` owns the sole resizable conversation window, its remembered frame and persistent hosted editor. Settings is a sheet on that same panel. There is no compact conversation or pill window. Control–Shift–P toggles the panel; voice leaves it untouched. See [NOTCH_PANEL.md](NOTCH_PANEL.md).
 - Interaction coordinator: allocates interaction ID, manages request lifecycle, rejects stale callbacks.
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
-- Window context (implemented stage 1): invocation selects an external window; its capture lease passes through recording-ID binding into the submission queue. AX context and URL extraction remain proposals. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
+- Window context: invocation freezes an external source; bounded AX focused-field/selection evidence and artifact paths pass through recording-ID binding into the submission queue. Explicit screenshots are separate image inputs. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
 - Conversation coordinator: one selected chat/workspace, indexed ordinary Companion-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
 - Agent client: stream request/response events from replaceable runtime implementation.
@@ -32,7 +32,7 @@ PTT-down → bind recording, external window and optional open composer draft �
 
 Every voice press fixes the external source before UI changes. Invocation context supplies bounded AX focused-field/selection evidence and a saved screenshot path; independent acquisition outcomes and timestamps remain explicit. `/screenshot` retains actual `localImage` inputs. Capture is asynchronous, so binding does not establish exact content at shortcut-down. See [invocation context](WINDOW_CONTEXT.md).
 
-Opening the composer captures nothing. Explicit context actions produce draft-owned evidence attachments; explicit screenshots retain their image leases. Send freezes the displayed inputs. Voice begun with the expanded composer open binds its draft and combines typed text with final transcription. Draft screenshots remain distinct from the recording-bound semantic context; all leases transfer once to accepted-input ownership. Imports already in progress may finish in that draft, with automatic submission waiting for preparation. Empty/cancelled/failed transcription preserves the original draft. Presentation changes cannot redirect the recording's result.
+Opening the composer captures nothing. Explicit context actions produce draft-owned evidence attachments; explicit screenshots retain their image leases. Send freezes the displayed inputs. Voice begun with the conversation composer visible binds its draft (Settings preserves the hidden draft and submits separately) and combines typed text with final transcription. Draft screenshots remain distinct from the recording-bound semantic context; all leases transfer once to accepted-input ownership. Imports already in progress may finish in that draft, with automatic submission waiting for preparation. Empty/cancelled/failed transcription preserves the original draft. Presentation changes cannot redirect the recording's result.
 
 Staged immutable images are native inputs; generic files/video are local tool references. Skills apply only to the next accepted message. Submission identity, origin, chat, workspace and assets stay fixed through queueing. The coordinator owns timeline/queue; views own presentation. Tool payloads retain arguments/results, file changes and turn timing without deduplicating executions.
 
@@ -54,6 +54,6 @@ Voice transport is not agent logic. LiveKit can later own VAD, turn detection, W
 
 ## Current verification boundary
 
-The computer-control skill now calls a forwarding CLI and an authenticated Unix socket into the signed application. `ComputerControlService` owns run leases, serialized mutation and recovery records; `NativeComputerControl` owns native observations/actions. Accepted submissions retain foreground policy; Stop/reset/terminal turns revoke the run. Coordinate grounding and private routing have separate gates. Source implementation does not establish native coverage. See [COMPUTER_CONTROL.md](COMPUTER_CONTROL.md).
+Computer use runs through the separately installed MCP backend and signed helper, with accepted-input foreground policy and existing synchronous Stop/cleanup boundaries. Selected apps do not restrict broad file/shell access. See [COMPUTER_USE_MCP.md](COMPUTER_USE_MCP.md).
 
-The 14 October compact/expanded and voice/composer increment needs focused/integration/build verification and signed acceptance. The reported slash freeze needs isolated reproduction, main-thread stacks and bounded callback/layout timings before a causal claim. Earlier build results do not establish its resolution. See [SIDE_PANEL.md](SIDE_PANEL.md) and [INTEGRATION_TESTING.md](INTEGRATION_TESTING.md).
+Current notch/panel source, fixture and signed-app evidence are separated in [NOTCH_PANEL.md](NOTCH_PANEL.md). Reducer/native-host passes do not establish real notch hover, menu collisions, Spaces/full-screen, global shortcut focus or hardware voice interruption. Historical slash-freeze fixtures do not establish the reported installed-app failure's cause or resolution.
