@@ -62,3 +62,9 @@
 
 
 - Hover follow-up (23 October): keep DNK’s native host coordinate space fixed throughout its SwiftUI morph. Geometry callbacks that resized/recentered NSPanel reproduced the leftward/thin-bar flicker. AppKit root-container ownership also prevents NSHostingView intrinsic constraints from shrinking that window. Measure the visible shape CGRect for hover/input separately; its target-layout bounds do not prove compositor-time click hit testing. Native regression and physical recording evidence: docs/evidence/notch-panel/NOTCH_HOVER_FLICKER.md.
+
+
+## Computer-use ownership contract (26 October 2026)
+
+- Installed computer use permits one MCP connection; connection registration and active execution are distinct lifetimes. Normal verified disconnection transfers access. A missing PID alone never retires a same-boot reservation.
+- Each request owns an exact desktop acquisition handle. Stop/reset/shutdown join its admission and cleanup; refused or stale callbacks cannot release newer ownership. Host-begin acknowledgement loss remains fenced, while trusted pre-begin startup refusal does not create local turn ownership. Current source and rollout evidence: `docs/COMPANION_OWNERSHIP_REPAIR_2026-10-26.md`.

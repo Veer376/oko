@@ -1,0 +1,8 @@
+{
+  "classification": "invalid_experiment",
+  "countedAsAcceptance": false,
+  "observation": "The first controlled probe held a native reply and awaited the overlapping refusal before releasing that reply. The refusal cleanup correctly waited for runtime.settle, so the harness timed out after 60 seconds.",
+  "correction": "The corrected overlap probe uses a suspended JavaScript cell with no pending native reply, independently observes the desktop lock, and stops the exact owned turn afterward. The corrected probe and real signed MCP both reproduced early lock release.",
+  "productionInput": false,
+  "productionStateChanged": false
+}

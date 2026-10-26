@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "scenario": "idle_connections_valid_authority",
+      "bothCellsAccepted": true,
+      "lockReleasedBetweenCells": true
+    },
+    {
+      "scenario": "different_clients_active_input",
+      "competitorRefused": true,
+      "idleCompetitorClosePreservedOwner": true,
+      "stopWaitedForReply": true,
+      "cleanup": "confirmed"
+    },
+    {
+      "scenario": "same_connection_overlapping_calls",
+      "secondCallRefused": true,
+      "firstStillEvaluating": true,
+      "lockRetainedAfterRefusal": false,
+      "thirdClientWasAdmitted": true,
+      "thirdProviderCalls": 1,
+      "defect": true
+    }
+  ],
+  "limitations": [
+    "Actual frozen server/runtime with in-memory MCP and controlled native provider; no real application input."
+  ],
+  "completed": true
+}
