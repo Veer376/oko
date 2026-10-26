@@ -20,7 +20,7 @@ struct MacVoiceCompanionApp: App {
                 Button("Stop diagnostic capture") { coordinator.stopDiagnosticCapture() }
             }
             Divider()
-            Text("Hold ⌘⌥ to talk · ⌃⇧P for conversation")
+            Text("Hold ⌘⌥ to talk · ⌃Space for conversation")
             Button("Quit Companion", systemImage: "power") { coordinator.quit() }
         }.menuBarExtraStyle(.menu)
     }

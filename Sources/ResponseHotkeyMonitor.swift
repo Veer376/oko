@@ -1,7 +1,7 @@
 import Carbon
 import Foundation
 
-/// Control+Shift+P. Carbon hot keys work while
+/// Control+Space. Carbon hot keys work while
 /// another app owns focus and don't require Accessibility / Input Monitoring.
 @MainActor
 final class ResponseHotkeyMonitor {
@@ -35,12 +35,12 @@ final class ResponseHotkeyMonitor {
         }
         let keyID = EventHotKeyID(signature: 0x4D564350, id: 1) // MVCP
         let registered = RegisterEventHotKey(
-            UInt32(kVK_ANSI_P), UInt32(controlKey | shiftKey),
+            UInt32(kVK_Space), UInt32(controlKey),
             keyID, GetApplicationEventTarget(), 0, &hotkey)
         if registered != noErr {
-            NSLog("Companion: Control+Shift+P shortcut registration failed (%d)", registered)
+            NSLog("Companion: Control+Space shortcut registration failed (%d)", registered)
         } else {
-            NSLog("Companion: Control+Shift+P shortcut registered")
+            NSLog("Companion: Control+Space shortcut registered")
         }
     }
 

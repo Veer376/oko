@@ -5,7 +5,7 @@
 Native Swift app (one process):
 
 - Versioned `MVCIslandCore/UI` owns only notch/notchless presentation, pointer observation, native surfaces and cancellable event/hover timers. Immutable activity snapshots derive from the existing voice/agent/speech owners; host callbacks open conversation or Stop.
-- `SidePanelController` owns the sole resizable conversation window, its remembered frame and persistent hosted editor. Settings is a sheet on that same panel. There is no compact conversation or pill window. Control–Shift–P toggles the panel; voice leaves it untouched. See [NOTCH_PANEL.md](NOTCH_PANEL.md).
+- `SidePanelController` owns the sole resizable conversation window, its remembered frame and persistent hosted editor. Settings is a sheet on that same panel. There is no compact conversation or pill window. Control–Space toggles the panel; voice leaves it untouched. See [NOTCH_PANEL.md](NOTCH_PANEL.md).
 - Interaction coordinator: allocates interaction ID, manages request lifecycle, rejects stale callbacks.
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
 - Window context: invocation freezes an external source; bounded AX focused-field/selection evidence and artifact paths pass through recording-ID binding into the submission queue. Explicit screenshots are separate image inputs. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).

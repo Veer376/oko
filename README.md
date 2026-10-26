@@ -4,7 +4,7 @@ Status: this worktree replaces the cursor pill and compact chat with a native no
 
 ## Purpose
 
-Build a native macOS push-to-talk assistant. Hold Command–Option, speak and release. The notch shows real capture, work and playback state without focusing another app. Click it or press Control–Shift–P for the conversation, attachments, queue and composer. Voice-origin requests speak automatically; typed requests use explicit Speak.
+Build a native macOS push-to-talk assistant. Hold Command–Option, speak and release. The notch shows real capture, work and playback state without focusing another app. Click it or press Control–Space for the conversation, attachments, queue and composer. Voice-origin requests speak automatically; typed requests use explicit Speak.
 
 Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Current development reasoning has broad file/shell access. The selected-app list does not limit that access. See [computer-use setup and ownership](docs/COMPUTER_USE_MCP.md).
 
@@ -47,7 +47,7 @@ The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen.
 
 - The built-in notched display is preferred. A tiny static marker is visible while idle; active shoulders carry a signal/status and queue count. Brief events extend horizontally for two seconds.
 - Hover uses a 150 ms dwell and 220 ms exit grace. Its status card contains a concise summary, at most three preview lines, Stop and Open Conversation. Conversation/history/composition/settings exist only in the panel.
-- Clicking opens/focuses the panel; Control–Shift–P toggles it. Voice never opens or focuses it. Hiding presentation preserves work, playback and the draft.
+- Clicking opens/focuses the panel; Control–Space toggles it. Voice never opens or focuses it. Hiding presentation preserves work, playback and the draft.
 - The panel starts at 440 × 620 points, resizes from 360–640 points wide and remembers size/position per display. Only its header drags the window. The gear opens settings over the same editor and reading position.
 - Notchless Macs use a stationary top-center activity surface while active and for event notifications; it hides while idle. There is no cursor-follow fallback.
 

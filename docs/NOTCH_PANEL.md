@@ -15,7 +15,7 @@ Implemented in the managed `notch-panel-redesign` worktree from Companion `88a36
 | Conversation panel | Complete transcript, tools, context, attachments, recovery, history, skills, native composer and gear. |
 | Settings sheet | General, Voice, Access and Diagnostics over the same retained draft/editor/reading position. |
 
-Command–Option remains the single push-to-talk registration. Control–Shift–P remains the single conversation toggle registration. A notch Open action opens/focuses the panel without toggling it closed. Voice invocation does not open or focus it. The menu retains Conversation, Settings, manual recording, Stop/Force Stop, active diagnostic-capture controls and Quit.
+Command–Option remains the single push-to-talk registration. Control–Space remains the single conversation toggle registration. A notch Open action opens/focuses the panel without toggling it closed. Voice invocation does not open or focus it. The menu retains Conversation, Settings, manual recording, Stop/Force Stop, active diagnostic-capture controls and Quit.
 
 The panel starts at **440 × 620 points**, with width **360–640** and height **360–900** subject to the current display's available space. Native limits and remembered frame are owned by the controller. Position and size persist per runtime display identifier; the previous width preference is reused. Display removal/scaling and screen changes re-clamp the frame. Only the header initiates dragging; text selection retains native behavior.
 
@@ -127,7 +127,7 @@ The user authorized signed installation/relaunch. The candidate is installed wit
 - [x] Actual installed Settings open/close and labeled notch click reopen the same conversation with its draft.
 - [x] Recorded initial physical hover expansion/collapse: previous detached thin-bar/leftward pre-shift reproduced before and absent in inspected signed after sequence. This does not complete every approach/input/display check below.
 - [ ] Physical notch approach from all directions, rapid hover re-entry, click during animation, menu collisions and pointer/button behavior.
-- [ ] Global Command–Option / Control–Shift–P once each, external focus preservation, native IME/keyboard navigation and text selection/dragging.
+- [ ] Global Command–Option / Control–Space once each, external focus preservation, native IME/keyboard navigation and text selection/dragging.
 - [ ] Spaces, full-screen, lock/sleep/wake and display removal/scaling on real hardware.
 - [ ] Notchless Mac and additional display hardware; unavailable hardware must remain recorded as a coverage gap.
 - [ ] Actual Reduce Motion, Reduce Transparency, Increase Contrast and VoiceOver operation. Named high-contrast fixture appearances do not prove OS preference handling.

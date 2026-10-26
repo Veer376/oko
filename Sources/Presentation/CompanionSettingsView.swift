@@ -71,7 +71,7 @@ struct CompanionSettingsView: View {
             }
             SwiftUI.Section("Shortcuts") {
                 LabeledContent("Talk", value: "Hold ⌘⌥")
-                LabeledContent("Conversation", value: "⌃⇧P")
+                LabeledContent("Conversation", value: "⌃Space")
                 Text(coordinator.shortcutStatus.title).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                 if !coordinator.responseShortcutRegistered { Text("Conversation shortcut unavailable. Use the notch or menu.").foregroundStyle(Color(nsColor: IslandDesignTokens.warning)) }
                 Button(coordinator.isRecordingHeld ? "Finish recording" : "Start recording manually", action: coordinator.toggleManualRecording)
