@@ -1,0 +1,204 @@
+import XCTest
+@testable import MacVoiceCompanion
+
+final class SpokenResponseFormatterTests: XCTestCase {
+    private func normalize(_ text: String) -> String {
+        text.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func formatted(_ chunks: [String]) -> String {
+        var formatter = SpokenResponseFormatter(), output = ""
+        for chunk in chunks { output += formatter.append(chunk) }
+        output += formatter.complete()
+        XCTAssertTrue(formatter.complete().isEmpty, "Completion must not repeat held text")
+        XCTAssertTrue(formatter.append("Late text").isEmpty)
+        XCTAssertFalse(formatter.usedConservativeFallback, "Supported syntax must not silently take the conservative cue")
+        return normalize(output)
+    }
+
+    func testRichContentKeepsMeaningAndRemovesPresentationSyntax() {
+        let input = """
+        ## Result
+        **Ready** and `user_id`. Keep C++, F#, 2.5, -5%, $10, v1.2.3 and 2026-10-26.
+
+        Read [the documentation](https://example.org/a_(b)) and ![a latency chart](chart.png).
+
+        ~~Obsolete direction~~ Keep the correction &amp; the explanation.
+        """
+        let output = formatted([input])
+        for value in ["Result", "Ready and user_id", "C++", "F#", "2.5", "-5%", "$10", "v1.2.3", "2026-10-26", "the documentation", "latency chart", "Keep the correction & the explanation"] {
+            XCTAssertTrue(output.contains(value), "Lost meaningful text: \(value), output: \(output)")
+        }
+        for value in ["##", "**", "`", "https://", "chart.png", "Obsolete direction", "&amp;"] {
+            XCTAssertFalse(output.contains(value), "Leaked presentation: \(value)")
+        }
+    }
+
+    func testCodeBlocksEmitCuesWithoutCodeOrLanguageLeaks() {
+        for input in ["```swift\nprint(\"private\")\n```", "~~~json\n{\"private\": true}\n~~~", "    private code\n    second line", "```python\nprivate unfinished"] {
+            let output = formatted([input])
+            XCTAssertEqual(output, "See the code in the conversation.")
+            XCTAssertEqual(formatted(input.map(String.init)), output)
+        }
+        let input = "Before.\n\n```swift\nprivate1\n```\n\nAfter.\n\n~~~\nprivate2\n~~~\n"
+        XCTAssertEqual(formatted([input]), "Before. See the code in the conversation. After. See the code in the conversation.")
+    }
+
+    func testOrderedListsAndChecklistsKeepSequenceAndState() {
+        let output = formatted(["1. Start recording\n2. Release shortcut\n\n- [x] Saved\n- [ ] Pending\n"])
+        for value in ["Step 1", "Start recording", "Step 2", "Release shortcut", "Completed", "Saved", "Not completed", "Pending"] {
+            XCTAssertTrue(output.contains(value), output)
+        }
+        XCTAssertFalse(output.contains("[x]")); XCTAssertFalse(output.contains("[ ]"))
+    }
+
+    func testFinalTaskAndPlainBracketLabelsKeepTrailingProseWithoutNewline() {
+        let cases = [
+            ("- [x] Done", "Completed. Done"),
+            ("- [ ] Pending", "Not completed. Pending"),
+            ("- [x] Done\n- [ ] Pending", "Completed. Done Not completed. Pending"),
+            ("A valid [label] followed by ordinary prose.", "A valid label followed by ordinary prose.")
+        ]
+        for (source, expected) in cases {
+            XCTAssertEqual(formatted([source]), expected)
+            XCTAssertEqual(formatted(source.map(String.init)), expected)
+        }
+        for expression in ["Use x<dividend", "Compare x<emptyValue", "Use x<spanCount", "Compare x<scriptCount"] {
+            XCTAssertEqual(formatted([expression]), expression)
+            XCTAssertEqual(formatted(expression.map(String.init)), expression)
+        }
+        for (source, expected) in [("> - [x] Done", "Completed. Done"), ("> - [ ] Pending", "Not completed. Pending")] {
+            XCTAssertEqual(formatted([source]), expected)
+            XCTAssertEqual(formatted(source.map(String.init)), expected)
+        }
+        XCTAssertFalse(formatted([#"> - \[x] literal marker"#]).contains("Completed"))
+    }
+
+    func testSimpleTableKeepsHeaderValueAssociations() {
+        let input = "| Plan | Storage | Price |\n| --- | ---: | ---: |\n| Basic | 10 GB | $5 |\n| Pro | 20 GB | $10 |\n"
+        let output = formatted([input])
+        XCTAssertTrue(output.contains("Basic")); XCTAssertTrue(output.contains("Storage: 10 GB"), output)
+        XCTAssertTrue(output.contains("Price: $5"), output)
+        XCTAssertTrue(output.contains("Pro")); XCTAssertTrue(output.contains("Storage: 20 GB"), output)
+        XCTAssertFalse(output.contains("|")); XCTAssertFalse(output.contains("---"))
+        XCTAssertEqual(formatted(input.map(String.init)), output)
+    }
+
+    func testDenseTableAndDiagramUseCuesInsteadOfReadingSyntax() {
+        let dense = "| A | B | C | D | E |\n|---|---|---|---|---|\n| 1 | 2 | 3 | 4 | 5 |\n"
+        let table = formatted([dense])
+        XCTAssertTrue(table.lowercased().contains("table")); XCTAssertFalse(table.contains("|"))
+        let diagram = formatted(["```mermaid\ngraph TD\nA-->B\n```"])
+        XCTAssertTrue(diagram.lowercased().contains("conversation")); XCTAssertFalse(diagram.contains("graph TD"))
+    }
+
+    func testEmojiRemovalPreservesStatusAndOrdinaryDigits() {
+        let output = formatted(["✅ Saved. ❌ Failed. ⚠️ Warning. 🎉 Great! 👨‍👩‍👧‍👦 Hello. 123 and 2.5."])
+        for value in ["Saved", "Failed", "Warning", "Great", "Hello", "123", "2.5"] { XCTAssertTrue(output.contains(value), output) }
+        for value in ["✅", "❌", "⚠", "🎉", "👨", "\u{200D}", "\u{FE0F}"] { XCTAssertFalse(output.contains(value)) }
+        XCTAssertEqual(formatted(["🎉 😊 👨‍👩‍👧‍👦"]), "")
+    }
+
+    func testAllSingleSplitsAndCharacterDeltasMatchCompleteFormatting() {
+        let fixtures = [
+            "Read [the docs](https://example.org/a_(b)) now. Keep `foo_bar.swift` intact.",
+            "## Result\n**Ready** with _emphasis_ and ~~obsolete~~ corrections.\n",
+            "A first sentence.\n```swift\nprivate_code()\n```\nA final sentence.",
+            "| Plan | Cost |\n|---|---|\n| Basic | $5 |\n| Pro | $10 |\n",
+            "✅ Done. 👩🏽‍💻 Hello &amp; welcome. Use 2.5 GB, -5% and C++.",
+            "A mathematical expression: x < 5 and y > 2. Read https://example.org/path."
+        ]
+        for fixture in fixtures {
+            let expected = formatted([fixture]), chars = Array(fixture)
+            XCTAssertEqual(formatted(chars.map(String.init)), expected, fixture)
+            for split in 0...chars.count {
+                XCTAssertEqual(formatted([String(chars[..<split]), String(chars[split...])]), expected,
+                               "Split \(split): \(fixture)")
+            }
+        }
+    }
+
+    func testUnfinishedSyntaxNeverLeaksDuringStreaming() {
+        for fragment in ["[the docs](https://private.example/path", "`private_identifier", "```swift\nprivate_code()", "~~~json\nprivate_data", "| Secret | Amount |\n| ---", "<script>private_code()"] {
+            var formatter = SpokenResponseFormatter(), emitted = ""
+            for character in fragment { emitted += formatter.append(String(character)) }
+            for secret in ["private", "Secret", "Amount", "https:", "```"] { XCTAssertFalse(emitted.contains(secret), emitted) }
+        }
+    }
+
+    func testTrailingTokensWaitUntilUnambiguousIncludingDomainAndDecimal() {
+        for token in ["example.org", "1234.56", "$1234.56", "foo_bar.swift", "v1.2.3"] {
+            let chars = Array(token)
+            var formatter = SpokenResponseFormatter(), streamed = ""
+            streamed += formatter.append("The exact value is ")
+            for character in chars.dropLast() {
+                streamed += formatter.append(String(character))
+                XCTAssertEqual(normalize(streamed), "The exact value is", "Unfinished token escaped: \(streamed)")
+            }
+            streamed += formatter.append(String(chars.last!))
+            streamed += formatter.append(" now. ")
+            streamed += formatter.complete()
+            XCTAssertTrue(streamed.contains(token), streamed)
+            XCTAssertFalse(formatter.usedConservativeFallback)
+        }
+    }
+
+    func testReferenceLinksIntrawordMarkupAndFollowingParagraphsCannotLoseTail() {
+        let fixtures = [
+            "Read [the docs][ref].\n\n[ref]: https://example.org\n\nKeep this final explanation.",
+            "A*b c*d and A~~removed words~~B.\n\nKeep this final explanation.",
+            "First useful sentence. \n\nSecond useful paragraph. \n\nKeep this final explanation."
+        ]
+        for fixture in fixtures {
+            let expected = formatted([fixture])
+            XCTAssertTrue(expected.contains("Keep this final explanation."), expected)
+            XCTAssertEqual(formatted(fixture.map(String.init)), expected)
+            let characters = Array(fixture)
+            for split in 0...characters.count {
+                XCTAssertEqual(formatted([String(characters[..<split]), String(characters[split...])]), expected)
+            }
+        }
+    }
+
+    func testKeycapsAndMathKeepValuesWhileSuppressingVisualAdornments() {
+        let output = formatted(["1️⃣ First. x < 5 and y > 2.\n\n$$\nx = \\frac{a}{b}\n$$\n\nKeep this explanation."])
+        XCTAssertTrue(output.contains("1 First"), output)
+        XCTAssertFalse(output.contains("\u{20E3}")); XCTAssertFalse(output.contains("\u{FE0F}"))
+        XCTAssertTrue(output.contains("x < 5 and y > 2"))
+        XCTAssertTrue(output.contains("See the equation in the conversation."))
+        XCTAssertFalse(output.contains("\\frac")); XCTAssertTrue(output.contains("Keep this explanation."))
+    }
+
+    func testUnexpectedLateSyntaxUsesOneTruthfulCueWithoutReplayOrSilentTailLoss() {
+        var formatter = SpokenResponseFormatter()
+        let first = formatter.append("A ") + formatter.append("complete first sentence. | Secret | Amount |\n| ---")
+        let completion = formatter.complete()
+        XCTAssertTrue(first.contains("A complete first sentence."))
+        XCTAssertEqual(normalize(completion), "See the rest of the response in the conversation.")
+        XCTAssertTrue(formatter.usedConservativeFallback)
+        XCTAssertTrue(formatter.complete().isEmpty)
+        XCTAssertTrue(formatter.append("Late duplicate").isEmpty)
+    }
+
+    func testOnlyExplicitlySupportedSpeechTagsArePreservedAcrossChunkBoundaries() {
+        let input = "**Hello** [chuckle] welcome. [clear throat] Keep [ordinary] words."
+        func render(_ chunks: [String], tags: Set<String>) -> String {
+            var formatter = SpokenResponseFormatter(preservingTags: tags), output = ""
+            for chunk in chunks { output += formatter.append(chunk) }
+            output += formatter.complete()
+            XCTAssertFalse(formatter.usedConservativeFallback)
+            return normalize(output)
+        }
+        let tags: Set<String> = ["[chuckle]", "[clear throat]"]
+        let expected = "Hello [chuckle] welcome. [clear throat] Keep ordinary words."
+        XCTAssertEqual(render([input], tags: tags), expected)
+        XCTAssertEqual(render(input.map(String.init), tags: tags), expected)
+        let characters = Array(input)
+        for split in 0...characters.count {
+            XCTAssertEqual(render([String(characters[..<split]), String(characters[split...])], tags: tags), expected)
+        }
+        XCTAssertEqual(render([input], tags: []), "Hello chuckle welcome. clear throat Keep ordinary words.")
+        XCTAssertFalse(render(["Ordinary speech."], tags: tags).contains("["), "Formatting never injects tags")
+    }
+}

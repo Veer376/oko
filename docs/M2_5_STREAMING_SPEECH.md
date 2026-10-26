@@ -22,9 +22,13 @@ Set ELEVENLABS_API_KEY in your shell environment or the existing untracked devel
 
 The app menu contains **Speak Codex responses (ElevenLabs)**, enabled by default and persisted in UserDefaults. Turning it off stops current speech and prevents new provider requests. Missing credentials cause a nonfatal warning in the menu, not a Codex or microphone error. Developer environment keys are NOT suitable for distributing this app; use user-specific authentication or short-lived backend-issued tokens before shipping publicly. Real TTS requests consume ElevenLabs usage credits.
 
+## Spoken text projection
+
+All providers now share a streaming Markdown-to-speech formatter before phrase splitting. Code blocks produce a conversation cue, short identifiers stay intact, links use labels, simple tables retain header/value associations, and decorative emoji/formatting syntax are omitted. Panel/history retain the original answer. The formatter waits for stable tokens and syntax; cancellation discards its state. [Implemented transformations, streaming limits and verification](SPEECH_TEXT_FORMATTING.md).
+
 ## Streaming and cancellation contracts
 
-- Phrases arrive directly from raw Codex deltas, not comparisons with rendered UI text. Sentence and word boundaries trigger early output; a 350 ms pause can flush a long partial phrase. The first phrase forces generation; remaining phrases preserve socket continuity, and an empty text message finalizes once.
+- Phrases arrive from raw Codex deltas through the shared spoken-text formatter, independently of rendered UI text. Sentence and word boundaries trigger early output; a 350 ms pause can flush a long partial phrase. The first phrase forces generation; remaining phrases preserve socket continuity, and an empty text message finalizes once.
 - Each turn has an identity. Late errors/text/audio from older generations never affect a newer recording or response.
 - Command + Option on the first detected press stops locally queued and playing audio synchronously, cancels synthesis and interrupts Codex through Stop. A quick tap starts no recording; holding for the existing 120 ms threshold starts microphone capture. The 25 ms modifier polling can miss taps entirely between samples. Stop answer, Reset, New conversation and the speech toggle also stop audio. Control + Space only toggles the conversation panel.
 - The speech text budget is 6,000 input characters per turn. The WebSocket decoder enforces strict frame size bounds; PCM playback applies asynchronous backpressure when synthesis outruns sound output. The connection requests ElevenLabs' 180-second maximum idle allowance for slow initial Codex reasoning, and a first-audio timeout (12 s) plus a 75-second **inactivity** watchdog after final text (reset as audio arrives) prevent indefinite stalls without prematurely ending long responses.

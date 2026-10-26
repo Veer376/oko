@@ -163,7 +163,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         let setup = setupSpeech()
         setup.speech.begin()
         await wait { !setup.provider.sessions.isEmpty }
-        setup.speech.receive(delta: "A properly complete sentence that can be spoken.")
+        setup.speech.receive(delta: "A properly complete sentence that can be spoken. ")
         await wait { setup.provider.sessions[0].messages.count == 1 }
         XCTAssertEqual(setup.provider.sessions[0].messages[0].flush, true)
         XCTAssertTrue(setup.provider.sessions[0].messages[0].text.hasPrefix("A properly complete"))
@@ -268,6 +268,109 @@ final class SpeechCoordinatorTests: XCTestCase {
         setup.speech.cancel()
     }
 
+    func testFormattingAppliesToStreamedAndManualFinalOnlySpeech() async throws {
+        let source = "## Answer\n\n**Ready**.\n\n```swift\nprivate_code()\n```\n\nRead [the documentation](https://example.org/path).\n"
+        for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
+            var outputs = [String]()
+            for streaming in [false, true] {
+                let setup = setupSpeech()
+                setup.provider.segmentationPolicy = policy
+                setup.speech.begin()
+                if streaming { for character in source { setup.speech.receive(delta: String(character)) } }
+                setup.speech.complete(finalText: source)
+                await wait { setup.provider.sessions.first?.finishCount == 1 }
+                let session = try XCTUnwrap(setup.provider.sessions.first)
+                let output = session.messages.map(\.text).joined(separator: " ")
+                    .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                outputs.append(output)
+                XCTAssertTrue(output.contains("See the code in the conversation."), output)
+                XCTAssertTrue(output.contains("the documentation"), output)
+                XCTAssertFalse(output.contains("private_code")); XCTAssertFalse(output.contains("https://"))
+                XCTAssertTrue(setup.players.isEmpty, "Formatting must not allocate a native audio engine")
+                setup.speech.cancel()
+            }
+            XCTAssertEqual(outputs.first, outputs.last)
+        }
+    }
+
+    func testCancellationDiscardsHeldMarkdownWithoutContaminatingReplacement() async throws {
+        for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
+            for held in ["Read [private](https://private.example", "```swift\nprivate_code()", "| Private | Secret |\n| ---"] {
+                let setup = setupSpeech()
+                setup.provider.segmentationPolicy = policy
+                setup.speech.begin()
+                setup.speech.receive(delta: held)
+                await wait { setup.provider.sessions.count == 1 }
+                let old = setup.provider.sessions[0]
+                setup.speech.cancel()
+                setup.speech.begin()
+                setup.speech.complete(finalText: "A clean replacement answer.")
+                await wait { setup.provider.sessions.count == 2 && setup.provider.sessions[1].finishCount == 1 }
+                let fresh = setup.provider.sessions[1]
+                XCTAssertEqual(fresh.messages.map(\.text).joined(separator: " "), "A clean replacement answer.")
+                await old.emitAudio(); old.finishRemote(); old.fail(.connection)
+                XCTAssertTrue(old.cancelled); XCTAssertTrue(setup.players.isEmpty)
+                XCTAssertTrue(setup.warnings.compactMap { $0 }.isEmpty)
+                setup.speech.cancel()
+            }
+        }
+    }
+
+    func testDecorativeEmojiOnlyAnswerIsSilentWithoutAudioOrRemoteFinish() async throws {
+        for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
+            let setup = setupSpeech()
+            setup.provider.segmentationPolicy = policy
+            setup.speech.begin()
+            await wait { setup.provider.sessions.count == 1 }
+            setup.speech.complete(finalText: "🎉 😊 👨‍👩‍👧‍👦")
+            XCTAssertFalse(setup.speech.isBusy)
+            XCTAssertTrue(setup.provider.sessions[0].cancelled)
+            XCTAssertEqual(setup.provider.sessions[0].finishCount, 0)
+            XCTAssertTrue(setup.players.isEmpty)
+        }
+    }
+
+    func testFormattingFallbackEmitsOneContentFreeDiagnostic() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), provider = FakeSpeechProvider()
+        let speech = SpeechCoordinator(makeProvider: { provider }, onPlaying: { _ in }, onWarning: { _ in }, diagnostics: store)
+        speech.begin(context: store.context(interaction: UUID()))
+        speech.receive(delta: "A ")
+        speech.receive(delta: "complete first sentence. | Secret | Amount |\n| ---")
+        speech.complete(finalText: "A complete first sentence. | Secret | Amount |\n| ---")
+        speech.complete(finalText: "Late duplicate")
+        await wait { provider.sessions.first?.finishCount == 1 }
+        speech.cancel(); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("events-") }.flatMap { url in
+                try Data(contentsOf: url).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+        let fallback = rows.filter { $0.event == "speechFormattingFallback" }
+        XCTAssertEqual(fallback.count, 1)
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(fallback), as: UTF8.self).contains("Secret"))
+        XCTAssertNotNil(fallback.first?.context.playbackID)
+    }
+
+    func testSelectedProviderTagCapabilityIsFrozenForSpeechTurn() async throws {
+        let setup = setupSpeech()
+        setup.provider.supportedTextTags = ["[chuckle]"]
+        setup.speech.begin()
+        setup.provider.supportedTextTags = [] // A live setting cannot rewrite this speech turn.
+        setup.speech.complete(finalText: "**Hello** [chuckle] welcome.")
+        await wait { setup.provider.sessions.first?.finishCount == 1 }
+        XCTAssertEqual(try XCTUnwrap(setup.provider.sessions.first).messages.map(\.text).joined(separator: " "), "Hello [chuckle] welcome.")
+        setup.speech.cancel()
+        setup.speech.begin()
+        setup.speech.complete(finalText: "**Hello** [chuckle] welcome.")
+        await wait { setup.provider.sessions.count == 2 && setup.provider.sessions[1].finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[1].messages.map(\.text).joined(separator: " "), "Hello chuckle welcome.")
+        setup.speech.cancel()
+        XCTAssertTrue(NanoSpeechProvider(runtime: LocalSpeechRuntime()).supportedTextTags.contains("[chuckle]"))
+        XCTAssertTrue(KokoroSpeechProvider(voice: .heart, runtime: LocalSpeechRuntime()).supportedTextTags.isEmpty)
+    }
+
     private func setupSpeech(provider: FakeSpeechProvider = FakeSpeechProvider()) -> TestSpeech {
         let setup = TestSpeech(provider: provider)
         setup.speech = SpeechCoordinator(
@@ -342,6 +445,7 @@ private final class FakeSpeechProvider: SpeechStreamingProvider {
     var sessions = [FakeSpeechSession]()
     var segmentationPolicy: SpeechSegmentationPolicy = .adaptive
     var firstAudioTimeout: Double? = 12
+    var supportedTextTags: Set<String> = []
     var connectDelay: Duration = .zero
     var preparation: (@MainActor () async throws -> Void)?
     func connect(onAudio: @escaping @MainActor (Data) async -> Void,

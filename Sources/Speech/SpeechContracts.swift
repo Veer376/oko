@@ -63,6 +63,8 @@ extension SpeechTextSession {
 protocol SpeechStreamingProvider: AnyObject {
     var segmentationPolicy: SpeechSegmentationPolicy { get }
     var firstAudioTimeout: Double? { get }
+    /// Explicit provider capability; ordinary bracketed markup is not a tag.
+    var supportedTextTags: Set<String> { get }
     func connect(
         onAudio: @escaping @MainActor (Data) async -> Void,
         onFinished: @escaping @MainActor () -> Void,
@@ -73,6 +75,7 @@ protocol SpeechStreamingProvider: AnyObject {
 extension SpeechStreamingProvider {
     var segmentationPolicy: SpeechSegmentationPolicy { .adaptive }
     var firstAudioTimeout: Double? { 12 }
+    var supportedTextTags: Set<String> { [] }
 }
 
 enum SpeechSegmentationPolicy: Equatable { case adaptive, boundedClauses }

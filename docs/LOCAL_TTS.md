@@ -2,6 +2,8 @@
 
 Updated October 26, 2026. The Speech picker offers **Chatterbox 4-bit**, **Kokoro BF16**, **Chatterbox Nano CPU** and ElevenLabs. All local providers remain experimental. Existing saved values are preserved; new preferences still default to Chatterbox 4-bit. Kokoro has five English preset voices (Heart/Bella/Adam American; Emma/George British), persisted separately. Nano uses its bundled default voice. Provider/voice changes stop current speech and retire the old local model. Local failure leaves the text answer available without automatic fallback.
 
+Before provider-specific phrase planning, the shared [spoken response formatter](SPEECH_TEXT_FORMATTING.md) converts Markdown into speech text. It preserves raw panel/history text and selected provider settings. Local inference limits, cancellation, and warm-worker ownership remain with their existing owners.
+
 ## Audio and memory ownership
 
 The app owns one `LocalSpeechRuntime`; immutable provider adapters share it, and each spoken answer leases its worker through `SpeechTextSession`. Connecting alone allocates no model or playback engine. When an accepted voice request becomes the active Codex request, the narration coordinator prepares the local model alongside Codex connection/context preparation and response generation. Queued requests, shortcut presses, silent recordings and composer requests without automatic narration do not trigger preloading. Manual playback remains lazy. Preparation launches the bundled Python worker and eagerly loads the selected cached model and voice; it sends no synthesis text or audio. If preparation has expired, first speakable text loads it again. No model download or dependency installation occurs during an interaction.

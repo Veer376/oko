@@ -26,6 +26,7 @@ class LocalSpeechProvider: SpeechStreamingProvider {
     let segmentationPolicy: SpeechSegmentationPolicy = .boundedClauses
     // Worker load/chunk deadlines are authoritative; preparation is not synthesis.
     let firstAudioTimeout: Double? = nil
+    var supportedTextTags: Set<String> { [] }
 
     init(configuration: LocalSpeechConfiguration?, runtime: LocalSpeechRuntime) {
         self.configuration = configuration

@@ -97,7 +97,7 @@ final class BoundedSpeechPhrasePlannerTests: XCTestCase {
         phrases += segmenter.complete(finalText: source)
         let spoken = phrases.map(\.text).joined(separator: " ")
         XCTAssertTrue(spoken.contains("Dr. Smith checked 2.5"))
-        XCTAssertTrue(spoken.contains("a link"))
+        XCTAssertTrue(spoken.contains("the link in the conversation"))
         XCTAssertFalse(spoken.contains("https")); XCTAssertFalse(spoken.contains("secret"))
         XCTAssertTrue(spoken.hasSuffix("The remaining explanation is spoken clearly."))
         XCTAssertFalse(phrases.contains { $0.text == "Dr." || $0.text == "2." })
@@ -119,7 +119,7 @@ final class BoundedSpeechPhrasePlannerTests: XCTestCase {
         for character in source { phrases += segmenter.append(String(character)) }
         phrases += segmenter.complete(finalText: source)
         let spoken = phrases.map(\.text).joined(separator: " ").replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-        XCTAssertEqual(spoken, "First useful item Second useful item Third useful item")
+        XCTAssertEqual(spoken, "First useful item Second useful item Step 1. Third useful item")
         assertBounded(phrases)
     }
     func testQuotedSentencesAndMultiplePunctuationKeepTheirEndings() {
@@ -130,7 +130,7 @@ final class BoundedSpeechPhrasePlannerTests: XCTestCase {
         XCTAssertEqual(plan("Really?! Yes!").map(\.text), ["Really?!", "Yes!"])
     }
     func testCodeOnlyAndInputLimitCannotReplayOrLeakCode() {
-        XCTAssertTrue(plan("```swift\nprint(\"private\")\n```").isEmpty)
+        XCTAssertEqual(plan("```swift\nprint(\"private\")\n```").map(\.text), ["See the code in the conversation."])
         var segmenter = SpeechTextSegmenter(policy: .boundedClauses)
         let input = String(repeating: "a useful word ", count: 1000)
         var phrases = segmenter.append(input)

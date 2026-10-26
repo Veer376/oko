@@ -6,62 +6,65 @@ struct SpeechTextSegmenter {
     typealias Phrase = SpeechPhrase
     let policy: SpeechSegmentationPolicy
     private var bounded = BoundedSpeechPhrasePlanner()
-    init(policy: SpeechSegmentationPolicy = .adaptive) { self.policy = policy }
+    private var formatter: SpokenResponseFormatter
+    private var spokenText = ""
+    private var completed = false
+    init(policy: SpeechSegmentationPolicy = .adaptive, preservingTags: Set<String> = []) {
+        self.policy = policy
+        formatter = SpokenResponseFormatter(preservingTags: preservingTags)
+    }
 
     private(set) var sourceText = ""
     private var pending = ""
-    private var insideCodeFence = false
     private(set) var spokenCharacterCount = 0
+    var usedConservativeFallback: Bool { formatter.usedConservativeFallback }
     static let maximumInputCharacters = 6_000
     static let softPhraseLimit = 120
     static let minimumPartialPhrase = 45
 
     mutating func append(_ delta: String) -> [Phrase] {
-        guard !delta.isEmpty, sourceText.count < Self.maximumInputCharacters else { return [] }
+        guard !completed, !delta.isEmpty, sourceText.count < Self.maximumInputCharacters else { return [] }
         let accepted = String(delta.prefix(Self.maximumInputCharacters - sourceText.count))
         sourceText += accepted
-        if policy == .boundedClauses { return extractBounded(final: false) }
-        pending += accepted
-        return extractReady()
+        return consume(formatter.append(accepted), final: false)
     }
 
-    /// Codex can provide a final answer even when it emitted no deltas.
-    /// Only append a missing suffix when the streamed prefix actually matches.
+    /// Raw source is retained for authoritative-final reconciliation. Formatting
+    /// happens once, before either phrase policy; a revised final cannot replay
+    /// speech already sent. Completion also flushes held Markdown state once.
     mutating func complete(finalText: String) -> [Phrase] {
-        if policy == .boundedClauses {
-            if finalText.hasPrefix(sourceText) {
-                sourceText += finalText.dropFirst(sourceText.count).prefix(Self.maximumInputCharacters - sourceText.count)
-            }
-            return extractBounded(final: true)
-        }
+        guard !completed else { return [] }
         var result = [Phrase]()
         if finalText.hasPrefix(sourceText), finalText.count > sourceText.count {
-            let suffix = String(finalText.dropFirst(sourceText.count))
-            result += append(suffix)
-        } else if sourceText.isEmpty {
-            result += append(finalText)
+            result += append(String(finalText.dropFirst(sourceText.count)))
         }
-        if let tail = prepare(pending) { result.append(Phrase(text: tail, boundary: .final)) }
-        pending = ""
+        completed = true
+        result += consume(formatter.complete(), final: true)
         return result
     }
 
-    private mutating func extractBounded(final: Bool) -> [Phrase] {
-        let phrases = bounded.update(source: sourceText, final: final)
-        spokenCharacterCount += phrases.reduce(0) { $0 + $1.text.count }
+    private mutating func consume(_ delta: String, final: Bool) -> [Phrase] {
+        spokenText += delta
+        if policy == .boundedClauses {
+            let phrases = bounded.update(source: spokenText, final: final)
+            spokenCharacterCount += phrases.reduce(0) { $0 + $1.text.count }
+            return phrases
+        }
+        pending += delta
+        var phrases = extractReady()
+        if final {
+            if let tail = prepare(pending) { phrases.append(Phrase(text: tail, boundary: .final)) }
+            pending = ""
+        }
         return phrases
     }
 
-    /// A short pause should not force half a word. Used for first-audio latency.
+    /// The formatter has already withheld incomplete source tokens. Flush this
+    /// stable phrase on the adaptive timer without imposing a second word delay.
     mutating func flushAtWordBoundary() -> Phrase? {
         guard policy == .adaptive, pending.count >= Self.minimumPartialPhrase,
-              let boundary = pending.lastIndex(where: \.isWhitespace),
-              pending.distance(from: pending.startIndex, to: boundary) >= Self.minimumPartialPhrase else {
-            return nil
-        }
-        let prefix = String(pending[..<boundary])
-        pending = String(pending[boundary...])
-        guard let text = prepare(prefix) else { return nil }
+              let text = prepare(pending) else { return nil }
+        pending = ""
         return Phrase(text: text, boundary: .forcedContinuation)
     }
 
@@ -106,35 +109,10 @@ struct SpeechTextSegmenter {
     }
 
     private mutating func prepare(_ raw: String) -> String? {
-        // Keep speech readable; never feed unfinished Markdown code fences.
-        let pieces = raw.components(separatedBy: "```")
-        var plain = ""
-        for (index, part) in pieces.enumerated() {
-            if !insideCodeFence { plain += part }
-            if index < pieces.count - 1 { insideCodeFence.toggle() }
-        }
-        let cleaned = SpeechTextSanitizer.format(plain)
-        guard !cleaned.isEmpty else { return nil }
-        spokenCharacterCount += cleaned.count
-        return cleaned
-    }
-}
-
-/// Shared surface cleanup. Adaptive streaming retains its existing fence state;
-/// bounded planning reparses a stable source prefix to handle split delimiters.
-enum SpeechTextSanitizer {
-    static func format(_ plain: String, preservingLines: Bool = false) -> String {
-        let noLinks = plain.replacingOccurrences(
-            of: #"https?://[^\s)]+"#, with: "a link", options: .regularExpression
-        )
-        return noLinks
-            .replacingOccurrences(of: preservingLines
-                                  ? #"(?m)^[ \t]{0,3}(?:[-*#>]|\d+\.)[ \t]+"#
-                                  : #"(?m)^\s{0,3}(?:[-*#>]|\d+\.)\s+"#,
-                                  with: "", options: .regularExpression)
-            .replacingOccurrences(of: "[`*_]", with: "", options: .regularExpression)
-            .replacingOccurrences(of: preservingLines ? #"[^\S\n]+"# : #"[\s\n]+"#,
-                                  with: " ", options: .regularExpression)
+        let plain = raw.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !plain.isEmpty else { return nil }
+        spokenCharacterCount += plain.count
+        return plain
     }
 }

@@ -2,6 +2,12 @@ import Foundation
 
 @MainActor
 final class NanoSpeechProvider: LocalSpeechProvider {
+    // Native Nano event tokens. Preserve existing tags; never generate them here.
+    override var supportedTextTags: Set<String> {
+        ["[advertisement]", "[angry]", "[chuckle]", "[clear throat]", "[cough]", "[crying]", "[dramatic]",
+         "[fear]", "[gasp]", "[groan]", "[happy]", "[laugh]", "[narration]", "[sarcastic]", "[shush]",
+         "[sigh]", "[sniff]", "[surprised]", "[whispering]"]
+    }
     init(runtime: LocalSpeechRuntime) {
         super.init(configuration: NanoConfiguration.development(), runtime: runtime)
     }

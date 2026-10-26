@@ -79,7 +79,7 @@ final class SpeechCoordinator {
         if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
         let provider = makeProvider()
         firstAudioTimeout = provider.firstAudioTimeout
-        text = SpeechTextSegmenter(policy: provider.segmentationPolicy)
+        text = SpeechTextSegmenter(policy: provider.segmentationPolicy, preservingTags: provider.supportedTextTags)
         onWarning(nil)
         let (stream, continuation) = AsyncStream<SpeechCommand>.makeStream()
         input = continuation
@@ -126,7 +126,9 @@ final class SpeechCoordinator {
 
     func receive(delta: String) {
         guard let id = turnID, !finalizing else { return }
+        let hadFormattingFallback = text.usedConservativeFallback
         let segments = text.append(delta)
+        if !hadFormattingFallback, text.usedConservativeFallback { diagnostic("speechFormattingFallback") }
         emit(segments)
         if !lengthWarningSent,
            text.sourceText.count == SpeechTextSegmenter.maximumInputCharacters {
@@ -160,9 +162,11 @@ final class SpeechCoordinator {
         if omittedPrefix.isEmpty { spokenText = finalText }
         else if finalText.hasPrefix(omittedPrefix) { spokenText = String(finalText.dropFirst(omittedPrefix.count)) }
         else { spokenText = text.sourceText } // A revised/multi-message final cannot replay pre-steer speech.
+        let hadFormattingFallback = text.usedConservativeFallback
         emit(text.complete(finalText: spokenText))
+        if !hadFormattingFallback, text.usedConservativeFallback { diagnostic("speechFormattingFallback") }
         guard firstPhraseSent else {
-            cancel() // no speakable text (e.g. entirely code or empty answer)
+            cancel() // no speakable text (e.g. decorative emoji or an empty answer)
             return
         }
         input?.yield(.complete)

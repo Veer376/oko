@@ -1,8 +1,8 @@
 import Foundation
 
-/// Pure, bounded text planning; no model/session ownership. Reparse only the
-/// accepted (at most 6,000-character) source. Withhold the unfinished token so
-/// split URLs, decimal punctuation and Markdown fences cannot be spoken early.
+/// Pure, bounded phrase planning over the formatter's stable spoken prefix.
+/// Markdown and source-token stability belong to SpokenResponseFormatter; this
+/// owner only chooses inference-sized sentence/clause boundaries.
 struct BoundedSpeechPhrasePlanner {
     static let maximumScalars = 120
     private static let payloadScalars = maximumScalars - 1 // reserve continuation/final punctuation
@@ -13,15 +13,7 @@ struct BoundedSpeechPhrasePlanner {
 
     mutating func update(source: String, final: Bool) -> [SpeechPhrase] {
         guard !completed else { return [] }
-        let stable: String
-        if final { stable = source }
-        else if let boundary = source.lastIndex(where: \.isWhitespace) { stable = String(source[...boundary]) }
-        else { return [] }
-        var plain = ""
-        for (index, part) in stable.components(separatedBy: "```").enumerated() where index.isMultiple(of: 2) {
-            plain += part
-        }
-        let clean = SpeechTextSanitizer.format(plain.replacingOccurrences(of: "…", with: ", "), preservingLines: true)
+        let clean = source.replacingOccurrences(of: "…", with: ", ")
         // Only stable prefixes are consumed. Never replay already emitted text.
         guard clean.hasPrefix(accepted) else { return [] }
         pending += clean.dropFirst(accepted.count)
@@ -45,7 +37,9 @@ struct BoundedSpeechPhrasePlanner {
         var result = [SpeechPhrase]()
         defer { emittedAny = emittedAny || !result.isEmpty }
         while true {
-            pending = pending.trimmingCharacters(in: .whitespacesAndNewlines)
+            // A stable spoken delta can end in whitespace. Keep that separator
+            // until the following delta arrives; trimming it here joins words.
+            pending = String(pending.drop(while: \.isWhitespace))
             guard !pending.isEmpty else { break }
             let scan = pending.indices.prefix { count(through: $0) <= Self.maximumScalars }
             let sentence = scan.first(where: { sentenceEnd(at: $0) })
@@ -55,7 +49,7 @@ struct BoundedSpeechPhrasePlanner {
             }
             let length = pending.unicodeScalars.count
             if final, Self.inferenceText(.init(text: pending, boundary: .final)).unicodeScalars.count <= Self.maximumScalars {
-                result.append(SpeechPhrase(text: pending, boundary: .final)); pending = ""; break
+                result.append(SpeechPhrase(text: pending.trimmingCharacters(in: .whitespacesAndNewlines), boundary: .final)); pending = ""; break
             }
             // Retain short tails rather than committing a long clause followed
             // by a tiny isolated remainder. Final fitting sentences win above.

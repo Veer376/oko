@@ -20,6 +20,7 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [Integration tests and native Mac acceptance checklist](docs/INTEGRATION_TESTING.md)
 - [Experimental local streaming speech (Chatterbox Turbo 4-bit)](docs/LOCAL_TTS.md)
 - [M2.5 streaming spoken responses (ElevenLabs)](docs/M2_5_STREAMING_SPEECH.md)
+- [Shared spoken-text formatting and streaming limits](docs/SPEECH_TEXT_FORMATTING.md)
 - [Voice capture and transcription recovery diagnostics](docs/VOICE_RELIABILITY.md)
 - [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
 - [Risks and questions](docs/QUESTIONS.md)

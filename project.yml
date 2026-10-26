@@ -11,6 +11,9 @@ packages:
   MarkdownUI:
     url: https://github.com/gonzalezreal/swift-markdown-ui
     exactVersion: 2.4.1
+  CMark:
+    url: https://github.com/swiftlang/swift-cmark
+    exactVersion: 0.9.0
 settings:
   base:
     SWIFT_VERSION: 6.0
@@ -36,6 +39,10 @@ targets:
         product: MoonshineVoice
       - package: MarkdownUI
         product: MarkdownUI
+      - package: CMark
+        product: cmark-gfm
+      - package: CMark
+        product: cmark-gfm-extensions
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype

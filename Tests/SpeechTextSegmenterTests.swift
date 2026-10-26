@@ -14,7 +14,7 @@ final class SpeechTextSegmenterTests: XCTestCase {
 
     func testFinalTextAddsOnlyMissingSuffixOrHandlesNoDeltas() {
         var segmenter = SpeechTextSegmenter()
-        XCTAssertEqual(segmenter.append("A useful sentence.").map(\.text), ["A useful sentence."])
+        XCTAssertEqual(segmenter.append("A useful sentence. ").map(\.text), ["A useful sentence."])
         XCTAssertEqual(segmenter.complete(finalText: "A useful sentence. Another one.").map(\.text),
                        ["Another one."])
         var noDeltas = SpeechTextSegmenter()
@@ -40,7 +40,7 @@ final class SpeechTextSegmenterTests: XCTestCase {
         let spoken = (phrases + tail).map(\.text).joined(separator: " ")
         XCTAssertFalse(spoken.contains("print"))
         XCTAssertFalse(spoken.contains("https://"))
-        XCTAssertTrue(spoken.contains("a link"))
+        XCTAssertTrue(spoken.contains("the link in the conversation"))
     }
 
     func testInputIsBoundedAndCompletionCannotRepeatSentText() {
@@ -58,6 +58,59 @@ final class SpeechTextSegmenterTests: XCTestCase {
         let first = segmenter.append("Please see https://example.com/docs for 2.5 examples.")
         let rest = segmenter.complete(finalText: segmenter.sourceText)
         let spoken = (first + rest).map(\.text).joined(separator: " ")
-        XCTAssertEqual(spoken, "Please see a link for 2.5 examples.")
+        XCTAssertEqual(spoken, "Please see the link in the conversation for 2.5 examples.")
+    }
+
+    func testSharedFormattingKeepsRawSourceAndStableWordsAcrossPolicies() {
+        let source = "## Answer\n\n**Keep** `foo_bar.swift` and 2.5 GB.\n\n```swift\nprivate_code()\n```\n\nThe final explanation.\n"
+        for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
+            var segmenter = SpeechTextSegmenter(policy: policy), phrases = [SpeechPhrase]()
+            for character in source { phrases += segmenter.append(String(character)) }
+            phrases += segmenter.complete(finalText: source)
+            let output = phrases.map(\.text).joined(separator: " ")
+            for value in ["Answer", "Keep foo_bar.swift and 2.5 GB.", "See the code in the conversation.", "The final explanation."] {
+                XCTAssertTrue(output.contains(value), output)
+            }
+            XCTAssertFalse(output.contains("private_code")); XCTAssertFalse(output.contains("**"))
+            XCTAssertEqual(segmenter.sourceText, source)
+            XCTAssertTrue(segmenter.complete(finalText: source).isEmpty)
+            XCTAssertTrue(segmenter.append("Late text").isEmpty)
+            if policy == .boundedClauses {
+                XCTAssertTrue(phrases.allSatisfy { BoundedSpeechPhrasePlanner.inferenceText($0).unicodeScalars.count <= 120 })
+            }
+        }
+    }
+
+    func testFinalOnlyAndStreamingHaveEquivalentWordsForBothPolicies() {
+        let fixtures = [
+            "Read [the docs](https://example.org/path) and `foo_bar.swift`.\n",
+            "| Plan | Cost |\n|---|---|\n| Basic | $5 |\n| Pro | $10 |\n",
+            "A first sentence.\n\n~~~json\nprivate_data\n~~~\n\n✅ Done. 🎉 Great!\n"
+        ]
+        func normalized(_ phrases: [SpeechPhrase]) -> String {
+            phrases.map(\.text).joined(separator: " ").replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        for fixture in fixtures {
+            for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
+                var final = SpeechTextSegmenter(policy: policy), streamed = SpeechTextSegmenter(policy: policy)
+                let expected = normalized(final.complete(finalText: fixture))
+                var phrases = [SpeechPhrase]()
+                for character in fixture { phrases += streamed.append(String(character)) }
+                phrases += streamed.complete(finalText: fixture)
+                XCTAssertEqual(normalized(phrases), expected, "\(policy): \(fixture)")
+            }
+        }
+    }
+
+    func testBudgetEndingInsideCodeEmitsOneCueAndCannotReplay() {
+        for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
+            var segmenter = SpeechTextSegmenter(policy: policy)
+            let source = "```swift\n" + String(repeating: "private_data ", count: 1000)
+            let phrases = segmenter.append(source) + segmenter.complete(finalText: source)
+            XCTAssertEqual(segmenter.sourceText.count, SpeechTextSegmenter.maximumInputCharacters)
+            XCTAssertEqual(phrases.map(\.text).joined(separator: " "), "See the code in the conversation.")
+            XCTAssertTrue(segmenter.complete(finalText: source).isEmpty)
+        }
     }
 }
