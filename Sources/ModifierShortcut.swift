@@ -3,7 +3,8 @@ import CoreGraphics
 import Foundation
 
 enum ModifierHotkeyEvent: Equatable {
-    case down
+    case pressed // First observed exact chord; capture has not started.
+    case down // Hold threshold crossed; start capture.
     case up
     case none
 }
@@ -11,7 +12,7 @@ enum ModifierHotkeyEvent: Equatable {
 /// Generic (left- or right-hand) Command + Option, with no event tap,
 /// global keyboard monitor or TCC permission dependency.
 ///
-/// A short hold avoids triggering on ordinary rapid Command+Option shortcuts.
+/// The initial press can interrupt an answer; only a sustained hold starts capture.
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
@@ -63,7 +64,7 @@ struct ModifierHotkeyLatch {
         }
         guard let since = candidateSince else {
             candidateSince = time
-            return .none
+            return .pressed
         }
         guard time - since >= Self.holdThreshold else { return .none }
         candidateSince = nil
@@ -123,6 +124,7 @@ final class ModifierHotkeyMonitor {
     private let clock: @Sendable () -> TimeInterval
     private let onDown: @MainActor () -> Void
     private let onUp: @MainActor () -> Void
+    private let onPress: @MainActor () -> Void
     private let onCancelled: @MainActor () -> Void
     private let onStatus: @MainActor (ModifierHotkeyStatus) -> Void
     private let onDiagnostics: @MainActor (ModifierHotkeyDiagnostics) -> Void
@@ -143,6 +145,7 @@ final class ModifierHotkeyMonitor {
         },
         onDown: @escaping @MainActor () -> Void,
         onUp: @escaping @MainActor () -> Void,
+        onPress: @escaping @MainActor () -> Void = {},
         onCancelled: @escaping @MainActor () -> Void,
         onStatus: @escaping @MainActor (ModifierHotkeyStatus) -> Void,
         onDiagnostics: @escaping @MainActor (ModifierHotkeyDiagnostics) -> Void = { _ in }
@@ -151,6 +154,7 @@ final class ModifierHotkeyMonitor {
         self.clock = clock
         self.onDown = onDown
         self.onUp = onUp
+        self.onPress = onPress
         self.onCancelled = onCancelled
         self.onStatus = onStatus
         self.onDiagnostics = onDiagnostics
@@ -203,7 +207,14 @@ final class ModifierHotkeyMonitor {
             diagnostics.heldModifiers = label
             diagnostics.lastEventAt = Date()
         }
+        dispatch(next)
+    }
+
+    private func dispatch(_ next: ModifierHotkeyEvent) {
         switch next {
+        case .pressed:
+            diagnostics.lastTransition = "Shortcut pressed; waiting for hold"
+            onPress()
         case .down:
             diagnostics.recognizedChords += 1
             diagnostics.lastTransition = "Shortcut pressed"
@@ -227,14 +238,7 @@ final class ModifierHotkeyMonitor {
     #if DEBUG
     /// End-to-end monitor→latch→callback simulation, no real keyboard input.
     func testSample(flags: UInt64, at time: TimeInterval) {
-        let event = latch.sample(flags: flags, at: time)
-        switch event {
-        case .down:
-            diagnostics.recognizedChords += 1
-            onDown()
-        case .up: onUp()
-        case .none: break
-        }
+        dispatch(latch.sample(flags: flags, at: time))
     }
     #endif
 }

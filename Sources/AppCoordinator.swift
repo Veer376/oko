@@ -218,6 +218,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self, !self.manualRecording else { return }
             self.keyUp()
         },
+        onPress: { [weak self] in
+            guard let self, !self.isQuitting, !self.manualRecording,
+                  self.speech.isBusy || [.connecting, .working, .stopping].contains(self.agentDisplay.phase) else { return }
+            self.stopAnswer()
+        },
         onCancelled: { [weak self] in self?.reset() },
         onStatus: { [weak self] status in
             guard let self else { return }
@@ -327,11 +332,19 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     /// An explicit voice boundary also lets fixture tests exercise the real
     /// Stop path without constructing microphone hardware or registering keys.
-    init(voiceHandler: any VoiceInteractionHandling, display: VoiceDisplay) {
+    init(voiceHandler: any VoiceInteractionHandling, display: VoiceDisplay,
+         agent: CodexAgentCoordinator? = nil, speech: SpeechCoordinator? = nil) {
         super.init()
         voiceController = voiceHandler
         voiceDisplay = display
+        if let agent { self.agent = agent; agentDisplay = agent.display }
+        if let speech { self.speech = speech }
     }
+
+    #if DEBUG
+    /// Exercise the production shortcut callbacks without registering global keys.
+    func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
+    #endif
 
     override init() {
         super.init()

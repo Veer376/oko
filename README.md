@@ -6,6 +6,8 @@ Status: this worktree replaces the cursor pill and compact chat with a native no
 
 Build a native macOS push-to-talk assistant. Hold Command–Option, speak and release. The notch shows real capture, work and playback state without focusing another app. Click it or press Control–Space for the conversation, attachments, queue and composer. Voice-origin requests speak automatically; typed requests use explicit Speak.
 
+Tap Command–Option to stop speech and interrupt the active agent. Interruption fires on the first detected press; continuing to hold for 120 ms starts push-to-talk. The modifier monitor polls every 25 ms, so taps entirely between samples can be missed. A quick tap while idle does nothing.
+
 Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Current development reasoning has broad file/shell access. The selected-app list does not limit that access. See [computer-use setup and ownership](docs/COMPUTER_USE_MCP.md).
 
 ## Project map

@@ -71,6 +71,7 @@ struct CompanionSettingsView: View {
             }
             SwiftUI.Section("Shortcuts") {
                 LabeledContent("Talk", value: "Hold ⌘⌥")
+                LabeledContent("Stop response", value: "Tap ⌘⌥")
                 LabeledContent("Conversation", value: "⌃Space")
                 Text(coordinator.shortcutStatus.title).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                 if !coordinator.responseShortcutRegistered { Text("Conversation shortcut unavailable. Use the notch or menu.").foregroundStyle(Color(nsColor: IslandDesignTokens.warning)) }

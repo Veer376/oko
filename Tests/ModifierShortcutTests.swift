@@ -13,7 +13,7 @@ final class ModifierShortcutTests: XCTestCase {
             var latch = ModifierHotkeyLatch()
             XCTAssertEqual(latch.sample(flags: 0, at: 0), .none)
             XCTAssertEqual(latch.sample(flags: first, at: 0.01), .none)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.03), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.03), .pressed)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.16), .down)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.2), .none)
             XCTAssertEqual(latch.sample(flags: first, at: 0.21), .up)
@@ -24,7 +24,7 @@ final class ModifierShortcutTests: XCTestCase {
     func testTooBriefModifierCombinationDoesNotActivateMicrophone() {
         var latch = ModifierHotkeyLatch()
         _ = latch.sample(flags: 0, at: 0)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1), .pressed)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.08), .none)
         XCTAssertEqual(latch.sample(flags: cmd, at: 1.09), .none)
         XCTAssertFalse(latch.held)
@@ -36,13 +36,13 @@ final class ModifierShortcutTests: XCTestCase {
             _ = latch.sample(flags: 0, at: 0)
             _ = latch.sample(flags: cmd | opt | extra, at: 1)
             XCTAssertEqual(latch.sample(flags: cmd | opt | extra, at: 2), .none)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.01), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.01), .pressed)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.15), .down)
             XCTAssertEqual(latch.sample(flags: cmd | opt | extra, at: 2.2), .up)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.4), .none)
             XCTAssertFalse(latch.held)
             _ = latch.sample(flags: cmd, at: 2.5)
-            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.6), .none)
+            XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.6), .pressed)
             XCTAssertEqual(latch.sample(flags: cmd | opt, at: 2.75), .down)
         }
     }
@@ -53,7 +53,7 @@ final class ModifierShortcutTests: XCTestCase {
         _ = latch.sample(flags: cmd | opt, at: 0.1)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.25), .down)
         XCTAssertEqual(latch.sample(flags: 0, at: 0.4), .up)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.6), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.6), .pressed)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.75), .down)
     }
 
@@ -67,7 +67,7 @@ final class ModifierShortcutTests: XCTestCase {
         XCTAssertEqual(latch.sample(flags: cmd, at: 0.7), .none)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 0.9), .none)
         XCTAssertEqual(latch.sample(flags: 0, at: 1.0), .none)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.2), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.2), .pressed)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1.34), .down)
     }
 
@@ -76,7 +76,7 @@ final class ModifierShortcutTests: XCTestCase {
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 1), .none)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 10), .none)
         XCTAssertEqual(latch.sample(flags: 0, at: 11), .none)
-        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12), .none)
+        XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12), .pressed)
         XCTAssertEqual(latch.sample(flags: cmd | opt, at: 12.2), .down)
     }
 
@@ -96,7 +96,7 @@ final class ModifierShortcutTests: XCTestCase {
                 switch latch.sample(flags: flags, at: instant) {
                 case .down: starts += 1
                 case .up: ends += 1
-                case .none: break
+                case .pressed, .none: break
                 }
             }
         }
@@ -108,6 +108,48 @@ final class ModifierShortcutTests: XCTestCase {
 
 @MainActor
 final class ModifierHotkeyMonitorTests: XCTestCase {
+    func testQuickPressInterruptsOnceWithoutStartingOrReleasingCapture() {
+        let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
+        var events = [String]()
+        let monitor = ModifierHotkeyMonitor(onDown: { events.append("capture") },
+            onUp: { events.append("release") }, onPress: { events.append("interrupt") },
+            onCancelled: {}, onStatus: { _ in })
+        monitor.testSample(flags: 0, at: 0)
+        monitor.testSample(flags: pair, at: 1)
+        XCTAssertEqual(events, ["interrupt"], "Interruption cannot wait for release or the hold threshold")
+        monitor.testSample(flags: pair, at: 1.04)
+        monitor.testSample(flags: 0, at: 1.08)
+        XCTAssertEqual(events, ["interrupt"])
+        monitor.testSample(flags: pair, at: 2)
+        monitor.testSample(flags: pair, at: 2.13)
+        monitor.testSample(flags: pair, at: 2.2)
+        monitor.testSample(flags: 0, at: 2.3)
+        XCTAssertEqual(events, ["interrupt", "interrupt", "capture", "release"])
+    }
+
+    func testResetAndExtraModifiersDoNotGenerateInterruptions() {
+        let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
+        let flags = LockedFlagSource()
+        var presses = 0
+        let monitor = ModifierHotkeyMonitor(readFlags: { flags.get() }, onDown: {}, onUp: {},
+            onPress: { presses += 1 }, onCancelled: {}, onStatus: { _ in })
+        monitor.testSample(flags: 0, at: 0)
+        monitor.testSample(flags: pair | CGEventFlags.maskShift.rawValue, at: 1)
+        monitor.testSample(flags: pair | CGEventFlags.maskControl.rawValue, at: 2)
+        XCTAssertEqual(presses, 0)
+        monitor.testSample(flags: pair, at: 3)
+        XCTAssertEqual(presses, 1)
+        flags.set(pair)
+        monitor.resetHeldState()
+        monitor.testSample(flags: pair, at: 4)
+        monitor.testSample(flags: CGEventFlags.maskCommand.rawValue, at: 5)
+        monitor.testSample(flags: pair, at: 6)
+        XCTAssertEqual(presses, 1)
+        monitor.testSample(flags: 0, at: 7)
+        monitor.testSample(flags: pair, at: 8)
+        XCTAssertEqual(presses, 2)
+    }
+
     func testActualMonitorCallbackWiringUsingInjectedModifierState() {
         let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
         var starts = 0

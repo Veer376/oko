@@ -4,6 +4,47 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testActualShortcutQuickPressStopsSpeechAndAgentWithoutRecording() async {
+        for (speaking, running) in [(true, true), (true, false), (false, true), (false, false)] {
+            let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+            let suite = "shortcut-stop-\(UUID())"
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            var lateText = [String]()
+            let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker },
+                onRawDelta: { lateText.append($0) }, publish: { _ in })
+            if running {
+                agent.submit("Fixture")
+                await wait { worker.started }
+            }
+            if speaking {
+                setup.speech.begin()
+                await wait { setup.provider.sessions.count == 1 }
+                await setup.provider.sessions[0].emitAudio()
+                XCTAssertTrue(setup.speech.isPlaying)
+            }
+            let coordinator = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+            let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
+            coordinator.testShortcutSample(flags: 0, at: 0)
+            coordinator.testShortcutSample(flags: pair, at: 1)
+            XCTAssertFalse(setup.speech.isBusy)
+            XCTAssertEqual(worker.stops, running ? 1 : 0)
+            if speaking {
+                XCTAssertEqual(setup.players[0].stopCount, 1)
+                XCTAssertTrue(setup.provider.sessions[0].cancelled)
+                await setup.provider.sessions[0].emitAudio()
+                XCTAssertEqual(setup.players[0].appended, 1, "Late audio cannot resume playback")
+            }
+            worker.emitLate()
+            XCTAssertTrue(lateText.isEmpty)
+            coordinator.testShortcutSample(flags: 0, at: 1.08)
+            XCTAssertEqual(voice.presses, 0)
+            XCTAssertEqual(voice.releases, 0)
+            XCTAssertFalse(coordinator.isRecordingHeld)
+            await agent.shutdown()
+        }
+    }
+
     func testSteeredSpeechNeverRepeatsThePreviousAnswer() async {
         for final in ["Old answer. New direction.", "Old\n\nanswer. New direction."] {
             let setup = setupSpeech()
@@ -250,6 +291,38 @@ final class SpeechCoordinatorTests: XCTestCase {
             try? await Task.sleep(for: .milliseconds(15))
         }
         XCTFail("Condition never became true", file: file, line: line)
+    }
+}
+
+@MainActor
+private final class ShortcutStopVoice: VoiceInteractionHandling {
+    var recordingID: UUID? { nil }
+    var presses = 0, releases = 0
+    func setTrace(_ trace: InteractionTraceSession?) {}
+    func press() { presses += 1 }
+    func release() { releases += 1 }
+    func cancel() {}
+    func interruptForLimit() {}
+}
+
+@MainActor
+private final class ShortcutStopWorker: CodexRunning {
+    var started = false, stops = 0
+    private var content: (@MainActor (CodexClientEvent) -> Void)?
+    private var delta: (@MainActor (String) -> Void)?
+    private var waiter: CheckedContinuation<(text: String, threadID: String), Error>?
+    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        started = true; delta = onDelta
+        content?(.inputSent); content?(.turnStarted("shortcut-turn")); onWorking()
+        return try await withCheckedThrowingContinuation { waiter = $0 }
+    }
+    func emitLate() { delta?("Obsolete answer") }
+    func stop() {
+        stops += 1
+        let pending = waiter; waiter = nil
+        pending?.resume(throwing: CodexAgentError.interrupted)
     }
 }
 
