@@ -13,11 +13,11 @@ This is a targeted workaround for the permission-gated event pipeline, not proof
 ## Runtime sequence
 
 1. The monitor starts after app initialization, observing the current modifier state. It will not start if the chord was already held before launch.
-2. Both Command and Option must remain active for approximately 120 ms before the monitor sends one press callback.
+2. The first exact chord sample silences speech without cancelling agent/tool work. Both Command and Option must remain active for approximately 120 ms before the monitor sends the recording callback. Releasing earlier records/submits nothing.
 3. Releasing either modifier or pressing Shift/Control causes exactly one release callback. A missed OS key-up event is harmless: the next polling sample detects the release.
 4. A manual Reset while either modifier is held requires **both** to be released before rearming.
 5. Restarting or sleeping cancels the old monitor/task and resets the shortcut. No keyboard authorization prompts are part of this path.
-6. The menu provides **Start recording manually / Stop recording**, independent of the global keyboard detector. This is a fallback for unsupported keyboards or event-session restrictions and exercises the *same* Gemini/Groq microphone pipeline.
+6. Manual recording is independent of the global keyboard detector and uses the selected transcription pipeline. The automatic shortcut ignores presses during manual recording. Final shortcut transcripts steer an active agent turn or start normally if it has ended; silence/obsolete transcripts send nothing. Explicit Stop cancels capture, pending handoff, speech and agent work.
 
 ## How to diagnose without permission prompts
 
@@ -34,4 +34,4 @@ If the modifier-state label never changes even when keys are physically down, th
 
 Tests cover either modifier press order, short accidental chords, Shift/Control interference, missed releases, 200 repetition cycles, launch with keys already held, reset suppression, simulated monitor callback delivery, and a running 25 ms polling task with an injected flags source. **Real keyboard input on this specific login session is still a separate acceptance gate.**
 
-No changes to Codex/Gemini/Groq implementation are required.
+The shortcut leaves provider selection and panel steering unchanged. Speech resumes for an updated answer only after the exact steering input echo; RPC acknowledgement alone is insufficient.

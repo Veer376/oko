@@ -12,7 +12,7 @@ enum ModifierHotkeyEvent: Equatable {
 /// Generic (left- or right-hand) Command + Option, with no event tap,
 /// global keyboard monitor or TCC permission dependency.
 ///
-/// The initial press can interrupt an answer; only a sustained hold starts capture.
+/// The initial press can silence speech; only a sustained hold starts capture.
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false

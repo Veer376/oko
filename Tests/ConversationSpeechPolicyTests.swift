@@ -3,6 +3,16 @@ import XCTest
 @testable import MacVoiceCompanion
 
 final class ConversationSpeechPolicyTests: XCTestCase {
+    func testSilencingPreventsDelayedNarrationButPreservesTranscriptIdentity() {
+        var policy = ConversationSpeechPolicy()
+        let invocation = UUID(), voice = CodexSubmissionIdentity(id: UUID(), origin: .voice(invocation))
+        policy.voiceInvoked(invocation); policy.start(voice); policy.silence()
+        XCTAssertNil(policy.target)
+        XCTAssertEqual(policy.latestVoice, invocation)
+        XCTAssertFalse(policy.canStart(voice, microphoneBlocked: false))
+        policy.voiceInvoked(UUID())
+        XCTAssertTrue(policy.canStart(.init(id: UUID(), origin: .voice(policy.latestVoice!)), microphoneBlocked: false))
+    }
     func testVoiceOriginAndMicrophoneGateIgnorePresentation() {
         var policy = ConversationSpeechPolicy()
         let invocation = UUID(), request = UUID()

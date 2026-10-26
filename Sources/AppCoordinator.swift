@@ -219,9 +219,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             self.keyUp()
         },
         onPress: { [weak self] in
-            guard let self, !self.isQuitting, !self.manualRecording,
-                  self.speech.isBusy || [.connecting, .working, .stopping].contains(self.agentDisplay.phase) else { return }
-            self.stopAnswer()
+            guard let self, !self.isQuitting, !self.manualRecording else { return }
+            self.stopSpeech()
+            self.narrationPolicy.silence()
         },
         onCancelled: { [weak self] in self?.reset() },
         onStatus: { [weak self] status in
@@ -337,13 +337,17 @@ final class AppCoordinator: NSObject, ObservableObject {
         voiceController = voiceHandler
         voiceDisplay = display
         if let agent { self.agent = agent; agentDisplay = agent.display }
-        if let speech { self.speech = speech }
+        if let speech {
+            self.speech = speech
+            self.agent.observeExecution { [weak self] event in self?.routeNarration(event) }
+        }
     }
 
     #if DEBUG
     /// Exercise the production shortcut callbacks without registering global keys.
     func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
+    func testVoiceDisplay(_ display: VoiceDisplay) { voiceDisplay = display }
     #endif
 
     override init() {
@@ -564,12 +568,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
-        case .steered(let input, let turn, let context, let previousText):
+        case .steeringAccepted(let input):
+            // An RPC acknowledgement does not mean the model consumed the input.
+            // Only its exact user-item echo can enable the updated narration.
+            if case .composer = input.origin { stopSpeech() }
+            else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
+        case .steered(let input, let turn, let context):
             let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
             if case .composer = input.origin { stopSpeech(); return }
             guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(delivery)
-            speech.begin(context: context, preload: true, automaticSubmissionID: turn.id, omittingPrefix: previousText)
+            speech.begin(context: context, preload: true, automaticSubmissionID: turn.id)
         case .delta(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
         case .completed(let identity, let text):

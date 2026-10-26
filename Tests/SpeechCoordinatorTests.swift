@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
-    func testActualShortcutQuickPressStopsSpeechAndAgentWithoutRecording() async {
+    func testActualShortcutQuickPressSilencesSpeechWithoutStoppingAgentOrRecording() async {
         for (speaking, running) in [(true, true), (true, false), (false, true), (false, false)] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
             let suite = "shortcut-stop-\(UUID())"
@@ -28,7 +28,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             coordinator.testShortcutSample(flags: 0, at: 0)
             coordinator.testShortcutSample(flags: pair, at: 1)
             XCTAssertFalse(setup.speech.isBusy)
-            XCTAssertEqual(worker.stops, running ? 1 : 0)
+            XCTAssertEqual(worker.stops, 0)
             if speaking {
                 XCTAssertEqual(setup.players[0].stopCount, 1)
                 XCTAssertTrue(setup.provider.sessions[0].cancelled)
@@ -36,13 +36,181 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertEqual(setup.players[0].appended, 1, "Late audio cannot resume playback")
             }
             worker.emitLate()
-            XCTAssertTrue(lateText.isEmpty)
+            XCTAssertEqual(lateText, running ? ["Obsolete answer"] : [], "Agent work continues after speech cancellation")
             coordinator.testShortcutSample(flags: 0, at: 1.08)
             XCTAssertEqual(voice.presses, 0)
             XCTAssertEqual(voice.releases, 0)
             XCTAssertFalse(coordinator.isRecordingHeld)
             await agent.shutdown()
         }
+    }
+
+    func testShortcutHoldSteersAndWaitsForExactEchoBeforeNarratingNewItems() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testVoiceDisplay(.init(phase: .listening))
+        app.testShortcutSample(flags: pair, at: 1.13)
+        let first = try XCTUnwrap(voice.recordingID)
+        app.testShortcutSample(flags: 0, at: 1.3)
+        app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("First question", recordingID: first)
+        await wait { worker.started && setup.provider.sessions.count == 1 }
+        worker.answerItem("old", text: "An earlier answer.", completed: false)
+        worker.answerDelta("old", text: "An earlier answer. ")
+        await wait { setup.provider.sessions[0].messages.count == 1 }
+        await setup.provider.sessions[0].emitAudio()
+
+        app.testShortcutSample(flags: pair, at: 2)
+        XCTAssertFalse(setup.speech.isBusy)
+        XCTAssertEqual(worker.stops, 0)
+        app.testVoiceDisplay(.init(phase: .listening))
+        app.testShortcutSample(flags: pair, at: 2.13)
+        let second = try XCTUnwrap(voice.recordingID)
+        worker.answerDelta("old", text: " Still answering the old request.")
+        app.testShortcutSample(flags: 0, at: 2.3)
+        app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("New direction", recordingID: second)
+        await wait { worker.directions == ["New direction"] && agent.timeline.items.last(where: { $0.kind == .user })?.status == "completed" }
+        worker.answerDelta("old", text: " More old output after acknowledgement.")
+        XCTAssertEqual(setup.provider.sessions.count, 1, "Acknowledgement must not restart speech")
+        worker.answerItem("old", text: "Authoritatively revised earlier answer.", completed: true)
+        worker.echoDirection()
+        worker.echoDirection() // started/completed user echoes must enable speech once.
+        await wait { setup.provider.sessions.count == 2 }
+        worker.answerDelta("old", text: " Late old fragment.")
+        worker.answerItem("new", text: "", completed: false)
+        worker.answerDelta("new", text: "The updated answer.")
+        worker.answerItem("new", text: "The updated answer. Final correction.", completed: true)
+        worker.complete("Authoritatively revised earlier answer.\n\nThe updated answer. Final correction.")
+        await wait { setup.provider.sessions[1].finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[1].messages.map(\.text), ["The updated answer.", "Final correction."])
+        XCTAssertEqual(setup.provider.sessions.count, 2)
+        XCTAssertEqual(worker.runs, 1); XCTAssertEqual(worker.stops, 0)
+        XCTAssertTrue(agent.display.answer.contains("earlier answer"), "Full output remains available in the UI")
+        XCTAssertTrue(agent.display.queuedQuestions.isEmpty)
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(try XCTUnwrap(setup.players.first).appended, 1)
+        setup.speech.cancel()
+        await agent.shutdown()
+    }
+
+    func testSilentAndCancelledHoldsLeaveAgentRunningAndSendNothing() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        agent.submit("Original"); await wait { worker.started }
+        app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
+        let silent = try XCTUnwrap(voice.recordingID)
+        app.keyUp(); app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("  ", recordingID: silent)
+        app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
+        let obsolete = try XCTUnwrap(voice.recordingID)
+        app.keyUp(); app.keyDown() // New invocation supersedes the earlier handoff.
+        app.testVoiceTranscript("Late transcript", recordingID: obsolete)
+        app.keyUp(); app.testVoiceDisplay(.init())
+        for _ in 0..<8 { await Task.yield() }
+        XCTAssertEqual(worker.runs, 1); XCTAssertEqual(worker.stops, 0)
+        XCTAssertTrue(worker.directions.isEmpty); XCTAssertTrue(setup.provider.sessions.isEmpty)
+        app.stopAnswer(); await wait { agent.display.phase == .interrupted }
+        XCTAssertEqual(worker.stops, 1, "Explicit Stop must still cancel agent work")
+        worker.emitLate()
+        await agent.shutdown()
+    }
+
+    func testVoiceReleasedAfterOriginalTurnEndsStartsNewTurnInSameConversation() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        agent.submit("Original"); await wait { worker.started }
+        let conversation = agent.conversationID
+        app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
+        let recording = try XCTUnwrap(voice.recordingID)
+        worker.complete("Old final"); await wait { agent.display.phase == .completed }
+        app.keyUp(); app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("New question", recordingID: recording)
+        await wait { worker.runs == 2 && setup.provider.sessions.count == 1 }
+        XCTAssertEqual(agent.conversationID, conversation)
+        XCTAssertTrue(worker.directions.isEmpty); XCTAssertEqual(worker.stops, 0)
+        app.stopAnswer(); await agent.shutdown()
+    }
+
+    func testMissingEchoAndEchoAfterTerminalCannotSpeakOldFinal() async throws {
+        for stop in [false, true] {
+            let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+            let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+            let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+            app.attachWindowContext = false
+            agent.submit("Original"); await wait { worker.started }
+            app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
+            let recording = try XCTUnwrap(voice.recordingID)
+            app.keyUp(); app.testVoiceDisplay(.init())
+            app.testVoiceTranscript("New direction", recordingID: recording)
+            await wait { worker.directions.count == 1 }
+            worker.answerDelta("old", text: "Earlier response after acknowledgement.")
+            if stop { app.stopAnswer() } else { worker.complete("Earlier response.") }
+            await wait { agent.display.phase == (stop ? .interrupted : .completed) }
+            worker.echoDirection(); worker.answerDelta("late", text: "Late callback.")
+            for _ in 0..<8 { await Task.yield() }
+            XCTAssertTrue(setup.provider.sessions.isEmpty)
+            XCTAssertEqual(worker.stops, stop ? 1 : 0)
+            await agent.shutdown()
+        }
+    }
+
+    func testTapDuringTranscriptHandoffMutesSpeechWithoutDiscardingInput() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        app.keyDown()
+        let recording = try XCTUnwrap(voice.recordingID)
+        app.keyUp(); app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("Pending request", recordingID: recording)
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: 0, at: 1.08)
+        await wait { worker.started }
+        worker.complete("The answer stays available as text.")
+        await wait { agent.display.phase == .completed }
+        XCTAssertEqual(worker.runs, 1); XCTAssertEqual(worker.stops, 0)
+        XCTAssertTrue(setup.provider.sessions.isEmpty)
+        await agent.shutdown()
+    }
+
+    func testSteeredNarrationKeepsFinalOnlyAndStreamedItemsInOrderWithoutCommentary() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        agent.submit("Original"); await wait { worker.started }
+        worker.answerItem("old", text: "Old final.", completed: true)
+        app.keyDown()
+        let recording = try XCTUnwrap(voice.recordingID)
+        app.keyUp(); app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("Direction", recordingID: recording)
+        await wait { worker.directions.count == 1 }
+        worker.echoDirection()
+        worker.answerItem("first", text: "First updated answer.", completed: true)
+        worker.answerItem("commentary", text: "Private progress.", completed: false, phase: "commentary")
+        worker.answerDelta("commentary", text: " More progress.")
+        worker.answerItem("second", text: "", completed: false)
+        worker.answerDelta("second", text: "Second updated answer. ")
+        await wait { setup.provider.sessions.first?.messages.count == 2 }
+        worker.answerItem("second", text: "Second updated answer. Final suffix.", completed: true)
+        worker.complete("Old final.\n\nFirst updated answer.\n\nSecond updated answer. Final suffix.")
+        await wait { setup.provider.sessions.first?.finishCount == 1 }
+        XCTAssertEqual(try XCTUnwrap(setup.provider.sessions.first).messages.map(\.text),
+                       ["First updated answer.", "Second updated answer.", "Final suffix."])
+        setup.speech.cancel(); await agent.shutdown()
     }
 
     func testSteeredSpeechNeverRepeatsThePreviousAnswer() async {
@@ -215,59 +383,6 @@ final class SpeechCoordinatorTests: XCTestCase {
         XCTAssertTrue(setup.players.isEmpty, "Silent turns never create an audio engine")
     }
 
-    func testProviderFailureDoesNotBecomeCodexFailure() async {
-        let setup = setupSpeech()
-        setup.speech.begin()
-        await wait { !setup.provider.sessions.isEmpty }
-        setup.provider.sessions[0].fail(.connection)
-        XCTAssertNil(setup.speech.turnID)
-        XCTAssertEqual(setup.warnings.compactMap { $0 }, [SpeechFailure.connection.userMessage])
-        XCTAssertTrue(setup.players.isEmpty)
-    }
-
-    func testCancellationDuringLateProviderConnectionRejectsStaleSession() async {
-        let provider = FakeSpeechProvider()
-        provider.connectDelay = .milliseconds(110)
-        let setup = setupSpeech(provider: provider)
-        setup.speech.begin()
-        setup.speech.cancel()
-        try? await Task.sleep(for: .milliseconds(200))
-        XCTAssertNil(setup.speech.turnID)
-        XCTAssertTrue(setup.players.isEmpty)
-        XCTAssertTrue(setup.provider.sessions.isEmpty || setup.provider.sessions[0].cancelled)
-    }
-
-    func testWordBoundaryTimerEmitsWithoutWaitingForFinalAnswer() async {
-        let setup = setupSpeech()
-        setup.speech.begin()
-        await wait { !setup.provider.sessions.isEmpty }
-        setup.speech.receive(delta: "This fairly long and meaningful phrase should be spoken promptly even if the model is not using punctuation yet")
-        await wait { setup.provider.sessions[0].messages.count > 0 }
-        XCTAssertEqual(setup.provider.sessions[0].finishCount, 0)
-        setup.speech.cancel()
-    }
-
-    func testRemoteFinalWithoutAudioReportsSpeechOnlyWarning() async {
-        let setup = setupSpeech()
-        setup.speech.begin()
-        await wait { !setup.provider.sessions.isEmpty }
-        setup.speech.complete(finalText: "A short but complete text answer.")
-        await wait { setup.provider.sessions[0].finishCount == 1 }
-        setup.provider.sessions[0].finishRemote()
-        XCTAssertEqual(setup.warnings.compactMap { $0 }, [SpeechFailure.invalidAudio.userMessage])
-        XCTAssertTrue(setup.players.isEmpty)
-        XCTAssertNil(setup.speech.turnID)
-    }
-
-    func testLengthWarningIsPublishedOnlyOnceAcrossManyDeltas() async {
-        let setup = setupSpeech()
-        setup.speech.begin()
-        setup.speech.receive(delta: String(repeating: "word ", count: 1400))
-        setup.speech.receive(delta: String(repeating: "extra ", count: 100))
-        XCTAssertEqual(setup.warnings.compactMap { $0 }.filter { $0.contains("limited") }.count, 1)
-        setup.speech.cancel()
-    }
-
     func testFormattingAppliesToStreamedAndManualFinalOnlySpeech() async throws {
         let source = "## Answer\n\n**Ready**.\n\n```swift\nprivate_code()\n```\n\nRead [the documentation](https://example.org/path).\n"
         for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
@@ -371,6 +486,59 @@ final class SpeechCoordinatorTests: XCTestCase {
         XCTAssertTrue(KokoroSpeechProvider(voice: .heart, runtime: LocalSpeechRuntime()).supportedTextTags.isEmpty)
     }
 
+    func testProviderFailureDoesNotBecomeCodexFailure() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.provider.sessions[0].fail(.connection)
+        XCTAssertNil(setup.speech.turnID)
+        XCTAssertEqual(setup.warnings.compactMap { $0 }, [SpeechFailure.connection.userMessage])
+        XCTAssertTrue(setup.players.isEmpty)
+    }
+
+    func testCancellationDuringLateProviderConnectionRejectsStaleSession() async {
+        let provider = FakeSpeechProvider()
+        provider.connectDelay = .milliseconds(110)
+        let setup = setupSpeech(provider: provider)
+        setup.speech.begin()
+        setup.speech.cancel()
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(setup.speech.turnID)
+        XCTAssertTrue(setup.players.isEmpty)
+        XCTAssertTrue(setup.provider.sessions.isEmpty || setup.provider.sessions[0].cancelled)
+    }
+
+    func testWordBoundaryTimerEmitsWithoutWaitingForFinalAnswer() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.speech.receive(delta: "This fairly long and meaningful phrase should be spoken promptly even if the model is not using punctuation yet")
+        await wait { setup.provider.sessions[0].messages.count > 0 }
+        XCTAssertEqual(setup.provider.sessions[0].finishCount, 0)
+        setup.speech.cancel()
+    }
+
+    func testRemoteFinalWithoutAudioReportsSpeechOnlyWarning() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        await wait { !setup.provider.sessions.isEmpty }
+        setup.speech.complete(finalText: "A short but complete text answer.")
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        setup.provider.sessions[0].finishRemote()
+        XCTAssertEqual(setup.warnings.compactMap { $0 }, [SpeechFailure.invalidAudio.userMessage])
+        XCTAssertTrue(setup.players.isEmpty)
+        XCTAssertNil(setup.speech.turnID)
+    }
+
+    func testLengthWarningIsPublishedOnlyOnceAcrossManyDeltas() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.receive(delta: String(repeating: "word ", count: 1400))
+        setup.speech.receive(delta: String(repeating: "extra ", count: 100))
+        XCTAssertEqual(setup.warnings.compactMap { $0 }.filter { $0.contains("limited") }.count, 1)
+        setup.speech.cancel()
+    }
+
     private func setupSpeech(provider: FakeSpeechProvider = FakeSpeechProvider()) -> TestSpeech {
         let setup = TestSpeech(provider: provider)
         setup.speech = SpeechCoordinator(
@@ -399,29 +567,48 @@ final class SpeechCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class ShortcutStopVoice: VoiceInteractionHandling {
-    var recordingID: UUID? { nil }
+    var recordingID: UUID?
     var presses = 0, releases = 0
     func setTrace(_ trace: InteractionTraceSession?) {}
-    func press() { presses += 1 }
+    func press() { presses += 1; recordingID = UUID() }
     func release() { releases += 1 }
-    func cancel() {}
+    func cancel() { recordingID = nil }
     func interruptForLimit() {}
 }
 
 @MainActor
 private final class ShortcutStopWorker: CodexRunning {
-    var started = false, stops = 0
+    var started = false, stops = 0, runs = 0
+    var directions = [String]()
+    private var directionID: UUID?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
     private var delta: (@MainActor (String) -> Void)?
     private var waiter: CheckedContinuation<(text: String, threadID: String), Error>?
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        started = true; delta = onDelta
+        started = true; runs += 1; delta = onDelta
         content?(.inputSent); content?(.turnStarted("shortcut-turn")); onWorking()
         return try await withCheckedThrowingContinuation { waiter = $0 }
     }
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
     func emitLate() { delta?("Obsolete answer") }
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDispatched: @escaping @MainActor () -> Void) async throws {
+        directions.append(prompt); directionID = inputID; onDispatched()
+    }
+    func echoDirection() {
+        guard let directionID else { return }
+        content?(.item(turnID: "shortcut-turn", value: .object(["id": .string("direction"), "clientId": .string(directionID.uuidString), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string(directions.last ?? "")])])]), completed: true))
+    }
+    func answerItem(_ id: String, text: String, completed: Bool, phase: String = "final_answer") {
+        content?(.item(turnID: "shortcut-turn", value: .object(["id": .string(id), "type": .string("agentMessage"), "text": .string(text), "phase": .string(phase)]), completed: completed))
+    }
+    func answerDelta(_ id: String, text: String) {
+        content?(.itemDelta(turnID: "shortcut-turn", itemID: id, kind: "agentMessage", delta: text)); delta?(text)
+    }
+    func complete(_ text: String) { waiter?.resume(returning: (text, "fixture-thread")); waiter = nil }
     func stop() {
         stops += 1
         let pending = waiter; waiter = nil

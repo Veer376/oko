@@ -114,14 +114,14 @@ final class CodexSteeringTests: XCTestCase {
     }
     func testSteeringKeepsExecutionIdentityAndLatestVoiceOriginSeparate() async throws {
         let worker = SteeringWorker(); worker.echo = true
-        let agent = session(worker); var events: [(CodexSubmissionIdentity, CodexSubmissionIdentity, String)] = []
-        agent.observeExecution { if case .steered(let input, let turn, _, let prefix) = $0 { events.append((input, turn, prefix)) } }
+        let agent = session(worker); var events: [(CodexSubmissionIdentity, CodexSubmissionIdentity)] = []
+        agent.observeExecution { if case .steered(let input, let turn, _) = $0 { events.append((input, turn)) } }
         let a = try XCTUnwrap(agent.submit("A")); await wait { worker.started == 1 }
         worker.delta?("Already spoken"); await wait { agent.display.answer == "Already spoken" }
         let invocation = UUID(), b = try XCTUnwrap(agent.submit("B", origin: .voice(invocation)))
         await wait { events.count == 1 }
         XCTAssertEqual(events[0].0, .init(id: b, origin: .voice(invocation)))
-        XCTAssertEqual(events[0].1.id, a); XCTAssertEqual(events[0].2, "Already spoken")
+        XCTAssertEqual(events[0].1.id, a)
         XCTAssertEqual(agent.display.submissionIdentity?.id, a); await agent.shutdown()
     }
     func testSteeringCannotChangeEffectiveComputerControlPolicy() async {
