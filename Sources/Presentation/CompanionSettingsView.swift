@@ -130,7 +130,11 @@ struct CompanionSettingsView: View {
                 Button("Select application…", action: coordinator.selectComputerUseApp).disabled(!coordinator.canConfigureComputerUse)
                 Button("Reconnect", action: coordinator.reconnectComputerUse).disabled(!coordinator.canConfigureComputerUse)
                 Button("Helper permissions…", action: coordinator.showComputerUsePermissions)
-                Text("Selected apps and macOS permissions are separate. Enabled requests can bring selected apps forward.").foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                Text(ComputerUseInstallation.usesUpstream
+                     ? (coordinator.computerUseApps.isEmpty ? "All applications are available through CuaDriver. Select an app to restrict the scope. Native actions request background delivery."
+                        : "CuaDriver is restricted to the selected apps. Native actions request background delivery.")
+                     : "Selected apps and macOS permissions are separate. Enabled requests can bring selected apps forward.")
+                    .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
             }
             SwiftUI.Section("Execution access") {
                 Text("Codex currently runs with full development access. The selected app list does not restrict arbitrary file or shell access.").foregroundStyle(Color(nsColor: SidePanelTokens.secondary))

@@ -20,7 +20,7 @@
  const nodes={
   voice:["Mac Voice Companion","Swift UI + speech","The Swift AppCoordinator and CodexAgentCoordinator accept user content and own the conversation. Independent screen-context capture does not grant computer control.","Sources/Agent/CodexAppServer.swift","control"],
   codex:["Codex App Server","Model + tool choice","The private Codex App Server receives dynamicTools from the Swift host. The model chooses requests and returns tool calls; it does not possess an AX or Chrome session directly.","Sources/Agent/CodexClient.swift","control"],
-  bridge:["ComputerUseBridge","Capability + Stop","A Swift actor registers companion_js and companion_js_reset, verifies captured run/thread/turn identity and injects a host-issued capability. It also owns retirement.","Sources/ComputerControl/ComputerUseBridge.swift","control"],
+  bridge:["ComputerUseBridge","Capability + Stop","A Swift actor registers cua_repl_js and cua_repl_js_reset, verifies captured run/thread/turn identity and injects a host-issued capability. It also owns retirement.","Sources/ComputerControl/ComputerUseBridge.swift","control"],
   transport:["ComputerUseTransport","MCP + FD 3","Starts installed bootstrap with Python. MCP requests/results use stdio. The independent inherited duplex FD 3 carries trusted host begin/retire authority.","Sources/ComputerControl/ComputerUseTransport.swift","control"],
   bootstrap:["Installed bootstrap","Signed policy preflight","Validates the installed immutable release, helper signature/hash, saved app policy, TCC state, expiry and ownership. Unlike the development checkout it is installed under Application Support.","../companion-computer-use/scripts/bootstrap.py","control"],
   server:["JavaScript MCP server","Persistent execution cell","Server identity companion-computer-use. Owns a persistent evaluator, bound RPC capabilities, structured results, cancellation and the shared desktop execution lease.","../companion-computer-use/src/server.ts and runtime.ts","control"],
@@ -52,7 +52,7 @@
  const trace={
  native:[
   ["Accept a request","Companion accepts a typed or voice submission. The selected context, runtime policy and run identity are bound to that accepted work.","Changing which UI is visible does not silently change the accepted destination.","AppCoordinator / CodexAgentCoordinator\naccepted run + captured target policy","Sources/Agent/CodexAppServer.swift"],
-  ["Model calls a tool","The Codex App Server presents companion_js as a dynamic tool. The model uses JavaScript to request native observation.","If computer use is disabled, the bridge refuses before starting an MCP helper.","companion_js({code: 'const app = await cua.getApp(\"fixture\");'})","Sources/ComputerControl/ComputerUseBridge.swift"],
+  ["Model calls a tool","The Codex App Server presents cua_repl_js as a dynamic tool. The model uses JavaScript to request native observation.","If computer use is disabled, the bridge refuses before starting an MCP helper.","cua_repl_js({code: 'const app = await cua.getApp(\"fixture\");'})","Sources/ComputerControl/ComputerUseBridge.swift"],
   ["Host grants a run","The bridge checks exact run/thread/turn identity. Transport starts installed bootstrap lazily. FD 3 begins a time-limited host lease.","The model's JavaScript cannot create a valid host authority token by itself.","Host FD 3: begin(turnId, ttlMs=600000)\nMCP stdio: initialize -> tools/list","ComputerUseBridge.swift and ComputerUseTransport.swift"],
   ["Backend admits cell","The runtime validates host capability and reserves one shared desktop JS cell. Bootstrap checks signing, app policy, macOS TCC and current helper lifetime.","A concurrent or unresolved desktop owner refuses; expired authority is renewed only after cleanup and does not replay a cell.","MCP tools/call: js\n  lease: <host-issued token>\n  code: <persistent JS cell>","src/server.ts and scripts/bootstrap.py"],
   ["Observe AX and pixels","The CUA facade asks the OpenSky adapter, daemon driver and signed helper for scoped AX state and an optional screenshot.","Native index and window identity must be current; compositor geometry may not match AX geometry.","const app = await cua.getApp(\"fixture\");\nconst state = await app.getAXStateAndScreenshot();","src/facade.ts and src/provider.ts"],
@@ -60,7 +60,7 @@
   ["Return and retire","Tool output carries text, images and structured effect information back to Codex. Stop or terminal turn revokes and retires; native work must settle before desktop release.","Lost replies are unknown, not automatically retried. Cleanup uncertainty remains fenced.","MCP result: content + structuredContent\nFD 3: stop / retire -> settled receipt","ComputerUseBridge.swift and src/host-authority.ts"]
  ],
  web:[
-  ["Accept the request","Companion accepts a user request and its computer-use policy. Codex sees the dynamic companion_js tool.","One accepted turn is not permanent browser authorization.","Codex App Server -> companion_js","Sources/Agent/CodexAppServer.swift"],
+  ["Accept the request","Companion accepts a user request and its computer-use policy. Codex sees the dynamic cua_repl_js tool.","One accepted turn is not permanent browser authorization.","Codex App Server -> cua_repl_js","Sources/Agent/CodexAppServer.swift"],
   ["Establish host authority","The bridge starts the same installed MCP runtime and binds a host-issued run capability over FD 3.","Shared desktop admission prevents overlapping executing JS cells.","FD 3 begin -> MCP tools/call js","ComputerUseTransport.swift and src/server.ts"],
   ["Connect running Chrome","The extension provider connects to existing Chrome with a private token file and the authorized extension tab group.","Configured browser != authorized tab; wrong Chrome profile remains a known operational gap.","const browser = await cua.getBrowser({id: \"chrome\"});\nconst tabs = await browser.user.openTabs();","src/extension-provider.ts"],
   ["Claim borrowed tab","Choose a tab present in the extension grant. Claim records this connection's mutation intent.","Borrowed physical tabs cannot be closed through this facade.","const tab = await browser.user.claimTab(tabs[0].id);","src/browser-facade.ts"],
@@ -145,7 +145,7 @@
  const swift=[
   ["Sources/Agent/CodexAppServer.swift","Turn ownership, run capture, dynamic tool injection and Stop"],
   ["Sources/Agent/CodexClient.swift","Codex App Server dynamicTools and tool dispatch"],
-  ["Sources/ComputerControl/ComputerUseBridge.swift","companion_js, host-issued capability and retirement"],
+  ["Sources/ComputerControl/ComputerUseBridge.swift","cua_repl_js, host-issued capability and retirement"],
   ["Sources/ComputerControl/ComputerUseTransport.swift","MCP stdio and private inherited FD 3"],
   ["Sources/ComputerControl/ComputerUseSettings.swift","Installed bootstrap and native application selection"],
   ["Sources/Context/SceneCapture.swift","Independent on-device screen context capture"]
@@ -170,7 +170,7 @@
  const glossary=[
   ["MCP","Model Context Protocol. Standard tool discovery and invocation. Not an accessibility driver."],
   ["MCP server","The companion-computer-use TypeScript process with tools such as js and get_status."],
-  ["Dynamic tool","Companion-hosted Codex tool companion_js, which forwards to the backend MCP runtime."],
+  ["Dynamic tool","Companion-hosted Codex tool cua_repl_js, which forwards to the backend MCP runtime."],
   ["Sky / OpenSky","Pinned opensky-cua SDK and native adapter for macOS observations and input."],
   ["AX snapshot","Semantic macOS Accessibility roles, labels, values, actions, windows and transient indices."],
   ["Window snapshot","Native window-specific semantic, process, frame and capture metadata."],

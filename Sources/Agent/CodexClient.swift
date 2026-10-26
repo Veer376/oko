@@ -26,17 +26,19 @@ struct CodexToolContext: Sendable {
 
 struct CodexDynamicTool: Sendable {
     let name: String
+    /// Dispatch-only compatibility for schemas already stored on older threads.
+    let legacyNames: [String]
     let description: String
     let inputSchema: CodexJSON
     let invoke: @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON
-    init(name: String, description: String, inputSchema: CodexJSON,
+    init(name: String, legacyNames: [String] = [], description: String, inputSchema: CodexJSON,
          run: @escaping @Sendable (CodexJSON) async throws -> CodexJSON) {
-        self.name = name; self.description = description; self.inputSchema = inputSchema
+        self.name = name; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
         invoke = { arguments, _ in try await run(arguments) }
     }
-    init(name: String, description: String, inputSchema: CodexJSON,
+    init(name: String, legacyNames: [String] = [], description: String, inputSchema: CodexJSON,
          runWithContext: @escaping @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON) {
-        self.name = name; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
+        self.name = name; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
     }
     var definition: CodexJSON {
         .object(["type": .string("function"), "name": .string(name),
@@ -807,7 +809,8 @@ actor CodexClient {
         serverTasks[id] = Task { [weak self, tools, diagnostics] in
             let response: CodexPacket
             if method == "item/tool/call", let thread, params["threadId"].string == thread, let turn, let runID,
-               let tool = tools.first(where: { $0.name == params["tool"].string }) {
+               let tool = tools.first(where: { $0.name == params["tool"].string })
+                    ?? tools.first(where: { $0.legacyNames.contains(params["tool"].string ?? "") }) {
                 let started = ContinuousClock.now
                 do {
                     guard let self else { throw CodexAgentError.interrupted }

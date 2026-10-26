@@ -26,7 +26,7 @@ Screenshot acquisition uses the independently fixed exact Quartz target and its 
 
 `InvocationContextLease` owns one asynchronous capture and transfers once into an `AttachmentLease`. Recording identity gates final transcription; newer invocations, cancellation and reset retire old captures. Draft refresh generation guards discard late results. Existing accepted submission/queue/history leases pin the entire UUID artifact directory; existing opportunistic 24-hour retention and deletion apply to JSON and PNG together. Missing artifacts remain explicitly unavailable in preview/history rather than being recreated.
 
-The current computer-use backend remains the action owner. An agent may group fresh app observation, unambiguous matching, edit and readback inside one `companion_js` call. Saved context neither creates a live binding nor guarantees a single model turn. Changed or ambiguous state needs fresh reasoning; custom/browser editor coverage must be accepted separately. Observation does not authorize control of an app outside the helper's configured scope.
+The current computer-use backend remains the action owner. An agent may group fresh app observation, unambiguous matching, edit and readback inside one `cua_repl_js` call. Saved context neither creates a live binding nor guarantees a single model turn. Changed or ambiguous state needs fresh reasoning; custom/browser editor coverage must be accepted separately. Observation does not authorize control of an app outside the helper's configured scope.
 
 ## Verification
 

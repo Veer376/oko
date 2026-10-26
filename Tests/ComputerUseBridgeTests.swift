@@ -38,6 +38,16 @@ final class ComputerUseBridgeTests: XCTestCase {
             }.sorted { $0.sequence < $1.sequence }
     }
 
+    func testInstalledProviderSelectionKeepsProfilesAndInheritedEnvironmentSeparate() {
+        let directory = URL(fileURLWithPath: "/private/runtime")
+        let environment = ["HOME": "/Users/fixture", "PATH": "/usr/bin", "COMPANION_CUA_PROFILE": "old-authority", "TOKEN": "private"]
+        let upstream = ComputerUseInstallation.configuration(root: directory, upstream: true, environment: environment)
+        XCTAssertEqual(upstream.arguments, ["/private/runtime/upstream/bootstrap.py", "--profile", "/private/runtime/upstream/connection.json"])
+        XCTAssertEqual(upstream.environment, ["HOME": "/Users/fixture", "PATH": "/usr/bin"])
+        let previous = ComputerUseInstallation.configuration(root: directory, upstream: false, environment: environment)
+        XCTAssertEqual(previous.arguments, ["/private/runtime/bootstrap.py", "--profile", "/private/runtime/connection.json"])
+    }
+
     func testTrustedCorrelationIsOutOfBandAndNestedAcrossAdmissionTransportAndCleanup() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let diagnosticRoot = root.appendingPathComponent("diagnostics")
@@ -480,6 +490,24 @@ final class ComputerUseBridgeTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("end-turn_end").path))
         let next = try await worker.run(prompt: "companion-tool:echo", threadID: result.threadID, scene: nil, workspace: config.scratch, onDelta: { _ in })
         XCTAssertTrue(next.text.contains("echo"))
+        await worker.shutdown()
+    }
+
+    func testRenamedToolsDispatchNewAndPersistedLegacyNamesWithoutReplacingConversation() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let config = codex(root), bridge = ComputerUseBridge(configuration: try fixture(root))
+        XCTAssertEqual(bridge.tools.map { $0.definition["name"].string }, ["cua_repl_js", "cua_repl_js_reset"])
+        let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
+        var thread: String?
+        for (prompt, expected) in [("companion-tool:echo", "echo"), ("companion-legacy-tool:echo", "echo"),
+                                   ("companion-reset", "reset"), ("companion-legacy-reset", "reset")] {
+            let result = try await worker.run(prompt: prompt, threadID: thread, scene: nil, workspace: config.scratch, onDelta: { _ in })
+            if let thread { XCTAssertEqual(result.threadID, thread) }
+            thread = result.threadID
+            let response = try JSONDecoder().decode(CodexJSON.self, from: Data(result.text.utf8))
+            XCTAssertEqual(response["success"], .bool(true), prompt)
+            XCTAssertEqual(response["contentItems"].array.first?["text"].string, expected, prompt)
+        }
         await worker.shutdown()
     }
 

@@ -193,11 +193,18 @@ for line in sys.stdin:
                   'method': 'item/tool/call' if prompt == 'tool' else 'future/unknown',
                   'params': {'threadId': 'fixture-thread', 'turnId': active, 'callId': 'call-1',
                              'tool': 'fixture', 'arguments': {'value': 42}}})
-        elif prompt.startswith('companion-tool:'):
+        elif prompt.startswith(('companion-tool:', 'companion-legacy-tool:')):
             tool_turn = active
             send({'id': 'companion-call', 'method': 'item/tool/call',
                   'params': {'threadId': current_thread, 'turnId': active,
-                             'tool': 'companion_js', 'arguments': {'code': prompt.split(':', 1)[1]}}})
+                             'tool': 'companion_js' if prompt.startswith('companion-legacy-tool:') else 'cua_repl_js',
+                             'arguments': {'code': prompt.split(':', 1)[1]}}})
+        elif prompt in ('companion-reset', 'companion-legacy-reset'):
+            tool_turn = active
+            send({'id': 'companion-call', 'method': 'item/tool/call',
+                  'params': {'threadId': current_thread, 'turnId': active,
+                             'tool': 'companion_js_reset' if prompt == 'companion-legacy-reset' else 'cua_repl_js_reset',
+                             'arguments': {}}})
         elif prompt == 'foreign-tool':
             send({'id': 'foreign-call', 'method': 'item/tool/call',
                   'params': {'threadId': current_thread, 'turnId': 'obsolete', 'tool': 'fixture', 'arguments': {}}})

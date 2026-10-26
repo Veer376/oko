@@ -65,7 +65,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var computerUseEnabled = AppCoordinator.preferences.bool(forKey: "ComputerUse.enabled") {
         didSet { AppCoordinator.preferences.set(computerUseEnabled, forKey: "ComputerUse.enabled"); if !computerUseEnabled { agent.interrupt() } }
     }
-    @Published private(set) var computerUseStatus = "Separate helper · not connected"
+    @Published private(set) var computerUseStatus = ComputerUseInstallation.usesUpstream ? "CuaDriver · not connected" : "Separate helper · not connected"
     @Published private(set) var computerUseApps = AppCoordinator.isTestHost ? [] : ComputerUseInstallation.selectedApps()
     private var computerUseConnectionTask: Task<Void, Never>?
     var canConfigureComputerUse: Bool { canChangePanelConversation && computerUseConnectionTask == nil && !isQuitting }
@@ -79,7 +79,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard picker.runModal() == .OK, let url = picker.url, let identifier = Bundle(url: url)?.bundleIdentifier else { return }
         do {
             try ComputerUseInstallation.selectApp(identifier); computerUseApps = ComputerUseInstallation.selectedApps()
-            computerUseStatus = "App scope saved. Reconnect; an existing helper may need retirement."
+            computerUseStatus = "App scope saved; reconnect to apply."
         } catch { computerUseStatus = "Cannot save helper configuration." }
     }
     func removeComputerUseApp(_ identifier: String) {

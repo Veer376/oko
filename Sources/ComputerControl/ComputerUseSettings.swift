@@ -9,11 +9,16 @@ struct ComputerControlPolicy: Codable, Equatable, Sendable {
 
 enum ComputerUseInstallation {
     static var root: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/CompanionComputerUse/installed") }
-    static var profile: URL { root.appendingPathComponent("connection.json") }
+    static var usesUpstream: Bool { UserDefaults.standard.string(forKey: "ComputerUse.nativeProvider") == "upstream" }
+    static var profile: URL { (usesUpstream ? root.appendingPathComponent("upstream") : root).appendingPathComponent("connection.json") }
     static var configuration: ComputerUseConfiguration {
-        .init(executable: URL(fileURLWithPath: "/usr/bin/python3"),
-              arguments: [root.appendingPathComponent("bootstrap.py").path, "--profile", profile.path],
-              environment: ProcessInfo.processInfo.environment.filter { ["HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG"].contains($0.key) })
+        configuration(root: root, upstream: usesUpstream, environment: ProcessInfo.processInfo.environment)
+    }
+    static func configuration(root: URL, upstream: Bool, environment: [String: String]) -> ComputerUseConfiguration {
+        let directory = upstream ? root.appendingPathComponent("upstream") : root
+        return .init(executable: URL(fileURLWithPath: "/usr/bin/python3"),
+              arguments: [directory.appendingPathComponent("bootstrap.py").path, "--profile", directory.appendingPathComponent("connection.json").path],
+              environment: environment.filter { ["HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG"].contains($0.key) })
     }
     static func selectedApps() -> [String] {
         guard let data = try? Data(contentsOf: profile), let value = try? JSONDecoder().decode(CodexJSON.self, from: data) else { return [] }
