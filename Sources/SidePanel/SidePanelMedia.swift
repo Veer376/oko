@@ -242,7 +242,9 @@ struct SidePanelMarkdownImageProvider: ImageProvider {
     let onPreview: @MainActor (SidePanelPreview) -> Void
     func makeImage(url: URL?) -> some View {
         SidePanelMarkdownBlock { if let url {
-            if SidePanelVideoData.isVideo(url) {
+            if let formula = MarkdownFormula(url: url) {
+                MarkdownEquationView(formula: formula)
+            } else if SidePanelVideoData.isVideo(url) {
                 SidePanelVideoView(url: url).frame(maxWidth: .infinity)
             } else {
                 SidePanelImageView(url: url)
@@ -257,6 +259,13 @@ struct SidePanelMarkdownImageProvider: ImageProvider {
 
 struct SidePanelInlineImageProvider: InlineImageProvider {
     func image(with url: URL, label: String) async throws -> Image {
+        if let formula = MarkdownFormula(url: url) {
+            return try await MainActor.run {
+                try Task.checkCancellation()
+                guard let image = MathRendering.image(for: formula) else { throw URLError(.cannotDecodeContentData) }
+                return Image(nsImage: image).renderingMode(.template)
+            }
+        }
         let data = try await SidePanelImageData.load(url, pixelLimit: 800)
         try Task.checkCancellation()
         return try await MainActor.run {

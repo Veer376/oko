@@ -22,6 +22,8 @@ The engineering reference is LiveKit Agents' [streaming text transforms](https:/
 
 Numbers, currencies, negative signs, dates, units, versions, identifiers and ordinary operators are preserved. This is not a general number/date/acronym pronunciation engine; selected-provider normalization still determines pronunciation. Reference-link syntax is unwrapped to its label. Arbitrary footnote/citation formats and semantic table summaries are not promised.
 
+The separate [visual math projection](MARKDOWN_MATH.md) renders supported equations in conversation Markdown and the notch reader. Speech still receives the original message; its equation cue does not consume rendered images or private image URLs. Unsupported equations retain visible source rather than becoming blank images.
+
 Provider control tags are a separate capability. Each provider declares an explicit `supportedTextTags` set, captured at speech-turn creation. Nano's existing event tags from its [official token inventory](https://huggingface.co/ResembleAI/chatterbox-nano/blob/main/added_tokens.json) survive formatting; other providers currently opt into none. The formatter neither generates tags nor changes model instructions. Unsupported bracketed words receive ordinary text cleanup. Future providers can declare their supported spellings without modifying Markdown parsing or app routing.
 
 ## Streaming and ownership

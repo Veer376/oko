@@ -23,6 +23,8 @@ The first detected Command–Option press silences active or preparing speech wh
 
 The panel starts at **440 × 620 points**, with width **360–640** and height **360–900** subject to the current display's available space. Native limits and remembered frame are owned by the controller. Position and size persist per runtime display identifier; the previous width preference is reused. Display removal/scaling and screen changes re-clamp the frame. Only the header initiates dragging; text selection retains native behavior.
 
+Both response readers apply the same [local math projection](MARKDOWN_MATH.md) before MarkdownUI parsing. Complete inline/display equations render with SwiftMath; long standalone equations scroll horizontally, unsupported formulas show source, and message Copy/history retain the original Markdown. This does not change speech formatting or the panel's window sizing owner.
+
 Native content is hosted inside an AppKit content container. A directly installed `NSHostingView` was observed resetting window limits on later layout passes; disabling hosting sizing alone did not preserve them. The container keeps native size limits independent of content. Native tests assert frame/limits after layout, real Settings presentation and eight hide/show cycles. The transcript remains mounted when hidden, preserving the actual scroll view and reading position.
 
 ## Shared visual signature

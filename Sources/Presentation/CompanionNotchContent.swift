@@ -32,7 +32,7 @@ struct CompanionNotchResponse: View {
     let text: String
     var baseURL = URL(fileURLWithPath: "/", isDirectory: true)
     var body: some View {
-        Markdown(text, baseURL: baseURL).markdownTheme(.notch)
+        Markdown(MathRendering.content(text), baseURL: baseURL).markdownTheme(.notch)
             .markdownImageProvider(NotchImageProvider())
             .markdownInlineImageProvider(SidePanelInlineImageProvider())
             .textSelection(.enabled)
@@ -44,7 +44,8 @@ struct CompanionNotchResponse: View {
 private struct NotchImageProvider: ImageProvider {
     func makeImage(url: URL?) -> some View {
         SidePanelMarkdownBlock {
-            if let url { SidePanelImageView(url: url).frame(maxWidth: .infinity).frame(maxHeight: 160).clipped() }
+            if let url, let formula = MarkdownFormula(url: url) { MarkdownEquationView(formula: formula) }
+            else if let url { SidePanelImageView(url: url).frame(maxWidth: .infinity).frame(maxHeight: 160).clipped() }
             else { Text("Image unavailable").font(.system(size: 12)) }
         }
     }

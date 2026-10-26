@@ -62,7 +62,7 @@ final class SidePanelPresentation: ObservableObject {
     func updateSkills(_ skills: [CodexSkill], error: String?) { availableSkills = skills; skillsError = error }
     func markdown(for item: CodexTimelineItem) -> MarkdownContent {
         if let cached = parsed[item.id], cached.source == item.text { return cached.value }
-        let content = MarkdownContent(item.text)
+        let content = MathRendering.content(item.text)
         parsed[item.id] = (item.text, content)
         return content
     }
