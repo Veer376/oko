@@ -19,6 +19,31 @@ spec.loader.exec_module(diagnostics)
 
 
 class DiagnosticsCLI(unittest.TestCase):
+    def testToolCorrelationAndFailureMetadataSurviveInspectionAndBundle(self):
+        self.rows(1)
+        tool, span, parent, run, failure = [str(uuid.uuid4()).upper() for _ in range(5)]
+        raw = json.loads(self.file.read_text())
+        raw['context'].update(toolCallID=tool, spanID=span, parentSpanID=parent, runID=run)
+        raw.update(event='computerUseResponseReceived', subsystem='control')
+        raw['details'] = {'outcome': 'failed', 'computerUse': {'operation': 'js', 'channel': 'mcp',
+            'failureCorrelationID': failure, 'delivery': 'unknown', 'cleanup': 'pending',
+            'code': 'private JS', 'url': 'private URL', 'token': 'private token'}}
+        self.file.write_bytes(diagnostics.encode(raw) + b'\n')
+        inspected = self.invoke('inspect', '--tool', tool)['records']
+        self.assertEqual(inspected[0]['links']['toolCallID'], [tool])
+        self.assertEqual(inspected[1]['context']['parentSpanID'], parent)
+        self.assertEqual(inspected[1]['subsystem'], 'control')
+        self.assertEqual(inspected[1]['details']['computerUse'], {'operation': 'js', 'channel': 'mcp',
+            'failureCorrelationID': failure, 'delivery': 'unknown', 'cleanup': 'pending'})
+        self.assertEqual(len(self.invoke('timeline', '--run', run, '--span', span, '--operation', 'js')['records']), 1)
+        self.assertEqual(self.invoke('timeline', '--operation', 'reset')['records'], [])
+        with self.assertRaises(diagnostics.EvidenceError): self.invoke('timeline', '--tool', 'not-a-local-uuid')
+        output = self.root / 'bundle-output'
+        self.invoke('bundle', '--interaction', self.interaction, '--output', str(output))
+        replay = self.invoke('replay', '--bundle', str(output), '--tool', tool)['records']
+        self.assertEqual(replay[0]['details']['computerUse']['failureCorrelationID'], failure)
+        self.assertNotIn('private JS', diagnostics.encode(replay).decode())
+
     def testCodexLatencyMetadataIsAllowlisted(self):
         safe = diagnostics.details({'method': 'model/list', 'codex': {
             'model': 'gpt-6-luna', 'effort': 'low', 'warm': True, 'prompt': 'private'}})

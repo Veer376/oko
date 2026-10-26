@@ -30,6 +30,9 @@ struct DiagnosticContext: Codable, Sendable, Equatable {
     var runID: UUID?
     var connectionID: UUID?
     var rpcID: UUID?
+    var toolCallID: UUID?
+    var spanID: UUID?
+    var parentSpanID: UUID?
     var threadAlias: UUID?
     var turnAlias: UUID?
     var playbackID: UUID?
@@ -67,6 +70,23 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var observedElapsedMS: Int?
     var codex: CodexLatencyDiagnostic?
     var control: ControlExecutionDiagnostic?
+    var computerUse: ComputerUseExecutionDiagnostic?
+}
+
+/// Fixed operation labels and validated failure metadata only. JS, MCP frames,
+/// capabilities, selectors, URLs and target contents never enter ordinary traces.
+struct ComputerUseExecutionDiagnostic: Codable, Sendable, Equatable {
+    enum Operation: String, Codable, Sendable {
+        case tool, bootstrap, initialize, begin, js, reset, end, status, close, unknown
+    }
+    enum Channel: String, Codable, Sendable { case mcp, host }
+    enum Delivery: String, Codable, Sendable { case notDispatched = "not_dispatched", dispatched, unknown }
+    enum Cleanup: String, Codable, Sendable { case notRequired = "not_required", pending, confirmed, unconfirmed }
+    let operation: Operation
+    var channel: Channel?
+    var failureCorrelationID: UUID?
+    var delivery: Delivery?
+    var cleanup: Cleanup?
 }
 
 /// Application identity is native-observed metadata. No labels, field contents,

@@ -17,13 +17,14 @@ DEFAULT_ROOT = Path.home() / 'Library/Application Support/MacVoiceCompanion/Diag
 EVENT_FILE = re.compile(r'events-[A-Fa-f0-9-]{36}-\d{5,}\.jsonl\Z')
 LEGACY = {'interactions.jsonl', 'interactions.previous.jsonl'}
 CONTEXT_KEYS = {'launchID', 'interactionID', 'conversationID', 'recordingID', 'submissionID',
-                'runID', 'connectionID', 'rpcID', 'threadAlias', 'turnAlias', 'playbackID', 'sceneID'}
+                'runID', 'connectionID', 'rpcID', 'toolCallID', 'spanID', 'parentSpanID', 'threadAlias', 'turnAlias', 'playbackID', 'sceneID'}
 DETAIL_INTS = {'code', 'durationMS', 'pendingCount', 'queueCount', 'generation', 'pid', 'byteCount', 'frameCount', 'observedElapsedMS'}
 DETAIL_BOOLS = {'running', 'visible', 'expanded'}
 METHODS = {'initialize', 'account/read', 'account/login/start', 'config/read', 'thread/start',
            'thread/resume', 'model/list', 'turn/start', 'turn/interrupt', 'item/tool/call', 'unknown'}
 OUTCOMES = {'started', 'completed', 'rejected', 'cancelled', 'failed', 'timedOut', 'discarded', 'incomplete', 'dropped'}
-SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection'}
+SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection', 'scene', 'control'}
+COMPUTER_USE_OPERATIONS = {'tool', 'bootstrap', 'initialize', 'begin', 'js', 'reset', 'end', 'status', 'close', 'unknown'}
 
 
 class EvidenceError(Exception):
@@ -123,6 +124,16 @@ def details(raw):
             result['codex']['warm'] = codex['warm']
     if isinstance(raw.get('audio'), dict):
         result['audio'] = audio_metadata(raw['audio'])
+    computer_use = raw.get('computerUse')
+    if isinstance(computer_use, dict) and computer_use.get('operation') in COMPUTER_USE_OPERATIONS:
+        safe = {'operation': computer_use['operation']}
+        for field, allowed in {'channel': {'mcp', 'host'},
+                               'delivery': {'not_dispatched', 'dispatched', 'unknown'},
+                               'cleanup': {'not_required', 'pending', 'confirmed', 'unconfirmed'}}.items():
+            if computer_use.get(field) in allowed: safe[field] = computer_use[field]
+        correlation = identifier(computer_use.get('failureCorrelationID'))
+        if correlation: safe['failureCorrelationID'] = correlation
+        result['computerUse'] = safe
     return result
 
 
@@ -175,7 +186,7 @@ def record(raw):
 
 def query_identity(args):
     return hashlib.sha256(encode({k: getattr(args, k, None) for k in
-                                 ('command', 'launch', 'interaction', 'rpc', 'connection', 'recording', 'playback', 'subsystem', 'outcome', 'since', 'until', 'session')})).hexdigest()
+                                 ('command', 'launch', 'interaction', 'run', 'rpc', 'tool', 'span', 'operation', 'connection', 'recording', 'playback', 'subsystem', 'outcome', 'since', 'until', 'session')})).hexdigest()
 
 
 def load_events(root, args, warnings):
@@ -221,7 +232,11 @@ def load_events(root, args, warnings):
             ctx = value['context']
             if args.launch and ctx.get('launchID') != identifier(args.launch): continue
             if args.interaction and ctx.get('interactionID') != identifier(args.interaction): continue
+            if args.run and ctx.get('runID') != identifier(args.run): continue
             if args.rpc and ctx.get('rpcID') != identifier(args.rpc): continue
+            if args.tool and ctx.get('toolCallID') != identifier(args.tool): continue
+            if args.span and ctx.get('spanID') != identifier(args.span): continue
+            if args.operation and value['details'].get('computerUse', {}).get('operation') != args.operation: continue
             if args.connection and ctx.get('connectionID') != identifier(args.connection): continue
             if args.recording and ctx.get('recordingID') != identifier(args.recording): continue
             if args.playback and ctx.get('playbackID') != identifier(args.playback): continue
@@ -503,7 +518,7 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('command', nargs='?', default='summary', choices=['summary', 'status', 'interactions', 'inspect', 'timeline', 'sessions', 'artifact', 'bundle', 'replay'])
     p.add_argument('--root', type=Path, default=DEFAULT_ROOT)
-    for name in ('launch', 'interaction', 'rpc', 'connection', 'recording', 'playback', 'subsystem', 'outcome', 'since', 'until', 'session', 'artifact', 'cursor', 'output', 'bundle'):
+    for name in ('launch', 'interaction', 'run', 'rpc', 'tool', 'span', 'operation', 'connection', 'recording', 'playback', 'subsystem', 'outcome', 'since', 'until', 'session', 'artifact', 'cursor', 'output', 'bundle'):
         p.add_argument('--' + name)
     p.add_argument('--include-content', action='store_true')
     p.add_argument('--include-system-reports', action='store_true')
@@ -518,8 +533,9 @@ def parser():
 def run(args):
     if not 1 <= args.limit <= 200 or not 4096 <= args.max_bytes <= 65536 or args.offset < 0 or args.length < 1:
         raise EvidenceError('invalid output bounds')
-    for key in ('launch', 'interaction', 'rpc', 'connection', 'recording', 'playback', 'session'):
+    for key in ('launch', 'interaction', 'run', 'rpc', 'tool', 'span', 'connection', 'recording', 'playback', 'session'):
         if getattr(args, key) and not identifier(getattr(args, key)): raise EvidenceError('invalid identifier')
+    if args.operation and args.operation not in COMPUTER_USE_OPERATIONS: raise EvidenceError('invalid operation')
     for key in ('since', 'until'):
         if getattr(args, key) and not timestamp(getattr(args, key)): raise EvidenceError('invalid timestamp')
     root = Path(args.bundle).expanduser() if args.command == 'replay' and args.bundle else args.root.expanduser()
@@ -576,8 +592,8 @@ def run(args):
                 overview['components'] = {k: {'stale': v['stale'], 'details': v['details']} for k, v in overview['components'].items()}
             return page([{'status': overview, 'recentIssues': failures, 'standaloneIssues': standalone}], args, [], warnings)
         return page(summaries, args, files, warnings, start)
-    if args.command == 'inspect' and not (args.interaction or args.rpc):
-        raise EvidenceError('inspect requires --interaction or --rpc')
+    if args.command == 'inspect' and not (args.interaction or args.rpc or args.tool or args.run):
+        raise EvidenceError('inspect requires --interaction, --run, --rpc or --tool')
     if args.command == 'inspect':
         all_ids = {key: sorted({r['context'][key] for r in rows if key in r['context']}) for key in CONTEXT_KEYS}
         ids = {key: values[:20] for key, values in all_ids.items()}
@@ -588,7 +604,9 @@ def run(args):
             index_incomplete |= item.get('contextsTruncated') is True
             contexts = [item.get('context', {}), *item.get('contexts', [])]
             if any((args.interaction and c.get('interactionID') == identifier(args.interaction)) or
-                   (args.rpc and c.get('rpcID') == identifier(args.rpc)) for c in contexts):
+                   (args.run and c.get('runID') == identifier(args.run)) or
+                   (args.rpc and c.get('rpcID') == identifier(args.rpc)) or
+                   (args.tool and c.get('toolCallID') == identifier(args.tool)) for c in contexts):
                 refs.append({k: item[k] for k in ('sessionID', 'artifactID', 'kind')})
         header = {'links': {k: v for k, v in ids.items() if v}, 'moreLinks': [k for k, v in all_ids.items() if len(v) > 20],
                   'artifactRefs': refs[:10], 'moreArtifactRefs': len(refs) > 10, 'artifactIndexIncomplete': index_incomplete}

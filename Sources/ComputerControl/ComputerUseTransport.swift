@@ -99,6 +99,29 @@ struct ComputerUseIssue: Error, Sendable, Equatable, LocalizedError {
 private enum ComputerUseChannel: Sendable { case mcp, host }
 private struct ComputerUseFrame: Sendable { let channel: ComputerUseChannel; let data: Data }
 
+/// A value snapshot keeps late events attached to their original owner. It never
+/// carries authority and does not participate in admission or cancellation.
+struct ComputerUseTrace: Sendable {
+    let store: DiagnosticStore
+    let context: DiagnosticContext
+    func child() -> Self {
+        var next = context; next.parentSpanID = context.spanID; next.spanID = UUID()
+        return .init(store: store, context: next)
+    }
+    func emit(_ event: String, operation: ComputerUseExecutionDiagnostic.Operation,
+              channel: ComputerUseExecutionDiagnostic.Channel? = nil, outcome: DiagnosticOutcome,
+              since start: ContinuousClock.Instant? = nil, error: (any Error)? = nil) {
+        let issue = error as? ComputerUseIssue
+        let elapsed = start.map { $0.duration(to: .now).components }
+        let duration = elapsed.map { max(0, Int($0.seconds * 1_000 + $0.attoseconds / 1_000_000_000_000_000)) }
+        store.emit(event, subsystem: .control, context: context, details: .init(outcome: outcome, durationMS: duration,
+            computerUse: .init(operation: operation, channel: channel,
+                failureCorrelationID: issue.flatMap { UUID(uuidString: $0.correlationID) },
+                delivery: issue.flatMap { .init(rawValue: $0.delivery) },
+                cleanup: issue.flatMap { .init(rawValue: $0.cleanup) })))
+    }
+}
+
 /// Each writer has its own lane so a blocked agent write cannot queue ahead of host Stop.
 private final class ComputerUseWriter: @unchecked Sendable {
     private let queue = DispatchQueue(label: "companion.computer-use.write")
@@ -152,6 +175,10 @@ actor ComputerUseTransport {
     private struct Pending {
         let continuation: CheckedContinuation<CodexJSON, Error>
         let deadline: Task<Void, Never>
+        let trace: ComputerUseTrace?
+        let operation: ComputerUseExecutionDiagnostic.Operation
+        let channel: ComputerUseExecutionDiagnostic.Channel
+        let started: ContinuousClock.Instant
     }
     private var pid: pid_t?
     private var mcpWriter: ComputerUseWriter?
@@ -166,8 +193,17 @@ actor ComputerUseTransport {
     private var closing: Task<Void, Error>?
     private var failure: (any Error)?
     private var timeout: Duration = .seconds(20)
+    private let trace: ComputerUseTrace?
+
+    init(trace: ComputerUseTrace? = nil) { self.trace = trace }
 
     func open(_ configuration: ComputerUseConfiguration) async throws {
+        let started = ContinuousClock.now
+        let bootstrapTrace = trace?.child()
+        var opened = false
+        bootstrapTrace?.emit("computerUseBootstrapStarted", operation: .bootstrap, outcome: .started)
+        defer { bootstrapTrace?.emit("computerUseBootstrapFinished", operation: .bootstrap,
+            outcome: opened ? .completed : .failed, since: started, error: failure) }
         guard pid == nil, closing == nil, failure == nil else { throw ComputerUseFailure.unavailable }
         guard configuration.executable.isFileURL, configuration.executable.path.hasPrefix("/"),
               FileManager.default.isExecutableFile(atPath: configuration.executable.path),
@@ -205,6 +241,7 @@ actor ComputerUseTransport {
             }
             guard result == 0 else { throw ComputerUseFailure.unavailable }
             pid = child
+            bootstrapTrace?.emit("computerUseProcessStarted", operation: .bootstrap, outcome: .started)
             Darwin.close(input[0]); Darwin.close(output[1]); Darwin.close(host[1]); owned = [output[0]]
             mcpWriter = ComputerUseWriter(input[1]); hostWriter = ComputerUseWriter(host[0], socket: true)
             let hostRead = dup(host[0])
@@ -234,23 +271,27 @@ actor ComputerUseTransport {
                   initialized["serverInfo"]["name"].string == "companion-computer-use" else { throw ComputerUseFailure.invalidResponse }
             try await notify("notifications/initialized")
             try Task.checkCancellation()
+            bootstrapTrace?.emit("computerUseMCPReady", operation: .initialize, channel: .mcp, outcome: .completed)
+            opened = true
         } catch {
             owned.forEach { Darwin.close($0) }
             await failed(ComputerUseFailure.unavailable)
             throw error
         }
     }
-    func control(_ method: String, fields: [String: CodexJSON] = [:]) async throws -> CodexJSON {
-        try await request(channel: .host, method: method, params: .object(fields))
+    func control(_ method: String, fields: [String: CodexJSON] = [:], trace: ComputerUseTrace? = nil) async throws -> CodexJSON {
+        try await request(channel: .host, method: method, params: .object(fields), trace: trace)
     }
-    func call(_ name: String, arguments: CodexJSON) async throws -> CodexJSON {
-        try await request(channel: .mcp, method: "tools/call", params: .object(["name": .string(name), "arguments": arguments]))
+    func call(_ name: String, arguments: CodexJSON, diagnosticEnvelope: CodexJSON? = nil, trace: ComputerUseTrace? = nil) async throws -> CodexJSON {
+        var params: [String: CodexJSON] = ["name": .string(name), "arguments": arguments]
+        if let diagnosticEnvelope { params["_meta"] = .object(["dev.macvoicecompanion/diagnostics": diagnosticEnvelope]) }
+        return try await request(channel: .mcp, method: "tools/call", params: .object(params), trace: trace)
     }
     private func notify(_ method: String) async throws {
         var data = try JSONEncoder().encode(CodexJSON.object(["jsonrpc": .string("2.0"), "method": .string(method)])); data.append(10)
         try await mcpWriter?.send(data)
     }
-    private func request(channel: ComputerUseChannel, method: String, params: CodexJSON) async throws -> CodexJSON {
+    private func request(channel: ComputerUseChannel, method: String, params: CodexJSON, trace requestTrace: ComputerUseTrace? = nil) async throws -> CodexJSON {
         try Task.checkCancellation()
         guard pid != nil, closing == nil, failure == nil else { throw failure ?? ComputerUseFailure.retired }
         let id = sequence + 1; sequence = id
@@ -261,6 +302,19 @@ actor ComputerUseTransport {
         guard data.count <= 2 * 1024 * 1024 else { throw ComputerUseFailure.invalidResponse }
         let writer = channel == .mcp ? mcpWriter : hostWriter
         let frameData = data
+        let operation: ComputerUseExecutionDiagnostic.Operation
+        switch method == "tools/call" ? params["name"].string ?? "" : method {
+        case "initialize": operation = .initialize
+        case "begin": operation = .begin
+        case "end": operation = .end
+        case "js": operation = .js
+        case "js_reset": operation = .reset
+        case "get_status": operation = .status
+        default: operation = .unknown
+        }
+        let diagnosticChannel: ComputerUseExecutionDiagnostic.Channel = channel == .mcp ? .mcp : .host
+        let pendingTrace = (requestTrace ?? trace)?.child(), started = ContinuousClock.now
+        pendingTrace?.emit("computerUseRequestStarted", operation: operation, channel: diagnosticChannel, outcome: .started)
         // The bridge owns cancellation/retirement. Cancelling an MCP waiter must
         // not destroy the independent host lane before its Stop acknowledgement.
         return try await withCheckedThrowingContinuation { continuation in
@@ -268,7 +322,8 @@ actor ComputerUseTransport {
                 do { try await Task.sleep(for: timeout) } catch { return }
                 await self?.failed(ComputerUseFailure.timedOut)
             }
-            let pending = Pending(continuation: continuation, deadline: deadline)
+            let pending = Pending(continuation: continuation, deadline: deadline, trace: pendingTrace,
+                operation: operation, channel: diagnosticChannel, started: started)
             if channel == .mcp { mcpPending[id] = pending } else { hostPending[id] = pending }
             Task { [weak self, writer, frameData] in
                 do { try await writer?.send(frameData) } catch { await self?.failed(ComputerUseFailure.unavailable) }
@@ -285,7 +340,8 @@ actor ComputerUseTransport {
             }
             if frame.channel == .host, message["event"].string == "ready" {
                 guard !hostReady, message["protocol"] == .integer(1) else { throw ComputerUseFailure.invalidResponse }
-                hostReady = true; ready?.resume(); ready = nil; return
+                hostReady = true; trace?.emit("computerUseHostReady", operation: .bootstrap, channel: .host, outcome: .completed)
+                ready?.resume(); ready = nil; return
             }
             guard case .integer(let id) = message["id"] else {
                 if frame.channel == .mcp, message["method"].string?.hasPrefix("notifications/") == true { return }
@@ -294,6 +350,13 @@ actor ComputerUseTransport {
             let pending = frame.channel == .mcp ? mcpPending.removeValue(forKey: id) : hostPending.removeValue(forKey: id)
             guard let pending else { throw ComputerUseFailure.invalidResponse }
             pending.deadline.cancel()
+            let issue = ComputerUseIssue(message["result"]["structuredContent"]["error"]) ?? ComputerUseIssue(message["result"]["error"])
+            let hostFailure = frame.channel == .host &&
+                (message["result"]["phase"] == .string("failed") || message["result"]["cleanup"] == .string("unconfirmed"))
+            let responseFailed = message["error"] != .null || message["result"]["isError"] == .bool(true) || issue != nil || hostFailure
+            pending.trace?.emit("computerUseResponseReceived", operation: pending.operation, channel: pending.channel,
+                outcome: responseFailed ? .failed : .completed,
+                since: pending.started, error: issue)
             if message["error"] != .null { pending.continuation.resume(throwing: ComputerUseFailure.invalidResponse) }
             else { pending.continuation.resume(returning: message["result"]) }
         } catch { await failed(ComputerUseFailure.invalidResponse) }
@@ -302,15 +365,24 @@ actor ComputerUseTransport {
     private func failed(_ error: any Error) async {
         if failure == nil { failure = error }
         ready?.resume(throwing: error); ready = nil
-        for pending in Array(mcpPending.values) + Array(hostPending.values) { pending.deadline.cancel(); pending.continuation.resume(throwing: error) }
+        for pending in Array(mcpPending.values) + Array(hostPending.values) {
+            pending.trace?.emit("computerUseRequestFailed", operation: pending.operation, channel: pending.channel,
+                outcome: error as? ComputerUseFailure == .timedOut ? .timedOut : .failed, since: pending.started, error: error)
+            pending.deadline.cancel(); pending.continuation.resume(throwing: error)
+        }
         mcpPending.removeAll(); hostPending.removeAll()
         try? await close()
     }
     func close() async throws {
         if let closing { return try await closing.value }
+        let closeTrace = trace?.child(), started = ContinuousClock.now
+        closeTrace?.emit("computerUseCloseStarted", operation: .close, outcome: .started)
         failure = failure ?? ComputerUseFailure.retired
         ready?.resume(throwing: ComputerUseFailure.retired); ready = nil
-        for pending in Array(mcpPending.values) + Array(hostPending.values) { pending.deadline.cancel(); pending.continuation.resume(throwing: ComputerUseFailure.retired) }
+        for pending in Array(mcpPending.values) + Array(hostPending.values) {
+            pending.trace?.emit("computerUseRequestRetired", operation: pending.operation, channel: pending.channel, outcome: .cancelled, since: pending.started)
+            pending.deadline.cancel(); pending.continuation.resume(throwing: ComputerUseFailure.retired)
+        }
         mcpPending.removeAll(); hostPending.removeAll()
         let child = pid, mcp = mcpWriter, host = hostWriter
         mcpWriter = nil; hostWriter = nil
@@ -320,7 +392,13 @@ actor ComputerUseTransport {
         }
         closing = task
         defer { reader?.cancel(); reader = nil; stream?.finish(); stream = nil; pid = nil }
-        try await task.value
+        do {
+            try await task.value
+            closeTrace?.emit("computerUseCloseCompleted", operation: .close, outcome: .completed, since: started)
+        } catch {
+            closeTrace?.emit("computerUseCloseFailed", operation: .close, outcome: .failed, since: started, error: error)
+            throw error
+        }
     }
     private static func descriptors(socket: Bool) throws -> [Int32] {
         var values: [Int32] = [0, 0]

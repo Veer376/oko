@@ -4,6 +4,24 @@ struct CodexToolContext: Sendable {
     let runID: UUID
     let threadID: String
     let turnID: String
+    let toolCallID: UUID
+    let diagnosticContext: DiagnosticContext?
+    let diagnostics: DiagnosticStore?
+
+    init(runID: UUID, threadID: String, turnID: String, toolCallID: UUID = UUID(),
+         diagnosticContext: DiagnosticContext? = nil, diagnostics: DiagnosticStore? = nil) {
+        self.runID = runID; self.threadID = threadID; self.turnID = turnID
+        self.toolCallID = toolCallID; self.diagnosticContext = diagnosticContext; self.diagnostics = diagnostics
+    }
+
+    /// Trusted local correlation, separate from model arguments and host authority.
+    var diagnosticEnvelope: CodexJSON {
+        var fields: [String: CodexJSON] = ["v": .integer(1), "runID": .string(runID.uuidString),
+            "toolCallID": .string(toolCallID.uuidString)]
+        if let id = diagnosticContext?.interactionID { fields["interactionID"] = .string(id.uuidString) }
+        if let id = diagnosticContext?.submissionID { fields["submissionID"] = .string(id.uuidString) }
+        return .object(fields)
+    }
 }
 
 struct CodexDynamicTool: Sendable {
@@ -777,28 +795,44 @@ actor CodexClient {
             observe("firstToolActivity", turn: turn, bucket: &bucket)
         }
         let thread = active?.thread, turn = params["turnId"].string, runID = active?.id
-        serverTasks[id] = Task { [weak self, tools] in
+        // SDK request IDs may be non-UUID strings. Allocate a distinct local ID
+        // before suspension and keep the original owning context through late work.
+        let toolCallID = UUID()
+        var diagnosticContext = active?.context ?? diagnostics?.context()
+        diagnosticContext?.toolCallID = toolCallID
+        diagnosticContext?.spanID = UUID(); diagnosticContext?.parentSpanID = nil
+        let capturedDiagnosticContext = diagnosticContext
+        let toolTrace = diagnostics.flatMap { store in diagnosticContext.map { ComputerUseTrace(store: store, context: $0) } }
+        if method == "item/tool/call" { toolTrace?.emit("toolReceived", operation: .tool, outcome: .started) }
+        serverTasks[id] = Task { [weak self, tools, diagnostics] in
             let response: CodexPacket
             if method == "item/tool/call", let thread, params["threadId"].string == thread, let turn, let runID,
                let tool = tools.first(where: { $0.name == params["tool"].string }) {
+                let started = ContinuousClock.now
                 do {
                     guard let self else { throw CodexAgentError.interrupted }
                     try await self.authorizeTool(epoch: token, runID: runID, thread: thread, turn: turn)
                     try Task.checkCancellation()
-                    let content = try await tool.invoke(params["arguments"], .init(runID: runID, threadID: thread, turnID: turn))
+                    toolTrace?.emit("toolAdmitted", operation: .tool, outcome: .started)
+                    let content = try await tool.invoke(params["arguments"], .init(runID: runID, threadID: thread, turnID: turn,
+                        toolCallID: toolCallID, diagnosticContext: capturedDiagnosticContext, diagnostics: diagnostics))
                     try Task.checkCancellation()
+                    toolTrace?.emit("toolCompleted", operation: .tool, outcome: .completed, since: started)
                     response = .init(id: id, result: .object(["success": .bool(true), "contentItems": content]))
                 } catch let error as CodexToolOutputFailure {
+                    toolTrace?.emit("toolFailed", operation: .tool, outcome: .failed, since: started)
                     response = .init(id: id, result: .object(["success": .bool(false), "contentItems": error.content]))
                 } catch {
+                    toolTrace?.emit("toolFailed", operation: .tool, outcome: Task.isCancelled ? .cancelled : .rejected, since: started, error: error)
                     response = .init(id: id, result: .object(["success": .bool(false), "contentItems": .array([])]))
                 }
             } else {
+                if method == "item/tool/call" { toolTrace?.emit("toolRejected", operation: .tool, outcome: .rejected) }
                 // Full access suppresses ordinary built-in approvals. An unknown
                 // request or user-question still needs a real handler, not auto-accept.
                 response = .init(id: id, error: .object(["code": .integer(-32601), "message": .string("This client does not implement this request.")]))
             }
-            await self?.finishServerRequest(response, epoch: token, turn: turn, runID: runID)
+            await self?.finishServerRequest(response, epoch: token, turn: turn, runID: runID, trace: toolTrace)
         }
     }
 
@@ -816,12 +850,19 @@ actor CodexClient {
         }
     }
 
-    private func finishServerRequest(_ packet: CodexPacket, epoch token: UUID, turn: String?, runID: UUID?) async {
+    private func finishServerRequest(_ packet: CodexPacket, epoch token: UUID, turn: String?, runID: UUID?, trace: ComputerUseTrace?) async {
         guard epoch == token, let id = packet.id, serverTasks.removeValue(forKey: id) != nil,
               !Task.isCancelled, active?.id == runID,
-              turn == nil || active?.turn == nil || active?.turn == turn else { return }
-        do { try await transport.send(packet, generation: token) }
-        catch { await disconnected(token, error: .serverClosed) }
+              turn == nil || active?.turn == nil || active?.turn == turn else {
+            trace?.emit("toolResponseDiscarded", operation: .tool, outcome: .discarded); return
+        }
+        do {
+            try await transport.send(packet, generation: token)
+            trace?.emit("toolResponseSent", operation: .tool, outcome: .completed)
+        } catch {
+            trace?.emit("toolResponseFailed", operation: .tool, outcome: .failed)
+            await disconnected(token, error: .serverClosed)
+        }
     }
 
     func interrupt(runID: UUID? = nil) async {

@@ -27,6 +27,7 @@ actor ComputerUseBridge {
         var beginAttempted = false
         var retirement: Task<Void, Error>?
         var retirementID: UUID?
+        var trace: ComputerUseTrace?
     }
     private let configuration: ComputerUseConfiguration
     private var registered: (run: ComputerUseRun, policy: ComputerControlPolicy)?
@@ -66,7 +67,7 @@ actor ComputerUseBridge {
         guard registered == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         registered = (run, policy)
     }
-    func begin(_ run: ComputerUseRun, policy: ComputerControlPolicy) async throws {
+    func begin(_ run: ComputerUseRun, policy: ComputerControlPolicy, trace: ComputerUseTrace? = nil) async throws {
         try run.check(); try Task.checkCancellation()
         guard session == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         var configuration = configuration
@@ -74,8 +75,9 @@ actor ComputerUseBridge {
         env["COMPANION_CUA_FOREGROUND"] = policy.foregroundAllowed ? "allow" : "deny"
         env["COMPANION_CUA_COORDINATES"] = policy.visualGroundingEnabled ? "allow" : "deny"
         configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env, requestTimeout: configuration.requestTimeout)
-        let transport = ComputerUseTransport()
-        session = Session(run: run, transport: transport)
+        let transport = ComputerUseTransport(trace: trace)
+        session = Session(run: run, transport: transport, trace: trace)
+        trace?.emit("computerUseAdmissionStarted", operation: .begin, outcome: .started)
         // Retiring a provisional session joins admission, so an in-flight
         // begin cannot mint an unrecorded capability after Stop closes a pipe.
         let admission = Task<String, Error> {
@@ -89,6 +91,7 @@ actor ComputerUseBridge {
             // Record exact identity before checking revocation. It conveys no
             // admission to execute; Stop needs it solely to remove authority.
             session?.lease = lease
+            trace?.emit("computerUseHostBeginAcknowledged", operation: .begin, outcome: .completed)
             return lease
         }
         session?.admission = admission
@@ -97,11 +100,13 @@ actor ComputerUseBridge {
                 _ = try await admission.value
                 try run.check(); try Task.checkCancellation()
                 guard session?.run === run, session?.retirement == nil else { throw ComputerUseFailure.retired }
+                trace?.emit("computerUseAdmissionCompleted", operation: .begin, outcome: .completed)
             } onCancel: { [self] in
                 run.revoke()
                 Task { try? await self.end(run, reason: "stop") }
             }
         } catch {
+            trace?.emit("computerUseAdmissionFailed", operation: .begin, outcome: Task.isCancelled ? .cancelled : .failed, error: error)
             run.revoke()
             if let issue = error as? ComputerUseIssue, issue.delivery == "not_dispatched",
                session?.run === run, session?.lease == nil, session?.beginAttempted == false {
@@ -115,9 +120,24 @@ actor ComputerUseBridge {
         }
     }
     func execute(_ name: String, arguments: CodexJSON, context: CodexToolContext) async throws -> CodexJSON {
+        let trace = context.diagnostics.flatMap { store in context.diagnosticContext.map { ComputerUseTrace(store: store, context: $0).child() } }
+        let operation: ComputerUseExecutionDiagnostic.Operation = name == "js_reset" ? .reset : .js
+        let started = ContinuousClock.now
+        trace?.emit("computerUseToolStarted", operation: operation, outcome: .started)
+        do {
+            let content = try await perform(name, arguments: arguments, context: context, trace: trace)
+            trace?.emit("computerUseToolCompleted", operation: operation, outcome: .completed, since: started)
+            return content
+        } catch {
+            trace?.emit("computerUseToolFailed", operation: operation,
+                outcome: Task.isCancelled || error as? ComputerUseFailure == .retired ? .cancelled : .failed, since: started, error: error)
+            throw error
+        }
+    }
+    private func perform(_ name: String, arguments: CodexJSON, context: CodexToolContext, trace: ComputerUseTrace?) async throws -> CodexJSON {
         if session == nil, let pending = registered, pending.run.id == context.runID {
             guard pending.policy.enabled else { throw ComputerUseFailure.unavailable }
-            try await begin(pending.run, policy: pending.policy)
+            try await begin(pending.run, policy: pending.policy, trace: trace)
         }
         if let pending = registered, pending.run.id == context.runID, let current = session, current.run !== pending.run { throw ComputerUseFailure.cleanupUnconfirmed }
         guard let current = session, current.run.id == context.runID, current.retirement == nil,
@@ -126,10 +146,11 @@ actor ComputerUseBridge {
         guard case .object(var fields) = arguments, fields["lease"] == nil,
               (name == "js" && Set(fields.keys).isSubset(of: ["code", "timeout_ms"])) || (name == "js_reset" && fields.isEmpty) else { throw ComputerUseFailure.invalidResponse }
         fields["lease"] = .string(lease)
+        session?.trace = trace ?? current.trace
         let response: CodexJSON
         do {
             response = try await withTaskCancellationHandler {
-                try await current.transport.call(name, arguments: .object(fields))
+                try await current.transport.call(name, arguments: .object(fields), diagnosticEnvelope: context.diagnosticEnvelope, trace: trace)
             } onCancel: { [self, run = current.run] in
                 run.revoke()
                 Task { try? await self.end(run, reason: "stop") }
@@ -151,8 +172,11 @@ actor ComputerUseBridge {
             if registeredHere { return } // Text-only run cannot retire an older fenced owner.
             throw ComputerUseFailure.retired
         }
+        current.trace?.emit("computerUseRevoked", operation: .end, outcome: reason == "turn_end" ? .completed : .cancelled)
         if let retirement = current.retirement { return try await retirement.value }
         let attempt = UUID()
+        let cleanupTrace = current.trace?.child(), started = ContinuousClock.now
+        cleanupTrace?.emit("computerUseRetirementStarted", operation: .end, outcome: .started)
         let task = Task {
             var blocker: ComputerUseIssue?
             let admittedLease: String?
@@ -169,7 +193,7 @@ actor ComputerUseBridge {
             var acknowledged = admittedLease == nil && session?.beginAttempted == false
             if let lease = admittedLease {
                 do {
-                    let receipt = try await current.transport.control("end", fields: ["lease": .string(lease), "reason": .string(reason)])
+                    let receipt = try await current.transport.control("end", fields: ["lease": .string(lease), "reason": .string(reason)], trace: cleanupTrace)
                     acknowledged = receipt["cleanup"] == .string("confirmed") && receipt["phase"] == .string("idle")
                     blocker = ComputerUseIssue(receipt["error"])
                 } catch {
@@ -189,8 +213,10 @@ actor ComputerUseBridge {
         session?.retirementID = attempt
         do {
             try await task.value
+            cleanupTrace?.emit("computerUseRetirementCompleted", operation: .end, outcome: .completed, since: started)
             if session?.run === run, session?.retirementID == attempt { session = nil }
         } catch {
+            cleanupTrace?.emit("computerUseRetirementFailed", operation: .end, outcome: .incomplete, since: started, error: error)
             // Join while pending; a completed failure is not a permanent cache.
             if session?.run === run, session?.retirementID == attempt {
                 session?.retirement = nil; session?.retirementID = nil

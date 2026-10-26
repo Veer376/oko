@@ -42,6 +42,18 @@ final class DiagnosticStoreTests: XCTestCase {
         }
     }
 
+    func testOptionalToolCorrelationDecodesHistoricalMetadataAndRoundTripsTypedDetails() throws {
+        let historical = Data("{\"launchID\":\"\(UUID().uuidString)\",\"runID\":\"\(UUID().uuidString)\"}".utf8)
+        let original = try JSONDecoder().decode(DiagnosticContext.self, from: historical)
+        XCTAssertNil(original.toolCallID); XCTAssertNil(original.spanID); XCTAssertNil(original.parentSpanID)
+        var context = original; context.toolCallID = UUID(); context.spanID = UUID(); context.parentSpanID = UUID()
+        XCTAssertEqual(try JSONDecoder().decode(DiagnosticContext.self, from: JSONEncoder().encode(context)), context)
+        let details = DiagnosticDetails(outcome: .failed, durationMS: 10, computerUse: .init(operation: .begin,
+            channel: .host, failureCorrelationID: UUID(), delivery: .notDispatched, cleanup: .notRequired))
+        XCTAssertEqual(try JSONDecoder().decode(DiagnosticDetails.self, from: JSONEncoder().encode(details)), details)
+        XCTAssertNil(try JSONDecoder().decode(DiagnosticDetails.self, from: Data("{}".utf8)).computerUse)
+    }
+
     func testStopUsesCommittedBytesAndEncodedBudget() async throws {
         var limits = DiagnosticLimits(); limits.captureBytes = 6_000
         let (store, root) = make(limits); defer { try? FileManager.default.removeItem(at: root) }

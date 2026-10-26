@@ -60,17 +60,19 @@ def control():
                 elif request['method'] == 'end':
                     assert active == request['lease']
                     retirements += 1
-                    failed = mode == 'bad-cleanup' or mode == 'retry-cleanup' and retirements == 1
+                    failed = mode == 'bad-cleanup' or mode in ('retry-cleanup', 'retry-cleanup-issue') and retirements == 1
                     if not failed:
                         active = None
                     mark('retirement-' + str(retirements))
-                    if mode == 'retry-cleanup':
+                    if mode in ('retry-cleanup', 'retry-cleanup-issue'):
                         time.sleep(0.1)
                     for ident in pending:
                         stdout({'id': ident, 'result': content('retired', True)})
                     pending.clear()
                     mark('end-' + request['reason'])
                     result = dict(phase='failed' if failed else 'idle', cleanup='unconfirmed' if failed else 'confirmed')
+                    if failed and mode == 'retry-cleanup-issue':
+                        result['error'] = dict(code='cleanup_unconfirmed', phase='cleanup', delivery='unknown', cleanup='unconfirmed', recovery='reconnect', correlationID='09c39309-f862-415a-a32e-dac203ec5f17')
                 else:
                     result = dict(phase='active' if active else 'idle')
                 host_send({'id': request['id'], 'result': result})
@@ -109,6 +111,11 @@ for line in sys.stdin:
             elif code == 'receipt':
                 result = content('delivered')
                 result['structuredContent'] = dict(outcome='unknown', nativePending=1, nativeCalls=[dict(delivery='dispatched', effect='unknown')])
+            elif code == 'diagnostic-envelope':
+                result = content(json.dumps({'meta': request['params'].get('_meta'), 'argumentKeys': sorted(args)}))
+            elif code == 'structured-failure':
+                result = content('fixture refusal', True)
+                result['structuredContent'] = {'error': dict(code='stale_target', phase='dispatch', delivery='not_dispatched', cleanup='not_required', recovery='fresh_observation', correlationID='09c39309-f862-415a-a32e-dac203ec5f17')}
             else:
                 result = content(code, code == 'failure')
             stdout({'id': request['id'], 'result': result})

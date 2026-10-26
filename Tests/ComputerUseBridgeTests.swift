@@ -30,6 +30,149 @@ final class ComputerUseBridgeTests: XCTestCase {
                      executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [path.path])
     }
 
+    private func records(_ root: URL) throws -> [DiagnosticRecord] {
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        return try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("events-") }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }.sorted { $0.sequence < $1.sequence }
+    }
+
+    func testTrustedCorrelationIsOutOfBandAndNestedAcrossAdmissionTransportAndCleanup() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let diagnosticRoot = root.appendingPathComponent("diagnostics")
+        let store = DiagnosticStore(directory: diagnosticRoot)
+        let run = ComputerUseRun(id: UUID()), callID = UUID()
+        var diagnostic = store.context(interaction: UUID()); diagnostic.submissionID = UUID(); diagnostic.runID = run.id
+        diagnostic.toolCallID = callID; diagnostic.spanID = UUID()
+        let context = CodexToolContext(runID: run.id, threadID: "private-thread", turnID: "private-turn", toolCallID: callID,
+            diagnosticContext: diagnostic, diagnostics: store)
+        let bridge = ComputerUseBridge(configuration: try fixture(root))
+        try await bridge.register(run, policy: .init())
+        let result = try await bridge.execute("js", arguments: .object(["code": .string("diagnostic-envelope")]), context: context)
+        let value = try JSONDecoder().decode(CodexJSON.self, from: Data(try XCTUnwrap(result.array.first?["text"].string).utf8))
+        XCTAssertEqual(value["meta"], .object(["dev.macvoicecompanion/diagnostics": context.diagnosticEnvelope]))
+        XCTAssertEqual(value["argumentKeys"], .array([.string("code"), .string("lease")]))
+        try await bridge.end(run)
+        await store.flush()
+        let rows = try records(diagnosticRoot)
+        XCTAssertTrue(rows.allSatisfy { $0.context.toolCallID == callID && $0.context.runID == run.id })
+        XCTAssertTrue(rows.contains { $0.event == "computerUseMCPReady" })
+        XCTAssertTrue(rows.contains { $0.event == "computerUseAdmissionCompleted" })
+        XCTAssertTrue(rows.contains { $0.event == "computerUseRetirementCompleted" })
+        let request = try XCTUnwrap(rows.first { $0.event == "computerUseRequestStarted" && $0.details.computerUse?.operation == .js })
+        XCTAssertNotNil(request.context.spanID); XCTAssertNotNil(request.context.parentSpanID)
+        XCTAssertTrue(rows.contains { $0.context.spanID == request.context.parentSpanID })
+        let metadata = String(decoding: try JSONEncoder().encode(rows), as: UTF8.self)
+        for excluded in ["private-thread", "private-turn", "diagnostic-envelope", "lease", "code"] {
+            XCTAssertFalse(metadata.contains(excluded))
+        }
+    }
+
+    func testBootstrapRefusalRetainsOriginalFailureCorrelationWithoutDispatchingJS() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let diagnosticRoot = root.appendingPathComponent("diagnostics"), run = ComputerUseRun(id: UUID())
+        let store = DiagnosticStore(directory: diagnosticRoot)
+        var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = UUID()
+        let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn",
+            toolCallID: try XCTUnwrap(diagnostic.toolCallID), diagnosticContext: diagnostic, diagnostics: store)
+        let bridge = ComputerUseBridge(configuration: try fixture(root, mode: "startup-failure"))
+        try await bridge.register(run, policy: .init())
+        do { _ = try await bridge.execute("js", arguments: .object(["code": .string("MUST_NOT_LOG")]), context: context); XCTFail("Expected bootstrap refusal") }
+        catch { XCTAssertEqual((error as? ComputerUseIssue)?.delivery, "not_dispatched") }
+        await store.flush()
+        let rows = try records(diagnosticRoot)
+        XCTAssertTrue(rows.contains { $0.details.computerUse?.failureCorrelationID == UUID(uuidString: "5d14a27b-91b3-4d3b-b2b7-454b1409c13b") })
+        XCTAssertFalse(rows.contains { $0.event == "computerUseRequestStarted" && $0.details.computerUse?.operation == .js })
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(rows), as: UTF8.self).contains("MUST_NOT_LOG"))
+    }
+
+    func testStopAndReplacementKeepPendingToolTraceWithOriginalRun() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
+        let bridge = ComputerUseBridge(configuration: try fixture(root))
+        let original = ComputerUseRun(id: UUID()), oldTool = UUID()
+        var oldDiagnostic = store.context(interaction: UUID()); oldDiagnostic.runID = original.id; oldDiagnostic.toolCallID = oldTool
+        let oldContext = CodexToolContext(runID: original.id, threadID: "thread", turnID: "old", toolCallID: oldTool,
+            diagnosticContext: oldDiagnostic, diagnostics: store)
+        try await bridge.register(original, policy: .init())
+        let pending = Task { try await bridge.execute("js", arguments: .object(["code": .string("pending")]), context: oldContext) }
+        try await waitFor("pending", in: root)
+        try await bridge.end(original, reason: "stop")
+        let replacement = ComputerUseRun(id: UUID()), newTool = UUID()
+        var newDiagnostic = store.context(interaction: UUID()); newDiagnostic.runID = replacement.id; newDiagnostic.toolCallID = newTool
+        let newContext = CodexToolContext(runID: replacement.id, threadID: "thread", turnID: "new", toolCallID: newTool,
+            diagnosticContext: newDiagnostic, diagnostics: store)
+        try await bridge.register(replacement, policy: .init())
+        _ = try await bridge.execute("js", arguments: .object(["code": .string("echo")]), context: newContext)
+        do { _ = try await pending.value; XCTFail("Stopped call must not succeed") }
+        catch { XCTAssertEqual(error as? ComputerUseFailure, .retired) }
+        try await bridge.end(replacement)
+        await store.flush()
+        let rows = try records(diagnosticRoot), oldRows = rows.filter { $0.context.toolCallID == oldTool }
+        XCTAssertTrue(oldRows.allSatisfy { $0.context.runID == original.id })
+        XCTAssertTrue(oldRows.contains { $0.event == "computerUseToolFailed" && $0.details.outcome == .cancelled })
+        XCTAssertFalse(oldRows.contains { $0.event == "computerUseToolCompleted" })
+        XCTAssertTrue(rows.contains { $0.context.toolCallID == newTool && $0.context.runID == replacement.id && $0.event == "computerUseToolCompleted" })
+    }
+
+    func testStructuredFailureCorrelationSurvivesTransportWithoutParsingToolText() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
+        let run = ComputerUseRun(id: UUID()), toolID = UUID()
+        var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = toolID
+        let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
+            diagnosticContext: diagnostic, diagnostics: store)
+        let bridge = ComputerUseBridge(configuration: try fixture(root))
+        try await bridge.register(run, policy: .init())
+        do { _ = try await bridge.execute("js", arguments: .object(["code": .string("structured-failure")]), context: context); XCTFail("Expected tool failure") }
+        catch { XCTAssertTrue(error is CodexToolOutputFailure) }
+        _ = try await bridge.execute("js", arguments: .object(["code": .string("echo")]), context: context)
+        try await bridge.end(run); await store.flush()
+        let rows = try records(diagnosticRoot)
+        let failed = try XCTUnwrap(rows.first { $0.event == "computerUseResponseReceived" && $0.details.computerUse?.operation == .js && $0.details.outcome == .failed })
+        XCTAssertEqual(failed.context.toolCallID, toolID)
+        XCTAssertEqual(failed.details.computerUse?.failureCorrelationID, UUID(uuidString: "09c39309-f862-415a-a32e-dac203ec5f17"))
+        XCTAssertEqual(failed.details.computerUse?.delivery, .notDispatched)
+        XCTAssertEqual(failed.details.computerUse?.cleanup, .notRequired)
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(rows), as: UTF8.self).contains("fixture refusal"))
+    }
+
+    func testHostCleanupFailureResponseIsFailedInDiagnosticsAndSuccessfulRetryRemainsUsable() async throws {
+        for mode in ["retry-cleanup", "retry-cleanup-issue"] {
+            let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+            let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
+            let run = ComputerUseRun(id: UUID()), toolID = UUID()
+            var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = toolID
+            let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
+                diagnosticContext: diagnostic, diagnostics: store)
+            let bridge = ComputerUseBridge(configuration: try fixture(root, mode: mode))
+            try await bridge.register(run, policy: .init())
+            _ = try await bridge.execute("js", arguments: .object(["code": .string("echo")]), context: context)
+            do { try await bridge.end(run); XCTFail("Expected unconfirmed cleanup") }
+            catch {
+                if mode == "retry-cleanup-issue" { XCTAssertEqual((error as? ComputerUseIssue)?.cleanup, "unconfirmed") }
+                else { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
+            }
+            await store.flush()
+            let initial = try records(diagnosticRoot)
+            let response = try XCTUnwrap(initial.first { $0.event == "computerUseResponseReceived" && $0.details.computerUse?.operation == .end })
+            XCTAssertEqual(response.details.computerUse?.channel, .host)
+            XCTAssertEqual(response.details.outcome, .failed)
+            if mode == "retry-cleanup-issue" {
+                XCTAssertEqual(response.details.computerUse?.failureCorrelationID, UUID(uuidString: "09c39309-f862-415a-a32e-dac203ec5f17"))
+                XCTAssertEqual(response.details.computerUse?.cleanup, .unconfirmed)
+            } else { XCTAssertNil(response.details.computerUse?.failureCorrelationID) }
+            XCTAssertFalse(initial.contains { $0.event == "computerUseRetirementCompleted" })
+            try await bridge.end(run)
+            await store.flush()
+            let final = try records(diagnosticRoot)
+            let responses = final.filter { $0.event == "computerUseResponseReceived" && $0.details.computerUse?.operation == .end }
+            XCTAssertEqual(responses.map { $0.details.outcome }, [.failed, .completed])
+            XCTAssertTrue(final.contains { $0.event == "computerUseRetirementCompleted" })
+        }
+    }
+
     func testFencedControlStillPermitsTextOnlyTurnRetirement() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let bridge = ComputerUseBridge(configuration: try fixture(root, mode: "bad-cleanup")), old = ComputerUseRun(id: UUID())
@@ -387,18 +530,34 @@ final class ComputerUseBridgeTests: XCTestCase {
     func testToolBeforeAcknowledgementWaitsAndForeignTurnNeverInvokes() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let marker = root.appendingPathComponent("tool-acknowledged")
+        let store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
+        var diagnostic = store.context(interaction: UUID()); diagnostic.submissionID = UUID()
         let tool = CodexDynamicTool(name: "fixture", description: "fixture", inputSchema: .object([:]), runWithContext: { _, context in
             guard FileManager.default.fileExists(atPath: marker.path) else { throw ComputerUseFailure.invalidResponse }
             try Data(context.turnID.utf8).write(to: root.appendingPathComponent("invoked"))
+            try JSONEncoder().encode(context.diagnosticEnvelope).write(to: root.appendingPathComponent("tool-context"))
             return .array([])
         })
-        let client = CodexClient(settings: codex(root), tools: [tool])
-        let early = try await client.run(prompt: "early-tool", threadID: nil) { _ in }
+        let client = CodexClient(settings: codex(root), tools: [tool], diagnostics: store)
+        let runID = UUID()
+        let early = try await client.run(prompt: "early-tool", threadID: nil, runID: runID, diagnosticContext: diagnostic) { _ in }
         XCTAssertEqual(early.0, "early tool response received")
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("invoked").path))
         try FileManager.default.removeItem(at: root.appendingPathComponent("invoked"))
         _ = try await client.run(prompt: "foreign-tool", threadID: early.1) { _ in }
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("invoked").path))
         await client.close()
+        await store.flush()
+        let envelope = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: root.appendingPathComponent("tool-context")))
+        let localToolID = try XCTUnwrap(envelope["toolCallID"].string.flatMap(UUID.init(uuidString:)))
+        XCTAssertEqual(envelope["runID"], .string(runID.uuidString))
+        XCTAssertEqual(envelope["interactionID"], diagnostic.interactionID.map { .string($0.uuidString) })
+        let rows = try records(root.appendingPathComponent("diagnostics"))
+        let linked = rows.filter { $0.context.toolCallID == localToolID }
+        XCTAssertTrue(linked.contains { $0.event == "toolReceived" })
+        XCTAssertTrue(linked.contains { $0.event == "toolAdmitted" })
+        XCTAssertTrue(linked.contains { $0.event == "toolCompleted" })
+        XCTAssertTrue(linked.allSatisfy { $0.context.runID == runID && $0.context.interactionID == diagnostic.interactionID })
+        XCTAssertTrue(rows.contains { $0.event == "toolFailed" && $0.details.outcome == .rejected && $0.context.toolCallID != localToolID })
     }
 }

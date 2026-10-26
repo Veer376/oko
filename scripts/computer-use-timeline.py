@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Join bounded metadata from the existing app/backend inspectors. Never replay actions."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKEND = ROOT.parent / 'companion-computer-use'
+
+
+def identifier(value):
+    try:
+        return str(uuid.UUID(value))
+    except (ValueError, TypeError, AttributeError):
+        raise ValueError('invalid local identifier') from None
+
+
+def read_inspector(command):
+    # File-backed capture bounds our memory even if a reader's output grows.
+    try:
+        with tempfile.TemporaryFile() as output:
+            result = subprocess.run(command, stdout=output, stderr=subprocess.DEVNULL, timeout=20, check=False)
+            output.seek(0)
+            data = output.read(2 * 1024 * 1024 + 1)
+        if result.returncode or len(data) > 2 * 1024 * 1024:
+            return {'unavailable': 'reader_failed_or_output_limit'}
+        value = json.loads(data)
+        return value if isinstance(value, dict) else {'unavailable': 'invalid_reader_report'}
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return {'unavailable': 'reader_unavailable'}
+
+
+def join_reports(interaction, app, backend, *, app_status=None, tool=None, max_bytes=65536):
+    """Inputs come from allowlisting inspectors, not raw diagnostic files."""
+    interaction = identifier(interaction)
+    tool = identifier(tool) if tool else None
+    groups, general, reasons = {}, [], []
+    def group(value):
+        try:
+            key = identifier(value)
+        except ValueError:
+            return None
+        if tool and key != tool:
+            return None
+        return groups.setdefault(key, {'toolCallID': key, 'appEvents': [], 'backendEvents': []})
+
+    for row in app.get('records', []):
+        if not isinstance(row, dict) or not isinstance(row.get('context'), dict):
+            continue
+        ctx = row['context']
+        try:
+            if identifier(ctx.get('interactionID')) != interaction:
+                continue
+        except ValueError:
+            continue
+        if ctx.get('toolCallID'):
+            target = group(ctx['toolCallID'])
+            if target is not None:
+                target['appEvents'].append(row)
+        elif not tool:
+            general.append(row)
+    for row in backend.get('records', []):
+        if not isinstance(row, dict):
+            continue
+        try:
+            if identifier(row.get('interactionID')) != interaction:
+                continue
+        except ValueError:
+            continue
+        target = group(row.get('toolCallID'))
+        if target is not None:
+            target['backendEvents'].append(row)
+
+    if app.get('unavailable'):
+        reasons.append('app_reader_unavailable')
+    if app.get('hasMore'):
+        reasons.append('app_page_remaining')
+    if app.get('warnings') or app.get('omittedWarningCount'):
+        reasons.append('app_capture_warnings')
+    statuses = app_status.get('records', []) if isinstance(app_status, dict) else []
+    status = next((row['status'] for row in statuses if isinstance(row, dict) and isinstance(row.get('status'), dict)), {})
+    health = status.get('health', {})
+    required_health = ('droppedRecords', 'encodingFailures', 'writeFailures', 'rotationFailures')
+    if not isinstance(health, dict) or any(type(health.get(key)) is not int or health[key] < 0 for key in required_health):
+        reasons.append('app_capture_health_unavailable')
+        health = {}
+    elif any(value for value in health.values() if type(value) is int):
+        reasons.append('app_capture_loss')
+    launches = {row.get('context', {}).get('launchID', '').lower() for row in app.get('records', []) if isinstance(row, dict) and isinstance(row.get('context'), dict)}
+    if not status.get('launchID') or launches != {str(status['launchID']).lower()}:
+        reasons.append('app_health_launch_unverified')
+    if status.get('stale', True) or status.get('writerStale', True):
+        reasons.append('app_capture_health_stale')
+    if backend.get('unavailable'):
+        reasons.append('backend_reader_unavailable')
+    if backend.get('selectionIncomplete'):
+        reasons.append('backend_capture_or_selection_incomplete')
+    if not groups:
+        reasons.append('no_linked_tool_events')
+    tools = list(groups.values())[:64]
+    if len(groups) > len(tools):
+        reasons.append('tool_output_limit')
+    for entry in tools:
+        entry['coverage'] = {'appObserved': bool(entry['appEvents']), 'backendObserved': bool(entry['backendEvents'])}
+        if not all(entry['coverage'].values()) and 'unpaired_tool_events' not in reasons:
+            reasons.append('unpaired_tool_events')
+    report = {
+        'schemaVersion': 1, 'interactionID': interaction, **({'toolCallID': tool} if tool else {}),
+        'incomplete': bool(reasons), 'incompleteReasons': reasons,
+        'clockNote': 'Keep each source sequence and process-local duration; timestamps do not establish a shared monotonic clock.',
+        'appPage': {key: app[key] for key in ('hasMore', 'nextCursor', 'warnings', 'omittedWarningCount', 'unavailable') if key in app},
+        'backendPage': {key: backend[key] for key in ('matches', 'shown', 'omittedRecords', 'omittedRuns', 'selectionIncomplete', 'unavailable') if key in backend},
+        'appCapture': {key: status[key] for key in ('launchID', 'generatedAt', 'stale', 'writerStale', 'health') if key in status},
+        'snapshotMayRaceActiveWriters': True,
+        'interactionEvents': general, 'tools': tools, 'omittedTools': len(groups) - len(tools), 'outputOmittedEvents': 0,
+    }
+    def size():
+        return len(json.dumps(report, separators=(',', ':')).encode())
+    # The source readers own pagination. Trimming here is explicit, never a pass.
+    while size() > max_bytes:
+        candidates = [report['interactionEvents'], *[e[k] for e in tools for k in ('appEvents', 'backendEvents')]]
+        largest = max(candidates, key=len)
+        if not largest:
+            raise ValueError('output metadata exceeds bound')
+        largest.pop()
+        report['outputOmittedEvents'] += 1
+        if 'output_byte_limit' not in reasons:
+            reasons.append('output_byte_limit')
+        report['incomplete'] = True
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--interaction', required=True)
+    parser.add_argument('--tool-call')
+    parser.add_argument('--app-root', type=Path, default=Path.home() / 'Library/Application Support/MacVoiceCompanion/Diagnostics')
+    parser.add_argument('--backend-directory', type=Path, required=True)
+    parser.add_argument('--max-bytes', type=int, default=65536)
+    args = parser.parse_args()
+    try:
+        interaction = identifier(args.interaction)
+        tool = identifier(args.tool_call) if args.tool_call else None
+        if not 4096 <= args.max_bytes <= 65536:
+            raise ValueError('invalid output bound')
+        app_command = [sys.executable, str(ROOT / 'scripts/diagnostics.py'), 'timeline', '--root', str(args.app_root), '--interaction', interaction, '--limit', '200', '--max-bytes', '65536']
+        backend_command = [sys.executable, str(BACKEND / 'scripts/diagnostics.py'), '--directory', str(args.backend_directory), 'inspect', '--interaction', interaction, '--limit', '400']
+        if tool:
+            app_command += ['--tool', tool]
+            backend_command += ['--tool-call', tool]
+        status_command = [sys.executable, str(ROOT / 'scripts/diagnostics.py'), 'status', '--root', str(args.app_root)]
+        report = join_reports(interaction, read_inspector(app_command), read_inspector(backend_command), app_status=read_inspector(status_command), tool=tool, max_bytes=args.max_bytes)
+        print(json.dumps(report, separators=(',', ':')))
+    except ValueError:
+        parser.exit(2, 'Invalid trace selector or output bound.\n')
+
+
+if __name__ == '__main__':
+    main()
