@@ -30,6 +30,38 @@ final class BoundedSpeechPhrasePlannerTests: XCTestCase {
         XCTAssertEqual(segmenter.complete(finalText: "Yes. I can help you.").map(\.text), ["I can help you."])
         XCTAssertTrue(segmenter.complete(finalText: "Yes. I can help you.").isEmpty)
     }
+    func testFirstForcedPhraseStartsAt160ScalarsAndRetainsSubstantialTail() {
+        var segmenter = SpeechTextSegmenter(policy: .boundedClauses)
+        let prefix = String(repeating: "word ", count: 31) // 154 stable scalars after trimming
+        XCTAssertTrue(segmenter.append(prefix).isEmpty)
+        XCTAssertTrue(segmenter.append("word ").isEmpty) // 159: do not cut too early
+        let first = segmenter.append("word ") // 164, not 240
+        XCTAssertEqual(first.map(\.boundary), [.forcedContinuation])
+        XCTAssertEqual(first.first?.text, String(repeating: "word ", count: 24).trimmingCharacters(in: .whitespaces))
+        XCTAssertTrue(segmenter.append(String(repeating: "word ", count: 30)).isEmpty,
+                      "Only the initial phrase uses shorter lookahead")
+        let finalText = segmenter.sourceText
+        let tail = segmenter.complete(finalText: finalText)
+        XCTAssertEqual((first + tail).map(\.text).joined(separator: " "), finalText.trimmingCharacters(in: .whitespaces))
+        XCTAssertGreaterThanOrEqual(tail.last!.text.unicodeScalars.count, 40)
+        assertBounded(first + tail)
+    }
+    func testCompleteSentencesStillTakePriorityAndDoNotEnableLaterEarlyCuts() {
+        var segmenter = SpeechTextSegmenter(policy: .boundedClauses)
+        let sentence = segmenter.append("A complete first sentence. ")
+        XCTAssertEqual(sentence.map(\.boundary), [.sentence])
+        XCTAssertTrue(segmenter.append(String(repeating: "word ", count: 40)).isEmpty)
+        let tail = segmenter.complete(finalText: segmenter.sourceText)
+        assertBounded(sentence + tail)
+    }
+    func testEarlierCutStillHoldsUnstableURLsDecimalsAndCode() {
+        let prefix = String(repeating: "word ", count: 29)
+        for token in ["https://example.org/long/path", "1234567890123456789.5", "```private-code"] {
+            var segmenter = SpeechTextSegmenter(policy: .boundedClauses)
+            XCTAssertTrue(segmenter.append(prefix + token).isEmpty,
+                          "An incomplete token must not satisfy the earlier cut: \(token)")
+        }
+    }
     func testBoundedLookaheadAndFinalRebalancingPreserveAllWords() {
         let text = Array(repeating: "we keep every word connected", count: 10).joined(separator: " ")
         var streamed = SpeechTextSegmenter(policy: .boundedClauses)

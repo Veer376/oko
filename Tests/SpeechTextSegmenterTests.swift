@@ -22,14 +22,15 @@ final class SpeechTextSegmenterTests: XCTestCase {
                        ["Entire response."])
     }
 
-    func testAdaptivePartialBufferStopsAtWordBoundary() {
+    func testAdaptivePartialBufferStopsAtWordBoundary() throws {
         var segmenter = SpeechTextSegmenter()
         _ = segmenter.append("A useful longer phrase with enough words that we can speak before punctuation arrives from the model")
-        let phrase = segmenter.flushAtWordBoundary()
-        XCTAssertNotNil(phrase)
-        XCTAssertFalse(phrase!.naturalBoundary)
-        XCTAssertFalse(phrase!.text.hasSuffix("model"))
-        XCTAssertEqual(segmenter.complete(finalText: segmenter.sourceText).last?.text, "model")
+        let phrase = try XCTUnwrap(segmenter.flushAtWordBoundary())
+        XCTAssertFalse(phrase.naturalBoundary)
+        XCTAssertFalse(phrase.text.hasSuffix("model"))
+        let remainder = segmenter.complete(finalText: segmenter.sourceText)
+        XCTAssertEqual(([phrase] + remainder).map(\.text).joined(separator: " "), segmenter.sourceText,
+                       "Formatting may hold another word, but completion must neither drop nor replay it")
     }
 
     func testSkipsFencedCodeAndDoesNotSpeakRawURLs() {

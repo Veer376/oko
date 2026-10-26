@@ -9,6 +9,7 @@ struct BoundedSpeechPhrasePlanner {
     private var accepted = ""
     private var pending = ""
     private var completed = false
+    private var emittedAny = false
 
     mutating func update(source: String, final: Bool) -> [SpeechPhrase] {
         guard !completed else { return [] }
@@ -42,6 +43,7 @@ struct BoundedSpeechPhrasePlanner {
 
     private mutating func extract(final: Bool) -> [SpeechPhrase] {
         var result = [SpeechPhrase]()
+        defer { emittedAny = emittedAny || !result.isEmpty }
         while true {
             pending = pending.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !pending.isEmpty else { break }
@@ -64,9 +66,13 @@ struct BoundedSpeechPhrasePlanner {
             if let clause {
                 result.append(take(through: clause, boundary: .clause)); continue
             }
-            // Buffer textual lookahead, never a larger inference input. At
-            // completion use known remaining length to avoid a one-word tail.
-            guard final || length >= Self.maximumScalars * 2 else { break }
+            // Start an unpunctuated answer earlier, retaining at least 40
+            // scalars beyond the bounded first phrase to avoid a tiny tail.
+            // Later phrases retain the full lookahead for continuity. Token
+            // stability, sentence/clause preference and final rebalancing stay
+            // unchanged; this never increases the model input size.
+            let lookahead = !emittedAny && result.isEmpty ? Self.maximumScalars + 40 : Self.maximumScalars * 2
+            guard final || length >= lookahead else { break }
             let chunks = Int(ceil(Double(length) / Double(Self.payloadScalars)))
             let target = final && chunks == 2 ? Int(ceil(Double(length) / 2)) : Self.payloadScalars
             let candidates = scan.filter {

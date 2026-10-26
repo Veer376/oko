@@ -40,6 +40,7 @@ enum SpeechFailure: Error, Equatable {
 /// Ordered text-to-audio boundary shared by local inference and remote speech.
 @MainActor
 protocol SpeechTextSession: AnyObject {
+    func setDiagnosticContext(_ context: DiagnosticContext?)
     /// Optional model preparation; sends no speech text and opens no audio device.
     func prepare() async throws
     func send(_ phrase: SpeechPhrase, flush: Bool) async throws
@@ -50,6 +51,7 @@ protocol SpeechTextSession: AnyObject {
 }
 
 extension SpeechTextSession {
+    func setDiagnosticContext(_ context: DiagnosticContext?) {}
     func send(_ text: String, flush: Bool) async throws {
         try await send(SpeechPhrase(text: text, boundary: .final), flush: flush)
     }

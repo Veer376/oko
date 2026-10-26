@@ -10,6 +10,7 @@ private enum SpeechCommand: Sendable {
 /// A new PTT press invalidates all callbacks before stopping old playback.
 @MainActor
 final class SpeechCoordinator {
+    private let diagnostics: DiagnosticStore
     private let makeProvider: @MainActor () -> any SpeechStreamingProvider
     private let makePlayer: @MainActor (
         @escaping @MainActor (Bool) -> Void,
@@ -56,8 +57,10 @@ final class SpeechCoordinator {
         onPlaying: @escaping @MainActor (Bool) -> Void,
         onWarning: @escaping @MainActor (String?) -> Void,
         onFinished: @escaping @MainActor () -> Void = {},
-        firstAudioWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+        firstAudioWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+        diagnostics: DiagnosticStore = .shared
     ) {
+        self.diagnostics = diagnostics
         self.makeProvider = makeProvider
         self.makePlayer = makePlayer
         self.onPlaying = onPlaying
@@ -73,7 +76,7 @@ final class SpeechCoordinator {
         turnID = id
         diagnosticContext = context; diagnosticContext?.playbackID = id
         diagnostic("synthesisStarted", outcome: .started)
-        if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
+        if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
         let provider = makeProvider()
         firstAudioTimeout = provider.firstAudioTimeout
         text = SpeechTextSegmenter(policy: provider.segmentationPolicy)
@@ -93,15 +96,18 @@ final class SpeechCoordinator {
                     return
                 }
                 session = sink
+                sink.setDiagnosticContext(diagnosticContext)
                 diagnostic("synthesisConnected")
                 if preload {
                     try await sink.prepare()
                     guard turnID == id, !Task.isCancelled else { return }
+                    diagnostic("speechPreparationCompleted")
                 }
                 for await command in stream {
                     guard turnID == id, !Task.isCancelled else { break }
                     switch command {
                     case .phrase(let phrase, let flush):
+                        if flush { diagnostic("speechFirstPhraseSendStarted") }
                         try await sink.send(phrase, flush: flush)
                     case .complete:
                         try await sink.finish()
@@ -169,6 +175,7 @@ final class SpeechCoordinator {
         for phrase in phrases {
             let isFirst = !firstPhraseSent
             firstPhraseSent = true
+            if isFirst { diagnostic("speechFirstPhraseReady", bytes: phrase.text.utf8.count) }
             // The first sentence forces prompt audio; later phrases use the
             // provider's continuity schedule until final completion.
             input?.yield(.phrase(phrase, flush: isFirst))
@@ -188,7 +195,7 @@ final class SpeechCoordinator {
         guard turnID == id else { return }
         if !receivedAudio {
             diagnostic("speechFirstAudio", bytes: pcm.count)
-            if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
+            if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
         }
         receivedAudio = true
         firstAudioTimer?.cancel()
@@ -258,7 +265,7 @@ final class SpeechCoordinator {
         case .localSynthesis: code = 8
         }
         if let diagnosticContext {
-            DiagnosticStore.shared.emit("speechFailureClassified", subsystem: .speech, context: diagnosticContext,
+            diagnostics.emit("speechFailureClassified", subsystem: .speech, context: diagnosticContext,
                                         details: .init(outcome: .failed, code: code))
         }
         cancel()
@@ -271,7 +278,7 @@ final class SpeechCoordinator {
 
     private func endTurn(completed: Bool) {
         let wasBusy = turnID != nil
-        if let diagnosticContext { DiagnosticStore.shared.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
+        if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: false) }
         turnID = nil
         input?.finish()
         input = nil
@@ -303,7 +310,7 @@ final class SpeechCoordinator {
     }
     private func diagnostic(_ name: String, outcome: DiagnosticOutcome? = nil, bytes: Int? = nil) {
         guard let context = diagnosticContext else { return }
-        DiagnosticStore.shared.emit(name, subsystem: .speech, context: context,
+        diagnostics.emit(name, subsystem: .speech, context: context,
                                     details: .init(outcome: outcome, byteCount: bytes, running: playbackActive))
     }
 }

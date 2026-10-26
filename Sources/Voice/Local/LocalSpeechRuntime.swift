@@ -4,6 +4,7 @@ import Foundation
 /// returns it warm, whereas interruption retires it. Connect itself stays lazy.
 @MainActor
 final class LocalSpeechRuntime {
+    private let diagnostics: DiagnosticStore
     private var configuration: LocalSpeechConfiguration?
     private let idleWait: @MainActor (Double) async throws -> Void
     private var worker: LocalSpeechWorker?
@@ -19,7 +20,9 @@ final class LocalSpeechRuntime {
     private(set) var launches = 0
     var hasWorker: Bool { worker != nil }
 
-    init(idleWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
+    init(idleWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+         diagnostics: DiagnosticStore = .shared) {
+        self.diagnostics = diagnostics
         self.idleWait = idleWait
     }
 
@@ -38,7 +41,8 @@ final class LocalSpeechRuntime {
         guard lease?.id == id, !Task.isCancelled else { throw CancellationError() }
     }
 
-    fileprivate func synthesize(_ phrase: SpeechPhrase, id: UUID, onAudio: @MainActor (Data) async -> Void) async throws {
+    fileprivate func synthesize(_ phrase: SpeechPhrase, id: UUID, context: DiagnosticContext?,
+                                onAudio: @MainActor (Data) async -> Void) async throws {
         try check(id)
         let text = BoundedSpeechPhrasePlanner.inferenceText(phrase)
         guard !text.isEmpty, text.unicodeScalars.count <= BoundedSpeechPhrasePlanner.maximumScalars else {
@@ -46,10 +50,18 @@ final class LocalSpeechRuntime {
         }
         guard let configuration else { throw SpeechFailure.localNotConfigured }
         lease = .synthesizing(id); idleTask?.cancel(); idleTask = nil
+        if let context { diagnostics.emit("localSpeechFirstRequestStarted", subsystem: .speech, context: context) }
         try await ensureReady(id)
         guard ready, let child = worker else { throw SpeechFailure.localSynthesis }
         do {
-            let request = UUID().uuidString
+            let requestID = UUID()
+            let request = requestID.uuidString
+            var requestContext = context
+            requestContext?.connectionID = child.identity
+            requestContext?.rpcID = requestID
+            if let requestContext {
+                diagnostics.emit("localSpeechFirstInferenceDispatchStarted", subsystem: .speech, context: requestContext)
+            }
             try await child.send(try encode(["type": "synthesize", "id": request, "text": text, "boundary": phrase.boundary.rawValue])); try check(id)
             var received = false
             while true {
@@ -62,6 +74,10 @@ final class LocalSpeechRuntime {
                 guard event.type == "audio", let encoded = event.pcm,
                       let pcm = Data(base64Encoded: encoded), !pcm.isEmpty,
                       pcm.count <= 4800, pcm.count.isMultiple(of: 2) else { throw SpeechFailure.invalidAudio }
+                if !received, let requestContext {
+                    diagnostics.emit("localSpeechFirstPacketReceived", subsystem: .speech, context: requestContext,
+                                                details: .init(byteCount: pcm.count))
+                }
                 received = true
                 await onAudio(pcm); try check(id)
                 try await child.send(try encode(["type": "ack", "id": request])); try check(id)
@@ -168,8 +184,8 @@ final class LocalSpeechRuntime {
         }
     }
     private func diagnostic(_ name: String, child: LocalSpeechWorker, running: Bool) {
-        var context = DiagnosticStore.shared.context(); context.connectionID = child.identity
-        DiagnosticStore.shared.emit(name, subsystem: .speech, context: context, details: .init(running: running))
+        var context = diagnostics.context(); context.connectionID = child.identity
+        diagnostics.emit(name, subsystem: .speech, context: context, details: .init(running: running))
     }
     deinit {
         idleTask?.cancel()
@@ -186,6 +202,8 @@ private final class LocalSpeechSession: SpeechTextSession {
     private var finished = false
     private var cancelled = false
     private var sending = false
+    private var diagnosticContext: DiagnosticContext?
+    private var didStartSynthesis = false
 
     init(owner: LocalSpeechRuntime, id: UUID, onAudio: @escaping @MainActor (Data) async -> Void,
          onFinished: @escaping @MainActor () -> Void) {
@@ -198,13 +216,16 @@ private final class LocalSpeechSession: SpeechTextSession {
         catch is CancellationError { throw CancellationError() }
         catch { throw error as? SpeechFailure ?? .localSynthesis }
     }
+    func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
     func send(_ phrase: SpeechPhrase, flush: Bool) async throws {
         guard !cancelled, !finished, !sending else { throw CancellationError() }
         sending = true; defer { sending = false }
         do {
             for part in BoundedSpeechPhrasePlanner.split(phrase.text, boundary: phrase.boundary) {
                 guard !cancelled, !Task.isCancelled else { throw CancellationError() }
-                try await owner.synthesize(part, id: id, onAudio: onAudio)
+                let context = didStartSynthesis ? nil : diagnosticContext
+                didStartSynthesis = true
+                try await owner.synthesize(part, id: id, context: context, onAudio: onAudio)
                 guard !cancelled, !Task.isCancelled else { throw CancellationError() }
             }
         } catch is CancellationError { throw CancellationError() }

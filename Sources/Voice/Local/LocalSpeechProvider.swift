@@ -7,7 +7,7 @@ struct LocalSpeechConfiguration: Sendable, Equatable {
     var arguments: [String] = []
     var requiredModelFiles = ["model.safetensors"]
     var environment: [String: String] = ProcessInfo.processInfo.environment
-    var idleSeconds: Double = 30
+    var idleSeconds: Double = 60
     var loadTimeout: Double = 30
     var chunkTimeout: Double = 15
 

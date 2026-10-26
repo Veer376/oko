@@ -49,7 +49,7 @@ final class LocalSpeechRuntimeTests: XCTestCase {
     func testPreparationLoadsWithoutSynthesisAndReusesUntilIdleExpiry() async throws {
         var deadline: CheckedContinuation<Void, Never>?
         let (provider, root) = try setup(idleWait: { seconds in
-            XCTAssertEqual(seconds, 30)
+            XCTAssertEqual(seconds, 60)
             await withCheckedContinuation { deadline = $0 }
         })
         var packets = 0
@@ -117,7 +117,7 @@ final class LocalSpeechRuntimeTests: XCTestCase {
     func testOrderedStreamingWarmReuseAndIdleUnload() async throws {
         var deadline: CheckedContinuation<Void, Never>?
         let (provider, root) = try setup(idleWait: { seconds in
-            XCTAssertEqual(seconds, 30)
+            XCTAssertEqual(seconds, 60)
             await withCheckedContinuation { deadline = $0 }
         })
         var bytes = 0
