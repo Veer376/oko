@@ -305,8 +305,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             refreshOverlay()
         }
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
-            guard let self, let request = recordingContext.take(id) else { return }
-            acceptVoiceTranscript(text, request: request)
+            self?.receiveVoiceTranscript(text, recordingID: id)
         }
         let controller: any VoiceInteractionHandling
         switch selectedProvider {
@@ -344,6 +343,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     #if DEBUG
     /// Exercise the production shortcut callbacks without registering global keys.
     func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
+    func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
     #endif
 
     override init() {
@@ -410,6 +410,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
         let invocationID = UUID()
+        let instructions = CompanionInstructionContext.recording(shortcut: !manualRecording,
+            panelVisible: sidePanel.isVisible, speechProvider: selectedSpeechProvider)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
         let context = attachWindowContext ? InvocationContextLease(source: source, store: panelComposer.contextStore) { [weak self] attachment, error in
             guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID,
@@ -437,7 +439,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         isRecordingHeld = true
         voice.press()
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
-            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace)
+            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions)
         } else { context?.discard() }
         holdLimitTask?.cancel()
         holdLimitTask = Task { [weak self] in
@@ -578,6 +580,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
         }
     }
+    private func receiveVoiceTranscript(_ text: String, recordingID: UUID) {
+        guard let request = recordingContext.take(recordingID) else { return }
+        acceptVoiceTranscript(text, request: request)
+    }
+
     private func acceptVoiceTranscript(_ text: String, request: RecordingContextBinding.Request) {
         voiceSubmissionTask = Task { [weak self] in
             guard let self else { request.context?.discard(); return }
@@ -607,12 +614,13 @@ final class AppCoordinator: NSObject, ObservableObject {
                     }
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
                         attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
-                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
+                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy,
+                        instructions: request.instructions) {
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             } else if let submitted = agent.submit(text, trace: request.trace,
-                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy) {
+                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy, instructions: request.instructions) {
                 transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
         }

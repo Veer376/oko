@@ -40,6 +40,7 @@ enum CodexTimelineProjection {
                     }
                     continue
                 }
+                if CompanionInstructions.isResponseInput(text) { continue }
                 if text.hasPrefix(legacyControlMetadataPrefix),
                    let data = text.dropFirst(legacyControlMetadataPrefix.count).data(using: .utf8),
                    let runtime = try? JSONDecoder().decode(CodexJSON.self, from: data) {

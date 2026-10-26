@@ -1,6 +1,6 @@
 import Foundation
 
-enum SpeechProviderChoice: String, CaseIterable, Identifiable {
+enum SpeechProviderChoice: String, CaseIterable, Identifiable, Sendable {
     case elevenLabs, chatterbox, kokoro, chatterboxNano
     var id: String { rawValue }
     var title: String {

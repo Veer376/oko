@@ -53,10 +53,12 @@ final class RecordingContextBinding {
         let invocationID: UUID
         let context: InvocationContextLease?
         let trace: InteractionTraceSession?
+        let instructions: CompanionInstructionContext
     }
     private var request: Request?
-    func bind(_ recordingID: UUID, invocationID: UUID, context: InvocationContextLease?, trace: InteractionTraceSession?) {
-        cancel(); request = .init(recordingID: recordingID, invocationID: invocationID, context: context, trace: trace)
+    func bind(_ recordingID: UUID, invocationID: UUID, context: InvocationContextLease?, trace: InteractionTraceSession?,
+              instructions: CompanionInstructionContext = .init()) {
+        cancel(); request = .init(recordingID: recordingID, invocationID: invocationID, context: context, trace: trace, instructions: instructions)
     }
     func take(_ recordingID: UUID) -> Request? {
         guard request?.recordingID == recordingID else { return nil }

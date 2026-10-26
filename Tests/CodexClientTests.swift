@@ -26,6 +26,45 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testSharedDeveloperInstructionsAndPerInputVoiceResetReuseThePreparedThread() async throws {
+        let config = settings(), client = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        let thread = try await client.prepare(conversation: conversation)
+        let prepared = try await client.configuration()["requests"].array
+        XCTAssertFalse(prepared.contains { $0["method"].string == "turn/start" })
+        let voice = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: .kokoro)
+        _ = try await client.run(prompt: "Voice question", threadID: thread, conversationID: conversation.id, instructions: voice) { _ in }
+        _ = try await client.run(prompt: "Typed question", threadID: thread, conversationID: conversation.id) { _ in }
+        let requests = try await client.configuration()["requests"].array
+        let starts = requests.filter { $0["method"].string == "thread/start" }
+        XCTAssertEqual(starts.count, 1)
+        XCTAssertEqual(starts.first?["params"]["developerInstructions"].string, CompanionInstructions.general)
+        let turns = requests.filter { $0["method"].string == "turn/start" }
+        XCTAssertEqual(turns.count, 2)
+        XCTAssertEqual(turns[0]["params"]["input"].array[1], try CompanionInstructions.responseInput(for: voice))
+        XCTAssertEqual(turns[1]["params"]["input"].array[1], try CompanionInstructions.responseInput(for: .init()))
+        let history = try await client.readHistory(threadID: thread)
+        XCTAssertEqual(history.filter { $0.kind == .user }.map(\.text), ["Voice question", "Typed question"])
+        await client.close()
+    }
+
+    func testResumedThreadGetsSharedRulesAndSteeringCarriesAnIndependentResponseContext() async throws {
+        let client = CodexClient(settings: settings()), events = CodexTestEvents(), runID = UUID()
+        let voice = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: .chatterbox)
+        let running = Task { try await client.run(prompt: "hold", threadID: "existing", runID: runID, instructions: voice) { await events.record($0) } }
+        for _ in 0..<200 { if await events.threads.count == 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
+        try await client.steer(runID: runID, expectedTurnID: "turn-1", inputID: UUID(), prompt: "inspect-steer",
+                               scene: nil, additionalScenes: [], attachments: [], skills: [], workspace: settings().scratch) {}
+        _ = try await running.value
+        let requests = try await client.configuration()["requests"].array
+        let resume = try XCTUnwrap(requests.first { $0["method"].string == "thread/resume" })
+        XCTAssertEqual(resume["params"]["developerInstructions"].string, CompanionInstructions.general)
+        let steer = try XCTUnwrap(requests.first { $0["method"].string == "turn/steer" })
+        XCTAssertEqual(steer["params"]["input"].array[1], try CompanionInstructions.responseInput(for: .init()))
+        XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 1)
+        await client.close()
+    }
+
     func testSteeringUsesExpectedTurnAndDoesNotStartAnotherTurn() async throws {
         let client = CodexClient(settings: settings()), events = CodexTestEvents(), runID = UUID(), inputID = UUID()
         let running = Task { try await client.run(prompt: "hold", threadID: nil, runID: runID) { await events.record($0) } }
@@ -241,11 +280,12 @@ final class CodexClientTests: XCTestCase {
             imageWidth: 1600, imageHeight: 1200, imagePath: "/private/tmp/original-scene.png")
         let result = try await client.run(prompt: "inspect-input", threadID: nil, scene: .captured(scene)) { _ in }
         let input = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
-        XCTAssertEqual(input.count, 3)
+        XCTAssertEqual(input.count, 4)
         XCTAssertEqual(input[0]["text"].string, "inspect-input")
-        XCTAssertTrue(input[1]["text"].string?.contains(scene.id.uuidString) == true)
-        XCTAssertEqual(input[2]["type"].string, "localImage")
-        XCTAssertEqual(input[2]["path"].string, scene.imagePath)
+        XCTAssertEqual(input[1], try CompanionInstructions.responseInput(for: .init()))
+        XCTAssertTrue(input[2]["text"].string?.contains(scene.id.uuidString) == true)
+        XCTAssertEqual(input[3]["type"].string, "localImage")
+        XCTAssertEqual(input[3]["path"].string, scene.imagePath)
         await client.close()
     }
     func testTurnFreezesTwoScenePairsAlongsideImageAndFileInputs() async throws {
@@ -258,7 +298,7 @@ final class CodexClientTests: XCTestCase {
             additionalScenes: [second], attachments: [image, file]) { _ in }
         let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
         XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")])] +
-            CodexAttachment.inputItems([image, file]) + first.inputItems + second.inputItems)
+            [try CompanionInstructions.responseInput(for: .init())] + CodexAttachment.inputItems([image, file]) + first.inputItems + second.inputItems)
         XCTAssertEqual(inputs.filter { $0["type"].string == "localImage" }.compactMap { $0["path"].string },
             [image.path, "/private/tmp/explicit-window.png", "/private/tmp/voice-window.png"])
         let rows = try await client.readHistory(threadID: result.1)
@@ -281,7 +321,7 @@ final class CodexClientTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: config.home.path))
         let result = try await client.run(prompt: "inspect-input", threadID: nil) { _ in }
         let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
-        XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")])])
+        XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")]), try CompanionInstructions.responseInput(for: .init())])
         await client.close()
     }
 
@@ -375,9 +415,9 @@ final class CodexClientTests: XCTestCase {
         let file = CodexAttachment(id: UUID(), name: "clip.mp4", path: "/private/tmp/clip.mp4", kind: .file, createdAt: Date())
         let result = try await client.run(prompt: "inspect-input", threadID: nil, attachments: [image, file]) { _ in }
         let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
-        XCTAssertEqual(inputs.count, 3)
-        XCTAssertEqual(inputs[2], .object(["type": .string("localImage"), "path": .string(image.path)]))
-        let metadata = try XCTUnwrap(inputs[1]["text"].string)
+        XCTAssertEqual(inputs.count, 4)
+        XCTAssertEqual(inputs[3], .object(["type": .string("localImage"), "path": .string(image.path)]))
+        let metadata = try XCTUnwrap(inputs[2]["text"].string)
         XCTAssertTrue(metadata.hasPrefix(CodexAttachment.metadataPrefix))
         let decoded = try JSONDecoder().decode([CodexAttachment].self, from: Data(metadata.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
         XCTAssertEqual(decoded, [image, file])
@@ -428,10 +468,11 @@ final class CodexClientTests: XCTestCase {
         XCTAssertFalse(skills[1].enabled)
         let result = try await client.run(prompt: "inspect-input", threadID: nil, skills: [skills[0]], workspace: config.scratch) { _ in }
         let input = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
-        XCTAssertEqual(input, [.object(["type": .string("text"), "text": .string("inspect-input")]), skills[0].input])
+        XCTAssertEqual(input, [.object(["type": .string("text"), "text": .string("inspect-input")]), try CompanionInstructions.responseInput(for: .init()), skills[0].input])
         let followup = try await client.run(prompt: "inspect-input", threadID: result.1) { _ in }
         let next = try JSONDecoder().decode([CodexJSON].self, from: Data(followup.0.utf8))
-        XCTAssertEqual(next.count, 1)
+        XCTAssertEqual(next.count, 2)
+        XCTAssertFalse(next.contains { $0["type"].string == "skill" })
         await client.close()
     }
 

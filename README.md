@@ -32,6 +32,7 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
 - [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
 - [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
+- [Companion instruction assembly and voice/provider scope](docs/COMPANION_INSTRUCTIONS.md)
 - [Current notch, conversation panel, settings and acceptance](docs/NOTCH_PANEL.md)
 - [Historical Paper & Ink implementation record](docs/SIDE_PANEL.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)

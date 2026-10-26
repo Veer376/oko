@@ -24,6 +24,7 @@
 		1DB42FC74528DC0687A04B77 /* GroqTranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F2857206EC9D07090A5834 /* GroqTranscriptionProvider.swift */; };
 		1DE7E4BA9271E405121386F7 /* DiagnosticStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711302B6A15C249F5A74C671 /* DiagnosticStore.swift */; };
 		1F17C76D28028CD41708FB65 /* local_tts_worker.py in Resources */ = {isa = PBXBuildFile; fileRef = ACB3096B38B476B34102CB1F /* local_tts_worker.py */; };
+		250640ED4E77338D5E19E263 /* CompanionInstructionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13AAE9B5DAF708A24220DFC /* CompanionInstructionTests.swift */; };
 		2C965CCE57055DD0A2046D0E /* SidePanelTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57381E01579465C5108091FB /* SidePanelTokens.swift */; };
 		2EF98131306D7ECFF54CEBB6 /* CodexClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBDAC8DB52C9157DC7603A75 /* CodexClient.swift */; };
 		2F3514C64C944AACACEF02D9 /* MicrophoneAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D401752E8117B1F076002FF /* MicrophoneAudioEngine.swift */; };
@@ -55,6 +56,7 @@
 		5D5D0C82A50E4CD0B81EF68D /* ComputerUseTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1DC7EA27E52F813046E917 /* ComputerUseTransport.swift */; };
 		5ED0FD8638E67C29EAF2E3C3 /* CompanionIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */; };
 		5FCD6811EC1A4B11ECA2F51F /* WorkspaceLifecycleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8216397255B36EE27F7F30A5 /* WorkspaceLifecycleMonitor.swift */; };
+		5FE8C315BCCFCD8CEDE17E72 /* CompanionInstructions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C39FB0C4685C4AC7D2B7DB04 /* CompanionInstructions.swift */; };
 		60CD9A6985C9D891CCF6791B /* SceneCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A32C9795811B4CACE449F25 /* SceneCaptureTests.swift */; };
 		644BFC0D317AF27811DC0B8B /* CodexTimelineReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F285133D1F52E28C449BABAB /* CodexTimelineReducer.swift */; };
 		64649A3CD49768A56D35C894 /* test_diagnostics_cli.py in Resources */ = {isa = PBXBuildFile; fileRef = 044A27309DD41854BA5305BA /* test_diagnostics_cli.py */; };
@@ -253,6 +255,7 @@
 		BEDCBC78DE6E8C64DABC5FC1 /* local_speech_protocol.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = local_speech_protocol.py; sourceTree = "<group>"; };
 		C030DD93AF85F90EC41E3199 /* NanoSpeechProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NanoSpeechProvider.swift; sourceTree = "<group>"; };
 		C36951DB6BB4CBF689D1946E /* SceneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneCapture.swift; sourceTree = "<group>"; };
+		C39FB0C4685C4AC7D2B7DB04 /* CompanionInstructions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionInstructions.swift; sourceTree = "<group>"; };
 		C4DC61836C8E83E59D2377A2 /* SidePanelNativeComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelNativeComposer.swift; sourceTree = "<group>"; };
 		C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIntegrationTests.swift; sourceTree = "<group>"; };
 		C665648B6A8D2782EEFD43E1 /* MoonshineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonshineTests.swift; sourceTree = "<group>"; };
@@ -268,6 +271,7 @@
 		DB6CC68A7040C58EF1837A92 /* MicrophoneCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneCaptureTests.swift; sourceTree = "<group>"; };
 		DC562779DF8D45CF5047C1F2 /* DiagnosticStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticStoreTests.swift; sourceTree = "<group>"; };
 		E02548DE128475A2F244B105 /* VoiceToAgentIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceToAgentIntegrationTests.swift; sourceTree = "<group>"; };
+		E13AAE9B5DAF708A24220DFC /* CompanionInstructionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionInstructionTests.swift; sourceTree = "<group>"; };
 		E3C94D5CB8D18C2F91065F75 /* ElevenLabsSpeechProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsSpeechProvider.swift; sourceTree = "<group>"; };
 		E533E91EE3A0E4B75374D5BD /* VoiceCaptureLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycleTests.swift; sourceTree = "<group>"; };
 		E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacVoiceCompanionApp.swift; sourceTree = "<group>"; };
@@ -310,6 +314,7 @@
 				7B8A852E6EF4F62FC5C34339 /* CodexRuntime.swift */,
 				F285133D1F52E28C449BABAB /* CodexTimelineReducer.swift */,
 				55EAAF9ED6BF9D98A84C48CD /* CodexTransport.swift */,
+				C39FB0C4685C4AC7D2B7DB04 /* CompanionInstructions.swift */,
 			);
 			path = Agent;
 			sourceTree = "<group>";
@@ -424,6 +429,7 @@
 				134C67BFC9C967970D63DFDA /* CodexProtocolTests.swift */,
 				4348D9FBA4EEA6372FC68BCA /* CodexSteeringTests.swift */,
 				69DD5791DFB19BC5C7444C2A /* CodexTimelineTests.swift */,
+				E13AAE9B5DAF708A24220DFC /* CompanionInstructionTests.swift */,
 				C5AC661E629016DF26D26FFA /* CompanionIntegrationTests.swift */,
 				9FF0B1407A3380562DDF9D37 /* ComputerUseBridgeTests.swift */,
 				B8A5362B976C6CE5A7F12408 /* ComputerUseRuntimeSmokeTests.swift */,
@@ -790,6 +796,7 @@
 				0F68D7E299A1D2FA3B2F81CD /* CodexProtocolTests.swift in Sources */,
 				4169F20E9889298A99945AE4 /* CodexSteeringTests.swift in Sources */,
 				A9CAB4AD49B607ADE1E39071 /* CodexTimelineTests.swift in Sources */,
+				250640ED4E77338D5E19E263 /* CompanionInstructionTests.swift in Sources */,
 				5ED0FD8638E67C29EAF2E3C3 /* CompanionIntegrationTests.swift in Sources */,
 				307B0D0CBBB6577E97D5EA31 /* ComputerUseBridgeTests.swift in Sources */,
 				6BCBA1B22F97E6F8DDCE37FE /* ComputerUseRuntimeSmokeTests.swift in Sources */,
@@ -846,6 +853,7 @@
 				644BFC0D317AF27811DC0B8B /* CodexTimelineReducer.swift in Sources */,
 				BB5342380E755B63DEEED7FD /* CodexTransport.swift in Sources */,
 				E0ED565F282FA50218535669 /* CompanionIconButtonStyle.swift in Sources */,
+				5FE8C315BCCFCD8CEDE17E72 /* CompanionInstructions.swift in Sources */,
 				ED2BF59E8F295E3619056BEE /* CompanionIslandModel.swift in Sources */,
 				C32AC21DCBDE48FE35AD76F7 /* CompanionNotchContent.swift in Sources */,
 				E61D13B125B7483841400AE6 /* CompanionSettingsView.swift in Sources */,

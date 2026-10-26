@@ -265,6 +265,8 @@ The signed Debug build was installed and relaunched with explicit user approval.
 
 **Foundation follow-ups:** signed-app acceptance, application instructions, approval UI and richer sanitized diagnostics remain pending. Later source increments delivered window context and the right panel; their own evidence is separate from this foundation record.
 
+**Instruction increment (26 October 2026):** shared Companion rules and per-input voice/conversation style are now implemented. Recording captures the response mode and speech provider; ordinary requests and steering retain their own snapshots. See [instruction ownership, extension points and verification limits](COMPANION_INSTRUCTIONS.md). This supersedes the foundation's pending application-instructions item, without extending its live-acceptance evidence.
+
 **Subsequent context stage:** [SCENE_CAPTURE.md](SCENE_CAPTURE.md) records the implemented window screenshot/recording-ID binding and pending native acceptance. The validation and deployment above describe the earlier Codex foundation build, not proof of screenshot capture or model vision.
 
 

@@ -4,6 +4,18 @@ import XCTest
 
 @MainActor
 final class CodexSteeringTests: XCTestCase {
+    func testSteeringKeepsEachAcceptedInstructionContext() async throws {
+        let worker = SteeringWorker(), agent = session(worker)
+        let voice = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: .kokoro)
+        agent.submit("A")
+        await wait { worker.started == 1 }
+        agent.submit("Voice direction", instructions: voice)
+        agent.submit("Typed direction")
+        await wait { worker.directions.count == 2 }
+        XCTAssertEqual(worker.instructionContexts, [voice, .init()])
+        worker.complete(); await wait { agent.display.phase == .completed }
+        await agent.shutdown()
+    }
     private func session(_ worker: SteeringWorker) -> CodexAgentCoordinator {
         CodexAgentCoordinator(defaults: UserDefaults(suiteName: "Steering." + UUID().uuidString)!, makeWorker: { worker }) { _ in }
     }
@@ -138,6 +150,7 @@ private final class SteeringWorker: CodexRunning {
     var started = 0, acknowledge = true, holdDirection = false, echo = false, stopped = false
     var rejection: CodexAgentError?
     var directions: [String] = [], targets: [String] = []
+    var instructionContexts: [CompanionInstructionContext] = []
     var delta: (@MainActor (String) -> Void)?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
     private var answer: CheckedContinuation<(text: String, threadID: String), Error>?
@@ -150,7 +163,8 @@ private final class SteeringWorker: CodexRunning {
         if acknowledge { content?(.turnStarted("turn-\(started)")) }; onWorking()
         return try await withCheckedThrowingContinuation { answer = $0 }
     }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDispatched: @escaping @MainActor () -> Void) async throws {
+        instructionContexts.append(instructions)
         directions.append(prompt); targets.append(expectedTurnID); onDispatched()
         if echo { content?(.item(turnID: expectedTurnID, value: .object(["id": .string("server-" + inputID.uuidString), "clientId": .string(inputID.uuidString), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])]), completed: true)) }
         if holdDirection { await withCheckedContinuation { direction = $0 } }

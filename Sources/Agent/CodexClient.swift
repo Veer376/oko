@@ -241,7 +241,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, controlRuntime: String? = nil,
+    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, instructions: CompanionInstructionContext = .init(),
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         if stoppedBeforeStart == runID {
@@ -297,7 +297,7 @@ actor CodexClient {
             await event(.inputSent)
             try check(runID)
             let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
-                (controlRuntime.map { [.object(["type": .string("text"), "text": .string($0)])] } ?? [])
+                [try CompanionInstructions.responseInput(for: instructions)]
             let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             let started = try await rpc("turn/start", .object([
                 "model": .string(settings.selectedModel), "effort": .string(settings.localModel == nil ? selectedEffort.rawValue : "none"),
@@ -439,6 +439,7 @@ actor CodexClient {
         }
         var params: [String: CodexJSON] = ["cwd": .string(key.workspace), "approvalPolicy": .string("never"),
             "sandbox": .string(settings.executionSandbox.threadValue), "model": .string(settings.selectedModel),
+            "developerInstructions": .string(CompanionInstructions.general),
             "modelProvider": .string(settings.providerID)]
         let method: String
         if let thread = key.thread {
@@ -582,7 +583,7 @@ actor CodexClient {
     /// close that turn or silently replay the input as a future turn/start.
     func steer(runID: UUID, expectedTurnID: String, inputID: UUID, prompt: String,
                scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment],
-               skills: [CodexSkill], workspace: URL, onDispatched: @Sendable () async -> Void) async throws {
+               skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(), onDispatched: @Sendable () async -> Void) async throws {
         let connection = epoch
         func checkTarget() throws {
             try check(runID)
@@ -608,7 +609,8 @@ actor CodexClient {
                 throw CodexAgentError.turnFailed("This model does not support images.")
             }
         }
-        let text: [CodexJSON] = prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]
+        let text: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
+            [try CompanionInstructions.responseInput(for: instructions)]
         await onDispatched()
         try checkTarget()
         let response = try await rpc("turn/steer", .object([
