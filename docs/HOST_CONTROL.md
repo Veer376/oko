@@ -4,6 +4,8 @@ Companion and desktop Codex use the separate installed MCP runtime. Historical n
 
 ## Ownership
 
+Compatible idle connections share the helper; the first JavaScript cell acquires controller ownership across calls. Host retirement releases it only after native/browser cleanup. Standalone release tools are excluded in host mode. See [multi-client control](MULTI_CLIENT_CONTROL.md).
+
 The trusted launcher owns an inherited duplex control stream. The MCP process owns `HostAuthority`, its expiring turn lease and retirement state. `Runtime` owns evaluator execution and pending dispatches. Native and browser providers own their exact resource cleanup.
 
 Set `COMPANION_CUA_HOST_FD` to the dedicated inherited descriptor, at least 3. It must be an existing socket or pipe. Invalid configuration fails startup; it never falls back to unmanaged execution. The descriptor is not inherited by evaluator or Chrome connection children. No host-control listener, token file or host credential is exposed through MCP.

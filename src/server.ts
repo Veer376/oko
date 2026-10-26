@@ -3,7 +3,7 @@ import {realpathSync} from 'node:fs';
 import {CuaDriverClient} from 'opensky-cua';
 import {NativeReadiness,nativeQuery} from './native-readiness.js';
 import {controlFailure,errorResult,ControlFailure} from './control-error.js';
-import {DesktopLease} from './desktop-lease.js';
+import {DesktopLease,type DesktopAdmission} from './desktop-lease.js';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -16,60 +16,136 @@ import { nativeDocumentation, toolSchemas, type NativeProvider } from './contrac
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import {readFile,readdir,rm} from 'node:fs/promises';
+import {readFile,readdir,rm,open,lstat} from 'node:fs/promises';
+import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dirname} from 'node:path';
-import {DiagnosticJournal} from './diagnostics.js';
+import {DiagnosticJournal,type DiagnosticEvent} from './diagnostics.js';
 import {HostAuthority} from './host-authority.js';
 import {attachHostChannel,hostDescriptor} from './host-channel.js';
 
 export const tools=[
  {name:'get_status',description:'Read connection, desktop ownership and configured capabilities without input or captured content.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
- {name:'js',description:`Execute JavaScript with persistent bindings and top-level await. ${nativeDocumentation} ${browserDocumentation}`,inputSchema:{type:'object',additionalProperties:false,properties:{code:{type:'string'},title:{type:'string',minLength:1,maxLength:80},timeout_ms:{type:'integer',minimum:1}},required:['code']}},
- {name:'js_reset',description:'Reset the JavaScript kernel and clear bindings. Already-dispatched native work may remain unknown; never replay it.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
+ {name:'js',description:`Execute JavaScript with persistent bindings and top-level await. The first call acquires exclusive control across cells; standalone clients must call release_control when finished. Idle standalone control expires after 60 seconds without a pending call; expiry clears bindings. A busy refusal is not queued or replayed. ${nativeDocumentation} ${browserDocumentation}`,inputSchema:{type:'object',additionalProperties:false,properties:{code:{type:'string'},title:{type:'string',minLength:1,maxLength:80},timeout_ms:{type:'integer',minimum:1}},required:['code']}},
+ {name:'release_control',description:'Finish this standalone control session: retire native/browser work, clear bindings and module roots, and release exclusive desktop control after confirmed cleanup. Call when finished so another connected client can act. The MCP connection remains open.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
+ {name:'js_reset',description:'Reset the JavaScript kernel, clear bindings and release desktop control after confirmed cleanup. Registered module roots survive this reset. Already-dispatched native work may remain unknown; never replay it.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
  {name:'js_add_node_module_dir',description:'Register an absolute node_modules directory for ESM package imports. Directories survive reset. Builtins and modules outside registered roots are unavailable.',inputSchema:{type:'object',additionalProperties:false,properties:{path:{type:'string',minLength:1}},required:['path']}},
- {name:'turn_ended',description:'Compatibility notification that revokes this connection’s active execution. Supplied labels are not authenticated host authority. Active execution is reset; idle bindings remain. Already-dispatched native effects may remain unknown.',inputSchema:{type:'object',additionalProperties:false,properties:{hook_event_name:{type:'string',minLength:1},session_id:{type:'string',minLength:1},turn_id:{type:'string',minLength:1}},required:['hook_event_name','session_id','turn_id']}}
+ {name:'turn_ended',description:'Compatibility notification that revokes this connection’s active execution. Supplied labels are not authenticated host authority. This connection retires its control session and clears bindings after confirmed cleanup. Already-dispatched native effects may remain unknown.',inputSchema:{type:'object',additionalProperties:false,properties:{hook_event_name:{type:'string',minLength:1},session_id:{type:'string',minLength:1},turn_id:{type:'string',minLength:1}},required:['hook_event_name','session_id','turn_id']}}
 ];
-export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJournal,browser?:BrowserProvider,options:{hostControlled?:boolean;hostCleanupTimeoutMs?:number;desktopLease?:DesktopLease;status?:()=>Promise<unknown>;readiness?:NativeReadiness;resetNativeIdentity?:()=>void}={}){
+export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJournal,browser?:BrowserProvider,options:{hostControlled?:boolean;hostCleanupTimeoutMs?:number;controlIdleTimeoutMs?:number;desktopLease?:DesktopLease;status?:()=>Promise<unknown>;readiness?:NativeReadiness;resetNativeIdentity?:()=>void}={}){
  if(options.hostControlled&&typeof provider.revoke!=='function')throw new Error('Host-controlled native provider must acknowledge retirement');
  const runtime=new Runtime(provider,diagnostics,browser);
- let preparation:Promise<void>|undefined;
+ type RequestOwner={phase:'admitting'|'evaluating'|'retiring'|'cleanup_failed';kind:'cell'|'retirement';abort:AbortController;finished:Promise<void>;finish:()=>void;retirement?:Promise<Awaited<ReturnType<Runtime['reset']>>>};
+ let owner:RequestOwner|undefined;
+ let controller:DesktopAdmission|undefined;
+ const compatibilityEnds=new Map<string,Promise<{nativePending:number;cleanup:string;control:string}>>();
+ let idleTimer:NodeJS.Timeout|undefined;
+ const idleMs=options.controlIdleTimeoutMs??60000;
+ if(!Number.isSafeInteger(idleMs)||idleMs<1||idleMs>3600000)throw new Error('Invalid control idle deadline');
+ const clearIdle=()=>{if(idleTimer)clearTimeout(idleTimer);idleTimer=undefined;};
+ const armIdle=()=>{
+  clearIdle();
+  if(!options.hostControlled&&controller&&!owner&&!connectionClosing){
+   idleTimer=setTimeout(()=>{idleTimer=undefined;void retireOwned('control_idle').catch(()=>{});},idleMs);
+   idleTimer.unref();
+  }
+ };
  let connectionClosing=false;
- const authority=options.hostControlled?new HostAuthority(async reason=>{await runtime.retire(({stop:'host_stop',turn_end:'host_turn_end',expired:'host_expired',disconnect:'host_disconnect'} as const)[reason]);await preparation?.catch(()=>{});await runtime.settle();await options.desktopLease?.release();},options.hostCleanupTimeoutMs):undefined;
- const exposedTools=authority?tools.filter(tool=>tool.name!=='turn_ended').map(tool=>tool.name==='get_status'?tool:({...tool,description:tool.description+' Host-controlled mode: include the current host-issued lease with each call. The host alone grants/retires turns.',inputSchema:{...tool.inputSchema,properties:{...tool.inputSchema.properties,lease:{type:'string',pattern:'^[A-Za-z0-9_-]{43}$'}},required:[...(tool.inputSchema.required??[]),'lease']}})) :tools;
+ function reserve(kind:RequestOwner['kind']):RequestOwner{
+  if(connectionClosing&&kind==='cell')throw controlFailure('execution_failed','readiness','Connection is retiring; no work admitted.','reconnect');
+  if(owner)throw owner.phase==='cleanup_failed'
+   ?controlFailure('cleanup_unconfirmed','cleanup','Prior request cleanup is unconfirmed. Reset or host retirement must confirm it before new input.','reconnect','not_dispatched','unconfirmed',{kind:'executing_request',pid:process.pid})
+   :controlFailure('competing_client','readiness','This connection already owns an executing or retiring request. No second request was admitted.','wait_for_owner','not_dispatched','not_required',{kind:'executing_request',pid:process.pid});
+  clearIdle();
+  let finish!:()=>void;const finished=new Promise<void>(resolve=>{finish=resolve;});
+  return owner={phase:kind==='cell'?'admitting':'retiring',kind,abort:new AbortController(),finished,finish};
+ }
+ const cleanupFailure=(error:unknown)=>error instanceof ControlFailure&&error.issue.cleanup==='unconfirmed'?error:controlFailure('cleanup_unconfirmed','cleanup','Exact request cleanup is unconfirmed; retry reset or host retirement without replaying input.','reconnect','unknown','unconfirmed',{kind:'executing_request',pid:process.pid});
+ /** One retirement barrier joins the owning request, including pending admission.
+  * Host Stop clears module authority synchronously even if it joins an MCP reset. */
+ function retireOwned(reason:DiagnosticEvent['reason'],clearModules=true):Promise<Awaited<ReturnType<Runtime['reset']>>>{
+  clearIdle();
+  if(clearModules)runtime.clearModuleDirectories();
+  const current=owner??reserve('retirement');
+  if(current.retirement)return current.retirement;
+  current.phase='retiring';
+  const reset=runtime.reset(reason);current.abort.abort();
+  const retirement=(async()=>{
+   try{
+    const value=await reset;
+    if(current.kind==='cell')await current.finished;
+    await runtime.settle();
+    options.resetNativeIdentity?.();
+    await controller?.release();controller=undefined;
+    if(owner===current)owner=undefined;
+    return value;
+   }catch(error){current.phase='cleanup_failed';throw cleanupFailure(error);}
+   finally{if(current.kind==='retirement')current.finish();}
+  })();
+  current.retirement=retirement;
+  void retirement.catch(()=>{if(current.retirement===retirement)current.retirement=undefined;});
+  return retirement;
+ }
+ const authority=options.hostControlled?new HostAuthority(async reason=>{await retireOwned(({stop:'host_stop',turn_end:'host_turn_end',expired:'host_expired',disconnect:'host_disconnect'} as const)[reason]);},options.hostCleanupTimeoutMs):undefined;
+ const exposedTools=authority?tools.filter(tool=>tool.name!=='turn_ended'&&tool.name!=='release_control').map(tool=>tool.name==='get_status'?tool:({...tool,description:tool.description+' Host-controlled mode: include the current host-issued lease with each call. The host alone grants/retires turns.',inputSchema:{...tool.inputSchema,properties:{...tool.inputSchema.properties,lease:{type:'string',pattern:'^[A-Za-z0-9_-]{43}$'}},required:[...(tool.inputSchema.required??[]),'lease']}})) :tools;
  const server=new Server({name:'companion-computer-use',version:'0.1.0'},{capabilities:{tools:{}}});
  server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:exposedTools}));
  server.setRequestHandler(CallToolRequestSchema,async(request,extra)=>{
   try {
    let args=request.params.arguments??{},authorize:(()=>void)|undefined;
    if(request.params.name==='get_status'){
-    const status={server:'companion-computer-use',host:authority?.status()??{phase:'standalone'},desktop:await options.desktopLease?.status()??{scope:'connection_only'},configuration:await options.status?.()??{}};
+    const status={server:'companion-computer-use',host:authority?.status()??{phase:'standalone'},desktop:await options.desktopLease?.status()??{scope:'connection_only'},request:{phase:owner?.phase??'idle'},control:{owned:!!controller,idleTimeoutMs:options.hostControlled?null:idleMs},configuration:await options.status?.()??{}};
     return {content:[{type:'text',text:JSON.stringify(status)}],structuredContent:status};
    }
    if(authority){
     const {lease,...payload}=args;authorize=()=>authority.assert(lease);authorize();args=payload;
-    if(request.params.name==='turn_ended')throw new Error('Host-controlled turns retire through the host channel');
+    if(request.params.name==='turn_ended'||request.params.name==='release_control')throw new Error('Host-controlled turns retire through the host channel');
    }
    switch(request.params.name){
-    case 'js':{const input=toolSchemas.js.parse(args);try{
-     preparation=(async()=>{
-      await options.desktopLease?.acquire();authorize?.();
-      if(connectionClosing||extra.signal.aborted)throw controlFailure('execution_failed','readiness','Connection retired before cell admission.','reconnect');
+    case 'js':{
+     const input=toolSchemas.js.parse(args),current=reserve('cell');
+     const signal=AbortSignal.any([extra.signal,current.abort.signal]);
+     const admit=()=>{
+      authorize?.();
+      if(connectionClosing||signal.aborted||current.phase==='retiring'||owner!==current)throw controlFailure('execution_failed','readiness','Request retired before evaluation; no work replayed.','reconnect');
+     };
+     try{
+      if(!controller&&options.desktopLease){
+       controller=await options.desktopLease.acquire();admit();
+      }
+      admit();
       if(options.readiness&&await options.readiness.inspect()!=='valid'){
-       // This cell has not reached evaluation. Stop joins this preparation
-       // before releasing desktop ownership, even while renewal is pending.
-       await runtime.retire();authorize?.();if(connectionClosing||extra.signal.aborted)throw new Error('Request cancelled before renewal');
-       await options.readiness.renew();authorize?.();options.resetNativeIdentity?.();
+       await runtime.retire();admit();
+       await options.readiness.renew();admit();options.resetNativeIdentity?.();
        throw controlFailure('native_context_reset','readiness','Native authority renewed. This cell was not evaluated; create fresh bindings and observe again.','fresh_observation');
       }
-     })();
-     try{await preparation;}finally{preparation=undefined;}
-     return await runtime.execute(input.code,input.timeout_ms,extra.signal,authorize);
-    }finally{if(options.desktopLease){try{await runtime.settle();}catch(error){if(error instanceof ControlFailure)throw error;throw controlFailure('cleanup_unconfirmed','cleanup','Pending native replies or cleanup hooks remain unconfirmed. Reconnect retries retirement without replaying input.','reconnect','unknown','unconfirmed');}await options.desktopLease.release();}}}
-    case 'js_reset':{toolSchemas.js_reset.parse(args);const value=await runtime.reset();await runtime.settle();await options.desktopLease?.release();return {content:[{type:'text',text:JSON.stringify(value)}]};}
+      admit();current.phase='evaluating';
+      return await runtime.execute(input.code,input.timeout_ms,signal,authorize);
+     }finally{
+      try{if(controller){
+       if(signal.aborted&&current.phase!=='retiring')await runtime.reset();
+       await runtime.settle();
+       if(signal.aborted&&current.phase!=='retiring'){options.resetNativeIdentity?.();await controller.release();controller=undefined;}
+      }}
+      catch(error){current.phase='cleanup_failed';throw cleanupFailure(error);}
+      finally{
+       if(owner===current&&current.phase!=='retiring'&&current.phase!=='cleanup_failed')owner=undefined;
+       current.finish();armIdle();
+      }
+     }
+    }
+    case 'release_control':{toolSchemas.js_reset.parse(args);await retireOwned('turn_ended');return {content:[],structuredContent:{cleanup:'confirmed',control:'released'}};}
+    case 'js_reset':{toolSchemas.js_reset.parse(args);const value=await retireOwned('reset',false);return {content:[{type:'text',text:JSON.stringify(value)}]};}
     case 'js_add_node_module_dir':{const input=toolSchemas.js_add_node_module_dir.parse(args);await runtime.addModuleDirectory(input.path,authorize);return {content:[{type:'text',text:'Module directory registered'}]};}
-    case 'turn_ended':return {content:[],structuredContent:runtime.turnEnded(toolSchemas.turn_ended.parse(request.params.arguments??{}))};
+    case 'turn_ended':{
+     const event=toolSchemas.turn_ended.parse(request.params.arguments??{}),key=JSON.stringify([event.session_id,event.turn_id]);
+     const previous=compatibilityEnds.get(key);
+     if(previous)return {content:[],structuredContent:{...await previous,duplicate:true,control:'unchanged'}};
+     const ending=(async()=>{runtime.turnEnded(event);await retireOwned('turn_ended');return {nativePending:0,cleanup:'confirmed',control:'released'};})();
+     compatibilityEnds.set(key,ending);if(compatibilityEnds.size>4096)compatibilityEnds.delete(compatibilityEnds.keys().next().value!);
+     return {content:[],structuredContent:await ending};
+    }
     default:throw new Error(`Unknown tool: ${request.params.name}`);
    }
   }catch(error){return errorResult(error);}
@@ -87,9 +163,8 @@ export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJour
   closing=(async()=>{
   try{
    const hostReceipt=await authority?.disconnect();
-   await preparation?.catch(()=>{});
+   if(!authority)await retireOwned('close');
    await runtime.close();
-   await options.desktopLease?.release();
    if(hostReceipt&&hostReceipt.cleanup!=='confirmed')throw new Error('Host retirement unconfirmed');
    process.exitCode=priorExitCode??0;
   }
@@ -103,6 +178,20 @@ export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJour
  };
  server.onclose=()=>void closeRuntime().catch(()=>{});
  return {server,runtime,closeRuntime,authority};
+}
+/** Only the process that registered this exact private marker may remove it. */
+export async function retireConnectionMarker(path:string,identity:{pid:number;release?:string;bootSessionUUID?:string}):Promise<void>{
+ const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+ let before;
+ try{
+  before=await file.stat();
+  if(!before.isFile()||before.uid!==process.getuid?.()||(before.mode&0o077)||before.size>2048)throw new Error('Invalid connection ownership');
+  const record=JSON.parse(await file.readFile('utf8'));
+  if(record.pid!==identity.pid||(identity.release!==undefined&&record.release!==identity.release)||(identity.bootSessionUUID!==undefined&&record.bootSessionUUID!==identity.bootSessionUUID))throw new Error('Connection ownership changed');
+ }finally{await file.close();}
+ const current=await lstat(path);
+ if(current.dev!==before.dev||current.ino!==before.ino||current.mtimeMs!==before.mtimeMs||current.ctimeMs!==before.ctimeMs)throw new Error('Connection ownership changed');
+ await rm(path);
 }
 export async function main(){
  const hostFd=hostDescriptor(process.env.COMPANION_CUA_HOST_FD);
@@ -127,7 +216,7 @@ export async function main(){
  const browser=browserMode==='existing'?new ExtensionBrowserProvider({executablePath:browserPath!,tokenFile:process.env.COMPANION_CUA_EXTENSION_TOKEN_FILE??join(homedir(),'.config','playwright-extension','chrome.env'),workspace:homeDir,profileDirName:process.env.COMPANION_CUA_CHROME_PROFILE,clientName:'Mac Voice Companion'}):browserPath?new IsolatedBrowserProvider({executablePath:browserPath}):undefined;
  const statusClient=new CuaDriverClient({binaryPath,appPath,socket:process.env.COMPANION_CUA_SOCKET,autoStart:false,autoInstall:false,env:{...process.env,CUA_HOME:homeDir}});
  const leasePath=process.env.COMPANION_CUA_DESKTOP_LEASE;
- const desktopLease=leasePath?new DesktopLease(leasePath):undefined;
+ const desktopLease=leasePath?new DesktopLease(leasePath,process.env.COMPANION_CUA_BOOT_SESSION_UUID):undefined;
  const readiness=desktopLease&&process.env.COMPANION_CUA_PROFILE&&process.env.COMPANION_CUA_BOOTSTRAP?new NativeReadiness(process.env.COMPANION_CUA_SOCKET!,process.env.COMPANION_CUA_PROFILE,process.env.COMPANION_CUA_BOOTSTRAP,desktopLease):undefined;
  const {server,closeRuntime,authority}=createServer(provider,diagnostics,browser,{hostControlled:hostFd!==undefined,desktopLease,readiness,resetNativeIdentity:()=>provider.resetRetiredDaemonIdentity(),status:async()=>({release:process.env.COMPANION_CUA_RELEASE??'development',nativeTransport,foregroundPolicy,coordinatePolicy,browser:{mode:browserMode,configured:!!browser,availability:'not_probed'},selectedApps:JSON.parse(process.env.COMPANION_CUA_SELECTED_APPS??'[]'),readiness:process.env.COMPANION_CUA_RELEASE?'bootstrap_verified':'not_probed',authorization:readiness?{lifetime:await readiness.inspect()}:{availability:'not_probed'},permissions:await (readiness?nativeQuery(process.env.COMPANION_CUA_SOCKET!,'authorization_status').then(value=>value.macos_permissions):statusClient.permissionStatus()).then(value=>value?{accessibility:value.accessibility===true,screenRecording:value.screen_recording===true,attribution:'helper'}:{availability:'unknown'}).catch(()=>({availability:'unknown'}))})});
  let hostChannel:ReturnType<typeof attachHostChannel>|undefined;
@@ -136,7 +225,7 @@ export async function main(){
   if(!shutdownPromise){
    shutdownPromise=closeRuntime().then(async()=>{
     await server.close();
-    const marker=process.env.COMPANION_CUA_CONNECTION_MARKER;if(marker)await rm(marker);
+    const marker=process.env.COMPANION_CUA_CONNECTION_MARKER;if(marker)await retireConnectionMarker(marker,{pid:process.pid,release:process.env.COMPANION_CUA_RELEASE,bootSessionUUID:process.env.COMPANION_CUA_BOOT_SESSION_UUID});
    },()=>{process.exitCode=1;}).catch(()=>{
     process.stderr.write('Server shutdown incomplete\n');process.exitCode=1;
    }).finally(()=>hostChannel?.destroy());

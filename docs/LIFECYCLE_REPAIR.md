@@ -1,6 +1,6 @@
 # Expiry, cleanup and recovery repair — 2026-10-20
 
-Status: installed and running after a verified Mac reboot retired the legacy processes. Matching signed helper/runtime release `dc80b091c3ff306308dd` and the signed Companion are active; existing macOS permissions and saved native scope are preserved.
+Initial 20 October rollout: installed after a verified Mac reboot retired legacy processes, using runtime `dc80b091c3ff306308dd`. The 23 October startup repair was installed as `70d89a8261b4fe78b2e3`. Current backend release `5b19125a40e8111d47db` adds [multiple idle connections and exclusive session-level control](MULTI_CLIENT_CONTROL.md), building on the [26 October ownership repair](REQUEST_OWNERSHIP_REPAIR_2026-10-26.md). Existing signed helper identity, macOS permissions and saved native scope are preserved.
 
 ## Ownership and behavior
 
@@ -40,3 +40,21 @@ Matching release `dc80b091c3ff306308dd` is installed. Native authorization is va
 Actual installed Companion acceptance observed a fixture mutation, clicked Companion's Stop, independently confirmed no later mutation, and completed a fresh native request. The sibling fixture remained unchanged, native sessions and unresolved cleanup reached zero, and desktop admission released. The owned disposable fixture was stopped. Evidence: `research/evidence/lifecycle-repair/post-reboot-signed/report.json`. The built-in UI harness operated only Companion's controls; Companion's own `companion_js` performed target mutations. An earlier attempt timed out before the Stop click and is retained as an invalid Stop experiment.
 
 Actual Force Stop and Reconnect buttons have not been separately exercised on this installed GUI build; automated lifecycle cases passed. A later double-click Stop trial produced only a Stop diagnostic, so it does not establish Force Stop. Automatic recovery from a crashed owner remains unavailable when independent native/browser retirement proof is missing. Browser profile repair, authorization popup and stronger shell enforcement remain separate follow-ups. The existing external model proxy was restarted without credential or model-selection changes; no proxy startup service was added.
+
+
+## Previous-boot startup recovery — 23 October 2026
+
+A stale socket left by the 22 October reboot caused bootstrap to connect to a nonexistent listener and emit generic `bootstrap_failure`. The failed JavaScript had not been evaluated. The prior rollout had manually archived reboot-retired records; it did not implement recurring reboot recovery.
+
+Installed release `70d89a8261b4fe78b2e3` now stamps helper receipts, connection markers and desktop admission owners with the kernel boot UUID. Recovery requires owned, validated record types and both filesystem change/modification timestamps before the kernel boot boundary; stamped UUIDs must differ. Legacy records use that conservative timestamp migration rule. A live socket, uncertain liveness, current/mixed ownership or malformed evidence blocks recovery. PID disappearance alone remains insufficient. All eligible records are archived with a private receipt, never silently deleted or replayed.
+
+Bootstrap and the installer share a kernel-released serialization lock and desktop admission. Renewal requires the current parent's exact token/PID/boot. Connection refusal, malformed replies and early EOF return bounded typed `transport_failure` with unconfirmed cleanup over both startup output lanes. The installer preserves saved browser paths and token reference. The actual pre-boot personal socket/PID/receipt/reservation were archived, the previous release/profile were retained, and a fresh signed helper was started with the same saved grants and binary identity.
+
+Verification: 221 Node tests and 98 Python tests passed. Tests cover real stale/listening/EOF sockets, boot migration/refusal, record changes and types, cancellation, process-death serialization release, interrupted archival, delegated renewal and installation failure/refusal. All 28,127 installed runtime inventory hashes match. Two installed MCP/host rounds passed the exact reported browser-list call, Stop during a pending wait, fresh binding recovery and reconnect; final sessions/unresolved cleanup/markers were zero and the desktop gate released. One parser-invalid trial is retained separately: the method's default emission and the explicit write are two valid outputs, not one JSON document.
+
+Evidence: `research/evidence/startup-repair-2026-10-23/`. These transport checks do not establish GUI Reconnect/Force Stop, extension connectivity, existing-tab effects or full reference parity. The Swift app was not rebuilt/restarted for this runtime repair; no input was sent to user applications and no TCC/signing/credential configuration was changed.
+
+
+## Request ownership update — 26 October 2026
+
+Current installed backend `b7b5fbe5643501c15454` has exact acquisition handles, serialized request admission, joined Stop/reset/shutdown, verified reservation removal and explicit installed single-client refusal with bounded blocker metadata. Native expiry renewal still requires exact quiescent retirement and never replays the submitted cell. Companion's source preserves owner metadata and avoids inventing local authority after a foreign pre-admission cleanup refusal. See [scope, validation and rollout](REQUEST_OWNERSHIP_REPAIR_2026-10-26.md). The subsequent [multi-client controller extension](MULTI_CLIENT_CONTROL.md) permits compatible idle connections and retains exclusive session-level control; its rollout and verification are recorded there.

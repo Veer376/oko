@@ -7,7 +7,7 @@ import { methodNames, type NativeMethod } from './contract.js';
 
 const events=['execution_start','execution_end','native_start','native_end','native_receipt','native_step','recovery','revoke','cleanup'] as const;
 const tools=['list_apps','list_windows','get_window_state','click','double_click','right_click','drag','scroll','type_text','press_key','hotkey','set_value','select_text','native_paste','bring_to_front','launch_app','invoke_menu','end_session','close_window','browser_prepare','get_browser_state','browser_click','browser_key','browser_navigate','browser_pointer','browser_type'] as const;
-const reasons=['provider_error','no_dispatch','cancelled','timeout','worker_exit','reset','turn_ended','close','cleanup_failed','cleanup_confirmed','invalid_output','pending_work','worker_timeout','startup_error','evaluation_error','host_stop','host_turn_end','host_expired','host_disconnect'] as const;
+const reasons=['provider_error','no_dispatch','cancelled','timeout','worker_exit','reset','turn_ended','close','cleanup_failed','cleanup_confirmed','invalid_output','pending_work','worker_timeout','startup_error','evaluation_error','host_stop','host_turn_end','host_expired','host_disconnect','control_idle'] as const;
 const decisions=['ineligible_target','identity_unavailable','snapshot_changed','window_changed','incomplete_snapshot','ambiguous_identifier','identity_changed','current_target_unavailable','rebound'] as const;
 const fields=['role','subrole','roleDescription','title','description','value','valueDescription','help','identifier','url','placeholderValue'] as const;
 const enums={code:errorCodes,failurePhase:failurePhases,cleanup:cleanupStates,event:events,method:[...methodNames,'browser'],tool:tools,reason:reasons,decision:decisions,

@@ -5,12 +5,12 @@ description: Observe and operate selected macOS applications and authorized exis
 
 Use the `companion-computer-use` MCP tools for this backend. `get_status` reports the installed release, helper permissions and desktop ownership. This is independent from OpenAI's built-in computer-use tools.
 
-Use `js` for persistent JavaScript, `js_reset` to retire bindings and pending work. Inside Mac Voice Companion the host exposes these as `companion_js` and `companion_js_reset` and supplies turn authority itself.
+Use `js` for persistent JavaScript. For standalone MCP clients, call `release_control` when finished to retire resources and release desktop control while keeping MCP connected. `js_reset` also releases control and clears bindings. Inside Mac Voice Companion the host exposes these as `companion_js` and `companion_js_reset` and supplies turn authority and retirement itself.
 
-Start with `await cua.rewriteDocumentation()` to obtain the installed native and browser contracts. Use `nodeRepl.write(value)` for output and `await nodeRepl.emitImage(bytes)` for images. Bindings persist within this connection until reset or host retirement.
+Start with `await cua.rewriteDocumentation()` to obtain the installed native and browser contracts. Use `nodeRepl.write(value)` for output and `await nodeRepl.emitImage(bytes)` for images. Bindings persist within the control session until release, reset, host retirement or standalone idle expiry (60 seconds without a pending cell).
 
 Native entry points are `cua.getApp(name)`, `cua.listApps()` and `cua.getState()`. Observe the bound target before input. Native app scope is selected in configuration; foreground activation is allowed. Coordinate input remains disabled pending grounding acceptance.
 
 For existing Chrome use `cua.listBrowsers()` and `cua.getBrowser({id:'chrome'})`. Only extension-authorized tabs are available. Use `browser.user.openTabs()` and `browser.user.claimTab(id)` for a borrowed tab. Borrowed tabs cannot be closed. Reset detaches the connection and preserves physical Chrome tabs. A DOM snapshot is a main-document ARIA representation; iframe expansion and arbitrary evaluate are unavailable.
 
-A busy desktop refusal means another cell or uncertain cleanup owns control. Do not remove ownership records or replay uncertain input. Stop/reset fences future input; it does not roll back delivered effects. Use a fresh observation to determine application state after an interruption.
+Compatible connections may remain idle together; one controller owns the desktop across cells. A busy desktop refusal means another controller or uncertain cleanup owns control. Finish or stop that controller from its own client before retrying with fresh observations. Do not remove ownership records or replay uncertain input. Stop/reset fences future input; it does not roll back delivered effects. Use a fresh observation to determine application state after an interruption.

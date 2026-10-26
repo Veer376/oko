@@ -178,8 +178,9 @@ export class Runtime {
   async reset(reason:DiagnosticEvent['reason']='reset'):Promise<{nativePending:number;nativeCleanup:'idle'|'pending'|'failed'}>{this.revoke('Kernel reset; dispatched native effects may be unknown',reason);this.killWorker();this.finish('Kernel reset',true);return {nativePending:this.inFlight.size,nativeCleanup:this.nativeCleanup};}
   /** Host acknowledgement waits for provider retirement AND dispatched replies.
    * This does not prove absence of application effects after delivered input. */
+  clearModuleDirectories():void {this.moduleDirectories=[];}
   async retire(reason:DiagnosticEvent['reason']='reset'):Promise<void>{
-    this.moduleDirectories=[];
+    this.clearModuleDirectories();
     await this.reset(reason);
     let waiter:(()=>void)|undefined;
     const drained=this.inFlight.size?new Promise<void>(resolve=>{waiter=resolve;this.drainWaiters.add(resolve);}):Promise.resolve();

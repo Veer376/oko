@@ -29,10 +29,10 @@ test('competing MCP clients refuse until Stop drains pending input; closing an i
 });
 
 test('renewal refuses the submitted cell, destroys old bindings and permits fresh observation',async t=>{
- const root=await mkdtemp(join(tmpdir(),'renew-mcp-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const root=await mkdtemp(join(tmpdir(),'renew-mcp-'));
  let expired=false,renewed=0,calls=0;
  const f=createServer({async revoke(){},async call(){calls++;return [];}},undefined,undefined,{desktopLease:new DesktopLease(join(root,'lease')),readiness:{async inspect(){return expired?'idle_expired':'valid';},async renew(){renewed++;expired=false;}}});
- const c=new Client({name:'renew-test',version:'1'}),[ct,st]=InMemoryTransport.createLinkedPair();await f.server.connect(st);await c.connect(ct);t.after(async()=>{await c.close();await f.closeRuntime();});
+ const c=new Client({name:'renew-test',version:'1'}),[ct,st]=InMemoryTransport.createLinkedPair();await f.server.connect(st);await c.connect(ct);t.after(async()=>{await c.close();await f.closeRuntime();await rm(root,{recursive:true,force:true});});
  assert.equal((await c.callTool({name:'js',arguments:{code:'let oldBinding=42'}})).isError,undefined);
  expired=true;
  const result=await c.callTool({name:'js',arguments:{code:'await cua.listApps();nodeRepl.write("must not execute")'}});
