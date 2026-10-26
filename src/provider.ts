@@ -72,6 +72,7 @@ export class OpenSkyProvider implements NativeProvider {
     return this.retirement;
   }
   async call(method:NativeMethod,args:Record<string,unknown>,context:DispatchContext):Promise<unknown> {
+    if(method==='list_windows'||method==='get_app_state'&&typeof args.app!=='string')throw new NoDispatchError('Explicit window discovery/binding requires the upstream native provider; no input sent');
     if(this.closed||this.retirementPending||this.retirementFailed||this.current?.retired)throw new NoDispatchError('Native generation fenced; exact native session cleanup is pending or unconfirmed');
     if(context.signal.aborted) throw new NoDispatchError('Session revoked before native dispatch');
     if(this.config.coordinatePolicy==='deny'&&(method==='drag'||(['click','scroll'].includes(method)&&args.x!==undefined)))throw new NoDispatchError('Coordinate input policy refuses this operation before native dispatch');

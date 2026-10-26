@@ -5,7 +5,7 @@ description: Observe and operate selected macOS applications and authorized exis
 
 Use the `companion-computer-use` MCP tools for this backend. `get_status` reports the installed release, helper permissions and desktop ownership. This is independent from OpenAI's built-in computer-use tools.
 
-Use `js` for persistent JavaScript. For standalone MCP clients, call `release_control` when finished to retire resources and release desktop control while keeping MCP connected. `js_reset` also releases control and clears bindings. Inside Mac Voice Companion the host exposes these as `companion_js` and `companion_js_reset` and supplies turn authority and retirement itself.
+Use `js` for persistent JavaScript. For standalone MCP clients, call `release_control` when finished to retire resources and release desktop control while keeping MCP connected. `js_reset` also releases control and clears bindings. Inside Mac Voice Companion the host exposes these as `cua_repl_js` and `cua_repl_js_reset` and supplies turn authority and retirement itself.
 
 Start with `await cua.rewriteDocumentation()` to obtain the installed native and browser contracts. Use `nodeRepl.write(value)` for output and `await nodeRepl.emitImage(bytes)` for images. Bindings persist within the control session until release, reset, host retirement or standalone idle expiry (60 seconds without a pending cell).
 

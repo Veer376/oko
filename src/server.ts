@@ -12,6 +12,7 @@ import {IsolatedBrowserProvider} from './browser-provider.js';
 import {browserDocumentation,type BrowserProvider} from './browser-contract.js';
 import { Runtime } from './runtime.js';
 import { OpenSkyProvider } from './provider.js';
+import {UpstreamNativeProvider} from './upstream-provider.js';
 import { nativeDocumentation, toolSchemas, type NativeProvider } from './contract.js';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -197,7 +198,12 @@ export async function main(){
  const hostFd=hostDescriptor(process.env.COMPANION_CUA_HOST_FD);
  const binaryPath=process.env.COMPANION_CUA_BINARY;
  const appPath=process.env.COMPANION_CUA_APP;
- if(!binaryPath||!appPath)throw new Error('Set COMPANION_CUA_BINARY and COMPANION_CUA_APP explicitly. This server never discovers or starts a helper automatically.');
+ const nativeProvider=process.env.COMPANION_CUA_NATIVE_PROVIDER??'opensky';
+ if(!['opensky','upstream'].includes(nativeProvider))throw new Error('COMPANION_CUA_NATIVE_PROVIDER must be opensky or upstream');
+ if(nativeProvider==='opensky'&&(!binaryPath||!appPath))throw new Error('Set COMPANION_CUA_BINARY and COMPANION_CUA_APP explicitly. This server never discovers or starts a helper automatically.');
+ if(nativeProvider==='upstream'&&(process.env.COMPANION_CUA_RELEASE||process.env.COMPANION_CUA_PROFILE||process.env.COMPANION_CUA_BOOTSTRAP))throw new Error('Upstream trial cannot reuse an old helper bootstrap authorization profile');
+ const upstreamExecutable=process.env.COMPANION_CUA_UPSTREAM_EXECUTABLE;
+ if(nativeProvider==='upstream'&&(!upstreamExecutable||!upstreamExecutable.startsWith('/')))throw new Error('Upstream provider requires an explicit absolute COMPANION_CUA_UPSTREAM_EXECUTABLE');
  const homeDir=process.env.COMPANION_CUA_HOME??join(homedir(),'Library','Application Support','CompanionComputerUse');
  const foregroundPolicy=process.env.COMPANION_CUA_FOREGROUND??'allow';
  if(foregroundPolicy!=='allow'&&foregroundPolicy!=='deny')throw new Error('COMPANION_CUA_FOREGROUND must be allow or deny');
@@ -205,20 +211,23 @@ export async function main(){
  if(coordinatePolicy!=='allow'&&coordinatePolicy!=='deny')throw new Error('COMPANION_CUA_COORDINATES must be allow or deny');
  const nativeTransport=process.env.COMPANION_CUA_NATIVE_TRANSPORT??'cli';
  if(nativeTransport!=='cli'&&nativeTransport!=='daemon')throw new Error('COMPANION_CUA_NATIVE_TRANSPORT must be cli or daemon');
- const provider=new OpenSkyProvider({binaryPath,appPath,homeDir,socket:process.env.COMPANION_CUA_SOCKET,foregroundPolicy,coordinatePolicy,nativeTransport});
+ const selectedApps=JSON.parse(process.env.COMPANION_CUA_SELECTED_APPS??'[]');
+ if(!Array.isArray(selectedApps)||!selectedApps.every(value=>typeof value==='string'&&value.length))throw new Error('Selected app scope must be a string array');
+ const upstreamOptions:ConstructorParameters<typeof UpstreamNativeProvider>[0]={command:upstreamExecutable!,args:['mcp',...(process.env.COMPANION_CUA_UPSTREAM_SOCKET?['--socket',process.env.COMPANION_CUA_UPSTREAM_SOCKET]:[])],coordinatePolicy,selectedApps,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:homedir()}};
+ const provider=nativeProvider==='upstream'?new UpstreamNativeProvider(upstreamOptions):new OpenSkyProvider({binaryPath:binaryPath!,appPath:appPath!,homeDir,socket:process.env.COMPANION_CUA_SOCKET,foregroundPolicy,coordinatePolicy,nativeTransport});
  const diagnostics=new DiagnosticJournal(join(homeDir,'diagnostics'),{
-  runtimeBuild:await runtimeBuildHash(),configuredNativeBuild:await fileHash(binaryPath),
+  runtimeBuild:await runtimeBuildHash(),configuredNativeBuild:await fileHash(nativeProvider==='upstream'?upstreamExecutable!:binaryPath!),
  });
  const browserPath=process.env.COMPANION_CUA_BROWSER_EXECUTABLE;
  const browserMode=process.env.COMPANION_CUA_BROWSER_MODE??'isolated';
  if(!['isolated','existing'].includes(browserMode))throw new Error('COMPANION_CUA_BROWSER_MODE must be isolated or existing');
  if(browserMode==='existing'&&!browserPath)throw new Error('Existing Chrome requires COMPANION_CUA_BROWSER_EXECUTABLE');
- const browser=browserMode==='existing'?new ExtensionBrowserProvider({executablePath:browserPath!,tokenFile:process.env.COMPANION_CUA_EXTENSION_TOKEN_FILE??join(homedir(),'.config','playwright-extension','chrome.env'),workspace:homeDir,profileDirName:process.env.COMPANION_CUA_CHROME_PROFILE,clientName:'Mac Voice Companion'}):browserPath?new IsolatedBrowserProvider({executablePath:browserPath}):undefined;
- const statusClient=new CuaDriverClient({binaryPath,appPath,socket:process.env.COMPANION_CUA_SOCKET,autoStart:false,autoInstall:false,env:{...process.env,CUA_HOME:homeDir}});
+ const browser=browserMode==='existing'?new ExtensionBrowserProvider({executablePath:browserPath!,tokenFile:process.env.COMPANION_CUA_EXTENSION_TOKEN_FILE??join(homedir(),'.config/playwright-extension/chrome.env'),workspace:homeDir,profileDirName:process.env.COMPANION_CUA_CHROME_PROFILE,clientName:'Mac Voice Companion'}):browserPath?new IsolatedBrowserProvider({executablePath:browserPath}):undefined;
+ const statusClient=nativeProvider==='opensky'?new CuaDriverClient({binaryPath:binaryPath!,appPath:appPath!,socket:process.env.COMPANION_CUA_SOCKET,autoStart:false,autoInstall:false,env:{...process.env,CUA_HOME:homeDir}}):undefined;
  const leasePath=process.env.COMPANION_CUA_DESKTOP_LEASE;
  const desktopLease=leasePath?new DesktopLease(leasePath,process.env.COMPANION_CUA_BOOT_SESSION_UUID):undefined;
- const readiness=desktopLease&&process.env.COMPANION_CUA_PROFILE&&process.env.COMPANION_CUA_BOOTSTRAP?new NativeReadiness(process.env.COMPANION_CUA_SOCKET!,process.env.COMPANION_CUA_PROFILE,process.env.COMPANION_CUA_BOOTSTRAP,desktopLease):undefined;
- const {server,closeRuntime,authority}=createServer(provider,diagnostics,browser,{hostControlled:hostFd!==undefined,desktopLease,readiness,resetNativeIdentity:()=>provider.resetRetiredDaemonIdentity(),status:async()=>({release:process.env.COMPANION_CUA_RELEASE??'development',nativeTransport,foregroundPolicy,coordinatePolicy,browser:{mode:browserMode,configured:!!browser,availability:'not_probed'},selectedApps:JSON.parse(process.env.COMPANION_CUA_SELECTED_APPS??'[]'),readiness:process.env.COMPANION_CUA_RELEASE?'bootstrap_verified':'not_probed',authorization:readiness?{lifetime:await readiness.inspect()}:{availability:'not_probed'},permissions:await (readiness?nativeQuery(process.env.COMPANION_CUA_SOCKET!,'authorization_status').then(value=>value.macos_permissions):statusClient.permissionStatus()).then(value=>value?{accessibility:value.accessibility===true,screenRecording:value.screen_recording===true,attribution:'helper'}:{availability:'unknown'}).catch(()=>({availability:'unknown'}))})});
+ const readiness=nativeProvider==='opensky'&&desktopLease&&process.env.COMPANION_CUA_PROFILE&&process.env.COMPANION_CUA_BOOTSTRAP?new NativeReadiness(process.env.COMPANION_CUA_SOCKET!,process.env.COMPANION_CUA_PROFILE,process.env.COMPANION_CUA_BOOTSTRAP,desktopLease):undefined;
+ const {server,closeRuntime,authority}=createServer(provider,diagnostics,browser,{hostControlled:hostFd!==undefined,desktopLease,readiness,resetNativeIdentity:provider instanceof OpenSkyProvider?()=>provider.resetRetiredDaemonIdentity():undefined,status:async()=>({release:process.env.COMPANION_CUA_RELEASE??'development',nativeProvider,nativeTransport:nativeProvider==='upstream'?'mcp':nativeTransport,foregroundPolicy:nativeProvider==='upstream'?'background_only':foregroundPolicy,coordinatePolicy,browser:{mode:browserMode,configured:!!browser,availability:'not_probed'},selectedApps,readiness:process.env.COMPANION_CUA_RELEASE?'bootstrap_verified':'not_probed',authorization:readiness?{lifetime:await readiness.inspect()}:{availability:'not_probed'},...(nativeProvider==='upstream'?{nativeCapabilities:{exactWindowBinding:true,paste:false,selectText:false,heldInput:false,modifiedClick:false,drag:false,fractionalPageScroll:false}}:{}),permissions:statusClient?await (readiness?nativeQuery(process.env.COMPANION_CUA_SOCKET!,'authorization_status').then(value=>value.macos_permissions):statusClient.permissionStatus()).then(value=>value?{accessibility:value.accessibility===true,screenRecording:value.screen_recording===true,attribution:'helper'}:{availability:'unknown'}).catch(()=>({availability:'unknown'})):{availability:'not_probed',attribution:'upstream_driver'}})});
  let hostChannel:ReturnType<typeof attachHostChannel>|undefined;
  let shutdownPromise:Promise<void>|undefined;
  const shutdown=()=>{

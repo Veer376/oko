@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Explicit opt-in: operates only the already-running disposable native fixture.
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {randomUUID,createHash} from 'node:crypto';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {HostTestTransport} from './lib/host-test-transport.mjs';
+if(!process.argv.includes('--run'))throw Error('Use --run with COMPANION_UPSTREAM_ACCEPTANCE_CONFIG for authorized fixture input');
+const config=JSON.parse(await readFile(process.env.COMPANION_UPSTREAM_ACCEPTANCE_CONFIG,'utf8'));
+const root=dirname(dirname(fileURLToPath(import.meta.url)));
+const evidence=join(root,'research/evidence/upstream-repl',new Date().toISOString().replaceAll(':','-')+'-'+randomUUID());await mkdir(evidence,{recursive:true});
+const oracle=async()=>JSON.parse(await readFile(join(config.fixtureOracle,'state.json'),'utf8'));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(predicate,label){for(let i=0;i<160;i++){const s=await oracle();if(predicate(s))return s;await wait(25);}throw Error('Timed out: '+label);}
+async function command(action,extra={}){const id=randomUUID();await writeFile(join(config.fixtureOracle,'command.json'),JSON.stringify({id,action,window:0,...extra}));return until(s=>s.lastCommand===id,action);}
+const checks=[],trace=[];let client,transport,run,leased,baseline,failure;const home=join(evidence,'runtime');
+async function connect(){
+ transport=new HostTestTransport([join(root,'dist/server.js')],{cwd:root,env:{HOME:process.env.HOME,PATH:process.env.PATH,TMPDIR:process.env.TMPDIR,COMPANION_CUA_HOME:home,COMPANION_CUA_NATIVE_PROVIDER:'upstream',COMPANION_CUA_UPSTREAM_EXECUTABLE:'/Applications/CuaDriver.app/Contents/MacOS/cua-driver',COMPANION_CUA_UPSTREAM_SOCKET:config.socket,COMPANION_CUA_HOST_FD:'3'}});
+ client=new Client({name:'companion-upstream-native-acceptance',version:'1'});await client.connect(transport);
+}
+async function begin(){run='upstream-'+randomUUID();const result=await transport.control('begin',{turnId:run,ttlMs:60000});leased=result.lease;return result;}
+async function cell(code,label,expectError=false){const started=performance.now();const result=await client.callTool({name:'js',arguments:{code,lease:leased,timeout_ms:15000}},undefined,{timeout:20000});trace.push({label,elapsedMs:performance.now()-started,result:{...result,content:result.content.map(c=>c.type==='image'?{type:'image',mimeType:c.mimeType,bytes:Buffer.from(c.data,'base64').length}:c)}});assert.equal(!!result.isError,expectError,label);return result;}
+const text=result=>result.content.filter(c=>c.type==='text').map(c=>c.text).join('\n');
+const refresh=String.raw`var state=await app.getAXState({emit:false,disableDiffing:true});var field=Number(/\[(\d+)\].*Fixture text A/.exec(state)?.[1]);var button=Number(/\[(\d+)\].*Count click A/.exec(state)?.[1]);if(!Number.isSafeInteger(field)||!Number.isSafeInteger(button))throw Error("Missing exact fixture controls");`;
+async function events(){let all=[];for(const dir of await readdir(join(home,'diagnostics'))){try{all.push(...(await readFile(join(home,'diagnostics',dir,'events.jsonl'),'utf8')).trim().split('\n').map(JSON.parse));}catch{}}return all;}
+try{
+ const initial=await oracle();assert.equal(initial.pid,config.fixturePid);assert.equal(initial.windows[0].windowId,config.fixtureWindow);assert.match(initial.windows[0].title,/Companion Native Fixture/);baseline=initial;
+ await connect();await begin();
+ await cell(`var app=await cua.getApp({pid:${config.fixturePid},windowId:${config.fixtureWindow}});var persisted={value:41};`,'bind');
+ assert.match(text(await cell('nodeRepl.write(persisted.value+1);'+refresh,'persistence')),/42/);checks.push('persistent variables and app object across cells');
+ for(let i=0;i<5;i++){
+  const expected=(await oracle()).windows[0].clicks+1;
+  await cell(refresh+'await app.click(button);','counter-'+i);
+  const changed=await until(s=>s.windows[0].clicks===expected,'one exact click');assert.equal(changed.windows[1].clicks,baseline.windows[1].clicks);
+ }
+ checks.push('five exact-window clicks, sibling counter unchanged');
+ await command('focus',{window:1});await until(s=>s.windows[1].key,'sibling key window');
+ const backgroundBefore=await oracle();await cell(refresh+'await app.click(button);','background-pinned-window');
+ const backgroundAfter=await until(s=>s.windows[0].clicks===backgroundBefore.windows[0].clicks+1,'background counter');assert.equal(backgroundAfter.windows[1].key,true);assert.equal(backgroundAfter.windows[1].clicks,backgroundBefore.windows[1].clicks);checks.push('pinned background window acts while sibling stays key');
+ await command('focus',{window:0});
+ const seed='Upstream REPL 👋 नमस्ते '+randomUUID();
+ await cell(refresh+'await app.setValue(field,'+JSON.stringify(seed)+');','set-value');
+ await until(s=>s.windows[0].text===seed,'field value');assert.equal((await oracle()).windows[1].text,baseline.windows[1].text);checks.push('Unicode setValue, sibling field unchanged');
+ await cell('await app.pressKey("cmd+a");','keyboard-select');await until(s=>s.windows[0].selection?.[1]===seed.length,'select-all range');
+ const typed='Typed upstream नमस्ते X';await cell('await app.typeText('+JSON.stringify(typed)+');','keyboard-type');await until(s=>s.windows[0].text===typed,'typed value');
+ const selection=(await oracle()).windows[0].selection;await cell('await app.pressKey("Left");','keyboard-left');await until(s=>s.windows[0].selection?.[0]===selection[0]-1,'left caret');checks.push('native shortcut, Unicode typing and arrow key verified by target');
+ const image=await cell('await app.getAXStateAndScreenshot({disableDiffing:true});','screenshot');const png=image.content.find(c=>c.type==='image');assert.ok(png);const bytes=Buffer.from(png.data,'base64');assert.equal(bytes.subarray(1,4).toString(),'PNG');assert.ok(bytes.readUInt32BE(16)>=baseline.windows[0].frame.width*.9,'Capture must not be a Stage Manager thumbnail');await writeFile(join(evidence,'fixture.png'),bytes);checks.push('native accessibility plus full-window screenshot');
+ const countBeforeRefusal=(await oracle()).windows[0].clicks;
+ const unsupported=await cell('await app.paste("must not type",{format:"html"});','unsupported-paste',true);assert.match(text(unsupported),/unsupported_capability/);assert.equal((await oracle()).windows[0].clicks,countBeforeRefusal);checks.push('unsupported capability refuses explicitly');
+ // Target-side stall establishes native work, then host Stop prevents the second action.
+ await cell(refresh,'prepare-stop');const beforeStop=await oracle();
+ const id=randomUUID();await writeFile(join(config.fixtureOracle,'command.json'),JSON.stringify({id,action:'block',durationMs:2500,window:0}));await until(s=>s.blocked===true,'fixture blocked');
+ const beforeEvents=(await events()).filter(e=>e.event==='native_start').length;
+ const running=cell('await app.click(button);await app.click(button);nodeRepl.write("late");','native-stop',true);
+ let admitted=false;for(let i=0;i<100;i++){if((await events()).filter(e=>e.event==='native_start').length>beforeEvents){admitted=true;break;}await wait(10);}assert.ok(admitted,'Native operation must be admitted before Stop');
+ const stopped=await transport.control('end',{lease:leased,reason:'stop'});trace.push({label:'host-stop-receipt',result:stopped});assert.equal(stopped.cleanup,'confirmed');await running;
+ const afterStop=await until(s=>!s.blocked,'fixture unblocked');assert.ok(afterStop.windows[0].clicks<=beforeStop.windows[0].clicks+1,'No second click after Stop');await wait(350);assert.equal((await oracle()).windows[0].clicks,afterStop.windows[0].clicks,'No input after acknowledgement');checks.push('host Stop drains admitted native work, fences follow-on input, confirms cleanup');
+ await begin();assert.match(text(await cell('nodeRepl.write(typeof app+":"+typeof persisted)','cleared')),/undefined:undefined/);
+ await cell(`var app=await cua.getApp({pid:${config.fixturePid},windowId:${config.fixtureWindow}});`+refresh+'await app.click(button);','recovery');checks.push('fresh accepted run rebinds and acts after Stop');
+ await transport.control('end',{lease:leased,reason:'turn_end'});leased=undefined;
+ await client.close();client=undefined;await transport.close();
+ // Process reconnect recreates evaluator and Driver session; no old variable or replay.
+ const prior=(await oracle()).windows[0].clicks;await connect();await begin();assert.match(text(await cell('nodeRepl.write(typeof app)','reconnect')),/undefined/);assert.equal((await oracle()).windows[0].clicks,prior);checks.push('MCP process reconnect does not replay input or resurrect variables');
+ await transport.control('end',{lease:leased,reason:'turn_end'});leased=undefined;
+}catch(error){failure=String(error.stack??error);process.exitCode=1;}
+finally{
+ try{if(leased)await transport.control('end',{lease:leased,reason:'stop'});}catch(e){failure??=String(e);process.exitCode=1;}
+ try{await client?.close();await transport?.close();}catch(e){failure??=String(e);process.exitCode=1;}
+ // Restore only our exact disposable field; no clipboard or personal app state is touched.
+ if(baseline)try{await command('set',{text:baseline.windows[0].text});}catch{}
+ const files=['src/upstream-provider.ts','src/upstream-client.ts','src/facade.ts','src/server.ts','src/contract.ts','src/runtime.ts'];const hashes={};for(const file of files)hashes[file]=createHash('sha256').update(await readFile(join(root,file))).digest('hex');
+ await writeFile(join(evidence,'report.json'),JSON.stringify({checks,failure,hashes,stopContract:'Future dispatch fenced immediately; admitted native input is uncertain until drained. No preemption claim.'},null,2)+'\n');await writeFile(join(evidence,'trace.json'),JSON.stringify(trace,null,2)+'\n');console.log(JSON.stringify({checks,failure,evidence}));
+}

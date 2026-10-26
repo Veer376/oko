@@ -37,14 +37,14 @@ const strict = (options, allowed) => { if(options===undefined)return {};if(!opti
 const observeOptions=options=>{const o=strict(options,['emit','disableDiffing']);if(o.emit!==undefined&&typeof o.emit!=='boolean')throw new Error('emit must be boolean');if(o.disableDiffing!==undefined&&typeof o.disableDiffing!=='boolean')throw new Error('disableDiffing must be boolean');return o;};
 const target=value=>typeof value==='number'?{element_index:value}:Array.isArray(value)&&value.length===2?{x:value[0],y:value[1]}:(()=>{throw new Error('Target must be index or [x,y]')})();
 const duration=value=>{if(!Number.isSafeInteger(value)||value<0||value>30000)throw new Error('durationMs must be integer 0..30000');return value/1000;};
-const observe=(app,options)=>rpc('get_app_state',{app,...(options.disableDiffing===undefined?{}:{disableDiff:options.disableDiffing})});
+const observe=(app,options)=>rpc('get_app_state',{app,...(options.disableDiffing===undefined?{}:{disableDiff:options.disableDiffing}),...(options.includeScreenshot===undefined?{}:{includeScreenshot:options.includeScreenshot})});
 const bound=initialApp=>{
 let app=initialApp;
 const observation=async options=>{const s=await observe(app,options);const next=s.targetHandle??s.app??app;if(next!==app){s.text='App window changed; use the indices in this state.\\n'+s.text;app=next;}return s;};
 return trackedAPI({
-  async getAXState(options){const o=observeOptions(options),s=await observation(o);if(o.emit!==false)write(s.text);return s.text;},
-  async getScreenshot(options){const o=strict(options,['emit']);observeOptions(o);const s=await observation({});if(!s.screenshotBytes)throw new Error('Screenshot unavailable');const b=Uint8Array.from(s.screenshotBytes);if(o.emit!==false)await emitImage(b);return b;},
-  async getAXStateAndScreenshot(options){const o=observeOptions(options),s=await observation(o);if(o.emit!==false)write(s.text);const result={state:s.text};if(s.screenshotBytes){result.screenshot=Uint8Array.from(s.screenshotBytes);if(o.emit!==false)await emitImage(result.screenshot);}return result;},
+  async getAXState(options){const o=observeOptions(options),s=await observation({...o,includeScreenshot:false});if(o.emit!==false)write(s.text);return s.text;},
+  async getScreenshot(options){const o=strict(options,['emit']);observeOptions(o);const s=await observation({includeScreenshot:true});if(!s.screenshotBytes)throw new Error('Screenshot unavailable');const b=Uint8Array.from(s.screenshotBytes);if(o.emit!==false)await emitImage(b);return b;},
+  async getAXStateAndScreenshot(options){const o=observeOptions(options),s=await observation({...o,includeScreenshot:true});if(o.emit!==false)write(s.text);const result={state:s.text};if(s.screenshotBytes){result.screenshot=Uint8Array.from(s.screenshotBytes);if(o.emit!==false)await emitImage(result.screenshot);}return result;},
   async click(value,options){const o=strict(options,['mouseButton','clickCount','key','durationMs']);await rpc('click',{app,...target(value),...(o.mouseButton===undefined?{}:{mouse_button:o.mouseButton}),...(o.clickCount===undefined?{}:{click_count:o.clickCount}),...(o.key===undefined?{}:{key:o.key}),...(o.durationMs===undefined?{}:{duration:duration(o.durationMs)})});},
   async drag(from,to){const a=target(from),b=target(to);if(a.x===undefined||b.x===undefined)throw new Error('Drag requires coordinate pairs');await rpc('drag',{app,from_x:a.x,from_y:a.y,to_x:b.x,to_y:b.y});},
   async paste(text,options){const o=strict(options,['format']);await rpc('paste',{app,text,format:o.format??'text'});},
@@ -60,8 +60,9 @@ for(const method of ${JSON.stringify(['list_apps','get_app_state','click','drag'
 ${browserFacadeFactory}
 const cua={...browserAPI,computer:Object.freeze(computer),
   async listApps(options){const o=strict(options,['emit']);observeOptions(o);const apps=await rpc('list_apps');if(o.emit!==false)write(apps);return apps;},
+  async listWindows(options){const o=strict(options,['emit']);observeOptions(o);const windows=await rpc('list_windows');if(o.emit!==false)write(windows);return windows;},
   async getState(options){const o=strict(options,['emit']);observeOptions(o);const state={apps:[],browsers:[]};try{state.apps=await rpc('list_apps');}catch(error){state.errors=[String(error.message??error)];}try{state.browsers=await browserRPC('list');}catch(error){(state.errors??=[]).push(String(error.message??error));}if(o.emit!==false)write(state);return state;},
-  async getApp(app){if(typeof app!=='string'||!app.trim())throw new Error('App target must be a nonempty string');const s=await rpc('get_app_state',{app,disableDiff:true});write(s.text);return bound(s.targetHandle??s.app??app);},
+  async getApp(app){if(typeof app!=='string'){strict(app,['pid','windowId']);if(!Number.isSafeInteger(app?.pid)||app.pid<1||!Number.isSafeInteger(app?.windowId)||app.windowId<1)throw new Error('Exact app target requires positive pid and windowId');}else if(!app.trim())throw new Error('App target must be a nonempty string');const s=await rpc('get_app_state',{app,disableDiff:true,includeScreenshot:false});write(s.text);return bound(s.targetHandle??s.app??app);},
   async rewriteDocumentation(){if(docsEmitted)return;docsEmitted=true;write(${JSON.stringify(nativeDocumentation)});}
 };
 cua.initialize=cua.getState;

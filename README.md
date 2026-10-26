@@ -4,6 +4,8 @@ Independent native macOS computer-use MCP implementation built on pinned MIT-lic
 
 Current release blockers and execution order: [REMAINING.md](REMAINING.md). Architecture, detailed experiments and historical evidence: [HANDOFF.md](HANDOFF.md).
 
+An opt-in [upstream native provider](docs/UPSTREAM_NATIVE_REPL.md) connects the same persistent evaluator to official CuaDriver over MCP. The old native provider remains the default. Browser and unsupported native capabilities retain their separate implementation status.
+
 ## Reference comparison
 
 The [reference architecture](research/reference-architecture.md), [compatibility matrix](research/compatibility-matrix.json) and [experiment catalog](research/reference-experiments.json) govern reconstruction. Frozen shipped artifacts establish static identity; existing candidate-only passes do not establish reference parity. The [Chrome connection investigation](research/browser-connection-status.json) records a user-reported installed extension with working side chat but no Chrome backend advertised to this chat. Native and browser acceptance remain separate gates.
