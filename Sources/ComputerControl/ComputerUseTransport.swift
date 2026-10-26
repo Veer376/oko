@@ -21,9 +21,40 @@ enum ComputerUseFailure: Error, Equatable, LocalizedError {
     }
 }
 
+/// Display-only ownership information; this never conveys input authority.
+struct ComputerUseBlocker: Sendable, Equatable {
+    let kind: String
+    let pid: Int?
+    init?(_ value: CodexJSON) {
+        guard case .object(let fields) = value, let kind = fields["kind"]?.string,
+              ["executing_request", "registered_connection", "desktop_owner", "bootstrap"].contains(kind) else { return nil }
+        if let rawPID = fields["pid"] {
+            guard case .integer(let pid) = rawPID, pid > 0 else { return nil }
+            self.pid = pid
+        } else { self.pid = nil }
+        self.kind = kind
+    }
+    var wireValue: CodexJSON {
+        var fields: [String: CodexJSON] = ["kind": .string(kind)]
+        if let pid { fields["pid"] = .integer(pid) }
+        return .object(fields)
+    }
+    var displayName: String {
+        let name: String
+        switch kind {
+        case "executing_request": name = "executing or retiring request"
+        case "registered_connection": name = "registered MCP connection"
+        case "desktop_owner": name = "desktop ownership"
+        default: name = "bootstrap"
+        }
+        return pid.map { "\(name) (PID \($0))" } ?? name
+    }
+}
+
 /// Validated, content-free error envelope shared with the MCP runtime.
 struct ComputerUseIssue: Error, Sendable, Equatable, LocalizedError {
     let code: String, phase: String, delivery: String, cleanup: String, recovery: String, correlationID: String
+    let blocker: ComputerUseBlocker?
     init?(_ value: CodexJSON) {
         guard let code = value["code"].string, code.range(of: "^[a-z_]{1,64}$", options: .regularExpression) != nil,
               let phase = value["phase"].string, ["bootstrap", "readiness", "authorization", "dispatch", "evaluation", "cleanup", "transport"].contains(phase),
@@ -31,7 +62,16 @@ struct ComputerUseIssue: Error, Sendable, Equatable, LocalizedError {
               let cleanup = value["cleanup"].string, ["not_required", "pending", "confirmed", "unconfirmed"].contains(cleanup),
               let recovery = value["recovery"].string, ["reconnect", "fresh_observation", "approve_app", "grant_macos_permission", "wait_for_owner", "inspect_native_retirement", "update_helper", "repair_configuration", "none"].contains(recovery),
               let correlationID = value["correlationID"].string, UUID(uuidString: correlationID) != nil else { return nil }
+        if case .object(let fields) = value, let rawBlocker = fields["blocker"] {
+            guard let blocker = ComputerUseBlocker(rawBlocker) else { return nil }
+            self.blocker = blocker
+        } else { self.blocker = nil }
         self.code = code; self.phase = phase; self.delivery = delivery; self.cleanup = cleanup; self.recovery = recovery; self.correlationID = correlationID
+    }
+    var wireValue: CodexJSON {
+        var fields: [String: CodexJSON] = ["code": .string(code), "phase": .string(phase), "delivery": .string(delivery), "cleanup": .string(cleanup), "recovery": .string(recovery), "correlationID": .string(correlationID)]
+        if let blocker { fields["blocker"] = blocker.wireValue }
+        return .object(fields)
     }
     var errorDescription: String? {
         let action: String
@@ -39,14 +79,20 @@ struct ComputerUseIssue: Error, Sendable, Equatable, LocalizedError {
         case "approve_app": action = "Add this app to the saved native app list, then reconnect."
         case "grant_macos_permission": action = "Enable the helper's Accessibility and Screen Recording permissions."
         case "fresh_observation": action = code == "native_context_reset" ? "Create fresh bindings and observe again; the submitted cell was not evaluated." : "Inspect the last effect and take a fresh observation before further input."
-        case "wait_for_owner": action = "Wait for the current client to retire; unresolved ownership remains fenced."
+        case "wait_for_owner":
+            action = blocker?.kind == "registered_connection"
+                ? "Disconnect the incompatible registered MCP client normally before reconnecting; an older or unresolved connection blocks safe transfer."
+                : blocker?.kind == "desktop_owner"
+                    ? "Wait for the owning controller to finish or stop it from its own client; this client cannot release another controller."
+                    : "Wait for the owning request to retire, or use Stop; unresolved ownership remains fenced."
         case "inspect_native_retirement": action = "Native retirement evidence is required before recovery; ordinary chat remains available."
         case "update_helper": action = "Install the matching helper and runtime together after confirmed retirement."
         case "repair_configuration": action = "Repair the saved helper policy; automatic renewal is unavailable."
         case "none": action = "No recovery action is required."
         default: action = "Choose Reconnect to retry exact-session cleanup and readiness."
         }
-        return "Computer use: \(code) during \(phase). \(action) Input: \(delivery); cleanup: \(cleanup). Reference: \(correlationID)."
+        let owner = blocker.map { " Owner: \($0.displayName)." } ?? ""
+        return "Computer use: \(code) during \(phase).\(owner) \(action) Input: \(delivery); cleanup: \(cleanup). Reference: \(correlationID)."
     }
 }
 

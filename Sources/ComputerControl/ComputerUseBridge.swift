@@ -52,7 +52,7 @@ actor ComputerUseBridge {
         catch {
             let issue: CodexJSON
             if let failure = error as? ComputerUseIssue {
-                issue = .object(["code": .string(failure.code), "phase": .string(failure.phase), "delivery": .string(failure.delivery), "cleanup": .string(failure.cleanup), "recovery": .string(failure.recovery), "correlationID": .string(failure.correlationID)])
+                issue = failure.wireValue
             } else {
                 let cleanup = error as? ComputerUseFailure == .cleanupUnconfirmed
                 issue = .object(["code": .string(cleanup ? "cleanup_unconfirmed" : "transport_failure"), "phase": .string(cleanup ? "cleanup" : "transport"), "delivery": .string("unknown"), "cleanup": .string("unconfirmed"), "recovery": .string(cleanup ? "reconnect" : "inspect_native_retirement"), "correlationID": .string(UUID().uuidString)])
@@ -103,10 +103,12 @@ actor ComputerUseBridge {
             }
         } catch {
             run.revoke()
-            if let issue = error as? ComputerUseIssue, issue.delivery == "not_dispatched", issue.cleanup == "not_required",
-               session?.run === run, session?.lease == nil {
+            if let issue = error as? ComputerUseIssue, issue.delivery == "not_dispatched",
+               session?.run === run, session?.lease == nil, session?.beginAttempted == false {
                 // Trusted bootstrap failed before MCP startup and before turn
-                // authority existed. Its nonzero child exit is not input cleanup.
+                // authority existed. Foreign/global cleanup may remain unconfirmed,
+                // but this provisional connection never owned a host turn.
+                // Its nonzero child exit must not create a local cleanup fence.
                 try? await transport.close(); session = nil
             } else { try? await end(run, reason: "stop") }
             throw error

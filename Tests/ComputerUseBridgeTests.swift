@@ -65,6 +65,60 @@ final class ComputerUseBridgeTests: XCTestCase {
         do { try await bridge.end(next) } catch { try await bridge.end(next) }
     }
 
+    func testBlockerMetadataIsBoundedAndPreservedForDisplayAndAgentOutput() throws {
+        let legacy: CodexJSON = .object(["code": .string("competing_client"), "phase": .string("readiness"), "delivery": .string("not_dispatched"), "cleanup": .string("not_required"), "recovery": .string("wait_for_owner"), "correlationID": .string(UUID().uuidString)])
+        XCTAssertNil(try XCTUnwrap(ComputerUseIssue(legacy)).blocker)
+        guard case .object(var fields) = legacy else { return XCTFail("fixture") }
+        fields["blocker"] = .object(["kind": .string("registered_connection"), "pid": .integer(123), "token": .string("MUST_NOT_FORWARD")])
+        let issue = try XCTUnwrap(ComputerUseIssue(.object(fields)))
+        XCTAssertEqual(issue.blocker?.pid, 123)
+        XCTAssertTrue(issue.localizedDescription.contains("PID 123"))
+        XCTAssertTrue(issue.localizedDescription.contains("Disconnect"))
+        XCTAssertTrue(issue.localizedDescription.contains("incompatible"))
+        XCTAssertFalse(issue.localizedDescription.contains("single-client access"))
+        XCTAssertEqual(issue.wireValue["blocker"], .object(["kind": .string("registered_connection"), "pid": .integer(123)]))
+        for invalid: CodexJSON in [.null, .object(["kind": .string("unknown")]), .object(["kind": .string("desktop_owner"), "pid": .integer(0)]), .object(["kind": .string("desktop_owner"), "pid": .string("123")])] {
+            fields["blocker"] = invalid
+            XCTAssertNil(ComputerUseIssue(.object(fields)))
+        }
+    }
+
+    func testForeignControllerGuidanceDoesNotSuggestLocalStopCanReleaseIt() throws {
+        let fields: CodexJSON = .object(["code": .string("competing_client"), "phase": .string("readiness"), "delivery": .string("not_dispatched"), "cleanup": .string("not_required"), "recovery": .string("wait_for_owner"), "correlationID": .string(UUID().uuidString), "blocker": .object(["kind": .string("desktop_owner"), "pid": .integer(123)])])
+        let issue = try XCTUnwrap(ComputerUseIssue(fields))
+        XCTAssertTrue(issue.localizedDescription.contains("from its own client"))
+        XCTAssertFalse(issue.localizedDescription.contains("or use Stop"))
+    }
+
+    func testRegisteredClientStartupRefusalDoesNotBecomeAnUncertainLocalSession() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let bridge = ComputerUseBridge(configuration: try fixture(root, mode: "startup-client"))
+        for _ in 0..<2 {
+            do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Registered client must refuse") }
+            catch let issue as ComputerUseIssue {
+                XCTAssertEqual(issue.code, "competing_client")
+                XCTAssertEqual(issue.blocker?.kind, "registered_connection")
+                XCTAssertEqual(issue.blocker?.pid, 123)
+                XCTAssertEqual(issue.cleanup, "not_required")
+            }
+        }
+    }
+
+    func testForeignUnconfirmedStartupCleanupDoesNotInventLocalTurnOwnership() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let bridge = ComputerUseBridge(configuration: try fixture(root, mode: "startup-client-crash"))
+        for _ in 0..<2 {
+            do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Foreign cleanup remains fenced") }
+            catch let issue as ComputerUseIssue {
+                XCTAssertEqual(issue.code, "cleanup_unconfirmed")
+                XCTAssertEqual(issue.blocker?.kind, "registered_connection")
+                XCTAssertEqual(issue.delivery, "not_dispatched")
+                XCTAssertEqual(issue.cleanup, "unconfirmed")
+            }
+        }
+        try await bridge.shutdown()
+    }
+
     func testTypedBootstrapFailureSurvivesBeforeMCPHandshake() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let transport = ComputerUseTransport()

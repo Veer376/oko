@@ -38,6 +38,10 @@ def content(text, error=False):
 def control():
     global active, retirements
     try:
+        if mode in ('startup-client', 'startup-client-crash'):
+            issue = dict(code='competing_client' if mode == 'startup-client' else 'cleanup_unconfirmed',phase='readiness',delivery='not_dispatched',cleanup='not_required' if mode == 'startup-client' else 'unconfirmed',recovery='wait_for_owner' if mode == 'startup-client' else 'inspect_native_retirement',correlationID='5d14a27b-91b3-4d3b-b2b7-454b1409c13b',blocker={'kind':'registered_connection','pid':123})
+            host_send({'event':'startup_failed','protocol':1,'error':issue})
+            os._exit(1)
         if mode == 'startup-failure':
             host_send({'event':'startup_failed','protocol':1,'error':dict(code='policy_expired',phase='readiness',delivery='not_dispatched',cleanup='not_required',recovery='reconnect',correlationID='5d14a27b-91b3-4d3b-b2b7-454b1409c13b')})
             os._exit(1)
