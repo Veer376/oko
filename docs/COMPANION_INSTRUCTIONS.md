@@ -2,6 +2,10 @@
 
 `Sources/Agent/CompanionInstructions.swift` owns the prompt text and deterministic section assembly. Shared behavior covers intent, context, authorized action, useful follow-ups, background operation and honest verification. Voice style is a separate section. Tool API mechanics remain in the tool contract.
 
+Shared instructions use headings for intent and context, execution and proactivity, tool use and content boundaries, verification and completion, and response presentation. Execution guidance explicitly favors completing authorized actions through supported tools, including navigating to and showing requested content, while respecting requests for explanation or instructions only. Voice instructions use brevity, progress updates and expression headings. These headings organize the existing strings; packet sections and routing are unchanged.
+
+Voice style requests a brief starting heads-up for work that takes time and sparse, timely updates about significant findings, blockers or decisions affecting scope, approach or outcome. Authorized work continues unless user input is needed. This is model guidance; `CodexClient` currently excludes `commentary` messages from the automatic speech stream, so these instructions alone do not ensure audible progress updates.
+
 ## Routing and lifetime
 
 When recording starts, `AppCoordinator` captures a value containing response mode and selected speech provider. Shortcut recording with the conversation panel closed selects the voice-assistant style. Recording while the panel is visible (including Settings), manual menu recording, and typed input use conversation style. The notch/pill is not the conversation panel.
