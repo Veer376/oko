@@ -3,11 +3,11 @@ import {NoDispatchError,type NativeMethod,type NativeProvider,type DispatchConte
 import {UpstreamClient,type UpstreamClientOptions} from './upstream-client.js';
 
 type ObjectValue=Record<string,any>;
-type Connection=Pick<UpstreamClient,'call'|'revoke'|'close'>;
+type Connection=Pick<UpstreamClient,'call'|'revoke'|'close'|'hasTool'>;
 type Binding={handle:string;pid:number;windowId:number;bundleId:string;title:string;snapshot?:string;capture?:string;rows:Set<number>};
 const object=(value:unknown):ObjectValue=>value&&typeof value==='object'&&!Array.isArray(value)?value as ObjectValue:{};
 const positive=(value:unknown):value is number=>Number.isSafeInteger(value)&&Number(value)>0;
-const unsupported=['paste','select_text'] as const;
+const unsupported=['paste'] as const;
 
 /** Adapts our persistent facade to the public Driver protocol. No fallback input. */
 export class UpstreamNativeProvider implements NativeProvider {
@@ -37,6 +37,7 @@ export class UpstreamNativeProvider implements NativeProvider {
     }
     if(result.isError||value.status==='refused'||value.refusal||value.error){
       const code=String(value.refusal?.code??value.code??'upstream_failure');
+      if(tool==='select_text'&&value.effect==='refused'&&['text_not_found','ambiguous_text_match','selection_not_settable','unsupported_platform','invalid_arguments'].includes(code))throw new NoDispatchError('Upstream selection refused: '+code);
       // An arbitrary Driver error may follow input. Never classify all errors as no-dispatch.
       if(['list_apps','list_windows','get_window_state'].includes(tool))throw new NoDispatchError('Upstream observation refused: '+code);
       throw new Error('Upstream operation failed: '+code+'; effects may be unknown; observe before retrying');
@@ -145,7 +146,7 @@ export class UpstreamNativeProvider implements NativeProvider {
       else binding.rows=new Set([...String(state.tree_markdown??'').matchAll(/\[(\d+)\]/g)].map(m=>Number(m[1])));
       const image=observed.images.find((i:any)=>['image/png','image/jpeg','image/webp'].includes(i.mimeType)&&typeof i.data==='string');
       const text=String(state.tree_diff??state.tree_markdown??'');
-      return {app:binding.handle,targetHandle:binding.handle,text:'Pinned upstream window '+binding.windowId+' ('+binding.title+').\n'+text,...(image?{screenshotBytes:Array.from(Buffer.from(image.data,'base64'))}:{}),snapshotId:binding.snapshot,capabilities:{paste:false,selectText:false,windowBinding:'exact'}};
+      return {app:binding.handle,targetHandle:binding.handle,text:'Pinned upstream window '+binding.windowId+' ('+binding.title+').\n'+text,...(image?{screenshotBytes:Array.from(Buffer.from(image.data,'base64'))}:{}),snapshotId:binding.snapshot,capabilities:{paste:false,selectText:this.client.hasTool('select_text'),windowBinding:'exact'}};
     }
     if(args.duration!==undefined)throw new NoDispatchError('unsupported_capability: upstream adapter does not implement held input');
     let tool:string;let payload:ObjectValue;
@@ -153,6 +154,13 @@ export class UpstreamNativeProvider implements NativeProvider {
       case 'click':{
         if(args.key!==undefined)throw new NoDispatchError('unsupported_capability: modified click not mapped');
         tool='click';payload={...this.target(binding,args),button:({l:'left',r:'right',m:'middle'} as any)[args.mouse_button]??args.mouse_button??'left',count:args.click_count??1,delivery_mode:'background'};break;
+      }
+      case 'select_text':{
+        if(!this.client.hasTool('select_text'))throw new NoDispatchError('unsupported_capability: connected Driver does not expose select_text; no substitute input sent');
+        if(args.element_index===undefined)throw new NoDispatchError('select_text requires an observed element index');
+        tool='select_text';payload={...this.target(binding,args),text:args.text,
+          ...(args.prefix===undefined?{}:{prefix:args.prefix}),...(args.suffix===undefined?{}:{suffix:args.suffix}),
+          ...(args.selection_type===undefined?{}:{selection_type:args.selection_type})};break;
       }
       case 'set_value':tool='set_value';payload={...this.target(binding,args),value:args.value};break;
       case 'type_text':tool='type_text';payload={pid:binding.pid,window_id:binding.windowId,text:args.text,delivery_mode:'background'};break;
@@ -179,6 +187,12 @@ export class UpstreamNativeProvider implements NativeProvider {
     this.admit(context,revision);
     try{
       const {value}=await this.invoke(tool,payload,context,revision);
+      if(tool==='select_text'){
+        const match=object(value.match_range),range=object(value.range),kind=args.selection_type??'text';
+        const location=kind==='cursor_after'?match.location+match.length:match.location;
+        const length=kind==='text'?String(args.text).length:0;
+        if(value.verified!==true||value.effect!=='confirmed'||value.pid!==binding.pid||value.window_id!==binding.windowId||value.element_index!==args.element_index||value.selection_type!==kind||!Number.isSafeInteger(match.location)||match.location<0||match.length!==String(args.text).length||range.location!==location||range.length!==length||value.selected_text!==(kind==='text'?args.text:''))throw new Error('Upstream selection receipt is unverified or targets a different element; effects may be unknown; observe before retrying');
+      }
       context.recordNativeCall?.({tool,outcome:'completed',requestedDelivery:'background',actualDelivery:['background','foreground'].includes(value.delivery_mode)?value.delivery_mode:'unknown',effect:'not_independently_verified'});
       return value;
     }catch(error){context.recordNativeCall?.({tool,outcome:error instanceof NoDispatchError?'refused':'unknown',requestedDelivery:'background',actualDelivery:'unknown'});throw error;}

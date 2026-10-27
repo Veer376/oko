@@ -1,7 +1,7 @@
 import {appendFileSync} from 'node:fs';
 import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
-import {CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
+import {CallToolRequestSchema,ListToolsRequestSchema} from '@modelcontextprotocol/sdk/types.js';
 
 const [mode,journal]=process.argv.slice(2);
 const server=new Server({name:mode==='wrong-server'?'other-server':'cua-driver',version:'0.38.0'},{capabilities:{tools:{}}});
@@ -29,6 +29,13 @@ async function handle(request){
  if(tool==='error')return answer({code:'invalid_target'},true);
  return answer({tool,session,value:args.value??null});
 }
+server.setRequestHandler(ListToolsRequestSchema,async request=>{
+ log('catalog',{cursor:request.params?.cursor});
+ if(mode==='catalog-slow')await new Promise(r=>setTimeout(r,70));
+ if(mode==='catalog-cycle')return {tools:[],nextCursor:'again'};
+ if(mode==='catalog-paged'&&!request.params?.cursor)return {tools:[{name:'echo',inputSchema:{type:'object'}}],nextCursor:'second'};
+ return {tools:[{name:'echo',inputSchema:{type:'object'}},...(['selection','catalog-paged'].includes(mode)?[{name:'select_text',inputSchema:{type:'object'}}]:[])]};
+});
 let lane=Promise.resolve();
 server.setRequestHandler(CallToolRequestSchema,request=>{
  if(mode!=='serial')return handle(request);

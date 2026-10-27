@@ -113,3 +113,26 @@ test('rejects wrong server before any session or action dispatch',async t=>{
  await client.revoke();await assert.rejects(client.call('echo'),NoDispatchError);
  assert.equal((await events()).filter(row=>row.event==='request').length,0);
 });
+
+test('tool availability comes from the connected catalog and is cached across sessions',async t=>{
+ const {client,events}=await setup(t,'selection');assert.equal(client.hasTool('select_text'),false);
+ await client.call('echo');assert.equal(client.hasTool('select_text'),true);
+ await client.revoke();await client.call('echo');assert.equal(client.hasTool('select_text'),true);
+ assert.equal((await events()).filter(e=>e.event==='catalog').length,1);
+});
+
+test('discovery follows catalog pages without granting authority to a missing tool',async t=>{
+ const {client,events}=await setup(t,'catalog-paged');await client.call('echo');
+ assert.equal(client.hasTool('select_text'),true);assert.equal(client.hasTool('absent'),false);
+ assert.deepEqual((await events()).filter(e=>e.event==='catalog').map(e=>e.cursor),[undefined,'second']);
+});
+test('a looping catalog refuses before starting a session or action',async t=>{
+ const {client,events}=await setup(t,'catalog-cycle');await assert.rejects(client.call('echo'),NoDispatchError);
+ assert.equal((await events()).filter(e=>e.event==='request').length,0);await client.revoke();
+});
+test('retirement during discovery never starts a native session or action',async t=>{
+ const {client,events,seen}=await setup(t,'catalog-slow');const controller=new AbortController();
+ const pending=client.call('echo',{},controller.signal),outcome=assert.rejects(pending,NoDispatchError);
+ await seen(rows=>rows.some(e=>e.event==='catalog'));controller.abort();await outcome;await client.revoke();
+ assert.equal((await events()).filter(e=>e.event==='request').length,0);
+});

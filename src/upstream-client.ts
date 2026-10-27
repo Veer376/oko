@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport, type StdioServerParameters} from '@modelcontextprotocol/sdk/client/stdio.js';
-import {CallToolResultSchema, type CallToolResult} from '@modelcontextprotocol/sdk/types.js';
+import {CallToolResultSchema, ListToolsResultSchema, type CallToolResult} from '@modelcontextprotocol/sdk/types.js';
 import {NoDispatchError} from './contract.js';
 import {controlFailure} from './control-error.js';
 
@@ -38,6 +38,7 @@ export class UpstreamClient {
   private label=`companion-${this.identity}-0`;
   private starting?:Promise<void>;
   private connected=false;
+  private toolNames?:ReadonlySet<string>;
   private sessionStarted=false;
   private sessionAttempted=false;
   private fenced=false;
@@ -61,6 +62,8 @@ export class UpstreamClient {
     this.client.onclose=()=>{this.connected=false;if(!this.closed){this.broken=true;this.fenced=true;}};
   }
 
+  hasTool(name:string):boolean{return this.toolNames?.has(name)===true;}
+
   get generation():number{return this.epoch;}
   get session():string{return this.label;}
   get pid():number|null{return this.transport.pid;}
@@ -77,6 +80,16 @@ export class UpstreamClient {
         await this.client.connect(this.transport,{timeout:this.requestTimeoutMs});this.connected=true;
         const info=this.client.getServerVersion();
         if(info?.name!=='cua-driver'){this.broken=true;throw new Error('Configured MCP server is not CuaDriver');}
+      }
+      if(!this.toolNames){
+        const names=new Set<string>(),cursors=new Set<string>();let cursor:string|undefined;
+        do{
+          const page=await this.client.request({method:'tools/list',params:cursor?{cursor}:{}},ListToolsResultSchema,{timeout:this.requestTimeoutMs});
+          for(const tool of page.tools)names.add(tool.name);
+          cursor=page.nextCursor;
+          if(cursor){if(cursors.has(cursor)||cursors.size>=32)throw new NoDispatchError('CuaDriver tool catalog pagination did not terminate; no session or input started');cursors.add(cursor);}
+        }while(cursor&&!this.fenced&&!this.closing&&!this.closed);
+        if(!this.fenced&&!this.closing&&!this.closed)this.toolNames=names;
       }
       if(this.fenced||this.closing||this.closed)return;
       this.sessionAttempted=true;

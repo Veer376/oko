@@ -6,13 +6,15 @@ import {NoDispatchError} from '../dist/contract.js';
 const context=()=>({operationId:'test',generation:0,signal:new AbortController().signal});
 function fixture(){
  let epoch=0,windows=[{pid:9,window_id:11,title:'A',layer:0},{pid:9,window_id:12,title:'B',layer:0}],apps=[{pid:9,bundle_id:'fixture',name:'Fixture',running:true}];const calls=[];
- const client={async call(tool,args){calls.push({tool,args});let value={};
+ let selection=true;
+ const client={hasTool:name=>name==='select_text'&&selection,async call(tool,args){calls.push({tool,args});let value={};
   if(tool==='list_apps')value={apps};else if(tool==='list_windows')value={windows};
+  else if(tool==='select_text')value={pid:9,window_id:11,element_index:1,verified:true,effect:'confirmed',selection_type:args.selection_type??'text',range:{location:args.selection_type==='cursor_after'?9:6,length:args.selection_type?.startsWith('cursor_')?0:3},match_range:{location:6,length:3},selected_text:args.selection_type?.startsWith('cursor_')?'':args.text};
   else if(tool==='get_window_state')value={pid:args.pid,window_id:args.window_id,snapshot_id:'s'+(++epoch).toString(16).padStart(8,'0'),capture_id:args.include_screenshot?'capture-'+epoch:undefined,tree_markdown:'- [1] AXTextField "Field"\n- [2] AXButton "Increment"',elements:[{element_index:1},{element_index:2}]};
   return {content:args.include_screenshot?[{type:'image',mimeType:'image/png',data:'iVBORw0KGgo='}]:[],structuredContent:value};
  },async revoke(){calls.push({tool:'REVOKE'});},async close(){calls.push({tool:'CLOSE'});}};
  const provider=new UpstreamNativeProvider({command:'/unused'},client);
- return {provider,calls,client,setWindows(v){windows=v;},setApps(v){apps=v;}};
+ return {provider,calls,client,setSelection(v){selection=v;},setWindows(v){windows=v;},setApps(v){apps=v;}};
 }
 test('persistent evaluator holds an exact app across cells and maps indices to current tokens',async()=>{
  const f=fixture(),runtime=new Runtime(f.provider);try{
@@ -42,8 +44,8 @@ test('observation in a sibling wrapper invalidates its prior index map',async()=
  const f=fixture();const a=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
  await assert.rejects(f.provider.call('click',{app:a.app,element_index:2},context()),/latest snapshot/);await f.provider.close();
 });
-test('unsupported paste/selection reject before any provider operation, without weak typing substitute',async()=>{
- const f=fixture();for(const method of ['paste','select_text'])await assert.rejects(f.provider.call(method,{app:'fixture',text:'x'},context()),/unsupported_capability/);assert.equal(f.calls.length,0);await f.provider.close();
+test('unsupported paste rejects before any provider operation, without weak typing substitute',async()=>{
+ const f=fixture();for(const method of ['paste'])await assert.rejects(f.provider.call(method,{app:'fixture',text:'x'},context()),/unsupported_capability/);assert.equal(f.calls.length,0);await f.provider.close();
 });
 test('coordinate actions require observation and configured coordinate permission',async()=>{
  const f=fixture();const a=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());await assert.rejects(f.provider.call('click',{app:a.app,x:1,y:2},context()),/fresh screenshot/);
@@ -61,4 +63,61 @@ test('upstream application allowlist is checked before observation or launch',as
 test('diff preference never installs a partial row map as the persistent token map',async()=>{
  const f=fixture();const a=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());await f.provider.call('get_app_state',{app:a.app,disableDiff:false},context());
  assert.ok(f.calls.filter(c=>c.tool==='get_window_state').every(c=>c.args.since===undefined));await f.provider.call('click',{app:a.app,element_index:2},context());assert.equal(f.calls.find(c=>c.tool==='click').args.element_token,'s00000002:2');await f.provider.close();
+});
+
+test('persistent selection maps the latest token and preserves all matching options',async()=>{
+ const f=fixture(),runtime=new Runtime(f.provider);try{
+  assert.equal((await runtime.execute('var editor=await cua.getApp({pid:9,windowId:11});')).isError,undefined);
+  for(const kind of ['text','cursor_before','cursor_after']){
+   const result=await runtime.execute(`await editor.selectText(1,'cat',{prefix:'The ',suffix:' ran',selectionType:'${kind}'});`);
+   assert.equal(result.isError,undefined,JSON.stringify(result));
+  }
+  assert.deepEqual(f.calls.filter(c=>c.tool==='select_text').map(c=>c.args),['text','cursor_before','cursor_after'].map(selection_type=>({element_token:'s00000001:1',text:'cat',prefix:'The ',suffix:' ran',selection_type})));
+ }finally{await runtime.close();}
+});
+test('older Drivers advertise no selection and never receive substitute input',async()=>{
+ const f=fixture();f.setSelection(false);const app=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+ assert.equal(app.capabilities.selectText,false);
+ await assert.rejects(f.provider.call('select_text',{app:app.app,element_index:1,text:'cat'},context()),/unsupported_capability/);
+ assert.equal(f.calls.filter(c=>['select_text','click','press_key','hotkey','type_text','set_value'].includes(c.tool)).length,0);await f.provider.close();
+});
+test('selection requires an observed row and cannot reuse a sibling snapshot',async()=>{
+ const f=fixture();const app=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+ await assert.rejects(f.provider.call('select_text',{app:app.app,element_index:88,text:'cat'},context()),NoDispatchError);
+ await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+ await assert.rejects(f.provider.call('select_text',{app:app.app,element_index:1,text:'cat'},context()),NoDispatchError);
+ assert.equal(f.calls.filter(c=>c.tool==='select_text').length,0);await f.provider.close();
+});
+test('selection rejects malformed or wrong-target receipts and never retries',async()=>{
+ for(const patch of [{verified:false},{pid:10},{window_id:12},{element_index:2},{selected_text:'dog'},{range:{location:7,length:3}},{match_range:{location:6,length:4}},{selection_type:'cursor_after'}]){
+  const f=fixture(),base=f.client.call;f.client.call=async(tool,args)=>{const r=await base(tool,args);if(tool==='select_text')Object.assign(r.structuredContent,patch);return r;};
+  const app=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+  await assert.rejects(f.provider.call('select_text',{app:app.app,element_index:1,text:'cat'},context()),/effects may be unknown/);
+  assert.equal(f.calls.filter(c=>c.tool==='select_text').length,1);await f.provider.close();
+ }
+});
+test('pre-write selection refusals differ from a failed post-write verification',async()=>{
+ for(const [code,effect] of [['ambiguous_text_match','refused'],['text_not_found','refused'],['selection_not_settable','refused'],['selection_not_applied','unverified'],['selection_not_applied','refused']]){
+  const f=fixture(),base=f.client.call;f.client.call=async(tool,args)=>{const r=await base(tool,args);return tool==='select_text'?{content:[],isError:true,structuredContent:{code,effect}}:r;};
+  const app=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+  await assert.rejects(f.provider.call('select_text',{app:app.app,element_index:1,text:'cat'},context()),e=>e instanceof NoDispatchError===(code!=='selection_not_applied')&&e.message.includes(code));
+  assert.equal(f.calls.filter(c=>c.tool==='select_text').length,1);await f.provider.close();
+ }
+});
+test('retirement during target validation fences selection dispatch',async()=>{
+ const f=fixture();const app=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+ let entered,release;const started=new Promise(r=>entered=r),held=new Promise(r=>release=r),base=f.client.call;
+ f.client.call=async(tool,args)=>{if(tool==='list_windows'){entered();await held;}return base(tool,args);};
+ const operation=f.provider.call('select_text',{app:app.app,element_index:1,text:'cat'},context());
+ await started;await f.provider.revoke();release();await assert.rejects(operation,/retired execution/);
+ assert.equal(f.calls.filter(c=>c.tool==='select_text').length,0);await f.provider.close();
+});
+
+test('late selection completion after Stop is uncertain and is never replayed',async()=>{
+ const f=fixture();const app=await f.provider.call('get_app_state',{app:{pid:9,windowId:11}},context());
+ let entered,release;const started=new Promise(r=>entered=r),held=new Promise(r=>release=r),base=f.client.call;
+ f.client.call=async(tool,args)=>{const result=await base(tool,args);if(tool==='select_text'){entered();await held;}return result;};
+ const operation=f.provider.call('select_text',{app:app.app,element_index:1,text:'cat'},context());
+ await started;await f.provider.revoke();release();await assert.rejects(operation,/effects may be unknown/);
+ assert.equal(f.calls.filter(c=>c.tool==='select_text').length,1);await f.provider.close();
 });
