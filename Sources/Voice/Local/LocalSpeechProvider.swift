@@ -10,6 +10,7 @@ struct LocalSpeechConfiguration: Sendable, Equatable {
     var idleSeconds: Double = 60
     var loadTimeout: Double = 30
     var chunkTimeout: Double = 15
+    var segmentationPolicy: SpeechSegmentationPolicy = .boundedClauses
 
     static func installation(_ provider: String) -> URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -23,7 +24,7 @@ struct LocalSpeechConfiguration: Sendable, Equatable {
 class LocalSpeechProvider: SpeechStreamingProvider {
     let runtime: LocalSpeechRuntime
     let configuration: LocalSpeechConfiguration?
-    let segmentationPolicy: SpeechSegmentationPolicy = .boundedClauses
+    var segmentationPolicy: SpeechSegmentationPolicy { configuration?.segmentationPolicy ?? .boundedClauses }
     // Worker load/chunk deadlines are authoritative; preparation is not synthesis.
     let firstAudioTimeout: Double? = nil
     var supportedTextTags: Set<String> { [] }

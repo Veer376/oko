@@ -34,7 +34,8 @@ final class LocalSpeechRuntime {
         // Opening speech while Codex thinks must not pin an otherwise idle model.
         // Keep the existing idle deadline until actual text reaches synthesize().
         let id = UUID(); lease = .waiting(id)
-        return LocalSpeechSession(owner: self, id: id, onAudio: onAudio, onFinished: onFinished)
+        return LocalSpeechSession(owner: self, id: id, policy: next?.segmentationPolicy ?? .boundedClauses,
+                                  onAudio: onAudio, onFinished: onFinished)
     }
 
     fileprivate func check(_ id: UUID) throws {
@@ -44,14 +45,17 @@ final class LocalSpeechRuntime {
     fileprivate func synthesize(_ phrase: SpeechPhrase, id: UUID, context: DiagnosticContext?,
                                 onAudio: @MainActor (Data) async -> Void) async throws {
         try check(id)
-        let text = BoundedSpeechPhrasePlanner.inferenceText(phrase)
-        guard !text.isEmpty, text.unicodeScalars.count <= BoundedSpeechPhrasePlanner.maximumScalars else {
+        guard let configuration else { throw SpeechFailure.localNotConfigured }
+        let sentencesOnly = configuration.segmentationPolicy == .sentences
+        let text = sentencesOnly ? phrase.text.trimmingCharacters(in: .whitespacesAndNewlines) : BoundedSpeechPhrasePlanner.inferenceText(phrase)
+        let limit = sentencesOnly ? SpeechTextSegmenter.maximumInputCharacters : BoundedSpeechPhrasePlanner.maximumScalars
+        guard !text.isEmpty, text.unicodeScalars.count <= limit else {
+            if sentencesOnly { throw SpeechFailure.localSentenceTooLong }
             throw SpeechFailure.localSynthesis
         }
-        guard let configuration else { throw SpeechFailure.localNotConfigured }
         lease = .synthesizing(id); idleTask?.cancel(); idleTask = nil
         if let context { diagnostics.emit("localSpeechFirstRequestStarted", subsystem: .speech, context: context) }
-        try await ensureReady(id)
+        try await ensureReady(id); try check(id)
         guard ready, let child = worker else { throw SpeechFailure.localSynthesis }
         do {
             let requestID = UUID()
@@ -140,6 +144,7 @@ final class LocalSpeechRuntime {
         guard let event = try? JSONDecoder().decode(Event.self, from: data) else { throw SpeechFailure.invalidAudio }
         if event.type == "unavailable" { throw SpeechFailure.localNotConfigured }
         if event.type == "failed" { throw SpeechFailure.localSynthesis }
+        if event.type == "input_too_long" { throw SpeechFailure.localSentenceTooLong }
         return event
     }
     private func encode(_ fields: [String: String]) throws -> Data {
@@ -196,6 +201,7 @@ final class LocalSpeechRuntime {
 @MainActor
 private final class LocalSpeechSession: SpeechTextSession {
     private let owner: LocalSpeechRuntime
+    private let policy: SpeechSegmentationPolicy
     private let id: UUID
     private let onAudio: @MainActor (Data) async -> Void
     private let onFinished: @MainActor () -> Void
@@ -205,9 +211,9 @@ private final class LocalSpeechSession: SpeechTextSession {
     private var diagnosticContext: DiagnosticContext?
     private var didStartSynthesis = false
 
-    init(owner: LocalSpeechRuntime, id: UUID, onAudio: @escaping @MainActor (Data) async -> Void,
+    init(owner: LocalSpeechRuntime, id: UUID, policy: SpeechSegmentationPolicy, onAudio: @escaping @MainActor (Data) async -> Void,
          onFinished: @escaping @MainActor () -> Void) {
-        self.owner = owner; self.id = id; self.onAudio = onAudio; self.onFinished = onFinished
+        self.owner = owner; self.id = id; self.policy = policy; self.onAudio = onAudio; self.onFinished = onFinished
     }
     func prepare() async throws {
         guard !cancelled, !finished, !sending else { throw CancellationError() }
@@ -221,7 +227,11 @@ private final class LocalSpeechSession: SpeechTextSession {
         guard !cancelled, !finished, !sending else { throw CancellationError() }
         sending = true; defer { sending = false }
         do {
-            for part in BoundedSpeechPhrasePlanner.split(phrase.text, boundary: phrase.boundary) {
+            let parts: [SpeechPhrase]
+            if policy == .sentences {
+                parts = phrase.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : [phrase]
+            } else { parts = BoundedSpeechPhrasePlanner.split(phrase.text, boundary: phrase.boundary) }
+            for part in parts {
                 guard !cancelled, !Task.isCancelled else { throw CancellationError() }
                 let context = didStartSynthesis ? nil : diagnosticContext
                 didStartSynthesis = true

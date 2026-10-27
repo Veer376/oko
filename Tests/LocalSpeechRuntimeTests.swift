@@ -12,7 +12,8 @@ final class LocalSpeechRuntimeTests: XCTestCase {
         super.tearDown()
     }
     private func setup(_ mode: String = "normal", timeout: Double = 2,
-                       idleWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) throws -> (ChatterboxSpeechProvider, URL) {
+                       idleWait: @escaping @MainActor (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+                       policy: SpeechSegmentationPolicy = .boundedClauses) throws -> (ChatterboxSpeechProvider, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try Data().write(to: root.appendingPathComponent("model.safetensors")); directories.append(root)
@@ -20,6 +21,7 @@ final class LocalSpeechRuntimeTests: XCTestCase {
         var config = LocalSpeechConfiguration(python: URL(fileURLWithPath: "/usr/bin/python3"), script: fixture, model: root)
         config.environment["LOCAL_TTS_FIXTURE"] = mode
         config.loadTimeout = max(2, timeout); config.chunkTimeout = timeout
+        config.segmentationPolicy = policy
         return (ChatterboxSpeechProvider(configuration: config, runtime: LocalSpeechRuntime(idleWait: idleWait)), root)
     }
     private func wait(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
@@ -269,6 +271,53 @@ final class LocalSpeechRuntimeTests: XCTestCase {
         s.cancel(); await provider.runtime.waitForShutdown()
     }
 
+    func testSentencePolicyDoesNotResplitOrChangeLongSentenceAtRuntime() async throws {
+        let (provider, root) = try setup(policy: .sentences)
+        let s = try await session(provider)
+        for (index, text) in KokoroSentenceTests.sentences.enumerated() {
+            try await s.send(.init(text: text, boundary: .sentence), flush: index == 0)
+        }
+        // A manual final fragment also preserves its punctuation exactly.
+        try await s.send("No invented comma", flush: false)
+        let lines = try String(contentsOf: root.appendingPathComponent("requests"), encoding: .utf8).split(separator: "\n")
+        let requests = try lines.map { try XCTUnwrap(JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: String]) }
+        XCTAssertEqual(requests.compactMap { $0["text"] }, KokoroSentenceTests.sentences + ["No invented comma"])
+        XCTAssertEqual(requests.compactMap { $0["boundary"] }, ["sentence", "sentence", "sentence", "final"])
+        XCTAssertEqual(provider.runtime.launches, 1)
+        try await s.finish(); s.playbackFinished()
+        XCTAssertTrue(provider.runtime.hasWorker)
+        provider.runtime.shutdown(); await provider.runtime.waitForShutdown()
+    }
+
+    func testSentenceCapacityFailureIsTruthfulAndReapsWithoutReplay() async throws {
+        let (provider, root) = try setup("sentence_too_long", policy: .sentences)
+        let s = try await session(provider, audio: { _ in XCTFail("Rejected sentence emitted audio") })
+        do { try await s.send(KokoroSentenceTests.sentences[2], flush: true); XCTFail("Expected capacity failure") }
+        catch { XCTAssertEqual(error as? SpeechFailure, .localSentenceTooLong) }
+        s.cancel(); await provider.runtime.waitForShutdown()
+        XCTAssertFalse(provider.runtime.hasWorker)
+        XCTAssertEqual(provider.runtime.launches, 1)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("requests"), encoding: .utf8).split(separator: "\n").count, 1)
+    }
+
+    func testSentenceTextBudgetFailsBeforeSendingAndCancellationRejectsLateAudio() async throws {
+        let (provider, root) = try setup(policy: .sentences)
+        let s = try await session(provider)
+        do { try await s.send(String(repeating: "x", count: 6001), flush: true); XCTFail("Expected bounded rejection") }
+        catch { XCTAssertEqual(error as? SpeechFailure, .localSentenceTooLong) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("started").path))
+        s.cancel()
+        var packets = 0
+        weak var active: (any SpeechTextSession)?
+        let next = try await session(provider, audio: { _ in packets += 1; active?.cancel() })
+        active = next
+        do { try await next.send(KokoroSentenceTests.sentences[2], flush: true); XCTFail("Expected cancellation") }
+        catch is CancellationError { }
+        await provider.runtime.waitForShutdown()
+        XCTAssertEqual(packets, 1)
+        XCTAssertFalse(provider.runtime.hasWorker)
+    }
+
     func testHardPhraseLimitPreservesTextAndBoundsUnicode() {
         let input = Array(repeating: "This long sentence has no punctuation and must stay bounded", count: 15).joined(separator: " ")
         let parts = BoundedSpeechPhrasePlanner.split(input).map(\.text)
@@ -370,6 +419,7 @@ final class LocalSpeechRuntimeTests: XCTestCase {
             XCTAssertEqual(config.arguments, [voice.rawValue])
             XCTAssertTrue(config.requiredModelFiles.contains("voices/\(voice.rawValue).safetensors"))
             XCTAssertEqual(config.loadTimeout, 60)
+            XCTAssertEqual(config.segmentationPolicy, .sentences)
         }
         let nano = try XCTUnwrap(NanoConfiguration.development())
         XCTAssertTrue(nano.requiredModelFiles.contains("t3_nano_v1.safetensors"))

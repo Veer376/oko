@@ -9,8 +9,10 @@ struct SpeechTextSegmenter {
     private var formatter: SpokenResponseFormatter
     private var spokenText = ""
     private var completed = false
+    private var inputTruncated = false
     init(policy: SpeechSegmentationPolicy = .adaptive, preservingTags: Set<String> = []) {
         self.policy = policy
+        bounded = BoundedSpeechPhrasePlanner(sentencesOnly: policy == .sentences)
         formatter = SpokenResponseFormatter(preservingTags: preservingTags)
     }
 
@@ -23,8 +25,11 @@ struct SpeechTextSegmenter {
     static let minimumPartialPhrase = 45
 
     mutating func append(_ delta: String) -> [Phrase] {
-        guard !completed, !delta.isEmpty, sourceText.count < Self.maximumInputCharacters else { return [] }
-        let accepted = String(delta.prefix(Self.maximumInputCharacters - sourceText.count))
+        guard !completed, !delta.isEmpty else { return [] }
+        let available = Self.maximumInputCharacters - sourceText.count
+        if delta.count > available { inputTruncated = true }
+        guard available > 0 else { return [] }
+        let accepted = String(delta.prefix(available))
         sourceText += accepted
         return consume(formatter.append(accepted), final: false)
     }
@@ -39,13 +44,16 @@ struct SpeechTextSegmenter {
             result += append(String(finalText.dropFirst(sourceText.count)))
         }
         completed = true
+        // A turn budget is not an utterance boundary. The coordinator already
+        // reports the speech limit; do not speak a manufactured partial tail.
+        if policy == .sentences, inputTruncated { return result }
         result += consume(formatter.complete(), final: true)
         return result
     }
 
     private mutating func consume(_ delta: String, final: Bool) -> [Phrase] {
         spokenText += delta
-        if policy == .boundedClauses {
+        if policy != .adaptive {
             let phrases = bounded.update(source: spokenText, final: final)
             spokenCharacterCount += phrases.reduce(0) { $0 + $1.text.count }
             return phrases

@@ -27,6 +27,7 @@
 		1DB42FC74528DC0687A04B77 /* GroqTranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F2857206EC9D07090A5834 /* GroqTranscriptionProvider.swift */; };
 		1DE7E4BA9271E405121386F7 /* DiagnosticStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711302B6A15C249F5A74C671 /* DiagnosticStore.swift */; };
 		1F17C76D28028CD41708FB65 /* local_tts_worker.py in Resources */ = {isa = PBXBuildFile; fileRef = ACB3096B38B476B34102CB1F /* local_tts_worker.py */; };
+		22CADC13E79394274679DB7B /* KokoroSentenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D460643A2F70C16DBDF864E0 /* KokoroSentenceTests.swift */; };
 		250640ED4E77338D5E19E263 /* CompanionInstructionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13AAE9B5DAF708A24220DFC /* CompanionInstructionTests.swift */; };
 		261D9A5E4EC7032380BB53E9 /* MathMarkdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA53A76C9E2BEDA8D8E4153 /* MathMarkdownTests.swift */; };
 		2C965CCE57055DD0A2046D0E /* SidePanelTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57381E01579465C5108091FB /* SidePanelTokens.swift */; };
@@ -280,6 +281,7 @@
 		CC3975F31E6F6A6AFA693348 /* InteractionTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTrace.swift; sourceTree = "<group>"; };
 		D08F1FFFFCE30A26B2347FCE /* MacVoiceCompanion.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacVoiceCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D3CBEC221C060177931151C5 /* LiveTranscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscription.swift; sourceTree = "<group>"; };
+		D460643A2F70C16DBDF864E0 /* KokoroSentenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KokoroSentenceTests.swift; sourceTree = "<group>"; };
 		D6181E7B18D46AC994D74251 /* InvocationContextLease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvocationContextLease.swift; sourceTree = "<group>"; };
 		D6B6FC93A057777FED8A0722 /* SidePanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelController.swift; sourceTree = "<group>"; };
 		D768223FB7F365D33BCB0041 /* LocalSpeechRuntimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalSpeechRuntimeTests.swift; sourceTree = "<group>"; };
@@ -472,6 +474,7 @@
 				8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */,
 				F8AB49C5F830759FA57D347D /* GroqAndAudioPipelineTests.swift */,
 				284309648546DEE1D19355EA /* InteractionTraceTests.swift */,
+				D460643A2F70C16DBDF864E0 /* KokoroSentenceTests.swift */,
 				2EAD40FC4E4A333316B35B04 /* LocalProviderLiveTests.swift */,
 				D768223FB7F365D33BCB0041 /* LocalSpeechRuntimeTests.swift */,
 				3FA53A76C9E2BEDA8D8E4153 /* MathMarkdownTests.swift */,
@@ -852,6 +855,7 @@
 				9870140337A990811113E90C /* GeminiLiveTests.swift in Sources */,
 				00739E03A47B69A5C6EECAAE /* GroqAndAudioPipelineTests.swift in Sources */,
 				56C1FA3C9E3AFC34FF698143 /* InteractionTraceTests.swift in Sources */,
+				22CADC13E79394274679DB7B /* KokoroSentenceTests.swift in Sources */,
 				3E9EB442422FE60C710DCFCF /* LocalProviderLiveTests.swift in Sources */,
 				CC843AD6628E7F188594058B /* LocalSpeechRuntimeTests.swift in Sources */,
 				261D9A5E4EC7032380BB53E9 /* MathMarkdownTests.swift in Sources */,

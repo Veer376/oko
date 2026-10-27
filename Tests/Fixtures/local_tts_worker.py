@@ -28,6 +28,8 @@ for line in sys.stdin:
     request=json.loads(line)
     with (root/'requests').open('a') as handle: handle.write(line)
     if mode == 'crash': sys.exit(2)
+    if mode == 'sentence_too_long':
+        emit('input_too_long'); sys.exit(1)
     if mode in ('stall', 'ignore_stop'):
         while True: time.sleep(.1)
     if mode == 'oversized':

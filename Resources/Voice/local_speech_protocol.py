@@ -9,9 +9,13 @@ from pathlib import Path
 
 WIRE = sys.stdout
 sys.stdout = sys.stderr
-MAX_COMMAND = 4096
+MAX_COMMAND = 65536  # bounded sentence JSON; audio response packets stay unchanged
 MAX_PHRASE = 120
 PACKET_SAMPLES = 2400
+
+
+class SentenceTooLongError(ValueError):
+    """Selected provider cannot synthesize this sentence intact."""
 
 
 def emit(kind, **fields):
@@ -38,17 +42,21 @@ def watch_parent(parent):
             os._exit(0)
 
 
-def prepare_text(text, boundary, normalize):
+def prepare_text(text, boundary, normalize, maximum=MAX_PHRASE, sentence_only=False):
     if boundary not in ("sentence", "clause", "continuation", "final") or not isinstance(text, str) or not text.strip():
         raise ValueError("invalid phrase")
     text = text.strip()
+    if sentence_only and boundary not in ("sentence", "final"):
+        raise ValueError("sentence provider received a fragment")
     if boundary in ("clause", "continuation"):
         if text.endswith((":", ";")):
             text = text[:-1] + ","
         elif text[-1] not in ".!?,-":
             text += ","
     text = normalize(text)
-    if not text or len(text) > MAX_PHRASE:
+    if not text or len(text) > maximum:
+        if sentence_only:
+            raise SentenceTooLongError("sentence exceeds text budget")
         raise ValueError("normalized phrase too large")
     return text
 
@@ -61,7 +69,9 @@ def serve(backend):
         ident = request.get("id")
         if request.get("type") != "synthesize" or not isinstance(ident, str) or not ident:
             raise ValueError("invalid synthesis request")
-        text = prepare_text(request.get("text"), request.get("boundary"), backend.normalize)
+        text = prepare_text(request.get("text"), request.get("boundary"), backend.normalize,
+                            getattr(backend, "maximum_text_scalars", MAX_PHRASE),
+                            getattr(backend, "sentence_only", False))
         received = False
         for chunk in backend.generate(text):
             audio = np.asarray(chunk, dtype=np.float32).reshape(-1)
@@ -98,6 +108,9 @@ def main(load):
         raise SystemExit(run(load))
     except (EOFError, BrokenPipeError):
         pass
+    except SentenceTooLongError:
+        emit("input_too_long")
+        raise SystemExit(1)
     except Exception:
         try:
             emit("failed")

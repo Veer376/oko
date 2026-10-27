@@ -21,6 +21,41 @@ spec.loader.exec_module(kokoro)
 
 
 class OfflineFrontendTests(unittest.TestCase):
+    def test_kokoro_sentence_budget_rejects_before_any_inference_or_truncation(self):
+        class Pipeline:
+            def __init__(self, spans):
+                self.spans = spans
+            def g2p(self, text):
+                return '', ['all tokens']
+            def en_tokenize(self, tokens):
+                self.asserted_tokens = tokens
+                return iter(self.spans)
+        for length in (216, 510):
+            pipeline = Pipeline([('whole sentence', 'p' * length, ['all tokens'])])
+            self.assertEqual(kokoro.sentence_phonemes(pipeline, 'intact sentence'), 'p' * length)
+            self.assertEqual(pipeline.asserted_tokens, ['all tokens'])
+        for spans in [[('whole', 'p' * 511, [])], [('half', 'p' * 300, []), ('tail', 'p' * 300, [])], []]:
+            with self.assertRaises(worker.SentenceTooLongError):
+                kokoro.sentence_phonemes(Pipeline(spans), 'intact sentence')
+
+    def test_kokoro_accepts_long_text_without_inventing_punctuation_but_legacy_keeps_120(self):
+        text = "Keep developer and research indexes together " * 5
+        self.assertEqual(worker.prepare_text(text, 'sentence', lambda x: x, maximum=6000, sentence_only=True), text.strip())
+        self.assertEqual(worker.prepare_text('No added comma', 'final', lambda x: x, maximum=6000, sentence_only=True), 'No added comma')
+        for boundary in ('clause', 'continuation'):
+            with self.assertRaises(ValueError):
+                worker.prepare_text(text, boundary, lambda x: x, maximum=6000, sentence_only=True)
+        with self.assertRaises(worker.SentenceTooLongError):
+            worker.prepare_text('x' * 6001, 'sentence', lambda x: x, maximum=6000, sentence_only=True)
+        with self.assertRaises(ValueError):
+            worker.prepare_text(text, 'sentence', lambda x: x)
+
+    def test_capacity_failure_emits_only_classification_and_never_generic_failure(self):
+        with patch.object(worker, 'run', side_effect=worker.SentenceTooLongError('private text must not be emitted')), patch.object(worker, 'emit') as emit:
+            with self.assertRaises(SystemExit):
+                worker.main(None)
+            emit.assert_called_once_with('input_too_long')
+
     def test_missing_spacy_model_fails_before_misaki_can_download(self):
         spacy = types.ModuleType('spacy')
         spacy.util = types.ModuleType('spacy.util')

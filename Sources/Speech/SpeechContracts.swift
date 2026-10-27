@@ -22,6 +22,7 @@ enum SpeechFailure: Error, Equatable {
     case backlog
     case localNotConfigured
     case localSynthesis
+    case localSentenceTooLong
 
     var userMessage: String {
         switch self {
@@ -32,6 +33,7 @@ enum SpeechFailure: Error, Equatable {
         case .timedOut: "Speech timed out. The text answer is still available."
         case .localNotConfigured: "Local speech is unavailable. Check the selected provider's Python runtime and cached model."
         case .localSynthesis: "Local speech synthesis failed. The text answer is still available."
+        case .localSentenceTooLong: "A sentence exceeds the selected speech model's capacity. Speech stopped without splitting it. The full text is available."
         case .backlog: "Speech could not keep up. The text answer is still available."
         }
     }
@@ -78,7 +80,7 @@ extension SpeechStreamingProvider {
     var supportedTextTags: Set<String> { [] }
 }
 
-enum SpeechSegmentationPolicy: Equatable { case adaptive, boundedClauses }
+enum SpeechSegmentationPolicy: Equatable, Sendable { case adaptive, boundedClauses, sentences }
 
 struct SpeechPhrase: Equatable, Sendable {
     enum Boundary: String, Sendable { case sentence, clause, forcedContinuation = "continuation", final }

@@ -49,7 +49,9 @@ final class LocalSpeechWorker: @unchecked Sendable {
     }
 
     func send(_ data: Data) async throws {
-        guard data.count <= 4096 else { throw SpeechFailure.localSynthesis }
+        // Bounded 6,000-scalar sentence projection, including JSON escaping.
+        // This is a wire bound, not permission for a larger model context.
+        guard data.count <= 65_536 else { throw SpeechFailure.localSynthesis }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             writeQueue.async { [self] in
                 do {

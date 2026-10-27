@@ -2,6 +2,8 @@
 
 October 26 latency update: local warm retention is now 60 seconds. The initial punctuation-free phrase can start at 160 stable scalars; subsequent forced phrases retain 240-scalar lookahead. New correlated first-phrase, preparation, inference-dispatch and first-packet markers separate the stages. See [controlled timing evidence](evidence/tts-startup-2026-10-26/README.md); signed audible latency remains unverified.
 
+October 27 Kokoro update: complete sentences replace arbitrary clause/length cuts for Kokoro only. The frontend validates the true 510-phoneme context and refuses oversized sentences without emitting their first half. Sentences are forwarded intact through the shared runtime; Turbo/Nano and ElevenLabs keep their existing segmentation. This accepts additional startup text waiting. See [sentence comparison and limits](evidence/kokoro-sentences-2026-10-27/README.md).
+
 ## Current behavior
 
 October 15 update: the menu now selects experimental local Chatterbox 4-bit or ElevenLabs; new preferences default local. See [local speech](LOCAL_TTS.md) for short-phrase native streaming, worker ownership, 30-second warm idle and setup. The ElevenLabs transport below remains available unchanged. Active narrated Codex requests now preload local weights before answer text; idle expiry remains bounded while waiting. Natural playback completion now has a separate session release callback, allowing local warm reuse while explicit cancellation always retires synthesis.

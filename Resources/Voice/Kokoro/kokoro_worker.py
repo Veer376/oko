@@ -1,10 +1,28 @@
-"""Kokoro BF16: completed bounded phrases, then acknowledged PCM packets."""
+"""Kokoro BF16: intact sentences, then acknowledged PCM packets."""
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from local_speech_protocol import main
+from local_speech_protocol import main, SentenceTooLongError
 
 VOICES = {"af_heart", "af_bella", "am_adam", "bf_emma", "bm_george"}
+MAX_PHONEMES = 510
+
+
+def sentence_phonemes(pipeline, text):
+    """Validate before inference; never let pipeline chunk or truncate text.
+
+    en_tokenize applies Kokoro's American phoneme substitutions. It must return
+    exactly one span covering all tokens; a second span signals an oversized
+    sentence, not permission to emit its first half.
+    """
+    _, tokens = pipeline.g2p(text)
+    spans = list(pipeline.en_tokenize(tokens))
+    if len(spans) != 1 or len(spans[0][1]) > MAX_PHONEMES:
+        raise SentenceTooLongError("sentence exceeds phoneme context")
+    phonemes = spans[0][1]
+    if not phonemes:
+        raise ValueError("empty phoneme input")
+    return phonemes
 
 
 def validate_frontend():
@@ -43,13 +61,19 @@ def load(path, arguments):
     mx.synchronize()
 
     class Backend:
+        maximum_text_scalars = 6000
+        sentence_only = True
         @staticmethod
         def normalize(text):
             return text
 
         @staticmethod
         def generate(text):
-            for result in pipeline(text, voice=voice, speed=1.0, split_pattern=None):
+            # Raw phonemes are checked by generate_from_tokens too. Unlike the
+            # ordinary pipeline(text) entry point, this path cannot silently
+            # chunk a sentence or truncate an unexpectedly oversized span.
+            phonemes = sentence_phonemes(pipeline, text)
+            for result in pipeline.generate_from_tokens(phonemes, voice=voice, speed=1.0):
                 mx.eval(result.audio)
                 mx.synchronize()
                 yield np.asarray(result.audio, dtype=np.float32)

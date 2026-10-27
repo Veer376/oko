@@ -267,6 +267,7 @@ final class SpeechCoordinator {
         case .backlog: code = 6
         case .localNotConfigured: code = 7
         case .localSynthesis: code = 8
+        case .localSentenceTooLong: code = 9
         }
         if let diagnosticContext {
             diagnostics.emit("speechFailureClassified", subsystem: .speech, context: diagnosticContext,

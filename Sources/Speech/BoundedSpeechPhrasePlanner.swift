@@ -4,6 +4,10 @@ import Foundation
 /// Markdown and source-token stability belong to SpokenResponseFormatter; this
 /// owner only chooses inference-sized sentence/clause boundaries.
 struct BoundedSpeechPhrasePlanner {
+    /// Kokoro owns its phoneme budget. This mode never manufactures a clause
+    /// or length-based cut; other local providers retain their bounded policy.
+    let sentencesOnly: Bool
+    init(sentencesOnly: Bool = false) { self.sentencesOnly = sentencesOnly }
     static let maximumScalars = 120
     private static let payloadScalars = maximumScalars - 1 // reserve continuation/final punctuation
     private var accepted = ""
@@ -41,11 +45,18 @@ struct BoundedSpeechPhrasePlanner {
             // until the following delta arrives; trimming it here joins words.
             pending = String(pending.drop(while: \.isWhitespace))
             guard !pending.isEmpty else { break }
-            let scan = pending.indices.prefix { count(through: $0) <= Self.maximumScalars }
+            let scan = pending.indices.prefix { sentencesOnly || count(through: $0) <= Self.maximumScalars }
             let sentence = scan.first(where: { sentenceEnd(at: $0) })
             if let sentence,
-               Self.inferenceText(.init(text: String(pending[...sentence]), boundary: .sentence)).unicodeScalars.count <= Self.maximumScalars {
+               sentencesOnly || Self.inferenceText(.init(text: String(pending[...sentence]), boundary: .sentence)).unicodeScalars.count <= Self.maximumScalars {
                 result.append(take(through: sentence, boundary: .sentence)); continue
+            }
+            if sentencesOnly {
+                if final {
+                    result.append(.init(text: pending.trimmingCharacters(in: .whitespacesAndNewlines), boundary: .final))
+                    pending = ""
+                }
+                break
             }
             let length = pending.unicodeScalars.count
             if final, Self.inferenceText(.init(text: pending, boundary: .final)).unicodeScalars.count <= Self.maximumScalars {

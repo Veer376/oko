@@ -33,6 +33,6 @@ enum KokoroConfiguration {
             model: URL(fileURLWithPath: env["COMPANION_KOKORO_MODEL"] ?? root.appendingPathComponent("model").path),
             arguments: [voice.rawValue],
             requiredModelFiles: ["config.json", "kokoro-v1_0.safetensors", "voices/\(voice.rawValue).safetensors"],
-            loadTimeout: 60, chunkTimeout: 30)
+            loadTimeout: 60, chunkTimeout: 30, segmentationPolicy: .sentences)
     }
 }
