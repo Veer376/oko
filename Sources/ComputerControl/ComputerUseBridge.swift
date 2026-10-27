@@ -19,9 +19,24 @@ struct CodexToolOutputFailure: Error, Sendable { let content: CodexJSON }
 /// One actor owns accepted-run bindings, the host capability and MCP process.
 /// No capability is placed in model-authored code, tool schemas or diagnostics.
 actor ComputerUseBridge {
+    private struct ConnectionKey: Equatable {
+        let configuration: ComputerUseConfiguration
+        let revision: Data?
+    }
+    private struct Connection {
+        let id = UUID()
+        let key: ConnectionKey
+        let transport: ComputerUseTransport
+        var admittedTurns = 0
+    }
+    private struct Disconnection {
+        let id = UUID()
+        let task: Task<Void, Error>
+    }
     private struct Session {
         let run: ComputerUseRun
-        let transport: ComputerUseTransport
+        var transport: ComputerUseTransport?
+        var connectionID: UUID?
         var lease: String?
         var admission: Task<String, Error>?
         var beginAttempted = false
@@ -30,10 +45,17 @@ actor ComputerUseBridge {
         var trace: ComputerUseTrace?
     }
     private let configuration: ComputerUseConfiguration
+    private let maximumConnectionTurns: Int
+    private var connection: Connection?
+    private var disconnecting: Disconnection?
     private var registered: (run: ComputerUseRun, policy: ComputerControlPolicy)?
     private var session: Session?
     private var closed = false
-    init(configuration: ComputerUseConfiguration) { self.configuration = configuration }
+    init(configuration: ComputerUseConfiguration, maximumConnectionTurns: Int = 4095) {
+        precondition((1...4095).contains(maximumConnectionTurns))
+        self.configuration = configuration
+        self.maximumConnectionTurns = maximumConnectionTurns
+    }
 
     nonisolated var tools: [CodexDynamicTool] {
         [CodexDynamicTool(name: "cua_repl_js", legacyNames: ["companion_js"], description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed native and browser API contract. Use cua.getApp(name) for native AX/screenshots/actions, cua.listBrowsers() for configured browsers, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
@@ -69,28 +91,35 @@ actor ComputerUseBridge {
     }
     func begin(_ run: ComputerUseRun, policy: ComputerControlPolicy, trace: ComputerUseTrace? = nil) async throws {
         try run.check(); try Task.checkCancellation()
-        guard session == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
+        if let pending = disconnecting {
+            try await pending.task.value
+            if disconnecting?.id == pending.id { disconnecting = nil }
+            try run.check(); try Task.checkCancellation()
+        }
+        guard session == nil, disconnecting == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         var configuration = configuration
         var env = configuration.environment
         env["COMPANION_CUA_FOREGROUND"] = policy.foregroundAllowed ? "allow" : "deny"
         env["COMPANION_CUA_COORDINATES"] = policy.visualGroundingEnabled ? "allow" : "deny"
-        configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env, requestTimeout: configuration.requestTimeout)
-        let transport = ComputerUseTransport(trace: trace)
-        session = Session(run: run, transport: transport, trace: trace)
+        configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env,
+                              requestTimeout: configuration.requestTimeout, profileURL: configuration.profileURL)
+        let key = ConnectionKey(configuration: configuration, revision: try configuration.launchRevision())
+        session = Session(run: run, trace: trace)
         trace?.emit("computerUseAdmissionStarted", operation: .begin, outcome: .started)
         // Retiring a provisional session joins admission, so an in-flight
         // begin cannot mint an unrecorded capability after Stop closes a pipe.
         let admission = Task<String, Error> {
-            try await transport.open(configuration)
+            let transport = try await self.transportForAdmission(run, key: key, trace: trace)
             try run.check()
             guard session?.run === run, session?.retirement == nil else { throw ComputerUseFailure.retired }
             session?.beginAttempted = true
-            let response = try await transport.control("begin", fields: ["turnId": .string(run.id.uuidString), "ttlMs": .integer(600000)])
+            let response = try await transport.control("begin", fields: ["turnId": .string(run.id.uuidString), "ttlMs": .integer(600000)], trace: trace)
             guard session?.run === run, let lease = response["lease"].string,
                   lease.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil else { throw ComputerUseFailure.invalidResponse }
             // Record exact identity before checking revocation. It conveys no
             // admission to execute; Stop needs it solely to remove authority.
             session?.lease = lease
+            if connection?.id == session?.connectionID { connection?.admittedTurns += 1 }
             trace?.emit("computerUseHostBeginAcknowledged", operation: .begin, outcome: .completed)
             return lease
         }
@@ -114,10 +143,53 @@ actor ComputerUseBridge {
                 // authority existed. Foreign/global cleanup may remain unconfirmed,
                 // but this provisional connection never owned a host turn.
                 // Its nonzero child exit must not create a local cleanup fence.
-                try? await transport.close(); session = nil
+                let connectionID = session?.connectionID
+                if let transport = session?.transport { try? await transport.close(trace: trace) }
+                if connection?.id == connectionID { connection = nil }
+                if session?.run === run { session = nil }
             } else { try? await end(run, reason: "stop") }
             throw error
         }
+    }
+    private func checkAdmission(_ run: ComputerUseRun) throws {
+        try run.check(); try Task.checkCancellation()
+        guard !closed, session?.run === run, session?.retirement == nil else { throw ComputerUseFailure.retired }
+    }
+    private func transportForAdmission(_ run: ComputerUseRun, key: ConnectionKey, trace: ComputerUseTrace?) async throws -> ComputerUseTransport {
+        try checkAdmission(run)
+        if let existing = connection {
+            let reusable = await existing.transport.canReuse
+            try checkAdmission(run)
+            guard connection?.id == existing.id else { throw ComputerUseFailure.retired }
+            if existing.key == key, existing.admittedTurns < maximumConnectionTurns, reusable {
+                session?.transport = existing.transport; session?.connectionID = existing.id
+            } else {
+                // There is no active Session/lease on this old connection. Its
+                // last host retirement was confirmed before it became reusable.
+                try await closeIdleConnection(existing, trace: trace)
+                try checkAdmission(run)
+            }
+        }
+        if session?.transport == nil {
+            let next = Connection(key: key, transport: ComputerUseTransport())
+            connection = next
+            session?.transport = next.transport; session?.connectionID = next.id
+            try await next.transport.open(key.configuration, trace: trace)
+            try checkAdmission(run)
+        }
+        // A profile replacement during bootstrap must not admit the old process.
+        guard try key.configuration.launchRevision() == key.revision,
+              let transport = session?.transport else { throw ComputerUseFailure.unavailable }
+        return transport
+    }
+    private func closeIdleConnection(_ existing: Connection, trace: ComputerUseTrace? = nil) async throws {
+        do { try await existing.transport.close(trace: trace) }
+        catch {
+            // An abnormal exit is safe to replace only here: the prior host
+            // turn is already confirmed idle and the exact child was reaped.
+            guard await existing.transport.childTerminationConfirmed else { throw error }
+        }
+        if connection?.id == existing.id { connection = nil }
     }
     func execute(_ name: String, arguments: CodexJSON, context: CodexToolContext) async throws -> CodexJSON {
         let trace = context.diagnostics.flatMap { store in context.diagnosticContext.map { ComputerUseTrace(store: store, context: $0).child() } }
@@ -141,7 +213,7 @@ actor ComputerUseBridge {
         }
         if let pending = registered, pending.run.id == context.runID, let current = session, current.run !== pending.run { throw ComputerUseFailure.cleanupUnconfirmed }
         guard let current = session, current.run.id == context.runID, current.retirement == nil,
-              let lease = current.lease, !closed else { throw ComputerUseFailure.retired }
+              let lease = current.lease, let transport = current.transport, !closed else { throw ComputerUseFailure.retired }
         try current.run.check(); try Task.checkCancellation()
         guard case .object(var fields) = arguments, fields["lease"] == nil,
               (name == "js" && Set(fields.keys).isSubset(of: ["code", "timeout_ms"])) || (name == "js_reset" && fields.isEmpty) else { throw ComputerUseFailure.invalidResponse }
@@ -150,7 +222,7 @@ actor ComputerUseBridge {
         let response: CodexJSON
         do {
             response = try await withTaskCancellationHandler {
-                try await current.transport.call(name, arguments: .object(fields), diagnosticEnvelope: context.diagnosticEnvelope, trace: trace)
+                try await transport.call(name, arguments: .object(fields), diagnosticEnvelope: context.diagnosticEnvelope, trace: trace)
             } onCancel: { [self, run = current.run] in
                 run.revoke()
                 Task { try? await self.end(run, reason: "stop") }
@@ -187,13 +259,17 @@ actor ComputerUseBridge {
                 guard session?.run === run, session?.beginAttempted == false else {
                     throw ComputerUseFailure.cleanupUnconfirmed
                 }
-                try await current.transport.close()
+                let connectionID = session?.connectionID
+                if let transport = session?.transport { try await transport.close(trace: cleanupTrace) }
+                if connection?.id == connectionID { connection = nil }
                 return
             }
+            guard session?.run === run else { throw ComputerUseFailure.cleanupUnconfirmed }
             var acknowledged = admittedLease == nil && session?.beginAttempted == false
             if let lease = admittedLease {
                 do {
-                    let receipt = try await current.transport.control("end", fields: ["lease": .string(lease), "reason": .string(reason)], trace: cleanupTrace)
+                    guard let transport = session?.transport else { throw ComputerUseFailure.cleanupUnconfirmed }
+                    let receipt = try await transport.control("end", fields: ["lease": .string(lease), "reason": .string(reason)], trace: cleanupTrace)
                     acknowledged = receipt["cleanup"] == .string("confirmed") && receipt["phase"] == .string("idle")
                     blocker = ComputerUseIssue(receipt["error"])
                 } catch {
@@ -207,7 +283,8 @@ actor ComputerUseBridge {
                 if let blocker { throw blocker }
                 throw ComputerUseFailure.cleanupUnconfirmed
             }
-            try await current.transport.close()
+            // Host retirement reset the evaluator and its native/browser
+            // generation. Only the idle MCP transport survives for another run.
         }
         session?.retirement = task
         session?.retirementID = attempt
@@ -227,13 +304,27 @@ actor ComputerUseBridge {
     }
     func shutdown() async throws {
         closed = true
-        try await retireCurrent()
+        try await disconnect()
     }
     func retireCurrent() async throws {
         if let run = session?.run ?? registered?.run { try await end(run, reason: "stop") }
     }
+    func disconnect() async throws {
+        if let disconnecting { return try await disconnecting.task.value }
+        let run = session?.run ?? registered?.run
+        run?.revoke()
+        let task = Task {
+            if let run { try await self.end(run, reason: "stop") }
+            guard self.session == nil else { throw ComputerUseFailure.cleanupUnconfirmed }
+            if let existing = self.connection { try await self.closeIdleConnection(existing) }
+        }
+        let pending = Disconnection(task: task)
+        disconnecting = pending
+        defer { if disconnecting?.id == pending.id { disconnecting = nil } }
+        try await task.value
+    }
     func reconnect() async throws -> String {
-        try await retireCurrent()
+        try await disconnect()
         guard session == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         let probe = ComputerUseTransport()
         do {

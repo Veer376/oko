@@ -4,6 +4,42 @@ import XCTest
 
 @MainActor
 final class CodexConversationTests: XCTestCase {
+    func testNativeDiscoveryWhileOllamaSelectedDoesNotReturnItsGeneratedCatalogOrChangeChat() async throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/codex_app_server.py")
+        var settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"),
+                                            executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [fixture.path])
+        settings.select("fixture-local")
+        settings.localModels = [.init(name: "fixture-local", capabilities: ["tools"], contextWindow: 32768)]
+        try settings.prepare()
+        let session = CodexAgentCoordinator(defaults: storage(), settings: settings) { _ in }
+        let selected = session.conversationID
+        let models = try await session.listOpenAIModels()
+        XCTAssertEqual(models.map(\.id), ["gpt-6-luna"])
+        XCTAssertEqual(session.conversationID, selected)
+        XCTAssertTrue(session.timeline.items.isEmpty)
+        XCTAssertEqual(session.display.phase, .idle)
+        await session.shutdown()
+    }
+    func testNativeModelsKeepSeparateHistoryAndReasoningChangeKeepsTheSameChat() async {
+        let defaults = storage(), worker = ConversationWorker()
+        let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
+        let luna = session.conversationID
+        XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .ultra))
+        let sol = session.conversationID
+        XCTAssertNotEqual(sol, luna)
+        XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .high))
+        XCTAssertEqual(session.conversationID, sol, "Effort changes keep conversation history")
+        XCTAssertTrue(session.selectModel(nil, openAIModel: CodexRuntimeSettings.model, effort: .low))
+        XCTAssertEqual(session.conversationID, luna, "Luna's existing nil model identity must survive")
+        XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .ultra))
+        XCTAssertEqual(session.conversationID, sol)
+        session.submit("active"); await wait { worker.prompts.count == 1 }
+        XCTAssertFalse(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .low))
+        worker.complete(); await wait { session.display.phase == .completed }
+        await session.shutdown()
+    }
     private func storage() -> UserDefaults { UserDefaults(suiteName: "chat-index-\(UUID())")! }
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("workspace-\(UUID())")

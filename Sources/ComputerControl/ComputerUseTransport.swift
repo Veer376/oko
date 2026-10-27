@@ -1,11 +1,12 @@
 import Foundation
 import Darwin
 
-struct ComputerUseConfiguration: Sendable {
+struct ComputerUseConfiguration: Equatable, Sendable {
     let executable: URL
     let arguments: [String]
     let environment: [String: String]
     var requestTimeout: Duration = .seconds(40)
+    var profileURL: URL? = nil
 }
 
 enum ComputerUseFailure: Error, Equatable, LocalizedError {
@@ -193,13 +194,17 @@ actor ComputerUseTransport {
     private var closing: Task<Void, Error>?
     private var failure: (any Error)?
     private var timeout: Duration = .seconds(20)
-    private let trace: ComputerUseTrace?
+    private var openingTrace: ComputerUseTrace?
+    private var childReaped = false
 
-    init(trace: ComputerUseTrace? = nil) { self.trace = trace }
+    var canReuse: Bool { pid != nil && hostReady && closing == nil && failure == nil }
+    var childTerminationConfirmed: Bool { childReaped }
 
-    func open(_ configuration: ComputerUseConfiguration) async throws {
+    func open(_ configuration: ComputerUseConfiguration, trace: ComputerUseTrace? = nil) async throws {
         let started = ContinuousClock.now
         let bootstrapTrace = trace?.child()
+        openingTrace = trace
+        defer { openingTrace = nil }
         var opened = false
         bootstrapTrace?.emit("computerUseBootstrapStarted", operation: .bootstrap, outcome: .started)
         defer { bootstrapTrace?.emit("computerUseBootstrapFinished", operation: .bootstrap,
@@ -313,7 +318,7 @@ actor ComputerUseTransport {
         default: operation = .unknown
         }
         let diagnosticChannel: ComputerUseExecutionDiagnostic.Channel = channel == .mcp ? .mcp : .host
-        let pendingTrace = (requestTrace ?? trace)?.child(), started = ContinuousClock.now
+        let pendingTrace = (requestTrace ?? openingTrace)?.child(), started = ContinuousClock.now
         pendingTrace?.emit("computerUseRequestStarted", operation: operation, channel: diagnosticChannel, outcome: .started)
         // The bridge owns cancellation/retirement. Cancelling an MCP waiter must
         // not destroy the independent host lane before its Stop acknowledgement.
@@ -340,7 +345,7 @@ actor ComputerUseTransport {
             }
             if frame.channel == .host, message["event"].string == "ready" {
                 guard !hostReady, message["protocol"] == .integer(1) else { throw ComputerUseFailure.invalidResponse }
-                hostReady = true; trace?.emit("computerUseHostReady", operation: .bootstrap, channel: .host, outcome: .completed)
+                hostReady = true; openingTrace?.emit("computerUseHostReady", operation: .bootstrap, channel: .host, outcome: .completed)
                 ready?.resume(); ready = nil; return
             }
             guard case .integer(let id) = message["id"] else {
@@ -364,6 +369,7 @@ actor ComputerUseTransport {
     private func readyTimedOut() async { if ready != nil { await failed(ComputerUseFailure.timedOut) } }
     private func failed(_ error: any Error) async {
         if failure == nil { failure = error }
+        let failureTrace = mcpPending.values.first?.trace ?? hostPending.values.first?.trace ?? openingTrace
         ready?.resume(throwing: error); ready = nil
         for pending in Array(mcpPending.values) + Array(hostPending.values) {
             pending.trace?.emit("computerUseRequestFailed", operation: pending.operation, channel: pending.channel,
@@ -371,11 +377,11 @@ actor ComputerUseTransport {
             pending.deadline.cancel(); pending.continuation.resume(throwing: error)
         }
         mcpPending.removeAll(); hostPending.removeAll()
-        try? await close()
+        try? await close(trace: failureTrace)
     }
-    func close() async throws {
+    func close(trace: ComputerUseTrace? = nil) async throws {
         if let closing { return try await closing.value }
-        let closeTrace = trace?.child(), started = ContinuousClock.now
+        let closeTrace = (trace ?? openingTrace)?.child(), started = ContinuousClock.now
         closeTrace?.emit("computerUseCloseStarted", operation: .close, outcome: .started)
         failure = failure ?? ComputerUseFailure.retired
         ready?.resume(throwing: ComputerUseFailure.retired); ready = nil
@@ -388,7 +394,11 @@ actor ComputerUseTransport {
         mcpWriter = nil; hostWriter = nil
         let task = Task {
             async let a: Void = mcp?.close() ?? (); async let b: Void = host?.close() ?? (); _ = await (a, b)
-            if let child { try await Self.reap(child) }
+            if let child {
+                let clean = try await Self.reap(child)
+                childReaped = true
+                if !clean { throw ComputerUseFailure.cleanupUnconfirmed }
+            } else { childReaped = true }
         }
         closing = task
         defer { reader?.cancel(); reader = nil; stream?.finish(); stream = nil; pid = nil }
@@ -439,21 +449,23 @@ actor ComputerUseTransport {
             } catch { continuation.finish(throwing: ComputerUseFailure.unavailable) }
         }
     }
-    private static func reap(_ pid: pid_t) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+    private static func reap(_ pid: pid_t) async throws -> Bool {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, Error>) in
             DispatchQueue.global(qos: .utility).async {
                 var status: Int32 = 0
                 let deadline = ContinuousClock.now.advanced(by: .seconds(20))
                 while ContinuousClock.now < deadline {
                     let result = waitpid(pid, &status, WNOHANG)
-                    if result == pid { continuation.resume(with: status == 0 ? .success(()) : .failure(ComputerUseFailure.cleanupUnconfirmed)); return }
+                    if result == pid { continuation.resume(returning: status == 0); return }
                     if result < 0 && errno != EINTR { continuation.resume(throwing: ComputerUseFailure.cleanupUnconfirmed); return }
                     usleep(10000)
                 }
                 // Kill only our unreaped child; forced exit never confirms native cleanup.
                 kill(pid, SIGKILL)
-                while waitpid(pid, &status, 0) < 0 && errno == EINTR {}
-                continuation.resume(throwing: ComputerUseFailure.cleanupUnconfirmed)
+                var result: pid_t
+                repeat { result = waitpid(pid, &status, 0) } while result < 0 && errno == EINTR
+                if result == pid { continuation.resume(returning: false) }
+                else { continuation.resume(throwing: ComputerUseFailure.cleanupUnconfirmed) }
             }
         }
     }

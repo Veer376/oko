@@ -4,9 +4,9 @@ Status: this worktree replaces the cursor pill and compact chat with a native no
 
 ## Purpose
 
-Build a native macOS push-to-talk assistant. Hold Command–Option, speak and release. The notch shows real capture, work and playback state without focusing another app. Click it or press Control–Space for the conversation, attachments, queue and composer. Voice-origin requests speak automatically; typed requests use explicit Speak.
+Build a native macOS voice assistant. Hold Command–Option, speak and release to send; or tap it to keep listening and press it again to send. The notch shows real capture, work and playback state without focusing another app. Click it or press Control–Space for the conversation, attachments, queue and composer. Voice-origin requests speak automatically; typed requests use explicit Speak.
 
-Tap Command–Option to silence speech while the agent and its tools keep running. Continuing to hold for 120 ms starts push-to-talk; the final transcript steers an active turn or starts a new turn in the same conversation if it has finished. Explicit Stop still cancels agent work. The modifier monitor polls every 25 ms, so taps entirely between samples can be missed. A quick tap while idle does nothing.
+Command–Option silences speech and starts capture immediately while the agent and its tools keep running. Release within 250 ms to latch listening on; a longer hold sends on release. While latched, the next press sends immediately. Final transcripts steer an active turn or start a new turn in the same conversation. Control–Option or the Stop button cancels recording, pending handoff, speech and agent work. The modifier monitor polls every 25 ms, so presses/releases entirely between samples can be missed.
 
 Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Current development reasoning has broad file/shell access. The selected-app list does not limit that access. See [computer-use setup and ownership](docs/COMPUTER_USE_MCP.md).
 
@@ -33,6 +33,8 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
 - [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
 - [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
+- [Read the Codex implementation: roles, RPC, lifecycle and streaming](docs/CODEX_IMPLEMENTATION_GUIDE.md)
+- [Memory architecture research: OpenAI, Claude Code and OpenClaw](docs/MEMORY_ARCHITECTURE_RESEARCH.md)
 - [Companion instruction assembly and voice/provider scope](docs/COMPANION_INSTRUCTIONS.md)
 - [Current notch, conversation panel, settings and acceptance](docs/NOTCH_PANEL.md)
 - [Historical Paper & Ink implementation record](docs/SIDE_PANEL.md)
@@ -45,7 +47,7 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 ## Native M0 foundation (implemented)
 
-The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The push-to-talk shortcut is **Command + Option on either side of the keyboard**, held for approximately 120 ms. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
+The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
 
 ### Notch and one conversation panel
 
@@ -61,7 +63,7 @@ System appearance is the default, with explicit Light/Dark choices. Portable val
 
 The source supports Gemini Live, Groq Whisper and cached local Moonshine transcription. No automatic provider fallback is introduced. Existing speech providers and retirement/cancellation policies are retained. Local speech requires its existing runtime and model cache; this redesign adds no provisioning. See [local STT](docs/LOCAL_STT.md), [local TTS](docs/LOCAL_TTS.md) and [speech reliability](docs/VOICE_RELIABILITY.md).
 
-Requests share one Codex conversation and queue. Stop/Force Stop, queue controls and history retain their existing owners. New conversations use Scratch; historical chats retain their folders. Those folders are not filesystem sandboxes in development mode. Companion uses its own Codex home/login; sign-in and model selection are in panel Settings. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
+Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use Scratch; historical chats retain their folders. Those folders are not filesystem sandboxes in development mode. Companion uses its own Codex home/login; sign-in and model selection are in panel Settings. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
 
 ## Invocation context
 

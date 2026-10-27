@@ -3,27 +3,29 @@ import CoreGraphics
 import Foundation
 
 enum ModifierHotkeyEvent: Equatable {
-    case pressed // First observed exact chord; capture has not started.
-    case down // Hold threshold crossed; start capture.
-    case up
+    case pressed // Begin provisional capture immediately.
+    case down // Hold threshold crossed; release will submit.
+    case tapped // Short release latches capture on.
+    case up // Hold release submits.
+    case invalidated // Extra modifier cancels this capture without submitting.
+    case stop // Control + Option cancels the whole interaction.
     case none
 }
 
 /// Generic (left- or right-hand) Command + Option, with no event tap,
 /// global keyboard monitor or TCC permission dependency.
 ///
-/// The initial press can silence speech; only a sustained hold starts capture.
+/// A short chord toggles listening; a sustained chord retains hold-to-talk.
 /// Using a monotonic clock makes press/release and sleep timing deterministic.
 struct ModifierHotkeyLatch {
     private(set) var held = false
     private var requireNeutral = true
-    private var requirePairBreak = false
     private var candidateSince: TimeInterval?
 
     static let command = CGEventFlags.maskCommand.rawValue
     static let option = CGEventFlags.maskAlternate.rawValue
     static let forbidden = CGEventFlags.maskShift.rawValue | CGEventFlags.maskControl.rawValue
-    static let holdThreshold: TimeInterval = 0.12
+    static let holdThreshold: TimeInterval = 0.25
 
     static func isExactChord(_ flags: UInt64) -> Bool {
         let pair = command | option
@@ -37,29 +39,23 @@ struct ModifierHotkeyLatch {
     /// Samples the login session's aggregate modifier flags, not keystrokes.
     mutating func sample(flags: UInt64, at time: TimeInterval) -> ModifierHotkeyEvent {
         let exact = Self.isExactChord(flags)
-        let both = flags & (Self.command | Self.option) == (Self.command | Self.option)
-
         if requireNeutral {
             if !Self.isEitherHeld(flags) { requireNeutral = false }
             return .none
         }
-        if requirePairBreak {
-            if !both { requirePairBreak = false }
-            return .none
-        }
-
-        if held {
-            guard !exact else { return .none }
+        if !exact, held || candidateSince != nil {
+            let wasHold = held || time - (candidateSince ?? time) >= Self.holdThreshold
             held = false
             candidateSince = nil
-            // Shift/Control joining an otherwise held chord must not restart
-            // recording simply because that extra modifier was released.
-            requirePairBreak = both
-            return .up
+            requireNeutral = Self.isEitherHeld(flags)
+            if flags & Self.forbidden != 0 { return .invalidated }
+            return wasHold ? .up : .tapped
         }
-
+        if held { return .none }
         guard exact else {
-            candidateSince = nil
+            if flags & (Self.command | Self.option) == (Self.command | Self.option) {
+                requireNeutral = true
+            }
             return .none
         }
         guard let since = candidateSince else {
@@ -74,13 +70,31 @@ struct ModifierHotkeyLatch {
 
     @discardableResult
     mutating func cancel(currentFlags: UInt64) -> Bool {
-        let wasHeld = held
+        let wasHeld = held || candidateSince != nil
         held = false
         candidateSince = nil
-        requirePairBreak = false
         requireNeutral = Self.isEitherHeld(currentFlags)
         return wasHeld
     }
+}
+
+/// Separate press latch for the Stop chord, sampled by the same polling owner.
+/// Neither startup-held keys nor dropping another modifier can retrigger a stop.
+private struct StopModifierLatch {
+    private var requiresNeutral = true
+    private var fired = false
+    private let pair = CGEventFlags.maskControl.rawValue | CGEventFlags.maskAlternate.rawValue
+    mutating func sample(flags: UInt64) -> Bool {
+        if requiresNeutral || fired {
+            if flags & pair == 0 { requiresNeutral = false; fired = false }
+            return false
+        }
+        guard flags & pair == pair,
+              flags & (CGEventFlags.maskCommand.rawValue | CGEventFlags.maskShift.rawValue) == 0 else { return false }
+        fired = true
+        return true
+    }
+    mutating func reset(flags: UInt64) { requiresNeutral = flags & pair != 0; fired = false }
 }
 
 enum ModifierHotkeyStatus: Equatable {
@@ -89,7 +103,7 @@ enum ModifierHotkeyStatus: Equatable {
 
     var title: String {
         switch self {
-        case .ready: "Command + Option active — no keyboard permission required"
+        case .ready: "Talk ⌘⌥ · Stop ⌃⌥ — no keyboard permission required"
         case .unavailable: "Shortcut polling unavailable"
         }
     }
@@ -99,12 +113,13 @@ struct ModifierHotkeyDiagnostics: Equatable {
     var backend = "System modifier state"
     var samples = 0
     var recognizedChords = 0
+    var recognizedStops = 0
     var lastTransition = "Waiting for Command + Option"
     var heldModifiers = "None"
     var lastEventAt: Date?
 
     var summary: String {
-        "Modifiers: \(heldModifiers) · chords: \(recognizedChords) · polls: \(samples)"
+        "Modifiers: \(heldModifiers) · talk: \(recognizedChords) · stop: \(recognizedStops) · polls: \(samples)"
     }
 }
 
@@ -119,12 +134,17 @@ struct ModifierHotkeyDiagnostics: Equatable {
 final class ModifierHotkeyMonitor {
     private var pollingTask: Task<Void, Never>?
     private var latch = ModifierHotkeyLatch()
+    private var stopLatch = StopModifierLatch()
     private var sampleCount = 0
+    private var latestFlags: UInt64 = 0
     private let readFlags: @Sendable () -> UInt64
     private let clock: @Sendable () -> TimeInterval
     private let onDown: @MainActor () -> Void
     private let onUp: @MainActor () -> Void
     private let onPress: @MainActor () -> Void
+    private let onTap: @MainActor () -> Void
+    private let onInvalidated: @MainActor () -> Void
+    private let onStop: @MainActor () -> Void
     private let onCancelled: @MainActor () -> Void
     private let onStatus: @MainActor (ModifierHotkeyStatus) -> Void
     private let onDiagnostics: @MainActor (ModifierHotkeyDiagnostics) -> Void
@@ -146,6 +166,9 @@ final class ModifierHotkeyMonitor {
         onDown: @escaping @MainActor () -> Void,
         onUp: @escaping @MainActor () -> Void,
         onPress: @escaping @MainActor () -> Void = {},
+        onTap: @escaping @MainActor () -> Void = {},
+        onInvalidated: @escaping @MainActor () -> Void = {},
+        onStop: @escaping @MainActor () -> Void = {},
         onCancelled: @escaping @MainActor () -> Void,
         onStatus: @escaping @MainActor (ModifierHotkeyStatus) -> Void,
         onDiagnostics: @escaping @MainActor (ModifierHotkeyDiagnostics) -> Void = { _ in }
@@ -155,6 +178,9 @@ final class ModifierHotkeyMonitor {
         self.onDown = onDown
         self.onUp = onUp
         self.onPress = onPress
+        self.onTap = onTap
+        self.onInvalidated = onInvalidated
+        self.onStop = onStop
         self.onCancelled = onCancelled
         self.onStatus = onStatus
         self.onDiagnostics = onDiagnostics
@@ -163,7 +189,9 @@ final class ModifierHotkeyMonitor {
     func start() {
         stop()
         let initialFlags = readFlags()
+        latestFlags = initialFlags
         _ = latch.cancel(currentFlags: initialFlags)
+        stopLatch.reset(flags: initialFlags)
         sampleCount = 0
         diagnostics = ModifierHotkeyDiagnostics()
         status = .ready
@@ -184,11 +212,12 @@ final class ModifierHotkeyMonitor {
     }
 
     func resetHeldState() {
-        _ = latch.cancel(currentFlags: readFlags())
+        _ = latch.cancel(currentFlags: latestFlags)
     }
 
     func stop() {
         let wasHeld = latch.cancel(currentFlags: readFlags())
+        stopLatch.reset(flags: readFlags())
         pollingTask?.cancel()
         pollingTask = nil
         status = .unavailable
@@ -201,7 +230,7 @@ final class ModifierHotkeyMonitor {
         if sampleCount.isMultiple(of: 40) {
             diagnostics.samples = sampleCount
         }
-        let next = latch.sample(flags: flags, at: clock())
+        let next = sample(flags: flags, at: clock())
         let label = Self.describe(flags: flags)
         if diagnostics.heldModifiers != label || next != .none {
             diagnostics.heldModifiers = label
@@ -213,17 +242,36 @@ final class ModifierHotkeyMonitor {
     private func dispatch(_ next: ModifierHotkeyEvent) {
         switch next {
         case .pressed:
-            diagnostics.lastTransition = "Shortcut pressed; waiting for hold"
+            diagnostics.recognizedChords += 1
+            diagnostics.lastTransition = "Talk pressed; tap or hold"
             onPress()
         case .down:
-            diagnostics.recognizedChords += 1
-            diagnostics.lastTransition = "Shortcut pressed"
+            diagnostics.lastTransition = "Hold-to-talk recognized"
             onDown()
         case .up:
             diagnostics.lastTransition = "Shortcut released"
             onUp()
+        case .tapped:
+            diagnostics.lastTransition = "Tap released; toggle listening"
+            onTap()
+        case .invalidated:
+            diagnostics.lastTransition = "Talk chord cancelled by extra modifier"
+            onInvalidated()
+        case .stop:
+            diagnostics.recognizedStops += 1
+            diagnostics.lastTransition = "Control + Option: Stop"
+            onStop()
         case .none: break
         }
+    }
+
+    private func sample(flags: UInt64, at time: TimeInterval) -> ModifierHotkeyEvent {
+        latestFlags = flags
+        if stopLatch.sample(flags: flags) {
+            _ = latch.cancel(currentFlags: flags)
+            return .stop
+        }
+        return latch.sample(flags: flags, at: time)
     }
 
     private static func describe(flags: UInt64) -> String {
@@ -238,7 +286,7 @@ final class ModifierHotkeyMonitor {
     #if DEBUG
     /// End-to-end monitor→latch→callback simulation, no real keyboard input.
     func testSample(flags: UInt64, at time: TimeInterval) {
-        dispatch(latch.sample(flags: flags, at: time))
+        dispatch(sample(flags: flags, at: time))
     }
     #endif
 }

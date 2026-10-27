@@ -26,6 +26,98 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testRefreshedCatalogRejectsRemovedReasoningBeforeInputDispatch() async throws {
+        var config = settings(); config.arguments += ["catalog-paged", "catalog-removes-effort"]
+        config.openAIModel = "gpt-6-sol"; config.effort = .ultra
+        let client = CodexClient(settings: config)
+        let first = try await client.run(prompt: "one", threadID: nil) { _ in }
+        let refreshed = try await client.listModels(refresh: true)
+        XCTAssertEqual(refreshed.first { $0.id == "gpt-6-sol" }?.efforts, [.low])
+        let rejected = CodexTestEvents()
+        do {
+            _ = try await client.run(prompt: "two", threadID: first.1) { await rejected.record($0) }
+            XCTFail("A warm connection cannot reuse an effort removed by Refresh")
+        } catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("reasoning") == true) }
+        let events = await rejected.events
+        XCTAssertFalse(events.contains { if case .inputSent = $0 { return true }; return false })
+        await client.close()
+    }
+    func testClosingDuringCatalogDiscoveryRejectsLateResultsAndReconnects() async throws {
+        var config = settings(); config.arguments.append("hold-catalog")
+        let root = config.home.deletingLastPathComponent()
+        let client = CodexClient(settings: config)
+        let loading = Task { try await client.listModels() }
+        for _ in 0..<200 {
+            if FileManager.default.fileExists(atPath: root.appendingPathComponent("catalog-waiting").path) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("catalog-waiting").path))
+        await client.close()
+        do { _ = try await loading.value; XCTFail("Closed generation cannot publish a catalog") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        try Data().write(to: root.appendingPathComponent("release-catalog"))
+        let models = try await client.listModels()
+        XCTAssertEqual(models.map(\.id), ["gpt-6-luna"])
+        await client.close()
+    }
+    func testModelDiscoveryPagesCoalescesAndDoesNotRequireSignInOrCreateThread() async throws {
+        var config = settings(); config.arguments += ["catalog-paged", "signed-out"]
+        let client = CodexClient(settings: config)
+        async let a = client.listModels()
+        async let b = client.listModels()
+        let (first, second) = try await (a, b)
+        XCTAssertEqual(first, second)
+        XCTAssertEqual(first.filter { !$0.hidden }.map(\.id), ["gpt-6-luna", "gpt-6-sol"])
+        XCTAssertTrue(first[1].efforts.contains(.ultra))
+        XCTAssertTrue(first[1].efforts.contains(.init(rawValue: "future-level")))
+        var requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "model/list" }.count, 2)
+        XCTAssertFalse(requests.contains { ["account/read", "thread/start", "turn/start"].contains($0["method"].string ?? "") })
+        _ = try await client.listModels(refresh: true)
+        requests = try await client.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "model/list" }.count, 4)
+        await client.close()
+    }
+
+    func testNativeModelAndReasoningAreExplicitOnEveryTurn() async throws {
+        var config = settings(); config.arguments.append("catalog-paged")
+        config.openAIModel = "gpt-6-sol"; config.effort = .ultra
+        let client = CodexClient(settings: config)
+        let first = try await client.run(prompt: "one", threadID: nil) { _ in }
+        _ = try await client.run(prompt: "two", threadID: first.1, effort: .high) { _ in }
+        let requests = try await client.configuration()["requests"].array
+        let turns = requests.filter { $0["method"].string == "turn/start" }
+        XCTAssertEqual(turns.map { $0["params"]["model"].string }, ["gpt-6-sol", "gpt-6-sol"])
+        XCTAssertEqual(turns.map { $0["params"]["effort"].string }, ["ultra", "high"])
+        XCTAssertTrue(config.launchArguments.contains("model_provider=\"openai\""))
+        XCTAssertTrue(config.launchArguments.contains("model=\"gpt-6-sol\""))
+        let rejected = CodexTestEvents()
+        do { _ = try await client.run(prompt: "invalid", threadID: first.1, effort: .medium) { await rejected.record($0) }; XCTFail("Unsupported effort must fail") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("reasoning") == true) }
+        let events = await rejected.events
+        XCTAssertFalse(events.contains { if case .inputSent = $0 { return true }; return false })
+        await client.close()
+    }
+
+    func testModelCatalogCursorLoopFailsCleanly() async throws {
+        var config = settings(); config.arguments.append("catalog-loop")
+        let client = CodexClient(settings: config)
+        do { _ = try await client.listModels(); XCTFail("Cursor loop must fail") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .invalidResponse) }
+        await client.close()
+        _ = try? FileManager.default.removeItem(at: config.home.deletingLastPathComponent())
+    }
+
+    func testNonVisionNativeModelRejectsImagesWithoutDispatch() async throws {
+        var config = settings(); config.arguments += ["catalog-paged", "text-only-native"]
+        let client = CodexClient(settings: config)
+        let image = CodexAttachment(id: UUID(), name: "image.png", path: "/tmp/no-image.png", kind: .image, createdAt: .now)
+        do { _ = try await client.run(prompt: "image", threadID: nil, attachments: [image]) { _ in }; XCTFail("Image input must not be discarded") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("images") == true) }
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
+        await client.close()
+    }
     func testSharedDeveloperInstructionsAndPerInputVoiceResetReuseThePreparedThread() async throws {
         let config = settings(), client = CodexClient(settings: config)
         let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)

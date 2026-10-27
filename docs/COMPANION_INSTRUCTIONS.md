@@ -6,7 +6,7 @@
 
 When recording starts, `AppCoordinator` captures a value containing response mode and selected speech provider. Shortcut recording with the conversation panel closed selects the voice-assistant style. Recording while the panel is visible (including Settings), manual menu recording, and typed input use conversation style. The notch/pill is not the conversation panel.
 
-The recording-ID binding transfers that value once with the final transcript. Opening/closing the panel afterward cannot change it. Empty, cancelled, duplicate and obsolete transcripts do not submit instructions or start a model turn. A quick shortcut tap silences speech without cancelling agent work; it does not select/send a persona.
+The recording-ID binding transfers that value once with the final transcript. Opening/closing the panel afterward cannot change it. Empty, cancelled, duplicate and obsolete transcripts do not submit instructions or start a model turn. A shortcut press begins recording and captures the instruction context for either tap-to-toggle or hold-to-talk; final submission transfers it once. Silencing speech does not cancel agent work. Control–Option cancels the interaction without submitting its recording.
 
 `CodexAgentCoordinator.Submission` retains the context through preparation, accepted steering and any retained queue entry. Each accepted steering input has its own context. Existing cancellation, target validation and uncertain-dispatch handling apply unchanged.
 

@@ -4,7 +4,210 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
-    func testActualShortcutQuickPressSilencesSpeechWithoutStoppingAgentOrRecording() async {
+    func testTapAndHoldNarrateFreshAndSteeredAnswers() async throws {
+        for toggle in [true, false] {
+            for running in [false, true] {
+                let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+                let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+                let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+                app.attachWindowContext = false
+                if running { agent.submit("Original"); await wait { worker.started } }
+                let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+                app.testShortcutSample(flags: 0, at: 0)
+                app.testShortcutSample(flags: pair, at: 1)
+                let recording = try XCTUnwrap(voice.recordingID)
+                if toggle {
+                    app.testShortcutSample(flags: 0, at: 1.1)
+                    app.testShortcutSample(flags: pair, at: 2)
+                    app.testShortcutSample(flags: 0, at: 2.1)
+                } else {
+                    app.testShortcutSample(flags: pair, at: 1.3)
+                    app.testShortcutSample(flags: 0, at: 1.5)
+                }
+                app.testVoiceDisplay(.init())
+                app.testVoiceTranscript("A spoken question", recordingID: recording)
+                if running {
+                    await wait { worker.directions == ["A spoken question"] }
+                    XCTAssertTrue(setup.provider.sessions.isEmpty, "Steered narration must await the exact echo")
+                    worker.echoDirection()
+                } else {
+                    await wait { worker.started }
+                }
+                worker.answerItem("answer", text: "A spoken answer.", completed: false)
+                worker.answerDelta("answer", text: "A spoken answer. ")
+                worker.answerItem("answer", text: "A spoken answer.", completed: true)
+                worker.complete("A spoken answer.")
+                await wait { setup.provider.sessions.first?.finishCount == 1 }
+                let session = try XCTUnwrap(setup.provider.sessions.first,
+                    "Both tap and hold must narrate: toggle=\(toggle), steering=\(running)")
+                XCTAssertEqual(session.messages.map(\.text), ["A spoken answer."])
+                await session.emitAudio()
+                XCTAssertEqual(setup.players.first?.appended, 1)
+                XCTAssertEqual(worker.stops, 0)
+                setup.speech.cancel(); await agent.shutdown()
+            }
+        }
+    }
+
+    func testSynchronousCaptureFailureCannotLatchOnRelease() async {
+        let setup = setupSpeech(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        voice.onPress = { app.testVoiceDisplay(.init(phase: .failed)) }
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: 0, at: 1.1)
+        XCTAssertFalse(app.isRecordingHeld)
+        XCTAssertEqual(voice.presses, 1); XCTAssertEqual(voice.releases, 0)
+        voice.onPress = nil; await agent.shutdown()
+    }
+
+    func testResetCancelsLatchedCaptureAndRejectsItsLateTranscript() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        let old = try XCTUnwrap(voice.recordingID)
+        app.testShortcutSample(flags: 0, at: 1.1)
+        app.reset()
+        app.testVoiceTranscript("Obsolete input", recordingID: old)
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertFalse(app.isRecordingHeld)
+        XCTAssertEqual(voice.cancellations, 1); XCTAssertEqual(voice.releases, 0)
+        XCTAssertEqual(worker.runs, 0)
+        await agent.shutdown()
+    }
+
+    func testToggleTranscriptSteersOnlyAfterSecondPressAndCannotRestartOnRelease() async throws {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        agent.submit("Original"); await wait { worker.started }
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        let recording = try XCTUnwrap(voice.recordingID)
+        app.testShortcutSample(flags: ModifierHotkeyLatch.option, at: 1.1)
+        app.testShortcutSample(flags: pair, at: 1.2) // Partial release/repress is still one tap.
+        app.testShortcutSample(flags: pair, at: 1.6)
+        XCTAssertTrue(app.isRecordingHeld); XCTAssertEqual(voice.releases, 0)
+        XCTAssertEqual(voice.presses, 1); XCTAssertTrue(worker.directions.isEmpty)
+        app.testShortcutSample(flags: 0, at: 1.7)
+        app.testShortcutSample(flags: pair, at: 2)
+        XCTAssertFalse(app.isRecordingHeld); XCTAssertEqual(voice.releases, 1)
+        app.testVoiceDisplay(.init(phase: .finalizing))
+        app.testShortcutSample(flags: pair, at: 2.5)
+        app.testShortcutSample(flags: 0, at: 2.6)
+        app.testShortcutSample(flags: pair, at: 3) // Finalization cannot be replaced by another tap.
+        app.testShortcutSample(flags: pair | CGEventFlags.maskShift.rawValue, at: 3.05)
+        app.testShortcutSample(flags: 0, at: 3.1)
+        XCTAssertEqual(voice.presses, 1); XCTAssertEqual(voice.releases, 1)
+        app.testVoiceDisplay(.init())
+        app.testVoiceTranscript("New direction", recordingID: recording)
+        await wait { worker.directions == ["New direction"] }
+        XCTAssertEqual(worker.runs, 1); XCTAssertEqual(worker.stops, 0)
+        app.stopAnswer(); await agent.shutdown()
+    }
+
+    func testControlOptionStopsIdleAudioHeldToggleFinalizationAndPendingHandoff() async throws {
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        let stop = CGEventFlags.maskControl.rawValue | ModifierHotkeyLatch.option
+        for mode in ["audio", "hold", "toggle", "finalizing", "handoff", "manual"] {
+            let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+            let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+            app.attachWindowContext = false
+            agent.submit("Original"); await wait { worker.started }
+            setup.speech.begin(); await wait { setup.provider.sessions.count == 1 }
+            await setup.provider.sessions[0].emitAudio()
+            app.testShortcutSample(flags: 0, at: 0)
+            var recording: UUID?
+            if mode != "audio" {
+                if mode == "manual" {
+                    app.toggleManualRecording()
+                    app.testShortcutSample(flags: pair, at: 1.1)
+                    app.testShortcutSample(flags: pair | CGEventFlags.maskShift.rawValue, at: 1.2)
+                    XCTAssertTrue(app.isRecordingHeld)
+                    XCTAssertEqual(voice.cancellations, 0, "Talk gestures cannot cancel manual recording")
+                }
+                else { app.testShortcutSample(flags: pair, at: 1) }
+                recording = voice.recordingID
+                if mode == "toggle" { app.testShortcutSample(flags: 0, at: 1.1) }
+                if ["hold", "finalizing", "handoff"].contains(mode) { app.testShortcutSample(flags: pair, at: 1.3) }
+                if ["finalizing", "handoff"].contains(mode) {
+                    app.testShortcutSample(flags: 0, at: 1.4)
+                    app.testVoiceDisplay(.init(phase: .finalizing))
+                }
+                if mode == "handoff" {
+                    app.testVoiceDisplay(.init())
+                    app.testVoiceTranscript("Pending input must be cancelled", recordingID: try XCTUnwrap(recording))
+                }
+            }
+            let releases = voice.releases
+            app.testShortcutSample(flags: stop, at: 2)
+            app.testShortcutSample(flags: stop, at: 2.5)
+            app.testShortcutSample(flags: 0, at: 3)
+            await wait { agent.display.phase == .interrupted }
+            XCTAssertFalse(app.isRecordingHeld, mode)
+            XCTAssertFalse(setup.speech.isBusy, mode)
+            XCTAssertEqual(worker.stops, 1, mode)
+            XCTAssertEqual(voice.releases, releases, "Stop must cancel, not send: " + mode)
+            if let recording { app.testVoiceTranscript("Late cancelled input", recordingID: recording) }
+            await setup.provider.sessions[0].emitAudio()
+            for _ in 0..<5 { await Task.yield() }
+            XCTAssertTrue(worker.directions.isEmpty, mode)
+            XCTAssertEqual(worker.runs, 1, mode)
+            XCTAssertEqual(setup.players.first?.appended, 1, "Late audio must stay stopped")
+            await agent.shutdown()
+        }
+    }
+
+    func testInvalidChordCancelsCaptureAndControlOptionThenStopsAgent() async {
+        let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        agent.submit("Original"); await wait { worker.started }
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        let control = CGEventFlags.maskControl.rawValue
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.3)
+        app.testShortcutSample(flags: pair | control, at: 1.4)
+        XCTAssertFalse(app.isRecordingHeld)
+        XCTAssertEqual(voice.cancellations, 1); XCTAssertEqual(voice.releases, 0)
+        XCTAssertEqual(worker.stops, 0)
+        app.testShortcutSample(flags: control | ModifierHotkeyLatch.option, at: 1.5)
+        await wait { agent.display.phase == .interrupted }
+        XCTAssertEqual(worker.stops, 1)
+        await agent.shutdown()
+    }
+
+    func testFailedCaptureCannotBecomeLatchedOnLaterReleaseAndCanRecover() async {
+        let setup = setupSpeech(), voice = ShortcutStopVoice()
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        app.attachWindowContext = false
+        let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
+        app.testShortcutSample(flags: 0, at: 0)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testVoiceDisplay(.init(phase: .failed))
+        app.testShortcutSample(flags: 0, at: 1.1)
+        XCTAssertFalse(app.isRecordingHeld); XCTAssertEqual(voice.releases, 0)
+        app.testVoiceDisplay(.init(phase: .listening))
+        app.testShortcutSample(flags: pair, at: 2)
+        app.testShortcutSample(flags: 0, at: 2.1)
+        XCTAssertTrue(app.isRecordingHeld); XCTAssertEqual(voice.presses, 2)
+        app.stopAnswer(); await agent.shutdown()
+    }
+
+    func testActualShortcutTapStartsListeningAndSecondPressSendsWithoutStoppingAgent() async {
         for (speaking, running) in [(true, true), (true, false), (false, true), (false, false)] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
             let suite = "shortcut-stop-\(UUID())"
@@ -24,6 +227,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                 XCTAssertTrue(setup.speech.isPlaying)
             }
             let coordinator = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+            coordinator.attachWindowContext = false
             let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
             coordinator.testShortcutSample(flags: 0, at: 0)
             coordinator.testShortcutSample(flags: pair, at: 1)
@@ -38,8 +242,15 @@ final class SpeechCoordinatorTests: XCTestCase {
             worker.emitLate()
             XCTAssertEqual(lateText, running ? ["Obsolete answer"] : [], "Agent work continues after speech cancellation")
             coordinator.testShortcutSample(flags: 0, at: 1.08)
-            XCTAssertEqual(voice.presses, 0)
+            XCTAssertEqual(voice.presses, 1)
             XCTAssertEqual(voice.releases, 0)
+            XCTAssertTrue(coordinator.isRecordingHeld)
+            coordinator.testShortcutSample(flags: pair, at: 2)
+            XCTAssertEqual(voice.releases, 1, "Second press sends immediately")
+            coordinator.testShortcutSample(flags: pair, at: 2.4)
+            coordinator.testShortcutSample(flags: 0, at: 2.5)
+            XCTAssertEqual(voice.presses, 1, "Holding/releasing the stop press cannot start a new capture")
+            XCTAssertEqual(voice.releases, 1)
             XCTAssertFalse(coordinator.isRecordingHeld)
             await agent.shutdown()
         }
@@ -53,9 +264,9 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
-        app.testShortcutSample(flags: pair, at: 1)
         app.testVoiceDisplay(.init(phase: .listening))
-        app.testShortcutSample(flags: pair, at: 1.13)
+        app.testShortcutSample(flags: pair, at: 1)
+        app.testShortcutSample(flags: pair, at: 1.28)
         let first = try XCTUnwrap(voice.recordingID)
         app.testShortcutSample(flags: 0, at: 1.3)
         app.testVoiceDisplay(.init())
@@ -66,11 +277,11 @@ final class SpeechCoordinatorTests: XCTestCase {
         await wait { setup.provider.sessions[0].messages.count == 1 }
         await setup.provider.sessions[0].emitAudio()
 
+        app.testVoiceDisplay(.init(phase: .listening))
         app.testShortcutSample(flags: pair, at: 2)
         XCTAssertFalse(setup.speech.isBusy)
         XCTAssertEqual(worker.stops, 0)
-        app.testVoiceDisplay(.init(phase: .listening))
-        app.testShortcutSample(flags: pair, at: 2.13)
+        app.testShortcutSample(flags: pair, at: 2.28)
         let second = try XCTUnwrap(voice.recordingID)
         worker.answerDelta("old", text: " Still answering the old request.")
         app.testShortcutSample(flags: 0, at: 2.3)
@@ -568,11 +779,12 @@ final class SpeechCoordinatorTests: XCTestCase {
 @MainActor
 private final class ShortcutStopVoice: VoiceInteractionHandling {
     var recordingID: UUID?
-    var presses = 0, releases = 0
+    var presses = 0, releases = 0, cancellations = 0
+    var onPress: (() -> Void)?
     func setTrace(_ trace: InteractionTraceSession?) {}
-    func press() { presses += 1; recordingID = UUID() }
+    func press() { presses += 1; recordingID = UUID(); onPress?() }
     func release() { releases += 1 }
-    func cancel() { recordingID = nil }
+    func cancel() { cancellations += 1; recordingID = nil }
     func interruptForLimit() {}
 }
 

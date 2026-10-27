@@ -7,6 +7,8 @@ struct CompanionInstructionContext: Equatable, Sendable {
     var speechProvider: SpeechProviderChoice?
 
     static func recording(shortcut: Bool, panelVisible: Bool, speechProvider: SpeechProviderChoice) -> Self {
+        // Freeze presentation intent when capture starts: opening the panel or
+        // changing TTS during transcription must not restyle this same request.
         .init(responseMode: shortcut && !panelVisible ? .voiceAssistant : .conversation, speechProvider: speechProvider)
     }
 }
@@ -14,6 +16,9 @@ struct CompanionInstructionContext: Equatable, Sendable {
 /// One prompt owner. Stable behavior is a developer instruction; presentation
 /// sections travel with every input, including steering and explicit resets.
 enum CompanionInstructions {
+    // Passed as thread/start or thread/resume `developerInstructions`.
+    // Codex constructs the model's developer-role message; this client does not
+    // send a raw { role: "developer" } message in turn/start's user input array.
     static let general = """
     You help the user get things done on their Mac.
 
@@ -66,6 +71,10 @@ enum CompanionInstructions {
     }
 
     static func responseInput(for context: CompanionInstructionContext) throws -> CodexJSON {
+        // The pinned turn/start and turn/steer APIs accept input items, not a
+        // per-input developerInstructions override. This is ordinary text input
+        // interpreted under `general`, not a privileged role or permission grant.
+        // Send conversation style explicitly too, so a prior voice persona resets.
         let packet = Packet(version: 1, responseMode: context.responseMode,
                             speechProvider: context.speechProvider?.rawValue, sections: sections(for: context))
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
@@ -75,6 +84,8 @@ enum CompanionInstructions {
 
     /// Hide only recognized app packets in live echoes and rehydrated history.
     static func isResponseInput(_ text: String) -> Bool {
+        // Filtering changes Companion's projection only. Codex still stores the
+        // packet in its history; a matching prefix alone must not hide user text.
         guard text.hasPrefix(responsePrefix),
               let packet = try? JSONDecoder().decode(Packet.self, from: Data(text.dropFirst(responsePrefix.count).utf8)) else { return false }
         return packet.version == 1 && packet.sections.first?.id == "responseStyle"

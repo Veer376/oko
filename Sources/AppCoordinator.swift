@@ -17,14 +17,38 @@ final class AppCoordinator: NSObject, ObservableObject {
         return .standard
     }()
     @Published private(set) var selectedCodexModel = AppCoordinator.preferences.string(forKey: "Codex.localModel")
+    @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model
+    @Published private(set) var selectedReasoningEffort = AppCoordinator.savedReasoning(
+        for: AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model) ?? .low
+    @Published private(set) var openAICodexModels: [CodexModel] = []
     @Published private(set) var localCodexModels: [OllamaLocalModel] = []
     @Published private(set) var modelCatalogMessage: String?
+    @Published private(set) var localModelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
     var canSelectCodexModel: Bool { canChangePanelConversation && !loadingModelCatalog && !isQuitting }
     var proxyConfigured: Bool { !Self.isTestHost && (try? CodexProxyConfiguration.load(home: CodexRuntimeSettings.standard.home)) != nil }
+    var codexModelSelection: CodexModelSelection {
+        selectedCodexModel.map(CodexModelSelection.external) ?? .openAI(selectedOpenAIModel)
+    }
+    var codexReasoningOptions: [CodexReasoningEffort] {
+        openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
+    }
     var codexModelLabel: String {
-        selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Gemini 3.8 Flash High · Antigravity · Minimal" : (selectedCodexModel ?? "GPT-6 Luna · Cloud · Low")
+        if selectedCodexModel == CodexRuntimeSettings.proxySelection { return "Gemini 3.8 Flash High · Antigravity · Minimal" }
+        if let selectedCodexModel { return selectedCodexModel }
+        let model = openAICodexModels.first { $0.id == selectedOpenAIModel }?.name ?? selectedOpenAIModel
+        return model + " · Codex · " + selectedReasoningEffort.title
+    }
+
+    private static func savedReasoning(for model: String) -> CodexReasoningEffort? {
+        (preferences.dictionary(forKey: "Codex.reasoningEfforts")?[model] as? String).map { .init(rawValue: $0) }
+    }
+
+    private func saveReasoning() {
+        var values = AppCoordinator.preferences.dictionary(forKey: "Codex.reasoningEfforts") ?? [:]
+        values[selectedOpenAIModel] = selectedReasoningEffort.rawValue
+        AppCoordinator.preferences.set(values, forKey: "Codex.reasoningEfforts")
     }
 
     func refreshLocalCodexModels() {
@@ -33,18 +57,32 @@ final class AppCoordinator: NSObject, ObservableObject {
         modelCatalogTask = Task { [weak self] in
             guard let self else { return }
             defer { loadingModelCatalog = false; modelCatalogTask = nil }
+            async let native = agent.listOpenAIModels()
+            async let local = OllamaLocalCatalog.discover()
             do {
-                let models = try await OllamaLocalCatalog.discover()
+                let models = try await native
+                guard !Task.isCancelled, !isQuitting else { return }
+                openAICodexModels = models.filter { !$0.hidden }
+                modelCatalogMessage = openAICodexModels.isEmpty ? "Codex returned no models for the picker." : nil
+                if selectedCodexModel == nil, !openAICodexModels.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) {
+                    modelCatalogMessage = "Selected Codex model or reasoning level is unavailable. Choose an advertised option."
+                }
+            } catch {
+                guard !Task.isCancelled, !isQuitting else { return }
+                modelCatalogMessage = "Could not refresh Codex models. " + ((error as? CodexAgentError)?.userMessage ?? "Try refreshing again.")
+            }
+            do {
+                let models = try await local
                 guard !Task.isCancelled, !isQuitting else { return }
                 localCodexModels = models
-                modelCatalogMessage = models.isEmpty ? "No local Ollama models installed." : nil
+                localModelCatalogMessage = models.isEmpty ? "No local Ollama models installed." : nil
                 if let selectedCodexModel, selectedCodexModel != CodexRuntimeSettings.proxySelection, !models.contains(where: { $0.name == selectedCodexModel }) {
-                    modelCatalogMessage = "Selected model is unavailable locally. Choose another model."
+                    localModelCatalogMessage = "Selected model is unavailable locally. Choose another model."
                 }
             } catch {
                 guard !Task.isCancelled, !isQuitting else { return }
                 localCodexModels = []
-                modelCatalogMessage = "Cannot reach local Ollama at 127.0.0.1:11434. Start Ollama, then refresh."
+                localModelCatalogMessage = "Cannot reach local Ollama at 127.0.0.1:11434. Start Ollama, then refresh."
             }
         }
     }
@@ -55,19 +93,43 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard proxyConfigured else { return }
         } else if let name, !localCodexModels.contains(where: { $0.name == name && $0.supportsTools }) { return }
         let old = agent.conversationID
-        guard agent.selectModel(name) else { return }
+        guard agent.selectModel(name, openAIModel: selectedOpenAIModel, effort: name == nil ? selectedReasoningEffort : nil) else { return }
         selectedCodexModel = name
         AppCoordinator.preferences.set(name, forKey: "Codex.localModel")
         conversationTraceID = UUID(); activeTrace = nil
         changePanelDraft(from: old)
     }
 
+    func selectOpenAIModel(_ id: String) {
+        guard canSelectCodexModel, let model = openAICodexModels.first(where: { $0.id == id }) else { return }
+        let effort = model.preferredEffort(AppCoordinator.savedReasoning(for: id))
+        let old = agent.conversationID
+        guard agent.selectModel(nil, openAIModel: id, effort: effort) else { return }
+        selectedCodexModel = nil; selectedOpenAIModel = id; selectedReasoningEffort = effort
+        AppCoordinator.preferences.removeObject(forKey: "Codex.localModel")
+        AppCoordinator.preferences.set(id, forKey: "Codex.openAIModel"); saveReasoning()
+        modelCatalogMessage = nil; conversationTraceID = UUID(); activeTrace = nil
+        changePanelDraft(from: old); agent.prepare()
+    }
+
+    func selectReasoningEffort(_ effort: CodexReasoningEffort) {
+        guard canSelectCodexModel, selectedCodexModel == nil, codexReasoningOptions.contains(effort),
+              selectedReasoningEffort != effort,
+              agent.selectModel(nil, openAIModel: selectedOpenAIModel, effort: effort) else { return }
+        selectedReasoningEffort = effort; saveReasoning(); modelCatalogMessage = nil
+        agent.prepare()
+    }
+
     @Published var computerUseEnabled = AppCoordinator.preferences.bool(forKey: "ComputerUse.enabled") {
-        didSet { AppCoordinator.preferences.set(computerUseEnabled, forKey: "ComputerUse.enabled"); if !computerUseEnabled { agent.interrupt() } }
+        didSet {
+            AppCoordinator.preferences.set(computerUseEnabled, forKey: "ComputerUse.enabled")
+            if !computerUseEnabled { agent.interrupt(); disconnectComputerUse() }
+        }
     }
     @Published private(set) var computerUseStatus = ComputerUseInstallation.usesUpstream ? "CuaDriver · not connected" : "Separate helper · not connected"
     @Published private(set) var computerUseApps = AppCoordinator.isTestHost ? [] : ComputerUseInstallation.selectedApps()
     private var computerUseConnectionTask: Task<Void, Never>?
+    private var computerUseConnectionID = UUID()
     var canConfigureComputerUse: Bool { canChangePanelConversation && computerUseConnectionTask == nil && !isQuitting }
     private var nextControlPolicy: ComputerControlPolicy {
         .init(foregroundAllowed: true, visualGroundingEnabled: false, enabled: computerUseEnabled)
@@ -79,26 +141,44 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard picker.runModal() == .OK, let url = picker.url, let identifier = Bundle(url: url)?.bundleIdentifier else { return }
         do {
             try ComputerUseInstallation.selectApp(identifier); computerUseApps = ComputerUseInstallation.selectedApps()
-            computerUseStatus = "App scope saved; reconnect to apply."
+            computerUseStatus = "App scope saved; applies on the next control turn."
         } catch { computerUseStatus = "Cannot save helper configuration." }
     }
     func removeComputerUseApp(_ identifier: String) {
         guard canConfigureComputerUse else { return }
-        do { try ComputerUseInstallation.selectApp(identifier, remove: true); computerUseApps = ComputerUseInstallation.selectedApps(); computerUseStatus = "App scope saved; reconnect to apply." }
+        do { try ComputerUseInstallation.selectApp(identifier, remove: true); computerUseApps = ComputerUseInstallation.selectedApps(); computerUseStatus = "App scope saved; applies on the next control turn." }
         catch { computerUseStatus = "Cannot save helper configuration." }
     }
     func reconnectComputerUse() {
         guard canConfigureComputerUse else { return }
+        let id = UUID(); computerUseConnectionID = id
         computerUseStatus = "Connecting…"
         computerUseConnectionTask = Task { [weak self] in
             guard let self else { return }
-            defer { computerUseConnectionTask = nil }
+            defer { if computerUseConnectionID == id { computerUseConnectionTask = nil } }
             do {
                 _ = try await agent.reconnectComputerUse()
-                guard !Task.isCancelled, !isQuitting else { return }
+                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
                 computerUseStatus = "Connected · helper permissions checked on use"
             } catch {
-                guard !Task.isCancelled, !isQuitting else { return }
+                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
+                computerUseStatus = error.localizedDescription
+            }
+        }
+    }
+    private func disconnectComputerUse() {
+        computerUseConnectionTask?.cancel()
+        let id = UUID(); computerUseConnectionID = id
+        computerUseStatus = "Disconnecting…"
+        computerUseConnectionTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if computerUseConnectionID == id { computerUseConnectionTask = nil } }
+            do {
+                try await agent.disconnectComputerUse()
+                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
+                computerUseStatus = "Disconnected"
+            } catch {
+                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
                 computerUseStatus = error.localizedDescription
             }
         }
@@ -188,7 +268,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
-    @Published private(set) var isRecordingHeld = false
+    private enum RecordingGesture { case shortcutPress, hold, toggle, manual }
+    @Published private var recordingGesture: RecordingGesture?
+    /// Active capture, including latched/manual recording; not physical key state.
+    var isRecordingHeld: Bool { recordingGesture != nil }
     @Published private(set) var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
         rawValue: AppCoordinator.preferences.string(forKey: "transcriptionProvider") ?? ""
     ) ?? .gemini {
@@ -206,24 +289,44 @@ final class AppCoordinator: NSObject, ObservableObject {
         onReset: { [weak self] in self?.reset() },
         onWake: { [weak self] in self?.shortcut.start() }
     )
-    private var holdLimitTask: Task<Void, Never>?
-    private var shortcutHeld = false
-    private var manualRecording = false
-    private lazy var shortcut = ModifierHotkeyMonitor(
+    private var captureLimitTask: Task<Void, Never>?
+    private var manualRecording: Bool { recordingGesture == .manual }
+    private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
-            guard let self, !self.manualRecording else { return }
-            self.keyDown()
+            guard let self, self.recordingGesture == .shortcutPress else { return }
+            self.recordingGesture = .hold
         },
         onUp: { [weak self] in
-            guard let self, !self.manualRecording else { return }
+            guard let self, self.recordingGesture == .hold || self.recordingGesture == .shortcutPress else { return }
             self.keyUp()
         },
         onPress: { [weak self] in
             guard let self, !self.isQuitting, !self.manualRecording else { return }
             self.stopSpeech()
-            self.narrationPolicy.silence()
+            // Sending a latched recording must leave that invocation eligible
+            // for narration. Only a separate interruption mutes pending speech.
+            if self.recordingGesture != .toggle { self.narrationPolicy.silence() }
+            if self.recordingGesture == .toggle {
+                self.keyUp()
+                self.shortcut.resetHeldState() // This stop press cannot become another hold/tap.
+            } else if self.recordingGesture == nil,
+                      self.voiceDisplay.phase != .finalizing, self.voiceSubmissionTask == nil {
+                self.beginRecording(.shortcutPress)
+            }
         },
-        onCancelled: { [weak self] in self?.reset() },
+        onTap: { [weak self] in
+            guard let self, self.recordingGesture == .shortcutPress else { return }
+            self.recordingGesture = .toggle
+        },
+        onInvalidated: { [weak self] in
+            guard let self, self.recordingGesture == .shortcutPress || self.recordingGesture == .hold else { return }
+            self.cancelVoiceInput()
+        },
+        onStop: { [weak self] in
+            guard let self, !self.isQuitting else { return }
+            self.stopAnswer()
+        },
+        onCancelled: { [weak self] in self?.cancelVoiceInput() },
         onStatus: { [weak self] status in
             guard let self else { return }
             shortcutStatus = status
@@ -277,7 +380,12 @@ final class AppCoordinator: NSObject, ObservableObject {
     )
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         defaults: AppCoordinator.preferences,
-        settings: { var settings = CodexRuntimeSettings.standard; settings.select(selectedCodexModel); return settings }(),
+        settings: {
+            var settings = CodexRuntimeSettings.standard
+            settings.openAIModel = selectedOpenAIModel; settings.select(selectedCodexModel)
+            if settings.isOpenAI { settings.effort = selectedReasoningEffort }
+            return settings
+        }(),
         diagnostics: .shared,
         computerUseConfiguration: ComputerUseInstallation.configuration,
         publish: { [weak self] next in
@@ -294,7 +402,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let voiceController { return voiceController }
         let publish: @MainActor (VoiceDisplay) -> Void = { [weak self] next in
             guard let self else { return }
-            voiceDisplay = next
+            receiveVoiceDisplay(next)
             panelPresentation.updateVoice(next)
             if let id = narrationPolicy.latestVoice {
                 panelComposer.updateVoiceAppend(id, display: next.transcript, finalizing: next.phase == .finalizing)
@@ -347,7 +455,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// Exercise the production shortcut callbacks without registering global keys.
     func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
-    func testVoiceDisplay(_ display: VoiceDisplay) { voiceDisplay = display }
+    func testVoiceDisplay(_ display: VoiceDisplay) { receiveVoiceDisplay(display) }
+    func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
     #endif
 
     override init() {
@@ -403,8 +512,20 @@ final class AppCoordinator: NSObject, ObservableObject {
         #endif
     }
 
-    func keyDown() {
-        guard !shortcutHeld else { return }
+    private func receiveVoiceDisplay(_ display: VoiceDisplay) {
+        voiceDisplay = display
+        if [.idle, .ready, .failed, .finalizing].contains(display.phase), recordingGesture != nil {
+            captureLimitTask?.cancel(); captureLimitTask = nil
+            recordingGesture = nil
+            shortcut.resetHeldState()
+        }
+    }
+
+    func keyDown() { beginRecording(.hold) }
+
+    private func beginRecording(_ gesture: RecordingGesture) {
+        guard !isQuitting, recordingGesture == nil else { return }
+        recordingGesture = gesture
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         stopSpeech()
@@ -439,34 +560,32 @@ final class AppCoordinator: NSObject, ObservableObject {
         trace.bindScene(invocationID)
         trace.event(manualRecording ? .manualStart : .shortcutPressed)
         voice.setTrace(trace)
-        shortcutHeld = true
-        isRecordingHeld = true
         voice.press()
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions)
         } else { context?.discard() }
-        holdLimitTask?.cancel()
-        holdLimitTask = Task { [weak self] in
+        guard recordingGesture != nil else { return }
+        captureLimitTask?.cancel()
+        captureLimitTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(WAVEncoding.maxSeconds))
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self, narrationPolicy.latestVoice == invocationID,
+                  recordingGesture != nil else { return }
+            captureLimitTask = nil
             if voiceDisplay.phase == .listening || voiceDisplay.phase == .preparing {
                 voice.interruptForLimit()
             }
-            // Lost key-up: prevent permanent lockout after the maximum hold.
-            shortcutHeld = false
-            manualRecording = false
-            isRecordingHeld = false
+            // Bound both held and latched microphone sessions.
+            recordingGesture = nil
             shortcut.resetHeldState()
             refreshOverlay()
         }
     }
 
     func keyUp() {
-        guard shortcutHeld else { return }
+        guard recordingGesture != nil else { return }
         activeTrace?.event(manualRecording ? .manualStop : .shortcutReleased)
-        shortcutHeld = false
-        isRecordingHeld = false
-        holdLimitTask?.cancel()
+        recordingGesture = nil
+        captureLimitTask?.cancel(); captureLimitTask = nil
         voice.release()
         refreshOverlay()
     }
@@ -475,13 +594,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil; panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
         panelPresentation.updateVoiceContext(nil)
-        if shortcutHeld {
+        if isRecordingHeld {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
         }
-        holdLimitTask?.cancel()
-        shortcutHeld = false
-        manualRecording = false
-        isRecordingHeld = false
+        captureLimitTask?.cancel(); captureLimitTask = nil
+        recordingGesture = nil
         shortcut.resetHeldState()
         voice.cancel()
         localTranscription.shutdown()
@@ -495,15 +612,15 @@ final class AppCoordinator: NSObject, ObservableObject {
     func toggleManualRecording() {
         if isRecordingHeld {
             keyUp()
-            manualRecording = false
         } else {
+            guard !isQuitting, voiceDisplay.phase != .finalizing, voiceSubmissionTask == nil else { return }
             shortcut.resetHeldState()
-            manualRecording = true
-            keyDown()
+            beginRecording(.manual)
         }
     }
 
     func retryShortcut() {
+        cancelVoiceInput()
         shortcut.start()
     }
 
@@ -667,7 +784,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private var canChangePanelConversation: Bool {
-        agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !shortcutHeld && !manualRecording && !isRecordingHeld &&
+        agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !isRecordingHeld &&
         ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase)
     }
     private func changePanelDraft(from old: UUID) {
@@ -682,12 +799,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard agent.selectChat(id) else { return }
         conversationTraceID = UUID(); changePanelDraft(from: old)
     }
-    func stopAnswer() {
+    private func cancelVoiceInput() {
         // Stop includes capture/finalization, without resetting the runtime or
         // taking the base draft. Late provider callbacks remain generation fenced.
-        if shortcutHeld || voiceDisplay.microphoneActive || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) {
-            holdLimitTask?.cancel(); holdLimitTask = nil
-            shortcutHeld = false; manualRecording = false; isRecordingHeld = false
+        if isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) {
+            captureLimitTask?.cancel(); captureLimitTask = nil
+            recordingGesture = nil
             shortcut.resetHeldState(); voice.cancel()
         }
         // Context may still be preparing before the agent owns a turn.
@@ -695,6 +812,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
         recordingContext.cancel(); panelComposer.cancelVoiceAppend(); panelPresentation.updateVoiceContext(nil)
         if case .voice = panelPresentation.contentFocus { panelPresentation.setFocus(.none) }
+        refreshOverlay()
+    }
+
+    func stopAnswer() {
+        cancelVoiceInput()
         stopSpeech()
         agent.interrupt()
         refreshOverlay()
@@ -792,7 +914,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private var isInteractionActive: Bool {
-        if shortcutHeld || speech.isBusy { return true }
+        if isRecordingHeld || speech.isBusy { return true }
         switch voiceDisplay.phase {
         case .preparing, .listening, .finalizing: return true
         case .idle, .ready, .failed: break

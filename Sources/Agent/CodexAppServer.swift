@@ -18,6 +18,7 @@ protocol CodexRunning: AnyObject {
                onDispatched: @escaping @MainActor () -> Void) async throws
     func prepare(conversation: CodexConversation) async throws -> String?
     func listSkills(workspace: URL) async throws -> [CodexSkill]
+    func listModels(refresh: Bool) async throws -> [CodexModel]
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void)
     func readHistory(threadID: String) async throws -> [CodexTimelineItem]
     func stop()
@@ -31,6 +32,7 @@ protocol CodexRunning: AnyObject {
 }
 
 extension CodexRunning {
+    func listModels(refresh: Bool) async throws -> [CodexModel] { throw CodexAgentError.unexpectedRequest("model/list") }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
                attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(),
                onDispatched: @escaping @MainActor () -> Void) async throws {
@@ -130,6 +132,7 @@ final class CodexAppServer: CodexRunning {
                       onDelta: onDelta, onWorking: onWorking)
     }
     func listSkills(workspace: URL) async throws -> [CodexSkill] { try await client.listSkills(workspace: workspace) }
+    func listModels(refresh: Bool) async throws -> [CodexModel] { try await client.listModels(refresh: refresh) }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
@@ -218,6 +221,8 @@ final class CodexAppServer: CodexRunning {
 @MainActor
 final class CodexAgentCoordinator {
     private struct Submission {
+        // Accepted input is immutable. Preparation/capture may settle later, but
+        // a panel/model switch must never retarget its workspace, assets or style.
         let id: UUID
         let text: String
         let conversation: UUID
@@ -926,6 +931,8 @@ final class CodexAgentCoordinator {
         queued.removeAll(); publishQueue(); flushTimeline()
     }
     private func receive(delta: String, generation: Int, context: DiagnosticContext?) {
+        // First answer text publishes immediately; later deltas share a 75 ms
+        // UI batch. Published state is a latency milestone, not proof of drawing.
         guard self.generation == generation, display.phase == .working || display.phase == .connecting else {
             diagnostics?.emit("deltaDiscarded", subsystem: .codex, context: context, details: .init(outcome: .discarded, generation: generation)); return
         }
@@ -955,6 +962,9 @@ final class CodexAgentCoordinator {
         recentDelta = ""
     }
     func interrupt() {
+        // Stop requests cancellation, not a resumable pause or rollback of tools.
+        // Before dispatch we can retire locally; afterward the worker interrupts
+        // the acknowledged remote turn. A second Stop escalates to force-stop.
         cancelSteering()
         worker?.revokeComputerControl()
         guard task != nil else { return }
@@ -1016,12 +1026,16 @@ final class CodexAgentCoordinator {
         persist(); display = CodexAgentDisplay(); timeline = CodexTimelineSnapshot(); historyLoaded = false; flushTimeline()
     }
     /// Switching providers never resumes a thread created for another model.
-    @discardableResult func selectModel(_ localModel: String?) -> Bool {
+    @discardableResult func selectModel(_ localModel: String?, openAIModel: String? = nil, effort: CodexReasoningEffort? = nil) -> Bool {
         guard canNavigate else { return false }
-        guard settings.selection != localModel else { return true }
+        var next = settings
+        next.select(localModel)
+        if let openAIModel { next.openAIModel = openAIModel }
+        if let effort, next.isOpenAI { next.effort = effort }
+        guard settings.selection != next.selection || settings.openAIModel != next.openAIModel || settings.effort != next.effort else { return true }
         savedTimelines[conversation.id] = timeline
         retireWorker()
-        settings.select(localModel)
+        settings = next
         conversation = records.filter {
             $0.conversation.modelIdentity == settings.modelIdentity && $0.conversation.workspace == settings.scratch.path
         }.max(by: { $0.updatedAt < $1.updatedAt })?.conversation
@@ -1030,12 +1044,40 @@ final class CodexAgentCoordinator {
         historyLoaded = false; persist(); flushTimeline(); loadHistory()
         return true
     }
+
+    /// Reuse a native worker's connection. Other providers get a short-lived
+    /// native discovery client; its catalog must never be their generated list.
+    func listOpenAIModels(refresh: Bool = true) async throws -> [CodexModel] {
+        let token = generation
+        await retiring?.value
+        try Task.checkCancellation()
+        guard generation == token else { throw CodexAgentError.interrupted }
+        if settings.isOpenAI {
+            let connection = worker ?? makeWorker(settings); worker = connection
+            let models = try await connection.listModels(refresh: refresh)
+            try Task.checkCancellation()
+            guard generation == token else { throw CodexAgentError.interrupted }
+            return models
+        }
+        var native = settings; native.select(nil)
+        let client = CodexClient(settings: native)
+        return try await withTaskCancellationHandler {
+            do {
+                let models = try await client.listModels()
+                await client.close()
+                try Task.checkCancellation()
+                guard generation == token else { throw CodexAgentError.interrupted }
+                return models
+            } catch { await client.close(); throw error }
+        } onCancel: { Task { await client.close() } }
+    }
     func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
     func reconnectComputerUse() async throws -> String {
         guard canNavigate, let computerUse else { throw ComputerUseFailure.unavailable }
         retireWorker(); await retiring?.value
         return try await computerUse.reconnect()
     }
+    func disconnectComputerUse() async throws { try await computerUse?.disconnect() }
     func shutdown() async { resetRuntime(); await retiring?.value; try? await computerUse?.shutdown() }
     func signIn() async throws -> URL {
         guard task == nil else { throw CodexAgentError.turnFailed("Stop Codex before signing in.") }

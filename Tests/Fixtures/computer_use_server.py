@@ -81,6 +81,8 @@ def control():
 
 
 mark('started')
+with open(os.path.join(root, 'starts'), 'a') as handle:
+    handle.write(str(os.getpid()) + '\n')
 thread = threading.Thread(target=control, daemon=True)
 thread.start()
 for line in sys.stdin:
@@ -104,7 +106,9 @@ for line in sys.stdin:
             if code == 'malformed':
                 stdout({'id': request['id'], 'result': {'content': [{'type': 'resource'}]}})
                 continue
-            if code == 'policy':
+            if code == 'identity':
+                result = content(json.dumps(dict(pid=os.getpid(), lease=active)))
+            elif code == 'policy':
                 result = content(os.environ['COMPANION_CUA_FOREGROUND'] + ':' + os.environ['COMPANION_CUA_COORDINATES'])
             elif code == 'image':
                 result = {'content': [{'type': 'image', 'mimeType': 'image/png', 'data': 'aGVsbG8='}]}
@@ -119,5 +123,8 @@ for line in sys.stdin:
             else:
                 result = content(code, code == 'failure')
             stdout({'id': request['id'], 'result': result})
+if mode == 'delayed-exit':
+    mark('closing')
+    time.sleep(0.2)
 thread.join(timeout=1)
 mark('exited')

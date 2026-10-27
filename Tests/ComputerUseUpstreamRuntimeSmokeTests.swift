@@ -7,6 +7,68 @@ import XCTest
 /// changes it and does not replace the installed Companion configuration.
 @MainActor
 final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
+    /// Production Swift host lane + real evaluator only. No native or browser
+    /// operation is requested and no installed configuration is replaced.
+    func testWarmJavaScriptRuntimeRetiresBindingsBetweenTurns() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["COMPANION_WARM_JS_RUNTIME_SMOKE"] == "1" else {
+            throw XCTSkip("Set COMPANION_WARM_JS_RUNTIME_SMOKE=1 for the JavaScript-only process trial")
+        }
+        let node = try XCTUnwrap(env["COMPANION_CUA_TEST_NODE"])
+        let server = try XCTUnwrap(env["COMPANION_CUA_TEST_SERVER"])
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("computer-use-warm-js-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let diagnostics = DiagnosticStore(directory: root.appendingPathComponent("app-diagnostics"))
+        let configuration = ComputerUseConfiguration(executable: URL(fileURLWithPath: node), arguments: [server], environment: [
+            "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+            "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
+            "TMPDIR": NSTemporaryDirectory(), "COMPANION_CUA_HOME": root.path,
+            "COMPANION_CUA_NATIVE_PROVIDER": "upstream",
+            "COMPANION_CUA_UPSTREAM_EXECUTABLE": "/Applications/CuaDriver.app/Contents/MacOS/cua-driver",
+        ], requestTimeout: .seconds(45), profileURL: env["COMPANION_CUA_TEST_PROFILE"].map { URL(fileURLWithPath: $0) })
+        let bridge = ComputerUseBridge(configuration: configuration)
+        let first = ComputerUseRun(id: UUID()), second = ComputerUseRun(id: UUID())
+        func call(_ owner: ComputerUseRun, _ code: String) async throws -> CodexJSON {
+            var trace = diagnostics.context(interaction: UUID()); trace.runID = owner.id
+            return try await bridge.execute("js", arguments: .object(["code": .string(code)]),
+                context: .init(runID: owner.id, threadID: "warm-js-smoke", turnID: owner.id.uuidString,
+                               diagnosticContext: trace, diagnostics: diagnostics))
+        }
+        func hasText(_ output: CodexJSON, _ text: String) -> Bool {
+            output.array.contains { $0["type"] == .string("inputText") && $0["text"].string == text }
+        }
+        do {
+            try await bridge.register(first, policy: .init())
+            let initialized = try await call(first, "var warmValue=41;nodeRepl.write(warmValue+1)")
+            XCTAssertTrue(hasText(initialized, "42"))
+            let persisted = try await call(first, "nodeRepl.write(warmValue+1)")
+            XCTAssertTrue(hasText(persisted, "42"))
+            try await bridge.end(first)
+            try await bridge.register(second, policy: .init())
+            let cleared = try await call(second, "nodeRepl.write(typeof warmValue)")
+            XCTAssertTrue(hasText(cleared, "undefined"))
+            do { _ = try await call(first, "nodeRepl.write('obsolete')"); XCTFail("Old run acquired the warm transport") }
+            catch { XCTAssertEqual(error as? ComputerUseFailure, .retired) }
+            let pending = Task { try await call(second, "await new Promise(()=>{});nodeRepl.write('late')") }
+            try await waitForExecutionCount(4, in: root)
+            second.revoke(); try await bridge.end(second, reason: "stop")
+            do { _ = try await pending.value; XCTFail("Retired evaluator published output") } catch { }
+            try await bridge.disconnect()
+            await diagnostics.flush()
+            let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+            let files = try FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("app-diagnostics"), includingPropertiesForKeys: nil)
+            let rows = try files.filter { $0.lastPathComponent.hasPrefix("events-") }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+            XCTAssertEqual(rows.filter { $0.event == "computerUseMCPReady" }.count, 1, "Both turns must use one MCP process")
+            XCTAssertEqual(rows.filter { $0.event == "computerUseHostBeginAcknowledged" }.count, 2)
+            try await bridge.shutdown()
+        } catch {
+            try? await bridge.shutdown()
+            throw error
+        }
+    }
+
     func testUpstreamObservationPersistenceHostStopAndRecovery() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["COMPANION_UPSTREAM_NATIVE_E2E"] == "1" else {

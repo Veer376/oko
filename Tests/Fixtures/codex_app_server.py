@@ -65,10 +65,30 @@ for line in sys.stdin:
     elif method == 'account/read':
         reply(request, {'account': None if 'signed-out' in sys.argv else {'type': 'chatgpt'}, 'requiresOpenaiAuth': True})
     elif method == 'model/list':
+        if 'hold-catalog' in sys.argv:
+            root = os.path.dirname(os.environ['CODEX_HOME'])
+            open(os.path.join(root, 'catalog-waiting'), 'w').close()
+            while not os.path.exists(os.path.join(root, 'release-catalog')):
+                time.sleep(0.01)
+        if 'catalog-paged' in sys.argv or 'catalog-loop' in sys.argv:
+            def native_model(name, hidden=False):
+                levels = ['low', 'high', 'ultra', 'future-level']
+                if 'catalog-removes-effort' in sys.argv and sum(r['method'] == 'model/list' for r in request_log) > 2:
+                    levels = ['low']
+                return {'id': name, 'model': name, 'displayName': name, 'hidden': hidden,
+                        'defaultReasoningEffort': 'low', 'inputModalities': ['text'] if 'text-only-native' in sys.argv else ['text', 'image'],
+                        'supportedReasoningEfforts': [{'reasoningEffort': x} for x in levels]}
+            if not params.get('cursor'):
+                reply(request, {'data': [native_model('gpt-6-luna')], 'nextCursor': 'second'})
+            else:
+                reply(request, {'data': [native_model('gpt-6-sol'), native_model('hidden-model', True)],
+                                'nextCursor': 'second' if 'catalog-loop' in sys.argv else None})
+            continue
         efforts = ['medium'] if 'unsupported-effort' in sys.argv else ['none', 'minimal', 'low', 'medium']
-        catalog_path = os.path.join(os.environ['CODEX_HOME'], 'ollama-models.json')
+        provider = next((arg.split('=', 1)[1].strip('"') for arg in sys.argv if arg.startswith('model_provider=')), 'openai')
+        catalog_path = os.path.join(os.environ['CODEX_HOME'], 'ollama-models.json') if provider == 'ollama' else ''
         proxy_catalog = os.path.join(os.environ['CODEX_HOME'], 'proxy-models.json')
-        if os.path.isfile(proxy_catalog):
+        if provider == 'companion-proxy' and os.path.isfile(proxy_catalog):
             catalog_path = proxy_catalog
         if os.path.isfile(catalog_path):
             with open(catalog_path) as catalog:

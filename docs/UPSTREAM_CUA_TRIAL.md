@@ -41,6 +41,14 @@ Cua owns its driver sessions, cancellation/deadlines and cleanup. Companion curr
 
 `run_script` batches native JavaScript operations with a fresh QuickJS environment per call; it is not persistent `companion_js`. The later adapter can retain our evaluator and call the upstream tools, but it must deliberately map sessions, handles, images, cancellation and cleanup. Spaces/Teleport, VMs and notch UI are separate components and are not installed by this Driver trial.
 
+## Agreed integration direction
+
+Retain the persistent `cua_repl_js` evaluator as one agent-facing JavaScript interface over supported services. Native application objects use CuaDriver operations. The initial proposal to use Driver browser operations is superseded by the user-approved paired extension/Playwright path after the existing-profile attachment refusals; see the [browser implementation checkpoint](PAIRED_BROWSER_IMPLEMENTATION_2026-10-27.md). Future Space discovery/lifecycle and Teleport remain planned integrations with the upstream Cua SDK and required Spaces runtime. This is an integration of supported surfaces, not a reconstruction of the platform or a persistence wrapper around fresh `run_script` calls. The services retain separate owners underneath the interface.
+
+An automation session tracks task control, cursor and cleanup; it is distinct from a Space, which identifies a computer environment. A future session object may expose application/browser binding within an explicitly selected local or Space target. Exact JavaScript names are undecided. Ending a session does not imply deleting its Space. Bindings belong to their computer, connection generation and session; reconnects and Teleport destinations require fresh bindings. Application-following and explicitly pinned-window behavior remain distinct.
+
+The old backend implements rich native paste and text selection through operations not advertised by the installed upstream Driver. Those capabilities require an explicit port or upstream addition before the new interface can claim them. Direct Driver discovery and permission checks do not establish browser, Space, Teleport or unified-REPL acceptance.
+
 ## Persistent native adapter — tested source candidate, 27 October
 
 ### Files and repository ownership
@@ -95,6 +103,8 @@ The user's first trial exposed two running `ChatGPT` inventory entries: the desk
 
 Frozen backend update `1b2cac84e2df9e518e2d` contains the resolver correction and is selected on subsequent Companion runtime launches. The app need not be rebuilt for this backend-only update; an active process retains its original immutable release until retirement. Browser configuration remains absent. The exported native-only commit candidate passes 267 Node tests and eight installer Python tests; broader working-tree counts include separately uncommitted work.
 
-Browser integration remains deferred and is excluded from this native checkpoint.
+A separate source browser adapter shares the native session and exposes exact-window/tab binding, semantic DOM refs and typed actions through the REPL. Mock/worker tests cover its facade, stale targets, shared retirement and refusal behavior. The real source MCP path enumerated three Chrome windows, then returned `browser_consent_required` with `delivery:not_dispatched` and confirmed cleanup. No live page action passed. Earlier granted-runtime qualification still has the separate App Data discovery blocker. [Browser contract and evidence](/Users/aryaveer/Projects/companion-computer-use/docs/UPSTREAM_BROWSER_REPL.md). Current-tab selection, full browser workflows and the supported connection correction remain pending; the installed native trial does not silently switch to an alternate browser route.
 
 Native-only backend checkpoint: `fdaa6f1b8f5a721e0266a29635e9c47651c984db` in `/Users/aryaveer/Projects/companion-computer-use`. Browser changes remain uncommitted.
+
+Later installed browser trial: the native executor remains official CuaDriver; the paired Companion Browser extension supplies existing/current-tab Playwright access. Runtime `a444f26409b3709fc2a1` is now selected. [Current browser implementation and qualification](PAIRED_BROWSER_IMPLEMENTATION_2026-10-27.md) supersedes the earlier browser-absent installation status above and records the remaining workflow/release gaps.

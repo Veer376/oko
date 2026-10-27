@@ -1,6 +1,47 @@
 import Foundation
 
-enum CodexReasoningEffort: String, Codable, Sendable { case none, minimal, low, medium }
+/// The app-server advertises effort strings; do not discard future levels.
+struct CodexReasoningEffort: RawRepresentable, Codable, Hashable, Sendable {
+    let rawValue: String
+    init(rawValue: String) { self.rawValue = rawValue }
+    init(from decoder: any Decoder) throws { rawValue = try decoder.singleValueContainer().decode(String.self) }
+    func encode(to encoder: any Encoder) throws { var value = encoder.singleValueContainer(); try value.encode(rawValue) }
+    static let none = Self(rawValue: "none"), minimal = Self(rawValue: "minimal"), low = Self(rawValue: "low"), medium = Self(rawValue: "medium")
+    static let high = Self(rawValue: "high"), xhigh = Self(rawValue: "xhigh"), max = Self(rawValue: "max"), ultra = Self(rawValue: "ultra")
+    var title: String { ["none": "Off", "xhigh": "Extra High", "max": "Maximum"][rawValue] ?? rawValue.capitalized }
+    var diagnosticValue: Self? { [Self.none, .minimal, .low, .medium, .high, .xhigh, .max, .ultra].contains(self) ? self : nil }
+}
+
+struct CodexModel: Sendable, Equatable, Identifiable {
+    let id: String
+    let name: String
+    let hidden: Bool
+    let defaultEffort: CodexReasoningEffort?
+    let efforts: [CodexReasoningEffort]
+    let inputModalities: [String]
+    init(_ value: CodexJSON) throws {
+        guard let id = value["model"].string ?? value["id"].string, !id.isEmpty, id.utf8.count <= 512,
+              !id.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
+        self.id = id; name = value["displayName"].string ?? id; hidden = value["hidden"] == .bool(true)
+        defaultEffort = value["defaultReasoningEffort"].string.map { .init(rawValue: $0) }
+        var seen = Set<String>()
+        efforts = try value["supportedReasoningEfforts"].array.compactMap { item in
+            guard let effort = item["reasoningEffort"].string, !effort.isEmpty, effort.utf8.count <= 128,
+                  !effort.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
+            return seen.insert(effort).inserted ? CodexReasoningEffort(rawValue: effort) : nil
+        }
+        guard !efforts.isEmpty else { throw CodexAgentError.invalidResponse }
+        inputModalities = value["inputModalities"] == .null ? ["text", "image"] : value["inputModalities"].array.compactMap(\.string)
+    }
+    func preferredEffort(_ saved: CodexReasoningEffort?) -> CodexReasoningEffort {
+        if let saved, efforts.contains(saved) { return saved }
+        if efforts.contains(.low) { return .low } // Preserve Companion's existing latency policy.
+        if let defaultEffort, efforts.contains(defaultEffort) { return defaultEffort }
+        return efforts[0]
+    }
+}
+
+enum CodexModelSelection: Hashable { case openAI(String), external(String) }
 
 enum CodexExecutionSandbox: Sendable {
     case fullAccess, readOnly
@@ -9,24 +50,28 @@ enum CodexExecutionSandbox: Sendable {
 }
 
 struct CodexRuntimeSettings: Sendable {
+    // Codex is the execution harness for every provider here. Choosing Ollama or
+    // the local proxy changes its model endpoint, not the Swift RPC/tool pipeline.
     static let model = "gpt-6-luna"
     static let proxyModelName = "gemini-3.8-flash-high"
     static let proxySelection = "cliproxyapi:" + proxyModelName
     var localModel: String?
+    var openAIModel = Self.model
     var proxyModel: String?
     var proxyConfiguration: CodexProxyConfiguration?
     var localModels: [OllamaLocalModel] = []
-    var selectedModel: String { proxyModel ?? localModel ?? Self.model }
-    var modelIdentity: String? { proxyModel.map { "cliproxyapi:" + $0 } ?? localModel.map { "ollama:" + $0 } }
+    var selectedModel: String { proxyModel ?? localModel ?? openAIModel }
+    // Keep Luna's legacy nil identity so existing cloud chats remain available.
+    var modelIdentity: String? { proxyModel.map { "cliproxyapi:" + $0 } ?? localModel.map { "ollama:" + $0 } ?? (openAIModel == Self.model ? nil : "openai:" + openAIModel) }
     var selection: String? { proxyModel == nil ? localModel : Self.proxySelection }
     var providerID: String { proxyModel != nil ? "companion-proxy" : (localModel == nil ? "openai" : "ollama") }
-    var diagnosticModel: String { proxyModel != nil ? "cliproxyapi" : (localModel == nil ? Self.model : "ollama-local") }
-    var diagnosticEffort: CodexReasoningEffort? { localModel == nil ? effort : nil }
+    var diagnosticModel: String { proxyModel != nil ? "cliproxyapi" : (localModel == nil ? (openAIModel == Self.model ? Self.model : "openai-native") : "ollama-local") }
+    var diagnosticEffort: CodexReasoningEffort? { localModel == nil ? effort.diagnosticValue : nil }
     var isOpenAI: Bool { localModel == nil && proxyModel == nil }
     mutating func select(_ selection: String?) {
         proxyModel = selection == Self.proxySelection ? Self.proxyModelName : nil
         localModel = proxyModel == nil ? selection : nil
-        effort = proxyModel == nil ? .low : .minimal
+        effort = proxyModel != nil ? .minimal : (localModel != nil ? .none : .low)
         proxyConfiguration = nil
     }
     var launchArguments: [String] {
@@ -39,7 +84,10 @@ struct CodexRuntimeSettings: Sendable {
                 "-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("proxy-models.json").path),
                 "-c", "model_reasoning_effort=\"minimal\"", "-c", "web_search=\"disabled\""]
         }
-        guard localModel != nil else { return arguments + ["-c", "model_reasoning_effort=" + tomlString(effort.rawValue)] }
+        guard localModel != nil else {
+            return arguments + ["-c", "model_provider=\"openai\"", "-c", "model=" + tomlString(openAIModel),
+                                "-c", "model_reasoning_effort=" + tomlString(effort.rawValue)]
+        }
         let catalog = home.appendingPathComponent("ollama-models.json").path
         return arguments + ["-c", "model_provider=\"ollama\"", "-c", "model=" + tomlString(selectedModel),
                             "-c", "model_reasoning_effort=\"none\"",
@@ -102,6 +150,8 @@ struct CodexRuntimeSettings: Sendable {
     }
 
     var environment: [String: String] {
+        // An app-owned CODEX_HOME isolates config/auth/history from the desktop
+        // app and user's CLI. Scratch is the default cwd, not a security boundary.
         // Do not inherit provider keys, Desktop transport switches or alternate DB roots.
         let original = ProcessInfo.processInfo.environment
         var env = original.filter { ["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL"].contains($0.key) }

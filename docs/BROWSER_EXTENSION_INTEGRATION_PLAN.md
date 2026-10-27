@@ -1,6 +1,6 @@
 # Companion browser extension integration plan
 
-26 October 2026. **Agreed product scope; proposed implementation.** No fork has been built or installed by this planning checkpoint. This document supersedes the execution order in the earlier current-tab plan, not its retained evidence.
+26 October 2026 scope, with implementation follow-up on 27 October. **Agreed product scope; full release gates remain open.** The paired extension and relay have passed controlled live existing/current-tab, frame, dialog, upload, popup and Stop/recovery trials. The installed Companion browser trial is now enabled; full everyday-workflow acceptance remains pending. [Current implementation and evidence](PAIRED_BROWSER_IMPLEMENTATION_2026-10-27.md) distinguishes completed work from this plan's remaining gates.
 
 ## Outcome and scope
 
@@ -23,9 +23,9 @@ Confirmed with the user:
 |---|---|---|
 | Browser engine | Pinned Playwright 1.64.1; DOM locators, reads, common input, navigation and screenshots on exposed pages | Public wrapper lacks current-tab acquisition and several everyday capabilities |
 | Existing Chrome connection | Microsoft extension and relay can operate extension-granted existing tabs | Group membership limits inventory; token pairing does not pick a personal tab |
-| Direct CDP experiment | Separate script attached to the actual running profile and read one preidentified existing page | Strict current-tab resolution refused; tab/page/foreground mapping unresolved; script not integrated into `companion_js` |
+| Direct CDP experiment | Separate script attached to the actual running profile and read one preidentified existing page | Strict current-tab resolution refused; tab/page/foreground mapping unresolved; script not integrated into `cua_repl_js` |
 | Native/browser authority | Multiple idle clients with one active controller; turn leases, retirement and uncertainty fencing | Warm transport and connection reuse across turns are not implemented |
-| Companion integration | Dynamic `companion_js` tools and run-bound transport | Transport closes after each run; no browser connection status or new target operations |
+| Companion integration | Dynamic `cua_repl_js` tools and run-bound transport | Transport closes after each run; no browser connection status or new target operations |
 | Diagnostics | Correlated app/tool/backend/browser phase tracing and joined reader in tested source | New tracing source is not deployed; real installed combined traces remain pending |
 
 Local source owners: `Sources/ComputerControl/ComputerUseBridge.swift`, `ComputerUseTransport.swift`, `ComputerUseSettings.swift`; adjacent backend `src/extension-provider.ts`, `extension-worker.ts`, `browser-provider.ts`, `browser-contract.ts`, `browser-facade.ts`, `runtime.ts` and `server.ts`.
@@ -77,7 +77,7 @@ Recommended startup design: a thin Chrome native-messaging bridge supplies hello
 
 ## Deliverable 1 — Exact existing-tab connection
 
-This deliverable ends with real `companion_js` reading and acting on an existing fixture tab through our fork, without grouping or activating it.
+This deliverable ends with real `cua_repl_js` reading and acting on an existing fixture tab through our fork, without grouping or activating it.
 
 ### 1. Freeze and package the maintained fork
 
@@ -166,7 +166,7 @@ Warm full-session retention is accepted only after these gates pass. A fast reat
 
 ### 3. Companion-facing behavior
 
-- Existing `companion_js` tools expose browser acquisition, workflow operations and images/artifacts directly. Current-tab acquisition includes its initial observation in one call.
+- Existing `cua_repl_js` tools expose browser acquisition, workflow operations and images/artifacts directly. Current-tab acquisition includes its initial observation in one call.
 - Connection status distinguishes not installed/not paired, ready, reconnecting, busy under another controller, permission/policy denied and uncertain cleanup. Show the paired profile and actual controlling client without secrets.
 - Provide explicit connect/reconnect/disconnect and existing Stop behavior through established UI boundaries. Reconnect does not silently grant broader authority.
 - Update runtime documentation and the bundled skill only when their methods are implemented. The agent should not open a substitute tab or fall back to long Chrome AX traversal for an unavailable DOM connection.

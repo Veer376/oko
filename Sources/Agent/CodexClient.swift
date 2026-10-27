@@ -81,6 +81,9 @@ private struct CodexTurnAccumulator {
 
 /// RPC ownership is independent from application selection and native panels.
 actor CodexClient {
+    // `epoch` identifies the subprocess connection, `Active.id` the local run,
+    // and `Active.turn` the server turn. Actor isolation serializes mutations,
+    // but awaits re-enter the actor, so callbacks must still check these IDs.
     private struct Pending {
         let waiter: CheckedContinuation<CodexJSON, Error>
         let deadline: Task<Void, Never>
@@ -122,7 +125,8 @@ actor CodexClient {
         let thread: String
     }
     private var unavailableThreads: Set<String> = []
-    private var supportedEfforts: Set<String> = []
+    private var modelCatalog: [CodexModel]?
+    private var modelCatalogTask: (id: UUID, task: Task<[CodexModel], Error>)?
     private var readyConnection: UUID?
     private var prepared: Prepared?
     private var preparationRevision = UUID()
@@ -150,7 +154,53 @@ actor CodexClient {
         self.discoverLocalModels = discoverLocalModels
     }
 
+    /// Metadata only: no account gate, thread creation, prompt or tools. Shared
+    /// with preparation and discarded at the connection/authentication boundary.
+    func listModels(refresh: Bool = false) async throws -> [CodexModel] {
+        try await connect()
+        try Task.checkCancellation()
+        guard let token = epoch else { throw CodexAgentError.interrupted }
+        if refresh { modelCatalog = nil }
+        if let modelCatalog { return modelCatalog }
+        let loading: (id: UUID, task: Task<[CodexModel], Error>)
+        if let current = modelCatalogTask { loading = current }
+        else {
+            loading = (UUID(), Task {
+                var models: [CodexModel] = [], cursor: String?
+                var cursors = Set<String>(), ids = Set<String>()
+                repeat {
+                    var params: [String: CodexJSON] = ["includeHidden": .bool(true), "limit": .integer(100)]
+                    if let cursor { params["cursor"] = .string(cursor) }
+                    let page = try await self.rpc("model/list", .object(params))
+                    try Task.checkCancellation()
+                    guard self.epoch == token, case .array = page["data"] else { throw CodexAgentError.invalidResponse }
+                    for value in page["data"].array {
+                        let model = try CodexModel(value)
+                        guard ids.insert(model.id).inserted, models.count < 5_000 else { throw CodexAgentError.invalidResponse }
+                        models.append(model)
+                    }
+                    cursor = page["nextCursor"].string
+                    if let cursor, !cursors.insert(cursor).inserted || cursors.count > 64 { throw CodexAgentError.invalidResponse }
+                } while cursor != nil
+                return models
+            })
+            modelCatalogTask = loading
+        }
+        do {
+            let models = try await loading.task.value
+            try Task.checkCancellation()
+            guard epoch == token else { throw CodexAgentError.interrupted }
+            if modelCatalogTask?.id == loading.id { modelCatalog = models; modelCatalogTask = nil }
+            return models
+        } catch {
+            if modelCatalogTask?.id == loading.id { modelCatalogTask = nil }
+            throw error
+        }
+    }
+
     private func connect() async throws {
+        // Preparation, history and submission may race here. Join one opening
+        // task; never launch a second child just because another caller awaits it.
         await closing?.task.value
         try Task.checkCancellation()
         if initialized { return }
@@ -293,8 +343,20 @@ actor CodexClient {
             let selected = try await prepare(conversationID: conversationID, threadID: threadID,
                                              workspace: workspace ?? settings.scratch)
             try check(runID)
-            guard let selectedEffort = active?.effort, settings.localModel != nil || supportedEfforts.contains(selectedEffort.rawValue) else {
-                throw CodexAgentError.turnFailed("The requested Luna reasoning effort is unavailable.")
+            // Refresh can change capabilities without changing authenticated
+            // readiness. Use the catalog as their sole source of truth.
+            let catalog = try await listModels()
+            try check(runID)
+            guard let model = catalog.first(where: { $0.id == settings.selectedModel }) else {
+                throw CodexAgentError.turnFailed("The selected model is unavailable in Codex's model catalog.")
+            }
+            guard let selectedEffort = active?.effort, settings.localModel != nil || model.efforts.contains(selectedEffort) else {
+                throw CodexAgentError.turnFailed("The selected model does not support that reasoning level.")
+            }
+            let hasImages = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems).contains { $0["type"].string == "localImage" }
+                || attachments.contains { $0.kind == .image }
+            if settings.isOpenAI, !model.inputModalities.contains("image"), hasImages {
+                throw CodexAgentError.turnFailed("This Codex model does not support images. Remove image context or choose a vision model.")
             }
             if let model = settings.proxyModel, let configuration = settings.proxyConfiguration {
                 try await verifyProxyModel(configuration, model)
@@ -315,6 +377,8 @@ actor CodexClient {
             active?.thread = selected
             active?.context?.threadAlias = alias("thread:" + selected)
             await event(.inputSent)
+            // Conservative point of no automatic replay: dispatch may succeed
+            // even if the pipe/reply later fails. The UI must retain uncertainty.
             try check(runID)
             let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
                 [try CompanionInstructions.responseInput(for: instructions)]
@@ -336,6 +400,8 @@ actor CodexClient {
             try check(runID)
             emitObservedMilestones(turn: turn)
             active?.drainingEvents = true
+            // Notifications may precede the turn/start response. Replay only the
+            // acknowledged turn's buffer, preserving order across callback awaits.
             await event(.turnStarted(turn))
             try check(runID)
             await event(.turnInfo(CodexTimelineProjection.turnInfo(started["turn"])))
@@ -438,25 +504,19 @@ actor CodexClient {
             guard account["account"] != .null || account["requiresOpenaiAuth"] == .bool(false) else {
                 throw CodexAgentError.turnFailed("Sign in to Companion's Codex account from the menu, then submit again.")
             }
-            // Validate the actual catalog, once for this connection/auth epoch.
-            var cursor: String?, seen: Set<String> = [], supported = false
-            repeat {
-                var params: [String: CodexJSON] = ["includeHidden": .bool(true)]
-                if let cursor { params["cursor"] = .string(cursor) }
-                let catalog = try await rpc("model/list", .object(params))
-                try checkPreparation()
-                guard case .array = catalog["data"] else { throw CodexAgentError.invalidResponse }
-                if let model = catalog["data"].array.first(where: { $0["model"].string == settings.selectedModel || $0["id"].string == settings.selectedModel }) {
-                    supportedEfforts = Set(model["supportedReasoningEfforts"].array.compactMap { $0["reasoningEffort"].string })
-                    supported = settings.localModel != nil || supportedEfforts.contains(settings.effort.rawValue)
-                    break
-                }
-                cursor = catalog["nextCursor"].string
-                if let cursor, !seen.insert(cursor).inserted { throw CodexAgentError.invalidResponse }
-            } while cursor != nil
-            guard supported else { throw CodexAgentError.turnFailed("The selected model or reasoning setting is unavailable in Codex's model catalog.") }
+            let catalog = try await listModels()
+            try checkPreparation()
+            guard let model = catalog.first(where: { $0.id == settings.selectedModel }) else {
+                throw CodexAgentError.turnFailed("The selected model is unavailable in Codex's model catalog.")
+            }
+            guard settings.localModel != nil || model.efforts.contains(settings.effort) else {
+                throw CodexAgentError.turnFailed("The selected model or reasoning setting is unavailable in Codex's model catalog.")
+            }
             readyConnection = token
         }
+        // Thread configuration is separate from user input. Shared app rules use
+        // the real developer-instruction field on both creation and resumption;
+        // a prepared/resumed thread is not itself a running model turn.
         var params: [String: CodexJSON] = ["cwd": .string(key.workspace), "approvalPolicy": .string("never"),
             "sandbox": .string(settings.executionSandbox.threadValue), "model": .string(settings.selectedModel),
             "developerInstructions": .string(CompanionInstructions.general),
@@ -486,7 +546,10 @@ actor CodexClient {
         preparationRevision = UUID()
         preparation?.task.cancel(); preparation = nil
         prepared = nil
-        if authentication { readyConnection = nil; supportedEfforts = [] }
+        if authentication {
+            readyConnection = nil
+            modelCatalogTask?.task.cancel(); modelCatalogTask = nil; modelCatalog = nil
+        }
     }
 
     private static func isAuthenticationFailure(_ error: CodexJSON) -> Bool {
@@ -512,14 +575,14 @@ actor CodexClient {
             guard let time = bucket.observations[event], active?.milestones.insert(event).inserted == true else { continue }
             var context = active?.context; context?.turnAlias = alias("turn:" + turn)
             diagnostics?.emit(event, subsystem: .codex, context: context,
-                              details: .init(observedElapsedMS: time, codex: .init(model: settings.diagnosticModel, effort: settings.localModel == nil ? (active?.effort ?? settings.effort) : nil)))
+                              details: .init(observedElapsedMS: time, codex: .init(model: settings.diagnosticModel, effort: settings.localModel == nil ? (active?.effort ?? settings.effort).diagnosticValue : nil)))
         }
     }
 
     private func milestone(_ event: String, warm: Bool? = nil) {
         guard active != nil, active?.milestones.insert(event).inserted == true else { return }
         diagnostics?.emit(event, subsystem: .codex, context: active?.context,
-                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.localModel == nil ? (active?.effort ?? settings.effort) : nil, warm: warm)))
+                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.localModel == nil ? (active?.effort ?? settings.effort).diagnosticValue : nil, warm: warm)))
     }
 
     /// Reads stored history without resuming, subscribing, or starting a model turn.
@@ -658,6 +721,9 @@ actor CodexClient {
     }
 
     private func receive(_ packet: CodexPacket, epoch token: UUID) async {
+        // This is bidirectional RPC: id + no method is a reply to our request;
+        // id + method is a server request (for example a dynamic tool call);
+        // method without id is a notification. Tools cannot await turn completion.
         guard epoch == token else {
             var ctx = diagnostics?.context(); ctx?.connectionID = token
             diagnostics?.emit("packetDiscarded", subsystem: .rpc, context: ctx, details: .init(outcome: .discarded)); return

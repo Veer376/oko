@@ -31,6 +31,9 @@ private final class CodexProcessIO: @unchecked Sendable {
                     child.currentDirectoryURL = settings.scratch
                     child.environment = settings.environment
                     child.standardInput = stdin; child.standardOutput = stdout; child.standardError = stderr
+                    // stdout is newline-delimited JSON-RPC. stderr is drained
+                    // separately for diagnostics; mixing it into stdout corrupts
+                    // framing, and leaving it unread can block the child process.
                     let pair = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingOldest(256))
                     child.terminationHandler = { [weak self, diagnostics] ended in
                         diagnostics?.emit(ended.terminationReason == .uncaughtSignal ? "processSignalled" : "processExited", subsystem: .process, context: processContext,

@@ -50,28 +50,53 @@ struct CompanionSettingsView: View {
                 Picker("Appearance", selection: $coordinator.appearanceChoice) { ForEach(CompanionAppearance.allCases) { Text($0.title).tag($0) } }
             }
             SwiftUI.Section("Reasoning") {
-                Picker("Model", selection: Binding(get: { coordinator.selectedCodexModel ?? "cloud" }, set: { coordinator.selectCodexModel($0 == "cloud" ? nil : $0) })) {
-                    Text("GPT-6 Luna · Cloud").tag("cloud")
+                Picker("Model", selection: Binding(get: { coordinator.codexModelSelection }, set: { selection in
+                    switch selection {
+                    case .openAI(let model): coordinator.selectOpenAIModel(model)
+                    case .external(let name): coordinator.selectCodexModel(name)
+                    }
+                })) {
+                    ForEach(coordinator.openAICodexModels) { model in
+                        Text(model.name + " · Codex").tag(CodexModelSelection.openAI(model.id))
+                    }
+                    if !coordinator.openAICodexModels.contains(where: { $0.id == coordinator.selectedOpenAIModel }) {
+                        Text(coordinator.selectedOpenAIModel + " · Current Codex model")
+                            .tag(CodexModelSelection.openAI(coordinator.selectedOpenAIModel)).disabled(true)
+                    }
                     if coordinator.proxyConfigured || coordinator.selectedCodexModel == CodexRuntimeSettings.proxySelection {
                         Text(coordinator.proxyConfigured ? "Gemini · Local proxy" : "Gemini · Proxy unavailable")
-                            .tag(CodexRuntimeSettings.proxySelection).disabled(!coordinator.proxyConfigured)
+                            .tag(CodexModelSelection.external(CodexRuntimeSettings.proxySelection)).disabled(!coordinator.proxyConfigured)
                     }
                     if let selected = coordinator.selectedCodexModel, selected != CodexRuntimeSettings.proxySelection,
                        !coordinator.localCodexModels.contains(where: { $0.name == selected }) {
-                        Text(selected + " · Unavailable").tag(selected).disabled(true)
+                        Text(selected + " · Unavailable").tag(CodexModelSelection.external(selected)).disabled(true)
                     }
-                    ForEach(coordinator.localCodexModels) { model in Text(model.name).tag(model.name).disabled(!model.supportsTools) }
+                    ForEach(coordinator.localCodexModels) { model in Text(model.name + " · Ollama").tag(CodexModelSelection.external(model.name)).disabled(!model.supportsTools) }
                 }.disabled(!coordinator.canSelectCodexModel)
+                if coordinator.selectedCodexModel == nil {
+                    Picker("Reasoning", selection: Binding(get: { coordinator.selectedReasoningEffort }, set: coordinator.selectReasoningEffort)) {
+                        ForEach(coordinator.codexReasoningOptions, id: \.self) { effort in Text(effort.title).tag(effort) }
+                        if !coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) {
+                            Text(coordinator.selectedReasoningEffort.title + " · Unavailable")
+                                .tag(coordinator.selectedReasoningEffort).disabled(true)
+                        }
+                    }.disabled(!coordinator.canSelectCodexModel || coordinator.codexReasoningOptions.isEmpty)
+                } else {
+                    LabeledContent("Reasoning", value: coordinator.selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Minimal" : "Off")
+                }
                 Button(action: coordinator.refreshLocalCodexModels) { Image(systemName: "arrow.clockwise").frame(width: 32, height: 32) }
-                    .help("Refresh local models").accessibilityLabel("Refresh local models").disabled(coordinator.loadingModelCatalog)
+                    .help("Refresh models").accessibilityLabel("Refresh models").disabled(coordinator.loadingModelCatalog)
                 if let message = coordinator.modelCatalogMessage { Text(message).foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
+                if let message = coordinator.localModelCatalogMessage { Text(message).foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
                 Text("Model changes select that model’s conversation. Existing chats and drafts stay in history.").foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                Text("Reasoning changes apply to your next request. Codex checks account access when you send.").foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                 Button("Sign in to Companion’s Codex", action: coordinator.signInToCodex).disabled(!coordinator.canSelectCodexModel)
                 if let message = coordinator.codexAccountMessage { Text(message).foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
             }
             SwiftUI.Section("Shortcuts") {
-                LabeledContent("Talk", value: "Hold ⌘⌥")
-                LabeledContent("Silence speech", value: "Tap ⌘⌥")
+                LabeledContent("Hold to talk", value: "⌘⌥ · release to send")
+                LabeledContent("Toggle listening", value: "Tap ⌘⌥ · again to send")
+                LabeledContent("Stop interaction", value: "⌃⌥")
                 LabeledContent("Conversation", value: "⌃Space")
                 Text(coordinator.shortcutStatus.title).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                 if !coordinator.responseShortcutRegistered { Text("Conversation shortcut unavailable. Use the notch or menu.").foregroundStyle(Color(nsColor: IslandDesignTokens.warning)) }
