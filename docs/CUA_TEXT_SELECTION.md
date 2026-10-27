@@ -50,3 +50,25 @@ Run the opt-in host trial with the existing
 AppKit fixture launched with `CUA_APPKIT_TEXT_SELECTION_DIR`. The caller owns
 the fixture and dedicated Driver socket. The script does not install a Driver,
 change permissions, or alter Companion's installed profile.
+
+### Final candidate verification — 28 October 2026
+
+Cua candidate `e4a8e11e4c62e85f3387b38cf1a0bac90897a6a9` passed the native
+selection row and the Companion production dynamic-tool trial. The latter
+executed 120 selection/caret calls plus refusal, Stop, retirement and recovery
+checks. Ninety final calls measured 56.15 ms median and 62.61 ms p95, excluding
+model reasoning and fixture polling. The JavaScript-only warm-runtime smoke
+was not enabled; the actual selection and native-provider smoke passed.
+
+Strict macOS checks, generated documentation and hosted script tests pass.
+The authorized CLA signature is accepted. The supporting contribution remains
+[a draft PR](https://github.com/gakonst/cua/pull/1), pending the parent feature
+decision and remaining cross-platform certification. Hosted macOS results do
+not replace the repository's canonical direct-Lume certification. A separate
+fork-only Windows CI branch uses a standard hosted runner because the fork
+does not have upstream's custom runner; its source difference is CI wiring.
+
+Final evidence is retained outside Git in
+`/Users/aryaveer/Projects/cua/.companion-exploration/text-selection-e4a8e11e/`.
+Installed applications and permissions remain unchanged. Consequently the
+installed 0.38.0 Driver still does not gain `select_text` from these source tests.
