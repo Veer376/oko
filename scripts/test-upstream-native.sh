@@ -46,14 +46,17 @@ with open(sys.argv[1], "rb") as f:
 keys = ("COMPANION_UPSTREAM_NATIVE_E2E", "COMPANION_CUA_TEST_NODE", "COMPANION_CUA_TEST_SERVER",
         "COMPANION_CUA_UPSTREAM_EXECUTABLE", "COMPANION_CUA_UPSTREAM_SOCKET",
         "COMPANION_UPSTREAM_FIXTURE_PID", "COMPANION_UPSTREAM_FIXTURE_WINDOW")
+optional = ("COMPANION_UPSTREAM_SELECTION_DIR",)
 for configuration in plan["TestConfigurations"]:
     for target in configuration.get("TestTargets", []):
         for field in ("EnvironmentVariables", "TestingEnvironmentVariables"):
             target.setdefault(field, {}).update({key: os.environ[key] for key in keys})
+            target[field].update({key: os.environ[key] for key in optional if key in os.environ})
             target[field]["CUA_DRIVER_MCP_ENVELOPES"] = "1"
 with open(sys.argv[2], "wb") as f:
     plistlib.dump(plan, f)
 PY
 xcodebuild test-without-building -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
   -parallel-testing-enabled NO \
-  -only-testing:MacVoiceCompanionTests/ComputerUseUpstreamRuntimeSmokeTests
+  -only-testing:MacVoiceCompanionTests/ComputerUseUpstreamRuntimeSmokeTests \
+  -only-testing:MacVoiceCompanionTests/ComputerUseTextSelectionTests
