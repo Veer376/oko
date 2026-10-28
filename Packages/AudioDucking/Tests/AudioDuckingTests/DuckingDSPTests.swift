@@ -26,9 +26,9 @@ private final class Buffers {
 }
 
 final class DuckingDSPTests: XCTestCase {
-    func testInterleavedAudioAttenuatesExactlyTwelveDB() throws {
+    func testInterleavedAudioAttenuatesExactlyFifteenDB() throws {
         let p = try XCTUnwrap(DuckDSPCreate(48_000, 0)); defer { DuckDSPDestroy(p) }
-        let gain = Float(pow(10.0, -12.0 / 20.0))
+        let gain = Float(pow(10.0, -15.0 / 20.0))
         DuckDSPSetGain(p, gain, 0)
         let input = Buffers([[0.8, -0.4, 0.2, -0.1]], channels: [2])
         let output = Buffers([[9, 9, 9, 9]], channels: [2])

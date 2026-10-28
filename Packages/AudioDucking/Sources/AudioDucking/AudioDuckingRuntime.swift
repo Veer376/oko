@@ -90,7 +90,7 @@ public final class AudioDuckingRuntime: @unchecked Sendable {
                 }
             case .attenuate(let id):
                 guard sessionGeneration == id else { continue }
-                session?.gain(Float(pow(10.0, -12.0 / 20.0)), seconds: 0.080)
+                session?.gain(Float(pow(10.0, -15.0 / 20.0)), seconds: 0.080)
                 event("attenuating", generation: id)
             case .restore(let id, let revision):
                 guard sessionGeneration == id else { continue }

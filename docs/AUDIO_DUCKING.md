@@ -43,7 +43,9 @@ run. This is not a hard termination deadline for a blocked native HAL call.
   readback before IO starts. The real-time processor refuses buffers exposing physical input.
   This is a source-level protection; absence of microphone activation/Bluetooth profile
   changes must still be checked on the signed hardware run.
-- The C callback applies −12 dB, an 80 ms fade down and 200 ms restoration. It supports
+- The C callback applies −15 dB (about 18% signal amplitude remains), an 80 ms fade down
+  and 200 ms restoration. This is 3 dB deeper than the initial −12 dB setting; Companion
+  speech gain and dynamics are unchanged. It supports
   interleaved/noninterleaved stereo, uses lock-free atomics, and performs no allocation,
   logging, Swift ownership, actor calls or OS calls. Unsupported layouts, frame counts and
   invalid samples latch a fault. A control-queue watchdog stops failed/stalled interception;
