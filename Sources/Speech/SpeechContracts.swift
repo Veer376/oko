@@ -46,6 +46,8 @@ protocol SpeechTextSession: AnyObject {
     /// Optional model preparation; sends no speech text and opens no audio device.
     func prepare() async throws
     func send(_ phrase: SpeechPhrase, flush: Bool) async throws
+    /// Flush buffered text at an assistant-message boundary without ending the turn.
+    func flushMessage() async throws
     func finish() async throws
     func cancel()
     /// Natural playback drain; distinct from an explicit interruption.
@@ -58,6 +60,7 @@ extension SpeechTextSession {
         try await send(SpeechPhrase(text: text, boundary: .final), flush: flush)
     }
     func prepare() async throws {}
+    func flushMessage() async throws {}
     func playbackFinished() { cancel() }
 }
 

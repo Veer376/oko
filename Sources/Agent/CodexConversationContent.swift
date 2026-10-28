@@ -16,6 +16,7 @@ enum CodexExecutionEvent {
     /// Exact user-item echo: subsequent narration excludes every preceding item.
     case steered(input: CodexSubmissionIdentity, turn: CodexSubmissionIdentity, context: DiagnosticContext?)
     case delta(CodexSubmissionIdentity, String)
+    case message(CodexSubmissionIdentity, CodexNarrationMessage)
     case completed(CodexSubmissionIdentity, String)
     case failed(CodexSubmissionIdentity)
 }

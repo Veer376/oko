@@ -10,7 +10,9 @@ struct SpeechTextSegmenter {
     private var spokenText = ""
     private var completed = false
     private var inputTruncated = false
-    init(policy: SpeechSegmentationPolicy = .adaptive, preservingTags: Set<String> = []) {
+    private let inputLimit: Int
+    init(policy: SpeechSegmentationPolicy = .adaptive, preservingTags: Set<String> = [], inputLimit: Int = Self.maximumInputCharacters) {
+        self.inputLimit = max(0, min(Self.maximumInputCharacters, inputLimit))
         self.policy = policy
         bounded = BoundedSpeechPhrasePlanner(sentencesOnly: policy == .sentences)
         formatter = SpokenResponseFormatter(preservingTags: preservingTags)
@@ -26,7 +28,7 @@ struct SpeechTextSegmenter {
 
     mutating func append(_ delta: String) -> [Phrase] {
         guard !completed, !delta.isEmpty else { return [] }
-        let available = Self.maximumInputCharacters - sourceText.count
+        let available = inputLimit - sourceText.count
         if delta.count > available { inputTruncated = true }
         guard available > 0 else { return [] }
         let accepted = String(delta.prefix(available))

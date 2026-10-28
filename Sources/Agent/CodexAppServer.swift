@@ -264,13 +264,7 @@ final class CodexAgentCoordinator {
     private var confirmedInputs: Set<UUID> = []
     private var appliedSteers: Set<UUID> = []
     private var consumedSteers: Set<UUID> = []
-    /// Nil retains ordinary raw streaming. After a steering echo, narration uses
-    /// item identities and authoritative item finals; UI/history remain complete.
-    private struct SteeringNarration {
-        var excludedItems: Set<String>
-        var streamedItems: Set<String> = []
-    }
-    private var steeringNarration: SteeringNarration?
+    private var narration = CodexNarrationAccumulator()
     private var dispatchedSteers: Set<UUID> = []
     private var turnInputs: [UUID: Submission] = [:]
     private var steeringLeases: [UUID: [UUID: Submission]] = [:]
@@ -492,7 +486,7 @@ final class CodexAgentCoordinator {
         cancelSteering()
         activeSubmission = submission
         confirmedInputs.removeAll(); appliedSteers.removeAll(); dispatchedSteers.removeAll()
-        consumedSteers.removeAll(); steeringNarration = nil
+        consumedSteers.removeAll(); narration = CodexNarrationAccumulator()
         turnInputs = [submission.id: submission]
         diagnostics?.emit("queueWaitEnded", subsystem: .codex, context: submission.context,
                           details: .init(durationMS: max(0, Int((monotonicNow() - submission.acceptedAt) * 1000))))
@@ -604,12 +598,9 @@ final class CodexAgentCoordinator {
                 diagnostics?.emit("runCompleted", subsystem: .codex, context: context,
                                   details: .init(outcome: wasStopping ? .cancelled : .completed, queueCount: queued.count))
                 if !wasStopping {
-                    let narrationTurn = timeline.items.first { $0.id == submission.id.uuidString }?.turnID
-                    let spoken = steeringNarration.map { narration in
-                        timeline.items.filter { $0.turnID == narrationTurn && $0.kind == .assistant && !$0.text.isEmpty && !narration.excludedItems.contains($0.itemID) }
-                            .map(\.text).joined(separator: " ")
-                    } ?? result.text
-                    executionObserver?(.completed(submission.identity, spoken))
+                    for message in narration.finish() { executionObserver?(.message(submission.identity, message)) }
+                    executionObserver?(.completed(submission.identity,
+                        narration.hasFinalMessage || !narration.allowsFinalFallback ? "" : result.text))
                     onCompleted(result.text)
                     submission.trace?.event(.codexCompleted); submission.trace?.event(.interactionCompleted)
                     if !queued.isEmpty { startNext(); return }
@@ -765,15 +756,8 @@ final class CodexAgentCoordinator {
     private func consumeSteering(_ input: Submission, initial: Submission, turnID: String) {
         guard input.id != initial.id, activeSubmission?.id == initial.id, task != nil,
               display.phase != .stopping, consumedSteers.insert(input.id).inserted else { return }
-        steeringNarration = .init(excludedItems: Set(timeline.items.filter { $0.turnID == turnID }.map(\.itemID)))
+        narration.excludeExisting()
         executionObserver?(.steered(input: input.identity, turn: initial.identity, context: input.context))
-    }
-    private func publishSteeredNarration(_ text: String, itemID: String, submission: Submission) {
-        guard !text.isEmpty, var narration = steeringNarration, !narration.excludedItems.contains(itemID),
-              display.phase.isRunning else { return }
-        let separator = !narration.streamedItems.isEmpty && !narration.streamedItems.contains(itemID) ? " " : ""
-        narration.streamedItems.insert(itemID); steeringNarration = narration
-        executionObserver?(.delta(submission.identity, separator + text))
     }
     private func confirmInput(_ input: Submission) {
         confirmedInputs.insert(input.id)
@@ -836,6 +820,9 @@ final class CodexAgentCoordinator {
     }
     private func receiveContent(_ event: CodexClientEvent, submission: Submission) {
         defer { publishFirstTimelineAnswer(submission) }
+        if display.phase.isRunning {
+            for message in narration.receive(event) { executionObserver?(.message(submission.identity, message)) }
+        }
         switch event {
         case .inputSent:
             if dispatchedAt[submission.id] == nil {
@@ -854,7 +841,6 @@ final class CodexAgentCoordinator {
             drainSteering()
         case .item(let turn, let value, let completed):
             guard var row = CodexTimelineProjection.item(value, turnID: turn, completed: completed) else { return }
-            let previousText = timeline.items.first { $0.turnID == turn && $0.itemID == row.itemID }?.text ?? ""
             row.workspace = submission.workspace
             let echoedID = value["clientId"].string.flatMap(UUID.init(uuidString:))
             let boundID = timeline.items.first { $0.kind == .user && $0.turnID == turn && $0.itemID == row.itemID }.flatMap { UUID(uuidString: $0.id) }
@@ -881,13 +867,6 @@ final class CodexAgentCoordinator {
                 if !completed, row.text.isEmpty { row.text = timeline.items[index].text }
                 timeline.items[index] = row
             } else { timeline.items.append(row) }
-            if completed, row.kind == .assistant, let narration = steeringNarration {
-                // Completed-only messages and missing streamed suffixes retain
-                // their item order. A rewrite cannot replay already spoken text.
-                let text = !narration.streamedItems.contains(row.itemID) ? row.text :
-                    (row.text.hasPrefix(previousText) ? String(row.text.dropFirst(previousText.count)) : "")
-                publishSteeredNarration(text, itemID: row.itemID, submission: submission)
-            }
         case .itemDelta(let turn, let itemID, let kind, let delta):
             let index: Int
             if let found = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == itemID }) { index = found }
@@ -898,9 +877,6 @@ final class CodexAgentCoordinator {
                 index = timeline.items.count - 1
             }
             timeline.items[index].text += delta
-            if kind == "agentMessage", timeline.items[index].kind == .assistant {
-                publishSteeredNarration(delta, itemID: itemID, submission: submission)
-            }
         case .turnInfo(let info):
             if let index = timeline.turns.firstIndex(where: { $0.id == info.id }) {
                 var merged = info
@@ -993,7 +969,7 @@ final class CodexAgentCoordinator {
         guard self.generation == generation, display.phase.isRunning else {
             diagnostics?.emit("deltaDiscarded", subsystem: .codex, context: context, details: .init(outcome: .discarded, generation: generation)); return
         }
-        if steeringNarration == nil, let activeSubmission { executionObserver?(.delta(activeSubmission.identity, delta)) }
+        if !narration.hasStructuredMessages, let activeSubmission { executionObserver?(.delta(activeSubmission.identity, delta)) }
         onRawDelta(delta)
         let isFirst = firstTokenGeneration != generation && !delta.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if isFirst {

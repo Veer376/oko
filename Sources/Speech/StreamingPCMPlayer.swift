@@ -85,6 +85,14 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             try schedule(Data(pendingPCM.prefix(size)))
             pendingPCM.removeFirst(size)
         }
+        // A progress utterance can end before the turn ends. Do not hold its
+        // final <100 ms of audio until another message arrives. Preserve only an
+        // incomplete PCM16 sample when transport packets split a byte pair.
+        let tailBytes = pendingPCM.count - pendingPCM.count % 2
+        if tailBytes > 0 {
+            try schedule(Data(pendingPCM.prefix(tailBytes)))
+            pendingPCM.removeFirst(tailBytes)
+        }
     }
 
     func finish() throws {
@@ -124,7 +132,14 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
                 guard let self, self.generation == current, !self.stopped else { return }
                 self.queuedFrames = max(0, self.queuedFrames - frames)
                 self.diagnostic("playbackBufferDrained")
-                if self.finishedInput && self.queuedFrames == 0 { self.stop() }
+                if self.queuedFrames == 0 {
+                    if self.finishedInput { self.stop() }
+                    else if self.played {
+                        self.played = false
+                        self.onNativePlayback(self.playbackID, false)
+                        self.onPlaying(false)
+                    }
+                }
             }
         }
         if !played {

@@ -2,6 +2,7 @@ import Foundation
 
 private enum SpeechCommand: Sendable {
     case phrase(SpeechPhrase, flush: Bool)
+    case messageBoundary
     case complete
 }
 
@@ -33,6 +34,11 @@ final class SpeechCoordinator {
     private var session: (any SpeechTextSession)?
     private var player: (any SpeechAudioPlaying)?
     private var text = SpeechTextSegmenter()
+    private var messageID: String?
+    private var completedMessages: Set<String> = []
+    private var messageMode = false
+    private var inputCharacters = 0
+    private var preservingTags: Set<String> = []
     private var firstPhraseSent = false
     private var receivedAudio = false
     private var finalizing = false
@@ -72,6 +78,7 @@ final class SpeechCoordinator {
     func begin(context: DiagnosticContext? = nil, preload: Bool = false, automaticSubmissionID: UUID? = nil, omittingPrefix: String = "") {
         cancel()
         self.automaticSubmissionID = automaticSubmissionID; failure = nil; omittedPrefix = omittingPrefix
+        messageID = nil; completedMessages = []; messageMode = false; inputCharacters = 0
         let id = UUID()
         turnID = id
         diagnosticContext = context; diagnosticContext?.playbackID = id
@@ -79,6 +86,7 @@ final class SpeechCoordinator {
         if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
         let provider = makeProvider()
         firstAudioTimeout = provider.firstAudioTimeout
+        preservingTags = provider.supportedTextTags
         text = SpeechTextSegmenter(policy: provider.segmentationPolicy, preservingTags: provider.supportedTextTags)
         onWarning(nil)
         let (stream, continuation) = AsyncStream<SpeechCommand>.makeStream()
@@ -109,6 +117,8 @@ final class SpeechCoordinator {
                     case .phrase(let phrase, let flush):
                         if flush { diagnostic("speechFirstPhraseSendStarted") }
                         try await sink.send(phrase, flush: flush)
+                    case .messageBoundary:
+                        try await sink.flushMessage()
                     case .complete:
                         try await sink.finish()
                         guard self.turnID == id, !Task.isCancelled else { return }
@@ -127,11 +137,13 @@ final class SpeechCoordinator {
     func receive(delta: String) {
         guard let id = turnID, !finalizing else { return }
         let hadFormattingFallback = text.usedConservativeFallback
+        let before = text.sourceText.count
         let segments = text.append(delta)
+        inputCharacters += text.sourceText.count - before
         if !hadFormattingFallback, text.usedConservativeFallback { diagnostic("speechFormattingFallback") }
         emit(segments)
         if !lengthWarningSent,
-           text.sourceText.count == SpeechTextSegmenter.maximumInputCharacters {
+           inputCharacters >= SpeechTextSegmenter.maximumInputCharacters {
             lengthWarningSent = true
             // Speech has a fixed per-turn budget; never keep buffering unbounded LLM output.
             onWarning("Spoken response is limited in length. The full text remains available.")
@@ -153,9 +165,41 @@ final class SpeechCoordinator {
         }
     }
 
+    /// Message completion flushes only this formatter/phrase planner. The provider
+    /// and serialized command stream remain open across tool-work gaps.
+    func receive(message: CodexNarrationMessage) {
+        guard turnID != nil, !finalizing else { return }
+        let key = message.turnID + ":" + message.itemID
+        guard !completedMessages.contains(key) else { return }
+        if messageID != key {
+            if messageMode, let messageID { closeMessage(messageID) }
+            messageMode = true; messageID = key
+            text = SpeechTextSegmenter(policy: text.policy, preservingTags: preservingTags,
+                inputLimit: SpeechTextSegmenter.maximumInputCharacters - inputCharacters)
+        }
+        receive(delta: message.delta)
+        if message.completed { closeMessage(key) }
+    }
+
+    private func closeMessage(_ key: String) {
+        guard completedMessages.insert(key).inserted else { return }
+        wordTimer?.cancel(); wordTimer = nil
+        emit(text.complete(finalText: text.sourceText))
+        if firstPhraseSent { input?.yield(.messageBoundary) }
+    }
+
+    func completeTurn(fallbackFinalText: String) {
+        guard messageMode else { complete(finalText: fallbackFinalText); return }
+        if let messageID { closeMessage(messageID) }
+        if !fallbackFinalText.isEmpty {
+            receive(message: .init(turnID: "fallback", itemID: "final", phase: "final_answer",
+                delta: fallbackFinalText, completed: true))
+        }
+        finishInput()
+    }
+
     func complete(finalText: String) {
         guard turnID != nil, !finalizing else { return }
-        finalizing = true
         wordTimer?.cancel()
         wordTimer = nil
         let spokenText: String
@@ -165,6 +209,12 @@ final class SpeechCoordinator {
         let hadFormattingFallback = text.usedConservativeFallback
         emit(text.complete(finalText: spokenText))
         if !hadFormattingFallback, text.usedConservativeFallback { diagnostic("speechFormattingFallback") }
+        finishInput()
+    }
+
+    private func finishInput() {
+        guard turnID != nil, !finalizing else { return }
+        finalizing = true
         guard firstPhraseSent else {
             cancel() // no speakable text (e.g. decorative emoji or an empty answer)
             return

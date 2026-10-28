@@ -4,6 +4,108 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testLiveCommentaryIsVoiceOnlyAndFinalRemainsSeparate() async throws {
+        for voiceOrigin in [false, true] {
+            let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
+            let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+            app.attachWindowContext = false
+            if voiceOrigin {
+                app.keyDown(); let recording = try XCTUnwrap(voice.recordingID)
+                app.keyUp(); app.testVoiceDisplay(.init()); app.testVoiceTranscript("Open my file", recordingID: recording)
+            } else { agent.submit("Open my file") }
+            await wait { worker.started }
+            worker.answerItem("progress", text: "", completed: false, phase: "commentary")
+            worker.answerDelta("progress", text: "Opening your file.")
+            worker.answerItem("progress", text: "Opening your file.", completed: true, phase: "commentary")
+            if voiceOrigin {
+                await wait { setup.provider.sessions.first?.messageFlushes == 1 }
+                let session = try XCTUnwrap(setup.provider.sessions.first)
+                XCTAssertEqual(session.messages.map(\.text), ["Opening your file."])
+                XCTAssertEqual(session.finishCount, 0)
+            } else { XCTAssertTrue(setup.provider.sessions.isEmpty) }
+            worker.answerItem("final", text: "Your file is open.", completed: true)
+            worker.complete("Your file is open.")
+            await wait { agent.display.phase == .completed }
+            XCTAssertEqual(agent.display.answer, "Your file is open.")
+            if voiceOrigin {
+                await wait { setup.provider.sessions[0].finishCount == 1 }
+                XCTAssertEqual(setup.provider.sessions[0].messages.map(\.text), ["Opening your file.", "Your file is open."])
+            } else { XCTAssertTrue(setup.provider.sessions.isEmpty) }
+            setup.speech.cancel(); await agent.shutdown()
+        }
+    }
+    func testMessageBoundariesSpeakShortProgressBeforeTurnCompletionAndKeepProviderOpen() async throws {
+        let setup = setupSpeech()
+        setup.provider.segmentationPolicy = .sentences
+        setup.speech.begin()
+        setup.speech.receive(message: .init(turnID: "t", itemID: "p", phase: "commentary", delta: "Checking", completed: false))
+        await wait { setup.provider.sessions.count == 1 }
+        XCTAssertTrue(setup.provider.sessions[0].messages.isEmpty)
+        setup.speech.receive(message: .init(turnID: "t", itemID: "p", phase: "commentary", delta: "", completed: true))
+        await wait { setup.provider.sessions[0].messages.count == 1 }
+        XCTAssertEqual(setup.provider.sessions[0].messages[0].text, "Checking")
+        XCTAssertEqual(setup.provider.sessions[0].finishCount, 0)
+        setup.speech.receive(message: .init(turnID: "t", itemID: "p", phase: "commentary", delta: "duplicate", completed: true))
+        setup.speech.receive(message: .init(turnID: "t", itemID: "f", phase: "final_answer", delta: "Your file is open.", completed: true))
+        setup.speech.completeTurn(fallbackFinalText: "")
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[0].messages.map(\.text), ["Checking", "Your file is open."])
+        XCTAssertEqual(setup.provider.sessions[0].messageFlushes, 2)
+        setup.speech.cancel()
+    }
+    func testMessageFormattingDoesNotLeakIntoFinalAndManualReplayIsFinalOnly() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.receive(message: .init(turnID: "t", itemID: "p", phase: "commentary", delta: "**Checking**", completed: true))
+        setup.speech.receive(message: .init(turnID: "t", itemID: "f", phase: "final_answer", delta: "Done.", completed: true))
+        setup.speech.completeTurn(fallbackFinalText: "")
+        await wait { setup.provider.sessions.first?.finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[0].messages.map(\.text), ["Checking", "Done."])
+        setup.speech.cancel(); setup.speech.begin(); setup.speech.complete(finalText: "Done.")
+        await wait { setup.provider.sessions.count == 2 && setup.provider.sessions[1].finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[1].messages.map(\.text), ["Done."])
+        setup.speech.cancel()
+    }
+    func testCommentaryThenFinalOnlyRunnerReconcilesFallbackOnce() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.receive(message: .init(turnID: "t", itemID: "p", phase: "commentary", delta: "Searching.", completed: true))
+        setup.speech.completeTurn(fallbackFinalText: "Found it.")
+        await wait { setup.provider.sessions.first?.finishCount == 1 }
+        XCTAssertEqual(setup.provider.sessions[0].messages.map(\.text), ["Searching.", "Found it."])
+        setup.speech.cancel()
+    }
+    func testMessageBudgetIsSharedAcrossProgressAndFinal() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        for index in 0..<80 {
+            setup.speech.receive(message: .init(turnID: "t", itemID: String(index), phase: "commentary",
+                delta: String(repeating: "word ", count: 20), completed: true))
+        }
+        setup.speech.completeTurn(fallbackFinalText: "Must not reset the budget.")
+        await wait { setup.provider.sessions.first?.finishCount == 1 }
+        XCTAssertLessThanOrEqual(setup.provider.sessions[0].messages.reduce(0) { $0 + $1.text.count }, 6000)
+        XCTAssertFalse(setup.provider.sessions[0].messages.contains { $0.text.contains("reset the budget") })
+        XCTAssertEqual(setup.warnings.compactMap { $0 }.filter { $0.contains("limited") }.count, 1)
+        setup.speech.cancel()
+    }
+    func testPlaybackGapDoesNotEndNarrationOrLoseFollowingMessage() async {
+        let setup = setupSpeech()
+        setup.speech.begin()
+        setup.speech.receive(message: .init(turnID: "t", itemID: "p", phase: "commentary", delta: "Searching.", completed: true))
+        await wait { setup.provider.sessions.first?.messages.count == 1 }
+        await setup.provider.sessions[0].emitAudio()
+        setup.players[0].completePlayback()
+        XCTAssertTrue(setup.speech.isBusy); XCTAssertFalse(setup.speech.isPlaying)
+        setup.speech.receive(message: .init(turnID: "t", itemID: "f", phase: "final_answer", delta: "Found it.", completed: true))
+        setup.speech.completeTurn(fallbackFinalText: "")
+        await wait { setup.provider.sessions[0].finishCount == 1 }
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.events, [true, false, true])
+        setup.provider.sessions[0].finishRemote(); setup.players[0].completePlayback()
+        XCTAssertFalse(setup.speech.isBusy)
+    }
     func testTapAndHoldNarrateFreshAndSteeredAnswers() async throws {
         for toggle in [true, false] {
             for running in [false, true] {
@@ -397,7 +499,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         await agent.shutdown()
     }
 
-    func testSteeredNarrationKeepsFinalOnlyAndStreamedItemsInOrderWithoutCommentary() async throws {
+    func testSteeredNarrationKeepsProgressAndFinalItemsInOrder() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
@@ -411,16 +513,17 @@ final class SpeechCoordinatorTests: XCTestCase {
         await wait { worker.directions.count == 1 }
         worker.echoDirection()
         worker.answerItem("first", text: "First updated answer.", completed: true)
-        worker.answerItem("commentary", text: "Private progress.", completed: false, phase: "commentary")
-        worker.answerDelta("commentary", text: " More progress.")
+        worker.answerItem("commentary", text: "", completed: false, phase: "commentary")
+        worker.answerDelta("commentary", text: "More progress.")
+        worker.answerItem("commentary", text: "More progress.", completed: true, phase: "commentary")
         worker.answerItem("second", text: "", completed: false)
         worker.answerDelta("second", text: "Second updated answer. ")
-        await wait { setup.provider.sessions.first?.messages.count == 2 }
+        await wait { setup.provider.sessions.first?.messages.count == 3 }
         worker.answerItem("second", text: "Second updated answer. Final suffix.", completed: true)
         worker.complete("Old final.\n\nFirst updated answer.\n\nSecond updated answer. Final suffix.")
         await wait { setup.provider.sessions.first?.finishCount == 1 }
         XCTAssertEqual(try XCTUnwrap(setup.provider.sessions.first).messages.map(\.text),
-                       ["First updated answer.", "Second updated answer.", "Final suffix."])
+                       ["First updated answer.", "More progress.", "Second updated answer.", "Final suffix."])
         setup.speech.cancel(); await agent.shutdown()
     }
 
@@ -866,6 +969,7 @@ private final class FakeSpeechSession: SpeechTextSession {
     var prepareCount = 0
     var preparation: (@MainActor () async throws -> Void)?
     var finishCount = 0
+    var messageFlushes = 0
     var playbackFinishedCount = 0
     var cancelled = false
     let onAudio: @MainActor (Data) async -> Void
@@ -881,6 +985,7 @@ private final class FakeSpeechSession: SpeechTextSession {
     func prepare() async throws { prepareCount += 1; try await preparation?() }
     func send(_ phrase: SpeechPhrase, flush: Bool) async throws { messages.append(.init(text: phrase.text, flush: flush, boundary: phrase.boundary)) }
     func finish() async throws { finishCount += 1 }
+    func flushMessage() async throws { messageFlushes += 1 }
     func playbackFinished() { playbackFinishedCount += 1; cancel() }
     func cancel() { cancelled = true }
     func emitAudio() async { await onAudio(Data(repeating: 1, count: 4_800)) }
@@ -890,6 +995,7 @@ private final class FakeSpeechSession: SpeechTextSession {
 
 @MainActor
 private final class FakeSpeechPlayer: SpeechAudioPlaying {
+    private var active = false
     let onPlaying: @MainActor (Bool) -> Void
     let onFailure: @MainActor (SpeechFailure) -> Void
     var appended = 0
@@ -902,9 +1008,9 @@ private final class FakeSpeechPlayer: SpeechAudioPlaying {
     }
     func appendPCM(_ bytes: Data) async throws {
         appended += 1
-        if appended == 1 { onPlaying(true) }
+        if !active { active = true; onPlaying(true) }
     }
     func finish() throws { finishCount += 1 }
-    func stop() { stopCount += 1; if appended > 0 { onPlaying(false) } }
-    func completePlayback() { onPlaying(false) }
+    func stop() { stopCount += 1; if active { active = false; onPlaying(false) } }
+    func completePlayback() { if active { active = false; onPlaying(false) } }
 }

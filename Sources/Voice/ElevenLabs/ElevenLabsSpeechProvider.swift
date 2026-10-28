@@ -186,6 +186,13 @@ final class ElevenLabsSpeechSession: SpeechTextSession {
         guard !closed, !Task.isCancelled else { throw CancellationError() }
     }
 
+    func flushMessage() async throws {
+        guard !closed, !endSent else { throw SpeechFailure.connection }
+        // A space keeps the input stream open; an empty string would close it.
+        try await socket.send(.string(try ElevenLabsSpeechProvider.encode(["text": " ", "flush": true])))
+        guard !closed, !Task.isCancelled else { throw CancellationError() }
+    }
+
     func finish() async throws {
         guard !closed, !endSent else { return }
         endSent = true

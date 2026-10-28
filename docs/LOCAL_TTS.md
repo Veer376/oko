@@ -6,6 +6,10 @@ Before provider-specific phrase planning, the shared [spoken response formatter]
 
 ## Audio and memory ownership
 
+Automatic speech includes assistant progress commentary for voice requests; completed-answer
+Speak replays only that answer. Message boundaries flush phrasing without ending the turn's
+provider session. Composer requests remain silent. See [live narration](LIVE_NARRATION.md).
+
 The app owns one `LocalSpeechRuntime`; immutable provider adapters share it, and each spoken answer leases its worker through `SpeechTextSession`. Connecting alone allocates no model or playback engine. When an accepted voice request becomes the active Codex request, the narration coordinator prepares the local model alongside Codex connection/context preparation and response generation. Queued requests, shortcut presses, silent recordings and composer requests without automatic narration do not trigger preloading. Manual playback remains lazy. Preparation launches the bundled Python worker and eagerly loads the selected cached model and voice; it sends no synthesis text or audio. If preparation has expired, first speakable text loads it again. No model download or dependency installation occurs during an interaction.
 
 Chatterbox Turbo and Nano retain the shared bounded sentence/clause policy. It does **not** use ElevenLabs' adaptive 350 ms partial flush. Sentence boundaries are preferred; substantial clauses (at least 40 scalars, leaving at least 24 for continuation) can stream without waiting for the full reply. A punctuation-free answer can release its first forced phrase after 160 stable scalars, retaining at least 40 scalars beyond the bounded input; subsequent forced phrases retain the original 240-scalar lookahead. Complete sentences and substantial clauses still take priority, and unstable tokens stay buffered. Final-only inputs rebalance the last two pieces rather than leaving a tiny artificial tail. Stable token-prefix cleanup handles split URLs, decimal punctuation and fenced code; the existing 6,000-character turn budget remains.

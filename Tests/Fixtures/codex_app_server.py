@@ -226,6 +226,14 @@ for line in sys.stdin:
             finish(early_turn, 'नमस्ते early completion')
             reply(request, {'turn': {'id': early_turn}})
             continue
+        if prompt == 'early-commentary':
+            current_turn = active
+            event('item/started', current_turn, item={'type': 'agentMessage', 'id': 'progress', 'text': '', 'phase': 'commentary'})
+            event('item/agentMessage/delta', current_turn, itemId='progress', delta='Opening the file.')
+            event('item/completed', current_turn, item={'type': 'agentMessage', 'id': 'progress', 'text': 'Opening the file.', 'phase': 'commentary'})
+            finish(current_turn, 'Your file is open.')
+            reply(request, {'turn': {'id': current_turn}})
+            continue
         if prompt == 'early-tool':
             tool_turn = active
             send({'id': 'early-tool-call', 'method': 'item/tool/call',

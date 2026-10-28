@@ -26,6 +26,21 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testPreAcknowledgementCommentaryReachesNarrationWithoutEnteringFinalAnswer() async throws {
+        let client = CodexClient(settings: settings()), events = CodexTestEvents()
+        let result = try await client.run(prompt: "early-commentary", threadID: nil) { await events.record($0) }
+        XCTAssertEqual(result.0, "Your file is open.")
+        let received = await events.events
+        var narration = CodexNarrationAccumulator()
+        var spoken: [CodexNarrationMessage] = []
+        for event in received { spoken += narration.receive(event) }
+        spoken += narration.finish()
+        XCTAssertEqual(spoken.map(\.delta).joined(), "Opening the file.Your file is open.")
+        XCTAssertEqual(spoken.filter(\.completed).map(\.itemID).first, "progress")
+        let text = await events.texts
+        XCTAssertFalse(text.joined().contains("Opening the file."))
+        await client.close()
+    }
     func testRefreshedCatalogRejectsRemovedReasoningBeforeInputDispatch() async throws {
         var config = settings(); config.arguments += ["catalog-paged", "catalog-removes-effort"]
         config.openAIModel = "gpt-6-sol"; config.effort = .ultra

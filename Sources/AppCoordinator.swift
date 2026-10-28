@@ -746,9 +746,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             speech.begin(context: context, preload: true, automaticSubmissionID: turn.id)
         case .delta(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
+        case .message(let identity, let message):
+            if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(message: message) }
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
-                speech.complete(finalText: text)
+                speech.completeTurn(fallbackFinalText: text)
                 sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
             }
         case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
