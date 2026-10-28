@@ -4,7 +4,8 @@ The REPL adapter implements `app.selectText(elementIndex, text, options)` by
 calling a connected Driver's `select_text` tool. It uses that window's current
 snapshot token. There is no legacy helper or keyboard fallback. Drivers without
 the tool refuse before selection input; the released Driver 0.38.0 installation
-has not been replaced by this work.
+has not been replaced by this work. Companion now uses the separately installed
+selection-enabled local Driver; see the local rollout below.
 
 The implementation under test is based on upstream
 [trycua/cua#5976](https://github.com/trycua/cua/pull/5976), with additional
@@ -93,8 +94,37 @@ limited to `contract.js`, `upstream-client.js` and `upstream-provider.js`.
 Existing paired-browser configuration is preserved. The candidate and rollback
 profile are staged under `/private/tmp/companion-selection-rollout/`.
 
-Activation and installed live acceptance are pending the separate local app's
-macOS permission grants. Companion's active profile still uses the official
-Driver; selection support is not yet claimed for the running app. After grants,
-verify the installed local Driver and frozen REPL against the disposable
-fixture, publish the profile, reload Companion and verify recovery.
+At this preparation checkpoint, activation awaited the separate local app's
+macOS grants and installed live acceptance. The active profile still used the
+official Driver. The subsequent activation and checks are recorded below.
+
+### Local rollout activated — 28 October 2026
+
+The user granted the local app's permissions. Its own daemon confirmed
+Accessibility and Screen Recording, and the explicit direct-capture probe
+passed. The installed local Driver and frozen REPL passed the production Swift
+dynamic-tool selection and native observation suites: 120 selection/caret calls,
+ambiguous/missing-text refusals, unchanged sibling/content checks, screenshots,
+Stop, session retirement and recovery. The 90 final selection calls measured
+44.77 ms median and 47.30 ms p95, excluding model reasoning. Both disposable
+fixture processes were stopped. The initial copied Xcode run plan had an
+incorrect product root and failed before running tests; that invalid attempt
+is retained separately from the corrected passing run.
+
+Published runtime `1c624ab0647e5d70c4c5` now selects
+`/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local`.
+Browser pairing and application scope were preserved. A real MCP client through
+the published bootstrap verified persistent bindings, reset and acknowledged
+release without native/browser actions. Companion was gracefully reloaded with
+its existing signature preserved; fresh launch
+`0333CDD6-435D-43DF-A356-599F2CE0FA8F` reports image UUID
+`2C2948CB-1145-3E8A-A323-3A5C3FCCFF92`, healthy heartbeats and no diagnostic
+collection failures. The official Driver remains installed and running.
+
+Rollout logs, reports and script hashes are retained outside Git in
+`/Users/aryaveer/Projects/cua/.companion-exploration/local-selection-rollout-dc65afd44/`.
+The installer retained the previous profile/bootstrap under its `checkpoints/`
+directory and previous runtime `a444f26409b3709fc2a1` remains available.
+This qualifies the installed tool pipeline and signed app launch, not a
+model-driven Notes workflow or panel selection preservation. Upstream PR
+acceptance remains separate.
