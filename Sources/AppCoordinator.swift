@@ -16,6 +16,24 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         return .standard
     }()
+    var audioDuckingSupported: Bool { if #available(macOS 14.2, *) { return true }; return false }
+    @Published var audioDuckingEnabled = AppCoordinator.preferences.object(forKey: "audioDuckingEnabled") as? Bool ?? true {
+        didSet {
+            AppCoordinator.preferences.set(audioDuckingEnabled, forKey: "audioDuckingEnabled")
+            audioDucking.setEnabled(audioDuckingEnabled && audioDuckingSupported && !Self.isTestHost)
+        }
+    }
+    @Published private(set) var audioDuckingWarning: String?
+    private lazy var audioDucking = AudioDuckingCoordinator(
+        enabled: audioDuckingEnabled && audioDuckingSupported && !Self.isTestHost,
+        onWarning: { [weak self] in self?.audioDuckingWarning = $0 }
+    )
+    private func makeMicrophoneCapture() -> MicrophoneCapture {
+        MicrophoneCapture(onNativeCapture: { [weak self] id, active in
+            guard let self else { return }
+            if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
+        })
+    }
     @Published private(set) var selectedCodexModel = AppCoordinator.preferences.string(forKey: "Codex.localModel")
     @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model
     @Published private(set) var selectedReasoningEffort = AppCoordinator.savedReasoning(
@@ -364,6 +382,13 @@ final class AppCoordinator: NSObject, ObservableObject {
             case .elevenLabs: ElevenLabsSpeechProvider()
             }
         },
+        makePlayer: { [weak self] onPlaying, onFailure in
+            StreamingPCMPlayer(onPlaying: onPlaying, onFailure: onFailure,
+                onNativePlayback: { [weak self] id, active in
+                    guard let self else { return }
+                    if active { audioDucking.acquire(id, reason: .playback) } else { audioDucking.release(id) }
+                })
+        },
         onPlaying: { [weak self] active in
             guard let self else { return }
             refreshOverlay()
@@ -419,17 +444,17 @@ final class AppCoordinator: NSObject, ObservableObject {
         switch selectedProvider {
         case .moonshine:
             controller = StreamingVoiceController(
-                recorder: MicrophoneCapture(), provider: MoonshineProvider(runtime: localTranscription),
+                recorder: makeMicrophoneCapture(), provider: MoonshineProvider(runtime: localTranscription),
                 publish: publish, onFinalTranscript: transcriptReady
             )
         case .gemini:
             controller = StreamingVoiceController(
-                recorder: MicrophoneCapture(), provider: GeminiLiveProvider(),
+                recorder: makeMicrophoneCapture(), provider: GeminiLiveProvider(),
                 publish: publish, onFinalTranscript: transcriptReady
             )
         case .groq:
             controller = VoiceSessionController(
-                recorder: MicrophoneCapture(), provider: GroqWhisperProvider(),
+                recorder: makeMicrophoneCapture(), provider: GroqWhisperProvider(),
                 publish: publish, onFinalTranscript: transcriptReady
             )
         }
@@ -604,6 +629,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         localTranscription.shutdown()
         stopSpeech()
         localSpeech.shutdown()
+        audioDucking.reset()
         agent.resetRuntime()
         agent.dismiss()
         refreshOverlay()
@@ -843,7 +869,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
-        Task { await localSpeech.waitForShutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
+        Task { await audioDucking.shutdown(); await localSpeech.waitForShutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
     }
 
     func toggleExpandedResponse() {

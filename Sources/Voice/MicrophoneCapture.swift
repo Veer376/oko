@@ -255,6 +255,7 @@ final class AudioSampleWorker: @unchecked Sendable {
 @MainActor
 final class MicrophoneCapture: VoiceCapturing {
     private let engine: any MicrophoneAudioEngine
+    private let onNativeCapture: @MainActor (UUID, Bool) -> Void
     private let permission: @MainActor (InteractionTraceSession?) async -> Bool
     private var trace: InteractionTraceSession?
     private var activeTrace: InteractionTraceSession?
@@ -272,10 +273,12 @@ final class MicrophoneCapture: VoiceCapturing {
     private var waitingForRecoveredFrames = false
 
     init(engine: any MicrophoneAudioEngine = NativeMicrophoneAudioEngine(),
+         onNativeCapture: @escaping @MainActor (UUID, Bool) -> Void = { _, _ in },
          permission: @escaping @MainActor (InteractionTraceSession?) async -> Bool = {
              await MicrophoneCapture.requestPermission(trace: $0)
          }) {
         self.engine = engine
+        self.onNativeCapture = onNativeCapture
         self.permission = permission
     }
 
@@ -314,6 +317,7 @@ final class MicrophoneCapture: VoiceCapturing {
             startedWithTrace?.event(allowed ? .microphonePermissionGranted : .microphonePermissionDenied,
                                    failure: allowed ? nil : .microphoneDenied)
             guard allowed else { throw MicrophoneError.denied }
+            onNativeCapture(sessionID, true)
             engine.open()
             observeConfiguration(sessionID: sessionID)
             let format = try await settledInputFormat(sessionID: sessionID)
@@ -528,6 +532,7 @@ final class MicrophoneCapture: VoiceCapturing {
                 activeTrace?.event(.microphoneEngineStarting, audio: diagnostics())
                 try installTap(format: format, worker: worker)
                 try engine.start()
+                onNativeCapture(sessionID, true)
                 waitingForRecoveredFrames = true
                 activeTrace?.event(.microphoneEngineStarted, audio: diagnostics())
                 recoveryTask = nil
@@ -546,6 +551,7 @@ final class MicrophoneCapture: VoiceCapturing {
     }
 
     private func stopEngine(reason: AudioCaptureDiagnostic.StopReason) {
+        let captureID = activeSessionID
         engineEpoch += 1
         engine.observeConfiguration(nil)
         if engine.isOpen {
@@ -558,6 +564,7 @@ final class MicrophoneCapture: VoiceCapturing {
             if reason != .recovery { engine.dispose() }
             activeTrace?.event(.microphoneEngineStopped, audio: diagnostics(stopReason: reason))
         }
+        if let captureID { onNativeCapture(captureID, false) }
     }
 
     private func diagnostics(stopReason: AudioCaptureDiagnostic.StopReason? = nil,

@@ -32,6 +32,8 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     )!
     private let onPlaying: @MainActor (Bool) -> Void
     private let onFailure: @MainActor (SpeechFailure) -> Void
+    private let onNativePlayback: @MainActor (UUID, Bool) -> Void
+    private let playbackID = UUID()
     // Written on MainActor, consumed once by nonisolated deinit; no other
     // thread accesses the observer token.
     nonisolated(unsafe) private var configurationToken: NSObjectProtocol?
@@ -46,10 +48,12 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
 
     init(
         onPlaying: @escaping @MainActor (Bool) -> Void,
-        onFailure: @escaping @MainActor (SpeechFailure) -> Void
+        onFailure: @escaping @MainActor (SpeechFailure) -> Void,
+        onNativePlayback: @escaping @MainActor (UUID, Bool) -> Void = { _, _ in }
     ) {
         self.onPlaying = onPlaying
         self.onFailure = onFailure
+        self.onNativePlayback = onNativePlayback
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
         configurationToken = NotificationCenter.default.addObserver(
@@ -125,6 +129,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         }
         if !played {
             played = true
+            onNativePlayback(playbackID, true)
             player.play()
             onPlaying(true)
         }
@@ -141,6 +146,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         diagnostic("playbackStopped")
         if played {
             played = false
+            onNativePlayback(playbackID, false)
             onPlaying(false)
         }
     }

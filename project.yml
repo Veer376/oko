@@ -3,6 +3,8 @@ options:
   minimumXcodeGenVersion: 2.40.0
   createIntermediateGroups: true
 packages:
+  AudioDucking:
+    path: Packages/AudioDucking
   MVCIsland:
     path: Packages/MVCIsland
   Moonshine:
@@ -34,6 +36,8 @@ targets:
           - "**/__pycache__/**"
           - "**/*.pyc"
     dependencies:
+      - package: AudioDucking
+        product: AudioDucking
       - package: MVCIsland
         product: MVCIslandUI
       - package: MVCIsland
@@ -51,6 +55,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype
+        INFOPLIST_FILE: Configuration/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Companion

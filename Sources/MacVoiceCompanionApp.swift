@@ -20,6 +20,11 @@ struct MacVoiceCompanionApp: App {
                 Button("Stop diagnostic capture") { coordinator.stopDiagnosticCapture() }
             }
             Divider()
+            Toggle("Lower other audio", isOn: $coordinator.audioDuckingEnabled)
+                .disabled(!coordinator.audioDuckingSupported)
+                .help("Lower music and videos while recording or speaking. Requires system-audio permission; audio is processed only in memory.")
+            if let warning = coordinator.audioDuckingWarning { Text(warning) }
+            Divider()
             Text("Hold ⌘⌥ to talk · ⌃Space for conversation")
             Button("Quit Companion", systemImage: "power") { coordinator.quit() }
         }.menuBarExtraStyle(.menu)

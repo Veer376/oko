@@ -4,6 +4,29 @@ import XCTest
 
 @MainActor
 final class MicrophoneCaptureTests: XCTestCase {
+    func testNativeDuckingOwnershipEndsBeforeTranscriptionFinalization() async throws {
+        let engine = CaptureTestEngine()
+        var events: [(UUID, Bool)] = []
+        let recorder = MicrophoneCapture(engine: engine, onNativeCapture: { events.append(($0, $1)) }, permission: { _ in true })
+        let id = UUID()
+        try await recorder.start(sessionID: id) { _ in }
+        XCTAssertEqual(events.filter(\.1).map(\.0), [id])
+        recorder.halt(sessionID: id)
+        XCTAssertFalse(engine.isOpen)
+        XCTAssertEqual(events.last?.0, id); XCTAssertEqual(events.last?.1, false)
+        _ = await recorder.stop(sessionID: id)
+        XCTAssertEqual(events.filter(\.1).count, 1)
+    }
+    func testStartupFailureReleasesDuckingIdentity() async {
+        let engine = CaptureTestEngine()
+        engine.startFailure = .startFailed
+        var events: [(UUID, Bool)] = []
+        let recorder = MicrophoneCapture(engine: engine, onNativeCapture: { events.append(($0, $1)) }, permission: { _ in true })
+        let id = UUID()
+        do { try await recorder.start(sessionID: id) { _ in }; XCTFail("Expected failure") } catch {}
+        XCTAssertEqual(events.first?.0, id); XCTAssertEqual(events.first?.1, true)
+        XCTAssertEqual(events.last?.1, false)
+    }
     func testAlreadyCancelledTaskNeverRequestsPermissionOrClaimsNativeInput() async throws {
         let engine = CaptureTestEngine()
         var permissionCalls = 0
