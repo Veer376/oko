@@ -72,3 +72,29 @@ Final evidence is retained outside Git in
 `/Users/aryaveer/Projects/cua/.companion-exploration/text-selection-e4a8e11e/`.
 Installed applications and permissions remain unchanged. Consequently the
 installed 0.38.0 Driver still does not gain `select_text` from these source tests.
+
+### Local rollout preparation — 28 October 2026
+
+Companion's local `main` is at `0347ec9`; Cua's local `main` is at
+`dc65afd44fc35b7ae70c390aaedac2df04de5791`, merging the selection candidate
+and the tested Windows lint corrections with contributor history retained.
+Both repositories have `checkpoint/pre-selection-rollout-20261028` tags for
+their previous main branches. These are local merges, not upstream acceptance.
+
+The combined Driver candidate passes 1,103 core and 639 macOS unit tests
+(eight existing opt-ins ignored), strict affected-crate macOS lint and generated
+registry documentation checks. The source build was installed separately as
+`/Applications/CuaDriverLocal.app`, signed with the existing development
+identity and verified. The official Driver was not replaced.
+
+Frozen REPL candidate `1c624ab0647e5d70c4c5` passes bootstrap integrity
+validation. Its JavaScript changes relative to the active installation are
+limited to `contract.js`, `upstream-client.js` and `upstream-provider.js`.
+Existing paired-browser configuration is preserved. The candidate and rollback
+profile are staged under `/private/tmp/companion-selection-rollout/`.
+
+Activation and installed live acceptance are pending the separate local app's
+macOS permission grants. Companion's active profile still uses the official
+Driver; selection support is not yet claimed for the running app. After grants,
+verify the installed local Driver and frozen REPL against the disposable
+fixture, publish the profile, reload Companion and verify recovery.
