@@ -18,6 +18,7 @@ struct SidePanelView: View {
     @State private var commandIndex = 0
     @State private var commandsDismissed = false
     @State private var dropTargeted = false
+    @State private var accessPresented = false
     private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.matching(composer.text, skills: presentation.availableSkills) }
     private var transientVoice: Bool {
         if composer.voiceAppend != nil { return true }
@@ -29,7 +30,7 @@ struct SidePanelView: View {
               !SidePanelActivity.hasActivity(presentation.timeline.items.filter { $0.turnID == turn.id }) else { return nil }
         return turn
     }
-    private var active: Bool { [.connecting, .working, .stopping].contains(presentation.agent.phase) }
+    private var active: Bool { [.connecting, .working, .awaitingApproval, .stopping].contains(presentation.agent.phase) }
 
     var body: some View {
         GeometryReader { geometry in
@@ -37,6 +38,11 @@ struct SidePanelView: View {
                 header
                 Divider().overlay(Color(nsColor: SidePanelTokens.line))
                 transcript
+                if let request = presentation.pendingPermissions.first {
+                    permissionCard(request, availableHeight: geometry.size.height)
+                        .padding(.horizontal, SidePanelTokens.inset)
+                        .padding(.top, SidePanelTokens.gap)
+                }
                 composerArea(availableHeight: geometry.size.height)
             }
         }
@@ -305,11 +311,93 @@ struct SidePanelView: View {
                     Text(presentation.activity.title)
                 }
                 Spacer(minLength: 0)
-                Text("Full access")
+                Button { accessPresented.toggle() } label: { Label("Access", systemImage: "lock.shield") }
+                    .buttonStyle(.plain).help("Command resource access").accessibilityLabel("Command resource access")
+                    .popover(isPresented: $accessPresented) { accessPopover }
             }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
         }
         .padding(SidePanelTokens.inset)
         .background(Color(nsColor: SidePanelTokens.canvas))
+    }
+    private func permissionCard(_ request: PendingResourcePermission, availableHeight: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
+                    HStack(alignment: .top) {
+                        Label(request.title, systemImage: "lock.shield").font(SidePanelTokens.label)
+                        Spacer(minLength: SidePanelTokens.smallGap)
+                        if presentation.pendingPermissions.count > 1 {
+                            Text("1 of \(presentation.pendingPermissions.count)").font(SidePanelTokens.caption)
+                        }
+                    }
+                    Text(request.detail).font(SidePanelTokens.caption).textSelection(.enabled)
+                        .lineLimit(3).help(request.detail)
+                    if let reason = request.reason, !reason.isEmpty {
+                        Text(reason).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary)).lineLimit(2)
+                    }
+                    DisclosureGroup("Access details") {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
+                                Text(request.resourcesSummary).textSelection(.enabled)
+                                if let command = request.command, !command.isEmpty {
+                                    Text(command).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }.frame(maxHeight: 100)
+                    }.font(SidePanelTokens.caption)
+                    if let error = presentation.permissionError { SidePanelErrorText(text: error) }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: min(150, max(64, availableHeight * 0.22)))
+            .scrollBounceBehavior(.basedOnSize)
+            ViewThatFits(in: .horizontal) {
+                HStack { permissionButtons(request.id) }
+                VStack(alignment: .leading) { permissionButtons(request.id) }
+            }
+        }
+        .padding(SidePanelTokens.compactInset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(nsColor: SidePanelTokens.tint), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Access needed")
+    }
+    @ViewBuilder private func permissionButtons(_ id: UUID) -> some View {
+        Button("Not now") { actions.onPermissionDecision(id, .notNow) }
+        Button("This chat") { actions.onPermissionDecision(id, .thisChat) }.help("Allow until Companion quits")
+        Button("Always") { actions.onPermissionDecision(id, .always) }.help("Save access for future chats")
+    }
+    private var accessPopover: some View {
+        VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
+            Text("Command access").font(SidePanelTokens.label)
+            Text("Scratch is shared between chats. Additional access is listed below.")
+                .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+            ScrollView {
+                VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
+                    if presentation.permissionGrants.isEmpty {
+                        Text("No additional access").font(SidePanelTokens.caption)
+                    }
+                    ForEach(presentation.permissionGrants) { grant in
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(grant.title).font(SidePanelTokens.label)
+                                Text(grant.scopeLabel).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                                Text(grant.detail).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                                    .textSelection(.enabled)
+                            }
+                            Spacer(minLength: 4)
+                            Button { actions.onRevokePermission(grant.id) } label: { Image(systemName: "minus.circle") }
+                                .help("Remove this grant").accessibilityLabel("Remove access to " + grant.title)
+                        }
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }.frame(maxHeight: 240)
+            if let error = presentation.permissionError { SidePanelErrorText(text: error) }
+            HStack {
+                Button("Add file or folder…") { accessPresented = false; actions.onAddPermission() }
+                Spacer()
+                Button("Manage…") { accessPresented = false; actions.onManagePermissions() }
+            }.font(SidePanelTokens.caption)
+        }.padding(16).frame(width: 320)
     }
     private func commandPicker(maximumHeight: CGFloat) -> some View {
         let matches = commands

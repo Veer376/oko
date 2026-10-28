@@ -8,7 +8,7 @@ Build a native macOS voice assistant. Hold Command–Option, speak and release t
 
 Command–Option silences speech and starts capture immediately while the agent and its tools keep running. Release within 250 ms to latch listening on; a longer hold sends on release. While latched, the next press sends immediately. Final transcripts steer an active turn or start a new turn in the same conversation. Control–Option or the Stop button cancels recording, pending handoff, speech and agent work. The modifier monitor polls every 25 ms, so presses/releases entirely between samples can be missed.
 
-Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Current development reasoning has broad file/shell access. The selected-app list does not limit that access. See [computer-use setup and ownership](docs/COMPUTER_USE_MCP.md).
+Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Native commands use resource permissions; the selected-app list manages a separate authority boundary. See [permissions and limits](docs/PERMISSIONS_IMPLEMENTATION.md), [privacy data flows](docs/PRIVACY.md) and [computer-use setup and ownership](docs/COMPUTER_USE_MCP.md).
 
 ## Project map
 - [Product contract](docs/PRODUCT.md)
@@ -63,7 +63,7 @@ System appearance is the default, with explicit Light/Dark choices. Portable val
 
 The source supports Gemini Live, Groq Whisper and cached local Moonshine transcription. No automatic provider fallback is introduced. Existing speech providers and retirement/cancellation policies are retained. Local speech requires its existing runtime and model cache; this redesign adds no provisioning. See [local STT](docs/LOCAL_STT.md), [local TTS](docs/LOCAL_TTS.md) and [speech reliability](docs/VOICE_RELIABILITY.md).
 
-Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use Scratch; historical chats retain their folders. Those folders are not filesystem sandboxes in development mode. Companion uses its own Codex home/login; sign-in and model selection are in panel Settings. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
+Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/PERMISSIONS_IMPLEMENTATION.md). Companion uses its own Codex home/login; sign-in and model selection are in panel Settings. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
 
 ## Invocation context
 

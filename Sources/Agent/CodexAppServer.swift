@@ -23,6 +23,7 @@ protocol CodexRunning: AnyObject {
     func readHistory(threadID: String) async throws -> [CodexTimelineItem]
     func stop()
     func forceStop()
+    func retirePermissions() async throws
     func shutdown() async
     func observeThread(_ handler: @escaping @MainActor (String) -> Void)
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void)
@@ -67,6 +68,7 @@ extension CodexRunning {
     func readHistory(threadID: String) async throws -> [CodexTimelineItem] { throw CodexAgentError.unexpectedRequest("thread/read") }
     func forceStop() { stop() }
     func shutdown() async { stop() }
+    func retirePermissions() async throws { await shutdown() }
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) {}
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void) {}
     func setDiagnosticContext(_ context: DiagnosticContext?) {}
@@ -88,9 +90,11 @@ final class CodexAppServer: CodexRunning {
     private var preparedConversation: CodexConversation?
     private var diagnosticContext: DiagnosticContext?
     init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared,
-         computerUse: ComputerUseBridge? = nil) {
+         computerUse: ComputerUseBridge? = nil,
+         permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) }) {
         self.computerUse = computerUse
-        client = CodexClient(settings: settings, tools: tools + (computerUse?.tools ?? []), diagnostics: diagnostics)
+        client = CodexClient(settings: settings, tools: tools + (computerUse?.tools ?? []), diagnostics: diagnostics,
+                             permissionRequest: permissionRequest)
     }
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
     func revokeComputerControl() {
@@ -214,6 +218,12 @@ final class CodexAppServer: CodexRunning {
         revokeComputerControl(); await client.close()
         if let run { try? await computerUse?.end(run, reason: "stop") }
     }
+    func retirePermissions() async throws {
+        let run = computerUseRun
+        revokeComputerControl()
+        try await client.retirePermissions()
+        if let run { try await computerUse?.end(run, reason: "stop") }
+    }
     func signIn() async throws -> URL { try await client.login() }
 }
 
@@ -280,7 +290,7 @@ final class CodexAgentCoordinator {
     private var savedTimelines: [UUID: CodexTimelineSnapshot] = [:]
     var conversationID: UUID { conversation.id }
     var workspace: String { conversation.workspace }
-    var canNavigate: Bool { task == nil && queued.isEmpty && pendingSteers.isEmpty && steeringTask == nil }
+    var canNavigate: Bool { display.phase != .stopping && task == nil && queued.isEmpty && pendingSteers.isEmpty && steeringTask == nil }
     static let indexKey = "companionCodexConversations.v2"
     var threadID: String? { conversation.threadID }
     private(set) var display = CodexAgentDisplay() { didSet {
@@ -298,6 +308,9 @@ final class CodexAgentCoordinator {
     /// Survives worker/conversation replacement so failed retirement stays fenced.
     private let computerUse: ComputerUseBridge?
     private let defaults: UserDefaults
+    private let permissionStore: ResourcePermissionStore?
+    private var workerPermissionRevision: UInt64?
+    private var permissionCleanupFailure: String?
     private var settings: CodexRuntimeSettings
     private var dismissTask: Task<Void, Never>?
     private var renderTask: Task<Void, Never>?
@@ -319,16 +332,21 @@ final class CodexAgentCoordinator {
          onFailed: @escaping @MainActor () -> Void = {}, onStarted: @escaping @MainActor () -> Void = {},
          diagnostics: DiagnosticStore? = nil,
          computerUseConfiguration: ComputerUseConfiguration? = nil,
+         permissionStore: ResourcePermissionStore? = nil,
          monotonicNow: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
         self.publish = publish; self.onRawDelta = onRawDelta; self.onCompleted = onCompleted
         self.onFailed = onFailed; self.onStarted = onStarted
         self.settings = settings; self.defaults = defaults
+        self.permissionStore = permissionStore
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
         let bridge = computerUseConfiguration.map { ComputerUseBridge(configuration: $0) }
         self.computerUse = bridge
         self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics,
-            computerUse: bridge) }
+            computerUse: bridge, permissionRequest: { [weak permissionStore] request in
+                guard let permissionStore else { return .denied(.cancelled) }
+                return await permissionStore.request(request)
+            }) }
         if let data = defaults.data(forKey: Self.indexKey),
            let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
            let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
@@ -356,11 +374,48 @@ final class CodexAgentCoordinator {
         refreshMetadata(); persist()
     }
 
+    func isCurrentPermissionContext(_ context: ResourcePermissionContext) -> Bool {
+        conversation.id == context.conversationID && activeSubmission != nil && display.phase.isRunning &&
+        (currentDiagnosticContext?.runID == nil || currentDiagnosticContext?.runID == context.runID)
+    }
+
+    func permissionStateDidChange() {
+        guard let permissionStore else { return }
+        if display.phase.isRunning {
+            let waiting = permissionStore.pending.contains { $0.context.conversationID == conversation.id }
+            if waiting { display.phase = .awaitingApproval }
+            else if display.phase == .awaitingApproval { display.phase = .working }
+        }
+    }
+
+    func revokeExecutionAccess() {
+        permissionStore?.cancel()
+        retireWorker(revokingPermissions: true)
+        display.phase = .stopping
+        display.activity = "Access changed. Stopping the previous execution session."
+        flushTimeline()
+    }
+
+    private func refreshPermissionWorker() {
+        guard let permissionStore else { return }
+        if worker != nil, workerPermissionRevision != permissionStore.revision { retireWorker() }
+    }
+
+    private func makeCurrentWorker() -> any CodexRunning {
+        var next = settings
+        if let permissionStore {
+            next.permissionSnapshot = permissionStore.snapshot(conversationID: conversation.id)
+            workerPermissionRevision = permissionStore.revision
+        }
+        return makeWorker(next)
+    }
+
     /// Eager metadata preparation is independent from recordings and turns.
     /// No display phase or transcript row changes until a real submission.
     func prepare() {
         guard task == nil, preparationTask == nil else { return }
-        let connection = worker ?? makeWorker(settings); worker = connection
+        refreshPermissionWorker()
+        let connection = worker ?? makeCurrentWorker(); worker = connection
         let pending = prepareConnection(connection)
         Task { _ = try? await pending.value }
     }
@@ -374,6 +429,7 @@ final class CodexAgentCoordinator {
             defer { if preparationToken == token { preparationTask = nil } }
             await priorCleanup?.value
             try Task.checkCancellation()
+            if let permissionCleanupFailure { throw CodexAgentError.turnFailed(permissionCleanupFailure) }
             guard preparationToken == token, conversation.id == selected.id else { throw CodexAgentError.interrupted }
             if selected.workspace != settings.scratch.path { try validateWorkspace(selected.workspace) }
             let thread = try await connection.prepare(conversation: selected)
@@ -432,6 +488,7 @@ final class CodexAgentCoordinator {
     }
     private func start(_ submission: Submission) {
         guard submission.conversation == conversation.id else { discard(submission); return }
+        refreshPermissionWorker()
         cancelSteering()
         activeSubmission = submission
         confirmedInputs.removeAll(); appliedSteers.removeAll(); dispatchedSteers.removeAll()
@@ -455,7 +512,7 @@ final class CodexAgentCoordinator {
         submission.trace?.event(.codexSubmitted); submission.trace?.event(.codexConnecting)
         display = CodexAgentDisplay(phase: .connecting, question: submission.text, threadID: threadID,
                                    queuedQuestions: queued.map(\.text), submissionIdentity: submission.identity)
-        let connection = worker ?? makeWorker(settings); worker = connection
+        let connection = worker ?? makeCurrentWorker(); worker = connection
         connection.setDiagnosticContext(context)
         diagnostics?.emit("runStarted", subsystem: .codex, context: context,
                                     details: .init(outcome: .started, queueCount: queued.count))
@@ -621,7 +678,7 @@ final class CodexAgentCoordinator {
         guard !historyLoaded, historyTask == nil, let thread = threadID else { return }
         let token = UUID(), selectedConversation = conversation.id
         historyToken = token; timeline.isLoading = true; timeline.error = nil
-        let connection = worker ?? makeWorker(settings); worker = connection
+        let connection = worker ?? makeCurrentWorker(); worker = connection
         historyTask = Task { [weak self] in
             guard let self else { return }
             await retiring?.value
@@ -713,7 +770,7 @@ final class CodexAgentCoordinator {
     }
     private func publishSteeredNarration(_ text: String, itemID: String, submission: Submission) {
         guard !text.isEmpty, var narration = steeringNarration, !narration.excludedItems.contains(itemID),
-              display.phase == .working || display.phase == .connecting else { return }
+              display.phase.isRunning else { return }
         let separator = !narration.streamedItems.isEmpty && !narration.streamedItems.contains(itemID) ? " " : ""
         narration.streamedItems.insert(itemID); steeringNarration = narration
         executionObserver?(.delta(submission.identity, separator + text))
@@ -909,7 +966,7 @@ final class CodexAgentCoordinator {
         let selected = conversation.id, current = generation
         await retiring?.value
         guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
-        let connection = worker ?? makeWorker(settings); worker = connection
+        let connection = worker ?? makeCurrentWorker(); worker = connection
         let skills = try await connection.listSkills(workspace: URL(fileURLWithPath: conversation.workspace))
         guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
         return skills
@@ -933,7 +990,7 @@ final class CodexAgentCoordinator {
     private func receive(delta: String, generation: Int, context: DiagnosticContext?) {
         // First answer text publishes immediately; later deltas share a 75 ms
         // UI batch. Published state is a latency milestone, not proof of drawing.
-        guard self.generation == generation, display.phase == .working || display.phase == .connecting else {
+        guard self.generation == generation, display.phase.isRunning else {
             diagnostics?.emit("deltaDiscarded", subsystem: .codex, context: context, details: .init(outcome: .discarded, generation: generation)); return
         }
         if steeringNarration == nil, let activeSubmission { executionObserver?(.delta(activeSubmission.identity, delta)) }
@@ -962,6 +1019,7 @@ final class CodexAgentCoordinator {
         recentDelta = ""
     }
     func interrupt() {
+        permissionStore?.cancel()
         // Stop requests cancellation, not a resumable pause or rollback of tools.
         // Before dispatch we can retire locally; afterward the worker interrupts
         // the acknowledged remote turn. A second Stop escalates to force-stop.
@@ -995,7 +1053,9 @@ final class CodexAgentCoordinator {
             display.phase = .stopping; worker?.stop()
         }
     }
-    private func retireWorker() {
+    private func retireWorker(revokingPermissions: Bool = false) {
+        permissionStore?.cancel()
+        workerPermissionRevision = nil
         cancelSteering()
         worker?.revokeComputerControl()
         preparingScene?.discard(); preparingScene = nil
@@ -1007,9 +1067,33 @@ final class CodexAgentCoordinator {
             finishLiveItems(status: "interrupted", turnID: timeline.items.first { $0.id == activeSubmission.id.uuidString }?.turnID)
         }
         preparationToken = UUID(); preparationTask?.cancel(); preparationTask = nil
-        generation += 1; task?.cancel(); task = nil
+        let oldTask = task
+        let cleansPermissions = permissionStore != nil || revokingPermissions
+        generation += 1; task = nil
+        // Cancelling run() closes the native transport. Keep it alive until
+        // retirement has interrupted the turn and checked its tracked terminals.
+        if !cleansPermissions { oldTask?.cancel() }
+        let retirementGeneration = generation
         let old = worker, prior = retiring
-        retiring = Task { await prior?.value; await old?.shutdown() }
+        retiring = Task { [weak self] in
+            await prior?.value
+            if cleansPermissions {
+                do {
+                    try await old?.retirePermissions()
+                    if revokingPermissions, self?.generation == retirementGeneration, self?.display.phase == .stopping {
+                        self?.display.phase = .interrupted
+                        self?.display.activity = "Access changed. Send a new request to continue."
+                    }
+                } catch {
+                    self?.permissionCleanupFailure = "Previous command cleanup could not be confirmed. Restart Companion before running another request."
+                    if self?.generation == retirementGeneration {
+                        self?.display.phase = .failed
+                        self?.display.error = self?.permissionCleanupFailure
+                    }
+                }
+            } else { await old?.shutdown() }
+            oldTask?.cancel()
+        }
         worker = nil
         for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
         queued.removeAll()
@@ -1053,7 +1137,7 @@ final class CodexAgentCoordinator {
         try Task.checkCancellation()
         guard generation == token else { throw CodexAgentError.interrupted }
         if settings.isOpenAI {
-            let connection = worker ?? makeWorker(settings); worker = connection
+            let connection = worker ?? makeCurrentWorker(); worker = connection
             let models = try await connection.listModels(refresh: refresh)
             try Task.checkCancellation()
             guard generation == token else { throw CodexAgentError.interrupted }
@@ -1084,7 +1168,7 @@ final class CodexAgentCoordinator {
         let current = generation
         await retiring?.value
         guard generation == current else { throw CodexAgentError.interrupted }
-        let connection = worker ?? makeWorker(settings); worker = connection
+        let connection = worker ?? makeCurrentWorker(); worker = connection
         guard let native = connection as? CodexAppServer else { throw CodexAgentError.launchFailed }
         let url = try await native.signIn()
         guard generation == current else { throw CodexAgentError.interrupted }

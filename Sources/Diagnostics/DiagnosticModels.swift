@@ -9,7 +9,7 @@ enum DiagnosticOutcome: String, Codable, Sendable {
     case started, completed, rejected, cancelled, failed, timedOut, discarded, incomplete, dropped
 }
 enum DiagnosticPhase: String, Codable, Sendable {
-    case idle, demo, preparing, listening, finalizing, ready, failed, connecting, working, stopping
+    case idle, demo, preparing, listening, finalizing, ready, failed, connecting, working, awaitingApproval, stopping
     case interrupted, completed, buffering, playing, draining, cancelled
 }
 

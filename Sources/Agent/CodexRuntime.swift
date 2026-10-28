@@ -44,7 +44,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
 enum CodexModelSelection: Hashable { case openAI(String), external(String) }
 
 enum CodexExecutionSandbox: Sendable {
-    case fullAccess, readOnly
+    case resources, fullAccess, readOnly
     var threadValue: String { self == .fullAccess ? "danger-full-access" : "read-only" }
     var turnPolicy: CodexJSON { .object(["type": .string(self == .fullAccess ? "dangerFullAccess" : "readOnly")]) }
 }
@@ -96,7 +96,8 @@ struct CodexRuntimeSettings: Sendable {
     private func tomlString(_ value: String) -> String { "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
     // The ChatGPT-auth Codex catalog advertises Low as Luna's minimum; Gemini supports Minimal.
     var effort: CodexReasoningEffort = .low
-    var executionSandbox: CodexExecutionSandbox = .fullAccess
+    var executionSandbox: CodexExecutionSandbox = .resources
+    var permissionSnapshot: ResourcePermissionSnapshot?
     var home: URL
     var scratch: URL
     var executable: URL?
@@ -120,7 +121,7 @@ struct CodexRuntimeSettings: Sendable {
         guard destination != normalHome, !destination.path.hasPrefix(normalHome.path + "/") else {
             throw CodexAgentError.turnFailed("Companion needs its own Codex home.")
         }
-        for directory in [home, scratch] {
+        for directory in [home, scratch, scratch.appendingPathComponent("Temporary", isDirectory: true)] {
             try manager.createDirectory(at: directory, withIntermediateDirectories: true,
                                         attributes: [.posixPermissions: 0o700])
         }
@@ -142,11 +143,55 @@ struct CodexRuntimeSettings: Sendable {
         }
         let config = home.appendingPathComponent("config.toml")
         if !manager.fileExists(atPath: config.path) {
-            // These development defaults are explicitly requested by the user.
-            let contents = "model = \"gpt-6-luna\"\napproval_policy = \"never\"\nsandbox_mode = \"danger-full-access\"\n"
+            let contents = "model = \"gpt-6-luna\"\n"
             try Data(contents.utf8).write(to: config, options: .withoutOverwriting)
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: config.path)
         }
+    }
+
+    static let resourceProfileName = "companion-resources"
+    static var resourceApprovalPolicy: CodexJSON {
+        .object(["granular": .object(["sandbox_approval": .bool(false), "rules": .bool(false),
+            "skill_approval": .bool(false), "request_permissions": .bool(true), "mcp_elicitations": .bool(false)])])
+    }
+    static var commandEnvironmentPolicy: CodexJSON {
+        .object(["inherit": .string("all"), "include_only": .array(
+            ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"].map(CodexJSON.string))])
+    }
+
+    /// Native profiles constrain actual paths reached by a process, not its cwd.
+    func resourceProfile(extraReadRoots: [URL] = [], includeSnapshot: Bool = true) -> CodexJSON {
+        var filesystem: [String: CodexJSON] = [":minimal": .string("read"),
+            ":workspace_roots": .object([".": .string("write"), ".git": .string("read"),
+                ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
+            scratch.path: .string("write")]
+        let user = FileManager.default.homeDirectoryForCurrentUser
+        for root in extraReadRoots + [user.appendingPathComponent(".agents/skills")] {
+            filesystem[root.standardizedFileURL.path] = .string("read")
+        }
+        for entry in includeSnapshot ? permissionSnapshot?.profileEntries ?? [] : [] {
+            if entry["path"]["type"].string == "path", let path = entry["path"]["path"].string,
+               let access = entry["access"].string, access == "write" || access == "read" {
+                // Multiple scopes contribute access. A later read grant cannot
+                // downgrade an existing write grant for the same resource.
+                if access == "write" || filesystem[path] != .string("write") { filesystem[path] = .string(access) }
+            }
+        }
+        for entry in includeSnapshot ? permissionSnapshot?.protectedEntries ?? [] : [] {
+            if entry["path"]["type"].string == "path", let path = entry["path"]["path"].string,
+               let access = entry["access"].string, access == "read" || access == "deny" {
+                filesystem[path] = .string(access)
+            }
+        }
+        let protected = [home, home.deletingLastPathComponent().appendingPathComponent("Permissions"),
+            CodexProxyConfiguration.location(home: home).deletingLastPathComponent(),
+            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
+        for root in protected {
+            filesystem[root.standardizedFileURL.path] = .string("deny")
+            filesystem[root.resolvingSymlinksInPath().standardizedFileURL.path] = .string("deny")
+        }
+        return .object(["filesystem": .object(filesystem),
+            "network": .object(["enabled": .bool(includeSnapshot && (permissionSnapshot?.networkAllowed ?? false))])])
     }
 
     var environment: [String: String] {
@@ -156,6 +201,7 @@ struct CodexRuntimeSettings: Sendable {
         let original = ProcessInfo.processInfo.environment
         var env = original.filter { ["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL"].contains($0.key) }
         env["CODEX_HOME"] = home.path
+        env["TMPDIR"] = scratch.appendingPathComponent("Temporary", isDirectory: true).path
         if proxyModel != nil, let proxyConfiguration { env["COMPANION_PROXY_API_KEY"] = proxyConfiguration.apiKey }
         env["PATH"] = [original["PATH"] ?? "", FileManager.default.homeDirectoryForCurrentUser.path + "/.npm-global/bin",
                        "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].joined(separator: ":")

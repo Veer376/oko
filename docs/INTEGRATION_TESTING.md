@@ -2,6 +2,8 @@
 
 Computer-control transport/session/clipboard/geometry tests are included in `automated`. These use a controlled executor and fake pasteboard; no external application is operated. The separate [native acceptance matrix](COMPUTER_CONTROL.md#gates-and-acceptance) requires signed Companion, explicit permission setup, disposable app content and recorded model grounding. Fixture passes do not prove native background compatibility.
 
+Resource-permission tests are also included: conversation/Always scopes, read/write overlap, protected paths, symlink changes while consent is pending, persistence failures, stale/late consent, worker retirement and unconfirmed-cleanup fencing. Codex wire tests use a Python fixture; the installed-runtime check loads disposable configuration without a model turn. See [implementation and remaining acceptance](PERMISSIONS_IMPLEMENTATION.md).
+
 Window-context stage 1 has a separate [signed-app checklist](SCENE_CAPTURE.md#signed-app-acceptance-checklist). `automated` includes simulated scene lifecycle/geometry/privacy tests; it does not exercise Screen Recording, real screenshots or model vision.
 
 The notch and single resizable panel have a [current contract, fixture gallery and flow checklist](NOTCH_PANEL.md). Package reducers, hosted native input/windows, service doubles and signed hardware prove different boundaries.

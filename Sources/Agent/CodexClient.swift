@@ -93,6 +93,7 @@ actor CodexClient {
     }
     private struct Active {
         let id: UUID
+        let conversationID: UUID?
         let effort: CodexReasoningEffort
         var thread: String?
         var turn: String?
@@ -113,12 +114,15 @@ actor CodexClient {
     private let diagnostics: DiagnosticStore?
     private var aliases: [String: UUID] = [:]
     private let requestDeadline: Double
+    private let permissionRequest: @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult
+    private var resourceConfigurationReady = false
     private var epoch: UUID?
     private var initialized = false
     private struct PreparationKey: Equatable, Sendable {
         let conversation: UUID?
         let workspace: String
         let thread: String?
+        let permissions: String
     }
     private struct Prepared {
         let key: PreparationKey
@@ -141,15 +145,23 @@ actor CodexClient {
     private var stoppedBeforeStart: UUID?
     private var serverTasks: [CodexRequestID: Task<Void, Never>] = [:]
     private var stoppedToolRun: UUID?
+    // A disconnected process cannot prove that its separately tracked command
+    // terminals were cleaned. Keep that uncertainty across reconnects.
+    private var resourceAuthorityEpoch: UUID?
+    private var resourceAuthorityThreads: Set<String> = []
+    private var retiringResourcePermissions = false
+    private static let permissionCleanupMessage = "Previous command cleanup could not be confirmed. Restart Companion before running another task."
 
     init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
          requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
+         permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) },
          discoverLocalModels: @escaping @Sendable () async throws -> [OllamaLocalModel] = { try await OllamaLocalCatalog.discover() },
          verifyProxyModel: @escaping @Sendable (CodexProxyConfiguration, String) async throws -> Void = { try await $0.requireModel($1) }) {
         self.settings = settings; self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
         self.tools = tools; self.diagnostics = diagnostics
         self.requestDeadline = requestDeadline
         self.extraSkillRoots = extraSkillRoots
+        self.permissionRequest = permissionRequest
         self.verifyProxyModel = verifyProxyModel
         self.discoverLocalModels = discoverLocalModels
     }
@@ -255,7 +267,7 @@ actor CodexClient {
         }
         let result = try await rpc("initialize", .object([
             "clientInfo": .object(["name": .string("mac_voice_companion"), "title": .string("Companion"), "version": .string("0.3.0")]),
-            "capabilities": .object(["experimentalApi": .bool(!tools.isEmpty)])
+            "capabilities": .object(["experimentalApi": .bool(true)])
         ]))
         guard epoch == token, !Task.isCancelled else { throw CodexAgentError.interrupted }
         let versionPattern = "/" + NSRegularExpression.escapedPattern(for: settings.expectedVersion) + "(?:\\s|$)"
@@ -265,6 +277,9 @@ actor CodexClient {
         }
         try await transport.send(.init(method: "initialized"), generation: token)
         guard epoch == token else { throw CodexAgentError.interrupted }
+        if settings.executionSandbox == .resources {
+            try await configureResourcePermissions(token: token)
+        }
         if !extraSkillRoots.isEmpty {
             _ = try await rpc("skills/extraRoots/set", .object(["extraRoots": .array(extraSkillRoots.map { .string($0.path) })]))
             guard epoch == token, !Task.isCancelled else { throw CodexAgentError.interrupted }
@@ -272,6 +287,58 @@ actor CodexClient {
         initialized = true
         diagnostics?.emit("connectionInitialized", subsystem: .codex, context: active?.context,
                           details: .init(running: true))
+    }
+
+    private func configureResourcePermissions(token: UUID) async throws {
+        let before = try await rpc("config/read", .object(["includeLayers": .bool(true)]))
+        guard epoch == token else { throw CodexAgentError.interrupted }
+        let configURL = settings.home.appendingPathComponent("config.toml")
+        if before["config"]["sandbox_mode"] != .null || before["config"]["sandbox_workspace_write"] != .null {
+            let backup = settings.home.appendingPathComponent("config.before-resource-permissions.toml")
+            if !FileManager.default.fileExists(atPath: backup.path) {
+                try Data(contentsOf: configURL).write(to: backup, options: .withoutOverwriting)
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: backup.path)
+            }
+        }
+        let values: [(String, CodexJSON)] = [
+            ("sandbox_mode", .null), ("sandbox_workspace_write", .null),
+            ("approval_policy", CodexRuntimeSettings.resourceApprovalPolicy),
+            ("approvals_reviewer", .string("user")),
+            ("allow_login_shell", .bool(false)),
+            ("shell_environment_policy", CodexRuntimeSettings.commandEnvironmentPolicy),
+            ("features.request_permissions_tool", .bool(true)),
+            ("features.exec_permission_approvals", .bool(false)),
+            ("default_permissions", .string(CodexRuntimeSettings.resourceProfileName)),
+            ("permissions." + CodexRuntimeSettings.resourceProfileName, settings.resourceProfile(extraReadRoots: extraSkillRoots, includeSnapshot: false))]
+        var params: [String: CodexJSON] = ["edits": .array(values.map { key, value in
+            .object(["keyPath": .string(key), "value": value, "mergeStrategy": .string("replace")])
+        }), "reloadUserConfig": .bool(true)]
+        if let layer = before["layers"].array.first(where: { $0["name"]["type"].string == "user" && $0["name"]["file"].string == configURL.path }),
+           let version = layer["version"].string { params["expectedVersion"] = .string(version) }
+        _ = try await rpc("config/batchWrite", .object(params))
+        guard epoch == token else { throw CodexAgentError.interrupted }
+        let after = try await rpc("config/read", .object(["includeLayers": .bool(false)]))
+        guard epoch == token, after["config"]["sandbox_mode"] == .null,
+              after["config"]["sandbox_workspace_write"] == .null,
+              after["config"]["approval_policy"] == CodexRuntimeSettings.resourceApprovalPolicy,
+              after["config"]["approvals_reviewer"] == .string("user"),
+              after["config"]["allow_login_shell"] == .bool(false),
+              Self.withoutNullFields(after["config"]["shell_environment_policy"]) == CodexRuntimeSettings.commandEnvironmentPolicy,
+              after["config"]["features"]["request_permissions_tool"] == .bool(true),
+              after["config"]["features"]["exec_permission_approvals"] == .bool(false),
+              after["config"]["default_permissions"].string == CodexRuntimeSettings.resourceProfileName,
+              Self.withoutNullFields(after["config"]["permissions"][CodexRuntimeSettings.resourceProfileName]) == settings.resourceProfile(extraReadRoots: extraSkillRoots, includeSnapshot: false) else {
+            throw CodexAgentError.turnFailed("Command resource permissions could not be established.")
+        }
+        resourceConfigurationReady = true
+    }
+
+    private static func withoutNullFields(_ value: CodexJSON) -> CodexJSON {
+        switch value {
+        case .object(let fields): .object(fields.filter { $0.value != .null }.mapValues(withoutNullFields))
+        case .array(let values): .array(values.map(withoutNullFields))
+        default: value
+        }
     }
 
     private func rpc(_ method: String, _ params: CodexJSON, seconds: Double? = nil) async throws -> CodexJSON {
@@ -314,6 +381,8 @@ actor CodexClient {
     func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, instructions: CompanionInstructionContext = .init(),
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
+        guard !retiringResourcePermissions else { throw CodexAgentError.interrupted }
+        try checkResourceAuthority()
         if stoppedBeforeStart == runID {
             stoppedBeforeStart = nil
             throw CodexAgentError.interrupted
@@ -322,7 +391,7 @@ actor CodexClient {
         var runEpoch: UUID?
         var context = diagnosticContext ?? diagnostics?.context()
         context?.runID = runID; context?.connectionID = epoch
-        active = Active(id: runID, effort: effort ?? settings.effort, event: event, context: context)
+        active = Active(id: runID, conversationID: conversationID, effort: effort ?? settings.effort, event: event, context: context)
         milestone("clientRunStarted")
         if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: true) }
         defer { if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: false) } }
@@ -330,6 +399,7 @@ actor CodexClient {
             try await connect()
             runEpoch = epoch
             try check(runID)
+            try checkResourceAuthority()
             if !skills.isEmpty {
                 let available = try await listSkills(workspace: workspace ?? settings.scratch)
                 try check(runID)
@@ -383,13 +453,25 @@ actor CodexClient {
             let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
                 [try CompanionInstructions.responseInput(for: instructions)]
             let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
-            let started = try await rpc("turn/start", .object([
+            var turnParams: [String: CodexJSON] = [
                 "model": .string(settings.selectedModel), "effort": .string(settings.localModel == nil ? selectedEffort.rawValue : "none"),
                 "serviceTierForTurn": settings.isOpenAI ? .string("default") : .null,
                 "clientUserMessageId": diagnosticContext?.submissionID.map { .string($0.uuidString) } ?? .null,
                 "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + CodexAttachment.inputItems(attachments) + sceneInputs),
-                "approvalPolicy": .string("never"), "sandboxPolicy": settings.executionSandbox.turnPolicy
-            ]))
+                "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never")
+            ]
+            if settings.executionSandbox == .resources {
+                guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }
+                turnParams["permissions"] = .string(CodexRuntimeSettings.resourceProfileName)
+                turnParams["approvalsReviewer"] = .string("user")
+            } else { turnParams["sandboxPolicy"] = settings.executionSandbox.turnPolicy }
+            if settings.executionSandbox == .resources {
+                try checkResourceAuthority()
+                // The send may succeed even if its acknowledgement is lost.
+                resourceAuthorityEpoch = epoch
+                resourceAuthorityThreads.insert(selected)
+            }
+            let started = try await rpc("turn/start", .object(turnParams))
             try check(runID)
             guard let turn = started["turn"]["id"].string else { throw CodexAgentError.invalidResponse }
             active?.context?.turnAlias = alias("turn:" + turn)
@@ -448,9 +530,10 @@ actor CodexClient {
         try await connect()
         try Task.checkCancellation()
         guard let token = epoch else { throw CodexAgentError.serverClosed }
-        let key = PreparationKey(conversation: conversationID, workspace: workspace.path, thread: threadID)
+        let key = PreparationKey(conversation: conversationID, workspace: workspace.path, thread: threadID,
+                                 permissions: settings.permissionSnapshot?.fingerprint ?? "baseline")
         if readyConnection == token, let prepared, prepared.key.conversation == key.conversation,
-           prepared.key.workspace == key.workspace,
+           prepared.key.workspace == key.workspace, prepared.key.permissions == key.permissions,
            key.thread == prepared.thread || key.thread == prepared.key.thread {
             milestone("preparationReady", warm: true)
             return prepared.thread
@@ -517,10 +600,20 @@ actor CodexClient {
         // Thread configuration is separate from user input. Shared app rules use
         // the real developer-instruction field on both creation and resumption;
         // a prepared/resumed thread is not itself a running model turn.
-        var params: [String: CodexJSON] = ["cwd": .string(key.workspace), "approvalPolicy": .string("never"),
-            "sandbox": .string(settings.executionSandbox.threadValue), "model": .string(settings.selectedModel),
+        var params: [String: CodexJSON] = ["cwd": .string(key.workspace),
+            "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
+            "model": .string(settings.selectedModel),
             "developerInstructions": .string(CompanionInstructions.general),
             "modelProvider": .string(settings.providerID)]
+        if settings.executionSandbox == .resources {
+            guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }
+            params["permissions"] = .string(CodexRuntimeSettings.resourceProfileName)
+            params["approvalsReviewer"] = .string("user")
+            params["config"] = .object(["permissions." + CodexRuntimeSettings.resourceProfileName:
+                settings.resourceProfile(extraReadRoots: extraSkillRoots),
+                "shell_environment_policy": CodexRuntimeSettings.commandEnvironmentPolicy,
+                "allow_login_shell": .bool(false), "features.request_permissions_tool": .bool(true)])
+        } else { params["sandbox"] = .string(settings.executionSandbox.threadValue) }
         let method: String
         if let thread = key.thread {
             method = "thread/resume"; params["threadId"] = .string(thread)
@@ -533,6 +626,10 @@ actor CodexClient {
         if let thread = key.thread { unavailableThreads.remove(thread) }
         let response = try await rpc(method, .object(params))
         try checkPreparation()
+        if settings.executionSandbox == .resources,
+           response["activePermissionProfile"]["id"].string != CodexRuntimeSettings.resourceProfileName {
+            throw CodexAgentError.turnFailed("Codex did not apply Companion's resource permissions.")
+        }
         guard let thread = response["thread"]["id"].string, key.thread == nil || key.thread == thread else { throw CodexAgentError.invalidResponse }
         guard !unavailableThreads.contains(thread) else { throw CodexAgentError.turnFailed("The prepared Codex thread became unavailable.") }
         prepared = Prepared(key: key, thread: thread)
@@ -863,6 +960,7 @@ actor CodexClient {
             observe("firstToolActivity", turn: turn, bucket: &bucket)
         }
         let thread = active?.thread, turn = params["turnId"].string, runID = active?.id
+        let resourceMode = settings.executionSandbox == .resources, conversationID = active?.conversationID
         // SDK request IDs may be non-UUID strings. Allocate a distinct local ID
         // before suspension and keep the original owning context through late work.
         let toolCallID = UUID()
@@ -874,7 +972,34 @@ actor CodexClient {
         if method == "item/tool/call" { toolTrace?.emit("toolReceived", operation: .tool, outcome: .started) }
         serverTasks[id] = Task { [weak self, tools, diagnostics] in
             let response: CodexPacket
-            if method == "item/tool/call", let thread, params["threadId"].string == thread, let turn, let runID,
+            if method == "item/permissions/requestApproval" {
+                do {
+                    guard let self, resourceMode,
+                          let thread, params["threadId"].string == thread, let turn, let runID,
+                          let conversationID else { throw CodexAgentError.interrupted }
+                    try await self.authorizeTool(epoch: token, runID: runID, thread: thread, turn: turn)
+                    let context = ResourcePermissionContext(conversationID: conversationID, runID: runID,
+                        threadID: thread, turnID: turn, connectionID: token)
+                    let outcome: ResourcePermissionResult
+                    let resources: [ResourcePermissionResource]
+                    if let request = try? ResourcePermissionRequest(params: params, context: context) {
+                        resources = request.resources
+                        outcome = await withTaskCancellationHandler {
+                            await self.permissionRequest(request)
+                        } onCancel: { request.lease.invalidate() }
+                    } else {
+                        resources = []; outcome = .denied(.invalidRequest)
+                    }
+                    try Task.checkCancellation()
+                    try await self.deliverPermissionFeedback(outcome, context: context, resources: resources)
+                    try Task.checkCancellation()
+                    response = .init(id: id, result: outcome.nativeResponse)
+                } catch {
+                    response = .init(id: id, result: ResourcePermissionRequest.deniedResponse)
+                }
+            } else if method == "item/commandExecution/requestApproval" || method == "item/fileChange/requestApproval" {
+                response = .init(id: id, result: .object(["decision": .string("decline")]))
+            } else if method == "item/tool/call", let thread, params["threadId"].string == thread, let turn, let runID,
                let tool = tools.first(where: { $0.name == params["tool"].string })
                     ?? tools.first(where: { $0.legacyNames.contains(params["tool"].string ?? "") }) {
                 let started = ContinuousClock.now
@@ -897,12 +1022,30 @@ actor CodexClient {
                 }
             } else {
                 if method == "item/tool/call" { toolTrace?.emit("toolRejected", operation: .tool, outcome: .rejected) }
-                // Full access suppresses ordinary built-in approvals. An unknown
-                // request or user-question still needs a real handler, not auto-accept.
+                // Unsupported requests never imply permission.
                 response = .init(id: id, error: .object(["code": .integer(-32601), "message": .string("This client does not implement this request.")]))
             }
             await self?.finishServerRequest(response, epoch: token, turn: turn, runID: runID, trace: toolTrace)
         }
+    }
+
+    private func deliverPermissionFeedback(_ outcome: ResourcePermissionResult, context: ResourcePermissionContext,
+                                           resources: [ResourcePermissionResource]) async throws {
+        guard let item = try outcome.feedbackItem(context: context, resources: resources) else { return }
+        try await authorizeTool(epoch: context.connectionID, runID: context.runID, thread: context.threadID, turn: context.turnID)
+        do {
+            // The native tool remains pending until this acknowledgement. Its
+            // continuation then sees both host feedback and the empty grant.
+            _ = try await rpc("thread/inject_items", .object([
+                "threadId": .string(context.threadID), "items": .array([item])
+            ]))
+        } catch {
+            // Feedback delivery cannot turn a denial into a grant or leave the
+            // native request waiting indefinitely. Retain the native denial.
+            diagnostics?.emit("permissionFeedbackFailed", subsystem: .codex, context: active?.context,
+                              details: .init(outcome: .failed))
+        }
+        try await authorizeTool(epoch: context.connectionID, runID: context.runID, thread: context.threadID, turn: context.turnID)
     }
 
     private func authorizeTool(epoch token: UUID, runID: UUID, thread: String, turn: String) async throws {
@@ -963,6 +1106,56 @@ actor CodexClient {
         await close(error: .interrupted)
     }
 
+    /// Native grants are additive. Retirement removes the owning session and
+    /// its tracked terminals before a less-privileged session may replace it.
+    func retirePermissions() async throws {
+        guard !retiringResourcePermissions else { throw CodexAgentError.interrupted }
+        retiringResourcePermissions = true
+        defer { retiringResourcePermissions = false }
+        guard let token = epoch else {
+            await closing?.task.value
+            guard resourceAuthorityEpoch == nil else { throw CodexAgentError.turnFailed(Self.permissionCleanupMessage) }
+            return
+        }
+        do {
+            try checkResourceAuthority()
+            guard resourceAuthorityEpoch == nil || !resourceAuthorityThreads.isEmpty else { throw CodexAgentError.invalidResponse }
+            if let run = active?.id {
+                await interrupt(runID: run)
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                while epoch == token, let owner = active, let turn = owner.turn,
+                      owner.buckets[turn]?.terminal == nil {
+                    guard ContinuousClock.now < deadline else { throw CodexAgentError.timedOut }
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+            }
+            guard epoch == token else { throw CodexAgentError.serverClosed }
+            for thread in resourceAuthorityThreads.sorted() {
+                _ = try await rpc("thread/backgroundTerminals/clean", .object(["threadId": .string(thread)]), seconds: 5)
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                while true {
+                    let remaining = try await rpc("thread/backgroundTerminals/list", .object(["threadId": .string(thread), "limit": .integer(100)]), seconds: 5)
+                    guard epoch == token, case .array = remaining["data"] else { throw CodexAgentError.invalidResponse }
+                    if remaining["data"].array.isEmpty, remaining["nextCursor"] == .null { break }
+                    guard ContinuousClock.now < deadline else { throw CodexAgentError.turnFailed("Command cleanup is unconfirmed.") }
+                    try await Task.sleep(for: .milliseconds(25))
+                }
+            }
+            await close()
+            resourceAuthorityEpoch = nil
+            resourceAuthorityThreads.removeAll()
+        } catch {
+            await close()
+            throw CodexAgentError.turnFailed(Self.permissionCleanupMessage)
+        }
+    }
+
+    private func checkResourceAuthority() throws {
+        if let resourceAuthorityEpoch, resourceAuthorityEpoch != epoch {
+            throw CodexAgentError.turnFailed(Self.permissionCleanupMessage)
+        }
+    }
+
     func login() async throws -> URL {
         guard active == nil else { throw CodexAgentError.turnFailed("Stop the current turn before signing in.") }
         try await connect()
@@ -987,7 +1180,7 @@ actor CodexClient {
         guard let token = epoch else { await closing?.task.value; return }
         invalidatePreparation()
         unavailableThreads.removeAll()
-        epoch = nil; initialized = false
+        epoch = nil; initialized = false; resourceConfigurationReady = false
         opening?.cancel(); opening = nil; reader?.cancel(); reader = nil
         for request in pending.values { request.deadline.cancel(); report(request, outcome: .cancelled); request.waiter.resume(throwing: error) }
         diagnostics?.emit("connectionClosing", subsystem: .codex, context: active?.context,

@@ -12,6 +12,7 @@ Native Swift app (one process):
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
 - Conversation coordinator: one selected chat/workspace, indexed ordinary Companion-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
 - Agent client: stream request/response events from replaceable runtime implementation.
+- Resource permissions: one Companion registry owns file/folder/network grants and pending consent. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](PERMISSIONS_IMPLEMENTATION.md).
 
 Initial runtime implementation: local Codex App Server subprocess. LangGraph/Aegra or another engine is an alternative behind this client, NOT a dependency of the Swift UI.
 
@@ -54,6 +55,8 @@ Voice transport is not agent logic. LiveKit can later own VAD, turn detection, W
 
 ## Current verification boundary
 
-Computer use runs through the separately installed MCP backend and signed helper, with accepted-input foreground policy and existing synchronous Stop/cleanup boundaries. Selected apps do not restrict broad file/shell access. See [COMPUTER_USE_MCP.md](COMPUTER_USE_MCP.md).
+Computer use runs through the separately installed MCP backend and signed helper, with accepted-input foreground policy and existing synchronous Stop/cleanup boundaries. Selected apps do not define command/filesystem permissions. See [COMPUTER_USE_MCP.md](COMPUTER_USE_MCP.md).
+
+Native command execution now defaults to resource permissions. Its filesystem/network profile does not wrap Swift dynamic tools or MCP operations. App/website enforcement, hostile detached-process revocation and signed native bypass acceptance remain pending; this source milestone is not a claim of complete Mac isolation.
 
 Current notch/panel source, fixture and signed-app evidence are separated in [NOTCH_PANEL.md](NOTCH_PANEL.md). Reducer/native-host passes do not establish real notch hover, menu collisions, Spaces/full-screen, global shortcut focus or hardware voice interruption. Historical slash-freeze fixtures do not establish the reported installed-app failure's cause or resolution.

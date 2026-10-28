@@ -42,6 +42,7 @@ struct CompanionSettingsView: View {
         .background(Color(nsColor: IslandDesignTokens.canvas))
         .tint(Color(nsColor: IslandDesignTokens.accent))
         .frame(minWidth: 320, idealWidth: 420, maxWidth: 520, minHeight: 360, idealHeight: 520, maxHeight: 620)
+        .onChange(of: coordinator.preferredSettingsSection) { _, value in section = value }
     }
     private var general: some View {
         Group {
@@ -162,8 +163,35 @@ struct CompanionSettingsView: View {
                     .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
             }
             SwiftUI.Section("Execution access") {
-                Text("Codex currently runs with full development access. The selected app list does not restrict arbitrary file or shell access.").foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                Text("Commands run within granted file and network access. Scratch is shared between chats. Computer-use access is managed separately above.")
+                    .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                Button("Add file or folder…", action: coordinator.addPermission)
+                if let error = coordinator.permissionStore.error {
+                    Text(error).foregroundStyle(Color(nsColor: IslandDesignTokens.warning))
+                }
             }
+            SwiftUI.Section("This chat · until Companion quits") {
+                let grants = coordinator.currentPermissionGrants.filter { if case .chat = $0.scope { true } else { false } }
+                if grants.isEmpty { Text("No additional access").foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
+                ForEach(grants) { permissionGrantRow($0) }
+            }
+            SwiftUI.Section("Always · all chats") {
+                let grants = coordinator.currentPermissionGrants.filter { $0.scope == .always }
+                if grants.isEmpty { Text("No saved access").foregroundStyle(Color(nsColor: SidePanelTokens.secondary)) }
+                ForEach(grants) { permissionGrantRow($0) }
+            }
+        }
+    }
+    private func permissionGrantRow(_ grant: ResourcePermissionGrant) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(grant.title)
+                Text(grant.detail).foregroundStyle(Color(nsColor: SidePanelTokens.secondary)).textSelection(.enabled)
+            }
+            Spacer(minLength: 8)
+            Button { coordinator.revokePermission(grant.id) } label: { Image(systemName: "minus.circle").frame(width: 32, height: 32) }
+                .help("Remove this grant; access from another listed grant may remain")
+                .accessibilityLabel("Remove " + grant.scopeLabel + " access to " + grant.title)
         }
     }
     private var diagnostics: some View {

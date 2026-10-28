@@ -18,6 +18,10 @@ struct SidePanelActions {
     var onSpeak: (CodexTimelineItem) -> Void = { _ in }
     var onLoadSkills: () -> Void = {}
     var onOpenSettings: () -> Void = {}
+    var onPermissionDecision: (UUID, ResourcePermissionDecision) -> Void = { _, _ in }
+    var onRevokePermission: (UUID) -> Void = { _ in }
+    var onAddPermission: () -> Void = {}
+    var onManagePermissions: () -> Void = {}
     var onClose: () -> Void = {}
 }
 
@@ -33,6 +37,9 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var voice = VoiceDisplay()
     @Published private(set) var voiceScene: SceneEvidence?
     @Published private(set) var voiceContext: CodexAttachment?
+    @Published private(set) var pendingPermissions: [PendingResourcePermission] = []
+    @Published private(set) var permissionGrants: [ResourcePermissionGrant] = []
+    @Published private(set) var permissionError: String?
     @Published var activity = IslandActivitySnapshot()
     @Published var settingsPresented = false
     @Published var canStop = false
@@ -50,6 +57,11 @@ final class SidePanelPresentation: ObservableObject {
         if self.agent != agent { self.agent = agent }
     }
     func setFocus(_ focus: ConversationContentFocus) { contentFocus = focus }
+    func setPermissions(pending: [PendingResourcePermission], grants: [ResourcePermissionGrant], error: String?) {
+        if pendingPermissions != pending { pendingPermissions = pending }
+        if permissionGrants != grants { permissionGrants = grants }
+        if permissionError != error { permissionError = error }
+    }
     func updateVoiceContext(_ attachment: CodexAttachment?) { if voiceContext != attachment { voiceContext = attachment } }
     func updateVoiceScene(_ evidence: SceneEvidence?) { if voiceScene != evidence { voiceScene = evidence } }
     func updateVoice(_ display: VoiceDisplay) {

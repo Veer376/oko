@@ -25,7 +25,8 @@ enum CodexAgentError: Error, Equatable {
 }
 
 enum CodexAgentPhase: Equatable, Sendable {
-    case idle, connecting, working, stopping, completed, interrupted, failed
+    case idle, connecting, working, awaitingApproval, stopping, completed, interrupted, failed
+    var isRunning: Bool { self == .connecting || self == .working || self == .awaitingApproval }
 }
 
 struct CodexAgentDisplay: Equatable, Sendable {
@@ -50,6 +51,7 @@ struct CodexAgentDisplay: Equatable, Sendable {
         case .idle: "Ready"
         case .connecting: "Connecting to Codex"
         case .working: "Codex responding"
+        case .awaitingApproval: "Access needed"
         case .stopping: "Stopping Codex"
         case .completed: "Codex answered"
         case .interrupted: "Response interrupted"

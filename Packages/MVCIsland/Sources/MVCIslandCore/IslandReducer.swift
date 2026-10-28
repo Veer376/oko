@@ -73,6 +73,10 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             case .stop: if state.snapshot.canStop { effects.append(.hostAction(action)) }
             case .newConversation: if state.snapshot.canNavigate { effects.append(.hostAction(action)) }
             case .openConversation, .settings: effects.append(.hostAction(action))
+            case .permissionDetails:
+                if state.snapshot.permissionRequest != nil { effects.append(.hostAction(action)) }
+            case .permissionDecision(let id, _):
+                if state.snapshot.permissionRequest?.id == id { effects.append(.hostAction(action)) }
             }
         case .displayChanged(let kind):
             state.displayKind = kind

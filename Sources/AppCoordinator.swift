@@ -218,6 +218,16 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var narrationPolicy = ConversationSpeechPolicy()
     private var voiceSubmissionTask: Task<Void, Never>?
     private let panelPresentation = SidePanelPresentation()
+    lazy var permissionStore: ResourcePermissionStore = {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil {
+            return .init(storageURL: FileManager.default.temporaryDirectory.appendingPathComponent("CompanionPermissionFixture-" + UUID().uuidString).appendingPathComponent("grants.json"))
+        }
+        return .init()
+    }()
+    @Published var preferredSettingsSection: CompanionSettingsView.Section = .general
+    var currentPermissionGrants: [ResourcePermissionGrant] {
+        permissionStore.grants.filter { $0.scope == .always || $0.scope == .chat(agent.conversationID) }
+    }
     private var isQuitting = false
     private let islandModel = CompanionIslandModel()
     private var islandInteractionID = UUID().uuidString
@@ -227,6 +237,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .stop: self?.stopAnswer()
         case .newConversation: self?.newConversation()
         case .settings: self?.showSettings()
+        case .permissionDetails: self?.showPermissionDetails()
+        case .permissionDecision(let requestID, let choice):
+            guard let id = UUID(uuidString: requestID) else { return }
+            let decision: ResourcePermissionDecision
+            switch choice { case .notNow: decision = .notNow; case .thisChat: decision = .thisChat; case .always: decision = .always }
+            self?.permissionStore.resolve(id, decision: decision)
         }
     }
     @Published var preferredName = AppCoordinator.preferences.string(forKey: "Companion.preferredName") ?? "" {
@@ -268,10 +284,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         onSpeak: { [weak self] in self?.speakMessage($0) },
         onLoadSkills: { [weak self] in self?.loadPanelSkills() },
         onOpenSettings: { [weak self] in self?.showSettings() },
+        onPermissionDecision: { [weak self] in self?.permissionStore.resolve($0, decision: $1) },
+        onRevokePermission: { [weak self] in self?.revokePermission($0) },
+        onAddPermission: { [weak self] in self?.addPermission() },
+        onManagePermissions: { [weak self] in self?.showPermissionSettings() },
         onClose: { [weak self] in self?.hideConversation() }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation, defaults: AppCoordinator.preferences,
-        settingsContent: { [unowned self] in AnyView(CompanionSettingsView(coordinator: self)) })
+        settingsContent: { [unowned self] in AnyView(CompanionSettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -413,6 +433,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }(),
         diagnostics: .shared,
         computerUseConfiguration: ComputerUseInstallation.configuration,
+        permissionStore: permissionStore,
         publish: { [weak self] next in
             guard let self else { return }
             agentDisplay = next
@@ -494,6 +515,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         island.start()
         _ = voice
         _ = agent
+        configurePermissions()
         agent.observeExecution { [weak self] event in self?.routeNarration(event) }
         agent.observeTimeline { [weak self] snapshot in
             guard let self else { return }
@@ -891,9 +913,63 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func hideConversation() { sidePanel.hide() }
     func showSettings() {
+        preferredSettingsSection = .general
         expandConversation()
         panelPresentation.settingsPresented = true
         refreshLocalCodexModels()
+    }
+
+    private func configurePermissions() {
+        permissionStore.isContextCurrent = { [weak self] context in self?.agent.isCurrentPermissionContext(context) == true }
+        permissionStore.onChange = { [weak self] in
+            guard let self else { return }
+            agent.permissionStateDidChange()
+            objectWillChange.send()
+            refreshOverlay()
+        }
+        permissionStore.onRevocation = { [weak self] in self?.agent.revokeExecutionAccess() }
+    }
+
+    private func showPermissionDetails() {
+        sidePanel.show(focusComposer: false)
+    }
+
+    func showPermissionSettings() {
+        preferredSettingsSection = .access
+        showPermissionDetails()
+        panelPresentation.settingsPresented = true
+    }
+
+    func revokePermission(_ id: UUID) { permissionStore.revoke(grantID: id) }
+
+    func addPermission() {
+        let conversation = agent.conversationID
+        let chooser = NSOpenPanel()
+        chooser.title = "Grant command access"
+        chooser.prompt = "Grant access"
+        chooser.canChooseFiles = true; chooser.canChooseDirectories = true
+        chooser.allowsMultipleSelection = false
+        let access = NSPopUpButton(frame: .init(x: 0, y: 0, width: 160, height: 26))
+        access.addItems(withTitles: ["Read", "Read and edit"])
+        let scope = NSPopUpButton(frame: .init(x: 172, y: 0, width: 150, height: 26))
+        scope.addItems(withTitles: ["This chat", "Always"])
+        let controls = NSView(frame: .init(x: 0, y: 0, width: 322, height: 32))
+        controls.addSubview(access); controls.addSubview(scope); chooser.accessoryView = controls
+        chooser.begin { [weak self] result in
+            guard result == .OK, let url = chooser.url else { return }
+            MainActor.assumeIsolated {
+                guard let self, !self.isQuitting else { return }
+                do {
+                    try self.permissionStore.addFile(url, access: access.indexOfSelectedItem == 0 ? .read : .write,
+                        conversationID: conversation, decision: scope.indexOfSelectedItem == 0 ? .thisChat : .always)
+                } catch {
+                    let alert = NSAlert()
+                    alert.messageText = "Access could not be granted"
+                    alert.informativeText = error.localizedDescription
+                    alert.runModal()
+                }
+            }
+        }
     }
 
     private func makePanelScene(target: Result<SceneTarget, SceneCaptureFailure>? = nil,
@@ -946,13 +1022,15 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .idle, .ready, .failed: break
         }
         switch agentDisplay.phase {
-        case .connecting, .working, .stopping: return true
+        case .connecting, .working, .awaitingApproval, .stopping: return true
         case .idle, .completed, .interrupted, .failed: return false
         }
     }
 
     private func refreshOverlay() {
         guard !isQuitting else { return }
+        let pendingPermissions = permissionStore.pending.filter { $0.context.conversationID == agent.conversationID }
+        panelPresentation.setPermissions(pending: pendingPermissions, grants: currentPermissionGrants, error: permissionStore.error)
         if panelPresentation.timeline.canNavigate != canChangePanelConversation {
             var shown = panelTimeline; shown.canNavigate = canChangePanelConversation
             sidePanel.update(timeline: shown, agent: agentDisplay)
@@ -980,7 +1058,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             speechFailure: audioFailure, panelVisible: sidePanel.isVisible, request: agentDisplay.question.isEmpty ? items.last(where: { $0.kind == .user })?.text ?? "" : agentDisplay.question,
             work: content.work, worked: content.worked, canNavigate: canChangePanelConversation, greeting: greeting,
             inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : nil,
-            automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id)
+            automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id,
+            permissionRequest: pendingPermissions.first.map { .init(id: $0.id.uuidString, title: $0.title, detail: $0.detail, count: pendingPermissions.count) })
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
             running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible)
         if details != lastUIDiagnostic {

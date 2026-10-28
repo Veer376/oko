@@ -5,6 +5,22 @@ import XCTest
 
 @MainActor
 final class SidePanelTests: XCTestCase {
+    func testPermissionArrivalAndPanelHidingPreserveComposerFocusRequest() {
+        let presentation = SidePanelPresentation(), requestID = UUID(), chat = UUID()
+        let focus = presentation.focusRequest
+        presentation.setFocus(.submission(UUID()))
+        let pending = PendingResourcePermission(id: requestID,
+            context: .init(conversationID: chat, runID: UUID(), threadID: "thread", turnID: "turn", connectionID: UUID()),
+            title: "Downloads", detail: "Read files", resourcesSummary: "Read · /Users/example/Downloads", reason: "Find invoice", command: nil)
+        presentation.setPermissions(pending: [pending], grants: [], error: nil)
+        presentation.visible = false
+        presentation.settingsPresented = true
+        XCTAssertEqual(presentation.pendingPermissions.first?.id, requestID)
+        XCTAssertEqual(presentation.focusRequest, focus, "A permission request must not redirect typing to the composer")
+        presentation.visible = true
+        presentation.settingsPresented = false
+        XCTAssertEqual(presentation.pendingPermissions, [pending])
+    }
     func testSettingsPresentationDoesNotOwnOrReplaceDraftAndVoiceState() {
         let presentation = SidePanelPresentation()
         let invocation = UUID()

@@ -890,12 +890,63 @@ final class CodexClientTests: XCTestCase {
         await client.close()
     }
 
-    func testEOFUnblocksTurnAndNextConnectionWorks() async throws {
+    func testEOFUnblocksTurnButUnconfirmedCommandCleanupSurvivesReconnect() async throws {
         let client = CodexClient(settings: settings())
         do { _ = try await client.run(prompt: "eof", threadID: nil) { _ in }; XCTFail("Expected EOF") }
         catch { XCTAssertEqual(error as? CodexAgentError, .serverClosed) }
-        let result = try await client.run(prompt: "next", threadID: "fixture-thread") { _ in }
-        XCTAssertEqual(result.0, "answer next")
+        do { try await client.retirePermissions(); XCTFail("Losing the owner cannot confirm terminal cleanup") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup could not be confirmed") == true) }
+        // Metadata can reconnect, but cannot erase uncertainty from the old owner.
+        _ = try await client.configuration()
+        do { try await client.retirePermissions(); XCTFail("A new connection cannot retire the old command session") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup could not be confirmed") == true) }
+        do { _ = try await client.run(prompt: "next", threadID: "fixture-thread") { _ in }; XCTFail("Commands remain blocked") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup could not be confirmed") == true) }
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
+        await client.close()
+    }
+
+    func testConfirmedResourceRetirementAllowsFreshConnection() async throws {
+        let client = CodexClient(settings: settings())
+        let events = CodexTestEvents()
+        let running = Task { try await client.run(prompt: "hold", threadID: nil) { await events.record($0) } }
+        for _ in 0..<200 {
+            if await events.threads.count == 1 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let acknowledgedThreads = await events.threads.count
+        XCTAssertEqual(acknowledgedThreads, 1)
+        let firstPID = try await client.configuration()["fixturePID"]
+        try await client.retirePermissions()
+        do { _ = try await running.value; XCTFail("Retirement interrupts the active turn") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        let next = try await client.run(prompt: "next", threadID: "fixture-thread") { _ in }
+        XCTAssertEqual(next.0, "answer next")
+        let nextPID = try await client.configuration()["fixturePID"]
+        XCTAssertNotEqual(firstPID, nextPID)
+        try await client.retirePermissions()
+    }
+
+    func testClosingCompletedResourceSessionDoesNotClaimConfirmedRetirement() async throws {
+        let client = CodexClient(settings: settings())
+        _ = try await client.run(prompt: "completed", threadID: nil) { _ in }
+        await client.close()
+        do { try await client.retirePermissions(); XCTFail("Transport shutdown alone cannot confirm terminal cleanup") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup could not be confirmed") == true) }
+    }
+
+    func testFailedTerminalCleanupCannotBeClearedByReconnect() async throws {
+        var config = settings(); config.arguments.append("reject-terminal-clean")
+        let client = CodexClient(settings: config)
+        _ = try await client.run(prompt: "completed", threadID: nil) { _ in }
+        do { try await client.retirePermissions(); XCTFail("Failed cleanup must block retirement") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup could not be confirmed") == true) }
+        _ = try await client.configuration()
+        do { _ = try await client.run(prompt: "next", threadID: "fixture-thread") { _ in }; XCTFail("Reconnect must not reset failed cleanup") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup could not be confirmed") == true) }
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
         await client.close()
     }
 
@@ -959,8 +1010,8 @@ final class CodexClientTests: XCTestCase {
         try config.prepare()
         let file = config.home.appendingPathComponent("config.toml")
         let generated = try String(contentsOf: file, encoding: .utf8)
-        XCTAssertTrue(generated.contains("danger-full-access"))
-        XCTAssertTrue(generated.contains("approval_policy = \"never\""))
+        XCTAssertFalse(generated.contains("danger-full-access"))
+        XCTAssertFalse(generated.contains("sandbox_mode"))
         try Data("model = \"custom\"\n".utf8).write(to: file)
         try config.prepare()
         XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "model = \"custom\"\n")
@@ -979,12 +1030,135 @@ final class CodexClientTests: XCTestCase {
         do {
             let response = try await client.configuration()
             XCTAssertEqual(response["config"]["model"].string, "gpt-6-luna")
-            XCTAssertEqual(response["config"]["approval_policy"].string, "never")
-            XCTAssertEqual(response["config"]["sandbox_mode"].string, "danger-full-access")
+            XCTAssertEqual(response["config"]["approval_policy"], CodexRuntimeSettings.resourceApprovalPolicy)
+            XCTAssertEqual(response["config"]["sandbox_mode"], .null)
+            XCTAssertEqual(response["config"]["default_permissions"].string, CodexRuntimeSettings.resourceProfileName)
             await client.close()
         } catch { await client.close(); throw error }
         // Configuration only: no account login, model turn, or native tool call.
     }
+
+    func testResourceRequestUsesOwningConversationWithoutCommandApproval() async throws {
+        let config = settings(), conversation = UUID(), captured = CodexPermissionEvents()
+        let client = CodexClient(settings: config, permissionRequest: { request in
+            await captured.record(request)
+            return .init(nativeResponse: .object(["permissions": .object(["fileSystem": .object(["read": .array([.string("/tmp/resource-fixture.txt")])])]), "scope": .string("session")]))
+        })
+        let result = try await client.run(prompt: "resource", threadID: nil, conversationID: conversation) { _ in }
+        let requests = await captured.requests
+        XCTAssertEqual(requests.count, 1)
+        XCTAssertEqual(requests.first?.context.conversationID, conversation)
+        XCTAssertEqual(requests.first?.context.threadID, "fixture-thread")
+        XCTAssertEqual(requests.first?.context.turnID, "turn-1")
+        XCTAssertTrue(result.0.contains("session"))
+        let wire = try await client.configuration()["requests"].array
+        let start = try XCTUnwrap(wire.first { $0["method"].string == "thread/start" })["params"]
+        let turn = try XCTUnwrap(wire.first { $0["method"].string == "turn/start" })["params"]
+        for params in [start, turn] {
+            XCTAssertEqual(params["permissions"].string, CodexRuntimeSettings.resourceProfileName)
+            XCTAssertEqual(params["approvalPolicy"], CodexRuntimeSettings.resourceApprovalPolicy)
+            XCTAssertEqual(params["approvalsReviewer"].string, "user")
+        }
+        XCTAssertEqual(start["sandbox"], .null); XCTAssertEqual(turn["sandboxPolicy"], .null)
+        XCTAssertFalse(wire.contains { $0["method"].string == "thread/inject_items" })
+        try await client.retirePermissions()
+    }
+
+    func testResourceRequestWithoutOwningConversationIsDenied() async throws {
+        let captured = CodexPermissionEvents()
+        let client = CodexClient(settings: settings(), permissionRequest: { request in
+            await captured.record(request); return .denied(.invalidRequest)
+        })
+        let result = try await client.run(prompt: "resource", threadID: nil) { _ in }
+        XCTAssertTrue(result.0.contains("permissions"))
+        let count = await captured.requests.count
+        XCTAssertEqual(count, 0)
+        await client.close()
+    }
+
+    func testDenialFeedbackIsAcknowledgedBeforeNativeDenialWithoutSteering() async throws {
+        let client = CodexClient(settings: settings(), permissionRequest: { _ in .denied(.userDeclined) })
+        let result = try await client.run(prompt: "resource", threadID: nil, conversationID: UUID()) { _ in }
+        XCTAssertTrue(result.0.contains("permissions"))
+        let wire = try await client.configuration()["requests"].array
+        let feedbackIndex = try XCTUnwrap(wire.firstIndex { $0["method"].string == "thread/inject_items" })
+        let responseIndex = try XCTUnwrap(wire.firstIndex { $0["method"].string == "fixture/resourceResponse" })
+        XCTAssertLessThan(feedbackIndex, responseIndex)
+        let item = try XCTUnwrap(wire[feedbackIndex]["params"]["items"].array.first)
+        XCTAssertEqual(item["role"].string, "developer")
+        XCTAssertTrue(item["content"].array.first?["text"].string?.contains("userDeclined") == true)
+        XCTAssertEqual(wire[responseIndex]["params"], ResourcePermissionRequest.deniedResponse)
+        XCTAssertFalse(wire.contains { $0["method"].string == "turn/steer" })
+        try await client.retirePermissions()
+    }
+
+    func testFeedbackFailureStillDeniesResourceAccess() async throws {
+        var config = settings(); config.arguments.append("reject-feedback")
+        let client = CodexClient(settings: config, permissionRequest: { _ in .denied(.storageFailure) })
+        let result = try await client.run(prompt: "resource", threadID: nil, conversationID: UUID()) { _ in }
+        XCTAssertTrue(result.0.contains("permissions"))
+        let wire = try await client.configuration()["requests"].array
+        XCTAssertEqual(wire.first { $0["method"].string == "fixture/resourceResponse" }?["params"], ResourcePermissionRequest.deniedResponse)
+        try await client.retirePermissions()
+    }
+
+    func testStopWhileFeedbackIsPendingDiscardsLatePermissionResponse() async throws {
+        var config = settings(); config.arguments.append("hold-feedback")
+        let client = CodexClient(settings: config, permissionRequest: { _ in .denied(.userDeclined) })
+        let run = Task { try await client.run(prompt: "resource", threadID: nil, conversationID: UUID()) { _ in } }
+        var feedbackPending = false
+        for _ in 0..<100 {
+            let wire = try await client.configuration()["requests"].array
+            if wire.contains(where: { $0["method"].string == "thread/inject_items" }) { feedbackPending = true; break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertTrue(feedbackPending)
+        await client.interrupt()
+        do { _ = try await run.value; XCTFail("Stopped turn must not complete") } catch {}
+        let wire = try await client.configuration()["requests"].array
+        XCTAssertFalse(wire.contains { $0["method"].string == "fixture/resourceResponse" })
+        try await client.retirePermissions()
+    }
+
+    func testPermissionConfigurationFailurePreventsAnyTurnDispatch() async throws {
+        var config = settings(); config.arguments.append("reject-permission-config")
+        let client = CodexClient(settings: config)
+        do { _ = try await client.run(prompt: "one", threadID: nil) { _ in }; XCTFail("Configuration failure must stop execution") }
+        catch { XCTAssertNotNil(error as? CodexAgentError) }
+        await client.close()
+    }
+
+    func testWrongActivePermissionProfilePreventsTurnDispatch() async throws {
+        var config = settings(); config.arguments.append("wrong-permission-profile")
+        let client = CodexClient(settings: config)
+        do { _ = try await client.run(prompt: "one", threadID: nil) { _ in }; XCTFail("Unapplied profile must stop execution") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("resource permissions") == true) }
+        let wire = try await client.configuration()["requests"].array
+        XCTAssertFalse(wire.contains { $0["method"].string == "turn/start" })
+        await client.close()
+    }
+
+    func testCloseStopsTheOwnedProcessGroupIncludingTermIgnoringChild() async throws {
+        var config = settings(); config.arguments.append("group-child")
+        let heartbeat = config.home.deletingLastPathComponent().appendingPathComponent("child-heartbeat")
+        let client = CodexClient(settings: config)
+        _ = try await client.configuration()
+        for _ in 0..<200 {
+            if FileManager.default.fileExists(atPath: heartbeat.path) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: heartbeat.path))
+        await client.close()
+        try await Task.sleep(for: .milliseconds(30))
+        let stopped = try Data(contentsOf: heartbeat)
+        try await Task.sleep(for: .milliseconds(80))
+        XCTAssertEqual(try Data(contentsOf: heartbeat), stopped)
+    }
+}
+
+private actor CodexPermissionEvents {
+    var requests: [ResourcePermissionRequest] = []
+    func record(_ request: ResourcePermissionRequest) { requests.append(request) }
 }
 
 private actor OllamaFixtureInventory {

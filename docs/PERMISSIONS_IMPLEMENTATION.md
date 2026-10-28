@@ -1,0 +1,57 @@
+# Resource permissions — source implementation
+
+28 October 2026. Commands-first milestone. After explicit rebuild authorization, the signed candidate was installed at the existing app path and relaunched on 28 October. Its designated requirement matches the previous app; strict signature and executable/library hash checks pass. The new Command resource access control is visible; interactive permission acceptance remains pending. [Agreed requirements](PERMISSIONS.md) remain separate from this implementation record.
+
+Denial-feedback follow-up: source and signed rebuild pass validation, but this follow-up has not replaced the running app. The app-state inspection's automatic permission review timed out; no restart or permission change was performed for this follow-up.
+
+## How a permission request works
+
+The sandbox enforces command access independently of the model. Skipping the permission-request tool does not bypass it.
+
+1. A command starts with the current workspace, Scratch and explicitly granted resource access. An attempt to reach an ungranted resource is blocked; it does not automatically expand access.
+2. The model can call `request_permissions` proactively or after a blocked command. It supplies the resources, requested read/write access and an optional natural-language reason.
+3. Codex sends `item/permissions/requestApproval` to Companion. Companion checks the owning connection, chat, run and turn, and validates the requested paths against its policy.
+4. Companion shows the request in the notch and panel. The heading comes from the resource; the explanation may come from the model. The user selects Not now, This chat or Always.
+5. Approval updates Companion's grant registry and returns the allowed resources to Codex. Codex applies the native grant; the model can retry the operation. This-chat grants follow that chat until Companion quits; Always grants persist across chats and launches.
+6. Denial returns no additional access. For a live request, Companion also supplies model-visible feedback identifying the resource and cause. User refusal is distinguished from timeout or technical failure. Stopped/stale requests cannot grant access through a late response.
+
+New access usually adds one permission-tool round trip and the user's decision time. A blocked first attempt also requires a command retry. Existing grants do not require another approval. No separate reviewer model participates in this workflow.
+
+## Plan and ownership
+
+1. Keep one Companion-owned grant registry, keyed by conversation UUID or app-wide Always scope.
+2. Translate its effective grants into the pinned Codex runtime's native filesystem/network profile. Disable command escalation and request human decisions through native resource requests.
+3. Project the same pending request into the notch and panel; manage grants from the composer and Settings.
+4. Retire native authority before replacing a worker, and reject late consent after Stop, disconnect or conversation changes.
+5. Verify persistence, path identity, asynchronous ordering, runtime configuration and existing integration behavior.
+
+`ResourcePermissionStore` owns grants, FIFO pending requests, timeout/cancellation and the private `Permissions/grants.json` registry. Only Always grants reach disk. `CodexClient` owns native connection/run/turn validation and request responses. `CodexAgentCoordinator` owns worker replacement and cleanup ordering. Views emit decisions against a request UUID; they do not create authority.
+
+## Implemented behavior
+
+- The default command mode is `resources`. Codex 0.157.0 receives the named `companion-resources` profile, user-reviewed resource requests and disabled broad command escalation. Explicit full-access/read-only runtime settings remain for controlled fixtures and benchmarks, with no consumer command-prefix approval UI.
+- Commands can write the selected workspace and shared Scratch. Codex's minimal system read set and skill roots remain readable. Workspace `.git`, `.agents`, `.codex` and `.aws` start read-only. These defaults do not grant Downloads or the whole home folder.
+- Additional exact files/folders carry read or read-and-edit access. Logical and resolved paths are checked; changed symlink identities invalidate grants. Overlapping read/write grants combine, with protected read/deny rules applied afterward. Companion permission/credential state remains protected even beneath a parent-folder grant.
+- Network is initially disabled for internal commands. The resource prompt explicitly covers Internet and local network services. Model-provider transport and separately managed computer-use services are outside this command grant. Possible separation of Internet, loopback and local-network grants is tracked in [security follow-ups](../security-todo.md); it is not implemented.
+- Native `item/permissions/requestApproval` requests produce Not now / This chat / Always. The panel exposes resource details, reason and an optional command if supplied by the runtime; it does not invent a command for a resource-only request. The notch bursts once per pending request and preserves an awaiting-approval state.
+- This-chat access is memory-only and follows the Companion conversation across worker recreation. Always access is app-wide and persisted before consent succeeds. The Access popover and Settings list grants, allow file/folder selection and remove individual grants; another overlapping grant may still provide access.
+- Stop, timeout, stale identities and unsupported request shapes deny consent. Cancellation invalidates a synchronous lease before actor cleanup; late Always clicks cannot persist a grant. A failed save grants nothing; failed persistent revocation truthfully retains the listed grant and stops the current worker.
+- Denial causes are typed separately from native grants. Before responding to a live native request, the client appends a Companion developer message with `thread/inject_items`, then returns the unchanged empty grant. The feedback identifies resources and distinguishes user refusal, timeout, cancellation, stale/invalid requests, protected targets and storage failure. It adds no user message or new turn. Stop/disconnect still discards stale delivery. Feedback transport failure is logged and retains native denial; rich feedback is best-effort in that failure case.
+- Native grants are additive, so worker retirement interrupts the turn, cleans and checks tracked background terminals, then closes the owned process group. The run task is cancelled only after that cleanup attempt. Unconfirmed cleanup blocks subsequent execution until restart. A disconnected executed session retains that uncertainty across reconnects.
+- Migration changes only Companion's own Codex configuration, backs up legacy sandbox configuration, removes conflicting legacy keys and verifies effective security settings. Grant-bearing profiles are supplied per thread, keeping metadata clients from overwriting them in shared configuration. Personal Codex configuration is untouched.
+
+## Qualification boundary
+
+This milestone constrains native command/filesystem operations. Swift dynamic tools and the computer-use MCP backend have separate authority; application/website grants are not implemented here. Direct AppleScript/JXA, Apple Events, Accessibility and equivalent automation paths still need signed native denial/bypass qualification before claiming the agreed application restriction. A command sandbox does not establish that product guarantee by itself.
+
+Process-group termination and native terminal cleanup cover managed command processes. Arbitrary code can detach descendants into other process groups; this implementation does not prove revocation of an untracked process's inherited sandbox rights. Strong hostile-descendant revocation remains a release gate. Shared Scratch also intentionally permits cross-chat artifact access.
+
+macOS TCC permissions remain separate. The rollout preserves the existing signing identity. No TCC, personal browser settings or installed helper changes are part of this milestone. Real notch hover/focus, signed consent, quit/relaunch and native automation bypass acceptance remain pending.
+
+## Validation
+
+`scripts/test-integration.sh automated` passes: 558 XCTest checks and 14 Python tests. This includes 20 resource-store tests, four coordinator tests and 74 Codex client tests. `git diff --check` passes. Test-generated PNGs were preserved separately and the pre-test tracked visual fixtures restored.
+
+Automated fixtures use disposable files and fake model/service responses. The installed-runtime configuration check starts no model turn. Separate installed-runtime mock-Responses probes confirmed that denial feedback reaches the next model request alongside the empty permission result, and that deleting a disposable outside-workspace file under a read-only grant is denied. These probes use no paid inference or personal data. Earlier isolated native mock-Responses qualification demonstrated denied outside-file access, exact-file read after consent, denied write under that read grant and refused command escalation; it did not exercise production Companion UI or native automation.
+
+Wire and sandbox design were checked against the pinned [App Server implementation](https://github.com/openai/codex/tree/00c972ed5d6ff6499317fd41b7f23605b8e6850d/codex-rs/app-server) and [core implementation](https://github.com/openai/codex/tree/00c972ed5d6ff6499317fd41b7f23605b8e6850d/codex-rs/core). A runtime update requires requalification of the experimental resource-permission contract.

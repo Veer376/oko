@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+import subprocess
 
 if 'blocked-stdin' in sys.argv:
     time.sleep(60)
@@ -15,6 +16,16 @@ turn_inputs = {}
 completed_turns = []
 request_log = []
 current_thread = "fixture-thread"
+configuration = {'model': 'gpt-6-luna'}
+permission_replies = []
+if 'group-child' in sys.argv:
+    marker = os.path.join(os.path.dirname(os.environ['CODEX_HOME']), 'child-heartbeat')
+    child_script = (
+        'import signal,time\nsignal.signal(signal.SIGTERM,signal.SIG_IGN)\n'
+        'while True:\n with open(' + repr(marker) + ',"a") as f: f.write(".")\n time.sleep(.01)'
+    )
+    subprocess.Popen([sys.executable, '-c', child_script],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 def send(packet):
     sys.stdout.write(json.dumps(packet, ensure_ascii=False) + '\n')
@@ -42,6 +53,11 @@ for line in sys.stdin:
     request = json.loads(line)
     method = request.get('method')
     if method is None:
+        if request.get('id') == 'resource-request':
+            permission_replies.append(request.get('result'))
+            request_log.append({'method': 'fixture/resourceResponse', 'params': request.get('result')})
+            finish(tool_turn, json.dumps(request.get('result')))
+            continue
         if request.get('id') in ('tool-call', 'unknown-call'):
             finish(tool_turn, 'tool response received')
         elif request.get('id') == 'companion-call':
@@ -98,7 +114,36 @@ for line in sys.stdin:
             reply(request, {'data': [{'id': 'gpt-6-luna', 'model': 'gpt-6-luna',
                   'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
     elif method == 'config/read':
-        reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active, 'requests': request_log})
+        reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active,
+                        'requests': request_log, 'config': configuration, 'permissionReplies': permission_replies})
+    elif method == 'config/batchWrite':
+        if 'reject-permission-config' in sys.argv:
+            send({'id': request['id'], 'error': {'code': -32602, 'message': 'permission config refused'}})
+            continue
+        for edit in params.get('edits', []):
+            parts = edit['keyPath'].split('.')
+            target = configuration
+            for part in parts[:-1]:
+                target = target.setdefault(part, {})
+            if edit['value'] is None:
+                target.pop(parts[-1], None)
+            else:
+                target[parts[-1]] = edit['value']
+        reply(request, {'status': 'ok'})
+    elif method == 'thread/inject_items':
+        if 'hold-feedback' in sys.argv:
+            continue
+        elif 'reject-feedback' in sys.argv:
+            send({'id': request['id'], 'error': {'code': -32000, 'message': 'Fixture feedback refused'}})
+        else:
+            reply(request, {})
+    elif method == 'thread/backgroundTerminals/clean':
+        if 'reject-terminal-clean' in sys.argv:
+            send({'id': request['id'], 'error': {'code': -32000, 'message': 'Fixture terminal cleanup refused'}})
+        else:
+            reply(request, {})
+    elif method == 'thread/backgroundTerminals/list':
+        reply(request, {'data': [], 'nextCursor': None})
     elif method == 'skills/extraRoots/set':
         extra_skill_roots = params['extraRoots']
         reply(request, {})
@@ -152,7 +197,8 @@ for line in sys.stdin:
             if method == 'thread/resume' and current_thread == 'large-history' and not params.get('excludeTurns'):
                 reply(request, {'thread': {'id': current_thread, 'turns': [{'items': [{'text': 'x' * 3000000}]}]}})
             else:
-                reply(request, {'thread': {'id': current_thread}})
+                reply(request, {'thread': {'id': current_thread},
+                                'activePermissionProfile': {'id': 'wrong-profile' if 'wrong-permission-profile' in sys.argv else params.get('permissions')}})
     elif method == 'turn/start':
         turn_number += 1
         active = 'turn-' + str(turn_number)
@@ -213,6 +259,14 @@ for line in sys.stdin:
                   'method': 'item/tool/call' if prompt == 'tool' else 'future/unknown',
                   'params': {'threadId': 'fixture-thread', 'turnId': active, 'callId': 'call-1',
                              'tool': 'fixture', 'arguments': {'value': 42}}})
+        elif prompt in ('resource', 'resource-foreign'):
+            tool_turn = active
+            send({'id': 'resource-request', 'method': 'item/permissions/requestApproval',
+                  'params': {'threadId': current_thread, 'turnId': 'obsolete' if prompt == 'resource-foreign' else active,
+                             'itemId': 'permission-item', 'cwd': params.get('cwd', os.path.dirname(os.environ['CODEX_HOME'])),
+                             'reason': 'Read a fixture file', 'permissions': {'fileSystem': {'read': ['/tmp/resource-fixture.txt']}}}})
+            if prompt == 'resource-foreign':
+                finish(active, 'foreign resource request ignored')
         elif prompt.startswith(('companion-tool:', 'companion-legacy-tool:')):
             tool_turn = active
             send({'id': 'companion-call', 'method': 'item/tool/call',

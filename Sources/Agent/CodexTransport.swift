@@ -6,6 +6,7 @@ import Darwin
 private final class CodexProcessIO: @unchecked Sendable {
     private let queue = DispatchQueue(label: "companion.codex.io")
     private var process: Process?
+    private var processGroup: pid_t?
     private var input: FileHandle?
     private var generation: UUID?
     private var lastClosedGeneration: UUID?
@@ -41,9 +42,13 @@ private final class CodexProcessIO: @unchecked Sendable {
                         self?.ended(generation)
                     }
                     try child.run()
+                    guard getpgid(child.processIdentifier) == child.processIdentifier else {
+                        child.terminate(); child.waitUntilExit()
+                        throw CodexAgentError.turnFailed("Codex could not establish an owned process group.")
+                    }
                     diagnostics?.emit("processLaunched", subsystem: .process, context: processContext,
                                       details: .init(outcome: .completed, pid: child.processIdentifier, running: true))
-                    process = child; input = stdin.fileHandleForWriting
+                    process = child; processGroup = child.processIdentifier; input = stdin.fileHandleForWriting
                     if let descriptor = input?.fileDescriptor {
                         _ = fcntl(descriptor, F_SETFL, fcntl(descriptor, F_GETFL) | O_NONBLOCK)
                         _ = fcntl(descriptor, F_SETNOSIGPIPE, 1)
@@ -152,17 +157,17 @@ private final class CodexProcessIO: @unchecked Sendable {
     private func closeOwnedProcess() {
         try? input?.close(); input = nil
         if let process {
-            if process.isRunning {
-                process.terminate()
-                let end = Date().addingTimeInterval(2)
-                while process.isRunning && Date() < end { Thread.sleep(forTimeInterval: 0.01) }
-                if process.isRunning { kill(process.processIdentifier, SIGKILL) }
-            }
+            if let group = processGroup { kill(-group, SIGTERM) }
+            else if process.isRunning { process.terminate() }
+            let end = Date().addingTimeInterval(2)
+            while process.isRunning && Date() < end { Thread.sleep(forTimeInterval: 0.01) }
+            if let group = processGroup { kill(-group, SIGKILL) }
+            else if process.isRunning { kill(process.processIdentifier, SIGKILL) }
             process.waitUntilExit()
             diagnostics?.emit("processReaped", subsystem: .process, context: diagnosticContext,
                               details: .init(outcome: .completed, code: Int(process.terminationStatus), pid: process.processIdentifier, running: false))
         }
-        process = nil; generation = nil
+        process = nil; processGroup = nil; generation = nil
         stream?.finish(); stream = nil
     }
 }

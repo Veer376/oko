@@ -3,11 +3,11 @@ import Foundation
 public enum IslandDisplayKind: Equatable, Sendable { case physicalNotch, notchless }
 public enum IslandPresentation: Equatable, Sendable { case hidden, compact, attention, details }
 public enum AgentActivityPhase: String, Equatable, Sendable, CaseIterable {
-    case idle, preparing, listening, transcribing, connecting, working, preparingSpeech, speaking, stopping, waiting, completed, interrupted, failed
+    case idle, preparing, listening, transcribing, connecting, working, awaitingApproval, preparingSpeech, speaking, stopping, waiting, completed, interrupted, failed
 
     public var isActive: Bool {
         switch self {
-        case .preparing, .listening, .transcribing, .connecting, .working, .preparingSpeech, .speaking, .stopping, .waiting: true
+        case .preparing, .listening, .transcribing, .connecting, .working, .awaitingApproval, .preparingSpeech, .speaking, .stopping, .waiting: true
         default: false
         }
     }
@@ -46,6 +46,7 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
     public let canStop: Bool
     public let queuedCount: Int
     public let diagnosticCaptureActive: Bool
+    public let permissionRequest: IslandPermissionRequest?
 
     public init(id: String = "idle", revision: UInt64 = 0, phase: AgentActivityPhase = .idle,
                 title: String = "Ready", detail: String = "", responsePreview: String = "",
@@ -53,7 +54,8 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
                 queuedCount: Int = 0, diagnosticCaptureActive: Bool = false,
                 responseText: String? = nil, request: String = "", work: [IslandWorkActivity] = [],
                 worked: String? = nil, canNavigate: Bool = true,
-                greeting: String = "Hi, how can I help you?", speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil) {
+                greeting: String = "Hi, how can I help you?", speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
+                permissionRequest: IslandPermissionRequest? = nil) {
         self.id = id; self.revision = revision; self.phase = phase
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(240))
         self.responsePreview = String(responsePreview.prefix(240))
@@ -64,6 +66,7 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
         self.inputLevel = inputLevel.isFinite ? min(1, max(0, inputLevel)) : 0
         self.microphoneActive = microphoneActive; self.canStop = canStop
         self.queuedCount = max(0, queuedCount); self.diagnosticCaptureActive = diagnosticCaptureActive
+        self.permissionRequest = permissionRequest
     }
 }
 
@@ -81,7 +84,21 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(160)); self.severity = severity
     }
 }
-public enum IslandHostAction: Equatable, Sendable { case openConversation, stop, newConversation, settings }
+public enum IslandPermissionChoice: Equatable, Sendable { case notNow, thisChat, always }
+public struct IslandPermissionRequest: Equatable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public let detail: String
+    public let count: Int
+    public init(id: String, title: String, detail: String, count: Int = 1) {
+        self.id = String(id.prefix(128)); self.title = String(title.prefix(100))
+        self.detail = String(detail.prefix(1000)); self.count = max(1, count)
+    }
+}
+public enum IslandHostAction: Equatable, Sendable {
+    case openConversation, stop, newConversation, settings, permissionDetails
+    case permissionDecision(requestID: String, choice: IslandPermissionChoice)
+}
 
 public struct IslandViewState: Equatable, Sendable {
     public var displayKind: IslandDisplayKind
