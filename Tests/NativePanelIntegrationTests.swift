@@ -11,7 +11,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testNotchRequestContextFixturesAndHeaderReplacementRetainReader() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/notch-request-context-2026-10-29")
+            .appendingPathComponent("docs/evidence/notch-detail-polish-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let source = CompanionIslandModel()
         let requests = InteractionRequestStore()
@@ -111,6 +111,48 @@ final class NativePanelIntegrationTests: XCTestCase {
         try await render(cameraBand, size: CGSize(width: 400, height: 32), appearance: .darkAqua,
             to: directory.appendingPathComponent("camera-exclusion-band.png"))
     }
+    func testTrailingAttachmentRowsKeepTheirRightEdgeAfterWrapping() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let probes = AttachmentPlacementProbes()
+        let host = NSHostingView(rootView: SidePanelPillLayout(spacing: 6, trailing: true) {
+            AttachmentPlacementView(probes: probes, name: "first").frame(width: 120, height: 28)
+            AttachmentPlacementView(probes: probes, name: "second").frame(width: 90, height: 28)
+            AttachmentPlacementView(probes: probes, name: "third").frame(width: 60, height: 28)
+        }.frame(width: 200, alignment: .trailing))
+        host.frame = NSRect(x: 0, y: 0, width: 200, height: host.fittingSize.height)
+        await settle(host)
+        let first = try XCTUnwrap(probes.views["first"])
+        let second = try XCTUnwrap(probes.views["second"])
+        let third = try XCTUnwrap(probes.views["third"])
+        let a = first.convert(first.bounds, to: host)
+        let b = second.convert(second.bounds, to: host)
+        let c = third.convert(third.bounds, to: host)
+        XCTAssertEqual(a.maxX, 200, accuracy: 1)
+        XCTAssertEqual(c.maxX, 200, accuracy: 1)
+        XCTAssertEqual(b.minY, c.minY, accuracy: 1)
+        XCTAssertEqual(c.minX - b.maxX, 6, accuracy: 1)
+        XCTAssertGreaterThan(abs(a.minY - b.minY), 20)
+
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/evidence/notch-detail-polish-2026-10-29")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("companion-alignment-fixture.txt")
+        try Data("Fixture attachment".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let presentation = SidePanelPresentation()
+        let item = CodexTimelineItem(id: "aligned-user", itemID: "aligned-user", kind: .user,
+            text: "Please review these two attachments and give me a concise overview of the changes.",
+            attachments: [.init(id: UUID(), name: "Release notes.txt", path: file.path, kind: .file, createdAt: .distantPast),
+                          .init(id: UUID(), name: "Specification.txt", path: file.path, kind: .file, createdAt: .distantPast)])
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            let row = NSHostingView(rootView: SidePanelMessageRow(item: item, markdown: presentation.markdown(for: item),
+                presentation: presentation, actions: .init(), onPreview: { _ in }, availableWidth: 380)
+                .padding(10).frame(width: 400).background(Color(nsColor: SidePanelTokens.canvas)))
+            try await render(row, size: CGSize(width: 400, height: row.fittingSize.height), appearance: appearance,
+                             to: directory.appendingPathComponent("human-attachments-\(appearance == .aqua ? "light" : "dark").png"))
+        }
+    }
+
     func testMovablePanelRetainsWindowEditorAndDraftThroughSettingsAndHide() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel(); composer.text = "A draft that must survive"
@@ -760,4 +802,17 @@ private struct PanelVisualCapturer: WindowScreenshotCapturing {
         let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")!
         return SceneImage(png: png, width: 1, height: 1, capturedAt: Date(timeIntervalSince1970: 1800000001))
     }
+}
+
+@MainActor
+private final class AttachmentPlacementProbes {
+    var views: [String: NSView] = [:]
+}
+private struct AttachmentPlacementView: NSViewRepresentable {
+    let probes: AttachmentPlacementProbes
+    let name: String
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(); probes.views[name] = view; return view
+    }
+    func updateNSView(_ view: NSView, context: Context) {}
 }

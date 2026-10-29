@@ -68,7 +68,7 @@ struct IslandDetailCard: View {
             if includesTopBand { IslandTopBand(controller: controller, cameraWidth: 0, height: 32) }
             IslandReader(identity: snapshot.id,
                          contentKey: IslandReaderContentKey(content: content, expandedRequests: expandedRequests, hasActions: hasActions),
-                         width: 360, content: AnyView(readerContent
+                         width: 380, content: AnyView(readerContent
                             .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)),
                          allowExpansion: !content.voiceDraft && content.promptID == nil,
                          expanded: controller.readingExpanded,
@@ -77,8 +77,17 @@ struct IslandDetailCard: View {
                              metrics = next
                              if contentChanged && content.promptID != nil { controller.readerContentHeightChanged() }
                          })
-                .frame(width: 360, height: viewportHeight)
+                .frame(width: 380, height: viewportHeight)
                 .accessibilityAction(named: "Expand reading area") { controller.setReadingExpanded(true) }
+                .overlay(alignment: .top) {
+                    if metrics.offset > 2 {
+                        LinearGradient(stops: [.init(color: .black, location: 0),
+                                               .init(color: .black.opacity(0.75), location: 0.3),
+                                               .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 24).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
                 .overlay(alignment: .bottom) {
                     if metrics.hasMoreBelow && hasActions {
                         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
@@ -88,7 +97,7 @@ struct IslandDetailCard: View {
                 .overlay(alignment: .bottomLeading) {
                     if hasActions { actionRow }
                 }
-                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 12)
+                .padding(.horizontal, 10).padding(.top, 12).padding(.bottom, 6)
         }
         .foregroundStyle(IslandNotchStyle.text)
         .frame(width: 400, alignment: .leading)
@@ -110,7 +119,7 @@ struct IslandDetailCard: View {
     private var readerContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             if content.voiceDraft {
-                IslandRequestText(text: content.request, isExpanded: true, isDraft: true, onToggle: {})
+                IslandRequestText(text: content.request, isExpanded: true, isDraft: true, availableWidth: 380, onToggle: {})
             } else if let promptID = content.promptID {
                 if !content.request.isEmpty { request(content.request, id: content.requestID) }
                 controller.requestContent(promptID).frame(maxWidth: .infinity, alignment: .leading)
@@ -143,49 +152,46 @@ struct IslandDetailCard: View {
     }
 
     private func request(_ text: String, id: String) -> some View {
-        IslandRequestText(text: text, isExpanded: expandedRequests.contains(id), isDraft: false) {
+        IslandRequestText(text: text, isExpanded: expandedRequests.contains(id), isDraft: false, availableWidth: 380) {
             if !expandedRequests.insert(id).inserted { expandedRequests.remove(id) }
         }
     }
 
     private var actionRow: some View {
-        HStack(spacing: 4) {
-            if let response = content.response {
-                IslandIconButton(symbol: "square.on.square", title: content.responseIsPrevious ? "Copy previous answer" : "Copy response") {
-                    controller.dispatch(.interaction(.actionSelected(.copyResponse(messageID: response.id))))
+        HStack(spacing: 0) {
+            FloatingActionPill(highlight: .white.opacity(0.12)) {
+                if let response = content.response {
+                    IslandIconButton(symbol: "square.on.square", title: content.responseIsPrevious ? "Copy previous answer" : "Copy response") {
+                        controller.dispatch(.interaction(.actionSelected(.copyResponse(messageID: response.id))))
+                    }
+                    if response.canSpeak && !snapshot.playbackActive {
+                        IslandIconButton(symbol: "speaker.wave.2", title: content.responseIsPrevious ? "Speak previous answer" : "Speak response") {
+                            controller.dispatch(.interaction(.actionSelected(.speakResponse(messageID: response.id))))
+                        }
+                    }
                 }
-                if response.canSpeak && !snapshot.playbackActive {
-                    IslandIconButton(symbol: "speaker.wave.2", title: content.responseIsPrevious ? "Speak previous answer" : "Speak response") {
-                        controller.dispatch(.interaction(.actionSelected(.speakResponse(messageID: response.id))))
+                if snapshot.canStop {
+                    IslandIconButton(symbol: snapshot.phase == .stopping ? "stop.circle.fill" : "stop.fill",
+                                     title: snapshot.phase == .stopping ? "Force stop" : "Stop") {
+                        controller.dispatch(.interaction(.actionSelected(.stop)))
                     }
                 }
             }
-            if snapshot.canStop {
-                IslandIconButton(symbol: snapshot.phase == .stopping ? "stop.circle.fill" : "stop.fill",
-                                 title: snapshot.phase == .stopping ? "Force stop" : "Stop") {
-                    controller.dispatch(.interaction(.actionSelected(.stop)))
-                }
-            }
+            .environment(\.colorScheme, .dark)
             Spacer(minLength: 0)
         }
-        .padding(.top, 6)
-        .background {
-            if reduceTransparency || contrast == .increased {
-                Color.black
-            } else if metrics.hasMoreBelow {
-                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-            }
-        }
+        .padding(.vertical, 3)
         .accessibilityIdentifier("island.response-actions")
     }
 }
 
 /// The same 80-percent, right-aligned typography renders an actual live draft and
-/// a submitted request. Only submission folds it to one line; no role label.
+/// a submitted request. Only submission folds it to two lines; no role label.
 struct IslandRequestText: View {
     let text: String
     let isExpanded: Bool
     let isDraft: Bool
+    var availableWidth: CGFloat = 360
     let onToggle: () -> Void
     var body: some View {
         HStack(spacing: 0) {
@@ -201,14 +207,14 @@ struct IslandRequestText: View {
                         .accessibilityHint(isExpanded ? "Collapse request" : "Expand request")
                 }
             }
-            .frame(width: 288, alignment: .trailing)
+            .frame(width: availableWidth * 0.8, alignment: .trailing)
         }
-        .frame(width: 360, alignment: .trailing)
+        .frame(width: availableWidth, alignment: .trailing)
         .accessibilityIdentifier(isDraft ? "island.request.draft" : "island.request.submitted")
     }
     private var label: some View {
         Text(text).font(.system(size: 13)).foregroundStyle(IslandNotchStyle.secondary)
-            .lineLimit(isExpanded ? nil : 1).truncationMode(.tail)
+            .lineLimit(isExpanded ? nil : 2).truncationMode(.tail)
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .fixedSize(horizontal: false, vertical: true)

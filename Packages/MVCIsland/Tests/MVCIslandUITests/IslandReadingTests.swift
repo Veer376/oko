@@ -118,6 +118,10 @@ final class IslandNativeReadingTests: XCTestCase {
         let draft = NSHostingView(rootView: IslandRequestText(text: words, isExpanded: true, isDraft: true, onToggle: {}))
         XCTAssertEqual(folded.fittingSize.width, 360, accuracy: 1)
         XCTAssertEqual(draft.fittingSize.width, 360, accuracy: 1)
+        let single = NSHostingView(rootView: IslandRequestText(text: "Short request", isExpanded: false, isDraft: false, onToggle: {}))
+        XCTAssertGreaterThan(folded.fittingSize.height, single.fittingSize.height,
+                             "A submitted request must use its second line before truncation")
+        XCTAssertLessThanOrEqual(folded.fittingSize.height, single.fittingSize.height * 2 + 2)
         XCTAssertGreaterThan(draft.fittingSize.height, folded.fittingSize.height)
     }
 }

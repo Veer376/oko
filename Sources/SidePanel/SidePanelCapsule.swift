@@ -114,6 +114,7 @@ private struct SidePanelCapsuleThumbnail: View {
 /// Intrinsic capsule sizes wrap as a group and stay within the panel width.
 struct SidePanelPillLayout: Layout {
     var spacing: CGFloat = 6
+    var trailing = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         arrangement(width: proposal.width, subviews: subviews).size
@@ -121,8 +122,11 @@ struct SidePanelPillLayout: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let result = arrangement(width: bounds.width, subviews: subviews)
+        let rowEnds = Dictionary(grouping: result.frames, by: \.minY)
+            .mapValues { $0.map(\.maxX).max() ?? 0 }
         for (view, frame) in zip(subviews, result.frames) {
-            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+            let offset = trailing ? max(0, bounds.width - (rowEnds[frame.minY] ?? 0)) : 0
+            view.place(at: CGPoint(x: bounds.minX + offset + frame.minX, y: bounds.minY + frame.minY),
                        anchor: .topLeading, proposal: ProposedViewSize(frame.size))
         }
     }

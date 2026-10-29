@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import MVCIslandUI
 
 /// The response identity occupies its own line, never a gutter beside Markdown.
 struct SidePanelSignalMark: View {
@@ -23,20 +24,11 @@ struct SidePanelSignalMark: View {
 
 /// Material belongs to each action group; the header itself is transparent.
 struct SidePanelGlassGroup<Content: View>: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorScheme) private var scheme
     @ViewBuilder var content: Content
     var body: some View {
-        HStack(spacing: 2) { content }
-            .padding(3)
-            .background {
-                Capsule().fill(reduceTransparency ? Color(nsColor: SidePanelTokens.surface) : Color.clear)
-                if !reduceTransparency { Capsule().fill(.ultraThinMaterial) }
-                Capsule().fill(LinearGradient(colors: [Color(nsColor: SidePanelTokens.glassTop).opacity(scheme == .dark ? 0.6 : 0.45), Color.clear], startPoint: .topLeading, endPoint: .bottomTrailing))
-            }
-            .overlay(Capsule().strokeBorder(Color(nsColor: SidePanelTokens.border).opacity(scheme == .dark ? 0.65 : 0.5), lineWidth: 1))
-            .clipShape(Capsule())
-            .shadow(color: .black.opacity(scheme == .dark ? 0.12 : 0.035), radius: 3, y: 2)
+        FloatingActionPill(surface: Color(nsColor: SidePanelTokens.surface),
+                           highlight: Color(nsColor: SidePanelTokens.glassTop),
+                           border: Color(nsColor: SidePanelTokens.border)) { content }
     }
 }
 

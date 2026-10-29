@@ -18,7 +18,6 @@ struct SidePanelView: View {
     @State private var commandIndex = 0
     @State private var commandsDismissed = false
     @State private var dropTargeted = false
-    @State private var editorFocused = false
     @State private var voiceHovered = false
     @State private var sendHovered = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -330,7 +329,7 @@ struct SidePanelView: View {
                             let draftID = composer.draftID
                             Task { await composer.stagePastedImage(data, draftID: draftID) }
                         }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
-                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 })
+                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { _ in })
                         .frame(height: editorHeight).accessibilityLabel("Message Companion")
                 }
                 .frame(minWidth: 24, maxWidth: .infinity)
@@ -385,8 +384,7 @@ struct SidePanelView: View {
                 }
             }
             .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.composerRadius).strokeBorder(
-                Color(nsColor: editorFocused || capturing ? SidePanelTokens.accent : SidePanelTokens.border).opacity(editorFocused || capturing ? 0.7 : 1), lineWidth: 1))
-            .shadow(color: Color(nsColor: SidePanelTokens.accent).opacity(editorFocused && !reduceTransparency ? 0.07 : 0), radius: 3)
+                Color(nsColor: capturing ? SidePanelTokens.accent : SidePanelTokens.border).opacity(capturing ? 0.7 : 1), lineWidth: 1))
             .overlay(alignment: .bottom) {
                 if !commands.isEmpty { commandPicker(maximumHeight: commandHeight).offset(y: -outerHeight - 8) }
             }
@@ -656,8 +654,8 @@ struct SidePanelMessageRow: View {
         .onHover { hovered = $0 }
     }
     private var message: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if user { Text(item.text).font(SidePanelTokens.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+        VStack(alignment: user ? .trailing : .leading, spacing: 10) {
+            if user { Text(item.text).font(SidePanelTokens.body).multilineTextAlignment(.trailing).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
             else {
                 Markdown(markdown, baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
                     .markdownTheme(.companion)
@@ -670,7 +668,7 @@ struct SidePanelMessageRow: View {
                     })
             }
             if !item.scenes.isEmpty || !item.attachments.isEmpty || !item.skills.isEmpty {
-                SidePanelPillLayout(spacing: 6) {
+                SidePanelPillLayout(spacing: 6, trailing: user) {
                     ForEach(item.scenes) { scene in SidePanelSceneCard(scene: scene, onPreview: onPreview) }
                     ForEach(item.attachments) { attachment in SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview) }
                     ForEach(item.skills, id: \.path) { skill in
