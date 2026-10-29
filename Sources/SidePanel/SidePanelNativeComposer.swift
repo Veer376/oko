@@ -19,6 +19,25 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
     var icon: String {
         switch self { case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .skill: "sparkles" }
     }
+    struct Token: Equatable {
+        let range: NSRange
+        let query: String
+    }
+    /// Interpret a slash token at the caret, never slashes embedded in URLs or paths.
+    static func token(in text: String, selection: NSRange? = nil) -> Token? {
+        let source = text as NSString
+        let caret = selection ?? NSRange(location: source.length, length: 0)
+        guard caret.length == 0, caret.location <= source.length else { return nil }
+        let prefix = source.substring(to: caret.location)
+        let start = prefix.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards)
+            .map { $0.upperBound } ?? prefix.startIndex
+        let query = String(prefix[start...])
+        guard query.hasPrefix("/"), !query.dropFirst().contains("/") else { return nil }
+        let location = (String(prefix[..<start]) as NSString).length
+        let suffix = source.substring(from: caret.location)
+        let tail = suffix.prefix { !$0.isWhitespace }
+        return Token(range: NSRange(location: location, length: caret.location - location + (String(tail) as NSString).length), query: query)
+    }
     static func matching(_ text: String, skills: [CodexSkill] = []) -> [Self] {
         guard text.hasPrefix("/"), !text.contains(where: \.isWhitespace) else { return [] }
         let query = text.dropFirst().lowercased()
@@ -45,6 +64,8 @@ struct SidePanelNativeComposer: NSViewRepresentable {
     var isEditable = true
     var acceptsFocus = true
     var onFocusChanged: (Bool) -> Void = { _ in }
+    var selection: NSRange?
+    var onSelectionChanged: (NSRange) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView {
@@ -114,7 +135,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             // The input method owns its marked range until it commits. A SwiftUI
             // redraw must not replace that range or move its candidate selection.
             guard !view.hasMarkedText(), view.string != parent.text else { return }
-            let location = min(view.selectedRange().location, (parent.text as NSString).length)
+            let location = min(parent.selection?.location ?? view.selectedRange().location, (parent.text as NSString).length)
             view.string = parent.text
             view.setSelectedRange(NSRange(location: location, length: 0))
             measure(view)
@@ -139,7 +160,15 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         func textDidChange(_ notification: Notification) {
             guard let view = notification.object as? ComposerTextView else { return }
             parent.text = view.string
+            parent.onSelectionChanged(view.selectedRange())
             measure(view)
+        }
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let view = notification.object as? ComposerTextView else { return }
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, let view, view.string == self.parent.text, !view.hasMarkedText() else { return }
+                self.parent.onSelectionChanged(view.selectedRange())
+            }
         }
         func measure(_ view: NSTextView) {
             guard let manager = view.layoutManager, let container = view.textContainer else { return }
@@ -224,6 +253,17 @@ final class ComposerTextView: NSTextView {
     }
     static func canNavigateCommands(flags: NSEvent.ModifierFlags, marked: Bool) -> Bool {
         !marked && flags.intersection([.shift, .option, .command, .control]).isEmpty
+    }
+    // This accessory app has no Edit menu to route Cmd-V. Handle it on the
+    // actual editor, including image-only pasteboards that plain text rejects.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard isEditable, window?.firstResponder === self,
+              event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command,
+              event.charactersIgnoringModifiers?.lowercased() == "v" else {
+            return super.performKeyEquivalent(with: event)
+        }
+        paste(nil)
+        return true
     }
     override func paste(_ sender: Any?) {
         guard isEditable else { return }

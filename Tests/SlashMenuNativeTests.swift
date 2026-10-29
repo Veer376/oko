@@ -138,6 +138,78 @@ final class SlashMenuNativeTests: XCTestCase {
         XCTAssertEqual(SidePanelCommand.matching("/fixture", skills: [skill, skill]), [.skill(skill)])
     }
 
+    func testSlashTokenAtCaretPreservesProseUnicodeAndSuffix() throws {
+        let text = "Review हिन्दी /im and then summarize"
+        let caret = ("Review हिन्दी /im" as NSString).length
+        let token = try XCTUnwrap(SidePanelCommand.token(in: text, selection: NSRange(location: caret, length: 0)))
+        XCTAssertEqual(SidePanelCommand.matching(token.query), [.image])
+        XCTAssertEqual((text as NSString).replacingCharacters(in: token.range, with: ""), "Review हिन्दी  and then summarize")
+        XCTAssertNotNil(SidePanelCommand.token(in: "line one\n/fi"))
+        XCTAssertNil(SidePanelCommand.token(in: "https://example.com/im"))
+        XCTAssertNil(SidePanelCommand.token(in: "folder/file"))
+        XCTAssertNil(SidePanelCommand.token(in: text, selection: NSRange(location: caret, length: 1)))
+        XCTAssertNil(SidePanelCommand.token(in: text, selection: NSRange(location: 999, length: 0)))
+    }
+
+    func testNativeInlineCommandSelectionPreservesSurroundingDraft() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        presentation.visible = true
+        let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
+        presentation.updateSkills([skill], error: nil)
+        let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 700),
+            styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+        let host = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation, actions: .init(), onClose: {}))
+        window.contentView = host; defer { window.orderOut(nil) }
+        await settle(host)
+        let input = try XCTUnwrap(editor(in: host))
+        input.insertText("Review /fixture after this", replacementRange: NSRange(location: NSNotFound, length: 0))
+        input.setSelectedRange(NSRange(location: ("Review /fixture" as NSString).length, length: 0))
+        await settle(host)
+        input.keyDown(with: try command(48, in: window))
+        await settle(host)
+        XCTAssertEqual(composer.skills, [skill])
+        XCTAssertEqual(composer.text, "Review  after this")
+        XCTAssertEqual(input.selectedRange().location, ("Review " as NSString).length)
+    }
+
+    func testWindowCommandVPastesScreenshotThroughNativeEditor() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 300),
+            styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+        let input = ComposerTextView(frame: .init(x: 0, y: 0, width: 400, height: 100))
+        window.contentView = input; defer { window.orderOut(nil) }
+        XCTAssertTrue(window.makeFirstResponder(input))
+        let board = NSPasteboard.withUniqueName(); defer { board.releaseGlobally() }
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 2, pixelsHigh: 2,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 8, bitsPerPixel: 32))
+        bitmap.setColor(.red, atX: 0, y: 0)
+        let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+        board.setData(png, forType: .png); input.readPasteboard = { board }
+        let composer = SidePanelComposerModel()
+        input.onImage = { data in Task { await composer.stagePastedImage(data) } }
+        let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+            timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "v",
+            charactersIgnoringModifiers: "v", isARepeat: false, keyCode: 9))
+        XCTAssertTrue(window.performKeyEquivalent(with: event))
+        for _ in 0..<200 { if !composer.attachments.isEmpty { break }; try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(composer.attachments.count, 1)
+        XCTAssertTrue(composer.text.isEmpty)
+        XCTAssertNotNil(composer.attachments.first.flatMap { NSImage(contentsOfFile: $0.path) })
+        composer.reset()
+        board.clearContents(); board.setData(try XCTUnwrap(bitmap.tiffRepresentation), forType: .tiff)
+        XCTAssertTrue(window.performKeyEquivalent(with: event))
+        for _ in 0..<200 { if !composer.attachments.isEmpty { break }; try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(composer.attachments.count, 1, "Screenshot TIFF pasteboards use the same staging path")
+        composer.reset()
+        var fileCount = 0
+        input.onFiles = { fileCount += $0.count }
+        board.clearContents(); board.writeObjects([NSURL(fileURLWithPath: "/fixture.png")])
+        XCTAssertTrue(window.performKeyEquivalent(with: event))
+        XCTAssertEqual(fileCount, 1)
+    }
+
     func testReadonlyComposerDoesNotAcceptFileOrImagePaste() {
         let input = ComposerTextView(), pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }

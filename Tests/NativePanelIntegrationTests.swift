@@ -337,7 +337,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: fixtureRoot) }
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             for width in [360, 440, 640] {
-                for scenario in ["empty", "conversation", "queue-error", "context", "long-answer"] {
+                for scenario in ["empty", "conversation", "queue-error", "context", "long-answer", "followups", "tool-error", "tool-row"] {
                     let composer = SidePanelComposerModel()
                     let presentation = SidePanelPresentation()
                     if scenario != "empty" {
@@ -348,6 +348,22 @@ final class NativePanelIntegrationTests: XCTestCase {
                             .init(id: "a", turnID: "turn", itemID: "a", kind: .assistant,
                                   text: "## Three changes worth reviewing\n\n**A smaller first release.** Reliable speech and useful daily tasks come first.\n\n**One conversation.** The notch and panel share your draft, context and history.\n\n```swift\nlet result = await task.value\n```\n\n- Access stays visible.\n- Stop remains available.\n\nहिन्दी and English stay readable together.")
                         ]
+                        if scenario == "tool-error" || scenario == "tool-row" {
+                            items = [items[0], .init(id: "failed-command", turnID: "turn", itemID: "failed-command", kind: .tool,
+                                title: "python3 /Users/fixture/very/long/path/to/codex_sessions.py context fixture-thread-with-a-long-identifier",
+                                text: "PermissionError: Operation not permitted. " + String(repeating: "Fixture diagnostic output. ", count: 30),
+                                status: scenario == "tool-row" ? "completed" : "failed", tool: .init(family: "commandExecution", exitCode: 1))]
+                        }
+                        if scenario == "followups" {
+                            items = [items[0], items[1],
+                                .init(id: "direction1", turnID: "turn", itemID: "direction1", kind: .user,
+                                    text: "Check the conclusion first.", delivery: .ingested),
+                                .init(id: "after", turnID: "turn", itemID: "after", kind: .tool, title: "Read conclusion", text: "Conclusion checked", tool: .init(family: "read")),
+                                .init(id: "direction2", turnID: "turn", itemID: "direction2", kind: .user,
+                                    text: "Keep it short.", delivery: .delivered),
+                                .init(id: "direction3", itemID: "direction3", kind: .user,
+                                    text: "Include the date.", delivery: .sending)]
+                        }
                         if scenario == "long-answer" {
                             items[2].text += String(repeating: "\n\nA long response keeps the editor and window stable while you scroll, select text and review context.", count: 30)
                         }
@@ -361,7 +377,7 @@ final class NativePanelIntegrationTests: XCTestCase {
                             composer.selectSkill(.init(name: "Review", path: "/fixture/skills/review", description: "Fixture skill"))
                             items[0].scene = await scene.resolve()
                         }
-                        presentation.update(timeline: .init(items: items, turns: [.init(id: "turn", status: "completed", durationMS: 4200)]),
+                        presentation.update(timeline: .init(items: items, turns: [.init(id: "turn", status: scenario == "tool-error" ? "failed" : scenario == "tool-row" ? "inProgress" : "completed", durationMS: 4200)]),
                             agent: .init(phase: scenario == "queue-error" ? .failed : .completed,
                                 error: scenario == "queue-error" ? "The connection was interrupted. Your draft is safe." : nil,
                                 queuedQuestions: scenario == "queue-error" ? ["Check the next document"] : []))

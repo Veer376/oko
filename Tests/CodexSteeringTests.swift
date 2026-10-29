@@ -16,6 +16,42 @@ final class CodexSteeringTests: XCTestCase {
         worker.complete(); await wait { agent.display.phase == .completed }
         await agent.shutdown()
     }
+    func testDeliveryAcknowledgementAndExactEchoAreDistinctAndMonotonic() async throws {
+        for echoBeforeAck in [false, true] {
+            let worker = SteeringWorker(); worker.holdDirection = true; worker.echo = echoBeforeAck
+            let agent = session(worker)
+            agent.submit("A"); await wait { worker.started == 1 }
+            let b = try XCTUnwrap(agent.submit("B"))
+            await wait { worker.directions == ["B"] }
+            func delivery() -> CodexTimelineItem.Delivery? { agent.timeline.items.first { $0.id == b.uuidString }?.delivery }
+            XCTAssertEqual(delivery(), echoBeforeAck ? .ingested : .sending)
+            worker.releaseDirection()
+            await wait { agent.steeringPendingCount == 0 }
+            XCTAssertEqual(delivery(), echoBeforeAck ? .ingested : .delivered)
+            let echo: CodexJSON = .object(["id": .string("server-" + b.uuidString), "clientId": .string(b.uuidString),
+                "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("B")])])])
+            worker.emit(.item(turnID: "turn-1", value: echo, completed: true))
+            worker.emit(.item(turnID: "turn-1", value: echo, completed: true))
+            XCTAssertEqual(delivery(), .ingested)
+            XCTAssertEqual(agent.timeline.items.filter { $0.id == b.uuidString }.count, 1)
+            worker.complete(); await wait { agent.display.phase == .completed }; await agent.shutdown()
+        }
+    }
+    func testSameTextForeignEchoCannotMarkFollowupIngestedOrMoveActivity() async throws {
+        let worker = SteeringWorker(), agent = session(worker)
+        agent.submit("A"); await wait { worker.started == 1 }
+        worker.emit(.item(turnID: "turn-1", value: .object(["id": .string("old"), "type": .string("commandExecution"), "status": .string("inProgress")]), completed: false))
+        let b = try XCTUnwrap(agent.submit("B"))
+        await wait { agent.timeline.items.first { $0.id == b.uuidString }?.delivery == .delivered }
+        worker.emit(.item(turnID: "turn-1", value: .object(["id": .string("foreign"), "clientId": .string(UUID().uuidString), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("B")])])]), completed: true))
+        XCTAssertEqual(agent.timeline.items.first { $0.id == b.uuidString }?.delivery, .delivered)
+        worker.emit(.item(turnID: "turn-1", value: .object(["id": .string("new"), "type": .string("commandExecution"), "status": .string("completed")]), completed: true))
+        worker.emit(.item(turnID: "turn-1", value: .object(["id": .string("old"), "type": .string("commandExecution"), "status": .string("completed")]), completed: true))
+        let rows = agent.timeline.items
+        XCTAssertLessThan(try XCTUnwrap(rows.firstIndex { $0.itemID == "old" }), try XCTUnwrap(rows.firstIndex { $0.id == b.uuidString }))
+        XCTAssertGreaterThan(try XCTUnwrap(rows.firstIndex { $0.itemID == "new" }), try XCTUnwrap(rows.firstIndex { $0.id == b.uuidString }))
+        worker.complete(); await wait { agent.display.phase == .completed }; await agent.shutdown()
+    }
     private func session(_ worker: SteeringWorker) -> CodexAgentCoordinator {
         CodexAgentCoordinator(defaults: UserDefaults(suiteName: "Steering." + UUID().uuidString)!, makeWorker: { worker }) { _ in }
     }
@@ -59,6 +95,7 @@ final class CodexSteeringTests: XCTestCase {
         let input = try XCTUnwrap(composer.takeSubmission()); let b = try XCTUnwrap(agent.submit(input.text))
         composer.text = "Fresh draft"
         await wait { agent.timeline.items.first { $0.id == b.uuidString }?.status == "notConfirmed" }
+        XCTAssertNil(agent.timeline.items.first { $0.id == b.uuidString }?.delivery)
         XCTAssertEqual(composer.text, "Fresh draft"); XCTAssertEqual(agent.display.phase, .working)
         XCTAssertFalse(worker.stopped); XCTAssertTrue(agent.display.queuedQuestions.isEmpty)
         await agent.shutdown()
@@ -79,7 +116,9 @@ final class CodexSteeringTests: XCTestCase {
         let b = try XCTUnwrap(agent.submit("B")); await wait { worker.directions == ["B"] }
         agent.interrupt(); await wait { agent.display.phase == .interrupted }
         XCTAssertEqual(agent.timeline.items.first { $0.id == b.uuidString }?.status, "notConfirmed")
-        worker.releaseDirection(); await agent.shutdown()
+        worker.releaseDirection();
+        XCTAssertNil(agent.timeline.items.first { $0.id == b.uuidString }?.delivery)
+        await agent.shutdown()
     }
     func testExactEchoConfirmsInputEvenWhenAcknowledgementFails() async throws {
         let worker = SteeringWorker(); worker.echo = true; worker.rejection = .timedOut
@@ -89,6 +128,7 @@ final class CodexSteeringTests: XCTestCase {
         XCTAssertEqual(agent.timeline.items.first { $0.id == b.uuidString }?.status, "completed")
         XCTAssertEqual(agent.timeline.items.first { $0.id == a.uuidString }?.text, "A")
         XCTAssertEqual(agent.timeline.items.filter { $0.kind == .user }.count, 2)
+        XCTAssertEqual(agent.timeline.items.first { $0.id == b.uuidString }?.delivery, .ingested)
         XCTAssertFalse(agent.timeline.items.contains { $0.id == b.uuidString + ":steering-status" })
         await agent.shutdown()
     }
@@ -106,12 +146,14 @@ final class CodexSteeringTests: XCTestCase {
         var workers = [first, second]
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { workers.removeFirst() }) { _ in }
         agent.submit("A"); await wait { first.started == 1 }
-        agent.submit("B"); await wait { first.directions == ["B"] }
+        let b = try XCTUnwrap(agent.submit("B")); await wait { first.directions == ["B"] }
         agent.resetRuntime(); agent.newConversation(); agent.submit("C"); await wait { second.started == 1 }
         agent.submit("D"); first.releaseDirection()
         await wait { second.directions == ["D"] }
         XCTAssertEqual(first.directions, ["B"]); XCTAssertEqual(second.started, 1)
-        XCTAssertEqual(agent.display.question, "D"); await agent.shutdown()
+        XCTAssertEqual(agent.display.question, "D")
+        XCTAssertNil(agent.timeline.items.first { $0.id == b.uuidString }, "Late acknowledgement cannot add a row to the new chat")
+        await agent.shutdown()
     }
     func testSteeringKeepsExecutionIdentityAndLatestVoiceOriginSeparate() async throws {
         let worker = SteeringWorker(); worker.echo = true

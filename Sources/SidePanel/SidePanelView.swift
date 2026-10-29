@@ -17,13 +17,14 @@ struct SidePanelView: View {
     @State private var composerHeight = SidePanelTokens.composerMinimumHeight
     @State private var commandIndex = 0
     @State private var commandsDismissed = false
+    @State private var composerSelection: NSRange?
     @State private var dropTargeted = false
     @State private var editorFocused = false
     @State private var voiceHovered = false
     @State private var sendHovered = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.matching(composer.text, skills: presentation.availableSkills) }
+    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.token(in: composer.text, selection: composerSelection).map { SidePanelCommand.matching($0.query, skills: presentation.availableSkills) } ?? [] }
     private var transientVoice: Bool {
         if composer.voiceAppend != nil { return true }
         guard case .voice = presentation.contentFocus else { return false }
@@ -330,7 +331,10 @@ struct SidePanelView: View {
                             let draftID = composer.draftID
                             Task { await composer.stagePastedImage(data, draftID: draftID) }
                         }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
-                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 })
+                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 },
+                        selection: composerSelection, onSelectionChanged: { value in
+                            if composerSelection != value { composerSelection = value; commandIndex = 0; commandsDismissed = false }
+                        })
                         .frame(height: editorHeight).accessibilityLabel("Message Companion")
                 }
                 .frame(minWidth: 24, maxWidth: .infinity)
@@ -438,7 +442,9 @@ struct SidePanelView: View {
     private func chooseCommand() { if !commands.isEmpty { run(commands[min(commandIndex, commands.count - 1)]) } }
     private func run(_ command: SidePanelCommand) {
         guard composer.canEdit else { return }
-        composer.text = ""
+        guard let token = SidePanelCommand.token(in: composer.text, selection: composerSelection) else { return }
+        composerSelection = NSRange(location: token.range.location, length: 0)
+        composer.text = (composer.text as NSString).replacingCharacters(in: token.range, with: "")
         switch command {
         case .context: actions.onAddContext()
         case .screenshot: actions.onAddScreenshot()
@@ -554,20 +560,17 @@ private struct SidePanelWorkingRow: View {
                     TimelineView(.periodic(from: .now, by: 1)) { context in heading(now: context.date) }
                 } else { heading(now: .now) }
             }
+            .disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: entry.turn?.status ?? "completed"))
             .onChange(of: entry.turn?.status) { _, status in
                 disclosure.update(count: 1, status: status ?? "completed", working: true)
             }
-            if !disclosure.expanded && (entry.turn?.status == "failed" || entry.turn?.status == "interrupted") {
-                ForEach(entry.items.filter { $0.kind == .notice || $0.status == "failed" }) { item in
-                    if !item.text.isEmpty { SidePanelErrorText(text: item.text) }
-                }
-            }
+
         }
     }
     private func heading(now: Date) -> some View {
         HStack(spacing: SidePanelTokens.smallGap) {
             Text(title)
-            if let info = entry.turn, let duration = SidePanelActivity.duration(info, now: now) { Text("· \(duration)") }
+            if entry.showsDuration, let info = entry.turn, let duration = SidePanelActivity.duration(info, now: now) { Text("· \(duration)") }
         }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
     }
     private var title: String {
@@ -576,6 +579,35 @@ private struct SidePanelWorkingRow: View {
         case "failed": "Failed"
         case "interrupted": "Interrupted"
         default: "Worked"
+        }
+    }
+}
+
+/// One icon slot: outcome at rest, disclosure on hover or while expanded.
+struct SidePanelActivityDisclosureStyle: DisclosureGroupStyle {
+    let status: String
+    func makeBody(configuration: Configuration) -> some View {
+        Row(configuration: configuration, status: status)
+    }
+    private struct Row: View {
+        let configuration: Configuration
+        let status: String
+        @State private var hovered = false
+        var body: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Button { configuration.isExpanded.toggle() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: hovered || configuration.isExpanded ?
+                            (configuration.isExpanded ? "chevron.down" : "chevron.right") :
+                            status == "completed" ? "checkmark" : status == "failed" ? "exclamationmark.circle" : status == "interrupted" ? "stop.circle" : "gearshape")
+                            .font(.system(size: 11, weight: .medium)).frame(width: 14)
+                        configuration.label
+                    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }.buttonStyle(.plain).onHover { hovered = $0 }
+                    .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+                    .accessibilityHint("Show or hide activity details")
+                if configuration.isExpanded { configuration.content }
+            }
         }
     }
 }
@@ -615,12 +647,11 @@ private struct SidePanelToolRow: View {
                 .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
         } label: {
-            Label(item.title.isEmpty ? "Tool activity" : item.title, systemImage: icon)
-                .font(SidePanelTokens.caption).lineLimit(2)
-        }
-    }
-    private var icon: String {
-        item.status == "completed" ? "checkmark.circle" : item.status == "failed" ? "exclamationmark.circle" : "gearshape"
+            Text(item.title.isEmpty ? "Tool activity" : item.title)
+                .font(SidePanelTokens.caption).lineLimit(1).truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help(item.title)
+        }.disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: item.status))
     }
     private var details: String {
         guard let tool = item.tool else { return item.text.isEmpty ? "No output yet" : item.text }
@@ -678,7 +709,13 @@ struct SidePanelMessageRow: View {
                     }
                 }
             }
-            if user, ["queued", "cancelled"].contains(item.status) {
+            if user, let delivery = item.delivery {
+                Text(delivery.rawValue).font(SidePanelTokens.caption)
+                    .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                    .help(delivery.help)
+                    .accessibilityLabel("Message status: " + delivery.rawValue)
+            }
+            if user, item.delivery == nil, ["queued", "cancelled"].contains(item.status) {
                 Text(item.status.capitalized).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
             }
             if !user { controls }
