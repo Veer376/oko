@@ -96,8 +96,62 @@ final class SidePanelTests: XCTestCase {
         let entries = SidePanelActivity.entries(rows, turns: [.init(id: "t", status: "completed")])
         XCTAssertEqual(entries.count, 3)
         XCTAssertEqual(entries[1].items.map(\.id), ["tool", "reason"])
-        XCTAssertEqual(entries[1].id, "activity:t")
+        XCTAssertEqual(entries[1].id, "activity:t:tool")
         XCTAssertEqual(entries[2].items.first?.kind, .assistant)
+    }
+    func testActivitySegmentsRespectFollowupsAnswersAndTurnsWithStableIdentity() {
+        func row(_ id: String, _ kind: CodexTimelineItem.Kind, _ turn: String = "t") -> CodexTimelineItem {
+            .init(id: id, turnID: turn, itemID: id, kind: kind, text: id)
+        }
+        let rows = [row("u", .user), row("a", .tool), row("v", .user), row("b", .tool),
+                    row("c", .commentary), row("answer", .assistant), row("d", .tool), row("e", .tool, "other")]
+        let turns: [CodexTurnInfo] = [.init(id: "t", status: "inProgress", startedAt: .now)]
+        let entries = SidePanelActivity.entries(rows, turns: turns)
+        XCTAssertEqual(entries.map { $0.items.map(\.id) }, [["u"], ["a"], ["v"], ["b", "c"], ["answer"], ["d"], ["e"]])
+        XCTAssertEqual(Set(entries.map(\.id)).count, entries.count)
+        XCTAssertEqual(entries[1].turn?.status, "completed")
+        XCTAssertEqual(entries[5].turn?.status, "inProgress")
+        XCTAssertFalse(entries.filter { $0.turn?.id == "t" }.contains { $0.showsDuration }, "Final answer owns total duration")
+        var streamed = rows
+        streamed[3].text = "Output changed"
+        XCTAssertEqual(SidePanelActivity.entries(streamed, turns: turns).map(\.id), entries.map(\.id))
+        let earlier = [row("earlier", .user, "old")] + rows
+        XCTAssertEqual(Array(SidePanelActivity.entries(earlier, turns: turns).dropFirst()).map(\.id), entries.map(\.id))
+    }
+    func testReloadedHistoryKeepsFollowupChronologyWithoutDeliveryBadges() {
+        let history: CodexJSON = .object(["turns": .array([.object([
+            "id": .string("t"), "status": .string("completed"), "items": .array([
+                .object(["id": .string("u1"), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("A")])])]),
+                .object(["id": .string("a"), "type": .string("commandExecution"), "status": .string("completed")]),
+                .object(["id": .string("u2"), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("B")])])]),
+                .object(["id": .string("b"), "type": .string("commandExecution"), "status": .string("completed")])])])])])
+        let rows = CodexTimelineProjection.history(history)
+        let entries = SidePanelActivity.entries(rows, turns: [.init(id: "t", status: "completed")])
+        XCTAssertEqual(entries.map { $0.items.map(\.itemID) }, [["u1"], ["a"], ["u2"], ["b"]])
+        XCTAssertTrue(rows.allSatisfy { $0.delivery == nil })
+    }
+    func testEarlierFailedSegmentDoesNotFailLaterSegmentOrHideNotices() {
+        let rows: [CodexTimelineItem] = [
+            .init(id: "a", turnID: "t", itemID: "a", kind: .tool, status: "failed"),
+            .init(id: "u", turnID: "t", itemID: "u", kind: .user),
+            .init(id: "b", turnID: "t", itemID: "b", kind: .tool),
+            .init(id: "a2", turnID: "other", itemID: "a2", kind: .assistant),
+            .init(id: "n1", turnID: "other", itemID: "n1", kind: .notice, text: "First"),
+            .init(id: "n2", turnID: "other", itemID: "n2", kind: .notice, text: "Second")]
+        let entries = SidePanelActivity.entries(rows, turns: [.init(id: "t", status: "inProgress")])
+        XCTAssertEqual(entries[0].turn?.status, "failed")
+        XCTAssertEqual(entries[2].turn?.status, "inProgress")
+        XCTAssertEqual(entries.suffix(2).map { $0.items.first?.text }, ["First", "Second"])
+    }
+    func testOnlyLastActivitySegmentShowsTotalTurnDuration() {
+        let rows: [CodexTimelineItem] = [
+            .init(id: "a", turnID: "t", itemID: "a", kind: .tool),
+            .init(id: "u", turnID: "t", itemID: "u", kind: .user),
+            .init(id: "b", turnID: "t", itemID: "b", kind: .tool)]
+        let entries = SidePanelActivity.entries(rows, turns: [.init(id: "t", status: "completed", durationMS: 1000)])
+        XCTAssertEqual(entries.map(\.showsDuration), [false, false, true])
+        XCTAssertEqual(entries[0].turn?.status, "completed")
+        XCTAssertEqual(entries[2].turn?.status, "completed")
     }
     func testEmptyReasoningIsSuppressedAndUnknownMeaningfulItemsRemain() {
         let rows: [CodexTimelineItem] = [

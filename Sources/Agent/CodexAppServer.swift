@@ -478,6 +478,7 @@ final class CodexAgentCoordinator {
                 pendingSteers.append(submission); turnInputs[submissionID] = submission
                 if let initial = activeSubmission { steeringLeases[initial.id, default: [:]][submissionID] = submission }
                 updateSubmission(submissionID, status: "steeringPending")
+                setDelivery(submissionID, conversationID: conversation.id, state: .sending)
                 drainSteering()
             } else { preserveUnconfirmed(submission) }
             flushTimeline(); return submissionID
@@ -769,7 +770,21 @@ final class CodexAgentCoordinator {
         narration.excludeExisting()
         executionObserver?(.steered(input: input.identity, turn: initial.identity, context: input.context))
     }
+    /// Delivery is independent of execution status. An early exact echo wins
+    /// over a later RPC acknowledgement; saved chats use the same transition.
+    private func setDelivery(_ id: UUID, conversationID: UUID, state: CodexTimelineItem.Delivery?) {
+        func update(_ items: inout [CodexTimelineItem]) {
+            guard let index = items.firstIndex(where: { $0.id == id.uuidString }),
+                  items[index].delivery != .ingested else { return }
+            items[index].delivery = state
+        }
+        if conversationID == conversation.id { update(&timeline.items) }
+        else if var saved = savedTimelines[conversationID] {
+            update(&saved.items); savedTimelines[conversationID] = saved
+        }
+    }
     private func confirmInput(_ input: Submission) {
+        setDelivery(input.id, conversationID: input.conversation, state: .delivered)
         confirmedInputs.insert(input.id)
         let rowID = input.id.uuidString, noticeID = rowID + ":steering-status"
         if input.conversation == conversation.id {
@@ -791,6 +806,7 @@ final class CodexAgentCoordinator {
     private func preserveUnconfirmed(_ input: Submission) {
         retainInput(input, cancelPendingCapture: !dispatchedSteers.contains(input.id))
         guard !confirmedInputs.contains(input.id) else { return }
+        setDelivery(input.id, conversationID: input.conversation, state: nil)
         updateSubmission(input.id, status: "notConfirmed")
         let id = input.id.uuidString + ":steering-status"
         if !timeline.items.contains(where: { $0.id == id }) {
@@ -861,6 +877,7 @@ final class CodexAgentCoordinator {
                 consumeSteering(input, initial: submission, turnID: turn)
                 timeline.items.removeAll { $0.id == input.id.uuidString + ":steering-status" }
                 row.id = input.id.uuidString
+                row.delivery = input.id == submission.id ? nil : .ingested
                 row.scene = timeline.items[index].scene ?? row.scene
                 row.controlForegroundAllowed = timeline.items[index].controlForegroundAllowed
                 row.additionalScenes = timeline.items[index].additionalScenes; row.origin = input.identity.origin

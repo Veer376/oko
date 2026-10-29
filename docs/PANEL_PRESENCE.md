@@ -64,3 +64,17 @@ Refinement verification: 66 focused tests passed, including native fixtures at 3
 Response chrome: the activity disclosure above the answer is the sole Working/Worked duration label. Responses have no signal mark or duplicate duration footer; copy and speech actions remain available on hover/focus. The empty-state signature is unchanged.
 
 Header pills overlay the conversation scroll viewport. A scrollable top content inset keeps the first item readable at rest; subsequent content travels behind the individual glass pills rather than clipping at a separate toolbar boundary. Settings retain an internal top inset for their navigation.
+
+## Follow-up chronology and delivery
+
+Activity is grouped into consecutive segments within a turn. User messages, assistant messages and turn changes break groups; segment identity comes from the first activity item, so streaming updates and preceding-history insertion retain disclosure identity. An existing tool completion stays where that tool started. Only the latest segment inherits ongoing turn state; preceding segments derive status from their members. Total turn duration appears once, on the final response or otherwise the latest activity segment.
+
+Live follow-ups show Sending while awaiting steering acknowledgement, Delivered after the RPC succeeds, and Ingested only after an exact `clientId` user-item echo. An early echo cannot regress on a late acknowledgement. These badges describe transport/recording, not whether the model followed the instruction. Uncertain/rejected delivery retains the existing recovery notice without automatic replay. History does not synthesize delivery badges.
+
+## Composer commands, clipboard and activity disclosure
+
+Slash commands use the token at the native editor's caret, after whitespace or at the start of the draft. They work in the middle of a sentence or after a newline, preserve surrounding text and restore the caret at the removed command. URLs and path fragments do not trigger command search. Escape, modifier keys and marked IME text retain their native behavior.
+
+The accessory app's composer handles Cmd-V through its first-responder text view, routing PNG/TIFF clipboard images and file URLs into existing generation-fenced staging. Plain text retains the NSTextView paste path; hidden/read-only editors cannot consume image paste.
+
+Activity and tool rows have one disclosure/status icon slot. Hover or expansion shows the chevron; collapsed rows otherwise show outcome status. Tool titles truncate on one line with a full-title tooltip. Failed command output stays in expandable details instead of repeating unbounded raw error banners below collapsed activity. The Failed heading remains visible; sandbox denials are not suppressed or bypassed.

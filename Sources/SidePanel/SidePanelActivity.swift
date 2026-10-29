@@ -21,7 +21,8 @@ enum SidePanelActivity {
     struct Entry: Identifiable {
         var items: [CodexTimelineItem]
         var turn: CodexTurnInfo?
-        var id: String { turn.map { "activity:\($0.id)" } ?? items[0].id }
+        var showsDuration = false
+        var id: String { turn.map { "activity:\($0.id):\(items[0].id)" } ?? items[0].id }
         var isActivity: Bool { turn != nil || items[0].kind == .tool || items[0].kind == .commentary }
     }
     static func hasActivity(_ items: [CodexTimelineItem]) -> Bool {
@@ -30,15 +31,37 @@ enum SidePanelActivity {
     static func entries(_ items: [CodexTimelineItem], turns: [CodexTurnInfo]) -> [Entry] {
         let visible = items.filter { ($0.kind != .notice && $0.kind != .commentary) || !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         var result: [Entry] = []
-        var emitted: Set<String> = []
+        // Only adjacent activity belongs together. A user/assistant row or a
+        // different turn is a chronological boundary, including steering echoes.
         for item in visible {
-            let members = item.turnID.map { turn in visible.filter { $0.turnID == turn && $0.kind != .user && $0.kind != .assistant } } ?? []
-            if let turnID = item.turnID, item.kind != .user, item.kind != .assistant, hasActivity(members) {
-                guard emitted.insert(turnID).inserted else { continue }
-                let info = turns.first { $0.id == turnID } ?? item.turn ?? CodexTurnInfo(id: turnID,
-                    status: members.contains { !["completed", "failed", "interrupted"].contains($0.status) } ? "inProgress" : "completed")
-                result.append(.init(items: members, turn: info))
+            let activity = item.kind != .user && item.kind != .assistant
+            if activity, item.turnID != nil, let last = result.last,
+               last.items.allSatisfy({ $0.kind != .user && $0.kind != .assistant }),
+               last.items.first?.turnID == item.turnID {
+                result[result.count - 1].items.append(item)
             } else { result.append(.init(items: [item])) }
+        }
+        result = result.flatMap { entry in
+            hasActivity(entry.items) ? [entry] : entry.items.map { Entry(items: [$0]) }
+        }
+        let finalAnswers = Set(visible.filter { $0.kind == .assistant }.compactMap(\.turnID))
+        var latestActivity: [String: Int] = [:]
+        for index in result.indices where hasActivity(result[index].items) {
+            if let turn = result[index].items.first?.turnID { latestActivity[turn] = index }
+        }
+        for index in result.indices {
+            let members = result[index].items
+            guard hasActivity(members), let turnID = members.first?.turnID else { continue }
+            let owner = turns.first { $0.id == turnID } ?? members.first?.turn
+            let latest = latestActivity[turnID] == index
+            let unfinished = members.contains { !["completed", "failed", "interrupted"].contains($0.status) }
+            var info = owner ?? CodexTurnInfo(id: turnID)
+            if members.contains(where: { $0.status == "failed" }) { info.status = "failed" }
+            else if members.contains(where: { $0.status == "interrupted" }) { info.status = "interrupted" }
+            else if latest, let owner { info.status = owner.status }
+            else { info.status = unfinished && (owner == nil || owner?.status == "inProgress") ? "inProgress" : "completed" }
+            result[index].turn = info
+            result[index].showsDuration = latest && !finalAnswers.contains(turnID)
         }
         return result
     }

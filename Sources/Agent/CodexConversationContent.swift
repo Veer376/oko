@@ -114,6 +114,16 @@ extension CodexAttachment {
 /// The coordinator owns these values; native views only project them.
 struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     enum Kind: String, Sendable { case user, assistant, commentary, tool, notice }
+    enum Delivery: String, Sendable {
+        case sending = "Sending", delivered = "Delivered", ingested = "Ingested"
+        var help: String {
+            switch self {
+            case .sending: "Waiting for Codex to acknowledge this follow-up."
+            case .delivered: "Codex accepted this follow-up; waiting for its user-message echo."
+            case .ingested: "Codex recorded this exact follow-up in the active turn."
+            }
+        }
+    }
     var id: String
     var turnID: String?
     var itemID: String
@@ -121,6 +131,7 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var title: String = ""
     var text: String = ""
     var status: String = "completed"
+    var delivery: Delivery?
     var attachments: [CodexAttachment] = []
     var scene: SceneEvidence?
     var additionalScenes: [SceneEvidence] = []
