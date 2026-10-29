@@ -4,6 +4,9 @@ import os
 import sys
 import time
 import subprocess
+import base64
+import struct
+import zlib
 
 if 'blocked-stdin' in sys.argv:
     time.sleep(60)
@@ -264,6 +267,27 @@ for line in sys.stdin:
             finish(active, 'answer')
         elif prompt == 'hold':
             event('item/agentMessage/delta', active, itemId='answer', delta='partial')
+        elif prompt in ('large-image', 'failed-image'):
+            image_item = {'type': 'imageGeneration', 'id': 'generated', 'status': 'inProgress',
+                          'revisedPrompt': None, 'result': ''}
+            event('item/started', active, item=image_item.copy())
+            if prompt == 'large-image':
+                def png_chunk(kind, data):
+                    return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
+                image = (b'\x89PNG\r\n\x1a\n' + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 6, 0, 0, 0)) +
+                         png_chunk(b'tEXt', b'Comment\x00' + b'A' * 2_300_000) +
+                         png_chunk(b'IDAT', zlib.compress(b'\x00\xff\x00\x00\xff')) + png_chunk(b'IEND', b''))
+                path = os.path.join(os.environ['CODEX_HOME'], 'generated.png')
+                with open(path, 'wb') as handle:
+                    handle.write(image)
+                image_item.update(status='completed', result=base64.b64encode(image).decode(), savedPath=path)
+                event('item/completed', active, item=image_item)
+                finish(active, 'Image saved.')
+            else:
+                image_item.update(status='failed', failure={'type': 'usageLimitExceeded', 'limitId': 'images', 'resetsAt': None})
+                event('item/completed', active, item=image_item)
+                finish(active, 'Image generation failed.', 'failed')
+            completed_turns[-1]['items'].insert(1, image_item)
         elif prompt in ('tool', 'unknown'):
             tool_turn = active
             send({'id': 'tool-call' if prompt == 'tool' else 'unknown-call',

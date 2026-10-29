@@ -267,7 +267,7 @@ actor CodexClient {
                     await self?.receive(packet, epoch: token)
                 }
                 await self?.disconnected(token, error: .serverClosed)
-            } catch { await self?.disconnected(token, error: .invalidResponse) }
+            } catch { await self?.disconnected(token, error: (error as? CodexAgentError) ?? .invalidResponse) }
         }
         let result = try await rpc("initialize", .object([
             "clientInfo": .object(["name": .string("mac_voice_companion"), "title": .string("Companion"), "version": .string("0.3.0")]),

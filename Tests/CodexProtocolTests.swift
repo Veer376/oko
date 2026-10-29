@@ -17,6 +17,30 @@ final class CodexProtocolTests: XCTestCase {
         XCTAssertEqual(packet.params?["delta"].string, "नमस्ते")
     }
 
+    func testImageSizedFramesRemainIntactAcrossChunksAndFollowingMessages() throws {
+        let image = try CodexPacket(method: "item/completed", params: .object([
+            "item": .object(["id": .string("generated"), "type": .string("imageGeneration"),
+                "result": .string(String(repeating: "A", count: 3_000_000)), "savedPath": .string("/tmp/generated.png")])
+        ])).framed()
+        let following = try CodexPacket(id: .integer(9), result: .object([:])).framed()
+        let bytes = image + following
+        var framer = CodexLineFramer(), frames: [Data] = []
+        for offset in stride(from: 0, to: bytes.count, by: 8191) {
+            frames += try framer.append(bytes.subdata(in: offset..<min(bytes.count, offset + 8191)))
+        }
+        XCTAssertTrue(framer.pending.isEmpty)
+        XCTAssertEqual(frames.count, 2)
+        XCTAssertEqual(try JSONDecoder().decode(CodexPacket.self, from: frames[0]).params?["item"]["result"].string?.count, 3_000_000)
+        XCTAssertEqual(try JSONDecoder().decode(CodexPacket.self, from: frames[1]).id, .integer(9))
+    }
+
+    func testFramingLimitAppliesPerMessageAtExactBoundary() throws {
+        var framer = CodexLineFramer(limit: 3)
+        XCTAssertEqual(try framer.append(Data("abc\ndef\ngh".utf8)).map { String(decoding: $0, as: UTF8.self) }, ["abc", "def"])
+        XCTAssertEqual(try framer.append(Data("i\n\n".utf8)).map { String(decoding: $0, as: UTF8.self) }, ["ghi"])
+        XCTAssertTrue(framer.pending.isEmpty)
+    }
+
     func testResponseAndStringIDServerRequestAreDistinguished() throws {
         let response = CodexPacket(id: .integer(4), result: .object(["thread": .object(["id": .string("thread-1")])]))
         let request = CodexPacket(id: .string("approval-8"), method: "item/commandExecution/requestApproval", params: .object([:]))
@@ -35,8 +59,14 @@ final class CodexProtocolTests: XCTestCase {
     }
 
     func testOversizedLineFailsInsteadOfGrowingWithoutLimit() {
-        var framer = CodexLineFramer()
-        XCTAssertThrowsError(try framer.append(Data(repeating: 65, count: CodexLineFramer.maximumLineLength + 1)))
+        var framer = CodexLineFramer(limit: 32)
+        XCTAssertThrowsError(try framer.append(Data(repeating: 65, count: 33))) {
+            XCTAssertEqual($0 as? CodexAgentError, .responseTooLarge)
+        }
+        var complete = CodexLineFramer(limit: 32)
+        XCTAssertThrowsError(try complete.append(Data(repeating: 65, count: 33) + Data([10]))) {
+            XCTAssertEqual($0 as? CodexAgentError, .responseTooLarge)
+        }
     }
 
     func testNullResultRemainsDistinctFromMissingResultAndInvalidIDsFail() throws {

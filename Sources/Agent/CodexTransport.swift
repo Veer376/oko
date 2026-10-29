@@ -71,7 +71,8 @@ private final class CodexProcessIO: @unchecked Sendable {
                             guard framer.pending.isEmpty else { throw CodexAgentError.invalidResponse }
                             pair.continuation.finish()
                         } catch {
-                            diagnostics?.emit("framingFailed", subsystem: .process, context: processContext, details: .init(outcome: .failed))
+                            diagnostics?.emit("framingFailed", subsystem: .process, context: processContext,
+                                              details: .init(outcome: .failed, byteCount: framer.pending.count))
                             pair.continuation.finish(throwing: error)
                         }
                         try? output.close()

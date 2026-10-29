@@ -86,3 +86,9 @@ There is currently no Companion-owned durable memory store, extractor or compact
 ## Verification
 
 The comment-only source edits passed 85 focused instruction/client/conversation/protocol tests. The preceding combined development tree passed 512 XCTest cases across fresh test hosts and 14 Python cases; that broader result predates these comments. No model prompt text, permissions, signing identity or installed running app was changed by this walkthrough. Live provider and hardware behavior are separate acceptance evidence.
+
+## Image responses and transport bounds
+
+App Server image-generation completion items include an inline encoded `result` as well as an optional `savedPath`. Companion frames individual JSON messages up to 64 MiB, including image-bearing history pages. It scans only newly received bytes for delimiters, retains the finite limit and reports a distinct oversized-response error. Framing diagnostics record buffered byte count without recording image content. The timeline projects `savedPath` into the existing image attachment/preview card instead of copying inline base64 into visible text.
+
+The old 2 MiB bound could disconnect a successful image generation and its later history reload. Losing the native resource-owning session then made terminal cleanup unverifiable and blocked further execution. Accepting supported image responses preserves that session so subsequent requests and explicit worker retirement can complete normally. This does not weaken the fail-closed rule for genuinely lost sessions or failed terminal cleanup.

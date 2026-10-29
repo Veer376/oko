@@ -276,7 +276,7 @@ extension CodexAgentError {
         case .executableMissing: .codexNotInstalled
         case .launchFailed: .codexLaunchFailed
         case .serverClosed: .codexClosed
-        case .invalidResponse: .codexInvalidResponse
+        case .invalidResponse, .responseTooLarge: .codexInvalidResponse
         case .timedOut: .codexTimeout
         case .turnFailed: .codexFailed
         case .interrupted: .codexInterrupted

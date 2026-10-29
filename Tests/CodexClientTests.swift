@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 import XCTest
 @testable import MacVoiceCompanion
 
@@ -979,6 +980,45 @@ final class CodexClientTests: XCTestCase {
         let result = try await client.run(prompt: "wrong-turn", threadID: nil) { _ in }
         XCTAssertEqual(result.0, "current text")
         await client.close()
+    }
+
+    func testLargeGeneratedImageHistoryAndNextRequestKeepResourceSessionUsable() async throws {
+        let client = CodexClient(settings: settings()), events = CodexTestEvents()
+        let generated = try await client.run(prompt: "large-image", threadID: nil) { await events.record($0) }
+        XCTAssertEqual(generated.0, "Image saved.")
+        let received = await events.events
+        let rows = received.compactMap { event -> CodexTimelineItem? in
+            if case .item(let turn, let item, true) = event { return CodexTimelineProjection.item(item, turnID: turn) }
+            return nil
+        }
+        let image = try XCTUnwrap(rows.first { $0.tool?.family == "imageGeneration" })
+        let attachment = try XCTUnwrap(image.attachments.first)
+        let preview = try await SidePanelImageData.load(URL(fileURLWithPath: attachment.path), pixelLimit: 800)
+        XCTAssertNotNil(NSImage(data: preview))
+        XCTAssertEqual(image.tool?.result, .string(attachment.path), "Inline base64 must not become visible tool text")
+        let firstPID = try await client.configuration()["fixturePID"]
+        let history = try await client.readHistory(threadID: generated.1)
+        XCTAssertEqual(history.first { $0.tool?.family == "imageGeneration" }?.attachments.first?.path, attachment.path)
+        let next = try await client.run(prompt: "after-image", threadID: generated.1) { _ in }
+        XCTAssertEqual(next.0, "answer after-image")
+        let nextPID = try await client.configuration()["fixturePID"]
+        XCTAssertEqual(nextPID, firstPID)
+        try await client.retirePermissions()
+        let restarted = try await client.run(prompt: "after-retirement", threadID: generated.1) { _ in }
+        XCTAssertEqual(restarted.0, "answer after-retirement")
+        try await client.retirePermissions()
+    }
+
+    func testImageToolFailureAllowsNextRequestAndConfirmedRetirement() async throws {
+        let client = CodexClient(settings: settings())
+        do { _ = try await client.run(prompt: "failed-image", threadID: nil) { _ in }; XCTFail("Expected image failure") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .turnFailed("The Codex turn failed. Review its history before retrying actions.")) }
+        let next = try await client.run(prompt: "after-failure", threadID: "fixture-thread") { _ in }
+        XCTAssertEqual(next.0, "answer after-failure")
+        try await client.retirePermissions()
+        let restarted = try await client.run(prompt: "after-retirement", threadID: "fixture-thread") { _ in }
+        XCTAssertEqual(restarted.0, "answer after-retirement")
+        try await client.retirePermissions()
     }
 
     func testEOFUnblocksTurnButUnconfirmedCommandCleanupSurvivesReconnect() async throws {
