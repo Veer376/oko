@@ -3,14 +3,22 @@ import AppKit
 import SwiftUI
 
 public enum IslandDesignTokens {
-    public static let canvas = adaptive("canvas", 0xF7F8FA, 0x111216, 0xF7F8FA, 0x111216)
-    public static let surface = adaptive("surface", 0xFFFFFF, 0x191B21, 0xFFFFFF, 0x191B21)
-    public static let text = adaptive("text", 0x1B1D23, 0xECEEF4, 0x1B1D23, 0xECEEF4)
-    public static let secondary = adaptive("secondary", 0x626979, 0xA7ACBA, 0x434957, 0xD5D9E5)
-    public static let border = adaptive("border", 0xDEE1E8, 0x323641, 0x747B8B, 0x8C94A6)
-    public static let accent = adaptive("accent", 0x5B5CEB, 0xA5A7FF, 0x5B5CEB, 0xA5A7FF)
-    public static let tint = adaptive("tint", 0xECEEF4, 0x242731, 0xECEEF4, 0x242731)
-    public static let warning = adaptive("warning", 0xAD392D, 0xFFAD9F, 0xAD392D, 0xFFAD9F)
+    public static let canvas = adaptive("canvas", 0xFEFEFE, 0x101113, 0xFEFEFE, 0x101113)
+    public static let surface = adaptive("surface", 0xFFFFFF, 0x1B1C20, 0xFFFFFF, 0x1B1C20)
+    public static let text = adaptive("text", 0x17181B, 0xF6F6F7, 0x17181B, 0xF6F6F7)
+    public static let secondary = adaptive("secondary", 0x63666D, 0xB0B2B8, 0x454951, 0xD1D4DD)
+    public static let border = adaptive("border", 0xDDDFE5, 0x35363C, 0x8B929F, 0x7C8496)
+    public static let accent = adaptive("accent", 0x244AEE, 0x6385FF, 0x244AEE, 0x6385FF)
+    public static let tint = adaptive("tint", 0xF3F4F6, 0x202125, 0xF3F4F6, 0x202125)
+    public static let warning = adaptive("warning", 0xA3630C, 0xEBA74D, 0xA3630C, 0xEBA74D)
+    public static let line = adaptive("line", 0xE9EAEE, 0x292A30, 0xB6BAC3, 0x535968)
+    public static let error = adaptive("error", 0xBE3441, 0xFF7785, 0xBE3441, 0xFF7785)
+    public static let success = adaptive("success", 0x247246, 0x71D69A, 0x247246, 0x71D69A)
+    public static let faint = adaptive("faint", 0x777B84, 0x90949F, 0x555B67, 0xBCC2CE)
+    public static let controlFill = adaptive("controlFill", 0xE9EBF0, 0x303239, 0xE9EBF0, 0x303239)
+    public static let composerTop = adaptive("composerTop", 0xFFFFFF, 0x25262C, 0xFFFFFF, 0x25262C)
+    public static let composerBottom = adaptive("composerBottom", 0xF3F4F8, 0x1B1C21, 0xF3F4F8, 0x1B1C21)
+    public static let glassTop = adaptive("glassTop", 0xF6F7FB, 0x383C45, 0xF6F7FB, 0x383C45)
     public static let space4: CGFloat = 4
     public static let space8: CGFloat = 8
     public static let space12: CGFloat = 12
@@ -21,12 +29,12 @@ public enum IslandDesignTokens {
     public static let body: CGFloat = 14
     public static let caption: CGFloat = 12
     public static let label: CGFloat = 12
-    public static let heading: CGFloat = 20
+    public static let heading: CGFloat = 21
     public static let inset: CGFloat = 20
     public static let control: CGFloat = 32
-    public static let radius: CGFloat = 18
+    public static let radius: CGFloat = 22
     public static let cardRadius: CGFloat = 12
-    public static let controlRadius: CGFloat = 8
+    public static let controlRadius: CGFloat = 9
     public static let feedback: TimeInterval = 0.16
     public static let expansion: TimeInterval = 0.32
     private static func adaptive(_ name: String, _ light: UInt32, _ dark: UInt32, _ highLight: UInt32, _ highDark: UInt32) -> NSColor {

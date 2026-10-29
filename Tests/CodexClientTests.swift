@@ -26,6 +26,82 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testQuestionRequestsUseNativeRPCForBothBlockingModes() async throws {
+        for prompt in ["question", "question-optional"] {
+            let conversation = UUID()
+            let client = CodexClient(settings: settings(), questionRequest: { params, context in
+                XCTAssertEqual(context.conversationID, conversation)
+                XCTAssertEqual(params["isBlocking"], .bool(prompt == "question"))
+                return .object(["answers": .object(["destination": .object(["answers": .array([.string("Local")])])])])
+            })
+            let result = try await client.run(prompt: prompt, threadID: nil, conversationID: conversation) { _ in }
+            XCTAssertTrue(result.0.contains("Local"))
+            await client.close()
+        }
+    }
+
+    @MainActor
+    func testThreeQuestionsHoldOriginalRPCInBothModesAndNeverSendAnotherInput() async throws {
+        for prompt in ["question-three", "question-three-blocking"] {
+            let store = InteractionRequestStore()
+            let client = CodexClient(settings: settings(), questionRequest: { params, context in
+                await store.request(params, context: context)
+            })
+            var returned = false
+            let run = Task {
+                let result = try await client.run(prompt: prompt, threadID: nil, conversationID: UUID()) { _ in }
+                returned = true
+                return result
+            }
+            defer { run.cancel() }
+            for _ in 0..<1000 {
+                if store.latest != nil { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let request = try XCTUnwrap(store.latest)
+            XCTAssertEqual(request.questions.map(\.id), ["first", "second", "third"])
+            try await Task.sleep(for: .milliseconds(30))
+            XCTAssertFalse(returned)
+            XCTAssertTrue(store.hasBlocking)
+            for question in request.questions { store.update(request.id, question: question.id, answer: "Reply " + question.id) }
+            XCTAssertFalse(returned)
+            store.submit(request.id)
+            let result = try await run.value
+            let response = try JSONDecoder().decode(CodexJSON.self, from: Data(result.0.utf8))
+            for question in request.questions {
+                XCTAssertEqual(response["answers"][question.id]["answers"], .array([.string("Reply " + question.id)]))
+            }
+            let requests = try await client.configuration()["requests"].array
+            XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 1)
+            XCTAssertFalse(requests.contains { $0["method"].string == "turn/steer" })
+            XCTAssertTrue(store.pending.isEmpty)
+            await client.close()
+        }
+    }
+
+    @MainActor
+    func testClosingClientRetiresPendingNativeQuestionAndRejectsLateInput() async throws {
+        let store = InteractionRequestStore()
+        let client = CodexClient(settings: settings(), questionRequest: { params, context in
+            await store.request(params, context: context)
+        })
+        let run = Task { try await client.run(prompt: "question-three", threadID: nil, conversationID: UUID()) { _ in } }
+        defer { run.cancel() }
+        for _ in 0..<1000 {
+            if store.latest != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let id = try XCTUnwrap(store.latest?.id)
+        await client.close()
+        do { _ = try await run.value; XCTFail("Closing cannot finish a pending question successfully") }
+        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        for _ in 0..<1000 { if store.pending.isEmpty { break }; await Task.yield() }
+        XCTAssertTrue(store.pending.isEmpty)
+        store.update(id, question: "first", answer: "Late")
+        store.submit(id)
+        XCTAssertTrue(store.pending.isEmpty)
+    }
+
     func testPreAcknowledgementCommentaryReachesNarrationWithoutEnteringFinalAnswer() async throws {
         let client = CodexClient(settings: settings()), events = CodexTestEvents()
         let result = try await client.run(prompt: "early-commentary", threadID: nil) { await events.record($0) }

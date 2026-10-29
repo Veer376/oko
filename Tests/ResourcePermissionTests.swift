@@ -47,6 +47,23 @@ final class ResourcePermissionTests: XCTestCase {
         (snapshot.profileEntries + snapshot.protectedEntries).contains { $0["path"]["path"].string == path && $0["access"].string == access }
     }
 
+    func testNewestPermissionCanResolveBeforeOlderRequest() async throws {
+        let (root, _, file) = try fixture(), store = store(root)
+        let older = try request(file, context: context())
+        let newer = try request(file, context: context())
+        let first = Task { await store.request(older) }
+        await awaitPending(store)
+        let second = Task { await store.request(newer) }
+        await awaitPending(store, count: 2)
+        XCTAssertEqual(store.interactions.latest?.id, newer.id)
+        store.resolve(newer.id, decision: .notNow)
+        let response = await second.value
+        XCTAssertEqual(response, .denied(.userDeclined))
+        XCTAssertEqual(store.interactions.latest?.id, older.id)
+        store.cancel()
+        _ = await first.value
+    }
+
     func testChatGrantSurvivesSnapshotsButDoesNotPersistOrReachAnotherChat() async throws {
         let (root, _, file) = try fixture(), store = store(root), ctx = context()
         let req = try request(file, context: ctx)
@@ -199,19 +216,19 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertTrue(store.grants.isEmpty)
     }
 
-    func testFIFOOnlyDisplayedRequestCanBeApproved() async throws {
+    func testNewestOnlyDisplayedRequestCanBeApproved() async throws {
         let (root, folder, file) = try fixture(), store = store(root), ctx = context()
         let first = try request(file, context: ctx), second = try request(folder, access: .write, context: ctx)
         let firstOperation = Task { await store.request(first).nativeResponse }
         await awaitPending(store)
         let secondOperation = Task { await store.request(second).nativeResponse }
         await awaitPending(store, count: 2)
-        store.resolve(second.id, decision: .always)
+        store.resolve(first.id, decision: .always)
         XCTAssertTrue(store.grants.isEmpty)
-        store.resolve(first.id, decision: .notNow)
-        _ = await firstOperation.value
-        store.resolve(second.id, decision: .thisChat)
-        let result = await secondOperation.value
+        store.resolve(second.id, decision: .notNow)
+        _ = await secondOperation.value
+        store.resolve(first.id, decision: .thisChat)
+        let result = await firstOperation.value
         XCTAssertNotEqual(result, ResourcePermissionRequest.deniedResponse)
         XCTAssertEqual(store.grants.count, 1)
     }
@@ -373,9 +390,11 @@ final class ResourcePermissionTests: XCTestCase {
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: folder)
         let store = store(root, protected: [authority])
         let first = try request(folder, context: ctx), stale = try request(alias, context: ctx)
-        let firstOperation = Task { await store.request(first).nativeResponse }
-        await awaitPending(store)
+        // The valid folder request is newest; its grant must still revalidate
+        // the older covered request after its symlink changes.
         let staleOperation = Task { await store.request(stale).nativeResponse }
+        await awaitPending(store)
+        let firstOperation = Task { await store.request(first).nativeResponse }
         await awaitPending(store, count: 2)
         try FileManager.default.removeItem(at: alias)
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: authority)

@@ -6,6 +6,7 @@ import MVCIslandCore
 @MainActor
 struct SidePanelActions {
     var onSend: () -> Void = {}
+    var onToggleComposerVoice: () -> Void = {}
     var onAddContext: () -> Void = {}
     var onAddScreenshot: () -> Void = {}
     var onContextAccessibility: () -> Void = {}
@@ -37,6 +38,7 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var voice = VoiceDisplay()
     @Published private(set) var voiceScene: SceneEvidence?
     @Published private(set) var voiceContext: CodexAttachment?
+    @Published var interactions: InteractionRequestStore?
     @Published private(set) var pendingPermissions: [PendingResourcePermission] = []
     @Published private(set) var permissionGrants: [ResourcePermissionGrant] = []
     @Published private(set) var permissionError: String?

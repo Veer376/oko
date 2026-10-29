@@ -43,16 +43,16 @@ final class CompanionIntegrationTests: XCTestCase {
         XCTAssertEqual(phase(agent: .init(phase: .completed), playing: false, busy: false), .completed)
     }
     func testPermissionWaitingTakesPriorityOverSpeechAndRemainsStoppable() {
-        let request = IslandPermissionRequest(id: "access", title: "Downloads", detail: "Read files")
+        let request = IslandInteractionRequest(id: "access", title: "Downloads", detail: "Read files")
         let snapshot = CompanionActivityProjection.snapshot(id: "request", revision: 1, voice: .init(), voiceRelevant: false,
-            agent: .init(phase: .awaitingApproval), speechPlaying: true, speechBusy: true, preparingSubmission: false,
-            preview: "Earlier response", permissionRequest: request)
-        XCTAssertEqual(snapshot.phase, .awaitingApproval)
-        XCTAssertEqual(snapshot.permissionRequest, request)
+            agent: .init(phase: .awaitingInput), speechPlaying: true, speechBusy: true, preparingSubmission: false,
+            preview: "Earlier response", requestPrompt: request)
+        XCTAssertEqual(snapshot.phase, .awaitingInput)
+        XCTAssertEqual(snapshot.requestPrompt, request)
         XCTAssertTrue(snapshot.canStop)
         let stopping = CompanionActivityProjection.snapshot(id: "request", revision: 2, voice: .init(), voiceRelevant: false,
             agent: .init(phase: .stopping), speechPlaying: false, speechBusy: false, preparingSubmission: false,
-            preview: "", permissionRequest: request)
+            preview: "", requestPrompt: request)
         XCTAssertEqual(stopping.phase, .stopping)
     }
     func testPermissionRepaintsDoNotRestartAttentionBurst() async {
@@ -60,19 +60,20 @@ final class CompanionIntegrationTests: XCTestCase {
         let controller = MVCIslandController(eventSource: source) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }
         await settle()
-        let request = IslandPermissionRequest(id: "access", title: "Downloads", detail: "Read files")
+        let request = IslandInteractionRequest(id: "access", title: "Downloads", detail: "Read files")
         func publish() {
-            source.publish(id: "request", voice: .init(), voiceRelevant: false, agent: .init(phase: .awaitingApproval),
+            source.publish(id: "request", voice: .init(), voiceRelevant: false, agent: .init(phase: .awaitingInput),
                 speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "", captureActive: false,
-                speechWarning: nil, permissionRequest: request)
+                speechWarning: nil, requestPrompt: request)
         }
         publish(); await settle()
-        XCTAssertEqual(controller.state.attention?.title, "Access needed")
+        XCTAssertEqual(controller.state.attention?.title, request.title)
+        XCTAssertEqual(controller.state.presentation, .attention)
         let token = controller.state.attentionToken
         for _ in 0..<5 { publish() }
         await settle()
         XCTAssertEqual(controller.state.attentionToken, token)
-        XCTAssertEqual(controller.state.snapshot.permissionRequest, request)
+        XCTAssertEqual(controller.state.snapshot.requestPrompt, request)
     }
     func testAgentIdentitySurvivesQueuedRequestsAndVoiceHandoff() {
         let active = UUID(), queued = UUID(), invocation = UUID()

@@ -59,6 +59,7 @@ enum CodexClientEvent: Sendable {
 private struct CodexMessageAccumulator {
     var text = ""
     var phase: String?
+    var asynchronous = false
 }
 
 private struct CodexTurnAccumulator {
@@ -74,7 +75,7 @@ private struct CodexTurnAccumulator {
         messages[id] = message
     }
     var finalText: String {
-        order.compactMap { messages[$0] }.filter { $0.phase != "commentary" }
+        order.compactMap { messages[$0] }.filter { $0.phase != "commentary" && !$0.asynchronous }
             .map(\.text).joined(separator: "\n\n")
     }
 }
@@ -114,6 +115,7 @@ actor CodexClient {
     private let diagnostics: DiagnosticStore?
     private var aliases: [String: UUID] = [:]
     private let requestDeadline: Double
+    private let questionRequest: @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON
     private let permissionRequest: @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult
     private var resourceConfigurationReady = false
     private var epoch: UUID?
@@ -155,6 +157,7 @@ actor CodexClient {
     init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
          requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
          permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) },
+         questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) },
          discoverLocalModels: @escaping @Sendable () async throws -> [OllamaLocalModel] = { try await OllamaLocalCatalog.discover() },
          verifyProxyModel: @escaping @Sendable (CodexProxyConfiguration, String) async throws -> Void = { try await $0.requireModel($1) }) {
         self.settings = settings; self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
@@ -162,6 +165,7 @@ actor CodexClient {
         self.requestDeadline = requestDeadline
         self.extraSkillRoots = extraSkillRoots
         self.permissionRequest = permissionRequest
+        self.questionRequest = questionRequest
         self.verifyProxyModel = verifyProxyModel
         self.discoverLocalModels = discoverLocalModels
     }
@@ -894,7 +898,7 @@ actor CodexClient {
             }
             bucket.update(itemID, text: delta, phase: nil, append: true)
             active?.buckets[turn] = bucket
-            if active?.turn == turn, active?.drainingEvents == false, bucket.messages[itemID]?.phase != "commentary" { await active?.event(.text(delta)) }
+            if active?.turn == turn, active?.drainingEvents == false, bucket.messages[itemID]?.phase != "commentary", bucket.messages[itemID]?.asynchronous != true { await active?.event(.text(delta)) }
         case "item/commandExecution/outputDelta", "item/fileChange/outputDelta", "item/plan/delta", "item/mcpToolCall/progress", "item/reasoning/summaryTextDelta":
             let kind: String
             switch method {
@@ -919,6 +923,7 @@ actor CodexClient {
                     diagnostics?.content(item["text"].string ?? "", kind: .agentFinal, context: context)
                 }
                 bucket.update(itemID, text: item["text"].string ?? "", phase: item["phase"].string, append: false)
+                bucket.messages[itemID]?.asynchronous = item["delivery"] == .string("async")
                 active?.buckets[turn] = bucket
             } else if method == "item/started", let type = item["type"].string, type != "userMessage" {
                 active?.buckets[turn] = bucket
@@ -972,7 +977,15 @@ actor CodexClient {
         if method == "item/tool/call" { toolTrace?.emit("toolReceived", operation: .tool, outcome: .started) }
         serverTasks[id] = Task { [weak self, tools, diagnostics] in
             let response: CodexPacket
-            if method == "item/permissions/requestApproval" {
+            if method == "item/tool/requestUserInput" {
+                do {
+                    guard let self, let thread, params["threadId"].string == thread, let turn, let runID, let conversationID else { throw CodexAgentError.interrupted }
+                    try await self.authorizeTool(epoch: token, runID: runID, thread: thread, turn: turn)
+                    let result = await self.questionRequest(params, .init(conversationID: conversationID, runID: runID, threadID: thread, turnID: turn, connectionID: token))
+                    try await self.authorizeTool(epoch: token, runID: runID, thread: thread, turn: turn)
+                    response = .init(id: id, result: result)
+                } catch { response = .init(id: id, result: .object(["answers": .object([:])])) }
+            } else if method == "item/permissions/requestApproval" {
                 do {
                     guard let self, resourceMode,
                           let thread, params["threadId"].string == thread, let turn, let runID,

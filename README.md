@@ -1,6 +1,6 @@
 # Mac Voice Companion
 
-Status: this worktree replaces the cursor pill and compact chat with a native notch activity surface and **one resizable conversation panel**. The panel includes General, Voice, Access and Diagnostics settings. Shared neutral/periwinkle tokens replace Paper & Ink styling. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
+Status: this worktree replaces the cursor pill and compact chat with a native notch activity surface and **one resizable conversation panel**. The panel includes General, Voice, Access and Diagnostics settings. The panel uses crisp neutral/cobalt tokens, floating glass action groups, shared attachment capsules and inline Settings. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
 
 ## Purpose
 
@@ -56,6 +56,8 @@ The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen.
 - Clicking opens/focuses the panel; Control–Space toggles it. Voice never opens or focuses it. Hiding presentation preserves work, playback and the draft.
 - The panel starts at 440 × 620 points, resizes from 360–640 points wide and remembers size/position per display. Only its header drags the window. The gear opens settings over the same editor and reading position.
 - Notchless Macs use a stationary top-center activity surface while active and for event notifications; it hides while idle. There is no cursor-follow fallback.
+
+The composer microphone dictates into the existing draft; clicking its waveform finishes capture without submitting. The global talk shortcut retains its existing send-on-completion behavior. See [the panel presence contract](docs/PANEL_PRESENCE.md).
 
 System appearance is the default, with explicit Light/Dark choices. Portable values live in [Design/tokens.json](Design/tokens.json); the deterministic generator produces native values and matching [CSS variables](Design/companion.css). Website work and character animation assets are deferred.
 

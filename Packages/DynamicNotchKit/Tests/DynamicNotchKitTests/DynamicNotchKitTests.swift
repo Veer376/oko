@@ -105,6 +105,11 @@ final class DynamicNotchKitTests: XCTestCase {
     func testOverlayCannotTakeKeyboardFocusAndAvoidsScreenSaverLevel() {
         let panel = DynamicNotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         XCTAssertFalse(panel.canBecomeKey); XCTAssertFalse(panel.canBecomeMain)
+        panel.allowsRequestKeyboardFocus = true
+        XCTAssertTrue(panel.canBecomeKey)
+        XCTAssertFalse(panel.isKeyWindow) // capability alone never activates the window
+        panel.allowsRequestKeyboardFocus = false
+        XCTAssertFalse(panel.canBecomeKey)
         XCTAssertFalse(panel.isOpaque); XCTAssertTrue(panel.acceptsMouseMovedEvents)
         XCTAssertEqual(panel.level, .statusBar)
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))

@@ -45,7 +45,7 @@ final class ResourcePermissionCoordinatorTests: XCTestCase {
         await wait { worker.prompts.count == 1 }
         let request = try permission(resource, coordinator: coordinator)
         let result = Task { await store.request(request).nativeResponse }
-        await wait { coordinator.display.phase == .awaitingApproval }
+        await wait { coordinator.display.phase == .awaitingInput }
         worker.delta?("Checking remaining files")
         await wait { coordinator.display.answer == "Checking remaining files" }
         XCTAssertTrue(coordinator.display.phase.isRunning)

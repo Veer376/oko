@@ -9,7 +9,7 @@ enum DiagnosticOutcome: String, Codable, Sendable {
     case started, completed, rejected, cancelled, failed, timedOut, discarded, incomplete, dropped
 }
 enum DiagnosticPhase: String, Codable, Sendable {
-    case idle, demo, preparing, listening, finalizing, ready, failed, connecting, working, awaitingApproval, stopping
+    case idle, demo, preparing, listening, finalizing, ready, failed, connecting, working, awaitingInput, stopping
     case interrupted, completed, buffering, playing, draining, cancelled
 }
 
@@ -67,10 +67,22 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var expanded: Bool?
     var audio: AudioCaptureDiagnostic?
     var composer: ComposerLayoutDiagnostic?
+    var panelLayout: PanelLayoutDiagnostic?
     var observedElapsedMS: Int?
     var codex: CodexLatencyDiagnostic?
     var control: ControlExecutionDiagnostic?
     var computerUse: ComputerUseExecutionDiagnostic?
+}
+
+/// Numeric native layout facts only; no message, draft or provider content.
+struct PanelLayoutDiagnostic: Codable, Sendable, Equatable {
+    let rawCount: Int
+    let renderedCount: Int
+    let loading: Bool
+    let viewportWidth: Double
+    let viewportHeight: Double
+    let settingsPresented: Bool
+    let greetingVisible: Bool
 }
 
 /// Fixed operation labels and validated failure metadata only. JS, MCP frames,

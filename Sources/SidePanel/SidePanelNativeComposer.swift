@@ -43,6 +43,8 @@ struct SidePanelNativeComposer: NSViewRepresentable {
     let onImage: (Data) -> Void
     let onHeight: (CGFloat) -> Void
     var isEditable = true
+    var acceptsFocus = true
+    var onFocusChanged: (Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView {
@@ -60,7 +62,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         view.font = .systemFont(ofSize: SidePanelTokens.composerSize)
         view.textColor = SidePanelTokens.ink
         view.insertionPointColor = SidePanelTokens.accent
-        view.textContainerInset = .zero
+        view.textContainerInset = NSSize(width: 0, height: 7)
         view.textContainer?.lineFragmentPadding = 0
         view.isVerticallyResizable = true
         view.isHorizontallyResizable = false
@@ -75,16 +77,22 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         guard let view = scroll.documentView as? ComposerTextView else { return }
         context.coordinator.parent = self
         context.coordinator.configure(view)
-        view.isEditable = isEditable
-        view.isSelectable = true
+        view.allowsEditorFocus = acceptsFocus
+        view.isEditable = isEditable && acceptsFocus
+        view.isSelectable = acceptsFocus
+        view.onFocusChanged = onFocusChanged
+        if !acceptsFocus, view.window?.firstResponder === view { view.window?.makeFirstResponder(nil) }
         context.coordinator.synchronizeText(view)
         view.textColor = SidePanelTokens.ink
-        if context.coordinator.lastFocus != focusRequest {
+        if acceptsFocus && context.coordinator.lastFocus != focusRequest {
             context.coordinator.lastFocus = focusRequest
             // Hosting may update before the panel is ordered/key. Recheck its
             // actual visibility; hiding must not steal another window's input.
-            DispatchQueue.main.async { [weak view] in
-                guard let view, let window = view.window, window.isVisible, window.isKeyWindow else { return }
+            let request = focusRequest
+            DispatchQueue.main.async { [weak view, weak coordinator = context.coordinator] in
+                guard let view, let coordinator, coordinator.parent.acceptsFocus,
+                      coordinator.parent.focusRequest == request, coordinator.lastFocus == request,
+                      let window = view.window, window.isVisible, window.isKeyWindow else { return }
                 window.makeFirstResponder(view)
             }
         }
@@ -112,6 +120,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             measure(view)
         }
         func configure(_ view: ComposerTextView) {
+            view.onWidthChanged = { [weak self] view in self?.measure(view) }
             view.onSend = { [weak self] in self?.parent.onSend() }
             view.onFiles = { [weak self] in self?.parent.onFiles($0) }
             view.onImage = { [weak self] in self?.parent.onImage($0) }
@@ -145,7 +154,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             }
             manager.ensureLayout(for: container)
             let height = min(SidePanelTokens.composerMaximumHeight,
-                max(SidePanelTokens.composerMinimumHeight, ceil(manager.usedRect(for: container).height)))
+                max(SidePanelTokens.composerMinimumHeight, ceil(manager.usedRect(for: container).height + view.textContainerInset.height * 2)))
             guard height.isFinite else { return }
             let changed = lastScheduledHeight != height
             if observe {
@@ -170,6 +179,32 @@ struct SidePanelNativeComposer: NSViewRepresentable {
 
 @MainActor
 final class ComposerTextView: NSTextView {
+    var onFocusChanged: (Bool) -> Void = { _ in }
+    var onWidthChanged: (ComposerTextView) -> Void = { _ in }
+    var allowsEditorFocus = true
+    override var acceptsFirstResponder: Bool { allowsEditorFocus && super.acceptsFirstResponder }
+    override var canBecomeKeyView: Bool { allowsEditorFocus && super.canBecomeKeyView }
+    override func setFrameSize(_ newSize: NSSize) {
+        let oldWidth = frame.width
+        super.setFrameSize(newSize)
+        if newSize.width > 0, abs(oldWidth - newSize.width) >= 0.5 { onWidthChanged(self) }
+    }
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { DispatchQueue.main.async { [weak self] in
+            guard let self, self.window?.firstResponder === self else { return }
+            self.onFocusChanged(true)
+        } }
+        return accepted
+    }
+    override func resignFirstResponder() -> Bool {
+        let accepted = super.resignFirstResponder()
+        if accepted { DispatchQueue.main.async { [weak self] in
+            guard let self, self.window?.firstResponder !== self else { return }
+            self.onFocusChanged(false)
+        } }
+        return accepted
+    }
     var onSend: () -> Void = {}
     var onCommandKey: (UInt16) -> Bool = { _ in false }
     var onFiles: ([URL]) -> Void = { _ in }

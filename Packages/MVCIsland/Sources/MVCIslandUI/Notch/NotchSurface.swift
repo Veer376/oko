@@ -43,6 +43,8 @@ final class NotchSurface {
         notch.dismiss()
     }
 
+    func setRequestKeyboardFocus(_ allowed: Bool) { notch.setRequestKeyboardFocus(allowed) }
+
     func updatePointerLocation(_ point: CGPoint) { notch.updatePointerLocation(point) }
 
     var visibleFrame: CGRect? { notch.visibleFrame }

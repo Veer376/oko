@@ -17,8 +17,9 @@ final class NativePanelIntegrationTests: XCTestCase {
                   text: "Message \(index): A long conversation preserves reading position across settings and hiding.")
         }), agent: .init())
         let defaults = UserDefaults(suiteName: "NativePanel." + UUID().uuidString)!
+        let settingsCoordinator = AppCoordinator()
         let controller = SidePanelController(composer: composer, actions: .init(), presentation: presentation, defaults: defaults,
-                                             settingsContent: { AnyView(CompanionSettingsView(coordinator: AppCoordinator())) })
+                                             settingsContent: { AnyView(CompanionSettingsView(coordinator: settingsCoordinator)) })
         defer { controller.hide() }
         controller.show(focusComposer: false)
         let window = try XCTUnwrap(controller.nativeWindow())
@@ -39,7 +40,9 @@ final class NativePanelIntegrationTests: XCTestCase {
         XCTAssertLessThanOrEqual(window.maxSize.height, visible.height - 32)
         presentation.settingsPresented = true
         await settle(window.contentView)
-        XCTAssertNotNil(window.attachedSheet, "Settings must attach to the existing conversation panel")
+        XCTAssertNil(window.attachedSheet, "Settings occupies the same panel content plane")
+        XCTAssertTrue(descendants(of: NSTextView.self, in: root).contains(where: { $0 === editor }))
+        XCTAssertEqual(window.frame, frame)
         presentation.settingsPresented = false
         await settle(window.contentView)
         XCTAssertEqual(scroll.contentView.bounds.origin, readingPosition)
@@ -55,7 +58,111 @@ final class NativePanelIntegrationTests: XCTestCase {
             XCTAssertLessThanOrEqual(window.maxSize.height, visible.height - 32)
         }
         XCTAssertEqual(window.frame, frame)
+        for _ in 0..<3 {
+            controller.show(focusComposer: true)
+            await settle(root)
+            XCTAssertTrue(window.isKeyWindow, "Explicit composer focus should make this fixture panel key")
+            XCTAssertTrue(window.firstResponder === editor)
+            presentation.settingsPresented = true
+            await settle(root)
+            XCTAssertNil(window.attachedSheet)
+            XCTAssertFalse(window.firstResponder === editor, "The hidden chat editor cannot keep keyboard focus in Settings")
+            XCTAssertFalse(editor.acceptsFirstResponder, "Settings excludes the mounted editor from keyboard focus")
+            XCTAssertFalse(editor.canBecomeKeyView, "Tab navigation cannot return to the hidden editor")
+            XCTAssertEqual(scroll.contentView.bounds.origin, readingPosition)
+            presentation.settingsPresented = false
+            await settle(root)
+            XCTAssertTrue(window.firstResponder === editor, "Back restores focus to the same native editor")
+            XCTAssertTrue(editor.acceptsFirstResponder)
+            XCTAssertEqual(composer.text, "A draft that must survive")
+            XCTAssertEqual(scroll.contentView.bounds.origin, readingPosition)
+            XCTAssertEqual(window.frame, frame)
+        }
         XCTAssertFalse(presentation.settingsPresented)
+    }
+    func testFreshControllerFirstOpenShowsEmptyGreetingWithMountedSettings() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let presentation = SidePanelPresentation()
+        presentation.activity = .init(greeting: "Hi Aryaveer, how can I help you?")
+        let coordinator = AppCoordinator()
+        let suite = "NativePanel.FirstOpen." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let controller = SidePanelController(composer: .init(), actions: .init(), presentation: presentation,
+            defaults: defaults, settingsContent: {
+                AnyView(CompanionSettingsView(coordinator: coordinator,
+                    permissionSnapshot: .init(microphone: .denied, screen: .denied, accessibility: .denied),
+                    applicationSnapshot: []))
+            })
+        defer { controller.hide() }
+        // Production creates its NSPanel with a zero content rect, mounts both
+        // content planes, then assigns the remembered size on first show.
+        controller.show(focusComposer: false)
+        let panel = try XCTUnwrap(controller.nativeWindow())
+        let root = try XCTUnwrap(panel.contentView)
+        await settle(root)
+        let probe = try XCTUnwrap(descendants(of: SidePanelScrollProbe.self, in: root).first)
+        let scroll = try XCTUnwrap(probe.enclosingScrollView)
+        XCTAssertFalse(presentation.settingsPresented)
+        XCTAssertGreaterThan(scroll.contentView.bounds.height, 128)
+        assertTranscriptContentVisible(in: root, viewport: scroll)
+    }
+
+    func testEmptyConversationAfterHistoryKeepsGreetingVisible() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let composer = SidePanelComposerModel()
+        let presentation = SidePanelPresentation()
+        presentation.activity = .init(greeting: "Hi Aryaveer, how can I help you?")
+        presentation.update(timeline: .init(items: (0..<30).map { index in
+            .init(id: "empty-transition-\(index)", itemID: "empty-transition-\(index)", kind: .assistant,
+                  text: "History message \(index). A conversation long enough to scroll before starting again.")
+        }, conversationID: UUID()), agent: .init())
+        let host = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation,
+                                                        actions: .init(), onClose: {}))
+        let panel = NSPanel(contentRect: CGRect(x: 0, y: 0, width: 586, height: 772),
+                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false; host.sizingOptions = []
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 586, height: 772))
+        host.frame = container.bounds; host.autoresizingMask = [.width, .height]
+        container.addSubview(host); panel.contentView = container; panel.orderFrontRegardless()
+        defer { panel.orderOut(nil); panel.contentView = nil }
+        await settle(host)
+        let scroll = try XCTUnwrap(descendants(of: NSScrollView.self, in: host).max {
+            ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0)
+        })
+        if let document = scroll.documentView {
+            scroll.contentView.scroll(to: CGPoint(x: 0, y: max(0, document.frame.height - scroll.contentView.bounds.height)))
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
+        var emptyTimeline = CodexTimelineSnapshot(conversationID: UUID())
+        presentation.update(timeline: emptyTimeline, agent: .init())
+        await settle(host)
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/evidence/panel-presence-2026-10-29")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+            .write(to: directory.appendingPathComponent("transition-to-empty-586-dark.png"))
+        XCTAssertGreaterThan(scroll.contentView.bounds.height, 128)
+        XCTAssertLessThanOrEqual(scroll.contentView.bounds.origin.y, 1, "An empty chat has no stale history scroll offset")
+        assertTranscriptContentVisible(in: host, viewport: scroll)
+
+        // History hydration can change only isLoading while both item arrays
+        // remain empty. That transition must still mount the empty state.
+        emptyTimeline.isLoading = true
+        presentation.update(timeline: emptyTimeline, agent: .init())
+        await settle(host)
+        assertTranscriptContentVisible(in: host, viewport: scroll)
+        emptyTimeline.isLoading = false
+        presentation.update(timeline: emptyTimeline, agent: .init())
+        await settle(host)
+        let hydratedBitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: hydratedBitmap)
+        try XCTUnwrap(hydratedBitmap.representation(using: .png, properties: [:]))
+            .write(to: directory.appendingPathComponent("loading-to-empty-586-dark.png"))
+        assertTranscriptContentVisible(in: host, viewport: scroll)
+        XCTAssertLessThanOrEqual(scroll.contentView.bounds.origin.y, 1, "Loading-only completion must not retain a stale history scroll offset")
     }
     func testErrorContentDoesNotResizeConversationWindow() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
@@ -73,6 +180,38 @@ final class NativePanelIntegrationTests: XCTestCase {
         await settle(window.contentView)
         XCTAssertEqual(window.frame, frame, "Conversation content cannot dictate the native window size")
     }
+    func testNativeComposerRemeasuresWrappingWhenWidthChangesWithoutReplacingEditor() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let model = SidePanelComposerModel()
+        model.text = "A draft remains in the same native text view when the panel becomes narrow. The line wrapping must update its measured composer height without another keystroke."
+        var heights = [CGFloat]()
+        let parent = SidePanelNativeComposer(text: Binding(get: { model.text }, set: { model.text = $0 }),
+            focusRequest: UUID(), commandsVisible: false, onSend: {}, onMoveCommand: { _ in },
+            onChooseCommand: {}, onDismissCommands: {}, onFiles: { _ in }, onImage: { _ in },
+            onHeight: { heights.append($0) })
+        let panel = NSPanel(contentRect: CGRect(x: 0, y: 0, width: 520, height: 140),
+            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: parent); host.sizingOptions = []
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 520, height: 140))
+        host.frame = container.bounds; container.addSubview(host); panel.contentView = container
+        panel.orderFrontRegardless()
+        defer { panel.orderOut(nil); panel.contentView = nil }
+        await settle(host)
+        let editor = try XCTUnwrap(descendants(of: ComposerTextView.self, in: host).first)
+        let wideHeight = try XCTUnwrap(heights.last)
+        host.setFrameSize(CGSize(width: 240, height: 140))
+        await settle(host)
+        let narrowHeight = try XCTUnwrap(heights.last)
+        XCTAssertGreaterThan(narrowHeight, wideHeight, "A width change must remeasure wrapping without new input")
+        XCTAssertLessThanOrEqual(narrowHeight, SidePanelTokens.composerMaximumHeight)
+        XCTAssertTrue(descendants(of: ComposerTextView.self, in: host).first === editor)
+        host.setFrameSize(CGSize(width: 520, height: 140))
+        await settle(host)
+        XCTAssertEqual(heights.last, wideHeight)
+        XCTAssertEqual(editor.string, model.text)
+    }
+
     func testPanelGeometryClampsDetachedDisplaysAndRemembersUserSize() {
         let visible = CGRect(x: -1440, y: -200, width: 1440, height: 900)
         let offscreen = CGRect(x: 7000, y: -8000, width: 900, height: 1200)
@@ -86,7 +225,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testNativeVisualFixtures() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/notch-panel")
+            .appendingPathComponent("docs/evidence/panel-presence-2026-10-29/legacy-native-fixtures")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let fixtureRoot = FileManager.default.temporaryDirectory.appendingPathComponent("PanelVisual." + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: fixtureRoot) }
@@ -246,7 +385,7 @@ final class NativePanelIntegrationTests: XCTestCase {
                 try await Task.sleep(for: .milliseconds(650))
                 let view = try XCTUnwrap(shell.windowController?.window?.contentView)
                 view.layoutSubtreeIfNeeded()
-                let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
                 view.cacheDisplay(in: view.bounds, to: bitmap)
                 let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
                 try data.write(to: directory.appendingPathComponent("native-island-\(expanded ? "expanded" : "compact")-\(hovered ? "hover" : "rest").png"))
@@ -272,6 +411,145 @@ final class NativePanelIntegrationTests: XCTestCase {
             try await render(view, size: CGSize(width: 440, height: 620), appearance: appearance, to: directory.appendingPathComponent("\(name).png"))
         }
     }
+    /// Actual AppKit/SwiftUI views, isolated from microphone, speech, agent and
+    /// account services. Fixture projections affect rendering only.
+    func testPresenceNativeVisualFixtures() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/evidence/panel-presence-2026-10-29")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let fixtureRoot = FileManager.default.temporaryDirectory.appendingPathComponent("PresenceVisual." + UUID().uuidString)
+        try FileManager.default.createDirectory(at: fixtureRoot, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: fixtureRoot) }
+        let documentURL = fixtureRoot.appendingPathComponent("Launch plan.md")
+        try Data("# Launch plan\nFriday requires approval. The estimate exceeds budget by $2,400.".utf8).write(to: documentURL)
+        let settingsCoordinator = AppCoordinator()
+        let scenarios = ["empty", "conversation", "code", "long-answer", "context", "working", "working-direction", "listening", "queue-error", "slash", "long-identities"] +
+            CompanionSettingsView.Section.allCases.map { "settings-" + $0.rawValue.lowercased() }
+        var rendered = [String]()
+        for (theme, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            for width in [360, 440, 640] {
+                for scenario in scenarios {
+                    let fixture = try await presenceFixture(scenario, directory: fixtureRoot, document: documentURL)
+                    let section = CompanionSettingsView.Section.allCases.first { scenario == "settings-" + $0.rawValue.lowercased() } ?? .general
+                    let view = NSHostingView(rootView: SidePanelView(composer: fixture.composer, presentation: fixture.presentation,
+                        actions: .init(), onClose: {}, settingsContent: {
+                            AnyView(CompanionSettingsView(coordinator: settingsCoordinator, initialSection: section,
+                                permissionSnapshot: .init(microphone: .allowed, screen: .allowed, accessibility: .allowed),
+                                applicationSnapshot: ["com.apple.Safari", "com.apple.TextEdit"]))
+                        }))
+                    let filename = "\(scenario)-\(width)-\(theme).png"
+                    try await render(view, size: CGSize(width: width, height: 620), appearance: appearance, to: directory.appendingPathComponent(filename))
+                    rendered.append(filename)
+                    if scenario == "long-answer", width == 440, theme == "dark" {
+                        let filename = "long-answer-bottom-440-dark.png"
+                        try await render(view, size: CGSize(width: width, height: 620), appearance: appearance,
+                                         to: directory.appendingPathComponent(filename), scrollToBottom: true)
+                        rendered.append(filename)
+                    }
+                }
+            }
+        }
+        for (name, appearance) in [("named-accessibility-appearance-dark", NSAppearance.Name.accessibilityHighContrastDarkAqua),
+                                   ("named-accessibility-appearance-light", .accessibilityHighContrastAqua)] {
+            let fixture = try await presenceFixture("conversation", directory: fixtureRoot, document: documentURL)
+            let view = NSHostingView(rootView: SidePanelView(composer: fixture.composer, presentation: fixture.presentation, actions: .init(), onClose: {}))
+            let filename = "\(name)-440.png"
+            try await render(view, size: CGSize(width: 440, height: 620), appearance: appearance, to: directory.appendingPathComponent(filename))
+            rendered.append(filename)
+        }
+        for scenario in ["slash", "listening"] {
+            let fixture = try await presenceFixture(scenario, directory: fixtureRoot, document: documentURL)
+            let view = NSHostingView(rootView: SidePanelView(composer: fixture.composer, presentation: fixture.presentation, actions: .init(), onClose: {}))
+            let filename = "short-height-\(scenario)-360-dark.png"
+            try await render(view, size: CGSize(width: 360, height: 360), appearance: .darkAqua, to: directory.appendingPathComponent(filename))
+            rendered.append(filename)
+        }
+        let manifest: [String: Any] = ["date": "2026-10-29", "kind": "native deterministic fixtures", "files": rendered.sorted(),
+                                       "hardware": "No microphone, playback, network, account or installed-app actions",
+                                       "accessibility": [
+                                        "systemReduceMotion": NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+                                        "systemReduceTransparency": NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency,
+                                        "systemIncreaseContrast": NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+                                        "namedAppearanceCoverage": "Named accessibility appearances only; token contrast follows the actual OS preference",
+                                        "enabledModeTrials": "Pending when the corresponding system preference is false; fixtures do not alter OS accessibility settings"
+                                       ]]
+        try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys]).write(to: directory.appendingPathComponent("manifest.json"))
+        XCTAssertEqual(rendered.count, scenarios.count * 6 + 5)
+    }
+
+    private func presenceFixture(_ scenario: String, directory: URL, document: URL) async throws -> (composer: SidePanelComposerModel, presentation: SidePanelPresentation) {
+        let composer = SidePanelComposerModel(store: AttachmentStore(root: directory.appendingPathComponent(UUID().uuidString)))
+        let presentation = SidePanelPresentation(); presentation.visible = true
+        presentation.activity = .init(greeting: "What’s on your mind?")
+        var timeline = CodexTimelineSnapshot()
+        timeline.workspace = "/fixture/Scratch"
+        if scenario == "empty" { timeline.chats = [.init(id: UUID(), workspace: "/fixture/Scratch", preview: "launch plan review", updatedAt: Date(timeIntervalSince1970: 1800000000))] }
+        if scenario == "empty" || scenario.hasPrefix("settings-") {
+            presentation.update(timeline: timeline, agent: .init())
+            presentation.settingsPresented = scenario.hasPrefix("settings-")
+            return (composer, presentation)
+        }
+        let user = CodexTimelineItem(id: "user", turnID: "turn", itemID: "user", kind: .user,
+            text: "Summarize this document and flag what needs my attention.")
+        var answer = CodexTimelineItem(id: "answer", turnID: "turn", itemID: "answer", kind: .assistant,
+            text: "Two things need your attention.\n\n- **Launch date.** Friday is proposed, but approval is still pending.\n\n- **Budget.** The estimate is $2,400 above the approved amount.\n\nEverything else is on track.", status: "completed")
+        if scenario == "code" {
+            answer.text = "## A quieter surface. A sharper focus.\n\nKeep the content neutral. Let the active control carry the color.\n\n```swift\nButton(action: send) {\n    Image(systemName: \"arrow.up\")\n}\n.buttonStyle(SignalButtonStyle())\n```\n\n| Surface | Purpose |\n| --- | --- |\n| Notch | Live activity |\n| Panel | Full conversation |\n\nहिन्दी and English remain readable together."
+        }
+        if scenario == "long-answer" {
+            answer.text += String(repeating: "\n\nA long response remains selectable and readable while the same native editor keeps your draft. Inline `code`, **emphasis**, and [links](https://example.com) share the conversation measure.", count: 20)
+        }
+        timeline.items = [user, answer]
+        timeline.turns = [.init(id: "turn", status: "completed", durationMS: 8000)]
+        var agent = CodexAgentDisplay(phase: .completed)
+        if scenario == "context" {
+            await composer.stageFiles([document])
+            composer.text = "Keep the conclusion short."
+            composer.selectSkill(.init(name: "Review", path: "/fixture/skills/review", description: "Review the document"))
+            let target = SceneTarget(processID: 42, processLaunchedAt: .distantPast, bundleID: "com.apple.TextEdit",
+                application: "TextEdit", windowID: 1, title: "Project brief", bounds: CGRect(x: 0, y: 0, width: 800, height: 600))
+            let scene = SceneCaptureLease(target: .success(target), capturer: PanelVisualCapturer(),
+                store: .init(root: directory.appendingPathComponent("Scenes")), invokedAt: Date(timeIntervalSince1970: 1800000000))
+            composer.setScene(scene)
+            let evidence = await scene.resolve()
+            for _ in 0..<8 { await Task.yield() }
+            timeline.items[0].scene = evidence
+        }
+        if scenario.hasPrefix("working") {
+            if scenario == "working-direction" { composer.text = "Focus on the budget." }
+            timeline.items.removeLast()
+            timeline.items.append(.init(id: "tool", turnID: "turn", itemID: "tool", kind: .tool,
+                title: "Reading document", text: "Checking the launch date and budget.", status: "inProgress",
+                tool: .init(family: "commandExecution", arguments: .object(["command": .string("cat \"Launch plan.md\"")]), cwd: "/fixture/Scratch")))
+            timeline.turns[0].status = "inProgress"; timeline.turns[0].durationMS = nil
+            agent.phase = .working; presentation.canStop = true
+        }
+        if scenario == "queue-error" {
+            agent = .init(phase: .failed, error: "The connection was interrupted. Your draft is safe.", queuedQuestions: ["Check the next document"])
+            composer.text = "Preserve this draft."
+            await composer.stageFiles([directory.appendingPathComponent("missing-file.txt")])
+        }
+        if scenario == "listening" {
+            composer.text = "Keep my draft."
+            let id = UUID(); _ = composer.beginVoiceAppend(id)
+            composer.updateVoiceAppend(id, display: "And tell me who needs to approve it.")
+            presentation.updateVoice(.init(phase: .listening, transcript: "And tell me who needs to approve it.", signalLevel: 0.65, microphoneActive: true))
+            presentation.activity = .init(phase: .listening, title: "Listening", inputLevel: 0.65, microphoneActive: true, canStop: true)
+            presentation.canStop = true
+        }
+        if scenario == "long-identities" {
+            timeline.workspace = "/fixture/A very long workspace name that must fit within the floating toolbar"
+            let longFile = directory.appendingPathComponent("Quarterly launch approval and detailed budget review notes.md")
+            try Data("Fixture attachment".utf8).write(to: longFile)
+            await composer.stageFiles([longFile])
+            composer.text = "Keep this draft."
+        }
+        if scenario == "slash" { composer.text = "/" }
+        presentation.update(timeline: timeline, agent: agent)
+        return (composer, presentation)
+    }
+
     private func render<V: View>(_ view: NSHostingView<V>, size: CGSize, appearance: NSAppearance.Name, to url: URL, scrollToBottom: Bool = false) async throws {
         let panel = NSPanel(contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isReleasedWhenClosed = false; panel.appearance = NSAppearance(named: appearance)
@@ -297,6 +575,15 @@ final class NativePanelIntegrationTests: XCTestCase {
             scroll.contentView.scroll(to: CGPoint(x: 0, y: y)); scroll.reflectScrolledClipView(scroll.contentView)
             await settle(view)
         }
+        if url.lastPathComponent.hasPrefix("long-identities-") {
+            let scrolls = descendants(of: NSScrollView.self, in: view)
+            XCTAssertGreaterThanOrEqual(scrolls.count, 2)
+            for scroll in scrolls where scroll.bounds.width > 0 {
+                let frame = scroll.convert(scroll.bounds, to: view)
+                XCTAssertGreaterThanOrEqual(frame.minX, -1, "Long identities must not push native content outside the panel")
+                XCTAssertLessThanOrEqual(frame.maxX, size.width + 1, "Long identities must not widen native content beyond the panel")
+            }
+        }
         let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
         view.cacheDisplay(in: view.bounds, to: bitmap)
         let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
@@ -305,6 +592,37 @@ final class NativePanelIntegrationTests: XCTestCase {
         XCTAssertEqual(view.bounds.width, size.width)
         XCTAssertEqual(view.bounds.height, size.height)
     }
+    /// SwiftUI's virtual text objects do not reliably conform to the public
+    /// NSAccessibility protocol in-process. Inspect the actual reading pixels
+    /// instead: an empty/loading fixture must contain high-contrast foreground
+    /// content, not only the background fade. No exact font/pixel baseline.
+    private func assertTranscriptContentVisible(in host: NSView, viewport: NSScrollView,
+                                               file: StaticString = #filePath, line: UInt = #line) {
+        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else {
+            XCTFail("Native bitmap unavailable", file: file, line: line); return
+        }
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        let region = viewport.convert(viewport.bounds, to: host).insetBy(dx: 8, dy: 8)
+        let sx = CGFloat(bitmap.pixelsWide) / host.bounds.width
+        let sy = CGFloat(bitmap.pixelsHigh) / host.bounds.height
+        var background = NSColor.clear
+        host.effectiveAppearance.performAsCurrentDrawingAppearance {
+            background = SidePanelTokens.canvas.usingColorSpace(.sRGB) ?? .clear
+        }
+        var foregroundPixels = 0
+        for y in 0..<bitmap.pixelsHigh {
+            let nativeY = host.isFlipped ? CGFloat(y) / sy : host.bounds.height - CGFloat(y) / sy
+            guard nativeY >= region.minY, nativeY <= region.maxY else { continue }
+            for x in stride(from: max(0, Int(region.minX * sx)), to: min(bitmap.pixelsWide, Int(region.maxX * sx)), by: 2) {
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                let contrast = abs(color.redComponent - background.redComponent) +
+                    abs(color.greenComponent - background.greenComponent) + abs(color.blueComponent - background.blueComponent)
+                if contrast > 1 { foregroundPixels += 1 }
+            }
+        }
+        XCTAssertGreaterThan(foregroundPixels, 40, "The reading viewport must render empty/loading content", file: file, line: line)
+    }
+
     private func descendants<T: NSView>(of type: T.Type, in view: NSView?) -> [T] {
         guard let view else { return [] }
         return ((view as? T).map { [$0] } ?? []) + view.subviews.flatMap { descendants(of: type, in: $0) }

@@ -95,41 +95,31 @@ struct SidePanelAttachmentCard: View {
     var onPreview: @MainActor (SidePanelPreview) -> Void
     var onRemove: (() -> Void)?
     var onAccessibility: (() -> Void)? = nil
-    @State private var expanded = false
     private var available: Bool { FileManager.default.fileExists(atPath: attachment.path) }
+    private var metadata: String {
+        if attachment.context?.axStatus == "permissionDenied" { return "Access required" }
+        if !available { return "Unavailable" }
+        if attachment.context != nil { return "Context" }
+        let extensionName = URL(fileURLWithPath: attachment.path).pathExtension.uppercased()
+        return extensionName.isEmpty ? (attachment.kind == .image ? "Image" : "File") : extensionName
+    }
+    private var detail: String {
+        let status = !available ? "Preview expired/unavailable" : attachment.context?.summary ?? (attachment.kind == .image ? "Image · attached pixels" : "File · path reference")
+        return attachment.name + "\n" + status + "\n" + attachment.createdAt.formatted(date: .abbreviated, time: .shortened)
+    }
     var body: some View {
-        VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
-            HStack(spacing: SidePanelTokens.smallGap) {
-                Button { expanded.toggle() } label: {
-                    HStack(spacing: SidePanelTokens.smallGap) {
-                        if attachment.kind == .image, available {
-                            SidePanelImageView(url: URL(fileURLWithPath: attachment.path))
-                                .frame(width: SidePanelTokens.controlSize, height: SidePanelTokens.controlSize).clipped()
-                        } else { Image(systemName: attachment.kind == .image ? "photo" : "doc") }
-                        Text(attachment.name).font(SidePanelTokens.label).lineLimit(1)
-                        Image(systemName: expanded ? "chevron.down" : "chevron.right").font(SidePanelTokens.caption)
-                    }
-                }.buttonStyle(CompanionIconButtonStyle()).help("Attachment details").accessibilityLabel("Attachment details: \(attachment.name)")
-                if let onRemove {
-                    Button(action: onRemove) { Image(systemName: "xmark") }
-                        .buttonStyle(CompanionIconButtonStyle()).help("Remove attachment").accessibilityLabel("Remove attachment: \(attachment.name)")
-                }
-            }
-            if expanded {
-                Text(!available ? "Preview expired/unavailable" : attachment.context?.summary ?? (attachment.kind == .image ? "Image · attached pixels" : "File · path reference"))
-                    .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                if attachment.context?.axStatus == "permissionDenied", let onAccessibility {
-                    Button("Accessibility settings…", action: onAccessibility)
-                }
-                Text(attachment.createdAt.formatted(date: .abbreviated, time: .shortened)).font(SidePanelTokens.caption)
-                Button { onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image, context: attachment.context)) }
-                    label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                    .buttonStyle(CompanionIconButtonStyle()).help("Open preview").accessibilityLabel("Open attachment preview").disabled(!available && attachment.context == nil)
+        SidePanelCapsule(title: attachment.name, metadata: metadata,
+            icon: attachment.context != nil ? "macwindow" : attachment.kind == .image ? "photo" : "doc.text",
+            imageURL: attachment.kind == .image && available ? URL(fileURLWithPath: attachment.path) : nil,
+            onOpen: available || attachment.context != nil ? {
+                onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image, context: attachment.context))
+            } : nil,
+            onRemove: onRemove, detail: detail)
+        .contextMenu {
+            if attachment.context?.axStatus == "permissionDenied", let onAccessibility {
+                Button("Accessibility settings…", systemImage: "hand.raised", action: onAccessibility)
             }
         }
-        .padding(SidePanelTokens.smallGap)
-        .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius).stroke(Color(nsColor: SidePanelTokens.line)))
     }
 }
 
@@ -139,51 +129,30 @@ struct SidePanelSceneCard: View {
     var onRefresh: (() -> Void)?
     var onRemove: (() -> Void)?
     var onAllow: (() -> Void)?
-    @State private var expanded = false
     var body: some View {
-        VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
+        Group {
             switch scene {
             case .captured(let snapshot):
-                DisclosureGroup(isExpanded: $expanded) {
-                    Button {
-                        onPreview(.init(path: snapshot.imagePath, title: snapshot.target.title, isImage: true))
-                    } label: { HStack(spacing: SidePanelTokens.gap) {
-                        SidePanelImageView(url: URL(fileURLWithPath: snapshot.imagePath))
-                            .frame(width: SidePanelTokens.thumbnailHeight, height: SidePanelTokens.thumbnailHeight)
-                        VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
-                            Text(snapshot.target.application).font(SidePanelTokens.label)
-                            Text(snapshot.target.title).font(SidePanelTokens.caption).lineLimit(2)
-                            Text("Captured " + snapshot.capturedAt.formatted(date: .abbreviated, time: .shortened))
-                                .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                            Text("\(snapshot.imageWidth) × \(snapshot.imageHeight) · snapshot")
-                                .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                        }
-                        Spacer(minLength: 0)
-                    } }.buttonStyle(CompanionIconButtonStyle()).accessibilityLabel("Preview captured window: \(snapshot.target.application), \(snapshot.target.title)")
-                } label: {
-                    HStack(spacing: SidePanelTokens.smallGap) {
-                        SidePanelImageView(url: URL(fileURLWithPath: snapshot.imagePath))
-                            .frame(width: SidePanelTokens.controlSize, height: SidePanelTokens.controlSize).clipped()
-                        Text(snapshot.target.application).font(SidePanelTokens.label).lineLimit(1)
-                    }
-                }
-            case .unavailable(_, _, _, let reason):
-                Label(reason.message, systemImage: "macwindow.badge.plus")
-                    .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                if reason == .permissionDenied, let onAllow {
-                    Button("Allow Screen Recording…", action: onAllow).font(SidePanelTokens.caption)
-                }
-            }
-            if onRefresh != nil || onRemove != nil {
-                HStack(spacing: SidePanelTokens.gap) {
-                    if let onRefresh { Button(action: onRefresh) { Image(systemName: "arrow.clockwise") }.buttonStyle(CompanionIconButtonStyle()).help("Refresh window context").accessibilityLabel("Refresh window context") }
-                    if let onRemove { Button(action: onRemove) { Image(systemName: "xmark") }.buttonStyle(CompanionIconButtonStyle()).help("Remove window context").accessibilityLabel("Remove window context") }
-                }.font(SidePanelTokens.caption).buttonStyle(CompanionIconButtonStyle())
+                SidePanelCapsule(title: snapshot.target.application, metadata: "Context", icon: "macwindow",
+                    imageURL: URL(fileURLWithPath: snapshot.imagePath),
+                    onOpen: { onPreview(.init(path: snapshot.imagePath, title: snapshot.target.title, isImage: true)) },
+                    onRemove: onRemove,
+                    detail: snapshot.target.application + " · " + snapshot.target.title + "\nCaptured " + snapshot.capturedAt.formatted(date: .abbreviated, time: .shortened) + "\n\(snapshot.imageWidth) × \(snapshot.imageHeight) · snapshot",
+                    openLabel: "Preview captured window: \(snapshot.target.application), \(snapshot.target.title)")
+            case .unavailable(_, _, let target, let reason):
+                SidePanelCapsule(title: target?.application ?? "Window context",
+                    metadata: reason == .permissionDenied ? "Access required" : "Unavailable", icon: "macwindow",
+                    onOpen: reason == .permissionDenied ? onAllow : nil,
+                    onRemove: onRemove, detail: reason.message,
+                    openLabel: reason == .permissionDenied ? "Allow Screen Recording for window context" : nil)
             }
         }
-        .padding(SidePanelTokens.smallGap)
-        .background(Color(nsColor: SidePanelTokens.tint), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
-        .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius).stroke(Color(nsColor: SidePanelTokens.line)))
+        .contextMenu {
+            if case .unavailable(_, _, _, .permissionDenied) = scene, let onAllow {
+                Button("Allow Screen Recording…", systemImage: "hand.raised", action: onAllow)
+            }
+            if let onRefresh { Button("Refresh window context", systemImage: "arrow.clockwise", action: onRefresh) }
+        }
     }
 }
 

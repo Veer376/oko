@@ -28,6 +28,7 @@ final class DynamicNotchPanel: NSPanel {
         self.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
     }
 
-    override var canBecomeKey: Bool { false }
+    var allowsRequestKeyboardFocus = false
+    override var canBecomeKey: Bool { allowsRequestKeyboardFocus }
     override var canBecomeMain: Bool { false }
 }

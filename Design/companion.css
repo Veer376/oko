@@ -2,23 +2,31 @@
 :root {
   color-scheme: light dark;
   --companion-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --companion-canvas: light-dark(#F7F8FA, #111216);
-  --companion-surface: light-dark(#FFFFFF, #191B21);
-  --companion-text: light-dark(#1B1D23, #ECEEF4);
-  --companion-secondary: light-dark(#626979, #A7ACBA);
-  --companion-border: light-dark(#DEE1E8, #323641);
-  --companion-accent: light-dark(#5B5CEB, #A5A7FF);
-  --companion-tint: light-dark(#ECEEF4, #242731);
-  --companion-warning: light-dark(#AD392D, #FFAD9F);
+  --companion-canvas: light-dark(#FEFEFE, #101113);
+  --companion-surface: light-dark(#FFFFFF, #1B1C20);
+  --companion-text: light-dark(#17181B, #F6F6F7);
+  --companion-secondary: light-dark(#63666D, #B0B2B8);
+  --companion-border: light-dark(#DDDFE5, #35363C);
+  --companion-accent: light-dark(#244AEE, #6385FF);
+  --companion-tint: light-dark(#F3F4F6, #202125);
+  --companion-warning: light-dark(#A3630C, #EBA74D);
+  --companion-line: light-dark(#E9EAEE, #292A30);
+  --companion-error: light-dark(#BE3441, #FF7785);
+  --companion-success: light-dark(#247246, #71D69A);
+  --companion-faint: light-dark(#777B84, #90949F);
+  --companion-controlFill: light-dark(#E9EBF0, #303239);
+  --companion-composerTop: light-dark(#FFFFFF, #25262C);
+  --companion-composerBottom: light-dark(#F3F4F8, #1B1C21);
+  --companion-glassTop: light-dark(#F6F7FB, #383C45);
   --companion-body: 14px;
   --companion-caption: 12px;
   --companion-label: 12px;
-  --companion-heading: 20px;
+  --companion-heading: 21px;
   --companion-inset: 20px;
   --companion-control: 32px;
-  --companion-radius: 18px;
+  --companion-radius: 22px;
   --companion-cardRadius: 12px;
-  --companion-controlRadius: 8px;
+  --companion-controlRadius: 9px;
   --companion-space-4: 4px;
   --companion-space-8: 8px;
   --companion-space-12: 12px;
@@ -33,8 +41,10 @@
 [data-companion-theme="dark"] { color-scheme: dark; }
 @media (prefers-contrast: more) {
   :root {
-    --companion-secondary: light-dark(#434957, #D5D9E5);
-    --companion-border: light-dark(#747B8B, #8C94A6);
+    --companion-secondary: light-dark(#454951, #D1D4DD);
+    --companion-border: light-dark(#8B929F, #7C8496);
+    --companion-line: light-dark(#B6BAC3, #535968);
+    --companion-faint: light-dark(#555B67, #BCC2CE);
   }
 }
 @media (prefers-reduced-motion: reduce) {

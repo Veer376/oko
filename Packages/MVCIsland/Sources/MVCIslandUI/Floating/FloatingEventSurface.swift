@@ -4,10 +4,10 @@ import MVCIslandCore
 
 @MainActor
 final class FloatingEventSurface {
-    private let panel: NSPanel
+    private let panel: RequestFloatingPanel
     private let host: NSHostingView<FloatingEventView>
     init(controller: MVCIslandController) {
-        panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel = RequestFloatingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         host = NSHostingView(rootView: FloatingEventView(controller: controller))
         panel.contentView = host; panel.backgroundColor = .clear; panel.isOpaque = false
         panel.acceptsMouseMovedEvents = true
@@ -24,11 +24,20 @@ final class FloatingEventSurface {
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         panel.orderFrontRegardless()
     }
+    func setRequestKeyboardFocus(_ allowed: Bool) {
+        panel.allowsRequestKeyboardFocus = allowed
+        if allowed { panel.makeKey() } else if panel.isKeyWindow { panel.resignKey() }
+    }
     func hide() { panel.orderOut(nil) }
     func dismiss() {
         panel.orderOut(nil); panel.contentView = nil; panel.close()
     }
     var visibleFrame: CGRect? { panel.isVisible ? panel.frame : nil }
+}
+private final class RequestFloatingPanel: NSPanel {
+    var allowsRequestKeyboardFocus = false
+    override var canBecomeKey: Bool { allowsRequestKeyboardFocus }
+    override var canBecomeMain: Bool { false }
 }
 private struct FloatingEventView: View {
     @ObservedObject var controller: MVCIslandController

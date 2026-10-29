@@ -91,10 +91,11 @@ final class CodexAppServer: CodexRunning {
     private var diagnosticContext: DiagnosticContext?
     init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared,
          computerUse: ComputerUseBridge? = nil,
+         questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) },
          permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) }) {
         self.computerUse = computerUse
         client = CodexClient(settings: settings, tools: tools + (computerUse?.tools ?? []), diagnostics: diagnostics,
-                             permissionRequest: permissionRequest)
+                             permissionRequest: permissionRequest, questionRequest: questionRequest)
     }
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
     func revokeComputerControl() {
@@ -336,8 +337,11 @@ final class CodexAgentCoordinator {
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
         let bridge = computerUseConfiguration.map { ComputerUseBridge(configuration: $0) }
         self.computerUse = bridge
-        self.makeWorker = { next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics,
-            computerUse: bridge, permissionRequest: { [weak permissionStore] request in
+        self.makeWorker = { [weak permissionStore] next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics,
+            computerUse: bridge, questionRequest: { [weak permissionStore] params, context in
+                guard let store = permissionStore?.interactions else { return .object(["answers": .object([:])]) }
+                return await store.request(params, context: context)
+            }, permissionRequest: { [weak permissionStore] request in
                 guard let permissionStore else { return .denied(.cancelled) }
                 return await permissionStore.request(request)
             }) }
@@ -376,13 +380,14 @@ final class CodexAgentCoordinator {
     func permissionStateDidChange() {
         guard let permissionStore else { return }
         if display.phase.isRunning {
-            let waiting = permissionStore.pending.contains { $0.context.conversationID == conversation.id }
-            if waiting { display.phase = .awaitingApproval }
-            else if display.phase == .awaitingApproval { display.phase = .working }
+            let waiting = permissionStore.interactions.pending.contains { $0.conversationID == conversation.id && $0.blocking }
+            if waiting { display.phase = .awaitingInput }
+            else if display.phase == .awaitingInput { display.phase = .working }
         }
     }
 
     func revokeExecutionAccess() {
+        permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
         retireWorker(revokingPermissions: true)
         display.phase = .stopping
@@ -995,6 +1000,7 @@ final class CodexAgentCoordinator {
         recentDelta = ""
     }
     func interrupt() {
+        permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
         // Stop requests cancellation, not a resumable pause or rollback of tools.
         // Before dispatch we can retire locally; afterward the worker interrupts
@@ -1030,6 +1036,7 @@ final class CodexAgentCoordinator {
         }
     }
     private func retireWorker(revokingPermissions: Bool = false) {
+        permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
         workerPermissionRevision = nil
         cancelSteering()

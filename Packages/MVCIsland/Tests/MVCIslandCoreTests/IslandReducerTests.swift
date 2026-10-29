@@ -91,13 +91,13 @@ final class IslandReducerTests: XCTestCase {
         XCTAssertEqual(reduce(state: active, input: .interaction(.actionSelected(.stop))).effects, [.hostAction(.stop)])
     }
     func testPermissionWaitingSurvivesBurstExpiryAndHoverNeverApproves() {
-        let request = IslandPermissionRequest(id: "permission-a", title: "Downloads", detail: "Read files", count: 2)
+        let request = IslandInteractionRequest(id: "permission-a", title: "Downloads", detail: "Read files", count: 2)
         var state = reduce(state: .init(displayKind: .notchless), input: .agent(.snapshotChanged(.init(
-            id: "turn-a", revision: 1, phase: .awaitingApproval, canStop: true, permissionRequest: request)))).state
+            id: "turn-a", revision: 1, phase: .awaitingInput, canStop: true, requestPrompt: request)))).state
         state = reduce(state: state, input: event("access", context: "turn-a")).state
         state = reduce(state: state, input: .interaction(.attentionDeadlineReached(token: state.attentionToken!))).state
         XCTAssertEqual(state.presentation, .compact)
-        XCTAssertEqual(state.snapshot.permissionRequest, request)
+        XCTAssertEqual(state.snapshot.requestPrompt, request)
         let entered = reduce(state: state, input: .interaction(.pointerEntered))
         XCTAssertFalse(entered.effects.contains { if case .hostAction = $0 { true } else { false } })
         let expanded = reduce(state: entered.state, input: .interaction(.hoverDwellDeadlineReached(token: entered.state.dwellToken!)))
@@ -109,12 +109,38 @@ final class IslandReducerTests: XCTestCase {
         let decision = IslandHostAction.permissionDecision(requestID: "permission-a", choice: .thisChat)
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(decision))).effects.isEmpty)
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(.permissionDetails))).effects.isEmpty)
-        state.snapshot = .init(revision: 1, phase: .awaitingApproval, permissionRequest: .init(id: "permission-a", title: "Downloads", detail: "Read"))
+        state.snapshot = .init(revision: 1, phase: .awaitingInput, requestPrompt: .init(id: "permission-a", title: "Downloads", detail: "Read"))
         XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(decision))).effects, [.hostAction(decision)])
         let stale = IslandHostAction.permissionDecision(requestID: "permission-old", choice: .always)
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(stale))).effects.isEmpty)
         state.snapshot = .init(revision: 2, phase: .completed)
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(decision))).effects.isEmpty)
+    }
+    func testQuestionsUseExistingBurstThenHoverForBothBlockingModes() {
+        for blocking in [true, false] {
+            for kind in [IslandDisplayKind.physicalNotch, .notchless] {
+                let prompt = IslandInteractionRequest(id: "question", title: "Question", detail: "Where?", blocking: blocking)
+                let phase: AgentActivityPhase = blocking ? .awaitingInput : .working
+                var state = reduce(state: .init(displayKind: kind), input: .agent(.snapshotChanged(.init(
+                    id: "turn-a", revision: 1, phase: phase, requestPrompt: prompt)))).state
+                XCTAssertEqual(state.presentation, .compact, "Arrival never expands the form")
+                state = reduce(state: state, input: event("question", context: "turn-a")).state
+                XCTAssertEqual(state.presentation, .attention)
+                XCTAssertEqual(state.snapshot.phase, phase)
+                let expiry = state.attentionToken!
+                state = reduce(state: state, input: .interaction(.attentionDeadlineReached(token: expiry))).state
+                XCTAssertEqual(state.presentation, .compact)
+                XCTAssertEqual(state.snapshot.requestPrompt, prompt, "Burst expiry cannot dismiss the pending question")
+                state = reduce(state: state, input: .interaction(.pointerEntered)).state
+                let expanded = reduce(state: state, input: .interaction(.hoverDwellDeadlineReached(token: state.dwellToken!)))
+                XCTAssertEqual(expanded.state.presentation, .details)
+                XCTAssertTrue(expanded.effects.isEmpty, "Hover cannot answer or approve")
+                state = reduce(state: expanded.state, input: .interaction(.pointerExited)).state
+                state = reduce(state: state, input: .interaction(.hoverGraceDeadlineReached(token: state.exitToken!))).state
+                XCTAssertEqual(state.presentation, .compact)
+                XCTAssertEqual(state.snapshot.requestPrompt, prompt)
+            }
+        }
     }
     func testUntrustedDisplayValuesAreBounded() {
         let snapshot = IslandActivitySnapshot(title: String(repeating: "x", count: 1000), responsePreview: String(repeating: "y", count: 1000), inputLevel: .nan, queuedCount: -5)

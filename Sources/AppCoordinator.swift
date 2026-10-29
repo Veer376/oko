@@ -231,7 +231,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var isQuitting = false
     private let islandModel = CompanionIslandModel()
     private var islandInteractionID = UUID().uuidString
-    private lazy var island = MVCIslandController(eventSource: islandModel, responseContent: { [weak self] text in AnyView(CompanionNotchResponse(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) }) { [weak self] action in
+    private lazy var island = MVCIslandController(eventSource: islandModel, requestContent: { [weak self] id in
+        guard let self, let id = UUID(uuidString: id) else { return AnyView(EmptyView()) }
+        return AnyView(self.interactionCard(id, inNotch: true))
+    }, responseContent: { [weak self] text in AnyView(CompanionNotchResponse(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) }) { [weak self] action in
         switch action {
         case .openConversation: self?.expandConversation()
         case .stop: self?.stopAnswer()
@@ -272,6 +275,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var panelTimeline = CodexTimelineSnapshot()
     private lazy var panelActions = SidePanelActions(
         onSend: { [weak self] in self?.submitPanelDraft() },
+        onToggleComposerVoice: { [weak self] in self?.toggleComposerVoiceInput() },
         onAddContext: { [weak self] in self?.addPanelContext() },
         onAddScreenshot: { [weak self] in self?.addPanelScreenshot() },
         onContextAccessibility: { [weak self] in self?.showComputerUsePermissions() },
@@ -306,7 +310,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
-    private enum RecordingGesture { case shortcutPress, hold, toggle, manual }
+    private enum RecordingGesture { case shortcutPress, hold, toggle, manual, composer }
     @Published private var recordingGesture: RecordingGesture?
     /// Active capture, including latched/manual recording; not physical key state.
     var isRecordingHeld: Bool { recordingGesture != nil }
@@ -328,7 +332,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onWake: { [weak self] in self?.shortcut.start() }
     )
     private var captureLimitTask: Task<Void, Never>?
-    private var manualRecording: Bool { recordingGesture == .manual }
+    private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer }
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
             guard let self, self.recordingGesture == .shortcutPress else { return }
@@ -503,6 +507,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
     func testVoiceDisplay(_ display: VoiceDisplay) { receiveVoiceDisplay(display) }
     func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
+    var testPanelComposer: SidePanelComposerModel { panelComposer }
+    var testPanelPresentation: SidePanelPresentation { panelPresentation }
     #endif
 
     override init() {
@@ -582,6 +588,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
         let invocationID = UUID()
+        let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
         let instructions = CompanionInstructionContext.recording(shortcut: !manualRecording,
             panelVisible: sidePanel.isVisible, speechProvider: selectedSpeechProvider)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
@@ -596,7 +603,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         narrationPolicy.voiceInvoked(invocationID)
         panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
         islandInteractionID = invocationID.uuidString
-        if sidePanel.isVisible && !panelPresentation.settingsPresented { _ = panelComposer.beginVoiceAppend(invocationID) }
+        if gesture == .composer || (sidePanel.isVisible && !panelPresentation.settingsPresented) { _ = panelComposer.beginVoiceAppend(invocationID) }
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
@@ -609,7 +616,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         voice.setTrace(trace)
         voice.press()
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
-            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions)
+            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
         } else { context?.discard() }
         guard recordingGesture != nil else { return }
         captureLimitTask?.cancel()
@@ -665,6 +672,16 @@ final class AppCoordinator: NSObject, ObservableObject {
             shortcut.resetHeldState()
             beginRecording(.manual)
         }
+    }
+
+    /// A composer microphone records into the draft that existed at press.
+    /// Global shortcut/manual invocations retain their existing submission policy.
+    func toggleComposerVoiceInput() {
+        if isRecordingHeld { keyUp(); return }
+        guard !isQuitting, !panelPresentation.settingsPresented, panelComposer.canEdit,
+              voiceDisplay.phase != .finalizing, voiceSubmissionTask == nil else { return }
+        shortcut.resetHeldState()
+        beginRecording(.composer)
     }
 
     func retryShortcut() {
@@ -781,6 +798,15 @@ final class AppCoordinator: NSObject, ObservableObject {
                 if narrationPolicy.latestVoice == id {
                     voiceSubmissionTask = nil; panelPresentation.updateVoiceContext(nil); refreshOverlay()
                 }
+            }
+            if case .composerDraft(let draftID) = request.destination {
+                guard panelComposer.draftID == draftID else { return }
+                transferred = panelComposer.commitVoiceAppendToDraft(id, text: text, context: attachment)
+                if transferred {
+                    panelPresentation.setFocus(.none)
+                    if !panelPresentation.settingsPresented { panelPresentation.focusRequest = UUID() }
+                }
+                return
             }
             if panelComposer.voiceAppend?.invocationID == id {
                 let draftPreview = panelComposer.context, additional = panelComposer.additionalContext
@@ -922,9 +948,15 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func configurePermissions() {
+        permissionStore.interactions.isCurrent = { [weak self] context in self?.agent.isCurrentPermissionContext(context) == true }
+        permissionStore.interactions.onChange = { [weak self] in
+            self?.agent.permissionStateDidChange(); self?.refreshOverlay()
+        }
+        panelPresentation.interactions = permissionStore.interactions
         permissionStore.isContextCurrent = { [weak self] context in self?.agent.isCurrentPermissionContext(context) == true }
         permissionStore.onChange = { [weak self] in
             guard let self else { return }
+            permissionStore.interactions.syncPermissions(permissionStore.pending)
             agent.permissionStateDidChange()
             objectWillChange.send()
             refreshOverlay()
@@ -932,6 +964,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         permissionStore.onRevocation = { [weak self] in self?.agent.revokeExecutionAccess() }
     }
 
+    private func interactionCard(_ id: UUID, inNotch: Bool) -> some View {
+        InteractionRequestCard(store: permissionStore.interactions, id: id,
+            permissionDecision: { [weak self] in self?.permissionStore.resolve($0, decision: $1) },
+            beginEditing: { [weak self] in if inNotch { self?.island.focusRequestEditor(requestID: id.uuidString) } })
+    }
     private func showPermissionDetails() {
         sidePanel.show(focusComposer: false)
     }
@@ -1024,7 +1061,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .idle, .ready, .failed: break
         }
         switch agentDisplay.phase {
-        case .connecting, .working, .awaitingApproval, .stopping: return true
+        case .connecting, .working, .awaitingInput, .stopping: return true
         case .idle, .completed, .interrupted, .failed: return false
         }
     }
@@ -1061,7 +1098,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             work: content.work, worked: content.worked, canNavigate: canChangePanelConversation, greeting: greeting,
             inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : nil,
             automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id,
-            permissionRequest: pendingPermissions.first.map { .init(id: $0.id.uuidString, title: $0.title, detail: $0.detail, count: pendingPermissions.count) })
+            requestPrompt: permissionStore.interactions.latest.map { .init(id: $0.id.uuidString, title: $0.title, detail: $0.permission?.detail ?? $0.questions.first?.title ?? "", count: permissionStore.interactions.pending.count, blocking: $0.blocking) })
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
             running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible)
         if details != lastUIDiagnostic {

@@ -53,6 +53,9 @@ for line in sys.stdin:
     request = json.loads(line)
     method = request.get('method')
     if method is None:
+        if request.get('id') == 'question-request':
+            finish(tool_turn, json.dumps(request.get('result')))
+            continue
         if request.get('id') == 'resource-request':
             permission_replies.append(request.get('result'))
             request_log.append({'method': 'fixture/resourceResponse', 'params': request.get('result')})
@@ -267,6 +270,15 @@ for line in sys.stdin:
                   'method': 'item/tool/call' if prompt == 'tool' else 'future/unknown',
                   'params': {'threadId': 'fixture-thread', 'turnId': active, 'callId': 'call-1',
                              'tool': 'fixture', 'arguments': {'value': 42}}})
+        elif prompt in ('question', 'question-optional', 'question-three', 'question-three-blocking'):
+            tool_turn = active
+            send({'id': 'question-request', 'method': 'item/tool/requestUserInput',
+                  'params': {'threadId': current_thread, 'turnId': active, 'itemId': 'question-item',
+                             'isBlocking': prompt in ('question', 'question-three-blocking'), 'autoResolutionMs': 1,
+                             'questions': [{'id': question_id, 'header': 'Destination', 'question': 'Where?',
+                                            'isOther': True, 'isSecret': False,
+                                            'options': [{'label': 'Local', 'description': 'Save locally'}]}
+                                           for question_id in (['first', 'second', 'third'] if prompt.startswith('question-three') else ['destination'])]}})
         elif prompt in ('resource', 'resource-foreign'):
             tool_turn = active
             send({'id': 'resource-request', 'method': 'item/permissions/requestApproval',

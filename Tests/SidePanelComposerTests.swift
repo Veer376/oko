@@ -362,6 +362,71 @@ final class SidePanelComposerTests: XCTestCase {
         XCTAssertFalse(playback.failed, "A stopped generation cannot publish an asset failure")
     }
 
+    func testComposerDictationDisplaysPartialInEditorAndCommitsWithoutConsumingDraft() async throws {
+        let model = SidePanelComposerModel(), id = UUID()
+        let skill = CodexSkill(name: "review", path: "/fixture/SKILL.md")
+        model.text = "Existing draft "; model.selectSkill(skill)
+        let draftID = model.draftID
+        XCTAssertTrue(model.beginVoiceAppend(id))
+        model.updateVoiceAppend(id, display: "partial words")
+        XCTAssertEqual(model.displayText, "Existing draft partial words")
+        XCTAssertEqual(model.text, "Existing draft ", "Provider updates cannot mutate the base draft")
+        XCTAssertFalse(model.canEdit); XCTAssertFalse(model.canSend)
+        XCTAssertTrue(model.commitVoiceAppendToDraft(id, text: "Final words"))
+        XCTAssertEqual(model.text, "Existing draft Final words")
+        XCTAssertEqual(model.displayText, model.text)
+        XCTAssertEqual(model.draftID, draftID); XCTAssertEqual(model.skills, [skill])
+        XCTAssertTrue(model.canEdit); XCTAssertTrue(model.canSend)
+        XCTAssertNil(model.voiceAppend)
+        XCTAssertFalse(model.commitVoiceAppendToDraft(id, text: "Duplicate"))
+        XCTAssertEqual(model.text, "Existing draft Final words")
+    }
+
+    func testComposerDictationRetainsPendingImportsAndCapturedContextUntilExplicitSend() async throws {
+        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store), id = UUID()
+        model.text = "Read this"
+        let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
+        await wait { await store.started }
+        _ = model.beginVoiceAppend(id)
+        let context = CodexAttachment(id: UUID(), name: "Window context", path: "/context", kind: .file, createdAt: Date())
+        let contextLease = AttachmentLease(attachment: context, store: store)
+        XCTAssertTrue(model.commitVoiceAppendToDraft(id, text: "and check the date", context: contextLease))
+        XCTAssertTrue(model.isPreparing); XCTAssertTrue(model.hasDraftInput); XCTAssertFalse(model.canSend)
+        XCTAssertTrue(model.canEdit, "Dictation must not wait for or consume an importing attachment")
+        XCTAssertEqual(model.attachments, [context])
+        let copy = CodexAttachment(id: UUID(), name: "copy", path: "/copy", kind: .file, createdAt: Date())
+        await store.complete(copy); await importing.value
+        let submission = try XCTUnwrap(model.takeSubmission())
+        XCTAssertEqual(submission.text, "Read this\nand check the date")
+        XCTAssertEqual(submission.attachments.map(\.attachment), [context, copy])
+    }
+
+    func testComposerDictationRejectsSilenceAndCancelledOrReplacedDrafts() {
+        let model = SidePanelComposerModel(), id = UUID()
+        model.text = "Original\n"
+        _ = model.beginVoiceAppend(id)
+        model.updateVoiceAppend(id, display: "Partial")
+        XCTAssertFalse(model.commitVoiceAppendToDraft(UUID(), text: "Wrong invocation"))
+        XCTAssertEqual(model.text, "Original\n")
+        XCTAssertFalse(model.commitVoiceAppendToDraft(id, text: " \n "))
+        XCTAssertEqual(model.text, "Original\n"); XCTAssertNil(model.voiceAppend)
+        _ = model.beginVoiceAppend(id)
+        model.reset(); model.text = "New draft"
+        XCTAssertFalse(model.commitVoiceAppendToDraft(id, text: "Late callback"))
+        XCTAssertEqual(model.text, "New draft")
+    }
+
+    func testDraftInputDistinguishesBlockedIntentFromEmptyWhitespace() async {
+        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store)
+        model.text = " \n "
+        XCTAssertFalse(model.hasDraftInput); XCTAssertFalse(model.canSend)
+        let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
+        await wait { await store.started }
+        XCTAssertTrue(model.hasDraftInput); XCTAssertFalse(model.canSend)
+        await store.fail(); await importing.value
+        XCTAssertFalse(model.hasDraftInput)
+    }
+
     func testVoiceAppendPreservesOriginalDraftUntilAuthoritativeCompletion() async throws {
         let model = SidePanelComposerModel(), id = UUID()
         let skill = CodexSkill(name: "review", path: "/fixture/SKILL.md")

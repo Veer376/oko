@@ -101,7 +101,7 @@ struct CodexRuntimeSettings: Sendable {
     var home: URL
     var scratch: URL
     var executable: URL?
-    var arguments: [String] = ["app-server", "--listen", "stdio://"]
+    var arguments: [String] = ["app-server", "--listen", "stdio://", "-c", "features.default_mode_request_user_input=true", "-c", "features.send_message_to_user_async=false"]
     var expectedVersion = "0.157.0"
 
     static var standard: Self {

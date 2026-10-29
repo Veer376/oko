@@ -62,6 +62,12 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .default)
         }
     }
+    public func setRequestKeyboardFocus(_ allowed: Bool) {
+        guard let panel = windowController?.window as? DynamicNotchPanel else { return }
+        panel.allowsRequestKeyboardFocus = allowed
+        if allowed { panel.makeKey() }
+        else if panel.isKeyWindow { panel.resignKey() }
+    }
     public func expand(on screen: NSScreen = NSScreen.screens[0]) async { await _expand(on: screen, skipHide: true) }
     public func compact(on screen: NSScreen = NSScreen.screens[0]) async { await _compact(on: screen, skipHide: true) }
     func _expand(on screen: NSScreen, skipHide: Bool) async { present(.expanded, on: screen) }

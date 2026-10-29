@@ -43,6 +43,7 @@ struct CodexNarrationAccumulator {
         case .item(let t, let value, let completed) where value["type"].string == "agentMessage":
             turn = t; item = value["id"].string ?? "message"
             let key = turn + ":" + item
+            if value["delivery"] == .string("async") { excluded.insert(key); return [] }
             hasStructuredMessages = true
             ensure(key, turn: turn, item: item)
             guard !excluded.contains(key), messages[key]?.closed != true else { return [] }

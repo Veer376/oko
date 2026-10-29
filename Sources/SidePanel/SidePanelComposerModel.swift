@@ -105,6 +105,20 @@ final class SidePanelComposerModel: ObservableObject {
             else { setScene(lease) }
         }
     }
+    /// Input intent is separate from readiness: an importing file or unavailable
+    /// context must show a disabled Send, rather than turn a click into Stop.
+    var hasDraftInput: Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty ||
+        context != nil || !additionalContext.isEmpty || !skills.isEmpty || isPreparing
+    }
+
+    /// Provisional voice text is displayed in the editor without mutating its
+    /// base draft. Cancellation can therefore restore it exactly.
+    var displayText: String {
+        guard let append = voiceAppend else { return text }
+        return Self.appendingVoice(append.transcription, to: append.initialText)
+    }
+
     var canSend: Bool {
         guard voiceAppend == nil, !isPreparing else { return false }
         if case .unavailable = context { return false }
@@ -326,6 +340,28 @@ final class SidePanelComposerModel: ObservableObject {
         onSubmission?(submission)
         return submission
     }
+    /// Composer dictation retains every lease in the same draft; unlike shortcut
+    /// voice submission it does not wait for imports or consume the submission.
+    /// The caller transfers the captured-context lease only on a true result.
+    @discardableResult
+    func commitVoiceAppendToDraft(_ id: UUID, text finalText: String, context attachment: AttachmentLease? = nil) -> Bool {
+        guard let append = voiceAppend, append.invocationID == id, append.draftID == generation else { return false }
+        let spoken = finalText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !spoken.isEmpty else { cancelVoiceAppend(id); return false }
+        text = Self.appendingVoice(spoken, to: append.initialText)
+        voiceAppend = nil; recoverableVoiceID = nil
+        if let attachment {
+            attachmentLeases.append(attachment); attachments.append(attachment.attachment)
+        }
+        return true
+    }
+
+    private static func appendingVoice(_ spoken: String, to original: String) -> String {
+        guard !spoken.isEmpty else { return original }
+        guard !original.isEmpty else { return spoken }
+        return original + (original.last?.isWhitespace == true ? "" : "\n") + spoken
+    }
+
     func cancelVoiceAppend(_ id: UUID? = nil) {
         guard let append = voiceAppend, id == nil || append.invocationID == id else { return }
         if append.draftID == generation { text = append.initialText }

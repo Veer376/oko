@@ -8,6 +8,7 @@ import MVCIslandCore
 public final class MVCIslandController: ObservableObject {
     @Published public private(set) var state: IslandViewState
     @Published private(set) var readingExpanded = false
+    let requestContent: @MainActor (String) -> AnyView
     let responseContent: @MainActor (String) -> AnyView
     var readingHeight: CGFloat {
         let snapshot = state.snapshot
@@ -40,7 +41,9 @@ public final class MVCIslandController: ObservableObject {
     private var floating: FloatingEventSurface?
 
     public init(eventSource: any IslandAgentEventSource, timing: IslandTiming = .init(),
+                requestContent: @escaping @MainActor (String) -> AnyView = { _ in AnyView(EmptyView()) },
                 responseContent: @escaping @MainActor (String) -> AnyView = { AnyView(Text($0).font(.system(size: 13))) }, action: @escaping @MainActor (IslandHostAction) -> Void) {
+        self.requestContent = requestContent
         source = eventSource; self.timing = timing; self.action = action; self.responseContent = responseContent
         state = .init(displayKind: IslandDisplayClassifier.kind(on: IslandDisplayClassifier.preferredScreen()))
     }
@@ -90,6 +93,10 @@ public final class MVCIslandController: ObservableObject {
         let transition = reduce(state: state, input: input, timing: timing)
         if transition.state != state { state = transition.state }
         if before.snapshot.id != state.snapshot.id || (before.presentation == .details && state.presentation != .details) { readingExpanded = false }
+        if before.snapshot.requestPrompt?.id != state.snapshot.requestPrompt?.id ||
+            (before.presentation == .details && state.presentation != .details) {
+            notch?.setRequestKeyboardFocus(false); floating?.setRequestKeyboardFocus(false)
+        }
         notch?.update(state)
         if !state.hovered && state.presentation != .details { approachFrame = nil }
         let valid = Set([state.attentionToken, state.dwellToken, state.exitToken].compactMap { $0 })
@@ -152,6 +159,11 @@ public final class MVCIslandController: ObservableObject {
         if expanded && IslandHoverRegion.contains(point, visibleFrame: frame, expanded: true) { approachFrame = nil }
         let inside = IslandHoverRegion.contains(point, visibleFrame: frame, expanded: expanded, approachFrame: approachFrame)
         if inside != state.hovered { dispatch(.interaction(inside ? .pointerEntered : .pointerExited)) }
+    }
+    public func focusRequestEditor(requestID: String) {
+        guard state.presentation == .details, state.snapshot.requestPrompt?.id == requestID else { return }
+        notch?.setRequestKeyboardFocus(true)
+        floating?.setRequestKeyboardFocus(true)
     }
     public var visibleFrame: CGRect? { state.displayKind == .physicalNotch ? notch?.visibleFrame : floating?.visibleFrame }
     public var pendingTimerCount: Int { timers.count }

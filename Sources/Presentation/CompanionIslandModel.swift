@@ -10,7 +10,7 @@ enum CompanionActivityProjection {
                          request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
                          canNavigate: Bool = true, greeting: String = "Hi, how can I help you?",
                          speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
-                         permissionRequest: IslandPermissionRequest? = nil) -> IslandActivitySnapshot {
+                         requestPrompt: IslandInteractionRequest? = nil) -> IslandActivitySnapshot {
         let phase: AgentActivityPhase
         let title: String
         let detail: String
@@ -24,10 +24,10 @@ enum CompanionActivityProjection {
             phase = .preparing; title = "Preparing context"; detail = "Keeping this request bound to its original window"
         } else if agent.phase == .stopping {
             phase = .stopping; title = "Stopping"; detail = "Waiting for the current work to stop"
-        } else if let permissionRequest {
-            phase = .awaitingApproval; title = "Access needed"; detail = permissionRequest.title
-        } else if agent.phase == .awaitingApproval {
-            phase = .awaitingApproval; title = "Access needed"; detail = "Waiting for a resource permission decision"
+        } else if let requestPrompt, requestPrompt.blocking {
+            phase = .awaitingInput; title = requestPrompt.title; detail = requestPrompt.detail
+        } else if agent.phase == .awaitingInput {
+            phase = .awaitingInput; title = "Input needed"; detail = "Waiting for your response"
         } else if speechPlaying {
             phase = .speaking; title = "Speaking"; detail = "The text response stays available in the conversation"
         } else if agent.phase == .connecting || agent.phase == .working {
@@ -63,7 +63,7 @@ enum CompanionActivityProjection {
                      diagnosticCaptureActive: captureActive, responseText: [.preparing, .listening, .transcribing].contains(phase) ? "" : preview,
                      request: usesInvocationIdentity ? voice.transcript : request, work: usesInvocationIdentity ? [] : work, worked: usesInvocationIdentity ? nil : worked, canNavigate: canNavigate, greeting: greeting,
                      speechFailure: usesInvocationIdentity ? nil : speechFailure, speechNote: usesInvocationIdentity ? nil : speechNote, inputStatus: inputStatus,
-                     permissionRequest: usesInvocationIdentity ? nil : permissionRequest)
+                     requestPrompt: requestPrompt)
     }
 }
 
@@ -87,20 +87,20 @@ final class CompanionIslandModel: IslandAgentEventSource {
                  captureActive: Bool, speechWarning: String?, speechFailure: String? = nil,
                  panelVisible: Bool = false, request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
                  canNavigate: Bool = true, greeting: String = "Hi, how can I help you?", inputStatus: String? = nil, automaticSpeech: Bool = false,
-                 permissionRequest: IslandPermissionRequest? = nil) -> IslandActivitySnapshot {
+                 requestPrompt: IslandInteractionRequest? = nil) -> IslandActivitySnapshot {
         revision &+= 1
         let next = CompanionActivityProjection.snapshot(id: id, revision: revision, voice: voice, voiceRelevant: voiceRelevant,
             agent: agent, speechPlaying: speechPlaying, speechBusy: speechBusy, preparingSubmission: preparingSubmission,
             preview: preview, captureActive: captureActive, request: request, work: work, worked: worked,
             canNavigate: canNavigate, greeting: greeting, speechFailure: speechFailure, speechNote: speechFailure == nil ? speechWarning : nil, inputStatus: inputStatus,
-            permissionRequest: permissionRequest)
+            requestPrompt: requestPrompt)
         let activityID = next.id
         if last?.id != activityID { sawWork = false; lastWarning = nil }
         if next.phase == .working || next.phase == .connecting { sawWork = true }
         continuation?.yield(.snapshotChanged(next))
-        if let permission = next.permissionRequest, last?.permissionRequest?.id != permission.id {
+        if let permission = next.requestPrompt, last?.requestPrompt?.id != permission.id {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):permission:\(permission.id)", interactionID: activityID,
-                title: "Access needed", detail: permission.title, severity: .progress)))
+                title: permission.title, detail: permission.detail, severity: .progress)))
         } else if next.phase == .failed, last?.phase != .failed || last?.id != activityID {
             post(next, suffix: "failed", severity: .failure)
         } else if next.phase == .completed, last?.phase != .completed, last?.id == activityID {

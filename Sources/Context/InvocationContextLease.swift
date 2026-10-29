@@ -48,17 +48,22 @@ final class InvocationContextLease {
 
 @MainActor
 final class RecordingContextBinding {
+    enum Destination: Equatable {
+        case submit
+        case composerDraft(UUID)
+    }
     struct Request {
         let recordingID: UUID
         let invocationID: UUID
         let context: InvocationContextLease?
         let trace: InteractionTraceSession?
         let instructions: CompanionInstructionContext
+        let destination: Destination
     }
     private var request: Request?
     func bind(_ recordingID: UUID, invocationID: UUID, context: InvocationContextLease?, trace: InteractionTraceSession?,
-              instructions: CompanionInstructionContext = .init()) {
-        cancel(); request = .init(recordingID: recordingID, invocationID: invocationID, context: context, trace: trace, instructions: instructions)
+              instructions: CompanionInstructionContext = .init(), destination: Destination = .submit) {
+        cancel(); request = .init(recordingID: recordingID, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
     }
     func take(_ recordingID: UUID) -> Request? {
         guard request?.recordingID == recordingID else { return nil }

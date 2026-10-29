@@ -223,7 +223,10 @@ enum ResourcePermissionError: Error, LocalizedError, Equatable {
 /// The authoritative grant registry. Native session grants are replaceable caches.
 @MainActor
 final class ResourcePermissionStore: ObservableObject {
-    @Published private(set) var pending: [PendingResourcePermission] = []
+    let interactions = InteractionRequestStore()
+    @Published private(set) var pending: [PendingResourcePermission] = [] {
+        didSet { interactions.syncPermissions(pending) }
+    }
     @Published private(set) var grants: [ResourcePermissionGrant] = []
     @Published private(set) var error: String?
     private(set) var revision: UInt64 = 0
@@ -312,7 +315,7 @@ final class ResourcePermissionStore: ObservableObject {
     }
 
     func resolve(_ id: UUID, decision: ResourcePermissionDecision) {
-        guard let waiter = waiters[id], pending.first?.id == id else { return }
+        guard let waiter = waiters[id], interactions.latest?.id == id else { return }
         guard waiter.request.lease.isValid else { finish(id, response: .denied(.cancelled)); return }
         guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); return }
         guard decision != .notNow else { finish(id, response: .denied(.userDeclined)); return }
