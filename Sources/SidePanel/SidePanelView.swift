@@ -214,13 +214,13 @@ struct SidePanelView: View {
                     }
                     .padding(.horizontal, readingInset(viewportSize.width))
                     .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29))
-                    .padding(.bottom, IslandDesignTokens.scrollFadeHeight + SidePanelTokens.compactInset)
+                    .padding(.bottom, IslandDesignTokens.panelComposerFadeHeight + IslandDesignTokens.space4)
                     .background(SidePanelScrollObserver { distance in
                         following = distance <= SidePanelTokens.bottomSlop
                     })
                 }
                 .scrollEdgeFades(surface: Color(nsColor: SidePanelTokens.canvas), topHeight: SidePanelTokens.toolbarHeight,
-                                 bottomHeight: following ? IslandDesignTokens.scrollFadeHeight : IslandDesignTokens.scrollActionFadeHeight)
+                                 bottomHeight: following ? IslandDesignTokens.panelComposerFadeHeight : IslandDesignTokens.scrollActionFadeHeight)
                 .onChange(of: presentation.timeline.items) { _, _ in
                     if following { scrollToLatest(proxy) }
                 }
@@ -400,7 +400,7 @@ struct SidePanelView: View {
             }
         }
         .padding(.horizontal, availableWidth <= 420 ? 11 : availableWidth <= 580 ? 15 : 20)
-        .padding(.top, 12).padding(.bottom, availableWidth <= 420 ? 13 : availableWidth <= 580 ? 16 : 20)
+        .padding(.top, IslandDesignTokens.space4).padding(.bottom, availableWidth <= 420 ? 13 : availableWidth <= 580 ? 16 : 20)
         .zIndex(2)
     }
     private func commandPicker(maximumHeight: CGFloat) -> some View {

@@ -1,0 +1,29 @@
+{
+  "changes": {
+    "request": "Right-positioned 80% block; paragraph lines leading-aligned, submitted excerpt still two lines",
+    "composerFade": "12pt normal fade, 4pt composer top gap, 16pt protected transcript end padding; action fade unchanged"
+  },
+  "cause": "Multiline trailing alignment aligned each line separately and produced ragged leading edges, matching the supplied screenshot.",
+  "checks": {
+    "nativeFixtures": {
+      "passed": 2,
+      "log": "/private/tmp/companion-fade-wrap-focused.log"
+    },
+    "tokens": "generate-design-tokens.py --check passed",
+    "readerPackage": {
+      "executed": 49,
+      "skipped": 1,
+      "failed": 0,
+      "log": "/private/tmp/island-request-wrap-final-tests.log",
+      "skip": "Opt-in compositor capture not requested"
+    },
+    "Release": {
+      "result": "passed",
+      "signature": "deep strict passed",
+      "sha256": "9c0cc9d6e4f960b50cee73e9b9444e117247c4127ffb9acb818ec515f8f6d332",
+      "log": "/private/tmp/companion-fade-wrap-release.log"
+    }
+  },
+  "evidence": "request-wrapping-reproduction.png uses the supplied wording; panel images verify lowered fade in both appearances.",
+  "scope": "Presentation-only correction; no agent, audio, permission, request or scroll lifecycle changes. Main concurrent edits preserved."
+}

@@ -41,6 +41,7 @@ public enum IslandDesignTokens {
     public static let floatingPillInset: CGFloat = 3
     public static let floatingPillSpacing: CGFloat = 2
     public static let toolDetailMaximumHeight: CGFloat = 240
+    public static let panelComposerFadeHeight: CGFloat = 12
     public static let scrollFadePlateau: CGFloat = 0.3
     public static let scrollFadeShoulderOpacity: CGFloat = 0.75
     public static let feedback: TimeInterval = 0.16

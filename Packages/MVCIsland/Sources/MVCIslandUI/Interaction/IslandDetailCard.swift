@@ -172,8 +172,8 @@ struct IslandDetailCard: View {
     }
 }
 
-/// The same 80-percent, right-aligned typography renders an actual live draft and
-/// a submitted request. Only submission folds it to two lines; no role label.
+/// Live drafts and submitted requests share a right-positioned 80-percent
+/// block with leading-aligned paragraph lines. Only submission folds it to two lines; no role label.
 struct IslandRequestText: View {
     let text: String
     let isExpanded: Bool
@@ -202,8 +202,8 @@ struct IslandRequestText: View {
     private var label: some View {
         Text(text).font(.system(size: 13)).foregroundStyle(IslandNotchStyle.secondary)
             .lineLimit(isExpanded ? nil : 2).truncationMode(.tail)
-            .multilineTextAlignment(.trailing)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

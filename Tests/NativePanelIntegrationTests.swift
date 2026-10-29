@@ -11,7 +11,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testNotchRequestContextFixturesAndHeaderReplacementRetainReader() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/scroll-surfaces-2026-10-29")
+            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let source = CompanionIslandModel()
         let requests = InteractionRequestStore()
@@ -110,6 +110,12 @@ final class NativePanelIntegrationTests: XCTestCase {
         let cameraBand = NSHostingView(rootView: IslandTopBand(controller: island, cameraWidth: 180, height: 32).background(.black))
         try await render(cameraBand, size: CGSize(width: 400, height: 32), appearance: .darkAqua,
             to: directory.appendingPathComponent("camera-exclusion-band.png"))
+        let request = NSHostingView(rootView: IslandRequestText(
+            text: "can you run one harmless exec_command tool with wait of 1 minute - and after that one search...",
+            isExpanded: false, isDraft: false, availableWidth: 380, onToggle: {})
+            .padding(10).frame(width: 400).background(.black))
+        try await render(request, size: CGSize(width: 400, height: request.fittingSize.height), appearance: .darkAqua,
+                         to: directory.appendingPathComponent("request-wrapping-reproduction.png"))
     }
     func testTrailingAttachmentRowsKeepTheirRightEdgeAfterWrapping() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
@@ -134,7 +140,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(abs(a.minY - b.minY), 20)
 
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/scroll-surfaces-2026-10-29")
+            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("companion-alignment-fixture.txt")
         try Data("Fixture attachment".utf8).write(to: file)
@@ -156,7 +162,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testToolDetailsUseOneSelectableViewportWithFloatingCopy() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/scroll-surfaces-2026-10-29")
+            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let text = "Arguments\n{\n  \"command\": \"swift test\"\n}\n\nResult\n" +
             (1...25).map { "Test \($0) passed; output remains selectable and scrollable." }.joined(separator: "\n")

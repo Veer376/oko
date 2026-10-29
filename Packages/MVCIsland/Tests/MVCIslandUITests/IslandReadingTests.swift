@@ -111,7 +111,7 @@ final class IslandNativeReadingTests: XCTestCase {
         scroll.retire()
     }
 
-    func testSubmittedAndLiveRequestShareRightAlignedEightyPercentGeometry() throws {
+    func testSubmittedAndLiveRequestShareRightPositionedEightyPercentGeometry() throws {
         _ = NSApplication.shared
         let words = String(repeating: "Recognized words need room to wrap. ", count: 5)
         let folded = NSHostingView(rootView: IslandRequestText(text: words, isExpanded: false, isDraft: false, onToggle: {}))
