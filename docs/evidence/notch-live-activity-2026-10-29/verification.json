@@ -28,9 +28,11 @@
   "testScope": "Full app suite precedes final persistent-opacity/clipping and width refinements; final native package suite and own-window compositor capture include all source changes. Earlier automated602test run reported3 assertions in the existing native draft test, which passed in the full suite unchanged.",
   "candidate": {
     "path": "/private/tmp/companion-presence-release/Build/Products/Release/MacVoiceCompanion.app",
-    "sha256": "6181437d267b54ced285a0e74057f7dd7c4e59f44c1df41dc7d89e0377ba5b1c",
     "deepStrictSignature": true,
-    "buildLog": "/private/tmp/companion-live-activity-release-narrow.log"
+    "buildLog": "/private/tmp/companion-live-activity-release-narrow.log",
+    "worktreeBuildSHA256": "6181437d267b54ced285a0e74057f7dd7c4e59f44c1df41dc7d89e0377ba5b1c",
+    "installedMainBuildSHA256": "14bd75e121d4c47943aa424ac007bb91ce460583be5ddf802d455c2cf3c6ed9a",
+    "mainBuildLog": "/private/tmp/companion-live-activity-main-release.log"
   },
   "finalGeometry": {
     "contentShoulderWidth": 24,
@@ -44,7 +46,9 @@
   },
   "rollout": {
     "authorization": "User explicitly requested main merge and app relaunch; user confirmed no unsent draft.",
-    "status": "verified candidate ready for main merge and installation"
+    "status": "Committed, fast-forward merged to main, rebuilt from main, installed and relaunched",
+    "sourceCommit": "6cebb98f23878b5e6f6935c5b401455a614fff10",
+    "installation": "installation.json"
   },
   "limitations": [
     "No live microphone or speaker test performed.",

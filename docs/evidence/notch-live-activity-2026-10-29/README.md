@@ -13,3 +13,9 @@ A transient notification and ongoing activity have separate lifetimes and share 
 The fixture captures only its own native window using ScreenCaptureKit and an existing grant, with no microphone/audio/provider calls. It exercises tool swaps, rapid replacements, access announcement/persistence/resolution, error restoration to the latest tool, capture, finalization, speaking, hover and teardown. Target-layout assertions and actual compositor pixels prove different things and are retained separately.
 
 Verification results, exact source/candidate identity and rollout status are recorded in `verification.json`. Real signed-app shortcuts/audio, display migration and enabled macOS accessibility preferences remain separate hardware acceptance.
+
+## Completed verification and rollout
+
+Final 24-point shoulders reduce the fixture's settled target width from 248 to 232 points. Native package verification passed 28 core and 21 UI tests with no skips. Real compositor frames retain both brand and status through tools, access, actual-audio fixtures and three repeated idle/audio/work cycles. The full app suite executed 652 tests with 13 opt-in skips and no failures; 14 Python tests passed. An earlier automated run hit three unchanged assertions in the existing focus/draft fixture; the full suite passed them unchanged. The final container/fade/width refinements are covered by the package and compositor runs.
+
+Implementation commit `6cebb98` was fast-forward merged into main. The signed Release candidate was rebuilt from that main checkout and installed at `/Applications/Companion.app`; the previous bundle is retained for rollback. The user confirmed no unsent draft. Signature, unchanged designated requirement, main/worktree source equality, installed hash and one running process were verified. See `installation.json` for the exact main-built binary hash and rollback path. Installed-app live hardware acceptance remains pending.
