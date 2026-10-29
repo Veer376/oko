@@ -6,18 +6,59 @@ import MVCIslandCore
 /// Project only selected-turn activity; stdout and full tool history stay in the panel.
 struct CompanionNotchContent {
     let work: [IslandWorkActivity]
-    let worked: String?
-    init(items: [CodexTimelineItem], turns: [CodexTurnInfo]) {
-        let tools = items.filter { $0.kind == .tool }
-        work = tools.filter { !["completed", "failed", "interrupted", "cancelled"].contains($0.status) }.suffix(2).map { item in
-            let command = item.tool?.family == "commandExecution" ? item.tool?.arguments["command"].string ?? item.title : ""
-            return .init(id: item.id, title: command.isEmpty ? item.title : "Running command", command: Self.safeCommand(command))
+    let request: String
+    let requestID: String?
+    let response: IslandResponse?
+    let previousResponse: IslandResponse?
+
+    /// IDs and timeline order belong to the agent. This is a read-only slice,
+    /// never a retained second conversation or a string-matched turn binding.
+    init(items: [CodexTimelineItem], turns: [CodexTurnInfo], history: [CodexTimelineItem] = [], currentRequestID: String? = nil) {
+        let source = history.isEmpty ? items : history
+        let user = currentRequestID.flatMap { id in source.first { $0.kind == .user && $0.id == id } }
+            ?? items.first { $0.kind == .user }
+        request = user?.text ?? ""
+        requestID = user?.id
+        let requestIndex = user.flatMap { user in source.firstIndex { $0.id == user.id } }
+        let selectedIDs = Set(items.map(\.id))
+        let candidates = source.enumerated().filter { index, item in
+            item.kind == .assistant && !item.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            selectedIDs.contains(item.id) && user?.turnID == item.turnID &&
+            requestIndex.map { index > $0 } == true
         }
-        if work.isEmpty, !tools.isEmpty {
-            let info = turns.first { $0.id == tools.last?.turnID }
-            let duration = info.flatMap { $0.status == "inProgress" ? nil : SidePanelActivity.duration($0, now: .now) }
-            worked = duration.map { "Worked · \($0)" } ?? "Worked"
-        } else { worked = nil }
+        response = candidates.last.flatMap { Self.response(for: $0.element, in: source) }
+        let preceding = requestIndex.map { Array(source.prefix($0)) } ?? source
+        previousResponse = preceding.last { $0.kind == .assistant && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            .flatMap { Self.response(for: $0, in: source) }
+
+        // One current action, not a log. A finished turn cannot retain stale
+        // in-progress rows, even if its final tool update arrives late.
+        let endedTurns = Set(turns.filter { $0.status != "inProgress" }.map(\.id))
+        let currentTools = items.filter {
+            $0.kind == .tool && !["completed", "failed", "interrupted", "cancelled"].contains($0.status) &&
+            !($0.turnID.map { endedTurns.contains($0) } ?? false)
+        }
+        work = currentTools.suffix(1).map { item in
+            let family = item.tool?.family ?? ""
+            let command = family == "commandExecution" ? item.tool?.arguments["command"].string ?? item.title : ""
+            let title: String
+            let symbol: String
+            switch family {
+            case "commandExecution": title = command.isEmpty ? "Running command" : Self.safeCommand(command); symbol = "terminal"
+            case "imageGeneration": title = "Generating image"; symbol = "photo"
+            case "imageView": title = "Viewing image"; symbol = "photo"
+            case "fileChange": title = "Editing files"; symbol = "doc.text"
+            case "webSearch": title = "Searching the web"; symbol = "magnifyingglass"
+            default: title = item.title.isEmpty ? "Tool activity" : DiagnosticRedactor().redact(item.title); symbol = "wrench"
+            }
+            return .init(id: item.id, title: title, symbol: symbol)
+        }
+    }
+    static func response(for answer: CodexTimelineItem, in source: [CodexTimelineItem]) -> IslandResponse? {
+        guard let index = source.firstIndex(where: { $0.id == answer.id }),
+              let user = source.prefix(index).last(where: { $0.kind == .user && $0.turnID == answer.turnID }) else { return nil }
+        return .init(id: answer.id, requestID: user.id, request: user.text, text: answer.text,
+                     canSpeak: answer.status == "completed")
     }
     static func safeCommand(_ command: String) -> String {
         let safe = DiagnosticRedactor().redact(command)

@@ -1,4 +1,6 @@
-# Voice-first notch content contract — revised proposal, 23 October 2026
+# Historical voice-first notch proposal — 23 October 2026
+
+The 29 October request-context implementation supersedes this proposal's visible states, content hierarchy, actions and reader layout. Current behavior and ownership are described in [NOTCH_PANEL.md](NOTCH_PANEL.md). The accepted design has no persistent live-activity chrome, no visible finalization state, an 80%-width right-aligned request, one shared compact/expanded cue band and a message-bound reader. Earlier reasoning below remains historical context.
 
 Status: implemented content/reading/steering revision, 23 October 2026. The latest user instruction supersedes output-specific visual cues: render complete Markdown now; defer code/media event bursts and playback-timed spoken pointers. This document retains design reasoning; `NOTCH_PANEL.md` and full-design acceptance evidence define current behavior and coverage.
 

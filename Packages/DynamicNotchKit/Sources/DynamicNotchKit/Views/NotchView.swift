@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded: View, CompactLeading: View, CompactTrailing: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var dynamicNotch: DynamicNotch<Expanded, CompactLeading, CompactTrailing>
     @State private var compactLeadingWidth: CGFloat = 0
     @State private var compactTrailingWidth: CGFloat = 0
@@ -31,7 +30,11 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
     }
 
     private var minWidth: CGFloat {
-        dynamicNotch.notchSize.width + (topCornerRadius * 2)
+        dynamicNotch.notchSize.width + (restsAtPhysicalNotch ? 0 : topCornerRadius * 2)
+    }
+
+    private var restsAtPhysicalNotch: Bool {
+        dynamicNotch.state != .expanded && !dynamicNotch.compactContentVisible
     }
 
     private var topCornerRadius: CGFloat {
@@ -51,7 +54,28 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
     }
 
     private var compactXOffset: CGFloat {
-        (compactTrailingWidth - compactLeadingWidth) / 2
+        (visibleTrailingWidth - visibleLeadingWidth) / 2
+    }
+
+    private var leadingContentWidth: CGFloat {
+        explicitContentWidth ?? compactLeadingWidth
+    }
+
+    private var trailingContentWidth: CGFloat {
+        explicitContentWidth ?? compactTrailingWidth
+    }
+
+    private var explicitContentWidth: CGFloat? {
+        guard let width = dynamicNotch.compactContentWidth, width.isFinite else { return nil }
+        return max(0, width)
+    }
+
+    private var visibleLeadingWidth: CGFloat {
+        dynamicNotch.compactContentVisible && !dynamicNotch.disableCompactLeading ? leadingContentWidth + 8 : 0
+    }
+
+    private var visibleTrailingWidth: CGFloat {
+        dynamicNotch.compactContentVisible && !dynamicNotch.disableCompactTrailing ? trailingContentWidth + 8 : 0
     }
 
     var body: some View {
@@ -74,7 +98,6 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .offset(x: xOffset)
-            .animation(reduceMotion ? nil : .smooth, value: [compactLeadingWidth, compactTrailingWidth])
     }
 
     private func notchContent() -> some View {
@@ -84,7 +107,7 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
                 .offset(x: dynamicNotch.state == .compact ? 0 : compactXOffset)
                 .frame(
                     width: dynamicNotch.state == .compact ? nil : dynamicNotch.notchSize.width,
-                    height: (dynamicNotch.state == .compact && dynamicNotch.isHovering) ? dynamicNotch.menubarHeight : dynamicNotch.notchSize.height
+                    height: (dynamicNotch.state == .compact && dynamicNotch.isHovering && !restsAtPhysicalNotch) ? dynamicNotch.menubarHeight : dynamicNotch.notchSize.height
                 )
 
             expandedContent()
@@ -94,8 +117,10 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
                     maxHeight: dynamicNotch.state == .expanded ? nil : 0
                 )
                 .offset(x: dynamicNotch.state == .compact ? -compactXOffset : 0)
+                .allowsHitTesting(dynamicNotch.state == .expanded)
+                .accessibilityHidden(dynamicNotch.state != .expanded)
         }
-        .padding(.horizontal, topCornerRadius)
+        .padding(.horizontal, restsAtPhysicalNotch ? 0 : topCornerRadius)
         .fixedSize()
         .frame(minWidth: minWidth, minHeight: dynamicNotch.notchSize.height)
         .onHover(perform: dynamicNotch.updateHoverState)
@@ -106,10 +131,17 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
             if dynamicNotch.state == .compact, !dynamicNotch.disableCompactLeading {
                 dynamicNotch.compactLeadingContent
                     .environment(\.notchSection, .compactLeading)
-                    .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: 8) }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { compactLeadingWidth = $0 }
+                    .safeAreaInset(edge: .leading, spacing: 0) {
+                        Color.clear.frame(width: dynamicNotch.compactContentVisible ? 8 : 0)
+                    }
                     .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 4) }
                     .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 8) }
-                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { compactLeadingWidth = $0 }
+                    .frame(width: visibleLeadingWidth, alignment: .leading)
+                    .clipped()
+                    .allowsHitTesting(dynamicNotch.compactContentVisible)
+                    .accessibilityHidden(!dynamicNotch.compactContentVisible)
                     .transition(.blur(intensity: 10).combined(with: .scale(x: 0, anchor: .trailing)).combined(with: .opacity))
             }
 
@@ -119,10 +151,17 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
             if dynamicNotch.state == .compact, !dynamicNotch.disableCompactTrailing {
                 dynamicNotch.compactTrailingContent
                     .environment(\.notchSection, .compactTrailing)
-                    .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: 8) }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { compactTrailingWidth = $0 }
+                    .safeAreaInset(edge: .trailing, spacing: 0) {
+                        Color.clear.frame(width: dynamicNotch.compactContentVisible ? 8 : 0)
+                    }
                     .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 4) }
                     .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 8) }
-                    .onGeometryChange(for: CGFloat.self, of: \.size.width) { compactTrailingWidth = $0 }
+                    .frame(width: visibleTrailingWidth, alignment: .trailing)
+                    .clipped()
+                    .allowsHitTesting(dynamicNotch.compactContentVisible)
+                    .accessibilityHidden(!dynamicNotch.compactContentVisible)
                     .transition(.blur(intensity: 10).combined(with: .scale(x: 0, anchor: .leading)).combined(with: .opacity))
             }
         }
@@ -139,20 +178,21 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
         }
     }
 
+    @ViewBuilder
     func expandedContent() -> some View {
-        HStack(spacing: 0) {
-            if dynamicNotch.state == .expanded {
+        if dynamicNotch.state == .expanded {
+            HStack(spacing: 0) {
                 dynamicNotch.expandedContent
                     .transition(.blur(intensity: 10).combined(with: .scale(y: 0.6, anchor: .top)).combined(with: .opacity))
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if let header = dynamicNotch.expandedHeader { header(dynamicNotch.notchSize) }
+                else { Color.clear.frame(height: dynamicNotch.notchSize.height) }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: safeAreaInset) }
+            .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: safeAreaInset) }
+            .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: safeAreaInset) }
+            .frame(minWidth: dynamicNotch.notchSize.width)
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if let header = dynamicNotch.expandedHeader { header(dynamicNotch.notchSize) }
-            else { Color.clear.frame(height: dynamicNotch.notchSize.height) }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: safeAreaInset) }
-        .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: safeAreaInset) }
-        .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: safeAreaInset) }
-        .frame(minWidth: dynamicNotch.notchSize.width)
     }
 }

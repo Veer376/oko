@@ -42,6 +42,9 @@ struct CodexAgentDisplay: Equatable, Sendable {
     var sceneSummary: String?
     // The agent assigns this when a queued submission actually becomes current.
     var submissionIdentity: CodexSubmissionIdentity?
+    // The exact accepted input, including steering within an existing turn.
+    // Presentation must not infer this identity by comparing question text.
+    var currentInputID: UUID?
     var isVisible: Bool {
         switch phase {
         case .idle: false

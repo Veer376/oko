@@ -10,7 +10,8 @@ enum CompanionActivityProjection {
                          request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
                          canNavigate: Bool = true, greeting: String = "Hi, how can I help you?",
                          speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
-                         requestPrompt: IslandInteractionRequest? = nil) -> IslandActivitySnapshot {
+                         requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
+                         response: IslandResponse? = nil) -> IslandActivitySnapshot {
         let phase: AgentActivityPhase
         let title: String
         let detail: String
@@ -18,34 +19,35 @@ enum CompanionActivityProjection {
         if [.preparing, .listening, .finalizing].contains(voice.phase) {
             phase = voice.phase == .preparing ? .preparing : voice.phase == .listening ? .listening : .transcribing
             usesInvocationIdentity = true
-            title = voice.title; detail = voice.subtitle
+            title = voice.phase == .finalizing ? "" : voice.title
+            detail = ""
         } else if preparingSubmission {
             usesInvocationIdentity = true
-            phase = .preparing; title = "Preparing context"; detail = "Keeping this request bound to its original window"
+            phase = .preparing; title = ""; detail = ""
         } else if agent.phase == .stopping {
-            phase = .stopping; title = "Stopping"; detail = "Waiting for the current work to stop"
-        } else if let requestPrompt, requestPrompt.blocking {
-            phase = .awaitingInput; title = requestPrompt.title; detail = requestPrompt.detail
-        } else if agent.phase == .awaitingInput {
-            phase = .awaitingInput; title = "Input needed"; detail = "Waiting for your response"
-        } else if speechPlaying {
-            phase = .speaking; title = "Speaking"; detail = "The text response stays available in the conversation"
-        } else if agent.phase == .connecting || agent.phase == .working {
-            phase = agent.phase == .connecting ? .connecting : .working
-            title = agent.phase == .connecting ? "Connecting" : "Working"
-            detail = agent.activity ?? agent.sceneSummary ?? "Open the conversation to see progress"
-        } else if speechBusy {
-            phase = .preparingSpeech; title = "Preparing speech"; detail = "Audio has not started playing"
+            phase = .stopping; title = "Stopping"; detail = ""
         } else if voiceRelevant && voice.phase == .failed {
             usesInvocationIdentity = true
             phase = .failed; title = "Voice unavailable"
             detail = [voice.warning, voice.failureCategory?.guidance].compactMap { $0 }.joined(separator: ". ")
+        } else if let requestPrompt, requestPrompt.blocking {
+            phase = .awaitingInput; title = requestPrompt.title; detail = requestPrompt.detail
+        } else if agent.phase == .awaitingInput {
+            phase = .awaitingInput; title = "Input needed"; detail = ""
+        } else if speechPlaying {
+            phase = .speaking; title = "Speaking"; detail = ""
+        } else if agent.phase == .connecting || agent.phase == .working {
+            phase = agent.phase == .connecting ? .connecting : .working
+            title = agent.phase == .connecting ? "Connecting" : "Working"
+            detail = ""
+        } else if speechBusy {
+            phase = .preparingSpeech; title = ""; detail = ""
         } else if agent.phase == .failed {
             phase = .failed; title = "Request failed"; detail = agent.error ?? "Open the conversation for details"
         } else if !agent.queuedQuestions.isEmpty {
             phase = .waiting; title = "Queue paused"; detail = "Resume or clear queued requests in the conversation"
         } else if agent.phase == .interrupted {
-            phase = .interrupted; title = "Interrupted"; detail = "You can continue with a new request"
+            phase = .interrupted; title = "Interrupted"; detail = ""
         } else if agent.phase == .completed {
             phase = .completed; title = "Conversation"; detail = ""
         } else { phase = .idle; title = "Ready"; detail = "" }
@@ -56,14 +58,19 @@ enum CompanionActivityProjection {
             case .voice(let invocation): activityID = invocation.uuidString
             }
         } else { activityID = id }
+        let voiceDraft = [.preparing, .listening, .transcribing].contains(phase)
         return .init(id: activityID, revision: revision, phase: phase, title: title, detail: detail,
                      responsePreview: [.preparing, .listening, .transcribing].contains(phase) ? "" : preview,
                      inputLevel: voice.signalLevel, microphoneActive: voice.microphoneActive,
-                     canStop: phase.isActive && phase != .waiting, queuedCount: agent.queuedQuestions.count,
+                     canStop: (phase.isActive && phase != .waiting) || agent.phase.isRunning || agent.phase == .stopping || speechBusy,
+                     queuedCount: agent.queuedQuestions.count,
                      diagnosticCaptureActive: captureActive, responseText: [.preparing, .listening, .transcribing].contains(phase) ? "" : preview,
                      request: usesInvocationIdentity ? voice.transcript : request, work: usesInvocationIdentity ? [] : work, worked: usesInvocationIdentity ? nil : worked, canNavigate: canNavigate, greeting: greeting,
                      speechFailure: usesInvocationIdentity ? nil : speechFailure, speechNote: usesInvocationIdentity ? nil : speechNote, inputStatus: inputStatus,
-                     requestPrompt: requestPrompt)
+                     requestPrompt: usesInvocationIdentity ? nil : requestPrompt,
+                     requestID: usesInvocationIdentity ? activityID : requestID,
+                     response: voiceDraft ? nil : response,
+                     playbackActive: speechPlaying && !voiceDraft, elapsed: voice.elapsed)
     }
 }
 
@@ -87,22 +94,26 @@ final class CompanionIslandModel: IslandAgentEventSource {
                  captureActive: Bool, speechWarning: String?, speechFailure: String? = nil,
                  panelVisible: Bool = false, request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
                  canNavigate: Bool = true, greeting: String = "Hi, how can I help you?", inputStatus: String? = nil, automaticSpeech: Bool = false,
-                 requestPrompt: IslandInteractionRequest? = nil) -> IslandActivitySnapshot {
+                 requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
+                 response: IslandResponse? = nil) -> IslandActivitySnapshot {
         revision &+= 1
         let next = CompanionActivityProjection.snapshot(id: id, revision: revision, voice: voice, voiceRelevant: voiceRelevant,
             agent: agent, speechPlaying: speechPlaying, speechBusy: speechBusy, preparingSubmission: preparingSubmission,
             preview: preview, captureActive: captureActive, request: request, work: work, worked: worked,
             canNavigate: canNavigate, greeting: greeting, speechFailure: speechFailure, speechNote: speechFailure == nil ? speechWarning : nil, inputStatus: inputStatus,
-            requestPrompt: requestPrompt)
+            requestPrompt: requestPrompt, requestID: requestID, response: response)
         let activityID = next.id
         if last?.id != activityID { sawWork = false; lastWarning = nil }
         if next.phase == .working || next.phase == .connecting { sawWork = true }
         continuation?.yield(.snapshotChanged(next))
         if let permission = next.requestPrompt, last?.requestPrompt?.id != permission.id {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):permission:\(permission.id)", interactionID: activityID,
-                title: permission.title, detail: permission.detail, severity: .progress)))
+                title: permission.title, detail: permission.detail, severity: .progress, symbol: "lock.shield", requiresAttention: true)))
         } else if next.phase == .failed, last?.phase != .failed || last?.id != activityID {
             post(next, suffix: "failed", severity: .failure)
+        } else if next.phase == .interrupted, last?.phase != .interrupted, last?.id == activityID {
+            continuation?.yield(.notificationReceived(.init(id: "\(activityID):interrupted", interactionID: activityID,
+                title: "Interrupted", detail: "", severity: .progress, symbol: "pause.circle")))
         } else if next.phase == .completed, last?.phase != .completed, last?.id == activityID {
             if sawWork, !panelVisible, !automaticSpeech, agent.submissionIdentity?.origin == .composer {
                 let title = preview.split(separator: "\n").first.map(String.init)?.trimmingCharacters(in: CharacterSet(charactersIn: "#* ")) ?? "Conversation"
@@ -113,13 +124,21 @@ final class CompanionIslandModel: IslandAgentEventSource {
         }
         if let speechFailure, speechFailure != lastWarning {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):speech-warning", interactionID: activityID,
-                title: "Couldn’t speak", detail: preview.isEmpty ? "Open conversation" : "Read answer", severity: .failure)))
+                title: "Couldn’t speak", detail: "", severity: .failure, symbol: "speaker.slash")))
         }
         lastWarning = speechFailure; last = next
         return next
     }
     private func post(_ snapshot: IslandActivitySnapshot, suffix: String, title: String? = nil, severity: IslandNotificationSeverity) {
         continuation?.yield(.notificationReceived(.init(id: "\(snapshot.id):\(suffix)", interactionID: snapshot.id,
-            title: title ?? snapshot.title, detail: snapshot.detail, severity: severity)))
+            title: title ?? snapshot.title, detail: DiagnosticRedactor().redact(snapshot.detail), severity: severity)))
+    }
+
+    /// An explicit Stop before agent submission has no terminal agent phase.
+    /// Announce the real cancelled invocation without inventing a display state.
+    func announceVoiceCancellation(_ invocationID: String) {
+        guard let last, !last.microphoneActive, !last.isVoiceDraft else { return }
+        continuation?.yield(.notificationReceived(.init(id: "\(invocationID):voice-cancelled", interactionID: last.id,
+            title: "Interrupted", detail: "", severity: .progress, symbol: "pause.circle")))
     }
 }

@@ -11,6 +11,129 @@ func activityFixture(voice: VoiceDisplay, agent: CodexAgentDisplay) -> IslandAct
 
 @MainActor
 final class CompanionIntegrationTests: XCTestCase {
+    func testLiveRequestIsCompleteAndFinalizationHasNoVisibleCueOrOldForm() {
+        let words = String(repeating: "A long spoken request. ", count: 40)
+        let form = IslandInteractionRequest(id: "old-form", title: "Access requested", detail: "Files")
+        for phase in [VoicePhase.listening, .finalizing] {
+            let snapshot = CompanionActivityProjection.snapshot(id: "recording", revision: 1,
+                voice: .init(phase: phase, transcript: words, microphoneActive: phase == .listening), voiceRelevant: true,
+                agent: .init(phase: .awaitingInput), speechPlaying: false, speechBusy: false,
+                preparingSubmission: false, preview: "Old answer", requestPrompt: form,
+                response: .init(id: "old-answer", requestID: "old-input", request: "Old prompt", text: "Old answer"))
+            XCTAssertEqual(snapshot.request, words)
+            XCTAssertNil(snapshot.response); XCTAssertNil(snapshot.requestPrompt)
+            var view = IslandViewState(displayKind: .physicalNotch); view.snapshot = snapshot
+            XCTAssertNil(view.headerCue)
+            XCTAssertEqual(view.liveActivity?.title, phase == .listening ? "Listening" : nil)
+            if phase == .finalizing { XCTAssertTrue(snapshot.title.isEmpty); XCTAssertTrue(VoiceDisplay(phase: phase).title.isEmpty) }
+        }
+    }
+    func testFailedNewRequestRetainsPreviousAnswerWithOriginalPromptIdentity() {
+        let oldUser = notchItem("old-user", turn: "old", kind: .user, text: "Same words")
+        let oldAnswer = notchItem("old-answer", turn: "old", kind: .assistant, text: "Earlier answer")
+        let newUser = notchItem("new-user", turn: "new", kind: .user, text: "Same words")
+        let content = CompanionNotchContent(items: [newUser], turns: [], history: [oldUser, oldAnswer, newUser], currentRequestID: newUser.id)
+        XCTAssertNil(content.response)
+        XCTAssertEqual(content.requestID, newUser.id)
+        XCTAssertEqual(content.previousResponse?.id, oldAnswer.id)
+        XCTAssertEqual(content.previousResponse?.requestID, oldUser.id)
+        let snapshot = CompanionActivityProjection.snapshot(id: "new", revision: 1, voice: .init(), voiceRelevant: false,
+            agent: .init(phase: .failed), speechPlaying: false, speechBusy: false, preparingSubmission: false,
+            preview: "", request: content.request, requestID: content.requestID, response: content.previousResponse)
+        XCTAssertEqual(snapshot.response?.id, oldAnswer.id)
+        XCTAssertNotEqual(snapshot.response?.requestID, snapshot.requestID)
+    }
+    func testVoiceFailureBeforeSubmissionRetainsTheMostRecentActualExchange() {
+        let user = notchItem("latest-user", turn: "latest", kind: .user, text: "Last request")
+        let answer = notchItem("latest-answer", turn: "latest", kind: .assistant, text: "Last answer")
+        // Voice focus has no accepted user row yet; no old agent input ID is
+        // allowed to turn that answer into the new recording's own response.
+        let content = CompanionNotchContent(items: [], turns: [], history: [user, answer])
+        XCTAssertNil(content.response); XCTAssertEqual(content.previousResponse?.id, answer.id)
+        let snapshot = CompanionActivityProjection.snapshot(id: "new-voice", revision: 1,
+            voice: .init(phase: .failed, transcript: "New spoken request", warning: "Input unavailable"), voiceRelevant: true,
+            agent: .init(phase: .completed), speechPlaying: false, speechBusy: false, preparingSubmission: false,
+            preview: "", response: content.previousResponse)
+        XCTAssertEqual(snapshot.request, "New spoken request")
+        XCTAssertEqual(snapshot.response?.request, "Last request")
+        XCTAssertEqual(snapshot.id, "new-voice")
+    }
+    func testSteeringDoesNotRelabelOldAnswerAndNewOutputKeepsInputIdentity() {
+        let first = notchItem("first", turn: "turn", kind: .user, text: "Initial request")
+        let old = notchItem("old", turn: "turn", kind: .assistant, text: "Before steering")
+        let steer = notchItem("steer", turn: "turn", kind: .user, text: "New direction")
+        let new = notchItem("new", turn: "turn", kind: .assistant, text: "After steering", status: "inProgress")
+        let before = CompanionNotchContent(items: [first, old, steer], turns: [], history: [first, old, steer], currentRequestID: steer.id)
+        XCTAssertNil(before.response); XCTAssertEqual(before.previousResponse?.requestID, first.id)
+        let after = CompanionNotchContent(items: [first, old, steer, new], turns: [], history: [first, old, steer, new], currentRequestID: steer.id)
+        XCTAssertEqual(after.response?.id, new.id); XCTAssertEqual(after.response?.requestID, steer.id)
+        XCTAssertFalse(after.response?.canSpeak ?? true, "Partial output preserves existing completed-message speech policy")
+    }
+    func testOnlyCurrentRealActionRemainsAndFinishedTurnCannotLeakToolRows() {
+        let command = CodexTimelineItem(id: "command", turnID: "t", itemID: "command", kind: .tool,
+            title: "TOKEN=private swift test", status: "inProgress",
+            tool: .init(family: "commandExecution", arguments: .object(["command": .string("TOKEN=private swift test")])))
+        let image = CodexTimelineItem(id: "image", turnID: "t", itemID: "image", kind: .tool,
+            status: "inProgress", tool: .init(family: "imageGeneration"))
+        let current = CompanionNotchContent(items: [command, image], turns: [.init(id: "t")])
+        XCTAssertEqual(current.work.count, 1); XCTAssertEqual(current.work.first?.title, "Generating image")
+        XCTAssertEqual(current.work.first?.symbol, "photo")
+        let safe = CompanionNotchContent(items: [command], turns: [.init(id: "t")])
+        XCTAssertFalse(safe.work[0].title.contains("private"))
+        XCTAssertTrue(CompanionNotchContent(items: [command], turns: [.init(id: "t", status: "failed")]).work.isEmpty)
+    }
+    func testToolChangesRemainLiveAndInterruptionBurstsUnderHover() async {
+        let source = CompanionIslandModel()
+        let controller = MVCIslandController(eventSource: source) { _ in }
+        controller.start(observeDesktop: false); defer { controller.stop() }; await settle()
+        let identity = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        func publish(_ phase: CodexAgentPhase, tool: String = "photo") {
+            source.publish(id: "fallback", voice: .init(), voiceRelevant: false,
+                agent: .init(phase: phase, submissionIdentity: identity), speechPlaying: false, speechBusy: false,
+                preparingSubmission: false, preview: "", captureActive: false, speechWarning: nil,
+                work: phase == .working ? [.init(id: tool, title: "Current action", symbol: tool)] : [])
+        }
+        publish(.working); await settle()
+        XCTAssertNil(controller.state.attention)
+        XCTAssertEqual(controller.state.liveActivity?.symbol, "photo")
+        let generation = controller.state.generation
+        for symbol in ["terminal", "magnifyingglass", "photo"] {
+            publish(.working, tool: symbol); await settle()
+            XCTAssertEqual(controller.state.liveActivity?.symbol, symbol)
+            XCTAssertNil(controller.state.attentionToken)
+            XCTAssertEqual(controller.state.generation, generation, "Tool changes cannot allocate burst deadlines")
+        }
+        controller.dispatch(.interaction(.pointerEntered))
+        controller.dispatch(.interaction(.hoverDwellDeadlineReached(token: controller.state.dwellToken!)))
+        publish(.interrupted); await settle()
+        XCTAssertEqual(controller.state.headerCue?.title, "Interrupted")
+        XCTAssertEqual(controller.state.presentation, .details)
+        XCTAssertNil(controller.state.liveActivity)
+        controller.dispatch(.interaction(.attentionDeadlineReached(token: controller.state.attentionToken!)))
+        XCTAssertEqual(controller.state.presentation, .details)
+        XCTAssertNil(controller.state.headerCue)
+    }
+    func testExplicitVoiceCancellationAnnouncesWithoutInventingAnAgentPhase() async {
+        let source = CompanionIslandModel()
+        let controller = MVCIslandController(eventSource: source) { _ in }
+        controller.start(observeDesktop: false); defer { controller.stop() }; await settle()
+        source.publish(id: "invocation", voice: .init(phase: .listening, microphoneActive: true), voiceRelevant: true,
+            agent: .init(), speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "",
+            captureActive: false, speechWarning: nil)
+        await settle(); source.announceVoiceCancellation("invocation"); await settle()
+        XCTAssertNil(controller.state.attention, "The microphone must actually stop first")
+        source.publish(id: "invocation", voice: .init(), voiceRelevant: false, agent: .init(), speechPlaying: false,
+            speechBusy: false, preparingSubmission: false, preview: "", captureActive: false, speechWarning: nil)
+        source.announceVoiceCancellation("invocation"); await settle()
+        XCTAssertEqual(controller.state.snapshot.phase, .idle)
+        XCTAssertEqual(controller.state.headerCue?.title, "Interrupted")
+        let token = controller.state.attentionToken
+        source.announceVoiceCancellation("invocation"); await settle()
+        XCTAssertEqual(controller.state.attentionToken, token)
+    }
+    private func notchItem(_ id: String, turn: String, kind: CodexTimelineItem.Kind, text: String, status: String = "completed") -> CodexTimelineItem {
+        .init(id: id, turnID: turn, itemID: id, kind: kind, text: text, status: status)
+    }
     func testNewCaptureDoesNotBorrowPriorTurnWorkOrSpeechFailure() {
         let snapshot = CompanionActivityProjection.snapshot(id: "capture", revision: 1, voice: .init(phase: .listening), voiceRelevant: true,
             agent: .init(phase: .working), speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "Old answer",
@@ -74,6 +197,13 @@ final class CompanionIntegrationTests: XCTestCase {
         await settle()
         XCTAssertEqual(controller.state.attentionToken, token)
         XCTAssertEqual(controller.state.snapshot.requestPrompt, request)
+        XCTAssertTrue(controller.state.headerCue?.requiresAttention == true)
+        controller.dispatch(.interaction(.attentionDeadlineReached(token: token!)))
+        XCTAssertNil(controller.state.headerCue)
+        XCTAssertEqual(controller.state.liveActivity?.kind, .attention)
+        for _ in 0..<5 { publish() }
+        await settle()
+        XCTAssertNil(controller.state.attentionToken, "Unresolved request remains compact without repeating its arrival burst")
     }
     func testAgentIdentitySurvivesQueuedRequestsAndVoiceHandoff() {
         let active = UUID(), queued = UUID(), invocation = UUID()
@@ -101,6 +231,17 @@ final class CompanionIntegrationTests: XCTestCase {
             voiceRelevant: false, agent: .init(phase: .completed), speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "Typed answer")
         XCTAssertEqual(value.phase, .completed)
         XCTAssertEqual(value.responsePreview, "Typed answer")
+    }
+    func testRelevantVoiceFailureIsVisibleWhilePriorAgentWorkContinues() {
+        let prior = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        let value = CompanionActivityProjection.snapshot(id: "new-voice", revision: 1,
+            voice: .init(phase: .failed, transcript: "New request", warning: "No input frames"), voiceRelevant: true,
+            agent: .init(phase: .working, submissionIdentity: prior), speechPlaying: false, speechBusy: false,
+            preparingSubmission: false, preview: "", work: [.init(id: "old-tool", title: "Old action")])
+        XCTAssertEqual(value.id, "new-voice"); XCTAssertEqual(value.phase, .failed)
+        XCTAssertTrue(value.canStop, "Existing active agent owner still needs Stop")
+        XCTAssertTrue(value.work.isEmpty)
+        XCTAssertEqual(value.request, "New request")
     }
     func testCompletionIsNotInventedByHistoryOrManualSpeech() async {
         let source = CompanionIslandModel()

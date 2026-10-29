@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-29",
+  "checks": {
+    "MVCIsland": {
+      "core": 28,
+      "UI": 21,
+      "skipped": 0,
+      "failed": 0,
+      "log": "/private/tmp/island-live-activity-narrow-final.log"
+    },
+    "DynamicNotchKit": {
+      "passed": 8,
+      "skipped": 0,
+      "failed": 0,
+      "log": "/private/tmp/dnk-burst-rest-tests-native.log"
+    },
+    "fullApp": {
+      "executed": 652,
+      "skipped": 13,
+      "failed": 0,
+      "log": "/private/tmp/companion-live-activity-full.log"
+    },
+    "Python": {
+      "passed": 14
+    },
+    "signedRelease": "passed"
+  },
+  "testScope": "Full app suite precedes final persistent-opacity/clipping and width refinements; final native package suite and own-window compositor capture include all source changes. Earlier automated602test run reported3 assertions in the existing native draft test, which passed in the full suite unchanged.",
+  "candidate": {
+    "path": "/private/tmp/companion-presence-release/Build/Products/Release/MacVoiceCompanion.app",
+    "sha256": "6181437d267b54ced285a0e74057f7dd7c4e59f44c1df41dc7d89e0377ba5b1c",
+    "deepStrictSignature": true,
+    "buildLog": "/private/tmp/companion-live-activity-release-narrow.log"
+  },
+  "finalGeometry": {
+    "contentShoulderWidth": 24,
+    "previousContentShoulderWidth": 32,
+    "settledTargetWidth": 232,
+    "previousTargetWidth": 248,
+    "physicalRestTarget": [
+      156,
+      28
+    ]
+  },
+  "rollout": {
+    "authorization": "User explicitly requested main merge and app relaunch; user confirmed no unsent draft.",
+    "status": "verified candidate ready for main merge and installation"
+  },
+  "limitations": [
+    "No live microphone or speaker test performed.",
+    "No new permission, account, credential or signing change.",
+    "Physical hover/input, Spaces/fullscreen, external displays and enabled accessibility preferences remain separate acceptance."
+  ],
+  "visualEvidence": "visual-verification.json"
+}

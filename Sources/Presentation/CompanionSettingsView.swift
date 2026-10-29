@@ -364,7 +364,7 @@ struct CompanionSettingsView: View {
     private var diagnostics: some View {
         Group {
             settingsGroup("Interaction diagnostics") {
-                actionRow("Latest interaction trace", symbol: "doc.on.doc", action: coordinator.copyInteractionTrace)
+                actionRow("Latest interaction trace", symbol: "square.on.square", action: coordinator.copyInteractionTrace)
                 actionRow("Diagnostic logs", symbol: "folder", action: coordinator.revealInteractionTrace)
                 if coordinator.diagnosticCapture?.state == .capturing {
                     HStack(spacing: 6) {

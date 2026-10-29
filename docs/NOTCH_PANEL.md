@@ -1,6 +1,6 @@
 # Notch, conversation panel and settings
 
-Implemented in the managed `notch-panel-redesign` worktree from Companion `88a36de31b10f62b03cd650cc1ad1be494eeeb0b`. This is the current source contract. The main checkout, older pill worktree and installed application were preserved. Website implementation, character animation bundles, model provisioning and approval capabilities are outside this change.
+Current source contract: the 29 October request-context and compact live-activity revision, developed in the managed `notch-panel-redesign` worktree from `edf88b3`. Earlier implementation and acceptance records below are historical where superseded. Installation/merge evidence records the exact committed candidate and rollout status; unrelated main-checkout changes are preserved. Website work, character animation assets and provider provisioning remain separate.
 
 ## One conversation surface
 
@@ -8,10 +8,12 @@ Implemented in the managed `notch-panel-redesign` worktree from Companion `88a36
 
 | Surface | Content and input |
 | --- | --- |
-| Idle physical notch | Quiet static monochrome marker; 22-point shoulders and no filler status icon. |
-| Live shoulders | Actual microphone/playback signal, silent-work indicator or one red failure symbol. Right shoulder is blank unless diagnostic capture is active. |
-| Event burst | One icon before the outer-left-aligned title; summary against the outer right edge. Bounded horizontal expansion for two seconds; no downward expansion or focus change. |
-| Hover expansion | Actual command/activity, completed Worked summary, current Markdown response, grow/reduce reader, Stop/Force Stop and Open Conversation. New/Settings occupy the camera-safe top band. |
+| Idle physical notch | No added marker or shoulders. The measured physical-notch region remains available for hover. Idle and diagnostic capture alone add no constant notch chrome. |
+| Shared event band | One icon/signal and event title on the left, optional factual context on the right. The exact same cue occupies compact wings or the expanded top band. A cue removes the normal company mark, New and Settings controls; expiry restores the latest normal header without changing the reader. |
+| Compact live activity | Fixed 24-point content shoulders show the company mark on the left and one activity glyph on the right. Actual microphone capture, stopping, pending input, native playback, a current tool and generic running work have explicit priority in that order. Listening follows actual input level; Speaking follows playback. Unresolved requests remain amber until the host clears them. Final recognition stays internal, with no Transcribing or Thinking label. |
+| Brief events | Access/input arrival, failures, interruption and eligible silent-answer completion use bounded, coalesced notifications. Tool changes update live activity without creating a burst or expiry timer. Expiry never resolves an input request or removes a partial answer. Events do not automatically expand the notch or take focus. |
+| Hover expansion | Right-aligned human text within 80% of the content width; submitted requests fold to one line and expand on click. Live recognized speech wraps in the same typography. One current muted tool identity has its icon beside the text. Original Markdown follows its original request; a later unanswered request remains separate after a failure. No Worked, generic progress paragraph, error page or interruption page. |
+| Reader actions | Copy/Speak at lower left target the displayed message ID. Stop/Force Stop targets the current interaction. The company mark opens the full panel. No separate Open arrow, request/chat button or expand arrow. Scrolling grows the same reader smoothly; measured overflow supplies the bottom fade. |
 | Conversation panel | Complete transcript, tools, context, attachments, recovery, history, skills, native composer and gear. |
 | Settings | General, Voice, Access and Diagnostics in the same panel, with Back and the retained draft/editor/reading position. |
 
@@ -48,8 +50,10 @@ Appearance defaults to System; Light/Dark choices persist. Generated adaptive co
 ## Ownership and truthful activity
 
 - `AppCoordinator`, the existing voice controllers, `CodexAgentCoordinator`, `SpeechCoordinator`, composer and context/attachment leases retain their service/data responsibilities.
-- `CompanionIslandModel` is a projection/event adapter. It publishes immutable snapshots containing identity/revision, display phase, bounded text/preview, finite input level, actual microphone activity, queue count, capture indicator and action availability.
-- `MVCIslandController` owns only presentation tasks, pointer monitors, display observation, native island surfaces and their timers. Its host actions are Open Conversation, Stop, guarded New Conversation and Settings. It registers no shortcuts and owns no conversation panel.
+- `CompanionNotchContent` reads the canonical timeline. It projects the current action and a response with its original request/message IDs. Accepted steering exposes an exact input ID; prompt text is never used as identity. A previous response is projected only for terminal recovery, without a second retained conversation store.
+- `CompanionIslandModel` is a projection/event adapter. Immutable snapshots retain internal phases, full request text, bounded incidental summaries, actual capture/playback flags and readable message provenance. Active recognition never borrows an old response or pending form. Finalization and cancellation retain their existing owners.
+- `MVCIslandCore` derives persistent activity from the canonical snapshot and owns the selected transient header cue, notification ordering/expiry, bounded replay protection and hover deadlines. Persistent activity has no presentation expiry timer. One header projection supplies both native presentations. Old revisions, interactions and timer generations cannot regain presentation authority. Hidden New/Settings actions and response actions for a different message ID are rejected.
+- `MVCIslandController` owns presentation tasks, pointer monitors, display observation, native surfaces and timers. The reader owns only native scrolling and folded-request presentation. Host Copy/Speak actions revalidate the current canonical message. Speak retains the existing completed-message policy; no new speech lifecycle exists here.
 - The existing execution/narration observer and timeline observer remain in place. The adapter uses existing callbacks rather than replacing either observer.
 
 Voice capture uses its invocation UUID. Agent activity uses the immutable **currently running** submission identity (voice retains its invocation UUID through handoff). Steering another input does not replace the immutable execution identity. Each accepted input keeps its own local row, media and origin; server clientId echoes reconcile to that row. Agent display identity is assigned at actual `start`, retained through terminal display and cleared with ordinary conversation replacement.
@@ -58,17 +62,17 @@ Voice capture uses its invocation UUID. Agent activity uses the immutable **curr
 | --- | --- |
 | Preparing | Voice startup or pending bound-context/submission preparation. |
 | Listening | Voice capture phase; microphone flag and level remain actual capture outputs. |
-| Transcribing | Finalization after microphone release. |
-| Connecting / Working | Current agent display, with supplied bounded activity/context summary. |
+| Internal finalization | Final recognition after microphone release; never a visible Transcribing presentation. Full provisional text remains readable until authoritative submission. |
+| Connecting / Working | Current agent display; only one real current tool/action is rendered when available. No invented progress content. |
 | Preparing speech | Speech is busy and playback has not started; active reasoning still takes precedence. |
 | Speaking | `SpeechCoordinator.isPlaying`, not a text delta or synthesis request. |
 | Stopping | Agent stopping state; Force Stop remains available. |
 | Waiting | Legacy held-state compatibility; new follow-ups steer the active turn. |
 | Completed / Interrupted / Failed | Actual terminal service state; failures retain appropriate category guidance. |
 
-Ordinary voice completion returns quietly after playback/work ends; it does not announce Response ready. A silent composer answer can emit a bounded content excerpt when the panel is hidden. A typed speech failure emits Couldn’t speak and preserves text; nonfatal speech-length limits remain subdued notes. Manual playback is separate from automatic submission identity. Capture takes visual priority over older audio errors. Code/image-specific bursts and playback-timed cues are deferred; complete original Markdown renders in the reader.
+Ordinary voice completion returns quietly after playback/work ends; it does not announce Response ready. A silent composer answer can emit a bounded content excerpt when the panel is hidden. A speech failure emits Couldn’t speak and preserves text; full error/recovery details remain in the panel. Manual playback retains the selected answer's original request. Code/image-specific bursts and playback-timed cues are deferred; complete original Markdown renders in the reader.
 
-The event icon and color follow the notification's retained severity independently of live activity. A failure event uses one red leading symbol; the trailing wing shows only context while attention is visible. Existing event widths, curves, expiry and fixed native backing geometry remain.
+The event icon and color follow the notification's retained severity independently of live activity. A failure event uses one red leading symbol; the trailing wing shows only context while attention is visible. Compact cue shoulders fit the wider of the title/signal and optional detail, bounded to 84–148 points per side. Persistent work, tools, attention and audio use 24-point content shoulders (plus the existing shell insets). Tool glyphs slide in from the right and out to the left within a fixed 20-point clipping box over 180 ms; cancellable 70 ms visual coalescing retains the latest rapid change. Attention bypasses coalescing and stays static amber. Working uses a restrained active-only spinner; terminal work has an active-only cursor blink. Reduce Motion makes these static. Repeated instances of the same visible symbol do not restart a slide. Matching shoulder widths keep the physical camera centered. Compact hosts stay mounted through rest: one 480 ms transition animates explicit widths and insets between rest, narrow activity and wider cue. Live glyphs reveal through this width clip; only transient cue text uses the shorter delayed fade. Real container views retain each wing, so idle gaps cannot leave brand/audio compositor layers faded out. Measured-layout callbacks do not start a second animation. Shell curves, event expiry and fixed native backing geometry remain unchanged. The [earlier burst correction](evidence/notch-burst-motion-2026-10-29/README.md) records the original mounting regression; [live activity evidence](evidence/notch-live-activity-2026-10-29/README.md) supersedes its audio widths.
 
 Events carry stable IDs and matching interaction identity. The reducer rejects old revisions, wrong-interaction notifications and stale timer tokens. Failure preempts lower-priority attention; progress coalesces and pending events are bounded to eight. A new interaction clears prior bursts. A fresh stream replays the latest snapshot after stop/start, without replaying past notifications.
 
@@ -76,7 +80,7 @@ Events carry stable IDs and matching interaction identity. The reducer rejects o
 
 Hover dwell is **150 ms** and exit grace **220 ms**. Hit regions use the native surface's measured visible frame; expanded content includes an eight-point approach/exit corridor. A wider burst's measured entry region remains reachable until the pointer enters the narrower card, preventing expansion/collapse loops at its outer shoulders. Streaming updates retain hover state. Expired attention cannot collapse expanded content beneath the pointer. Re-entry invalidates an old exit timer.
 
-The built-in physical notch is preferred. If none exists, activity is stationary at the selected display's top center while active/held or diagnostic capture is active; terminal bursts expire and idle hides. There is no cursor-follow fallback. Display reconciliation disposes the obsolete surface before rendering the replacement.
+The built-in physical notch is preferred. If none exists, live work/audio/pending requests and event cues are stationary at the selected display's top center. The compact live capsule is 96 × 36 points; events use the wider cue presentation. Internal finalization and idle hide without another activity. Terminal bursts expire. There is no cursor-follow fallback. Display reconciliation disposes the obsolete surface before rendering the replacement.
 
 The versioned DynamicNotchKit implementation retains the upstream half-screen backing coordinates and uses measured visible shape bounds for input (transparent backing ignores mouse events), nonactivating/non-key panels at status-bar level, synchronous state commits, explicit screen selection and immediate dismissal. `MVCIslandController` fences source/render/timer/display callbacks by lifecycle generation and cancels obsolete work. Stop removes pointer monitors and display observation, cancels tasks/timers and disposes native hosts. Both physical-notch and notchless dismissal break hosted-view retention before closing windows.
 
@@ -153,7 +157,7 @@ Source comparison, recordings, signed identity, checks and remaining presentatio
 
 The event-only signed candidate is installed and relaunched; its binary hash matches the candidate and its existing designated requirement is preserved. The previous app bundle is retained. The draft was empty before relaunch and remains empty afterward. The running notch exposes the updated activity label/value. Package, native fixture and independent visual review results are recorded in [event-layout-acceptance.json](evidence/notch-panel/event-layout-acceptance.json). This changes horizontal event content/layout; the broader proposed content/state design remains pending. Physical animation acceptance is not inferred from static fixtures.
 
-## Full content and steering revision — 23 October 2026
+## Historical content and steering revision — 23 October 2026
 
 The reader uses the existing MarkdownUI parser and bounded image loaders, including headings, lists, code, tables, quotations, links and images. It begins at an 82-point response viewport. First downward scroll over the response grows it; an icon provides a keyboard/accessibility alternative. The same scroll view remains mounted. Height is capped within the existing half-screen native backing envelope; streaming never resizes the native window. Image/reference paths use the selected workspace. Full tool history and media sheets remain in the conversation panel. Remote Markdown images use the existing loader behavior; no extra model preprocessing or cue inference is added.
 
@@ -167,7 +171,7 @@ The previous queue-specific tests were replaced by steering tests for order, pen
 
 Current verification is recorded in full-design-acceptance.json. Historical acceptance records above identify earlier candidates and do not imply physical acceptance of this revision.
 
-## Interactive requests — source update, 28 October 2026
+## Interactive request ownership — 28 October 2026, retained
 
 The newest permission or question announces itself through the existing two-second horizontal event burst. Arrival never expands the form automatically. The existing hover dwell opens the shared request card; hover exit collapses it using the normal grace interval and releases any request-editor keyboard focus. Burst expiry does not resolve the request or discard its draft. All native questions wait for explicit submission or skip and use the same event/hover presentation as permissions. Older requests retain their drafts and reappear as newer requests finish; the card shows the pending count.
 

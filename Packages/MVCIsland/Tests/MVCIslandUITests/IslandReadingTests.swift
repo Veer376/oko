@@ -1,0 +1,123 @@
+import AppKit
+import SwiftUI
+import MVCIslandCore
+import XCTest
+@testable import MVCIslandUI
+
+final class IslandDetailProjectionTests: XCTestCase {
+    func testVoiceDraftNeverShowsAnOldAnswerOrUnrelatedAccessPrompt() {
+        let snapshot = IslandActivitySnapshot(id: "capture", revision: 1, phase: .listening,
+            request: "Actual recognized words", requestPrompt: .init(id: "old-access", title: "Old prompt", detail: ""),
+            requestID: "capture", response: .init(id: "old", requestID: "old-request", request: "Earlier request", text: "Earlier answer"))
+        let shown = IslandDetailContent(snapshot)
+        XCTAssertTrue(shown.voiceDraft)
+        XCTAssertEqual(shown.request, "Actual recognized words")
+        XCTAssertNil(shown.response)
+        XCTAssertNil(shown.promptID)
+        XCTAssertNil(shown.work)
+    }
+
+    func testFailedRequestPreservesOriginalAnswerPairAndSeparateUnansweredRequest() {
+        let prior = IslandResponse(id: "answer-a", requestID: "request-a", request: "Original question", text: "Original answer")
+        let shown = IslandDetailContent(.init(id: "attempt-b", revision: 2, phase: .failed,
+            title: "Couldn’t connect", detail: "Local proxy", request: "New question", requestID: "request-b", response: prior))
+        XCTAssertEqual(shown.response, prior)
+        XCTAssertTrue(shown.responseIsPrevious)
+        XCTAssertTrue(shown.showsNewRequest)
+        XCTAssertNil(shown.greeting)
+    }
+
+    func testCompletedToolHistoryNeverAppearsBesideTheAnswer() {
+        let shown = IslandDetailContent(.init(id: "request", revision: 1, phase: .completed,
+            responseText: "Complete answer", work: [.init(id: "tool", title: "Old tool")], worked: "Worked · 2s"))
+        XCTAssertNotNil(shown.response)
+        XCTAssertNil(shown.work)
+        XCTAssertFalse(shown.showsNewRequest)
+    }
+
+    func testFinalizationKeepsTheActualDraftAndDoesNotInventResponseContent() {
+        let shown = IslandDetailContent(.init(id: "capture", revision: 2, phase: .transcribing,
+            title: "Transcribing", request: "Recognized sentence"))
+        XCTAssertTrue(shown.voiceDraft)
+        XCTAssertEqual(shown.request, "Recognized sentence")
+        XCTAssertNil(shown.greeting)
+        XCTAssertNil(shown.response)
+    }
+}
+
+@MainActor
+final class IslandNativeReadingTests: XCTestCase {
+    func testLatestEqualHeightMeasurementInvalidatesPendingStaleResize() async {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 100))
+        scroll.documentView = scroll.document
+        let text = String(repeating: "Measured response\n", count: 20)
+        let shown = IslandDetailContent(.init(id: "one", revision: 1, phase: .working, responseText: text))
+        scroll.update(identity: "one", key: .init(content: shown, expandedRequests: []), width: 360,
+                      content: AnyView(Text(text).fixedSize(horizontal: false, vertical: true)))
+        scroll.layoutSubtreeIfNeeded()
+        let correctHeight = scroll.metrics.contentHeight
+        let generation = scroll.contentGeneration
+        scroll.contentHeightChanged(correctHeight + 100, generation: generation)
+        scroll.contentHeightChanged(correctHeight, generation: generation)
+        for _ in 0..<4 { await Task.yield() }
+        XCTAssertEqual(scroll.metrics.contentHeight, correctHeight, accuracy: 0.5)
+        scroll.retire()
+    }
+
+    func testStreamUpdatesPreserveNativeReaderAndScrollUntilInteractionChanges() async throws {
+        _ = NSApplication.shared
+        guard NSScreen.screens.first != nil else { throw XCTSkip("Native window server unavailable") }
+        let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 110))
+        scroll.documentView = scroll.document
+        scroll.drawsBackground = false
+        let initial = String(repeating: "Native response line\n", count: 35)
+        let first = IslandDetailContent(.init(id: "one", revision: 1, phase: .working, responseText: initial))
+        scroll.update(identity: "one", key: .init(content: first, expandedRequests: []), width: 360,
+                      content: AnyView(Text(initial).fixedSize(horizontal: false, vertical: true)))
+        scroll.layoutSubtreeIfNeeded()
+        XCTAssertTrue(scroll.host.isFlipped, "The native reader must use top-origin scrolling")
+        XCTAssertEqual(scroll.host.frame.minY, 0, accuracy: 0.1)
+        XCTAssertTrue(scroll.metrics.overflows)
+        XCTAssertTrue(scroll.metrics.hasMoreBelow)
+        let document = scroll.documentView
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: 45))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        let second = IslandDetailContent(.init(id: "one", revision: 2, phase: .working, responseText: initial + "More content"))
+        scroll.update(identity: "one", key: .init(content: second, expandedRequests: []), width: 360,
+                      content: AnyView(Text(initial + "More content").fixedSize(horizontal: false, vertical: true)))
+        scroll.layoutSubtreeIfNeeded()
+        XCTAssertTrue(document === scroll.documentView)
+        XCTAssertEqual(scroll.contentView.bounds.minY, 45, accuracy: 1)
+        scroll.update(identity: "two", key: .init(content: second, expandedRequests: []), width: 360,
+                      content: AnyView(Text(initial).fixedSize(horizontal: false, vertical: true)))
+        XCTAssertEqual(scroll.contentView.bounds.minY, 0, accuracy: 1)
+        scroll.retire()
+        for _ in 0..<3 { await Task.yield() }
+    }
+
+    func testShortContentIsTopAnchoredInsteadOfCenteredInTheViewport() throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 160))
+        scroll.documentView = scroll.document
+        let shown = IslandDetailContent(.init(id: "draft", revision: 1, phase: .transcribing, request: "Short recognized sentence"))
+        scroll.update(identity: "draft", key: .init(content: shown, expandedRequests: []), width: 360,
+                      content: AnyView(Text("Short recognized sentence").fixedSize(horizontal: false, vertical: true)))
+        scroll.layoutSubtreeIfNeeded()
+        XCTAssertEqual(scroll.host.frame.minY, 0, accuracy: 0.1)
+        XCTAssertLessThan(scroll.host.frame.height, scroll.contentView.bounds.height)
+        XCTAssertEqual(scroll.document.frame.height, scroll.contentView.bounds.height, accuracy: 0.1)
+        XCTAssertFalse(scroll.metrics.overflows)
+        scroll.retire()
+    }
+
+    func testSubmittedAndLiveRequestShareRightAlignedEightyPercentGeometry() throws {
+        _ = NSApplication.shared
+        let words = String(repeating: "Recognized words need room to wrap. ", count: 5)
+        let folded = NSHostingView(rootView: IslandRequestText(text: words, isExpanded: false, isDraft: false, onToggle: {}))
+        let draft = NSHostingView(rootView: IslandRequestText(text: words, isExpanded: true, isDraft: true, onToggle: {}))
+        XCTAssertEqual(folded.fittingSize.width, 360, accuracy: 1)
+        XCTAssertEqual(draft.fittingSize.width, 360, accuracy: 1)
+        XCTAssertGreaterThan(draft.fittingSize.height, folded.fittingSize.height)
+    }
+}

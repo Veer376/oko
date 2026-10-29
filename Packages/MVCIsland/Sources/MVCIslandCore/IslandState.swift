@@ -20,8 +20,24 @@ public struct IslandWorkActivity: Equatable, Sendable, Identifiable {
     public let id: String
     public let title: String
     public let command: String
-    public init(id: String, title: String, command: String = "") {
-        self.id = id; self.title = title; self.command = command
+    public let symbol: String
+    public init(id: String, title: String, command: String = "", symbol: String = "wrench") {
+        self.id = id; self.title = title; self.command = command; self.symbol = symbol
+    }
+}
+
+/// The readable answer keeps its original request and message identity even
+/// when a later attempt fails before it can produce an answer of its own.
+public struct IslandResponse: Equatable, Sendable, Identifiable {
+    public let id: String
+    public let requestID: String
+    public let request: String
+    public let text: String
+    public let canSpeak: Bool
+
+    public init(id: String, requestID: String, request: String, text: String, canSpeak: Bool = true) {
+        self.id = id; self.requestID = requestID; self.request = request; self.text = text
+        self.canSpeak = canSpeak
     }
 }
 
@@ -34,6 +50,8 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
     public let responsePreview: String
     public let responseText: String
     public let request: String
+    public let requestID: String
+    public let response: IslandResponse?
     public let work: [IslandWorkActivity]
     public let worked: String?
     public let canNavigate: Bool
@@ -43,6 +61,8 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
     public let inputStatus: String?
     public let inputLevel: Float
     public let microphoneActive: Bool
+    public let playbackActive: Bool
+    public let elapsed: TimeInterval
     public let canStop: Bool
     public let queuedCount: Int
     public let diagnosticCaptureActive: Bool
@@ -55,19 +75,29 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
                 responseText: String? = nil, request: String = "", work: [IslandWorkActivity] = [],
                 worked: String? = nil, canNavigate: Bool = true,
                 greeting: String = "Hi, how can I help you?", speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
-                requestPrompt: IslandInteractionRequest? = nil) {
+                requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
+                response: IslandResponse? = nil, playbackActive: Bool? = nil, elapsed: TimeInterval = 0) {
         self.id = id; self.revision = revision; self.phase = phase
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(240))
         self.responsePreview = String(responsePreview.prefix(240))
-        self.responseText = responseText ?? responsePreview
-        self.request = String(request.prefix(240)); self.work = Array(work.prefix(2))
+        let text = response?.text ?? responseText ?? responsePreview
+        self.responseText = text
+        self.request = request; self.requestID = requestID ?? id
+        self.response = response ?? (text.isEmpty ? nil : .init(id: "\(id):response", requestID: requestID ?? id, request: request, text: text))
+        self.work = Array(work.prefix(2))
         self.worked = worked; self.canNavigate = canNavigate; self.greeting = greeting
         self.speechFailure = speechFailure; self.speechNote = speechNote; self.inputStatus = inputStatus
         self.inputLevel = inputLevel.isFinite ? min(1, max(0, inputLevel)) : 0
-        self.microphoneActive = microphoneActive; self.canStop = canStop
+        self.microphoneActive = microphoneActive; self.playbackActive = playbackActive ?? (phase == .speaking)
+        self.elapsed = elapsed.isFinite ? max(0, elapsed) : 0
+        self.canStop = canStop
         self.queuedCount = max(0, queuedCount); self.diagnosticCaptureActive = diagnosticCaptureActive
         self.requestPrompt = requestPrompt
     }
+
+    /// Internal finalization retains the draft presentation but has no visible
+    /// "Transcribing" cue. Capture indication follows microphoneActive instead.
+    public var isVoiceDraft: Bool { [.preparing, .listening, .transcribing].contains(phase) }
 }
 
 public enum IslandNotificationSeverity: Int, Equatable, Sendable {
@@ -79,11 +109,59 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
     public let title: String
     public let detail: String
     public let severity: IslandNotificationSeverity
-    public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity) {
+    public let symbol: String
+    public let requiresAttention: Bool
+    public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity, symbol: String? = nil, requiresAttention: Bool = false) {
         self.id = id; self.interactionID = interactionID
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(160)); self.severity = severity
+        self.requiresAttention = requiresAttention
+        self.symbol = symbol ?? {
+            switch severity {
+            case .progress: "info.circle"
+            case .completion: "text.bubble"
+            case .failure: "exclamationmark.circle.fill"
+            }
+        }()
     }
 }
+
+/// A single header projection is shared by compact wings and the expanded
+/// top band. Rendering never decides which competing event owns those slots.
+public enum IslandCueIndicator: Equatable, Sendable {
+    case symbol(String), microphone, playback
+}
+
+public struct IslandHeaderCue: Equatable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public let detail: String
+    public let indicator: IslandCueIndicator
+    public let severity: IslandNotificationSeverity
+    public let requiresAttention: Bool
+
+    public init(id: String, title: String, detail: String = "", indicator: IslandCueIndicator,
+                severity: IslandNotificationSeverity = .progress, requiresAttention: Bool = false) {
+        self.id = id; self.title = title; self.detail = detail; self.indicator = indicator; self.severity = severity
+        self.requiresAttention = requiresAttention
+    }
+}
+/// Ongoing activity has the canonical interaction's lifetime, independent of
+/// notification expiry. Views may animate its symbol without owning work state.
+public enum IslandLiveActivityKind: Hashable, Sendable {
+    case working, tool, attention, listening, speaking, stopping
+}
+public struct IslandLiveActivity: Equatable, Identifiable, Sendable {
+    public let id: String
+    public let title: String
+    public let symbol: String
+    public let kind: IslandLiveActivityKind
+    public var requiresAttention: Bool { kind == .attention }
+
+    public init(id: String, title: String, symbol: String, kind: IslandLiveActivityKind) {
+        self.id = id; self.title = title; self.symbol = symbol; self.kind = kind
+    }
+}
+
 public enum IslandPermissionChoice: Equatable, Sendable { case notNow, thisChat, always }
 public struct IslandInteractionRequest: Equatable, Sendable, Identifiable {
     public let id: String
@@ -99,6 +177,7 @@ public struct IslandInteractionRequest: Equatable, Sendable, Identifiable {
 public enum IslandHostAction: Equatable, Sendable {
     case openConversation, stop, newConversation, settings, permissionDetails
     case permissionDecision(requestID: String, choice: IslandPermissionChoice)
+    case copyResponse(messageID: String), speakResponse(messageID: String)
 }
 
 public struct IslandViewState: Equatable, Sendable {
@@ -107,6 +186,8 @@ public struct IslandViewState: Equatable, Sendable {
     public var snapshot = IslandActivitySnapshot()
     public var attention: IslandNotification?
     public var queuedNotifications: [IslandNotification] = []
+    // Bounded replay protection lives with notification ownership, not in views.
+    var seenNotificationIDs: [String] = []
     public var hovered = false
     public var generation: UInt64 = 0
     public var attentionToken: UInt64?
@@ -117,6 +198,47 @@ public struct IslandViewState: Equatable, Sendable {
         self.presentation = displayKind == .physicalNotch ? .compact : .hidden
     }
     public var defaultPresentation: IslandPresentation {
-        displayKind == .physicalNotch || snapshot.phase.isActive || snapshot.diagnosticCaptureActive ? .compact : .hidden
+        displayKind == .physicalNotch || headerCue != nil || liveActivity != nil ? .compact : .hidden
+    }
+
+    /// A notification temporarily occupies the header. Its expiry never owns
+    /// the lifetime of capture, playback, work or unresolved host requests.
+    public var headerCue: IslandHeaderCue? {
+        guard let attention else { return nil }
+        return .init(id: attention.id, title: attention.title, detail: attention.detail,
+                     indicator: .symbol(attention.symbol), severity: attention.severity,
+                     requiresAttention: attention.requiresAttention)
+    }
+
+    public var liveActivity: IslandLiveActivity? {
+        if snapshot.microphoneActive {
+            return .init(id: "\(snapshot.id):listening", title: "Listening", symbol: "waveform", kind: .listening)
+        }
+        if snapshot.phase == .stopping {
+            return .init(id: "\(snapshot.id):stopping", title: "Stopping", symbol: "stop.circle", kind: .stopping)
+        }
+        if let request = snapshot.requestPrompt {
+            return .init(id: "\(snapshot.id):request:\(request.id)",
+                         title: request.title.isEmpty ? "Input needed" : request.title,
+                         symbol: snapshot.work.last?.symbol ?? "lock.shield", kind: .attention)
+        }
+        if snapshot.phase == .awaitingInput {
+            return .init(id: "\(snapshot.id):awaiting-input", title: "Input needed", symbol: "lock.shield", kind: .attention)
+        }
+        if snapshot.playbackActive {
+            return .init(id: "\(snapshot.id):speaking", title: "Speaking", symbol: "speaker.wave.2", kind: .speaking)
+        }
+        switch snapshot.phase {
+        case .working, .connecting:
+            if let work = snapshot.work.last {
+                return .init(id: work.id, title: work.title, symbol: work.symbol, kind: .tool)
+            }
+            return .init(id: "\(snapshot.id):working", title: snapshot.phase == .connecting ? "Connecting" : "Working",
+                         symbol: "circle.dotted", kind: .working)
+        case .preparingSpeech:
+            return .init(id: "\(snapshot.id):preparing-speech", title: "Preparing speech", symbol: "circle.dotted", kind: .working)
+        default:
+            return nil
+        }
     }
 }

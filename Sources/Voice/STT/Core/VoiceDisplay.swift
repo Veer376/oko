@@ -49,7 +49,7 @@ struct VoiceDisplay: Equatable, Sendable {
         case .idle: "Ready"
         case .preparing: "Preparing voice"
         case .listening: "Listening"
-        case .finalizing: "Transcribing"
+        case .finalizing: ""
         case .ready: "Transcript ready"
         case .failed: "Voice unavailable"
         }

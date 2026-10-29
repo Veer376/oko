@@ -5,6 +5,96 @@ import XCTest
 
 @MainActor
 final class DynamicNotchKitTests: XCTestCase {
+    func testCompactCueRestKeepsBothHostsMountedAndExplicitShouldersBounded() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let lifecycle = HeaderProbeLifecycle()
+        let notch = DynamicNotch(style: .notch) { Text("Response") }
+            compactLeading: { HeaderMountProbe(lifecycle: lifecycle).frame(width: 170, height: 18) }
+            compactTrailing: { HeaderMountProbe(lifecycle: lifecycle).frame(width: 170, height: 18) }
+        defer { notch.dismiss() }
+        notch.compactContentVisible = false
+        notch.compactContentWidth = 84
+        await notch.compact(on: screen)
+        try await Task.sleep(for: .milliseconds(650))
+        let window = try XCTUnwrap(notch.windowController?.window)
+        let nativeFrame = window.frame
+        let physical = screen.notchFrameWithMenubarAsBackup
+        XCTAssertEqual(lifecycle.mounted, 2, "Rest retains the cue hosts so entry has a rendered zero-width starting point")
+        XCTAssertEqual(try XCTUnwrap(notch.visibleFrame).width, physical.width, accuracy: 1)
+
+        withAnimation(.smooth(duration: 0.48, extraBounce: 0)) { notch.compactContentVisible = true }
+        try await Task.sleep(for: .milliseconds(650))
+        let cue = try XCTUnwrap(notch.visibleFrame)
+        XCTAssertEqual(cue.width, physical.width + 2 * (84 + 8 + 6), accuracy: 1)
+        XCTAssertEqual(cue.midX, physical.midX, accuracy: 1)
+
+        withAnimation(.smooth(duration: 0.48, extraBounce: 0)) { notch.compactContentVisible = false }
+        try await Task.sleep(for: .milliseconds(650))
+        XCTAssertEqual(lifecycle.mounted, 2, "Expiry narrows the existing hosts instead of removing them")
+        XCTAssertEqual(try XCTUnwrap(notch.visibleFrame).width, physical.width, accuracy: 1)
+        XCTAssertEqual(window.frame, nativeFrame)
+    }
+
+    func testPhysicalRestHasNoShouldersButRetainsHoverAndNativeCoordinates() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let notch = DynamicNotch(hoverBehavior: [.increaseShadow], style: .notch) {
+            Text("Response").padding(20).frame(width: 400)
+        } compactLeading: { Text("Event").frame(width: 170, height: 18) }
+          compactTrailing: { Text("Context").frame(width: 170, height: 18) }
+        defer { notch.dismiss() }
+        notch.compactContentVisible = false
+        await notch.compact(on: screen)
+        try await Task.sleep(for: .milliseconds(650))
+        let window = try XCTUnwrap(notch.windowController?.window)
+        let nativeFrame = window.frame
+        let rest = try XCTUnwrap(notch.visibleFrame)
+        let physical = screen.notchFrameWithMenubarAsBackup
+        XCTAssertEqual(rest.width, physical.width, accuracy: 1)
+        XCTAssertEqual(rest.height, physical.height, accuracy: 1)
+        XCTAssertEqual(rest.midX, screen.frame.midX, accuracy: 1)
+        XCTAssertEqual(rest.maxY, screen.frame.maxY, accuracy: 1)
+        notch.updatePointerLocation(CGPoint(x: rest.midX, y: rest.midY))
+        XCTAssertFalse(window.ignoresMouseEvents, "Physical rest must remain an input target for host hover expansion")
+        notch.updateHoverState(true)
+        try await Task.sleep(for: .milliseconds(450))
+        XCTAssertEqual(try XCTUnwrap(notch.visibleFrame).width, physical.width, accuracy: 1,
+                       "Hover cannot render empty idle shoulders")
+        notch.compactContentVisible = true
+        try await Task.sleep(for: .milliseconds(650))
+        let cue = try XCTUnwrap(notch.visibleFrame)
+        XCTAssertGreaterThan(cue.width, rest.width + 300)
+        XCTAssertEqual(cue.midX, rest.midX, accuracy: 1, "Symmetric cue must keep the physical camera centered")
+        notch.compactContentVisible = false
+        try await Task.sleep(for: .milliseconds(650))
+        XCTAssertEqual(try XCTUnwrap(notch.visibleFrame).width, physical.width, accuracy: 1)
+        XCTAssertEqual(window.frame, nativeFrame, "Cue/rest transitions must preserve the native backing coordinates")
+    }
+
+    func testExpandedHeaderIsNotMountedOrAccessibleWhileCompact() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let lifecycle = HeaderProbeLifecycle()
+        let notch = DynamicNotch(style: .notch) {
+            Text("Response").padding(20).frame(width: 400)
+        } compactLeading: { Text("Event").frame(width: 170, height: 18) }
+          compactTrailing: { Text("Context").frame(width: 170, height: 18) }
+        notch.expandedHeader = { _ in AnyView(HeaderMountProbe(lifecycle: lifecycle).frame(width: 400, height: 32)) }
+        defer { notch.dismiss() }
+        await notch.compact(on: screen)
+        try await Task.sleep(for: .milliseconds(650))
+        XCTAssertEqual(lifecycle.mounted, 0, "A zero-sized expanded parent must not mount New/Settings in compact presentation")
+        await notch.expand(on: screen)
+        try await Task.sleep(for: .milliseconds(650))
+        XCTAssertEqual(lifecycle.mounted, 1)
+        await notch.compact(on: screen)
+        try await Task.sleep(for: .milliseconds(650))
+        XCTAssertEqual(lifecycle.mounted, 0, "Closing expansion must remove header native input and accessibility elements")
+        notch.dismiss()
+        XCTAssertNil(notch.visibleFrame)
+    }
+
     func testDismissBeforePresentationIsIdempotentAndDoesNotCreateWindow() {
         let notch = DynamicNotch { Text("Fixture") } compactLeading: { Text("L") } compactTrailing: { Text("R") }
         notch.dismiss(); notch.dismiss()
@@ -113,5 +203,25 @@ final class DynamicNotchKitTests: XCTestCase {
         XCTAssertFalse(panel.isOpaque); XCTAssertTrue(panel.acceptsMouseMovedEvents)
         XCTAssertEqual(panel.level, .statusBar)
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
+    }
+}
+
+@MainActor
+private final class HeaderProbeLifecycle {
+    var mounted = 0
+}
+
+private struct HeaderMountProbe: NSViewRepresentable {
+    let lifecycle: HeaderProbeLifecycle
+    func makeCoordinator() -> HeaderProbeLifecycle { lifecycle }
+    func makeNSView(context: Context) -> NSButton {
+        lifecycle.mounted += 1
+        let button = NSButton(title: "Settings", target: nil, action: nil)
+        button.setAccessibilityLabel("Expanded-only settings")
+        return button
+    }
+    func updateNSView(_ view: NSButton, context: Context) {}
+    static func dismantleNSView(_ view: NSButton, coordinator: HeaderProbeLifecycle) {
+        coordinator.mounted -= 1
     }
 }

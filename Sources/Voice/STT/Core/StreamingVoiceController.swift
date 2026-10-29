@@ -119,7 +119,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         }
         display.microphoneActive = false
         display.phase = .finalizing
-        display.warning = "Finishing live transcription…"
+        display.warning = nil
         finishingTask = Task { [weak self] in
             guard let self else { return }
             let recording = await recorder.stop(sessionID: id)

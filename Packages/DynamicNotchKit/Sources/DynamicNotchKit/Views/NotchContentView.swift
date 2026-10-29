@@ -12,10 +12,13 @@ struct NotchContentView<Expanded, CompactLeading, CompactTrailing>: View where E
     @ObservedObject private var dynamicNotch: DynamicNotch<Expanded, CompactLeading, CompactTrailing>
     @Namespace private var namespace
     private let style: DynamicNotchStyle
+    private let isCurrentSurface: @MainActor () -> Bool
 
-    init(dynamicNotch: DynamicNotch<Expanded, CompactLeading, CompactTrailing>, style: DynamicNotchStyle) {
+    init(dynamicNotch: DynamicNotch<Expanded, CompactLeading, CompactTrailing>, style: DynamicNotchStyle,
+         isCurrentSurface: @escaping @MainActor () -> Bool) {
         self.dynamicNotch = dynamicNotch
         self.style = style
+        self.isCurrentSurface = isCurrentSurface
     }
 
     private var shadowOpacity: CGFloat {
@@ -52,6 +55,7 @@ struct NotchContentView<Expanded, CompactLeading, CompactTrailing>: View where E
             radius: shadowRadius
         )
         .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named("notchWindow")) }) {
+            guard isCurrentSurface() else { return }
             dynamicNotch.updateVisibleRect($0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

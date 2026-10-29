@@ -4,6 +4,19 @@ import XCTest
 
 @MainActor
 final class CodexAgentCoordinatorTests: XCTestCase {
+    func testFirstFailurePublicationContainsItsCauseForTransitionOnlyCues() async {
+        let worker = QueueCodexWorker()
+        var failurePublications: [CodexAgentDisplay] = []
+        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { display in
+            if display.phase == .failed { failurePublications.append(display) }
+        }
+        session.submit("Fail once"); await wait { worker.prompts.count == 1 }
+        worker.fail(.turnFailed("Connection fixture failed"))
+        await wait { session.display.phase == .failed }
+        XCTAssertTrue(failurePublications.first?.error?.contains("Connection fixture failed") == true)
+        XCTAssertNil(failurePublications.first?.activity)
+        await session.shutdown()
+    }
     private func waitForCapture(_ capturer: DeferredWindowCapturer) async {
         for _ in 0..<300 {
             if await capturer.targets.count == 1 { return }

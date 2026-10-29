@@ -60,6 +60,128 @@ final class IslandNativeLifecycleTests: XCTestCase {
         XCTAssertFalse(motion.expanded)
     }
 
+    func testPendingCompactRevealCannotReturnAfterHoverExpansionOrStop() async throws {
+        let motion = CompactWingAnimationState()
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.presentation = .compact
+        state.snapshot = .init(id: "capture", revision: 1, phase: .listening, microphoneActive: true)
+        motion.update(from: state)
+        state.presentation = .details
+        motion.update(from: state)
+        try await Task.sleep(for: .milliseconds(90))
+        XCTAssertFalse(motion.expanded)
+        state.presentation = .compact
+        motion.update(from: state)
+        motion.stop()
+        try await Task.sleep(for: .milliseconds(90))
+        XCTAssertFalse(motion.expanded)
+    }
+
+    func testCompactCueExpiryRetainsContentAndCanBeInterruptedByNextCue() {
+        let motion = CompactWingAnimationState()
+        var visibility: [Bool] = []
+        motion.expansionChanged = { visibility.append($0) }
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.presentation = .compact
+        state.snapshot = .init(id: "capture", revision: 1, phase: .listening, microphoneActive: true)
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertEqual(visibility, [true])
+        let outgoing = motion.content
+
+        state.snapshot = .init(id: "capture", revision: 2, phase: .transcribing)
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertEqual(visibility, [true, false])
+        XCTAssertEqual(motion.content, outgoing, "Closing must retain its content while the persistent native host narrows")
+
+        state.snapshot = .init(id: "capture", revision: 3, phase: .speaking)
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertEqual(visibility, [true, false, true], "A new cue must immediately reverse a closing transition")
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertEqual(visibility.count, 3, "The dispatch/render update pair cannot restart an unchanged reveal")
+        motion.stop()
+    }
+
+    func testCompactShouldersFitShortAudioCuesAndBoundLongEvents() {
+        let listening = IslandHeaderCue(id: "capture", title: "Listening", detail: "0:04",
+                                       indicator: .microphone, severity: .progress)
+        let speaking = IslandHeaderCue(id: "playback", title: "Speaking", detail: "",
+                                      indicator: .playback, severity: .progress)
+        XCTAssertTrue((84...92).contains(CompactWingMotion.shoulderWidth(for: listening)))
+        XCTAssertTrue((84...92).contains(CompactWingMotion.shoulderWidth(for: speaking)))
+        let long = IslandHeaderCue(id: "failure", title: String(repeating: "Long failure ", count: 20),
+                                  detail: String(repeating: "Long factual detail ", count: 20),
+                                  indicator: .symbol("exclamationmark.circle"), severity: .failure)
+        XCTAssertEqual(CompactWingMotion.shoulderWidth(for: long), 148)
+    }
+
+    func testRepeatedSnapshotCannotBypassFirstHostStartingFrame() async throws {
+        let motion = CompactWingAnimationState()
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = .init(id: "turn", revision: 1, phase: .working)
+        motion.update(from: state, deferInitialReveal: true)
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertFalse(motion.expanded, "Creating the native host cannot cancel its pending first rendered frame")
+        try await Task.sleep(for: .milliseconds(90))
+        XCTAssertTrue(motion.expanded)
+        motion.stop()
+    }
+
+    func testLiveToolReplacementKeepsShoulderWidthAndDoesNotRestartReveal() {
+        let motion = CompactWingAnimationState()
+        var visibility: [Bool] = []
+        motion.expansionChanged = { visibility.append($0) }
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = .init(id: "turn", revision: 1, phase: .working,
+            work: [.init(id: "command", title: "Running command", symbol: "terminal")])
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertEqual(motion.shoulderWidth, 24)
+        XCTAssertEqual(motion.activity?.symbol, "terminal")
+        state.snapshot = .init(id: "turn", revision: 2, phase: .working,
+            work: [.init(id: "search", title: "Searching the web", symbol: "magnifyingglass")])
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertEqual(motion.shoulderWidth, 24)
+        XCTAssertEqual(motion.activity?.symbol, "magnifyingglass")
+        XCTAssertNil(motion.cue)
+        XCTAssertEqual(visibility, [true], "Tool changes replace only the right glyph, without shell collapse/reveal")
+        motion.stop()
+    }
+
+    func testBurstExpiryRestoresLatestLiveActivityWithoutHidingTheWings() {
+        let motion = CompactWingAnimationState()
+        var visibility: [Bool] = []
+        motion.expansionChanged = { visibility.append($0) }
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = .init(id: "turn", revision: 1, phase: .working)
+        motion.update(from: state, deferInitialReveal: false)
+        state.attention = .init(id: "notice", interactionID: "turn", title: "Access requested",
+            detail: "Safari", severity: .progress, requiresAttention: true)
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertNotNil(motion.cue)
+        XCTAssertGreaterThan(motion.shoulderWidth, 24)
+        state.snapshot = .init(id: "turn", revision: 2, phase: .working,
+            work: [.init(id: "search", title: "Searching", symbol: "magnifyingglass")])
+        motion.update(from: state, deferInitialReveal: false)
+        state.attention = nil
+        motion.update(from: state, deferInitialReveal: false)
+        XCTAssertNil(motion.cue)
+        XCTAssertEqual(motion.activity?.symbol, "magnifyingglass")
+        XCTAssertEqual(motion.shoulderWidth, 24)
+        XCTAssertEqual(visibility, [true], "Expiry narrows to current live activity instead of hiding")
+        motion.stop()
+    }
+
+    func testRepeatedCommandIdentityKeepsOneGlyphMeaningAndReduceMotionUsesNoCustomAnimation() {
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = .init(id: "turn", revision: 1, phase: .working,
+            work: [.init(id: "one", title: "First command", symbol: "terminal")])
+        let first = IslandLiveGlyph(state.liveActivity!)
+        state.snapshot = .init(id: "turn", revision: 2, phase: .working,
+            work: [.init(id: "two", title: "Second command", symbol: "terminal")])
+        XCTAssertEqual(first, IslandLiveGlyph(state.liveActivity!), "Output and repeated commands do not churn the same glyph")
+        XCTAssertNil(CompactWingMotion.shape(reduceMotion: true))
+        XCTAssertNil(CompactWingMotion.text(isAttention: true, reduceMotion: true))
+    }
+
     func testNotchlessTeardownReleasesTheHostedController() async throws {
         _ = NSApplication.shared
         guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }

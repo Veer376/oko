@@ -4,6 +4,7 @@ import SwiftUI
 struct InteractionRequestCard: View {
     @ObservedObject var store: InteractionRequestStore
     let id: UUID
+    var inNotch = false
     let permissionDecision: (UUID, ResourcePermissionDecision) -> Void
     @State private var contentHeight: CGFloat = 1
     @FocusState private var editing: String?
@@ -12,15 +13,16 @@ struct InteractionRequestCard: View {
         if let prompt = store.pending.first(where: { $0.id == id }) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label(prompt.title, systemImage: prompt.permission == nil ? "questionmark.bubble" : "lock.shield")
+                    Label(inNotch ? prompt.permission.map { "Allow access to \($0.title)?" } ?? prompt.title : prompt.title,
+                          systemImage: prompt.permission == nil ? "questionmark.bubble" : "lock.shield")
                     Spacer()
                     if store.pending.count > 1 { Text("\(store.pending.count) pending").font(.caption) }
-                }.font(.headline)
+                }.font(inNotch ? .system(size: 14) : .headline)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         if let permission = prompt.permission {
-                            Text(permission.title)
+                            if !inNotch { Text(permission.title) }
                             Text(permission.detail).font(.caption).textSelection(.enabled)
                             if let reason = permission.reason { Text(reason).font(.caption) }
                             DisclosureGroup("Access details") {
@@ -72,7 +74,7 @@ struct InteractionRequestCard: View {
                         Button("Submit") { store.submit(id) }.disabled(!store.canSubmit(prompt))
                     }
                 }
-            }.padding(12).background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+            }.padding(inNotch ? 0 : 12).background(.primary.opacity(inNotch ? 0 : 0.06), in: RoundedRectangle(cornerRadius: 10))
                 .accessibilityElement(children: .contain)
         }
     }

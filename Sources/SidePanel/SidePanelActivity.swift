@@ -78,7 +78,7 @@ struct SidePanelDisclosureState: Equatable {
     }
     mutating func update(count: Int, status: String, working: Bool = false) {
         if self.count < 2 && count >= 2 && !working { expanded = false }
-        if working && self.status != status && status == "completed" { expanded = false }
+        if working && self.status != status { expanded = status == "inProgress" }
         self.count = count; self.status = status
     }
 }

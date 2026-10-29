@@ -240,6 +240,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .stop: self?.stopAnswer()
         case .newConversation: self?.newConversation()
         case .settings: self?.showSettings()
+        case .copyResponse(let messageID):
+            guard let item = self?.notchResponse(messageID) else { return }
+            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string)
+        case .speakResponse(let messageID):
+            guard let self, let item = notchResponse(messageID) else { return }
+            speakMessage(item)
         case .permissionDetails: self?.showPermissionDetails()
         case .permissionDecision(let requestID, let choice):
             guard let id = UUID(uuidString: requestID) else { return }
@@ -843,6 +849,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         speech.complete(finalText: item.text)
         refreshOverlay()
     }
+    private func notchResponse(_ messageID: String) -> CodexTimelineItem? {
+        guard let shown = panelPresentation.activity.response, shown.id == messageID,
+              !panelPresentation.activity.isVoiceDraft else { return nil }
+        return panelTimeline.items.first { $0.kind == .assistant && $0.id == messageID && $0.text == shown.text }
+    }
     private func loadPanelSkills() {
         skillsTask?.cancel(); skillsToken = UUID()
         let token = skillsToken, selected = agent.conversationID
@@ -892,10 +903,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func stopAnswer() {
+        let voiceToCancel = (isRecordingHeld || voiceSubmissionTask != nil || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase)) ? islandInteractionID : nil
+        let agentWasActive = agentDisplay.phase.isRunning || agentDisplay.phase == .stopping
         cancelVoiceInput()
         stopSpeech()
         agent.interrupt()
         refreshOverlay()
+        if let voiceToCancel, !agentWasActive { islandModel.announceVoiceCancellation(voiceToCancel) }
     }
 
     func resumeCodexQueue() { agent.resumeQueue(); refreshOverlay() }
@@ -965,7 +979,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func interactionCard(_ id: UUID, inNotch: Bool) -> some View {
-        InteractionRequestCard(store: permissionStore.interactions, id: id,
+        InteractionRequestCard(store: permissionStore.interactions, id: id, inNotch: inNotch,
             permissionDecision: { [weak self] in self?.permissionStore.resolve($0, decision: $1) },
             beginEditing: { [weak self] in if inNotch { self?.island.focusRequestEditor(requestID: id.uuidString) } })
     }
@@ -1087,18 +1101,31 @@ final class AppCoordinator: NSObject, ObservableObject {
            let user = panelTimeline.items.last(where: { $0.kind == .user }), let turn = user.turnID {
             items = panelTimeline.items.filter { $0.id == user.id || ($0.turnID == turn && $0.kind != .user) }
         }
-        let preview = items.last(where: { $0.kind == .assistant })?.text ?? ""
-        let content = CompanionNotchContent(items: items, turns: panelTimeline.turns)
+        let content = CompanionNotchContent(items: items, turns: panelTimeline.turns, history: panelTimeline.items,
+            currentRequestID: voiceOwnsPreview ? nil : (agentDisplay.currentInputID?.uuidString ?? agentDisplay.submissionIdentity?.id.uuidString))
+        let preview = content.response?.text ?? ""
+        let retainedAfterFailure = [.failed, .interrupted].contains(agentDisplay.phase) || (voiceRelevant && voiceDisplay.phase == .failed)
+        let manualResponse: IslandResponse?
+        if case .manual(let messageID) = narrationPolicy.target,
+           let message = panelTimeline.items.first(where: { $0.kind == .assistant && $0.id == messageID }) {
+            manualResponse = CompanionNotchContent.response(for: message, in: panelTimeline.items)
+        } else { manualResponse = nil }
+        let readableResponse = manualResponse ?? content.response ?? (retainedAfterFailure ? content.previousResponse : nil)
         let audioFailure = speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id ? speech.failure?.userMessage : nil
         panelPresentation.activity = islandModel.publish(id: islandInteractionID, voice: voiceDisplay, voiceRelevant: voiceRelevant,
             agent: agentDisplay, speechPlaying: speech.isPlaying, speechBusy: speech.isBusy,
             preparingSubmission: voiceSubmissionTask != nil, preview: preview,
             captureActive: diagnosticCapture?.state == .capturing, speechWarning: speechWarning,
-            speechFailure: audioFailure, panelVisible: sidePanel.isVisible, request: agentDisplay.question.isEmpty ? items.last(where: { $0.kind == .user })?.text ?? "" : agentDisplay.question,
-            work: content.work, worked: content.worked, canNavigate: canChangePanelConversation, greeting: greeting,
+            speechFailure: audioFailure, panelVisible: sidePanel.isVisible,
+            request: manualResponse?.request ?? (content.request.isEmpty ? agentDisplay.question : content.request),
+            work: content.work, canNavigate: canChangePanelConversation, greeting: greeting,
             inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : nil,
             automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id,
-            requestPrompt: permissionStore.interactions.latest.map { .init(id: $0.id.uuidString, title: $0.title, detail: $0.permission?.detail ?? $0.questions.first?.title ?? "", count: permissionStore.interactions.pending.count, blocking: $0.blocking) })
+            requestPrompt: permissionStore.interactions.latest.map { .init(id: $0.id.uuidString,
+                title: $0.permission == nil ? "Input needed" : "Access requested",
+                detail: $0.permission?.title ?? $0.questions.first?.title ?? "",
+                count: permissionStore.interactions.pending.count, blocking: $0.blocking) },
+            requestID: manualResponse?.requestID ?? content.requestID, response: readableResponse)
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
             running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible)
         if details != lastUIDiagnostic {

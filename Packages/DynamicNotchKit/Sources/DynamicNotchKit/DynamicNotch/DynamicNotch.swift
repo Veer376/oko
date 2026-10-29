@@ -18,6 +18,14 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     let compactTrailingContent: CompactTrailing
     @Published var disableCompactLeading = false
     @Published var disableCompactTrailing = false
+    /// A host can rest at the physical notch without rendering empty shoulders.
+    /// Unlike disabling both compact sections, this preserves the measured
+    /// physical-notch hover target and the native window for the next cue.
+    @Published public var compactContentVisible = true
+    /// An optional symmetric content width for hosts that already own compact
+    /// layout. Nil measures the intrinsic content of each shoulder. Keeping
+    /// supplied widths explicit avoids a measured-layout animation feedback loop.
+    @Published public var compactContentWidth: CGFloat?
     @Published private(set) var state: DynamicNotchState = .hidden
     @Published private(set) var notchSize: CGSize = .zero
     @Published private(set) var menubarHeight: CGFloat = 0
@@ -116,7 +124,11 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         if opening {
             let panel = DynamicNotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             let effective = style == .auto ? (screen.hasNotch ? DynamicNotchStyle.notch : .floating) : style
-            let host = NSHostingView(rootView: NotchContentView(dynamicNotch: self, style: effective))
+            let host = NSHostingView(rootView: NotchContentView(dynamicNotch: self, style: effective,
+                isCurrentSurface: { [weak self, weak panel] in
+                    guard let self, let panel else { return false }
+                    return windowController?.window === panel
+                }))
             host.sizingOptions = [] // Animation must not resize the native coordinate space.
             // Keep NSHostingView's changing intrinsic constraints below an
             // AppKit-owned root. Direct hosting can still rewrite NSWindow's

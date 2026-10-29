@@ -11,17 +11,22 @@ public final class MVCIslandController: ObservableObject {
     let requestContent: @MainActor (String) -> AnyView
     let responseContent: @MainActor (String) -> AnyView
     var readingHeight: CGFloat {
-        let snapshot = state.snapshot
-        let note = snapshot.speechFailure != nil || snapshot.speechNote != nil
-        let failure = snapshot.phase == .failed
-        let children = snapshot.work.count + (snapshot.worked != nil ? 1 : 0) + (note ? 1 : 0) + (failure ? 2 : 0) + 2
-        let occupied = CGFloat(32 + 32 + 71 + snapshot.work.count * 46 + (snapshot.worked != nil ? 17 : 0) + (note ? 42 : 0) + (failure ? 71 : 0) + (children - 1) * 12)
-        return max(82, min(360, ((selectedScreen ?? NSScreen.main)?.frame.height ?? 832) / 2 - occupied))
+        // DynamicNotchKit keeps a fixed half-screen backing view. Reserve the
+        // camera/header, margins and shell inset inside that stable envelope.
+        max(80, min(340, ((selectedScreen ?? NSScreen.main)?.frame.height ?? 832) / 2 - 88))
     }
     func setReadingExpanded(_ expanded: Bool) {
         guard readingExpanded != expanded else { return }
-        readingExpanded = expanded
+        let motion: Animation? = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            ? nil : .smooth(duration: 0.32, extraBounce: 0)
+        withAnimation(motion) { readingExpanded = expanded }
         if state.displayKind == .notchless { requestRender() }
+    }
+    func readerContentHeightChanged() {
+        // Physical-notch geometry is measured inside the fixed native host.
+        // The notchless panel owns an intrinsic outer frame and must remeasure
+        // after a shared request form settles its asynchronous content height.
+        if state.displayKind == .notchless && state.presentation == .details { requestRender() }
     }
     private let source: any IslandAgentEventSource
     private let action: @MainActor (IslandHostAction) -> Void
@@ -103,7 +108,7 @@ public final class MVCIslandController: ObservableObject {
         for id in Array(timers.keys) where !valid.contains(id) { timers.removeValue(forKey: id)?.cancel() }
         for effect in transition.effects { execute(effect) }
         if before.presentation != state.presentation || before.snapshot.canStop != state.snapshot.canStop ||
-            (state.displayKind == .notchless && (before.snapshot.title != state.snapshot.title || before.snapshot.detail != state.snapshot.detail || before.snapshot.responsePreview != state.snapshot.responsePreview)) { requestRender() }
+            (state.displayKind == .notchless && (before.headerCue != state.headerCue || before.liveActivity != state.liveActivity || before.snapshot.title != state.snapshot.title || before.snapshot.detail != state.snapshot.detail || before.snapshot.responsePreview != state.snapshot.responsePreview)) { requestRender() }
     }
     private func execute(_ effect: IslandEffect) {
         switch effect {

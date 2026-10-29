@@ -8,6 +8,109 @@ import MVCIslandCore
 
 @MainActor
 final class NativePanelIntegrationTests: XCTestCase {
+    func testNotchRequestContextFixturesAndHeaderReplacementRetainReader() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/evidence/notch-request-context-2026-10-29")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let source = CompanionIslandModel()
+        let requests = InteractionRequestStore()
+        let permissionID = UUID()
+        requests.syncPermissions([.init(id: permissionID,
+            context: .init(conversationID: UUID(), runID: UUID(), threadID: "fixture", turnID: "fixture", connectionID: UUID()),
+            title: "Downloads", detail: "Read files in Downloads for the task you requested.",
+            resourcesSummary: "Downloads · Read", reason: nil, command: nil)])
+        let island = MVCIslandController(eventSource: source, requestContent: { _ in
+            AnyView(InteractionRequestCard(store: requests, id: permissionID, inNotch: true, permissionDecision: { _, _ in }))
+        }, responseContent: { AnyView(CompanionNotchResponse(text: $0)) }) { _ in }
+        island.start(observeDesktop: false); defer { island.stop() }
+        island.dispatch(.interaction(.displayChanged(.physicalNotch)))
+        let prompt = "Compare the release options and recommend one, keeping reliability and the first user experience in mind."
+        let markdown = """
+        I’d release the **smaller, verified build** first.
+
+        It gives you a stable foundation while the broader changes get acceptance testing.
+
+        - Keep the current speech policy.
+        - Verify interruption and recovery.
+
+        ```swift
+        let response = try await service.run(request)
+        print(response.text)
+        ```
+
+        | Surface | Purpose |
+        | --- | --- |
+        | Notch | Current request and answer |
+        | Panel | Full history and settings |
+
+        हिन्दी and English stay readable together.
+        """
+        let answer = IslandResponse(id: "answer", requestID: "input", request: prompt, text: markdown)
+        let scenes: [(String, IslandActivitySnapshot, IslandNotification?)] = [
+            ("answer", .init(id: "request", revision: 1, phase: .completed, request: prompt, requestID: "input", response: answer), nil),
+            ("listening", .init(id: "voice", revision: 2, phase: .listening, inputLevel: 0.7, microphoneActive: true,
+                canStop: true, request: String(repeating: "Create a calm cover image with one cobalt signal and space around it. ", count: 4)), nil),
+            ("finalizing", .init(id: "voice", revision: 3, phase: .transcribing, canStop: true,
+                request: "Create a calm cover image with one cobalt signal and space around it."), nil),
+            ("working", .init(id: "request", revision: 4, phase: .working, canStop: true,
+                request: prompt, work: [.init(id: "image", title: "Generating image", symbol: "photo")], requestID: "input"), nil),
+            ("error-cue", .init(id: "request", revision: 5, phase: .failed, request: "Create a cover image for the release notes.",
+                requestID: "new-input", response: answer), .init(id: "failed", interactionID: "request", title: "Couldn’t connect", detail: "Local proxy", severity: .failure)),
+            ("speaking", .init(id: "request", revision: 6, phase: .speaking, canStop: true, request: prompt,
+                requestID: "input", response: answer, playbackActive: true), nil),
+            ("interrupted", .init(id: "request", revision: 7, phase: .interrupted, request: prompt,
+                requestID: "input", response: answer), .init(id: "interrupted", interactionID: "request", title: "Interrupted", detail: "", severity: .progress, symbol: "pause.circle")),
+            ("new-conversation", .init(id: "empty", revision: 8, greeting: "Hi Aryaveer, how can I help you?"), nil),
+            ("access-request", .init(id: "access", revision: 9, phase: .awaitingInput, canStop: true,
+                request: "Read the release notes in Downloads.", requestPrompt: .init(id: permissionID.uuidString,
+                    title: "Access requested", detail: "Downloads")), nil)
+        ]
+        for (name, snapshot, event) in scenes {
+            // Each scene starts without a previous fixture's attention token.
+            if let token = island.state.attentionToken { island.dispatch(.interaction(.attentionDeadlineReached(token: token))) }
+            island.dispatch(.agent(.snapshotChanged(snapshot)))
+            if let event { island.dispatch(.agent(.notificationReceived(event))) }
+            for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+                let view = NSHostingView(rootView: IslandDetailCard(controller: island).background(.black))
+                let size = CGSize(width: 400, height: view.fittingSize.height)
+                XCTAssertLessThanOrEqual(size.height, 416)
+                try await render(view, size: size, appearance: appearance,
+                    to: directory.appendingPathComponent("\(name)-\(appearance == .aqua ? "light" : "dark").png"),
+                    fitHeightAfterLayout: name == "access-request")
+            }
+        }
+        island.dispatch(.agent(.snapshotChanged(.init(id: "reader", revision: 20, phase: .working,
+            request: prompt, requestID: "input", response: answer))))
+        island.dispatch(.interaction(.pointerEntered))
+        island.dispatch(.interaction(.hoverDwellDeadlineReached(token: try XCTUnwrap(island.state.dwellToken))))
+        island.setReadingExpanded(true)
+        let view = NSHostingView(rootView: IslandDetailCard(controller: island).background(.black))
+        let size = CGSize(width: 400, height: view.fittingSize.height)
+        try await render(view, size: size, appearance: .darkAqua, to: directory.appendingPathComponent("reader-expanded.png"))
+        let reader = try XCTUnwrap(descendants(of: IslandReaderScrollView.self, in: view).first)
+        reader.contentView.scroll(to: CGPoint(x: 0, y: 45)); reader.reflectScrolledClipView(reader.contentView)
+        let offset = reader.contentView.bounds.minY
+        island.dispatch(.agent(.notificationReceived(.init(id: "header-only", interactionID: "reader", title: "Couldn’t connect", detail: "Local proxy", severity: .failure))))
+        await settle(view)
+        let after = try XCTUnwrap(descendants(of: IslandReaderScrollView.self, in: view).first)
+        XCTAssertTrue(reader === after); XCTAssertEqual(after.contentView.bounds.minY, offset, accuracy: 1)
+        XCTAssertTrue(island.readingExpanded)
+        island.dispatch(.interaction(.attentionDeadlineReached(token: try XCTUnwrap(island.state.attentionToken))))
+        await settle(view)
+        XCTAssertEqual(island.state.presentation, .details)
+        XCTAssertTrue(reader === descendants(of: IslandReaderScrollView.self, in: view).first)
+        XCTAssertEqual(reader.contentView.bounds.minY, offset, accuracy: 1)
+        try await render(view, size: size, appearance: .darkAqua, to: directory.appendingPathComponent("reader-after-cue-expiry.png"))
+        let accessible = NSHostingView(rootView: IslandDetailCard(controller: island).background(.black))
+        try await render(accessible, size: size, appearance: .darkAqua,
+            to: directory.appendingPathComponent("reader-standard-appearance.png"))
+        island.dispatch(.agent(.notificationReceived(.init(id: "camera-cue", interactionID: "reader",
+            title: "Couldn’t connect", detail: "Local proxy", severity: .failure))))
+        let cameraBand = NSHostingView(rootView: IslandTopBand(controller: island, cameraWidth: 180, height: 32).background(.black))
+        try await render(cameraBand, size: CGSize(width: 400, height: 32), appearance: .darkAqua,
+            to: directory.appendingPathComponent("camera-exclusion-band.png"))
+    }
     func testMovablePanelRetainsWindowEditorAndDraftThroughSettingsAndHide() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel(); composer.text = "A draft that must survive"
@@ -104,6 +207,9 @@ final class NativePanelIntegrationTests: XCTestCase {
         let probe = try XCTUnwrap(descendants(of: SidePanelScrollProbe.self, in: root).first)
         let scroll = try XCTUnwrap(probe.enclosingScrollView)
         XCTAssertFalse(presentation.settingsPresented)
+        let viewportFrame = root.convert(scroll.bounds, from: scroll)
+        let topGap = root.isFlipped ? viewportFrame.minY - root.bounds.minY : root.bounds.maxY - viewportFrame.maxY
+        XCTAssertLessThanOrEqual(abs(topGap), 1, "Transcript must extend behind the floating header, without a reserved toolbar strip")
         XCTAssertGreaterThan(scroll.contentView.bounds.height, 128)
         assertTranscriptContentVisible(in: root, viewport: scroll)
     }
@@ -550,7 +656,8 @@ final class NativePanelIntegrationTests: XCTestCase {
         return (composer, presentation)
     }
 
-    private func render<V: View>(_ view: NSHostingView<V>, size: CGSize, appearance: NSAppearance.Name, to url: URL, scrollToBottom: Bool = false) async throws {
+    private func render<V: View>(_ view: NSHostingView<V>, size: CGSize, appearance: NSAppearance.Name, to url: URL, scrollToBottom: Bool = false, fitHeightAfterLayout: Bool = false) async throws {
+        var expectedHeight = size.height
         let panel = NSPanel(contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isReleasedWhenClosed = false; panel.appearance = NSAppearance(named: appearance)
         // A fixture window owns its bounds, just as SidePanelController does.
@@ -564,6 +671,22 @@ final class NativePanelIntegrationTests: XCTestCase {
         panel.orderFrontRegardless()
         defer { panel.orderOut(nil); panel.contentView = nil }
         await settle(view)
+        if fitHeightAfterLayout {
+            for _ in 0..<3 {
+                // sizingOptions=[] intentionally disables intrinsic sizing for
+                // fixed fixture windows. Opt back in only for this measurement.
+                view.sizingOptions = [.intrinsicContentSize]
+                view.invalidateIntrinsicContentSize(); view.layoutSubtreeIfNeeded()
+                let height = ceil(view.fittingSize.height)
+                view.sizingOptions = []
+                XCTAssertGreaterThan(height, 0)
+                XCTAssertLessThanOrEqual(height, 416, "Settled request content must fit the native envelope")
+                expectedHeight = height
+                if abs(panel.frame.height - height) <= 1 { break }
+                panel.setContentSize(CGSize(width: size.width, height: height))
+                await settle(view)
+            }
+        }
         // The original island reveals after 65ms and morphs over 480ms.
         if url.lastPathComponent == "island-horizontal-burst.png" {
             try await Task.sleep(for: .milliseconds(650))
@@ -590,7 +713,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         try data.write(to: url)
         XCTAssertGreaterThan(data.count, 1000)
         XCTAssertEqual(view.bounds.width, size.width)
-        XCTAssertEqual(view.bounds.height, size.height)
+        XCTAssertEqual(view.bounds.height, expectedHeight)
     }
     /// SwiftUI's virtual text objects do not reliably conform to the public
     /// NSAccessibility protocol in-process. Inspect the actual reading pixels

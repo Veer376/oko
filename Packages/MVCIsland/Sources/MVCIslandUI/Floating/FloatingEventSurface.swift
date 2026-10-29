@@ -6,6 +6,7 @@ import MVCIslandCore
 final class FloatingEventSurface {
     private let panel: RequestFloatingPanel
     private let host: NSHostingView<FloatingEventView>
+    private var retired = false
     init(controller: MVCIslandController) {
         panel = RequestFloatingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         host = NSHostingView(rootView: FloatingEventView(controller: controller))
@@ -15,21 +16,24 @@ final class FloatingEventSurface {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; panel.hidesOnDeactivate = false
     }
     func display(_ presentation: IslandPresentation, on screen: NSScreen) {
+        guard !retired else { return }
         guard presentation != .hidden else { hide(); return }
         host.layoutSubtreeIfNeeded()
         let size = host.fittingSize
-        let width = min(screen.visibleFrame.width - 24, max(260, size.width))
-        let height = min(screen.visibleFrame.height - 24, max(44, size.height))
+        let width = min(screen.visibleFrame.width - 24, max(96, size.width))
+        let height = min(screen.visibleFrame.height - 24, max(36, size.height))
         let frame = CGRect(x: screen.visibleFrame.midX - width / 2, y: screen.visibleFrame.maxY - height - 12, width: width, height: height)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         panel.orderFrontRegardless()
     }
     func setRequestKeyboardFocus(_ allowed: Bool) {
+        guard !retired else { return }
         panel.allowsRequestKeyboardFocus = allowed
         if allowed { panel.makeKey() } else if panel.isKeyWindow { panel.resignKey() }
     }
     func hide() { panel.orderOut(nil) }
     func dismiss() {
+        retired = true
         panel.orderOut(nil); panel.contentView = nil; panel.close()
     }
     var visibleFrame: CGRect? { panel.isVisible ? panel.frame : nil }
@@ -44,20 +48,23 @@ private struct FloatingEventView: View {
     var body: some View {
         Group {
             if controller.state.presentation == .details { IslandDetailCard(controller: controller) }
-            else {
-                HStack(spacing: 8) {
-                    Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
-                        HStack(spacing: 8) {
-                            if let event = controller.state.attention { IslandEventIndicator(severity: event.severity) }
-                            else { IslandActivityIndicator(snapshot: controller.state.snapshot) }
-                            Text(controller.state.attention?.title ?? controller.state.snapshot.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                        }.frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(Rectangle())
-                    }.help("Open conversation").accessibilityLabel("Open conversation")
-                    if controller.state.snapshot.canStop {
-                        Button { controller.dispatch(.interaction(.actionSelected(.stop))) } label: { Image(systemName: "stop.fill").frame(width: 32, height: 32) }
-                            .help("Stop").accessibilityLabel("Stop")
+            else if let cue = controller.state.headerCue {
+                Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
+                    HStack(spacing: 16) {
+                        IslandCueLeading(cue: cue, snapshot: controller.state.snapshot)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        IslandCueTrailing(cue: cue)
                     }
-                }.padding(.horizontal, 16).frame(width: 356, height: 48)
+                    .padding(.horizontal, 16).frame(width: 356, height: 48)
+                    .contentShape(Rectangle())
+                }.help("Open conversation").accessibilityLabel("Open conversation")
+            } else if let activity = controller.state.liveActivity {
+                Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
+                    HStack(spacing: 16) {
+                        IslandBrandMark()
+                        IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot)
+                    }.frame(width: 96, height: 36).contentShape(Rectangle())
+                }.help(activity.title).accessibilityLabel(activity.title)
             }
         }.foregroundStyle(.white).buttonStyle(.plain)
             .background(.black, in: RoundedRectangle(cornerRadius: 18))

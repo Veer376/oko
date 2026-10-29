@@ -510,7 +510,8 @@ final class CodexAgentCoordinator {
         currentDiagnosticContext = context
         submission.trace?.event(.codexSubmitted); submission.trace?.event(.codexConnecting)
         display = CodexAgentDisplay(phase: .connecting, question: submission.text, threadID: threadID,
-                                   queuedQuestions: queued.map(\.text), submissionIdentity: submission.identity)
+                                   queuedQuestions: queued.map(\.text), submissionIdentity: submission.identity,
+                                   currentInputID: submission.id)
         let connection = worker ?? makeCurrentWorker(); worker = connection
         connection.setDiagnosticContext(context)
         diagnostics?.emit("runStarted", subsystem: .codex, context: context,
@@ -621,9 +622,11 @@ final class CodexAgentCoordinator {
                 let stopped = display.phase == .stopping || (error as? CodexAgentError) == .interrupted
                 updateSubmission(submission.id, status: stopped ? "interrupted" : "failed")
                 finishLiveItems(status: stopped ? "interrupted" : "failed", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID)
-                display.phase = stopped ? .interrupted : .failed
-                display.activity = nil
-                display.error = stopped ? nil : ((error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage)
+                var terminal = display
+                terminal.phase = stopped ? .interrupted : .failed
+                terminal.activity = nil
+                terminal.error = stopped ? nil : ((error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage)
+                display = terminal
                 endTurn(submissionID: submission.id, status: stopped ? "interrupted" : "failed")
                 if !stopped {
                     timeline.items.append(.init(id: submission.id.uuidString + ":failure", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID, itemID: "failure", kind: .notice,
@@ -755,7 +758,9 @@ final class CodexAgentCoordinator {
     private func applySteering(_ input: Submission, initial: Submission) {
         guard input.id != initial.id, activeSubmission?.id == initial.id, task != nil,
               display.phase != .stopping, appliedSteers.insert(input.id).inserted else { return }
-        flushDeltas(); display.question = input.text
+        flushDeltas()
+        var next = display; next.question = input.text; next.currentInputID = input.id
+        display = next
         executionObserver?(.steeringAccepted(input.identity))
     }
     private func consumeSteering(_ input: Submission, initial: Submission, turnID: String) {

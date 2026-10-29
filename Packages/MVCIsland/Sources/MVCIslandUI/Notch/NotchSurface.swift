@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import DynamicNotchKit
 import MVCIslandCore
@@ -22,13 +23,17 @@ final class NotchSurface {
         // compact. A direct morph keeps the hover target stable on re-entry.
         notch.expandedHeader = { size in AnyView(IslandTopBand(controller: controller, cameraWidth: size.width, height: size.height)) }
         notch.transitionConfiguration.skipIntermediateHides = true
+        notch.compactContentVisible = false
+        motion.expansionChanged = { [weak notch] visible in
+            notch?.compactContentVisible = visible
+        }
     }
 
     func display(_ state: IslandViewState, on screen: NSScreen) async {
         // All agent events update one motion source, keeping both wings in sync.
         // Repeated events during attention replace content without restarting the shape.
         // The controller snapshot is read before the library's async transition.
-        wingMotion.update(from: state)
+        update(state)
         switch state.presentation {
         case .hidden: await notch.hide()
         case .compact, .attention: await notch.compact(on: screen)
@@ -36,7 +41,16 @@ final class NotchSurface {
         }
     }
 
-    func update(_ state: IslandViewState) { wingMotion.update(from: state) }
+    func update(_ state: IslandViewState) {
+        // Rest keeps a physical-notch hover target, without empty black wings.
+        let width = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
+        if notch.compactContentWidth != width {
+            withAnimation(CompactWingMotion.shape(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
+                notch.compactContentWidth = width
+            }
+        }
+        wingMotion.update(from: state, deferInitialReveal: notch.windowController == nil)
+    }
 
     func stop() {
         wingMotion.stop()
@@ -50,13 +64,22 @@ final class NotchSurface {
     var visibleFrame: CGRect? { notch.visibleFrame }
 }
 
-/// Shared wing dimensions and motion policy. DynamicNotchKit measures the
-/// compact views to animate the outer black shape; changing the view hierarchy
-/// during attention causes a one-frame width jump and blurred text flicker.
+/// Shared shoulder dimensions and motion policy. Explicit symmetric widths
+/// give the native shell one geometry target without measurement feedback.
 enum CompactWingMotion {
-    static let compactWidth: CGFloat = 22
-    static let leadingAttentionWidth: CGFloat = 170
-    static let trailingAttentionWidth: CGFloat = 166
+    static let liveWidth: CGFloat = 24
+    static func shoulderWidth(for cue: IslandHeaderCue?) -> CGFloat {
+        guard let cue else { return 84 }
+        let title = (cue.title as NSString).size(withAttributes: [
+            .font: NSFont.systemFont(ofSize: 12, weight: .semibold)
+        ]).width + 16 + 6 + 4
+        let detail = (cue.detail as NSString).size(withAttributes: [
+            .font: NSFont.systemFont(ofSize: 12)
+        ]).width + 4
+        // The physical camera remains fixed: both shoulders share one bounded
+        // width, including short audio cues and longer event summaries.
+        return min(148, max(84, ceil(max(title, detail))))
+    }
 
     static func shape(reduceMotion: Bool) -> Animation? {
         reduceMotion ? nil : .smooth(duration: 0.48, extraBounce: 0)
@@ -69,93 +92,73 @@ enum CompactWingMotion {
     }
 }
 
-/// The icon precedes the event title at the outer leading edge. Keep the
-/// content mounted while the wing reveals, preserving the original morph.
+/// Persistent activity and transient cues use the same mounted wing hosts.
+/// Tool changes replace only the clipped glyph in the trailing shoulder.
 struct CompactLeadingWing: View {
     @ObservedObject var controller: MVCIslandController
     @ObservedObject var motion: CompactWingAnimationState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let isAttention = motion.expanded
-        let width = isAttention ? CompactWingMotion.leadingAttentionWidth : CompactWingMotion.compactWidth
         ZStack(alignment: .leading) {
-            // Compact activity stays camera-anchored as the event reveals.
-            IslandActivityIndicator(snapshot: controller.state.snapshot)
-                .frame(width: 16, height: 18)
-                .opacity(isAttention ? 0 : 1)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.08).delay(isAttention ? 0 : 0.13), value: isAttention)
-                .padding(.trailing, 6)
-                .frame(width: width, alignment: .trailing)
-            HStack(spacing: 6) {
-                IslandEventIndicator(severity: motion.severity)
-                    .frame(width: 16, height: 18)
-                Text(motion.title)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .frame(width: 140, alignment: .leading)
+            switch motion.content {
+            case .cue(let cue):
+                IslandCueLeading(cue: cue, snapshot: controller.state.snapshot)
+                    .id(cue.id).transition(.identity)
+                    .padding(.leading, 4)
+            case .activity(let activity):
+                IslandBrandMark().frame(width: CompactWingMotion.liveWidth, height: 20)
+                    .id(activity.kind).transition(.identity)
+            case nil: EmptyView()
             }
-            .padding(.leading, 4)
-            .opacity(isAttention ? 1 : 0)
-            .animation(CompactWingMotion.text(isAttention: isAttention, reduceMotion: reduceMotion),
-                       value: isAttention)
         }
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(.white)
-        .frame(width: isAttention ? CompactWingMotion.leadingAttentionWidth : CompactWingMotion.compactWidth,
-               alignment: .leading)
-        .clipped()
-        .animation(CompactWingMotion.shape(reduceMotion: reduceMotion), value: isAttention)
-        .contentShape(Rectangle())
+        // Live glyphs reveal through the shell's width clip. Applying another
+        // delayed opacity animation to retained TimelineViews can leave their
+        // compositor layers invisible after an idle gap. Cues retain the fade.
+        .opacity(motion.activity != nil || motion.expanded ? 1 : 0)
+        .animation(motion.activity != nil ? nil : CompactWingMotion.text(isAttention: motion.expanded, reduceMotion: reduceMotion), value: motion.expanded)
+        .font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
+        .frame(width: motion.shoulderWidth, alignment: .leading)
+        .clipped().contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(motion.expanded ? motion.title : controller.state.snapshot.title)
-        .accessibilityValue(motion.expanded ? motion.detail : controller.state.snapshot.detail)
-        .accessibilityHint("Open conversation")
-        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(motion.cue == nil ? "Open conversation" : motion.title)
+        .accessibilityValue(motion.detail)
+        .accessibilityHidden(!motion.expanded)
+        .accessibilityHint("Open conversation").accessibilityAddTraits(.isButton)
         .onTapGesture { controller.dispatch(.interaction(.actionSelected(.openConversation))) }
     }
 }
 
-/// Detail is right-justified at the outer event edge. Compact status stays
-/// mounted but fades out during attention, avoiding a redundant event icon.
 struct CompactTrailingWing: View {
     @ObservedObject var controller: MVCIslandController
     @ObservedObject var motion: CompactWingAnimationState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let isAttention = motion.expanded
         ZStack(alignment: .trailing) {
-            Group {
-                if controller.state.snapshot.diagnosticCaptureActive {
-                    Image(systemName: "record.circle").foregroundStyle(.red)
-                } else { Color.clear }
-
+            switch motion.content {
+            case .cue(let cue):
+                IslandCueTrailing(cue: cue).id(cue.id).transition(.identity)
+                    .padding(.trailing, 4)
+            case .activity(let activity):
+                IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
+                                       active: motion.expanded && controller.state.presentation != .details)
+                    .frame(width: CompactWingMotion.liveWidth, height: 20)
+            case nil: EmptyView()
             }
-            .frame(width: 16, height: 18)
-            .opacity(isAttention ? 0 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.08).delay(isAttention ? 0 : 0.13), value: isAttention)
-            Text(motion.detail)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(width: 158, alignment: .trailing)
-                .opacity(isAttention ? 1 : 0)
-                .animation(CompactWingMotion.text(isAttention: isAttention, reduceMotion: reduceMotion),
-                           value: isAttention)
         }
-        .padding(.trailing, 4)
-        .font(.system(size: 11, weight: .medium))
-        .foregroundStyle(.white)
-        .frame(width: isAttention ? CompactWingMotion.trailingAttentionWidth : CompactWingMotion.compactWidth,
-               alignment: .trailing)
-        .clipped()
-        .animation(CompactWingMotion.shape(reduceMotion: reduceMotion), value: isAttention)
-        .contentShape(Rectangle())
+        // Live glyphs reveal through the shell's width clip. Applying another
+        // delayed opacity animation to retained TimelineViews can leave their
+        // compositor layers invisible after an idle gap. Cues retain the fade.
+        .opacity(motion.activity != nil || motion.expanded ? 1 : 0)
+        .animation(motion.activity != nil ? nil : CompactWingMotion.text(isAttention: motion.expanded, reduceMotion: reduceMotion), value: motion.expanded)
+        .font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
+        .frame(width: motion.shoulderWidth, alignment: .trailing)
+        .clipped().contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(motion.expanded ? motion.title : controller.state.snapshot.title)
-        .accessibilityValue(motion.expanded ? motion.detail : controller.state.snapshot.detail)
-        .accessibilityHint("Open conversation")
-        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(motion.title).accessibilityValue(motion.detail)
+        .accessibilityHidden(!motion.expanded)
+        .accessibilityHint("Open conversation").accessibilityAddTraits(.isButton)
         .onTapGesture { controller.dispatch(.interaction(.actionSelected(.openConversation))) }
     }
 }

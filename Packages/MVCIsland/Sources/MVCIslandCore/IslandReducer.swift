@@ -17,7 +17,11 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         }) {
             activate(state.queuedNotifications.remove(at: index))
         } else {
-            state.attention = nil; state.attentionToken = nil; state.presentation = state.defaultPresentation
+            state.attention = nil; state.attentionToken = nil
+            if state.presentation != .details { state.presentation = state.defaultPresentation }
+            if state.presentation == .hidden {
+                state.hovered = false; state.dwellToken = nil; state.exitToken = nil
+            }
         }
     }
     switch input {
@@ -25,18 +29,41 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         guard snapshot.revision > state.snapshot.revision else { break }
         if snapshot.id != state.snapshot.id {
             state.attention = nil; state.attentionToken = nil; state.queuedNotifications.removeAll()
+            state.seenNotificationIDs.removeAll()
             if state.presentation != .details { state.presentation = .compact }
         }
         state.snapshot = snapshot
-        if state.presentation == .compact || state.presentation == .hidden { state.presentation = state.defaultPresentation }
+        if snapshot.microphoneActive {
+            // A delayed tool announcement from an overlapping prior operation
+            // must not obscure real capture. Meaningful failure/input notices
+            // retain their explicit priority and producer identity fencing.
+            state.queuedNotifications.removeAll { $0.severity == .progress && !$0.requiresAttention }
+            if let attention = state.attention, attention.severity == .progress, !attention.requiresAttention {
+                state.attention = nil; state.attentionToken = nil
+                if state.presentation != .details { state.presentation = state.defaultPresentation }
+            }
+        }
+        if state.presentation == .compact || state.presentation == .hidden ||
+            (state.presentation == .attention && state.attention == nil) {
+            state.presentation = state.defaultPresentation
+        }
     case .agent(.notificationReceived(let event)):
         guard event.interactionID == state.snapshot.id,
               state.attention?.id != event.id,
-              !state.queuedNotifications.contains(where: { $0.id == event.id }) else { break }
+              !state.queuedNotifications.contains(where: { $0.id == event.id }),
+              !state.seenNotificationIDs.contains(event.id) else { break }
+        state.seenNotificationIDs.append(event.id)
+        if state.seenNotificationIDs.count > 128 { state.seenNotificationIDs.removeFirst() }
+        if state.snapshot.microphoneActive, event.severity == .progress, !event.requiresAttention { break }
         if event.severity != .progress { state.queuedNotifications.removeAll { $0.severity == .progress } }
         if let current = state.attention {
             if current.severity.rawValue >= event.severity.rawValue {
-                if event.severity == .progress { state.queuedNotifications.removeAll { $0.severity == .progress } }
+                if event.severity == .progress {
+                    // Intermediate tool transitions do not accumulate a backlog
+                    // or extend the current cue's existing expiry deadline.
+                    guard current.severity == .progress else { break }
+                    state.queuedNotifications.removeAll { $0.severity == .progress }
+                }
                 state.queuedNotifications.append(event)
             } else {
                 if current.severity != .progress { state.queuedNotifications.append(current) }
@@ -57,22 +84,38 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             let id = token(); state.exitToken = id
             effects.append(.hoverCollapse(token: id, after: timing.hoverExitGrace))
         case .hoverDwellDeadlineReached(let id):
-            guard state.hovered, state.dwellToken == id else { break }
+            guard state.hovered, state.presentation != .hidden, state.dwellToken == id else { break }
             state.dwellToken = nil; state.presentation = .details
         case .attentionDeadlineReached(let id):
             guard state.attentionToken == id else { break }
             state.attentionToken = nil
-            if !state.hovered && state.presentation != .details { advance() }
+            advance()
         case .hoverGraceDeadlineReached(let id):
             guard !state.hovered, state.exitToken == id else { break }
             state.exitToken = nil
             if state.attentionToken != nil { state.presentation = .attention }
-            else { advance() }
+            else {
+                // Leaving the reader is the only expiry path allowed to close
+                // it. A cue expiring while hovered changes the header only.
+                state.presentation = state.defaultPresentation
+                advance()
+            }
         case .actionSelected(let action):
             switch action {
             case .stop: if state.snapshot.canStop { effects.append(.hostAction(action)) }
-            case .newConversation: if state.snapshot.canNavigate { effects.append(.hostAction(action)) }
-            case .openConversation, .settings: effects.append(.hostAction(action))
+            case .newConversation:
+                if state.headerCue == nil, state.snapshot.canNavigate { effects.append(.hostAction(action)) }
+            case .settings:
+                if state.headerCue == nil { effects.append(.hostAction(action)) }
+            case .openConversation: effects.append(.hostAction(action))
+            case .copyResponse(let messageID):
+                if !state.snapshot.isVoiceDraft, state.snapshot.response?.id == messageID,
+                   state.snapshot.response?.text.isEmpty == false { effects.append(.hostAction(action)) }
+            case .speakResponse(let messageID):
+                if !state.snapshot.isVoiceDraft, !state.snapshot.playbackActive,
+                   state.snapshot.response?.id == messageID,
+                   state.snapshot.response?.canSpeak == true,
+                   state.snapshot.response?.text.isEmpty == false { effects.append(.hostAction(action)) }
             case .permissionDetails:
                 if state.snapshot.requestPrompt != nil { effects.append(.hostAction(action)) }
             case .permissionDecision(let id, _):

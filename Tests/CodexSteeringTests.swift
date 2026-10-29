@@ -32,6 +32,7 @@ final class CodexSteeringTests: XCTestCase {
         XCTAssertEqual(worker.started, 1); XCTAssertTrue(agent.display.queuedQuestions.isEmpty)
         XCTAssertEqual(agent.timeline.items.first { $0.id == b.uuidString }?.text, "B")
         XCTAssertEqual(agent.timeline.items.first { $0.id == c.uuidString }?.text, "C")
+        XCTAssertEqual(agent.display.currentInputID, c, "The latest accepted input keeps its identity within the original turn")
         worker.complete(); await wait { agent.display.phase == .completed }; await agent.shutdown()
     }
     func testPendingDirectionWaitsForOriginalAcknowledgement() async {

@@ -52,3 +52,15 @@ The installed empty conversation was once blank while the app heartbeat remained
 
 
 Final installation state: after the user unlocked the Mac, the final signed empty-state correction was installed and relaunched at `/Applications/Companion.app`. The installed executable matches `build/PanelPresence/Companion.app` and passed deep/strict signature verification. Native accessibility confirmed the named greeting, empty draft, selected Settings action and Back/focus behavior; the panel was left open. Prior bundles remain recoverable. Physical microphone, global-shortcut, IME, Spaces/display and enabled accessibility-mode trials remain separate pending acceptance.
+
+## Panel refinement — 29 October 2026
+
+Workspace uses the SF Symbols folder; copy actions use square.on.square consistently. Settings navigation is an icon-only Back action. User bubbles fit their content within the existing maximum reading width and omit foreground-control metadata (the underlying policy is unchanged). The composer retains its native editor above a separate bottom action row, including attachments, voice and the adaptive primary action.
+
+Activity appears only within Working, expanded when work begins and collapsed when it settles; explicit collapse during a turn survives streaming updates. Each command opens one bounded detail container with arguments, output, file diffs and a single copy action. File and attachment previews remain available. Owner-reported errors are deduplicated in the response region, never in the composer.
+
+Refinement verification: 66 focused tests passed, including native fixtures at 360/440/640 points in both appearances. Signed Release built, verified and installed with an unchanged designated requirement and recoverable prior bundle. Installed folder, removed foreground metadata, text/action ordering and icon-only Settings Back/focus restoration were observed. Live command detail interaction and physical voice trials were not rerun. See `docs/evidence/panel-refinement-2026-10-29/verification.json`.
+
+Response chrome: the activity disclosure above the answer is the sole Working/Worked duration label. Responses have no signal mark or duplicate duration footer; copy and speech actions remain available on hover/focus. The empty-state signature is unchanged.
+
+Header pills overlay the conversation scroll viewport. A scrollable top content inset keeps the first item readable at rest; subsequent content travels behind the individual glass pills rather than clipping at a separate toolbar boundary. Settings retain an internal top inset for their navigation.

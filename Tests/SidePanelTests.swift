@@ -288,6 +288,18 @@ final class SidePanelTests: XCTestCase {
         let allowed = try XCTUnwrap(NSScreen.screens.first { $0.visibleFrame.intersects(panel.frame) }).visibleFrame
         XCTAssertTrue(allowed.contains(panel.frame))
     }
+    func testWorkingDisclosureReopensForNewWorkAndSettlesOnFailure() {
+        var state = SidePanelDisclosureState(status: "completed", working: true)
+        state.update(count: 1, status: "inProgress", working: true)
+        XCTAssertTrue(state.expanded)
+        state.expanded = false
+        state.update(count: 2, status: "inProgress", working: true)
+        XCTAssertFalse(state.expanded, "Streaming must respect an explicit collapse")
+        state.update(count: 2, status: "failed", working: true)
+        XCTAssertFalse(state.expanded)
+        state.update(count: 2, status: "inProgress", working: true)
+        XCTAssertTrue(state.expanded)
+    }
     func testRenderCompanionFixtureUsesOnlyHostedFakeContent() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel()

@@ -39,7 +39,6 @@ struct SidePanelView: View {
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
-                header(width: geometry.size.width)
                 ZStack {
                     // Keep the native editor and scroll view mounted while Settings
                     // occupies the same content plane. Hiding never transfers a draft.
@@ -57,12 +56,14 @@ struct SidePanelView: View {
                     .disabled(presentation.settingsPresented)
                     .accessibilityHidden(presentation.settingsPresented)
                     settingsContent()
+                        .padding(.top, SidePanelTokens.toolbarHeight)
                         .opacity(presentation.settingsPresented ? 1 : 0)
                         .allowsHitTesting(presentation.settingsPresented)
                         .disabled(!presentation.settingsPresented)
                         .accessibilityHidden(!presentation.settingsPresented)
                 }
             }
+            .overlay(alignment: .top) { header(width: geometry.size.width) }
         }
         .font(SidePanelTokens.body)
         .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
@@ -96,13 +97,12 @@ struct SidePanelView: View {
                     Button { presentation.settingsPresented = false } label: { Image(systemName: "arrow.left") }
                         .buttonStyle(SidePanelToolbarButtonStyle()).help("Back to conversation")
                         .accessibilityLabel("Back to conversation")
-                    Text("Settings").font(SidePanelTokens.label).padding(.trailing, 10)
                 }
             } else {
                 SidePanelGlassGroup {
                     Menu { Button("Workspace selection · Coming soon") {}.disabled(true) } label: {
                         HStack(spacing: 7) {
-                            Image(systemName: "sidebar.left").font(.system(size: 13))
+                            Image(systemName: "folder").font(.system(size: 13))
                             Text(workspaceName).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.down").font(.system(size: 9))
                         }.font(.system(size: 12)).padding(.horizontal, 8).frame(height: 30)
@@ -147,9 +147,6 @@ struct SidePanelView: View {
         .padding(.horizontal, width <= 420 ? 9 : width <= 580 ? 11 : 18)
         .frame(width: width, height: SidePanelTokens.toolbarHeight)
         .background(PanelDragHandle())
-        .background(alignment: .top) {
-            LinearGradient(colors: [Color(nsColor: SidePanelTokens.accent).opacity(reduceTransparency ? 0 : 0.035), .clear], startPoint: .top, endPoint: .bottom)
-        }
         .zIndex(3)
     }
     private var transcript: some View {
@@ -188,7 +185,7 @@ struct SidePanelView: View {
                                         }.font(.system(size: 12))
                                     }.buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                                 }
-                            }.frame(maxWidth: .infinity, minHeight: max(0, viewportSize.height - 60), alignment: .leading)
+                            }.frame(maxWidth: .infinity, minHeight: max(0, viewportSize.height - SidePanelTokens.toolbarHeight - 60), alignment: .leading)
                                 .padding(.horizontal, 12)
                         }
                         ForEach(entries) { entry in
@@ -207,13 +204,16 @@ struct SidePanelView: View {
                                     .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                             }
                         }
-                        if let error = presentation.timeline.error {
+                        ForEach(Array(responseErrors.enumerated()), id: \.offset) { _, error in
                             SidePanelErrorText(text: error)
+                        }
+                        if let warning = presentation.speechWarning {
+                            SidePanelErrorText(text: warning, isWarning: true)
                         }
                         Color.clear.frame(height: 1).id("latest")
                     }
                     .padding(.horizontal, readingInset(viewportSize.width))
-                    .padding(.top, viewportSize.width <= 420 ? 23 : 29).padding(.bottom, 12)
+                    .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29)).padding(.bottom, 12)
                     .background(SidePanelScrollObserver { distance in
                         following = distance <= SidePanelTokens.bottomSlop
                     })
@@ -247,16 +247,19 @@ struct SidePanelView: View {
     private func scrollToLatest(_ proxy: ScrollViewProxy) {
         proxy.scrollTo("latest", anchor: .bottom)
     }
+    // Failures belong to the response region. Collapse duplicate reports from owners.
+    private var responseErrors: [String] {
+        var seen = Set<String>()
+        return [presentation.timeline.error, presentation.agent.error, composer.error, presentation.skillsError]
+            .compactMap { $0 }.filter { seen.insert($0).inserted }
+    }
     private var hasComposerDetails: Bool {
-        presentation.agent.error != nil || presentation.speechWarning != nil || composer.error != nil ||
         composer.isPreparing || composer.context != nil || !composer.additionalContext.isEmpty ||
-        !composer.attachments.isEmpty || !composer.skills.isEmpty || presentation.skillsError != nil ||
+        !composer.attachments.isEmpty || !composer.skills.isEmpty ||
         (transientVoice && (presentation.voiceScene != nil || presentation.voiceContext != nil))
     }
     private var composerDetails: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let error = presentation.agent.error { SidePanelErrorText(text: error) }
-            if let warning = presentation.speechWarning { SidePanelErrorText(text: warning, isWarning: true) }
             if composer.isPreparing {
                 HStack(spacing: 6) { ProgressView().controlSize(.mini); Text("Preparing context…") }.font(SidePanelTokens.caption)
             }
@@ -286,8 +289,6 @@ struct SidePanelView: View {
                         detail: skill.path, iconColor: SidePanelTokens.accent)
                 }
             }
-            if let error = composer.error { SidePanelErrorText(text: error) }
-            if let error = presentation.skillsError { SidePanelErrorText(text: error) }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     private var primaryAction: SidePanelPrimaryAction {
@@ -300,7 +301,7 @@ struct SidePanelView: View {
         let editorHeight = min(composerHeight, max(SidePanelTokens.composerMinimumHeight, availableHeight / 4))
         let commandHeight = min(SidePanelTokens.commandMenuMaximumHeight, max(40, availableHeight - editorHeight - 200))
         let detailLimit = min(160, max(0, availableHeight - editorHeight - 220))
-        let outerHeight = editorHeight + 18 + (hasComposerDetails ? min(detailLimit, max(1, detailsHeight)) + 8 : 0)
+        let outerHeight = editorHeight + 60 + (hasComposerDetails ? min(detailLimit, max(1, detailsHeight)) + 8 : 0)
         let voiceBusy = composer.voiceAppend != nil || transientVoice
         let capturing = presentation.voice.microphoneActive
         return VStack(alignment: .leading, spacing: 8) {
@@ -315,7 +316,25 @@ struct SidePanelView: View {
                     .frame(height: min(detailLimit, max(1, detailsHeight)))
                     .scrollBounceBehavior(.basedOnSize)
                 }
-                HStack(alignment: .bottom, spacing: 7) {
+                ZStack(alignment: .topLeading) {
+                    if composer.displayText.isEmpty {
+                        Text(voiceBusy ? (presentation.voice.title.isEmpty ? "" : presentation.voice.title + "…") : active ? "Add a direction…" : presentation.timeline.items.isEmpty ? "Message…" : "Ask a follow-up…")
+                            .font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.faint))
+                            .padding(.top, 7).allowsHitTesting(false)
+                    }
+                    SidePanelNativeComposer(text: Binding(get: { composer.displayText }, set: { composer.text = $0 }),
+                        focusRequest: presentation.focusRequest, commandsVisible: !commands.isEmpty, onSend: send,
+                        onMoveCommand: { delta in commandIndex = (commandIndex + delta + commands.count) % max(1, commands.count) },
+                        onChooseCommand: chooseCommand, onDismissCommands: { commandsDismissed = true },
+                        onFiles: stageFiles, onImage: { data in
+                            let draftID = composer.draftID
+                            Task { await composer.stagePastedImage(data, draftID: draftID) }
+                        }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
+                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 })
+                        .frame(height: editorHeight).accessibilityLabel("Message Companion")
+                }
+                .frame(minWidth: 24, maxWidth: .infinity)
+                HStack(spacing: 7) {
                     Menu {
                         Button("Capture window context", action: actions.onAddContext)
                         Button("Attach screenshot", action: actions.onAddScreenshot)
@@ -327,24 +346,7 @@ struct SidePanelView: View {
                         .frame(width: 32, height: 34)
                         .disabled(!composer.canEdit).help("Attach context, files, or skills")
                         .accessibilityLabel("Attach context, files, or skills")
-                    ZStack(alignment: .topLeading) {
-                        if composer.displayText.isEmpty {
-                            Text(voiceBusy ? presentation.voice.title + "…" : active ? "Add a direction…" : presentation.timeline.items.isEmpty ? "Message…" : "Ask a follow-up…")
-                                .font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.faint))
-                                .padding(.top, 7).allowsHitTesting(false)
-                        }
-                        SidePanelNativeComposer(text: Binding(get: { composer.displayText }, set: { composer.text = $0 }),
-                            focusRequest: presentation.focusRequest, commandsVisible: !commands.isEmpty, onSend: send,
-                            onMoveCommand: { delta in commandIndex = (commandIndex + delta + commands.count) % max(1, commands.count) },
-                            onChooseCommand: chooseCommand, onDismissCommands: { commandsDismissed = true },
-                            onFiles: stageFiles, onImage: { data in
-                                let draftID = composer.draftID
-                                Task { await composer.stagePastedImage(data, draftID: draftID) }
-                            }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
-                            acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 })
-                            .frame(height: editorHeight).accessibilityLabel("Message Companion")
-                    }
-                    .frame(minWidth: 24, maxWidth: .infinity)
+                    Spacer(minLength: 0)
                     Button(action: actions.onToggleComposerVoice) {
                         Group {
                             if capturing { SidePanelInputWaveform(level: Double(presentation.voice.signalLevel), capturing: presentation.visible && !presentation.settingsPresented) }
@@ -525,18 +527,17 @@ private struct SidePanelWorkingRow: View {
     init(entry: SidePanelActivity.Entry, presentation: SidePanelPresentation,
          onPreview: @escaping @MainActor (SidePanelPreview) -> Void) {
         self.entry = entry; self.presentation = presentation; self.onPreview = onPreview
-        _disclosure = State(initialValue: .init(status: entry.turn?.status ?? "completed", working: false))
+        _disclosure = State(initialValue: .init(status: entry.turn?.status ?? "completed", working: true))
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if entry.turn?.status == "inProgress" { liveSummary }
             DisclosureGroup(isExpanded: $disclosure.expanded) {
                 VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
-                    ForEach(SidePanelActivity.steps(entry.items)) { step in
-                        if step.items[0].kind == .tool {
-                            SidePanelToolGroup(step: step, onPreview: onPreview)
+                    ForEach(entry.items) { item in
+                        if item.kind == .tool {
+                            SidePanelToolRow(item: item, onPreview: onPreview)
                         } else {
-                            Markdown(presentation.markdown(for: step.items[0]), baseURL: URL(fileURLWithPath: step.items[0].workspace ?? presentation.timeline.workspace, isDirectory: true))
+                            Markdown(presentation.markdown(for: item), baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
                                 .markdownTheme(.companion)
                                 .markdownImageProvider(SidePanelMarkdownImageProvider(onPreview: onPreview))
                                 .markdownInlineImageProvider(SidePanelInlineImageProvider())
@@ -563,26 +564,6 @@ private struct SidePanelWorkingRow: View {
             }
         }
     }
-    private var liveSummary: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SidePanelSignalMark().padding(.bottom, 2)
-            if let current = entry.items.last(where: { $0.kind == .tool || $0.kind == .commentary }) {
-                Text(current.title.isEmpty ? "Working" : current.title)
-                    .font(.system(size: 12, weight: .medium)).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                if let tool = current.tool {
-                    let command = tool.arguments["command"].string ?? tool.arguments["cmd"].string ?? tool.arguments["path"].string ?? tool.arguments["url"].string ?? tool.files.first?.path
-                    if let command, !command.isEmpty {
-                        Text(command).font(SidePanelTokens.mono).textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if !current.text.isEmpty {
-                    Text(current.text).font(.system(size: 12)).lineLimit(3)
-                        .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                }
-            }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
     private func heading(now: Date) -> some View {
         HStack(spacing: SidePanelTokens.smallGap) {
             Text(title)
@@ -599,62 +580,40 @@ private struct SidePanelWorkingRow: View {
     }
 }
 
-private struct SidePanelToolGroup: View {
-    let step: SidePanelActivity.Step
-    let onPreview: @MainActor (SidePanelPreview) -> Void
-    @State private var disclosure: SidePanelDisclosureState
-    init(step: SidePanelActivity.Step, onPreview: @escaping @MainActor (SidePanelPreview) -> Void) {
-        self.step = step; self.onPreview = onPreview
-        _disclosure = State(initialValue: .init(count: step.items.count))
-    }
-    var body: some View {
-        Group {
-            if step.items.count > 1 {
-                DisclosureGroup(step.title, isExpanded: $disclosure.expanded) {
-                    ForEach(step.items) { item in SidePanelToolRow(item: item, onPreview: onPreview) }
-                }.font(SidePanelTokens.caption)
-            } else { SidePanelToolRow(item: step.items[0], onPreview: onPreview) }
-        }.onChange(of: step.items.count) { _, count in disclosure.update(count: count, status: "completed") }
-    }
-}
-
 private struct SidePanelToolRow: View {
     let item: CodexTimelineItem
     let onPreview: @MainActor (SidePanelPreview) -> Void
     @State private var expanded = false
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
-            VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
-                if let tool = item.tool {
-                    if let cwd = tool.cwd { Text(cwd).font(SidePanelTokens.caption).textSelection(.enabled) }
-                    if tool.arguments != .null && tool.files.isEmpty { detail(tool.arguments.panelFormatted) }
-                    ForEach(tool.files) { file in
-                        DisclosureGroup {
-                            detail(file.diff.isEmpty ? "Diff unavailable" : file.diff)
-                        } label: {
-                            HStack {
-                                Text("\(file.kind) · \(file.path)").lineLimit(2)
-                                Spacer()
-                                Button { onPreview(.init(path: file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? tool.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path, title: URL(fileURLWithPath: file.path).lastPathComponent, isImage: false)) }
-                                    label: { Image(systemName: "arrow.up.right.square") }
-                                    .buttonStyle(CompanionIconButtonStyle()).help("Open file").accessibilityLabel("Open \(file.path)")
-                            }
-                        }.font(SidePanelTokens.caption)
-                    }
-                    if !item.text.isEmpty && tool.files.isEmpty { detail(item.text) }
-                    else if tool.result != .null { detail(tool.result.panelFormatted) }
-                    else if tool.files.isEmpty { Text(item.status == "completed" ? "No output" : "No output yet").font(SidePanelTokens.caption) }
-                    if tool.result != .null, tool.family != "commandExecution" {
-                        DisclosureGroup("Raw response") { detail(tool.result.panelFormatted) }.font(SidePanelTokens.caption)
-                    }
-                    ForEach(item.attachments) { attachment in SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview) }
-                    HStack {
-                        if let exitCode = tool.exitCode { Text("Exit \(exitCode)") }
-                        if let duration = tool.durationMS { Text("\(duration) ms") }
-                    }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                } else { detail(item.text.isEmpty ? "No output yet" : item.text) }
-            }.padding(SidePanelTokens.compactInset)
-                .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: SidePanelTokens.cardRadius))
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Details").font(SidePanelTokens.caption)
+                    Spacer()
+                    Button {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(details, forType: .string)
+                    } label: { Image(systemName: "square.on.square") }
+                    .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
+                    .help("Copy tool details").accessibilityLabel("Copy tool details")
+                }
+                ScrollView([.horizontal, .vertical]) {
+                    Text(details).font(SidePanelTokens.mono).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }.frame(maxHeight: SidePanelTokens.composerMaximumHeight)
+                ForEach(item.tool?.files ?? [], id: \.path) { file in
+                    Button {
+                        let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
+                        onPreview(.init(path: path, title: URL(fileURLWithPath: path).lastPathComponent, isImage: false))
+                    } label: { Label(file.path, systemImage: "doc") }
+                    .buttonStyle(.plain).font(SidePanelTokens.caption).help("Open file")
+                }
+                ForEach(item.attachments) { attachment in
+                    SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview)
+                }
+            }.padding(12)
+                .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
         } label: {
             Label(item.title.isEmpty ? "Tool activity" : item.title, systemImage: icon)
                 .font(SidePanelTokens.caption).lineLimit(2)
@@ -663,16 +622,19 @@ private struct SidePanelToolRow: View {
     private var icon: String {
         item.status == "completed" ? "checkmark.circle" : item.status == "failed" ? "exclamationmark.circle" : "gearshape"
     }
-    private func detail(_ text: String) -> some View {
-        VStack(alignment: .leading, spacing: SidePanelTokens.smallGap) {
-            ScrollView([.horizontal, .vertical]) {
-                Text(text).font(SidePanelTokens.mono).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-            }.frame(maxHeight: SidePanelTokens.composerMaximumHeight)
-            Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
-                label: { Image(systemName: "doc.on.doc") }
-                .buttonStyle(CompanionIconButtonStyle()).help("Copy").accessibilityLabel("Copy tool details")
-        }
+    private var details: String {
+        guard let tool = item.tool else { return item.text.isEmpty ? "No output yet" : item.text }
+        var sections: [String] = []
+        if let cwd = tool.cwd { sections.append("Directory\n" + cwd) }
+        if tool.arguments != .null { sections.append("Arguments\n" + tool.arguments.panelFormatted) }
+        for file in tool.files { sections.append(file.kind + " · " + file.path + "\n" + (file.diff.isEmpty ? "Diff unavailable" : file.diff)) }
+        let output = !item.text.isEmpty ? item.text : tool.result != .null ? tool.result.panelFormatted : item.status == "completed" ? "No output" : "No output yet"
+        sections.append("Result\n" + output)
+        if let code = tool.exitCode { sections.append("Exit \(code)") }
+        if let duration = tool.durationMS { sections.append("\(duration) ms") }
+        return sections.joined(separator: "\n\n")
     }
+
 }
 
 struct SidePanelMessageRow: View {
@@ -688,14 +650,13 @@ struct SidePanelMessageRow: View {
     var body: some View {
         HStack(spacing: 0) {
             if user { Spacer(minLength: 0) }
-            message.frame(maxWidth: user ? availableWidth.map { $0 * ($0 <= 360 ? 0.95 : 0.87) } : .infinity, alignment: .leading)
+            message.frame(maxWidth: user ? availableWidth.map { $0 * ($0 <= 360 ? 0.95 : 0.87) } : .infinity, alignment: user ? .trailing : .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onHover { hovered = $0 }
     }
     private var message: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !user { SidePanelSignalMark().padding(.bottom, 2) }
             if user { Text(item.text).font(SidePanelTokens.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
             else {
                 Markdown(markdown, baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
@@ -717,33 +678,23 @@ struct SidePanelMessageRow: View {
                     }
                 }
             }
-            if item.controlForegroundAllowed == true {
-                Label("Foreground control allowed", systemImage: "cursorarrow.motionlines")
-                    .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.warning))
-            }
             if user, ["queued", "cancelled"].contains(item.status) {
                 Text(item.status.capitalized).font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
             }
             if !user { controls }
         }
         .padding(.horizontal, user ? 13 : 0).padding(.vertical, user ? 10 : 0)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(user ? Color(nsColor: SidePanelTokens.tint) : .clear,
                     in: UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 12,
                                                bottomTrailingRadius: user ? 4 : 12, topTrailingRadius: 12))
         .contextMenu {
-            if !item.text.isEmpty { Button("Copy message", systemImage: "doc.on.doc") { copy() } }
+            if !item.text.isEmpty { Button("Copy message", systemImage: "square.on.square") { copy() } }
         }
     }
     private var controls: some View {
         HStack(spacing: 6) {
-            if let duration = SidePanelActivity.responseDuration(item, in: presentation.timeline) {
-                Label("Worked · " + duration, systemImage: "checkmark")
-                    .font(.system(size: 11)).help("Total Codex turn time")
-            }
-            Spacer(minLength: 0)
             if !item.text.isEmpty {
-                Button(action: copy) { Image(systemName: "doc.on.doc") }
+                Button(action: copy) { Image(systemName: "square.on.square") }
                     .help("Copy response").accessibilityLabel("Copy response")
                     .focused($actionFocused)
                     .opacity(hovered || actionFocused ? 1 : 0)
@@ -756,6 +707,7 @@ struct SidePanelMessageRow: View {
                     .focused($actionFocused)
                     .opacity(hovered || actionFocused || presentation.playingMessageID == item.id ? 1 : 0)
             }
+            Spacer(minLength: 0)
         }
         .font(.system(size: 12)).buttonStyle(SidePanelToolbarButtonStyle(size: 28))
         .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
@@ -809,7 +761,7 @@ extension Theme {
                         Spacer()
                         Button {
                             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(content, forType: .string)
-                        } label: { Image(systemName: "doc.on.doc") }
+                        } label: { Image(systemName: "square.on.square") }
                         .font(SidePanelTokens.caption).buttonStyle(CompanionIconButtonStyle()).help("Copy code").accessibilityLabel("Copy code")
                     }
                     ScrollView(.horizontal) { label.content.markdownTextStyle { FontFamilyVariant(.monospaced); FontSize(SidePanelTokens.captionSize) }.fixedSize(horizontal: true, vertical: false) }
