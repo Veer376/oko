@@ -58,5 +58,7 @@
     "Sources/SidePanel/SidePanelView.swift": "ac30a592f19293fe070c472b6d526fc6cb94a635cd03e10ccee7633479ef5ad7"
   },
   "scope": "App automated run precedes final native-focus-ring addition; final native focused checks and signed Release include it. Enabled OS accessibility and hardware acceptance pending.",
-  "main": "Main working files preserved byte-for-byte. An isolated three-way integration includes their captured snapshot, preserving the newer caret-aware slash commands and activity behavior in the installed candidate."
+  "main": "Main working files preserved byte-for-byte. An isolated three-way integration includes their captured snapshot, preserving the newer caret-aware slash commands and activity behavior in the installed candidate.",
+  "installation": "installation.json",
+  "rollout": "Installed and freshly launched; installed executable/hash/signature and one running process verified. Main working files unchanged."
 }
