@@ -30,5 +30,12 @@
     "generatedTokens": "deterministic --check passed"
   },
   "scope": "Final native fixtures include footer-dependent panel fade height and protected end padding. The automated run preceded those final dimension-only adjustments. Actual hardware and enabled OS accessibility preferences are separate acceptance.",
-  "mainWorkingFiles": "Concurrent main snapshot remains unchanged; this work continues in the managed worktree."
+  "mainWorkingFiles": "Concurrent main snapshot remains unchanged; this work continues in the managed worktree.",
+  "Release": {
+    "result": "passed",
+    "signatureVerified": true,
+    "executableSHA256": "818c51e07ca32013d60a5369dd3378cc5decd14dc1c9e51c7272f448ae317816",
+    "log": "/private/tmp/companion-scroll-surfaces-release-final.log"
+  },
+  "installation": "installation.json"
 }
