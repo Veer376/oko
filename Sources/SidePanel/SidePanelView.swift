@@ -213,23 +213,25 @@ struct SidePanelView: View {
                         Color.clear.frame(height: 1).id("latest")
                     }
                     .padding(.horizontal, readingInset(viewportSize.width))
-                    .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29)).padding(.bottom, 12)
+                    .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29))
+                    .padding(.bottom, IslandDesignTokens.scrollFadeHeight + SidePanelTokens.compactInset)
                     .background(SidePanelScrollObserver { distance in
                         following = distance <= SidePanelTokens.bottomSlop
                     })
                 }
+                .scrollEdgeFades(surface: Color(nsColor: SidePanelTokens.canvas), topHeight: SidePanelTokens.toolbarHeight,
+                                 bottomHeight: following ? IslandDesignTokens.scrollFadeHeight : IslandDesignTokens.scrollActionFadeHeight)
                 .onChange(of: presentation.timeline.items) { _, _ in
                     if following { scrollToLatest(proxy) }
                 }
                 .onAppear { if !presentation.timeline.items.isEmpty { scrollToLatest(proxy) } }
                 .overlay(alignment: .bottom) {
                     if !following {
-                        Button { following = true; scrollToLatest(proxy) } label: {
-                            Image(systemName: "arrow.down")
-                        }
-                        .font(SidePanelTokens.caption)
-                        .buttonStyle(.bordered).help("Jump to latest").accessibilityLabel("Jump to latest")
-                        .padding(SidePanelTokens.compactInset)
+                        SidePanelGlassGroup {
+                            Button { following = true; scrollToLatest(proxy) } label: { Image(systemName: "arrow.down") }
+                                .buttonStyle(SidePanelToolbarButtonStyle())
+                                .help("Jump to latest").accessibilityLabel("Jump to latest")
+                        }.padding(SidePanelTokens.compactInset)
                     }
                 }
             }
@@ -617,20 +619,7 @@ private struct SidePanelToolRow: View {
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Details").font(SidePanelTokens.caption)
-                    Spacer()
-                    Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(details, forType: .string)
-                    } label: { Image(systemName: "square.on.square") }
-                    .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
-                    .help("Copy tool details").accessibilityLabel("Copy tool details")
-                }
-                ScrollView([.horizontal, .vertical]) {
-                    Text(details).font(SidePanelTokens.mono).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }.frame(maxHeight: SidePanelTokens.composerMaximumHeight)
+                SidePanelToolDetails(text: details)
                 ForEach(item.tool?.files ?? [], id: \.path) { file in
                     Button {
                         let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
@@ -666,6 +655,41 @@ private struct SidePanelToolRow: View {
 
 }
 
+/// The payload stays selectable and scrollable; Copy floats independently of
+/// its scroll position and uses the same glass treatment as the panel toolbar.
+struct SidePanelToolDetails: View {
+    let text: String
+    @State private var contentHeight = IslandDesignTokens.toolDetailMaximumHeight
+    var body: some View {
+        ScrollView([.horizontal, .vertical]) {
+            Text(text).font(SidePanelTokens.mono).textSelection(.enabled)
+                .fixedSize(horizontal: true, vertical: true)
+                .padding(.top, IslandDesignTokens.scrollFadeHeight)
+                .padding(.bottom, IslandDesignTokens.floatingActionClearance)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+                    let next = ceil(height)
+                    if contentHeight != next { contentHeight = next }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(height: min(IslandDesignTokens.toolDetailMaximumHeight,
+                           max(IslandDesignTokens.floatingActionClearance + IslandDesignTokens.scrollFadeHeight, contentHeight)))
+        .scrollEdgeFades(surface: Color(nsColor: SidePanelTokens.surface),
+                         bottomHeight: IslandDesignTokens.scrollActionFadeHeight)
+        .overlay(alignment: .bottomLeading) {
+            SidePanelGlassGroup {
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(text, forType: .string)
+                } label: { Image(systemName: "square.on.square") }
+                    .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
+                    .help("Copy tool details").accessibilityLabel("Copy tool details")
+            }.padding(.vertical, IslandDesignTokens.floatingPillInset)
+        }
+        .accessibilityIdentifier("panel.tool-details")
+    }
+}
+
 struct SidePanelMessageRow: View {
     let item: CodexTimelineItem
     let markdown: MarkdownContent
@@ -685,8 +709,8 @@ struct SidePanelMessageRow: View {
         .onHover { hovered = $0 }
     }
     private var message: some View {
-        VStack(alignment: user ? .trailing : .leading, spacing: 10) {
-            if user { Text(item.text).font(SidePanelTokens.body).multilineTextAlignment(.trailing).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+        VStack(alignment: .leading, spacing: 10) {
+            if user { Text(item.text).font(SidePanelTokens.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
             else {
                 Markdown(markdown, baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
                     .markdownTheme(.companion)
@@ -699,7 +723,7 @@ struct SidePanelMessageRow: View {
                     })
             }
             if !item.scenes.isEmpty || !item.attachments.isEmpty || !item.skills.isEmpty {
-                SidePanelPillLayout(spacing: 6, trailing: user) {
+                SidePanelPillLayout(spacing: 6) {
                     ForEach(item.scenes) { scene in SidePanelSceneCard(scene: scene, onPreview: onPreview) }
                     ForEach(item.attachments) { attachment in SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview) }
                     ForEach(item.skills, id: \.path) { skill in

@@ -16,6 +16,8 @@ for value in data['spacing']:
     native.append(f'    public static let space{value}: CGFloat = {value}')
 for name, value in data['sizes'].items():
     native.append(f'    public static let {name}: CGFloat = {value}')
+for name, value in data.get('effects', {}).items():
+    native.append(f'    public static let {name}: CGFloat = {value}')
 for name, value in data['motion'].items():
     native.append(f'    public static let {name}: TimeInterval = {value}')
 native += ['''    private static func adaptive(_ name: String, _ light: UInt32, _ dark: UInt32, _ highLight: UInt32, _ highDark: UInt32) -> NSColor {
@@ -37,6 +39,8 @@ for name, value in data['sizes'].items():
     css.append(f'  --companion-{name}: {value}px;')
 for value in data['spacing']:
     css.append(f'  --companion-space-{value}: {value}px;')
+for name, value in data.get('effects', {}).items():
+    css.append(f'  --companion-{name}: {value};')
 for name, value in data['motion'].items():
     css.append(f'  --companion-motion-{name}: {round(value * 1000)}ms;')
 css += ['}', '[data-companion-theme="light"] { color-scheme: light; }', '[data-companion-theme="dark"] { color-scheme: dark; }', '@media (prefers-contrast: more) {', '  :root {']

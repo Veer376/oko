@@ -18,8 +18,8 @@ public struct FloatingActionPill<Content: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: 2) { content }
-            .padding(3)
+        HStack(spacing: IslandDesignTokens.floatingPillSpacing) { content }
+            .padding(IslandDesignTokens.floatingPillInset)
             .background {
                 Capsule().fill(reduceTransparency || contrast == .increased ? surface : .clear)
                 if !reduceTransparency && contrast != .increased { Capsule().fill(.ultraThinMaterial) }

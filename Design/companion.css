@@ -27,6 +27,12 @@
   --companion-radius: 22px;
   --companion-cardRadius: 12px;
   --companion-controlRadius: 9px;
+  --companion-scrollFadeHeight: 24px;
+  --companion-scrollActionFadeHeight: 52px;
+  --companion-floatingActionClearance: 52px;
+  --companion-floatingPillInset: 3px;
+  --companion-floatingPillSpacing: 2px;
+  --companion-toolDetailMaximumHeight: 240px;
   --companion-space-4: 4px;
   --companion-space-8: 8px;
   --companion-space-12: 12px;
@@ -34,6 +40,8 @@
   --companion-space-20: 20px;
   --companion-space-24: 24px;
   --companion-space-32: 32px;
+  --companion-scrollFadePlateau: 0.3;
+  --companion-scrollFadeShoulderOpacity: 0.75;
   --companion-motion-feedback: 160ms;
   --companion-motion-expansion: 320ms;
 }

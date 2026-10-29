@@ -79,21 +79,8 @@ struct IslandDetailCard: View {
                          })
                 .frame(width: 380, height: viewportHeight)
                 .accessibilityAction(named: "Expand reading area") { controller.setReadingExpanded(true) }
-                .overlay(alignment: .top) {
-                    if metrics.offset > 2 {
-                        LinearGradient(stops: [.init(color: .black, location: 0),
-                                               .init(color: .black.opacity(0.75), location: 0.3),
-                                               .init(color: .clear, location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 24).allowsHitTesting(false).accessibilityHidden(true)
-                    }
-                }
-                .overlay(alignment: .bottom) {
-                    if metrics.hasMoreBelow && hasActions {
-                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                            .frame(height: 52).allowsHitTesting(false).accessibilityHidden(true)
-                    }
-                }
+                .scrollEdgeFades(surface: .black, top: metrics.offset > 2, bottom: metrics.hasMoreBelow,
+                                 bottomHeight: hasActions ? IslandDesignTokens.scrollActionFadeHeight : IslandDesignTokens.scrollFadeHeight)
                 .overlay(alignment: .bottomLeading) {
                     if hasActions { actionRow }
                 }
@@ -148,7 +135,7 @@ struct IslandDetailCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, hasActions ? 48 : 4)
+        .padding(.bottom, hasActions ? IslandDesignTokens.floatingActionClearance : 4)
     }
 
     private func request(_ text: String, id: String) -> some View {

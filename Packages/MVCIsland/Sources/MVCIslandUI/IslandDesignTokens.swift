@@ -35,6 +35,14 @@ public enum IslandDesignTokens {
     public static let radius: CGFloat = 22
     public static let cardRadius: CGFloat = 12
     public static let controlRadius: CGFloat = 9
+    public static let scrollFadeHeight: CGFloat = 24
+    public static let scrollActionFadeHeight: CGFloat = 52
+    public static let floatingActionClearance: CGFloat = 52
+    public static let floatingPillInset: CGFloat = 3
+    public static let floatingPillSpacing: CGFloat = 2
+    public static let toolDetailMaximumHeight: CGFloat = 240
+    public static let scrollFadePlateau: CGFloat = 0.3
+    public static let scrollFadeShoulderOpacity: CGFloat = 0.75
     public static let feedback: TimeInterval = 0.16
     public static let expansion: TimeInterval = 0.32
     private static func adaptive(_ name: String, _ light: UInt32, _ dark: UInt32, _ highLight: UInt32, _ highDark: UInt32) -> NSColor {
