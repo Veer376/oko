@@ -25,5 +25,6 @@
     }
   },
   "evidence": "request-wrapping-reproduction.png uses the supplied wording; panel images verify lowered fade in both appearances.",
-  "scope": "Presentation-only correction; no agent, audio, permission, request or scroll lifecycle changes. Main concurrent edits preserved."
+  "scope": "Presentation-only correction; no agent, audio, permission, request or scroll lifecycle changes. Main concurrent edits preserved.",
+  "installation": "installation.json"
 }
