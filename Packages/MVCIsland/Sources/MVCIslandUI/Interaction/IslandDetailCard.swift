@@ -173,7 +173,8 @@ struct IslandDetailCard: View {
 }
 
 /// Live drafts and submitted requests share a right-positioned 80-percent
-/// block with leading-aligned paragraph lines. Only submission folds it to two lines; no role label.
+/// maximum width. Short text hugs the right edge and grows leftward; wrapped
+/// paragraph lines share a leading edge. Only submission folds it to two lines.
 struct IslandRequestText: View {
     let text: String
     let isExpanded: Bool
@@ -203,7 +204,6 @@ struct IslandRequestText: View {
         Text(text).font(.system(size: 13)).foregroundStyle(IslandNotchStyle.secondary)
             .lineLimit(isExpanded ? nil : 2).truncationMode(.tail)
             .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
