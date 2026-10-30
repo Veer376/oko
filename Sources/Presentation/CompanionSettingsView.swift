@@ -32,12 +32,13 @@ struct CompanionSettingsView: View {
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
     enum Section: String, CaseIterable {
-        case general = "General", voice = "Voice", access = "Access", diagnostics = "Diagnostics"
+        case general = "General", voice = "Voice", access = "Access", developer = "Developer", diagnostics = "Diagnostics"
         var symbol: String {
             switch self {
             case .general: "slider.horizontal.3"
             case .voice: "waveform"
             case .access: "checkmark.shield"
+            case .developer: "curlybraces"
             case .diagnostics: "waveform.path.ecg"
             }
         }
@@ -101,6 +102,7 @@ struct CompanionSettingsView: View {
                 case .general: general
                 case .voice: voice
                 case .access: access
+                case .developer: APIConnectionsSettings(store: coordinator.apiConnections, changesPending: coordinator.apiConfigurationPending)
                 case .diagnostics: diagnostics
                 }
             }
@@ -166,13 +168,13 @@ struct CompanionSettingsView: View {
                         }
                             .disabled(!coordinator.canSelectCodexModel || coordinator.codexReasoningOptions.isEmpty)
                     } else {
-                        Text(coordinator.selectedCodexModel == CodexRuntimeSettings.proxySelection ? "Minimal" : "Off")
+                        Text(coordinator.currentThinkingSelection.title)
                             .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     }
                 }
                 if let message = coordinator.modelCatalogMessage { note(message) }
                 if let message = coordinator.localModelCatalogMessage { note(message) }
-                note("Switching models opens that model’s chat; chats and drafts stay in history. Reasoning applies to your next request.")
+                note("Switching models keeps this chat and draft. The selected model answers your next request.")
                     .help("Codex checks account access when you send.")
                 HStack(spacing: 9) {
                     Image(systemName: "person.crop.circle").font(.system(size: 25, weight: .light))
@@ -200,9 +202,8 @@ struct CompanionSettingsView: View {
             if let model = coordinator.openAICodexModels.first(where: { $0.id == id }) { return model.name + " · Codex" }
             return id + " · Current Codex model"
         case .external(let name):
-            if name == CodexRuntimeSettings.proxySelection {
-                return coordinator.proxyConfigured ? "Gemini · Local proxy" : "Gemini · Proxy unavailable"
-            }
+            if name.hasPrefix("api:") { return coordinator.codexModelLabel }
+            if name.hasPrefix("cliproxyapi:") { return "Previous API connection · Configure in Developer" }
             return name + (coordinator.localCodexModels.contains(where: { $0.name == name }) ? " · Ollama" : " · Unavailable")
         }
     }
@@ -213,23 +214,31 @@ struct CompanionSettingsView: View {
             case .external(let name): coordinator.selectCodexModel(name)
             }
         })) {
-            ForEach(coordinator.openAICodexModels) { model in
-                Text(model.name + " · Codex").tag(CodexModelSelection.openAI(model.id))
+            SwiftUI.Section("Codex") {
+                ForEach(coordinator.openAICodexModels) { model in
+                    Text(model.name).tag(CodexModelSelection.openAI(model.id))
+                }
             }
             if !coordinator.openAICodexModels.contains(where: { $0.id == coordinator.selectedOpenAIModel }) {
                 Text(coordinator.selectedOpenAIModel + " · Current Codex model")
                     .tag(CodexModelSelection.openAI(coordinator.selectedOpenAIModel)).disabled(true)
             }
-            if coordinator.proxyConfigured || coordinator.selectedCodexModel == CodexRuntimeSettings.proxySelection {
-                Text(coordinator.proxyConfigured ? "Gemini · Local proxy" : "Gemini · Proxy unavailable")
-                    .tag(CodexModelSelection.external(CodexRuntimeSettings.proxySelection)).disabled(!coordinator.proxyConfigured)
+            ForEach(coordinator.apiConnections.connections.filter(\.enabled)) { connection in
+                SwiftUI.Section(connection.sourceLabel) {
+                    ForEach(connection.models.filter(\.enabled)) { model in
+                        Text(model.title).tag(CodexModelSelection.external(APIConnection.selection(connection.id, model: model.id)))
+                    }
+                }
             }
-            if let selected = coordinator.selectedCodexModel, selected != CodexRuntimeSettings.proxySelection,
-               !coordinator.localCodexModels.contains(where: { $0.name == selected }) {
-                Text(selected + " · Unavailable").tag(CodexModelSelection.external(selected)).disabled(true)
+            if let selected = coordinator.selectedCodexModel,
+               !(APIConnection.parseSelection(selected).map { id, model in coordinator.apiConnections.connections.contains { $0.id == id && $0.enabled && $0.models.contains { $0.id == model && $0.enabled } } } ?? coordinator.localCodexModels.contains { $0.name == selected }) {
+                Text(selected.hasPrefix("cliproxyapi:") ? "Previous API connection · Configure in Developer" : "Selected model · Unavailable")
+                    .tag(CodexModelSelection.external(selected)).disabled(true)
             }
-            ForEach(coordinator.localCodexModels) { model in
-                Text(model.name + " · Ollama").tag(CodexModelSelection.external(model.name)).disabled(!model.supportsTools)
+            SwiftUI.Section("Ollama") {
+                ForEach(coordinator.localCodexModels) { model in
+                    Text(model.name).tag(CodexModelSelection.external(model.name)).disabled(!model.supportsTools)
+                }
             }
         }
             .disabled(!coordinator.canSelectCodexModel)
@@ -486,8 +495,8 @@ private struct SettingsSectionButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if !horizontal { Image(systemName: symbol).frame(width: 14) }
-                Text(title).lineLimit(1)
+                Image(systemName: symbol).frame(width: 14)
+                if !horizontal { Text(title).lineLimit(1) }
                 if !horizontal { Spacer(minLength: 0) }
             }
             .font(.system(size: horizontal || compact ? 11 : 12))
@@ -496,7 +505,7 @@ private struct SettingsSectionButton: View {
             .background(Color(nsColor: SidePanelTokens.tint).opacity(selected ? 1 : hovered ? 0.6 : 0),
                         in: RoundedRectangle(cornerRadius: 8))
             .contentShape(RoundedRectangle(cornerRadius: 8))
-        }.buttonStyle(.plain).onHover { hovered = $0 }
+        }.buttonStyle(.plain).help(title).onHover { hovered = $0 }
             .animation(reduceMotion ? nil : .easeOut(duration: SidePanelTokens.entranceDuration), value: hovered)
             .accessibilityLabel(title).accessibilityAddTraits(selected ? .isSelected : [])
     }

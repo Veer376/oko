@@ -19,7 +19,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
     let defaultEffort: CodexReasoningEffort?
     let efforts: [CodexReasoningEffort]
     let inputModalities: [String]
-    init(_ value: CodexJSON) throws {
+    init(_ value: CodexJSON, allowsEmptyReasoning: Bool = false) throws {
         guard let id = value["model"].string ?? value["id"].string, !id.isEmpty, id.utf8.count <= 512,
               !id.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
         self.id = id; name = value["displayName"].string ?? id; hidden = value["hidden"] == .bool(true)
@@ -30,18 +30,18 @@ struct CodexModel: Sendable, Equatable, Identifiable {
                   !effort.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
             return seen.insert(effort).inserted ? CodexReasoningEffort(rawValue: effort) : nil
         }
-        guard !efforts.isEmpty else { throw CodexAgentError.invalidResponse }
+        guard !efforts.isEmpty || allowsEmptyReasoning else { throw CodexAgentError.invalidResponse }
         inputModalities = value["inputModalities"] == .null ? ["text", "image"] : value["inputModalities"].array.compactMap(\.string)
     }
     func preferredEffort(_ saved: CodexReasoningEffort?) -> CodexReasoningEffort {
         if let saved, efforts.contains(saved) { return saved }
         if efforts.contains(.low) { return .low } // Preserve Companion's existing latency policy.
         if let defaultEffort, efforts.contains(defaultEffort) { return defaultEffort }
-        return efforts[0]
+        return efforts.first ?? .none
     }
 }
 
-enum CodexModelSelection: Hashable { case openAI(String), external(String) }
+enum CodexModelSelection: Hashable, Sendable { case openAI(String), external(String) }
 
 enum CodexExecutionSandbox: Sendable {
     case resources, fullAccess, readOnly
@@ -51,57 +51,80 @@ enum CodexExecutionSandbox: Sendable {
 
 struct CodexRuntimeSettings: Sendable {
     // Codex is the execution harness for every provider here. Choosing Ollama or
-    // the local proxy changes its model endpoint, not the Swift RPC/tool pipeline.
+    // a configured API changes its model endpoint, not the Swift RPC/tool pipeline.
     static let model = "gpt-6-luna"
-    static let proxyModelName = "gemini-3.8-flash-high"
-    static let proxySelection = "cliproxyapi:" + proxyModelName
     var localModel: String?
     var openAIModel = Self.model
-    var proxyModel: String?
-    var proxyConfiguration: CodexProxyConfiguration?
+    var apiSelection: String?
+    var apiSnapshot: APIConnectionSnapshot?
+    var apiThinking: CodexThinkingSelection?
+    var apiToolAliases: [CodexDynamicTool.DirectAlias: String] = [:]
+    // Full native metadata, changed only for Companion's tool-exposure policy.
+    // Captured before worker launch; never rewrite Codex's discovery cache.
+    var nativeToolCatalog: [CodexJSON]?
+    var enforceNativeToolPolicy = true
+    var needsNativeToolCatalog: Bool { enforceNativeToolPolicy && isOpenAI && arguments.first == "app-server" }
     var localModels: [OllamaLocalModel] = []
-    var selectedModel: String { proxyModel ?? localModel ?? openAIModel }
-    // Keep Luna's legacy nil identity so existing cloud chats remain available.
-    var modelIdentity: String? { proxyModel.map { "cliproxyapi:" + $0 } ?? localModel.map { "ollama:" + $0 } ?? (openAIModel == Self.model ? nil : "openai:" + openAIModel) }
-    var selection: String? { proxyModel == nil ? localModel : Self.proxySelection }
-    var providerID: String { proxyModel != nil ? "companion-proxy" : (localModel == nil ? "openai" : "ollama") }
-    var diagnosticModel: String { proxyModel != nil ? "cliproxyapi" : (localModel == nil ? (openAIModel == Self.model ? Self.model : "openai-native") : "ollama-local") }
+    var selectedModel: String { apiSnapshot?.model.id ?? apiSelection ?? localModel ?? openAIModel }
+    var selection: String? { apiSelection ?? localModel }
+    var providerID: String { apiSelection != nil ? (apiSnapshot?.connection.providerID ?? "companion-api-unavailable") : (localModel == nil ? "openai" : "ollama") }
+    var diagnosticModel: String { apiSelection != nil ? "custom-api" : (localModel == nil ? (openAIModel == Self.model ? Self.model : "openai-native") : "ollama-local") }
     var diagnosticEffort: CodexReasoningEffort? { localModel == nil ? effort.diagnosticValue : nil }
-    var isOpenAI: Bool { localModel == nil && proxyModel == nil }
+    var isOpenAI: Bool { localModel == nil && apiSelection == nil }
     mutating func select(_ selection: String?) {
-        proxyModel = selection == Self.proxySelection ? Self.proxyModelName : nil
-        localModel = proxyModel == nil ? selection : nil
-        effort = proxyModel != nil ? .minimal : (localModel != nil ? .none : .low)
-        proxyConfiguration = nil
+        apiSelection = selection.flatMap { APIConnection.parseSelection($0) != nil || $0.hasPrefix("cliproxyapi:") ? $0 : nil }
+        localModel = apiSelection == nil ? selection : nil
+        apiSnapshot = nil; apiThinking = nil
+        effort = localModel != nil ? .none : .low
     }
+    var apiReasoningEffort: CodexReasoningEffort? {
+        if let apiThinking { return apiThinking.effort }
+        return apiSnapshot?.model.defaultReasoning.map { .init(rawValue: $0) }
+    }
+    var omitsReasoning: Bool { apiSelection != nil && apiReasoningEffort == nil }
     var launchArguments: [String] {
-        if proxyModel != nil, let proxyConfiguration {
-            return arguments + ["-c", "model_provider=\"companion-proxy\"", "-c", "model=" + tomlString(selectedModel),
-                "-c", "model_providers.companion-proxy.name=\"CLIProxyAPI\"",
-                "-c", "model_providers.companion-proxy.base_url=" + tomlString(proxyConfiguration.baseURL),
-                "-c", "model_providers.companion-proxy.env_key=\"COMPANION_PROXY_API_KEY\"",
-                "-c", "model_providers.companion-proxy.wire_api=\"responses\"",
-                "-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("proxy-models.json").path),
-                "-c", "model_reasoning_effort=\"minimal\"", "-c", "web_search=\"disabled\""]
+        if let snapshot = apiSnapshot {
+            let provider = snapshot.connection.providerID
+            var values = arguments + ["-c", "model_provider=" + tomlString(provider), "-c", "model=" + tomlString(snapshot.model.id),
+                "-c", "model_providers.\(provider).name=" + tomlString(snapshot.connection.name),
+                "-c", "model_providers.\(provider).base_url=" + tomlString(snapshot.connection.baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))),
+                "-c", "model_providers.\(provider).wire_api=\"responses\"",
+                "-c", "model_providers.\(provider).requires_openai_auth=false",
+                "-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("api-models.json").path),
+                "-c", "web_search=\"disabled\"", "-c", "model_reasoning_summary=\"none\""]
+            if snapshot.connection.authentication == .bearer { values += ["-c", "model_providers.\(provider).env_key=\"COMPANION_API_KEY\""] }
+            if !snapshot.connection.headerNames.isEmpty {
+                let headers = snapshot.connection.headerNames.enumerated().map { index, name in
+                    tomlString(name) + "=" + tomlString("COMPANION_API_HEADER_\(index)")
+                }.joined(separator: ",")
+                values += ["-c", "model_providers.\(provider).env_http_headers={" + headers + "}"]
+            }
+            if let reasoning = apiReasoningEffort { values += ["-c", "model_reasoning_effort=" + tomlString(reasoning.rawValue)] }
+            return values
         }
         guard localModel != nil else {
-            return arguments + ["-c", "model_provider=\"openai\"", "-c", "model=" + tomlString(openAIModel),
+            var values = arguments + ["-c", "model_provider=\"openai\"", "-c", "model=" + tomlString(openAIModel),
                                 "-c", "model_reasoning_effort=" + tomlString(effort.rawValue)]
+            if nativeToolCatalog != nil { values += ["-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("companion-native-models.json").path)] }
+            return values
         }
         let catalog = home.appendingPathComponent("ollama-models.json").path
         return arguments + ["-c", "model_provider=\"ollama\"", "-c", "model=" + tomlString(selectedModel),
                             "-c", "model_reasoning_effort=\"none\"",
                             "-c", "model_catalog_json=" + tomlString(catalog), "-c", "web_search=\"disabled\""]
     }
-    private func tomlString(_ value: String) -> String { "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
-    // The ChatGPT-auth Codex catalog advertises Low as Luna's minimum; Gemini supports Minimal.
+    private func tomlString(_ value: String) -> String {
+        let encoder = JSONEncoder(); encoder.outputFormatting = .withoutEscapingSlashes
+        return String(decoding: try! encoder.encode(value), as: UTF8.self)
+    }
+    // Preserve the native Codex Low default; API models use their declared default.
     var effort: CodexReasoningEffort = .low
     var executionSandbox: CodexExecutionSandbox = .resources
     var permissionSnapshot: ResourcePermissionSnapshot?
     var home: URL
     var scratch: URL
     var executable: URL?
-    var arguments: [String] = ["app-server", "--listen", "stdio://", "-c", "features.default_mode_request_user_input=true", "-c", "features.send_message_to_user_async=false", "-c", "features.apps=false", "-c", "agents.enabled=false", "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false", "-c", "features.code_mode.direct_only_tool_namespaces=[\"cua_repl\"]"]
+    var arguments: [String] = ["app-server", "--listen", "stdio://", "-c", "features.default_mode_request_user_input=true", "-c", "features.send_message_to_user_async=false", "-c", "features.apps=false", "-c", "agents.enabled=false", "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false", "-c", "features.goals=false", "-c", "features.current_time_reminder=false", "-c", "features.sleep_tool=false", "-c", "features.code_mode.enabled=false", "-c", "features.code_mode_only=false"]
     var expectedVersion = "0.157.0"
 
     static var standard: Self {
@@ -125,17 +148,22 @@ struct CodexRuntimeSettings: Sendable {
             try manager.createDirectory(at: directory, withIntermediateDirectories: true,
                                         attributes: [.posixPermissions: 0o700])
         }
-        if let proxyModel {
-            guard proxyModel == Self.proxyModelName, let proxyConfiguration else {
-                throw CodexAgentError.turnFailed("CLIProxyAPI is not configured. Choose another provider or configure its local connection.")
+        if let nativeToolCatalog {
+            try JSONEncoder().encode(CodexJSON.object(["models": .array(nativeToolCatalog)]))
+                .write(to: home.appendingPathComponent("companion-native-models.json"), options: .atomic)
+        }
+        if apiSelection != nil {
+            guard let snapshot = apiSnapshot else { throw APIConnectionError.unavailable }
+            try snapshot.validate()
+            if let effort = apiReasoningEffort, !snapshot.model.reasoningLevels.contains(effort.rawValue) {
+                throw CodexAgentError.turnFailed("Selected API model does not support that thinking level. Choose another level with /thinking.")
             }
-            try proxyConfiguration.validate()
-            var entry = OllamaLocalModel(name: proxyModel, capabilities: ["tools", "vision"], contextWindow: 65536).catalogEntry
-            entry["description"] = .string("Gemini 3.8 Flash High via CLIProxyAPI / Antigravity")
-            entry["default_reasoning_level"] = .string("minimal")
-            entry["supported_reasoning_levels"] = .array([.object(["effort": .string("minimal"), "description": .string("Minimal (thinking cannot be disabled)")])])
-            try JSONEncoder().encode(CodexJSON.object(["models": .array([.object(entry)])]))
-                .write(to: home.appendingPathComponent("proxy-models.json"), options: .atomic)
+            try JSONEncoder().encode(CodexJSON.object(["models": .array(snapshot.connection.models.filter(\.enabled).map { model in
+                var entry = model.catalogEntry
+                if model.id == snapshot.model.id { entry["default_reasoning_level"] = apiReasoningEffort.map { .string($0.rawValue) } ?? .null }
+                return .object(entry)
+            })]))
+                .write(to: home.appendingPathComponent("api-models.json"), options: .atomic)
         }
         if localModel != nil {
             let catalog = CodexJSON.object(["models": .array(localModels.filter(\.supportsTools).map { .object($0.catalogEntry) })])
@@ -147,6 +175,30 @@ struct CodexRuntimeSettings: Sendable {
             try Data(contents.utf8).write(to: config, options: .withoutOverwriting)
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: config.path)
         }
+    }
+
+    static func directToolModel(_ model: CodexJSON) throws -> CodexJSON {
+        guard case .object(var fields) = model, let slug = fields["slug"]?.string, !slug.isEmpty else {
+            throw CodexAgentError.invalidResponse
+        }
+        fields["tool_mode"] = .string("direct")
+        if case .array(let tools) = fields["experimental_supported_tools"] {
+            let disabled = Set(["clock", "request_user_input_async", "send_user_message_async", "send_message_to_user_async"])
+            fields["experimental_supported_tools"] = .array(tools.filter { $0.string.map { !disabled.contains($0) } ?? true })
+        }
+        return .object(fields)
+    }
+
+    mutating func captureNativeToolCatalog() throws {
+        guard needsNativeToolCatalog else { return }
+        let cache = home.appendingPathComponent("models_cache.json")
+        guard FileManager.default.fileExists(atPath: cache.path) else { nativeToolCatalog = nil; return }
+        let value = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: cache))
+        guard value["client_version"].string == expectedVersion,
+              case .array(let models) = value["models"], !models.isEmpty else {
+            throw CodexAgentError.turnFailed("Native model metadata is unavailable for this Codex version. Refresh models before submitting.")
+        }
+        nativeToolCatalog = try models.map(Self.directToolModel)
     }
 
     static let resourceProfileName = "companion-resources"
@@ -184,7 +236,8 @@ struct CodexRuntimeSettings: Sendable {
             }
         }
         let protected = [home, home.deletingLastPathComponent().appendingPathComponent("Permissions"),
-            CodexProxyConfiguration.location(home: home).deletingLastPathComponent(),
+            home.deletingLastPathComponent().appendingPathComponent("APIConnections"),
+            home.deletingLastPathComponent().appendingPathComponent("CLIProxyAPI"),
             user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
         for root in protected {
             filesystem[root.standardizedFileURL.path] = .string("deny")
@@ -202,51 +255,10 @@ struct CodexRuntimeSettings: Sendable {
         var env = original.filter { ["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL"].contains($0.key) }
         env["CODEX_HOME"] = home.path
         env["TMPDIR"] = scratch.appendingPathComponent("Temporary", isDirectory: true).path
-        if proxyModel != nil, let proxyConfiguration { env["COMPANION_PROXY_API_KEY"] = proxyConfiguration.apiKey }
+        if let snapshot = apiSnapshot { env.merge(snapshot.environment) { _, new in new } }
         env["PATH"] = [original["PATH"] ?? "", FileManager.default.homeDirectoryForCurrentUser.path + "/.npm-global/bin",
                        "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].joined(separator: ":")
         return env
-    }
-}
-
-/// Connection credentials stay in an app-owned private file, never in launch arguments or diagnostics.
-/// The proxy is externally managed; Companion does not launch it or manage OAuth credentials.
-struct CodexProxyConfiguration: Codable, Sendable {
-    let baseURL: String
-    let apiKey: String
-    static func location(home: URL) -> URL { home.deletingLastPathComponent().appendingPathComponent("CLIProxyAPI/connection.json") }
-    static func load(home: URL) throws -> Self {
-        do {
-            let configuration = try JSONDecoder().decode(Self.self, from: Data(contentsOf: location(home: home)))
-            try configuration.validate()
-            return configuration
-        } catch {
-            throw CodexAgentError.turnFailed("CLIProxyAPI connection is missing or invalid. Configure the local proxy before selecting it.")
-        }
-    }
-    func validate() throws {
-        guard let url = URL(string: baseURL), url.scheme == "http", ["127.0.0.1", "localhost"].contains(url.host ?? ""),
-              url.path == "/v1", url.user == nil, url.password == nil, url.query == nil, url.fragment == nil, !apiKey.isEmpty else {
-            throw CodexAgentError.turnFailed("CLIProxyAPI requires a local HTTP /v1 endpoint and an API key.")
-        }
-    }
-    func requireModel(_ model: String, session: URLSession = .shared) async throws {
-        try validate()
-        var request = URLRequest(url: URL(string: baseURL)!.appendingPathComponent("models"), timeoutInterval: 8)
-        request.setValue("Bearer " + apiKey, forHTTPHeaderField: "Authorization")
-        do {
-            let (data, response) = try await session.data(for: request)
-            try Task.checkCancellation()
-            guard let response = response as? HTTPURLResponse, response.statusCode == 200, data.count < 8_000_000 else {
-                throw CodexAgentError.invalidResponse
-            }
-            let catalog = try JSONDecoder().decode(CodexJSON.self, from: data)
-            guard catalog["data"].array.contains(where: { $0["id"].string == model && $0["owned_by"].string == "antigravity" }) else {
-                throw CodexAgentError.turnFailed("Selected Antigravity model is unavailable in CLIProxyAPI. Check its Google sign-in.")
-            }
-        } catch is CancellationError { throw CancellationError() }
-        catch let error as CodexAgentError { throw error }
-        catch { throw CodexAgentError.turnFailed("Cannot reach CLIProxyAPI. Start the configured local proxy and try again.") }
     }
 }
 
@@ -279,6 +291,7 @@ struct OllamaLocalModel: Codable, Sendable, Equatable, Identifiable {
          "truncation_policy": .object(["mode": .string("tokens"), "limit": .integer(10000)]),
          "supports_parallel_tool_calls": .bool(false), "context_window": .integer(contextWindow),
          "experimental_supported_tools": .array([]),
+         "tool_mode": .string("direct"),
          "input_modalities": .array((supportsVision ? ["text", "image"] : ["text"]).map(CodexJSON.string))]
     }
 }

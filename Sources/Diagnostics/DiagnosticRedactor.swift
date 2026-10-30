@@ -37,7 +37,10 @@ final class DiagnosticStderrReader: @unchecked Sendable {
     private let store: DiagnosticStore?
     private let context: DiagnosticContext
     private var permit: DiagnosticStderrPermit?
-    init(store: DiagnosticStore?, context: DiagnosticContext) { self.store = store; self.context = context }
+    private let redactor: DiagnosticRedactor
+    init(store: DiagnosticStore?, context: DiagnosticContext, redactor: DiagnosticRedactor = .init()) {
+        self.store = store; self.context = context; self.redactor = redactor
+    }
 
     func append(_ data: Data) {
         store?.emit("stderrReceived", subsystem: .process, context: context,
@@ -70,7 +73,7 @@ final class DiagnosticStderrReader: @unchecked Sendable {
     private func writeLine() {
         guard let text = String(data: pending, encoding: .utf8) else { store?.omitContent(bytes: pending.count, expectedCaptureID: permit?.captureID); return }
         guard let permit else { return }
-        store?.content(text, kind: .stderr, context: context, expectedCaptureID: permit.captureID, stderrPermit: permit)
+        store?.content(redactor.redact(text), kind: .stderr, context: context, expectedCaptureID: permit.captureID, stderrPermit: permit)
     }
 }
 

@@ -22,13 +22,13 @@ final class CodexConversationTests: XCTestCase {
         XCTAssertEqual(session.display.phase, .idle)
         await session.shutdown()
     }
-    func testNativeModelsKeepSeparateHistoryAndReasoningChangeKeepsTheSameChat() async {
+    func testNativeModelAndReasoningChangesKeepTheSameChat() async {
         let defaults = storage(), worker = ConversationWorker()
         let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         let luna = session.conversationID
         XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .ultra))
         let sol = session.conversationID
-        XCTAssertNotEqual(sol, luna)
+        XCTAssertEqual(sol, luna)
         XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .high))
         XCTAssertEqual(session.conversationID, sol, "Effort changes keep conversation history")
         XCTAssertTrue(session.selectModel(nil, openAIModel: CodexRuntimeSettings.model, effort: .low))
@@ -50,31 +50,25 @@ final class CodexConversationTests: XCTestCase {
         for _ in 0..<200 { if condition() { return }; try? await Task.sleep(for: .milliseconds(5)) }
         XCTFail("Fixture did not settle")
     }
-    func testModelSwitchKeepsSeparateChatsAndRestoresCloudSelection() async throws {
+    func testModelSwitchPreservesChatThreadAndAllHistory() async throws {
         let worker = ConversationWorker(), defaults = storage()
         let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
-        let cloud = session.conversationID
-        XCTAssertTrue(session.selectModel("qwen:4b"))
-        let local = session.conversationID
-        XCTAssertNotEqual(local, cloud)
-        XCTAssertEqual(session.timeline.chats.map(\.id), [local])
-        XCTAssertFalse(session.selectChat(cloud))
-        XCTAssertTrue(session.selectModel(CodexRuntimeSettings.proxySelection))
-        let proxy = session.conversationID
-        XCTAssertNotEqual(proxy, local)
-        XCTAssertNotEqual(proxy, cloud)
-        XCTAssertEqual(session.timeline.chats.map(\.id), [proxy])
-        XCTAssertFalse(session.selectChat(local))
-        XCTAssertTrue(session.selectModel(nil))
-        XCTAssertEqual(session.conversationID, cloud)
-        XCTAssertTrue(session.selectModel("qwen:4b"))
-        XCTAssertEqual(session.conversationID, local)
-        XCTAssertTrue(session.selectModel(CodexRuntimeSettings.proxySelection))
-        XCTAssertEqual(session.conversationID, proxy)
-        XCTAssertTrue(session.selectModel("qwen:4b"))
+        let original = session.conversationID
         session.submit("one"); await wait { worker.prompts.count == 1 }
-        XCTAssertFalse(session.selectModel(nil))
         worker.complete(); await wait { session.display.phase == .completed }
+        let thread = session.threadID
+        for selection in ["qwen:4b", APIConnection.selection(UUID(), model: "same"), "other:local"] {
+            XCTAssertTrue(session.selectModel(selection))
+            XCTAssertEqual(session.conversationID, original)
+            XCTAssertEqual(session.threadID, thread)
+            XCTAssertEqual(session.timeline.chats.map(\.id), [original])
+            XCTAssertTrue(session.timeline.items.contains { $0.text == "one" })
+        }
+        XCTAssertTrue(session.selectModel(nil))
+        session.newConversation(); let newChat = session.conversationID
+        XCTAssertNotEqual(newChat, original)
+        XCTAssertTrue(session.selectChat(original))
+        XCTAssertEqual(session.threadID, thread)
         await session.shutdown()
     }
 

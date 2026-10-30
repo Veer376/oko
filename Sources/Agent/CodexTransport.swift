@@ -16,7 +16,7 @@ private final class CodexProcessIO: @unchecked Sendable {
     private let writeDeadline: TimeInterval
     init(diagnostics: DiagnosticStore?, writeDeadline: TimeInterval) { self.diagnostics = diagnostics; self.writeDeadline = writeDeadline }
 
-    func open(_ settings: CodexRuntimeSettings, generation: UUID, context: DiagnosticContext?) async throws -> AsyncThrowingStream<Data, Error> {
+    func open(_ settings: CodexRuntimeSettings, generation: UUID, context: DiagnosticContext?, redactor: DiagnosticRedactor? = nil) async throws -> AsyncThrowingStream<Data, Error> {
         try await withCheckedThrowingContinuation { waiter in
             queue.async { [self] in
                 do {
@@ -80,7 +80,7 @@ private final class CodexProcessIO: @unchecked Sendable {
                     }
                     // Always drain; persist sanitized text only during an explicit capture.
                     DispatchQueue.global(qos: .utility).async { [diagnostics] in
-                        let reader = DiagnosticStderrReader(store: diagnostics, context: processContext)
+                        let reader = DiagnosticStderrReader(store: diagnostics, context: processContext, redactor: redactor ?? settings.apiSnapshot?.redactor ?? .init())
                         while true { let data = errors.availableData; if data.isEmpty { break }; reader.append(data) }
                         reader.finish()
                         try? errors.close()
@@ -175,12 +175,44 @@ private final class CodexProcessIO: @unchecked Sendable {
 
 actor CodexTransport {
     private let io: CodexProcessIO
-    init(diagnostics: DiagnosticStore? = nil, writeDeadline: TimeInterval = 20) { io = CodexProcessIO(diagnostics: diagnostics, writeDeadline: writeDeadline) }
+    private let diagnostics: DiagnosticStore?
+    private var groqBridge: (generation: UUID, bridge: GroqResponsesBridge)?
+    init(diagnostics: DiagnosticStore? = nil, writeDeadline: TimeInterval = 20) {
+        self.diagnostics = diagnostics
+        io = CodexProcessIO(diagnostics: diagnostics, writeDeadline: writeDeadline)
+    }
     func open(_ settings: CodexRuntimeSettings, generation: UUID, context: DiagnosticContext? = nil) async throws -> AsyncThrowingStream<Data, Error> {
-        try await io.open(settings, generation: generation, context: context)
+        guard let snapshot = settings.apiSnapshot, snapshot.connection.providerKind == .groq else {
+            return try await io.open(settings, generation: generation, context: context)
+        }
+        guard groqBridge == nil else { throw CodexAgentError.turnFailed("Previous Groq transport is still open.") }
+        let bridge = try GroqResponsesBridge(snapshot: snapshot, toolAliases: settings.apiToolAliases,
+            diagnostics: diagnostics, diagnosticContext: context.map { value in
+                var value = value; value.connectionID = generation; return value
+            } ?? diagnostics.map { DiagnosticContext(launchID: $0.launchID, connectionID: generation) })
+        groqBridge = (generation, bridge)
+        do {
+            let endpoint = try await bridge.start()
+            try Task.checkCancellation()
+            guard groqBridge?.generation == generation else { throw CodexAgentError.interrupted }
+            var routed = settings, connection = snapshot.connection
+            connection.baseURL = endpoint.absoluteString; connection.authentication = .bearer; connection.headerNames = []
+            routed.apiSnapshot = .init(connection: connection, secrets: .init(apiKey: bridge.token), model: snapshot.model)
+            routed.arguments += ["-c", "model_providers.\(connection.providerID).request_max_retries=0", "-c", "model_providers.\(connection.providerID).stream_max_retries=0"]
+            return try await io.open(routed, generation: generation, context: context, redactor: .init(secrets: snapshot.redactor.secrets + [bridge.token]))
+        } catch {
+            await bridge.stop()
+            if groqBridge?.generation == generation { groqBridge = nil }
+            throw error
+        }
     }
     func send(_ packet: CodexPacket, generation: UUID) async throws {
         try await io.send(packet.framed(), generation: generation)
     }
-    func close(generation: UUID) async { await io.close(generation: generation) }
+    func close(generation: UUID) async {
+        await io.close(generation: generation)
+        if let selected = groqBridge, selected.generation == generation {
+            groqBridge = nil; await selected.bridge.stop()
+        }
+    }
 }

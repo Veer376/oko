@@ -690,23 +690,25 @@ final class ComputerUseBridgeTests: XCTestCase {
         let bridge = trackedBridge(configuration: try fixture(root))
         let tools = bridge.tools
         let definitions = CodexDynamicTool.definitions(tools)
-        XCTAssertEqual(definitions.count, 3)
-        XCTAssertEqual(definitions.last?["type"], .string("namespace"))
-        XCTAssertEqual(definitions.last?["name"], .string("cua_repl"))
-        XCTAssertEqual(definitions.last?["tools"].array.map { $0["name"].string }, ["js", "js_reset"])
+        XCTAssertEqual(definitions.count, 2)
+        XCTAssertTrue(definitions.allSatisfy { $0["type"].string == "function" })
+        XCTAssertEqual(definitions.map { $0["name"].string }, ["cua_repl_js", "cua_repl_js_reset"])
         XCTAssertTrue(tools[0].matches(namespace: "cua_repl", name: "js"))
         XCTAssertTrue(tools[0].matches(namespace: nil, name: "cua_repl_js"))
         XCTAssertTrue(tools[0].matches(namespace: "companion_cua", name: "js"))
         XCTAssertTrue(tools[1].matches(namespace: "companion_cua", name: "js_reset"))
-        XCTAssertEqual(definitions[0]["inputSchema"], definitions.last?["tools"].array[0]["inputSchema"])
-        XCTAssertEqual(definitions[1]["inputSchema"], definitions.last?["tools"].array[1]["inputSchema"])
+        XCTAssertEqual(definitions[0]["inputSchema"], tools[0].inputSchema)
+        XCTAssertEqual(definitions[1]["inputSchema"], tools[1].inputSchema)
         XCTAssertFalse(tools[0].matches(namespace: "foreign", name: "cua_repl_js"))
         XCTAssertFalse(tools[0].matches(namespace: nil, name: "js"))
         let settings = CodexRuntimeSettings.standard
         XCTAssertTrue(settings.launchArguments.contains("agents.enabled=false"))
         XCTAssertTrue(settings.launchArguments.contains("features.multi_agent=false"))
         XCTAssertTrue(settings.launchArguments.contains("features.multi_agent_v2=false"))
-        XCTAssertTrue(settings.launchArguments.contains("features.code_mode.direct_only_tool_namespaces=[\"cua_repl\"]"))
+        for flag in ["features.code_mode.enabled=false", "features.code_mode_only=false", "features.goals=false",
+                     "features.current_time_reminder=false", "features.sleep_tool=false"] {
+            XCTAssertTrue(settings.launchArguments.contains(flag))
+        }
     }
 
     func testRenamedToolsDispatchNewAndPersistedLegacyNamesWithoutReplacingConversation() async throws {

@@ -2,22 +2,40 @@ import AppKit
 import SwiftUI
 
 enum SidePanelCommand: Equatable, Identifiable, Sendable {
-    case context, screenshot, image, file
+    case context, screenshot, image, file, model, thinking, refreshSkills, refreshModels
+    case modelChoice(SidePanelModelChoice), thinkingChoice(SidePanelThinkingChoice), notice(String)
     case skill(CodexSkill)
-    static let allCases: [Self] = [.context, .screenshot, .image, .file]
+    static let allCases: [Self] = [.context, .screenshot, .image, .file, .model, .thinking, .refreshSkills, .refreshModels]
     var rawValue: String {
-        switch self { case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .skill(let skill): skill.name }
+        switch self { case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .model: "model"; case .thinking: "thinking"; case .refreshSkills: "refresh-skills"; case .refreshModels: "refresh-models"; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; case .skill(let skill): skill.name }
     }
-    var id: String { if case .skill(let skill) = self { return "skill:" + skill.path }; return rawValue }
-    var title: String { "/" + rawValue }
+    var id: String {
+        switch self { case .skill(let skill): "skill:" + skill.path; case .modelChoice(let choice): choice.id; case .thinkingChoice(let choice): "thinking:" + choice.id; default: rawValue }
+    }
+    var title: String {
+        switch self { case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; default: "/" + rawValue }
+    }
+    var source: String? { if case .modelChoice(let choice) = self { choice.source } else { nil } }
+    var isSelected: Bool {
+        switch self { case .modelChoice(let choice): choice.selected; case .thinkingChoice(let choice): choice.selected; default: false }
+    }
+    func isEnabled(canSelectModel: Bool) -> Bool {
+        switch self { case .modelChoice(let choice): canSelectModel && choice.available; case .thinkingChoice: canSelectModel; case .notice: false; default: true }
+    }
     var detail: String {
         switch self {
         case .context: "Attach focused-field context and screenshot path"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
+        case .model: "Choose the model for the next turn"
+        case .thinking: "Choose a supported reasoning level"
+        case .refreshSkills: "Refresh available skills"
+        case .refreshModels: "Refresh Codex and Ollama models"
+        case .modelChoice(let choice): choice.available ? "" : "Unavailable"
+        case .thinkingChoice, .notice: ""
         case .skill(let skill): skill.description + " · " + skill.path
         }
     }
     var icon: String {
-        switch self { case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .skill: "sparkles" }
+        switch self { case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .notice: "info.circle"; case .model, .modelChoice: "cpu"; case .thinking, .thinkingChoice: "brain"; case .refreshSkills, .refreshModels: "arrow.clockwise"; case .skill: "sparkles" }
     }
     struct Token: Equatable {
         let range: NSRange
@@ -29,6 +47,13 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
         let caret = selection ?? NSRange(location: source.length, length: 0)
         guard caret.length == 0, caret.location <= source.length else { return nil }
         let prefix = source.substring(to: caret.location)
+        // Selection commands own their argument text, while ordinary action tokens stay word-bound.
+        if let expression = try? NSRegularExpression(pattern: #"(?:^|[\s])(/(?:model|thinking)(?:[ \t]+[^\n/]*)?)$"#),
+           let match = expression.firstMatch(in: prefix, range: NSRange(location: 0, length: (prefix as NSString).length)) {
+            let range = match.range(at: 1)
+            let suffix = source.substring(from: caret.location).prefix { !$0.isWhitespace }
+            return Token(range: NSRange(location: range.location, length: range.length + (String(suffix) as NSString).length), query: (prefix as NSString).substring(with: range))
+        }
         let start = prefix.rangeOfCharacter(from: .whitespacesAndNewlines, options: .backwards)
             .map { $0.upperBound } ?? prefix.startIndex
         let query = String(prefix[start...])
@@ -38,7 +63,17 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
         let tail = suffix.prefix { !$0.isWhitespace }
         return Token(range: NSRange(location: location, length: caret.location - location + (String(tail) as NSString).length), query: query)
     }
-    static func matching(_ text: String, skills: [CodexSkill] = []) -> [Self] {
+    static func matching(_ text: String, skills: [CodexSkill] = [], models: [SidePanelModelChoice] = [], thinking: [SidePanelThinkingChoice] = []) -> [Self] {
+        let parts = text.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
+        let filter = parts.count > 1 ? String(parts[1]).lowercased() : ""
+        if parts.first == "/model" {
+            let choices = models.filter { filter.isEmpty || ($0.name + " " + $0.source).lowercased().contains(filter) }.map(Self.modelChoice)
+            return choices.isEmpty ? [.notice("No matching models. Refresh models in Settings.")] : choices
+        }
+        if parts.first == "/thinking" {
+            let choices = thinking.filter { filter.isEmpty || $0.title.lowercased().contains(filter) || $0.id.contains(filter) }.map(Self.thinkingChoice)
+            return choices.isEmpty ? [.notice("No supported thinking levels available.")] : choices
+        }
         guard text.hasPrefix("/"), !text.contains(where: \.isWhitespace) else { return [] }
         let query = text.dropFirst().lowercased()
         var identities = Set<String>()

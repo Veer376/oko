@@ -248,7 +248,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertFalse(ComposerTextView.canNavigateCommands(flags: [], marked: true))
     }
     func testSlashSearchIsExplicitAndDoesNotInterpretOrdinaryProse() {
-        XCTAssertEqual(SidePanelCommand.matching("/"), [.context, .screenshot, .image, .file])
+        XCTAssertEqual(SidePanelCommand.matching("/"), SidePanelCommand.allCases)
         XCTAssertEqual(SidePanelCommand.matching("/im"), [.image])
         XCTAssertEqual(SidePanelCommand.matching("/screenshot"), [.screenshot])
         XCTAssertEqual(SidePanelCommand.matching("/file"), [.file])

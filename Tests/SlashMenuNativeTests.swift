@@ -151,6 +151,80 @@ final class SlashMenuNativeTests: XCTestCase {
         XCTAssertNil(SidePanelCommand.token(in: text, selection: NSRange(location: 999, length: 0)))
     }
 
+    func testModelAndThinkingIdentityFilteringAndInlineTokens() throws {
+        let a = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "same")), name: "Shared model", source: "Work API")
+        let b = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "same")), name: "Shared model", source: "Personal API")
+        XCTAssertNotEqual(a.id, b.id)
+        XCTAssertEqual(SidePanelCommand.matching("/model work", models: [a, b]), [.modelChoice(a)])
+        XCTAssertEqual(SidePanelCommand.matching("/model", models: [a, b]).count, 2)
+        XCTAssertFalse(SidePanelCommand.matching("/thinking")[0].isEnabled(canSelectModel: true))
+        let text = "Review हिन्दी /model Work and keep this"
+        let caret = ("Review हिन्दी /model Work" as NSString).length
+        let token = try XCTUnwrap(SidePanelCommand.token(in: text, selection: NSRange(location: caret, length: 0)))
+        XCTAssertEqual(token.query, "/model Work")
+        XCTAssertEqual((text as NSString).replacingCharacters(in: token.range, with: ""), "Review हिन्दी  and keep this")
+        XCTAssertEqual(SidePanelCommand.token(in: "Prose /model old /image")?.query, "/image")
+        XCTAssertNil(SidePanelCommand.token(in: "https://example.com/model"))
+        XCTAssertFalse(SidePanelCommand.modelChoice(a).isEnabled(canSelectModel: false))
+    }
+
+    func testNativeModelThinkingSelectionPreservesDraftAndBusyCommandsDoNotSend() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        presentation.visible = true
+        let model = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "fixture")), name: "Fixture model", source: "Work API", selected: true)
+        let thinking = SidePanelThinkingChoice(selection: .providerDefault, selected: true)
+        presentation.updateModelChoices([model], thinking: [thinking], source: "Work API", canSelect: true)
+        var selectedModels: [CodexModelSelection] = [], levels: [CodexThinkingSelection] = [], sends = 0
+        let actions = SidePanelActions(onSend: { sends += 1 }, onSelectModel: { selectedModels.append($0); return true }, onSelectThinking: { levels.append($0); return true })
+        let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 700), styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+        let host = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation, actions: actions, onClose: {}))
+        window.contentView = host; defer { window.orderOut(nil) }; await settle(host)
+        let input = try XCTUnwrap(editor(in: host))
+        input.insertText("Review हिन्दी /model work and keep this", replacementRange: NSRange(location: NSNotFound, length: 0))
+        input.setSelectedRange(NSRange(location: ("Review हिन्दी /model work" as NSString).length, length: 0))
+        await settle(host)
+        input.keyDown(with: try command(36, in: window)); await settle(host)
+        XCTAssertEqual(selectedModels, [model.selection]); XCTAssertEqual(composer.text, "Review हिन्दी  and keep this")
+        input.insertText("/thinking", replacementRange: NSRange(location: 0, length: (input.string as NSString).length)); await settle(host)
+        input.keyDown(with: try command(48, in: window)); await settle(host)
+        XCTAssertEqual(levels, [.providerDefault]); XCTAssertTrue(composer.text.isEmpty)
+        presentation.updateModelChoices([model], thinking: [thinking], source: "Work API", canSelect: false)
+        input.insertText("/model work", replacementRange: NSRange(location: NSNotFound, length: 0)); await settle(host)
+        input.keyDown(with: try command(36, in: window)); await settle(host)
+        XCTAssertEqual(selectedModels.count, 1); XCTAssertEqual(sends, 0); XCTAssertEqual(composer.text, "/model work")
+    }
+
+    func testModelThinkingMenusRenderNarrowWideAndBothAppearances() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let folder = URL(fileURLWithPath: "/private/tmp/companion-slash-model-evidence")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for width in [360, 680] {
+            for dark in [false, true] {
+                for command in ["/model", "/thinking"] {
+                    let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+                    composer.text = command; presentation.visible = true
+                    let a = SidePanelModelChoice(selection: .openAI("fixture"), name: "Fixture model", source: "Codex", selected: true)
+                    let b = SidePanelModelChoice(selection: .external("fixture"), name: "Fixture model", source: "Work API")
+                    presentation.updateModelChoices([a, b], thinking: [.init(selection: .providerDefault), .init(selection: .effort(.low), selected: true), .init(selection: .effort(.high))], source: "Work API", canSelect: true)
+                    let view = SidePanelView(composer: composer, presentation: presentation, actions: .init(), onClose: {})
+                        .environment(\.colorScheme, dark ? .dark : .light).frame(width: CGFloat(width), height: 650)
+                        .background(Color(nsColor: .windowBackgroundColor))
+                    let host = NSHostingView(rootView: view)
+                    let window = NSPanel(contentRect: .init(x: 0, y: 0, width: width, height: 650), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+                    window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua); window.contentView = host
+                    for _ in 0..<5 { try await Task.sleep(for: .milliseconds(25)); host.layoutSubtreeIfNeeded() }
+                    let input = try XCTUnwrap(editor(in: host))
+                    input.setSelectedRange(NSRange(location: (input.string as NSString).length, length: 0))
+                    await settle(host)
+                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds)); host.cacheDisplay(in: host.bounds, to: bitmap)
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: folder.appendingPathComponent("\(command.dropFirst())-\(width)-\(dark ? "dark" : "light").png"))
+                    XCTAssertEqual(host.bounds.width, CGFloat(width)); window.contentView = nil
+                }
+            }
+        }
+    }
+
     func testNativeInlineCommandSelectionPreservesSurroundingDraft() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()

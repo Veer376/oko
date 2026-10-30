@@ -251,6 +251,7 @@ final class ResourcePermissionStore: ObservableObject {
     static var defaultProtectedPaths: [URL] {
         let settings = CodexRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser
         return [settings.home, defaultStorageURL.deletingLastPathComponent(),
+                settings.home.deletingLastPathComponent().appendingPathComponent("APIConnections"),
                 settings.home.deletingLastPathComponent().appendingPathComponent("CLIProxyAPI"),
                 home.appendingPathComponent(".codex"),
                 home.appendingPathComponent("Library/Application Support/CompanionComputerUse"),

@@ -106,6 +106,33 @@ final class ResourcePermissionCoordinatorTests: XCTestCase {
         await coordinator.shutdown()
     }
 
+    func testConnectionChangeWaitsForCleanupAndPreservesChat() async throws {
+        let first = PermissionCoordinatorWorker(), second = PermissionCoordinatorWorker()
+        first.holdRetirement = true
+        let (coordinator, _, _) = try fixture(workers: [first, second])
+        coordinator.submit("Original input")
+        await wait { first.prompts.count == 1 }
+        first.complete(); await wait { coordinator.canNavigate }
+        let id = coordinator.conversationID, thread = coordinator.threadID
+        let f = apiFixture()
+        XCTAssertTrue(coordinator.selectModel(APIConnection.selection(f.connection.id, model: f.model.id), apiSnapshot: f))
+        coordinator.submit("After connection change")
+        await wait { first.retirementStarted }
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertTrue(second.prompts.isEmpty); XCTAssertEqual(second.preparations, 0)
+        first.finishRetirement()
+        await wait { second.prompts.count == 1 }
+        XCTAssertTrue(first.retirementCompleted)
+        XCTAssertEqual(coordinator.conversationID, id); XCTAssertEqual(coordinator.threadID, thread)
+        second.complete(); await wait { coordinator.canNavigate }
+        XCTAssertTrue(coordinator.selectModel(APIConnection.selection(f.connection.id, model: f.model.id)))
+        let count = coordinator.timeline.items.count
+        XCTAssertNil(coordinator.submit("Unavailable endpoint must not consume input"))
+        XCTAssertEqual(coordinator.timeline.items.count, count)
+        XCTAssertTrue(coordinator.display.error?.contains("Developer") == true)
+        await coordinator.shutdown()
+    }
+
     func testUnconfirmedRetirementBlocksNextRun() async throws {
         let first = PermissionCoordinatorWorker(), second = PermissionCoordinatorWorker()
         first.failRetirement = true

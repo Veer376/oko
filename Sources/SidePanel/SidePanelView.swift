@@ -23,7 +23,7 @@ struct SidePanelView: View {
     @State private var sendHovered = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.token(in: composer.text, selection: composerSelection).map { SidePanelCommand.matching($0.query, skills: presentation.availableSkills) } ?? [] }
+    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.token(in: composer.text, selection: composerSelection).map { SidePanelCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices) } ?? [] }
     private var transientVoice: Bool {
         if composer.voiceAppend != nil { return true }
         guard case .voice = presentation.contentFocus else { return false }
@@ -320,7 +320,7 @@ struct SidePanelView: View {
                 }
                 ZStack(alignment: .topLeading) {
                     if composer.displayText.isEmpty {
-                        Text(voiceBusy ? (presentation.voice.title.isEmpty ? "" : presentation.voice.title + "…") : active ? "Add a direction…" : presentation.timeline.items.isEmpty ? "Message…" : "Ask a follow-up…")
+                        Text(voiceBusy ? (presentation.voice.title.isEmpty ? "" : presentation.voice.title + "…") : active ? "Steer the turn. Type / for actions." : "All actions are a / away.")
                             .font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.faint))
                             .padding(.top, 7).allowsHitTesting(false)
                     }
@@ -340,17 +340,6 @@ struct SidePanelView: View {
                 }
                 .frame(minWidth: 24, maxWidth: .infinity)
                 HStack(spacing: 7) {
-                    Menu {
-                        Button("Capture window context", action: actions.onAddContext)
-                        Button("Attach screenshot", action: actions.onAddScreenshot)
-                        Button("Attach image…") { pickFiles(imagesOnly: true) }
-                        Button("Attach file…") { pickFiles(imagesOnly: false) }
-                        Button("Refresh skills", action: actions.onLoadSkills)
-                    } label: { Image(systemName: "plus").frame(width: 32, height: 34) }
-                        .menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
-                        .frame(width: 32, height: 34)
-                        .disabled(!composer.canEdit).help("Attach context, files, or skills")
-                        .accessibilityLabel("Attach context, files, or skills")
                     Spacer(minLength: 0)
                     Button(action: actions.onToggleComposerVoice) {
                         Group {
@@ -423,10 +412,17 @@ struct SidePanelView: View {
             .shadow(color: .black.opacity(0.14), radius: 12, y: 6)
     }
     private func commandRow(_ command: SidePanelCommand, selected: Bool) -> some View {
-        Button { run(command) } label: {
+        let source = command.source ?? { if case .thinkingChoice = command { return presentation.thinkingSource }; return nil }()
+        return Button { run(command) } label: {
             HStack(spacing: SidePanelTokens.gap) {
                 Image(systemName: command.icon)
                 Text(command.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                if let source {
+                    Text(source).font(.system(size: 10, weight: .medium)).lineLimit(1)
+                        .padding(.horizontal, 6).padding(.vertical, 3)
+                        .background(Color(nsColor: SidePanelTokens.tint), in: Capsule())
+                }
+                if command.isSelected { Image(systemName: "checkmark").font(.system(size: 10)) }
                 Text(command.detail).font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     .lineLimit(1).frame(maxWidth: .infinity, alignment: .trailing)
                 Spacer()
@@ -435,14 +431,25 @@ struct SidePanelView: View {
             .frame(height: SidePanelTokens.commandRowHeight)
             .background(selected ? Color(nsColor: SidePanelTokens.tint) : Color.clear)
         }.buttonStyle(.plain)
+            .disabled(!command.isEnabled(canSelectModel: presentation.canSelectModel))
+            .help(command.isEnabled(canSelectModel: presentation.canSelectModel) ? command.title : "Stop the active turn before changing models or thinking.")
+            .accessibilityLabel(command.title + (source.map { " · " + $0 } ?? "") + (command.isSelected ? " · Selected" : ""))
     }
     private var workspaceName: String {
         presentation.timeline.workspace == CodexRuntimeSettings.standard.scratch.path ? "Scratch" : URL(fileURLWithPath: presentation.timeline.workspace).lastPathComponent
     }
     private func chooseCommand() { if !commands.isEmpty { run(commands[min(commandIndex, commands.count - 1)]) } }
     private func run(_ command: SidePanelCommand) {
-        guard composer.canEdit else { return }
+        guard composer.canEdit, command.isEnabled(canSelectModel: presentation.canSelectModel) else { return }
         guard let token = SidePanelCommand.token(in: composer.text, selection: composerSelection) else { return }
+        if command == .model || command == .thinking {
+            let replacement = command.title + " "
+            composer.text = (composer.text as NSString).replacingCharacters(in: token.range, with: replacement)
+            composerSelection = NSRange(location: token.range.location + (replacement as NSString).length, length: 0)
+            presentation.focusRequest = UUID(); return
+        }
+        if case .modelChoice(let choice) = command, !actions.onSelectModel(choice.selection) { return }
+        if case .thinkingChoice(let choice) = command, !actions.onSelectThinking(choice.selection) { return }
         composerSelection = NSRange(location: token.range.location, length: 0)
         composer.text = (composer.text as NSString).replacingCharacters(in: token.range, with: "")
         switch command {
@@ -450,6 +457,9 @@ struct SidePanelView: View {
         case .screenshot: actions.onAddScreenshot()
         case .image: pickFiles(imagesOnly: true)
         case .file: pickFiles(imagesOnly: false)
+        case .refreshSkills: actions.onLoadSkills()
+        case .refreshModels: actions.onRefreshModels()
+        case .model, .thinking, .modelChoice, .thinkingChoice, .notice: break
         case .skill(let skill): composer.selectSkill(skill)
         }
         presentation.focusRequest = UUID()
@@ -599,7 +609,7 @@ struct SidePanelActivityDisclosureStyle: DisclosureGroupStyle {
                     HStack(spacing: 6) {
                         Image(systemName: hovered || configuration.isExpanded ?
                             (configuration.isExpanded ? "chevron.down" : "chevron.right") :
-                            status == "completed" ? "checkmark" : status == "failed" ? "exclamationmark.circle" : status == "interrupted" ? "stop.circle" : "gearshape")
+                            status == "completed" ? "checkmark" : status == "failed" ? "exclamationmark.circle" : status == "interrupted" ? "stop.circle" : status == "declined" ? "nosign" : "gearshape")
                             .font(.system(size: 11, weight: .medium)).frame(width: 14)
                         configuration.label
                     }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
@@ -646,7 +656,7 @@ private struct SidePanelToolRow: View {
         if let cwd = tool.cwd { sections.append("Directory\n" + cwd) }
         if tool.arguments != .null { sections.append("Arguments\n" + tool.arguments.panelFormatted) }
         for file in tool.files { sections.append(file.kind + " · " + file.path + "\n" + (file.diff.isEmpty ? "Diff unavailable" : file.diff)) }
-        let output = !item.text.isEmpty ? item.text : tool.result != .null ? tool.result.panelFormatted : item.status == "completed" ? "No output" : "No output yet"
+        let output = !item.text.isEmpty ? item.text : tool.result != .null ? tool.result.panelFormatted : item.status == "inProgress" ? "No output yet" : "No output"
         sections.append("Result\n" + output)
         if let code = tool.exitCode { sections.append("Exit \(code)") }
         if let duration = tool.durationMS { sections.append("\(duration) ms") }

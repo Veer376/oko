@@ -109,9 +109,9 @@ for line in sys.stdin:
         efforts = ['medium'] if 'unsupported-effort' in sys.argv else ['none', 'minimal', 'low', 'medium']
         provider = next((arg.split('=', 1)[1].strip('"') for arg in sys.argv if arg.startswith('model_provider=')), 'openai')
         catalog_path = os.path.join(os.environ['CODEX_HOME'], 'ollama-models.json') if provider == 'ollama' else ''
-        proxy_catalog = os.path.join(os.environ['CODEX_HOME'], 'proxy-models.json')
-        if provider == 'companion-proxy' and os.path.isfile(proxy_catalog):
-            catalog_path = proxy_catalog
+        api_catalog = os.path.join(os.environ['CODEX_HOME'], 'api-models.json')
+        if provider.startswith('companion-api-') and os.path.isfile(api_catalog):
+            catalog_path = api_catalog
         if os.path.isfile(catalog_path):
             with open(catalog_path) as catalog:
                 models = json.load(catalog)['models']

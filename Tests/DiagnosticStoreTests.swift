@@ -106,6 +106,19 @@ final class DiagnosticStoreTests: XCTestCase {
         XCTAssertFalse(raw.contains("secretvalue")); XCTAssertTrue(raw.contains("नमस्ते")); XCTAssertTrue(raw.contains("REDACTED"))
     }
 
+    func testConfiguredAPISecretsAreRedactedAcrossStderrChunks() async throws {
+        let (store, root) = make(); defer { try? FileManager.default.removeItem(at: root) }
+        let fixture = apiFixture()
+        let reader = DiagnosticStderrReader(store: store, context: store.context(), redactor: fixture.redactor)
+        let id = try XCTUnwrap(store.startCapture())
+        reader.append(Data("Fixture echo: fixture-".utf8))
+        reader.append(Data("secret fixture-header-secret\n".utf8))
+        reader.finish(); store.stopCapture(); await store.flush()
+        let raw = try String(contentsOf: root.appendingPathComponent("sessions/\(id)/text.jsonl"), encoding: .utf8)
+        XCTAssertFalse(raw.contains(fixture.secrets.apiKey)); XCTAssertFalse(raw.contains("fixture-header-secret"))
+        XCTAssertTrue(raw.contains("REDACTED"))
+    }
+
     func testStderrCannotCrossSensitiveOperationBoundary() async throws {
         let (store, root) = make(); defer { try? FileManager.default.removeItem(at: root) }
         var ctx = store.context(); ctx.connectionID = UUID()
