@@ -184,3 +184,12 @@ Tool details have no redundant Details heading. Arguments and results remain one
 The panel fade immediately above the composer uses a dedicated 12-point token, 16 points of protected transcript end padding and a 4-point composer top gap. The larger action fade remains for the floating Jump to latest control. This places ordinary fading closer to the composer without changing tool/notch edge profiles.
 
 Notch request text uses intrinsic width up to the 80-percent maximum, anchored at the right edge. Short live recognition grows leftward as words arrive; it does not start at the left edge of an empty reserved column. Once it wraps, paragraph lines share a leading edge. Submission keeps the same geometry and folds to two lines. Native raster assertions and examples are retained in [request growth evidence](evidence/notch-request-growth-2026-10-30/README.md).
+
+
+## Activity and error correction — 30 October 2026
+
+The activity section follows its owning turn, rather than promoting a failed child tool into a failed turn. Only the latest chronological activity segment follows the active turn; earlier segments are Worked. Individual tool statuses remain intact, including declined commands. The notch selects only explicitly in-progress tools, so denied/finished calls cannot appear to run.
+
+Notices remain outside tool disclosures. Failed notices use the response error treatment and suppress identical owner-error banners; terminal turns without tool activity suppress a redundant bare Failed/Interrupted label when a terminal notice already exists. History reload uses the same rendering path.
+
+The compact command glyph is a borderless chevron/cursor with a 240 ms blink half-period. Search reflects across both its rim and lens on a 1.05-second cycle. Non-tool work uses a subdued three-dot pulse; connection/preparation/stop use a smaller dim spinner. Generic tools use a softly pulsing layered-tile glyph. CUA tools (current cua_repl names and legacy companion_js names) use an approved tailless pointer with bounded movement, click ripple and rotation gestures. Variants return to the same origin; they never animate shoulder geometry. All periodic effects exist only for active presentation and fall back to static glyphs for Reduce Motion. No synthetic thinking event or random tool identity is introduced.

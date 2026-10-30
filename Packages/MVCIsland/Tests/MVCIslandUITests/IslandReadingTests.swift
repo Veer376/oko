@@ -47,6 +47,42 @@ final class IslandDetailProjectionTests: XCTestCase {
 
 @MainActor
 final class IslandNativeReadingTests: XCTestCase {
+    func testActiveGlyphFixturesRetainFixedGeometryAndInactiveFallback() async throws {
+        _ = NSApplication.shared
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("companion-activity-glyphs")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let snapshot = IslandActivitySnapshot(id: "fixture", revision: 1, phase: .working)
+        let activities: [IslandLiveActivity] = [
+            .init(id: "terminal", title: "Command", symbol: "terminal", kind: .tool),
+            .init(id: "search", title: "Search", symbol: "magnifyingglass", kind: .tool),
+            .init(id: "pointer", title: "Computer use", symbol: "cursorarrow", kind: .tool),
+            .init(id: "tool", title: "Tool", symbol: "gearshape", kind: .tool),
+            .init(id: "work", title: "Working", symbol: "circle.dotted", kind: .working),
+            .init(id: "stop", title: "Stopping", symbol: "stop.circle", kind: .stopping)]
+        for reduced in [false, true] {
+            let host = NSHostingView(rootView: HStack(spacing: 16) {
+                ForEach(activities) { activity in IslandLiveActivityView(activity: activity, snapshot: snapshot, active: !reduced) }
+            }.padding(16).background(Color.black))
+            let size = host.fittingSize
+            XCTAssertEqual(size.height, 52, accuracy: 1)
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false; window.contentView = host
+            host.frame = NSRect(origin: .zero, size: size)
+            let extended = ProcessInfo.processInfo.environment["COMPANION_ICON_PREVIEW"] == "1"
+            for frame in 0..<(reduced ? 1 : extended ? 270 : 2) {
+                host.layoutSubtreeIfNeeded()
+                try await Task.sleep(for: .milliseconds(33))
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try bitmap.representation(using: .png, properties: [:])?.write(to:
+                    directory.appendingPathComponent("\(reduced ? "static" : "active")-\(frame).png"))
+                XCTAssertEqual(host.frame.size, size)
+            }
+            window.close()
+        }
+    }
+
     func testGrowingSpeechHugsRightEdgeAndWrappedLinesShareLeadingEdge() async throws {
         _ = NSApplication.shared
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }

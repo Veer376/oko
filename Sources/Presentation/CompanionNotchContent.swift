@@ -35,7 +35,7 @@ struct CompanionNotchContent {
         // in-progress rows, even if its final tool update arrives late.
         let endedTurns = Set(turns.filter { $0.status != "inProgress" }.map(\.id))
         let currentTools = items.filter {
-            $0.kind == .tool && !["completed", "failed", "interrupted", "cancelled"].contains($0.status) &&
+            $0.kind == .tool && $0.status == "inProgress" &&
             !($0.turnID.map { endedTurns.contains($0) } ?? false)
         }
         work = currentTools.suffix(1).map { item in
@@ -49,7 +49,10 @@ struct CompanionNotchContent {
             case "imageView": title = "Viewing image"; symbol = "photo"
             case "fileChange": title = "Editing files"; symbol = "doc.text"
             case "webSearch": title = "Searching the web"; symbol = "magnifyingglass"
-            default: title = item.title.isEmpty ? "Tool activity" : DiagnosticRedactor().redact(item.title); symbol = "gearshape"
+            default:
+                title = item.title.isEmpty ? "Tool activity" : DiagnosticRedactor().redact(item.title)
+                let identity = family.lowercased()
+                symbol = identity.contains("cua_repl") || identity.contains("companion_js") ? "cursorarrow" : "gearshape"
             }
             return .init(id: item.id, title: title, symbol: symbol)
         }

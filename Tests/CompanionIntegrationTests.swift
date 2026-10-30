@@ -69,6 +69,20 @@ final class CompanionIntegrationTests: XCTestCase {
         XCTAssertEqual(after.response?.id, new.id); XCTAssertEqual(after.response?.requestID, steer.id)
         XCTAssertFalse(after.response?.canSpeak ?? true, "Partial output preserves existing completed-message speech policy")
     }
+    func testComputerUseHasPointerIdentityWithoutMislabelingOtherTools() {
+        for (family, symbol) in [("cua_repl · js", "cursorarrow"), ("companion_js", "cursorarrow"), ("files · read", "gearshape")] {
+            let item = CodexTimelineItem(id: "tool", turnID: "t", itemID: "tool", kind: .tool,
+                status: "inProgress", tool: .init(family: family))
+            XCTAssertEqual(CompanionNotchContent(items: [item], turns: [.init(id: "t")]).work.first?.symbol, symbol)
+        }
+    }
+    func testDeclinedToolsNeverRemainTheCurrentNotchAction() {
+        for family in ["commandExecution", "fileChange"] {
+            let declined = CodexTimelineItem(id: "denied", turnID: "t", itemID: "denied", kind: .tool,
+                status: "declined", tool: .init(family: family))
+            XCTAssertTrue(CompanionNotchContent(items: [declined], turns: [.init(id: "t")]).work.isEmpty)
+        }
+    }
     func testOnlyCurrentRealActionRemainsAndFinishedTurnCannotLeakToolRows() {
         let command = CodexTimelineItem(id: "command", turnID: "t", itemID: "command", kind: .tool,
             title: "TOKEN=private swift test", status: "inProgress",

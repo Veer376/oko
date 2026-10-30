@@ -34,9 +34,9 @@ enum SidePanelActivity {
         // Only adjacent activity belongs together. A user/assistant row or a
         // different turn is a chronological boundary, including steering echoes.
         for item in visible {
-            let activity = item.kind != .user && item.kind != .assistant
+            let activity = item.kind == .tool || item.kind == .commentary
             if activity, item.turnID != nil, let last = result.last,
-               last.items.allSatisfy({ $0.kind != .user && $0.kind != .assistant }),
+               last.items.allSatisfy({ $0.kind == .tool || $0.kind == .commentary }),
                last.items.first?.turnID == item.turnID {
                 result[result.count - 1].items.append(item)
             } else { result.append(.init(items: [item])) }
@@ -54,16 +54,20 @@ enum SidePanelActivity {
             guard hasActivity(members), let turnID = members.first?.turnID else { continue }
             let owner = turns.first { $0.id == turnID } ?? members.first?.turn
             let latest = latestActivity[turnID] == index
-            let unfinished = members.contains { !["completed", "failed", "interrupted"].contains($0.status) }
+            let unfinished = members.contains { !["completed", "failed", "interrupted", "cancelled", "declined"].contains($0.status) }
             var info = owner ?? CodexTurnInfo(id: turnID)
-            if members.contains(where: { $0.status == "failed" }) { info.status = "failed" }
-            else if members.contains(where: { $0.status == "interrupted" }) { info.status = "interrupted" }
-            else if latest, let owner { info.status = owner.status }
+            // Child outcomes never terminate the owning turn. Earlier segments
+            // are complete; only the latest segment follows the turn lifecycle.
+            if latest, let owner { info.status = owner.status }
             else { info.status = unfinished && (owner == nil || owner?.status == "inProgress") ? "inProgress" : "completed" }
             result[index].turn = info
             result[index].showsDuration = latest && !finalAnswers.contains(turnID)
         }
         return result
+    }
+    static func responseErrors(items: [CodexTimelineItem], candidates: [String?]) -> [String] {
+        var seen = Set(items.filter { $0.kind == .notice && $0.status == "failed" }.map(\.text))
+        return candidates.compactMap { $0 }.filter { seen.insert($0).inserted }
     }
     static func responseDuration(_ item: CodexTimelineItem, in timeline: CodexTimelineSnapshot) -> String? {
         guard item.kind == .assistant, ["completed", "failed", "interrupted"].contains(item.status),

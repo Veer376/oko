@@ -31,7 +31,8 @@ struct SidePanelView: View {
     }
     private var plainTurn: CodexTurnInfo? {
         guard let turn = presentation.timeline.turns.last,
-              !SidePanelActivity.hasActivity(presentation.timeline.items.filter { $0.turnID == turn.id }) else { return nil }
+              !SidePanelActivity.hasActivity(presentation.timeline.items.filter { $0.turnID == turn.id }),
+              !presentation.timeline.items.contains(where: { $0.turnID == turn.id && $0.kind == .notice && ["failed", "interrupted"].contains($0.status) }) else { return nil }
         return turn
     }
     private var active: Bool { [.connecting, .working, .awaitingInput, .stopping].contains(presentation.agent.phase) }
@@ -191,6 +192,8 @@ struct SidePanelView: View {
                         ForEach(entries) { entry in
                             if entry.isActivity {
                                 SidePanelWorkingRow(entry: entry, presentation: presentation, onPreview: { preview = $0 })
+                            } else if let item = entry.items.first, item.kind == .notice && item.status == "failed" {
+                                SidePanelErrorText(text: item.text)
                             } else if let item = entry.items.first {
                                 SidePanelMessageRow(item: item, markdown: presentation.markdown(for: item),
                                     presentation: presentation, actions: actions, onPreview: { preview = $0 },
@@ -251,9 +254,8 @@ struct SidePanelView: View {
     }
     // Failures belong to the response region. Collapse duplicate reports from owners.
     private var responseErrors: [String] {
-        var seen = Set<String>()
-        return [presentation.timeline.error, presentation.agent.error, composer.error, presentation.skillsError]
-            .compactMap { $0 }.filter { seen.insert($0).inserted }
+        SidePanelActivity.responseErrors(items: presentation.timeline.items,
+            candidates: [presentation.timeline.error, presentation.agent.error, composer.error, presentation.skillsError])
     }
     private var hasComposerDetails: Bool {
         composer.isPreparing || composer.context != nil || !composer.additionalContext.isEmpty ||

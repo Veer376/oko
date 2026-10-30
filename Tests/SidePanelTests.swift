@@ -130,6 +130,35 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(entries.map { $0.items.map(\.itemID) }, [["u1"], ["a"], ["u2"], ["b"]])
         XCTAssertTrue(rows.allSatisfy { $0.delivery == nil })
     }
+    func testFailedChildCannotTerminateOrCollapseActiveOrRecoveredTurn() {
+        let failed = CodexTimelineItem(id: "bad", turnID: "t", itemID: "bad", kind: .tool, status: "failed")
+        let retry = CodexTimelineItem(id: "retry", turnID: "t", itemID: "retry", kind: .tool, status: "inProgress")
+        let active = SidePanelActivity.entries([failed, retry], turns: [.init(id: "t", status: "inProgress")])
+        XCTAssertEqual(active[0].turn?.status, "inProgress")
+        var disclosure = SidePanelDisclosureState(status: "inProgress", working: true)
+        disclosure.update(count: 1, status: active[0].turn!.status, working: true)
+        XCTAssertTrue(disclosure.expanded)
+        let recovered = SidePanelActivity.entries([failed, retry], turns: [.init(id: "t", status: "completed")])
+        XCTAssertEqual(recovered[0].turn?.status, "completed")
+        XCTAssertEqual(recovered[0].items[0].status, "failed", "Keep the child failure truthful")
+        for outcome in ["failed", "interrupted"] {
+            XCTAssertEqual(SidePanelActivity.entries([retry], turns: [.init(id: "t", status: outcome)])[0].turn?.status, outcome)
+        }
+    }
+    func testTerminalErrorIsOutsideActivityAndNotRepeatedByOwnerError() {
+        let tool = CodexTimelineItem(id: "tool", turnID: "t", itemID: "tool", kind: .tool)
+        let error = CodexTimelineItem(id: "error", turnID: "t", itemID: "failure", kind: .notice,
+                                     text: "Connection failed", status: "failed")
+        let entries = SidePanelActivity.entries([tool, error], turns: [.init(id: "t", status: "failed")])
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertTrue(entries[0].isActivity); XCTAssertFalse(entries[1].isActivity)
+        XCTAssertEqual(SidePanelActivity.responseErrors(items: [tool, error], candidates: [error.text, "Import failed", "Import failed"]), ["Import failed"])
+        let history: CodexJSON = .object(["turns": .array([.object(["id": .string("t"), "status": .string("failed"),
+            "error": .object(["message": .string(error.text)]), "items": .array([
+                .object(["id": .string("tool"), "type": .string("commandExecution"), "status": .string("completed")])])])])])
+        let reopened = CodexTimelineProjection.history(history)
+        XCTAssertEqual(SidePanelActivity.entries(reopened, turns: [.init(id: "t", status: "failed")]).count, 2)
+    }
     func testEarlierFailedSegmentDoesNotFailLaterSegmentOrHideNotices() {
         let rows: [CodexTimelineItem] = [
             .init(id: "a", turnID: "t", itemID: "a", kind: .tool, status: "failed"),
@@ -139,7 +168,7 @@ final class SidePanelTests: XCTestCase {
             .init(id: "n1", turnID: "other", itemID: "n1", kind: .notice, text: "First"),
             .init(id: "n2", turnID: "other", itemID: "n2", kind: .notice, text: "Second")]
         let entries = SidePanelActivity.entries(rows, turns: [.init(id: "t", status: "inProgress")])
-        XCTAssertEqual(entries[0].turn?.status, "failed")
+        XCTAssertEqual(entries[0].turn?.status, "completed")
         XCTAssertEqual(entries[2].turn?.status, "inProgress")
         XCTAssertEqual(entries.suffix(2).map { $0.items.first?.text }, ["First", "Second"])
     }
