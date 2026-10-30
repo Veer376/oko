@@ -25,25 +25,53 @@ struct CodexToolContext: Sendable {
 }
 
 struct CodexDynamicTool: Sendable {
+    struct DirectAlias: Sendable {
+        let namespace: String
+        let name: String
+    }
+    let directAlias: DirectAlias?
     let name: String
     /// Dispatch-only compatibility for schemas already stored on older threads.
     let legacyNames: [String]
     let description: String
     let inputSchema: CodexJSON
     let invoke: @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON
-    init(name: String, legacyNames: [String] = [], description: String, inputSchema: CodexJSON,
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, description: String, inputSchema: CodexJSON,
          run: @escaping @Sendable (CodexJSON) async throws -> CodexJSON) {
-        self.name = name; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
+        self.name = name; self.directAlias = directAlias; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
         invoke = { arguments, _ in try await run(arguments) }
     }
-    init(name: String, legacyNames: [String] = [], description: String, inputSchema: CodexJSON,
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, description: String, inputSchema: CodexJSON,
          runWithContext: @escaping @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON) {
-        self.name = name; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
+        self.name = name; self.directAlias = directAlias; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
     }
     var definition: CodexJSON {
         .object(["type": .string("function"), "name": .string(name),
                  "description": .string(description), "inputSchema": inputSchema])
     }
+    /// The alias is a second exposure of this handler, not another tool owner.
+    func matches(namespace: String?, name: String?) -> Bool {
+        guard let name else { return false }
+        if let namespace { return directAlias?.namespace == namespace && directAlias?.name == name }
+        return self.name == name || legacyNames.contains(name)
+    }
+    static func definitions(_ tools: [Self]) -> [CodexJSON] {
+        var definitions = tools.map(\.definition)
+        let namespaces = Set(tools.compactMap { $0.directAlias?.namespace }).sorted()
+        for namespace in namespaces {
+            let functions = tools.compactMap { tool -> CodexJSON? in
+                guard let alias = tool.directAlias, alias.namespace == namespace,
+                      case .object(var definition) = tool.definition else { return nil }
+                definition["name"] = .string(alias.name)
+                return .object(definition)
+            }
+            definitions.append(.object(["type": .string("namespace"), "name": .string(namespace),
+                "description": .string("Companion computer use; shares the existing computer-use session."),
+                "tools": .array(functions)]))
+        }
+        return definitions
+    }
+
 }
 
 enum CodexClientEvent: Sendable {
@@ -625,7 +653,7 @@ actor CodexClient {
         }
         else {
             method = "thread/start"; params["ephemeral"] = .bool(false)
-            if !tools.isEmpty { params["dynamicTools"] = .array(tools.map(\.definition)) }
+            if !tools.isEmpty { params["dynamicTools"] = .array(CodexDynamicTool.definitions(tools)) }
         }
         if let thread = key.thread { unavailableThreads.remove(thread) }
         let response = try await rpc(method, .object(params))
@@ -1013,8 +1041,7 @@ actor CodexClient {
             } else if method == "item/commandExecution/requestApproval" || method == "item/fileChange/requestApproval" {
                 response = .init(id: id, result: .object(["decision": .string("decline")]))
             } else if method == "item/tool/call", let thread, params["threadId"].string == thread, let turn, let runID,
-               let tool = tools.first(where: { $0.name == params["tool"].string })
-                    ?? tools.first(where: { $0.legacyNames.contains(params["tool"].string ?? "") }) {
+               let tool = tools.first(where: { $0.matches(namespace: params["namespace"].string, name: params["tool"].string) }) {
                 let started = ContinuousClock.now
                 do {
                     guard let self else { throw CodexAgentError.interrupted }

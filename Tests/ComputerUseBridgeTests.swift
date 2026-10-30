@@ -667,6 +667,44 @@ final class ComputerUseBridgeTests: XCTestCase {
         await worker.shutdown()
     }
 
+    func testDirectAndNestedRoutesUseOneProcessAndLease() async throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        try await bridge.register(run, policy: .init())
+        let tools = bridge.tools
+        let nested = try XCTUnwrap(tools.first { $0.matches(namespace: nil, name: "cua_repl_js") })
+        let direct = try XCTUnwrap(tools.first { $0.matches(namespace: "companion_cua", name: "js") })
+        let arguments: CodexJSON = .object(["code": .string("identity")])
+        let first = try await nested.invoke(arguments, context(run))
+        let second = try await direct.invoke(arguments, context(run))
+        XCTAssertEqual(first, second, "Both routes must see the same process and active lease")
+        try await bridge.end(run)
+        do {
+            _ = try await direct.invoke(arguments, context(run)); XCTFail("Direct alias cannot outlive its run")
+        } catch { }
+        try await bridge.shutdown()
+    }
+
+    func testDirectAliasesShareCanonicalHandlerAndDoNotMatchForeignNamespaces() throws {
+        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
+        let bridge = trackedBridge(configuration: try fixture(root))
+        let tools = bridge.tools
+        let definitions = CodexDynamicTool.definitions(tools)
+        XCTAssertEqual(definitions.count, 3)
+        XCTAssertEqual(definitions.last?["type"], .string("namespace"))
+        XCTAssertEqual(definitions.last?["name"], .string("companion_cua"))
+        XCTAssertEqual(definitions.last?["tools"].array.map { $0["name"].string }, ["js", "js_reset"])
+        XCTAssertTrue(tools[0].matches(namespace: "companion_cua", name: "js"))
+        XCTAssertTrue(tools[0].matches(namespace: nil, name: "cua_repl_js"))
+        XCTAssertFalse(tools[0].matches(namespace: "foreign", name: "cua_repl_js"))
+        XCTAssertFalse(tools[0].matches(namespace: nil, name: "js"))
+        let settings = CodexRuntimeSettings.standard
+        XCTAssertTrue(settings.launchArguments.contains("agents.enabled=false"))
+        XCTAssertTrue(settings.launchArguments.contains("features.multi_agent=false"))
+        XCTAssertTrue(settings.launchArguments.contains("features.multi_agent_v2=false"))
+        XCTAssertTrue(settings.launchArguments.contains("features.code_mode.direct_only_tool_namespaces=[\"companion_cua\"]"))
+    }
+
     func testRenamedToolsDispatchNewAndPersistedLegacyNamesWithoutReplacingConversation() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let config = codex(root), bridge = trackedBridge(configuration: try fixture(root))
@@ -674,7 +712,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
         var thread: String?
         for (prompt, expected) in [("companion-tool:echo", "echo"), ("companion-legacy-tool:echo", "echo"),
-                                   ("companion-reset", "reset"), ("companion-legacy-reset", "reset")] {
+                                   ("companion-direct-tool:echo", "echo"), ("companion-reset", "reset"), ("companion-direct-reset", "reset"), ("companion-legacy-reset", "reset")] {
             let result = try await worker.run(prompt: prompt, threadID: thread, scene: nil, workspace: config.scratch, onDelta: { _ in })
             if let thread { XCTAssertEqual(result.threadID, thread) }
             thread = result.threadID
