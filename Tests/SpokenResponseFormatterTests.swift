@@ -2,6 +2,71 @@ import XCTest
 @testable import MacVoiceCompanion
 
 final class SpokenResponseFormatterTests: XCTestCase {
+    func testArrowsBecomeSpeechWithoutLosingRelationsOrReadingCodeDifferently() {
+        let cases = [
+            ("Observe → choose → act.", "Observe then choose then act."),
+            ("Settings → Privacy → Microphone.", "Settings then Privacy then Microphone."),
+            ("A↔B and A↔️B.", "A bidirectional arrow B and A bidirectional arrow B."),
+            ("A ⇒ B; B ⇐ A; A ⇔ B.", "A implies B; B is implied by A; A if and only if B."),
+            ("A -> B; A <- B; A <-> B; A => B; A <=> B.",
+             "A then B; A left arrow B; A bidirectional arrow B; A implies B; A if and only if B."),
+            ("Use `A -> B` literally.", "Use A -> B literally.")
+        ]
+        for (source, expected) in cases { assertEverySplit(source, equals: expected) }
+    }
+
+    func testInlineMathUsesCueAndPreservesCurrencyCodeAndFollowingProse() {
+        let cases = [
+            (#"Use $x^2 + \frac{a}{b}$ here."#, "Use the equation in the conversation here."),
+            (#"Use \(x \leq 5\) here."#, "Use the equation in the conversation here."),
+            ("Compute $2+2$ now.", "Compute the equation in the conversation now."),
+            ("Cost $10 and $20. Keep $HOME and x < 5.", "Cost $10 and $20. Keep $HOME and x < 5."),
+            ("Use $HOME_DIR/path.", "Use $HOME_DIR/path."),
+            (#"Escaped \$x is literal. Use `$x$` in code."#, "Escaped $x is literal. Use $x$ in code."),
+            (#"Read [the guide](https://example.org/$x$). Then $y$ is explained."#,
+             "Read the guide. Then the equation in the conversation is explained."),
+            (#"Before \(x + \frac{a}"#, "Before the equation in the conversation"),
+            (#"Before $x + \frac{a}"#, "Before the equation in the conversation")
+        ]
+        for (source, expected) in cases { assertEverySplit(source, equals: expected) }
+    }
+
+    func testFileReferencesKeepNamesTypesLocationsAndLinks() {
+        let cases = [
+            ("Updated notes.md.", "Updated the notes Markdown file."),
+            ("Read the notes.md and the `settings.json`.", "Read the notes Markdown file and the settings JSON file."),
+            ("Saved /Users/arya/Documents/report.pdf.", "Saved the report PDF file in the Documents folder. See the full path in the conversation."),
+            ("Use `foo_bar.swift`.", "Use the foo bar Swift file."),
+            ("Use `package-lock.json`.", "Use the package lock JSON file."),
+            ("Visit https://example.com/report.pdf.", "Visit the link in the conversation."),
+            ("Keep `object.value` and `git diff -- Sources/App.swift`.", "Keep object.value and git diff -- Sources/App.swift."),
+            ("Updated `settings.json`.", "Updated the settings JSON file."),
+            ("Changed `Sources/App.swift`.", "Changed the App Swift file in the Sources folder."),
+            ("Saved to `/Users/arya/Documents/report.pdf`.", "Saved to the report PDF file in the Documents folder. See the full path in the conversation."),
+            ("Open `~/Downloads/`.", "Open the Downloads folder."),
+            ("Read [README.md](https://example.org/README.md).", "Read the README Markdown file, linked in the conversation."),
+            ("Read [the installation guide](https://example.org/INSTALL.md).", "Read the installation guide."),
+            ("Check `Sources/App.swift:42`.", "Check line 42 of the App Swift file in the Sources folder."),
+            ("Saved `model.xyz`.", "Saved the model dot X Y Z file."),
+            ("Created `report-v2.pdf`.", "Created the report v 2 PDF file."),
+            ("Open `/Users/arya/My Documents/report.pdf`.", "Open the report PDF file in the My Documents folder. See the full path in the conversation."),
+            ("Keep `python scripts/run.py` and `v1.2.3` and 2.5 GB.", "Keep python scripts/run.py and v1.2.3 and 2.5 GB."),
+            ("Visit example.com or mail@example.org.", "Visit example.com or mail@example.org."),
+            ("Updated `client.swift` and `server.swift`.", "Updated the client Swift file and the server Swift file.")
+        ]
+        for (source, expected) in cases { assertEverySplit(source, equals: expected) }
+    }
+
+    private func assertEverySplit(_ source: String, equals expected: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(formatted([source]), expected, file: file, line: line)
+        XCTAssertEqual(formatted(source.map(String.init)), expected, file: file, line: line)
+        let characters = Array(source)
+        for split in 0...characters.count {
+            XCTAssertEqual(formatted([String(characters[..<split]), String(characters[split...])]), expected,
+                           "Split \(split): \(source)", file: file, line: line)
+        }
+    }
+
     private func normalize(_ text: String) -> String {
         text.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -128,7 +193,7 @@ final class SpokenResponseFormatterTests: XCTestCase {
     }
 
     func testTrailingTokensWaitUntilUnambiguousIncludingDomainAndDecimal() {
-        for token in ["example.org", "1234.56", "$1234.56", "foo_bar.swift", "v1.2.3"] {
+        for token in ["example.org", "1234.56", "$1234.56", "v1.2.3"] {
             let chars = Array(token)
             var formatter = SpokenResponseFormatter(), streamed = ""
             streamed += formatter.append("The exact value is ")

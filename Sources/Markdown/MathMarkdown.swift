@@ -44,7 +44,10 @@ enum MathMarkdown {
     /// Recognizes complete $…$, $$…$$, \(…\), and \[…\]. Code, links,
     /// HTML and reference destinations are protected using CommonMark source ranges.
     /// Unfinished streaming input stays source text until the closer arrives.
-    static func project(_ source: String, canRender: (MarkdownFormula, Bool) -> Bool = { _, _ in true }) -> String {
+    /// Speech supplies a plain-text replacement, sharing recognition without
+    /// generating presentation image URLs or invoking a math renderer.
+    static func project(_ source: String, canRender: (MarkdownFormula, Bool) -> Bool = { _, _ in true },
+                        replacement mathReplacement: ((MarkdownFormula) -> String)? = nil) -> String {
         guard source.contains("$") || source.contains("\\(") || source.contains("\\[") else { return source }
         let bytes = Array(source.utf8)
         let protected = protectedBytes(source, bytes: bytes)
@@ -117,7 +120,11 @@ enum MathMarkdown {
                                           options: .regularExpression) != nil &&
                 (newline != nil || tailBound == bytes.count) && suffix.trimmingCharacters(in: .whitespaces).isEmpty
             let replacement: String
-            if formula.withinRenderLimits && canRender(formula, standalone) {
+            if let mathReplacement {
+                result.append(contentsOf: mathReplacement(formula).utf8)
+                i = end + closer.count
+                continue
+            } else if formula.withinRenderLimits && canRender(formula, standalone) {
                 replacement = "![Equation](\(formula.url.absoluteString))"
             } else {
                 // A valid Markdown code span keeps unsupported TeX visible instead of

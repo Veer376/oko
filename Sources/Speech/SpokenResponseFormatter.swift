@@ -147,6 +147,7 @@ struct SpokenResponseFormatter {
         }.joined(separator: "\n")
         if final { raw = Self.finishIncompleteInline(raw, preservingTags: preservingTags) }
         raw = Self.replaceDisplayMath(raw)
+        raw = MathMarkdown.project(raw, replacement: { _ in "the equation in the conversation" })
         return (raw, protectedLines)
     }
 
@@ -230,6 +231,21 @@ struct SpokenResponseFormatter {
                 }
             }
             if fence != nil { index += 1; continue }
+            // Hold possible inline math until its closer or line boundary. This
+            // includes currency while streaming: $2 could still become $2+2$.
+            if char == "$", index + 1 < limit, !chars[index + 1].isWhitespace,
+               chars[index + 1] != "$", (index == 0 || chars[index - 1] != "$") {
+                if let end = inlineMathEnd(chars, from: index + 1, closer: ["$"], limit: limit) {
+                    index = end; continue
+                }
+                if !chars[index..<limit].contains("\n") { return index }
+            }
+            if char == "\\", index + 1 < limit, chars[index + 1] == "(" {
+                if let end = inlineMathEnd(chars, from: index + 2, closer: ["\\", ")"], limit: limit) {
+                    index = end; continue
+                }
+                if !chars[index..<limit].contains("\n") { return index }
+            }
             if char == "\\" { index += 2; continue }
             if char == "`" {
                 var end = index
@@ -322,6 +338,20 @@ struct SpokenResponseFormatter {
         return nil
     }
 
+    private static func inlineMathEnd(_ chars: [Character], from start: Int, closer: [Character], limit: Int) -> Int? {
+        var index = start
+        while index + closer.count <= limit {
+            if chars[index] == "\n" { return nil }
+            if chars[index..<(index + closer.count)].elementsEqual(closer) {
+                if closer == ["$"], index == start || chars[index - 1].isWhitespace ||
+                    (index + 1 < limit && (chars[index + 1].isNumber || chars[index + 1] == "$")) { return nil }
+                return index + closer.count
+            }
+            index += chars[index] == "\\" ? 2 : 1
+        }
+        return nil
+    }
+
     private static func finishIncompleteInline(_ raw: String, preservingTags: Set<String>) -> String {
         let chars = Array(raw)
         let boundary = inlineStableEnd(chars, limit: chars.count, preservingTags: preservingTags)
@@ -330,6 +360,11 @@ struct SpokenResponseFormatter {
         let suffix = Array(chars[boundary...])
         guard let marker = suffix.first else { return raw }
         switch marker {
+        case "$" where suffix.dropFirst().first?.isNumber != true &&
+            suffix.contains(where: { "^\\=+".contains($0) }):
+            return prefix + "the equation in the conversation"
+        case "\\" where suffix.starts(with: ["\\", "("]):
+            return prefix + "the equation in the conversation"
         case "`": return prefix + "See the code in the conversation."
         case "~" where suffix.starts(with: ["~", "~"]): return prefix
         case "*", "_":
@@ -419,7 +454,13 @@ struct SpokenResponseFormatter {
             var output = ""
             var child = cmark_node_first_child(node)
             while let current = child {
-                output += render(current)
+                var rendered = render(current)
+                // File descriptions supply an article, but surrounding prose
+                // may already supply it across an inline-code boundary.
+                if output.lowercased().hasSuffix("the "), rendered.hasPrefix("the ") {
+                    rendered.removeFirst(4)
+                }
+                output += rendered
                 child = cmark_node_next(current)
             }
             return output
@@ -446,6 +487,10 @@ struct SpokenResponseFormatter {
             case "code_block": return "See the code in the conversation.\n"
             case "code":
                 let code = literal(node)
+                let preceding = cmark_node_previous(node).map { literal($0) } ?? ""
+                let fileContext = preceding.range(of: #"(?i)\b(file|saved?|created?|download|open|read)\b"#,
+                                                  options: .regularExpression) != nil
+                if let file = Self.fileSpeech(code, explicit: true, allowUnknown: fileContext) { return file }
                 if code.count <= 64, !code.contains("\n"),
                    cmark_node_get_start_line(node) == cmark_node_get_end_line(node),
                    code.range(of: #"[{};=]|\s{2,}"#, options: .regularExpression) == nil {
@@ -454,6 +499,10 @@ struct SpokenResponseFormatter {
                 return "See the code in the conversation."
             case "strikethrough": return ""
             case "link":
+                let rawLabel = literalChildren(node)
+                if let file = Self.fileSpeech(rawLabel, explicit: true, allowUnknown: true) {
+                    return file + ", linked in the conversation"
+                }
                 let label = children(node)
                 let url = cmark_node_get_url(node).map { String(cString: $0) } ?? ""
                 if Self.isBareURL(label) || label == url { return "the link in the conversation" }
@@ -554,6 +603,89 @@ struct SpokenResponseFormatter {
             cmark_node_get_literal(node).map { String(cString: $0) } ?? ""
         }
 
+        private func literalChildren(_ node: UnsafeMutablePointer<cmark_node>) -> String {
+            var value = "", child = cmark_node_first_child(node)
+            while let current = child {
+                value += literal(current) + literalChildren(current)
+                child = cmark_node_next(current)
+            }
+            return value
+        }
+
+        private static let fileTypes = [
+            "md": "Markdown", "markdown": "Markdown", "pdf": "PDF", "json": "JSON",
+            "swift": "Swift", "txt": "text", "yaml": "YAML", "yml": "YAML",
+            "toml": "TOML", "py": "Python", "js": "JavaScript", "ts": "TypeScript",
+            "tsx": "TSX", "jsx": "JSX", "html": "HTML", "css": "CSS", "csv": "CSV",
+            "xml": "XML", "png": "PNG", "jpg": "JPEG", "jpeg": "JPEG",
+            "docx": "Word", "xlsx": "Excel", "pptx": "PowerPoint", "sh": "shell"
+        ]
+
+        /// Only standalone references are adapted. Commands and expressions do
+        /// not become file references just because they contain a filename.
+        private static func fileSpeech(_ source: String, explicit: Bool, allowUnknown: Bool = false) -> String? {
+            guard !source.isEmpty, source == source.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !source.contains("\n"), !source.contains("://"), !source.contains("@"),
+                  !source.contains(where: { "`{};=|<>\"".contains($0) }) else { return nil }
+            var path = source, line: String?
+            if let range = path.range(of: #":[0-9]+$"#, options: .regularExpression) {
+                line = String(path[range].dropFirst()); path.removeSubrange(range)
+            }
+            let absolute = path.hasPrefix("/") || path.hasPrefix("~/")
+            let directory = path.hasSuffix("/") || (absolute && !(path.split(separator: "/").last?.contains(".") ?? true))
+            let components = path.split(separator: "/").map(String.init)
+            guard let last = components.last, last != ".", last != ".." else { return nil }
+            // Spaces are supported in explicitly marked absolute paths, not in
+            // command-like strings such as `python scripts/run.py`.
+            guard absolute || !path.contains(where: \.isWhitespace) else { return nil }
+            guard !path.contains(":"), !path.contains("\\") else { return nil }
+            func readable(_ value: String) -> String? {
+                guard value.range(of: #"^[A-Za-z][A-Za-z0-9 ._-]*$"#, options: .regularExpression) != nil else { return nil }
+                return value.replacingOccurrences(of: #"[._-]+"#, with: " ", options: .regularExpression)
+                    .replacingOccurrences(of: #"\bv([0-9]+)\b"#, with: "v $1", options: .regularExpression)
+            }
+            if directory {
+                guard absolute || explicit else { return nil }
+                let name = readable(last)
+                return "the " + (name.map { $0 + " folder" } ?? "folder") +
+                    (absolute && components.count > 2 ? ". See the full path in the conversation" : "")
+            }
+            guard let dot = last.lastIndex(of: "."), dot != last.startIndex else { return nil }
+            let name = String(last[..<dot]), ext = String(last[last.index(after: dot)...])
+            guard !ext.isEmpty, ext.count <= 10, ext.allSatisfy(\.isLetter),
+                  let spokenName = readable(name) else { return nil }
+            let type: String
+            if let known = fileTypes[ext.lowercased()] { type = known }
+            else {
+                // Unknown suffixes are ambiguous in prose (domains, identifiers).
+                guard allowUnknown || path.contains("/"), !["com", "org", "net", "io", "dev", "app"].contains(ext.lowercased()) else { return nil }
+                type = "dot " + ext.uppercased().map(String.init).joined(separator: " ")
+            }
+            var result = "the " + spokenName + " " + type + " file"
+            if let line { result = "line " + line + " of " + result }
+            if components.count > 1, let parent = readable(components[components.count - 2]), parent != "~" {
+                result += " in the " + parent + " folder"
+            }
+            if absolute { result += ". See the full path in the conversation" }
+            return result
+        }
+
+        private static func fileReferences(_ source: String) -> String {
+            // Token boundaries deliberately exclude URLs, emails and expressions.
+            let pattern = #"(?<![\w@./\\])(?:~/|/|(?:\.{1,2}/))?[A-Za-z0-9_/-]+(?:\.[A-Za-z][A-Za-z0-9]*)(?::[0-9]+)?(?![\w@/\\]|\.[\w])|(?<![\w@./\\])(?:~/|/)[A-Za-z0-9_/-]+/(?![\w/])"#
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { return source }
+            var result = source
+            for match in regex.matches(in: source, range: NSRange(source.startIndex..., in: source)).reversed() {
+                guard let range = Range(match.range, in: result),
+                      var replacement = fileSpeech(String(result[range]), explicit: false) else { continue }
+                if result[..<range.lowerBound].lowercased().hasSuffix("the "), replacement.hasPrefix("the ") {
+                    replacement.removeFirst(4)
+                }
+                result.replaceSubrange(range, with: replacement)
+            }
+            return result
+        }
+
         private func spokenText(_ text: String) -> String {
             // Preserve only exact provider-declared tokens already present in
             // the answer. Original string spans avoid placeholder collisions.
@@ -583,11 +715,23 @@ struct SpokenResponseFormatter {
                 .replacingOccurrences(of: #"\]\[[^\]]*\]"#, with: "", options: .regularExpression)
                 .replacingOccurrences(of: #"\[([^\]]+)\](?:\[[^\]]*\])?"#, with: "$1", options: .regularExpression)
                 .replacingOccurrences(of: #"[\[\]]"#, with: "", options: .regularExpression)
-            let linked = references.replacingOccurrences(
+            var linked = references.replacingOccurrences(
                 of: #"(?i)\b(?:https?://|www\.)[^\s<>]+"#,
                 with: "the link in the conversation", options: .regularExpression)
+            linked = Self.fileReferences(linked)
+            for (arrow, spoken) in [("<=>", "if and only if"), ("<->", "bidirectional arrow"),
+                                     ("->", "then"), ("<-", "left arrow"), ("=>", "implies")] {
+                linked = linked.replacingOccurrences(of: arrow, with: " " + spoken + " ")
+            }
             var output = ""
             for character in linked {
+                // Some arrows have Unicode emoji properties. Give them a
+                // spoken meaning before the decorative-emoji filter runs.
+                if let scalar = character.unicodeScalars.first,
+                   let arrow = Self.spokenArrows[Character(String(scalar))] {
+                    output += " " + arrow + " "
+                    continue
+                }
                 let scalars = character.unicodeScalars
                 if scalars.contains(where: { $0.value == 0x20E3 }),
                    let value = scalars.first,
@@ -606,6 +750,13 @@ struct SpokenResponseFormatter {
             }
             return output
         }
+
+        private static let spokenArrows: [Character: String] = [
+            "→": "then", "←": "left arrow", "↔": "bidirectional arrow",
+            "⇒": "implies", "⇐": "is implied by", "⇔": "if and only if",
+            "↑": "up arrow", "↓": "down arrow", "↗": "up right arrow",
+            "↘": "down right arrow", "↙": "down left arrow", "↖": "up left arrow"
+        ]
 
         private static func isBareURL(_ text: String) -> Bool {
             let lower = text.lowercased()

@@ -68,7 +68,7 @@ final class SpeechTextSegmenterTests: XCTestCase {
             for character in source { phrases += segmenter.append(String(character)) }
             phrases += segmenter.complete(finalText: source)
             let output = phrases.map(\.text).joined(separator: " ")
-            for value in ["Answer", "Keep foo_bar.swift and 2.5 GB.", "See the code in the conversation.", "The final explanation."] {
+            for value in ["Answer", "Keep the foo bar Swift file and 2.5 GB.", "See the code in the conversation.", "The final explanation."] {
                 XCTAssertTrue(output.contains(value), output)
             }
             XCTAssertFalse(output.contains("private_code")); XCTAssertFalse(output.contains("**"))
