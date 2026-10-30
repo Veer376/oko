@@ -49,7 +49,7 @@ struct CompanionNotchContent {
             case "imageView": title = "Viewing image"; symbol = "photo"
             case "fileChange": title = "Editing files"; symbol = "doc.text"
             case "webSearch": title = "Searching the web"; symbol = "magnifyingglass"
-            default: title = item.title.isEmpty ? "Tool activity" : DiagnosticRedactor().redact(item.title); symbol = "wrench"
+            default: title = item.title.isEmpty ? "Tool activity" : DiagnosticRedactor().redact(item.title); symbol = "gearshape"
             }
             return .init(id: item.id, title: title, symbol: symbol)
         }

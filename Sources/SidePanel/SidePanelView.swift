@@ -19,7 +19,6 @@ struct SidePanelView: View {
     @State private var commandsDismissed = false
     @State private var composerSelection: NSRange?
     @State private var dropTargeted = false
-    @State private var editorFocused = false
     @State private var voiceHovered = false
     @State private var sendHovered = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -214,23 +213,25 @@ struct SidePanelView: View {
                         Color.clear.frame(height: 1).id("latest")
                     }
                     .padding(.horizontal, readingInset(viewportSize.width))
-                    .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29)).padding(.bottom, 12)
+                    .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29))
+                    .padding(.bottom, IslandDesignTokens.panelComposerFadeHeight + IslandDesignTokens.space4)
                     .background(SidePanelScrollObserver { distance in
                         following = distance <= SidePanelTokens.bottomSlop
                     })
                 }
+                .scrollEdgeFades(surface: Color(nsColor: SidePanelTokens.canvas), topHeight: SidePanelTokens.toolbarHeight,
+                                 bottomHeight: following ? IslandDesignTokens.panelComposerFadeHeight : IslandDesignTokens.scrollActionFadeHeight)
                 .onChange(of: presentation.timeline.items) { _, _ in
                     if following { scrollToLatest(proxy) }
                 }
                 .onAppear { if !presentation.timeline.items.isEmpty { scrollToLatest(proxy) } }
                 .overlay(alignment: .bottom) {
                     if !following {
-                        Button { following = true; scrollToLatest(proxy) } label: {
-                            Image(systemName: "arrow.down")
-                        }
-                        .font(SidePanelTokens.caption)
-                        .buttonStyle(.bordered).help("Jump to latest").accessibilityLabel("Jump to latest")
-                        .padding(SidePanelTokens.compactInset)
+                        SidePanelGlassGroup {
+                            Button { following = true; scrollToLatest(proxy) } label: { Image(systemName: "arrow.down") }
+                                .buttonStyle(SidePanelToolbarButtonStyle())
+                                .help("Jump to latest").accessibilityLabel("Jump to latest")
+                        }.padding(SidePanelTokens.compactInset)
                     }
                 }
             }
@@ -331,7 +332,7 @@ struct SidePanelView: View {
                             let draftID = composer.draftID
                             Task { await composer.stagePastedImage(data, draftID: draftID) }
                         }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
-                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 },
+                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { _ in },
                         selection: composerSelection, onSelectionChanged: { value in
                             if composerSelection != value { composerSelection = value; commandIndex = 0; commandsDismissed = false }
                         })
@@ -389,8 +390,7 @@ struct SidePanelView: View {
                 }
             }
             .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.composerRadius).strokeBorder(
-                Color(nsColor: editorFocused || capturing ? SidePanelTokens.accent : SidePanelTokens.border).opacity(editorFocused || capturing ? 0.7 : 1), lineWidth: 1))
-            .shadow(color: Color(nsColor: SidePanelTokens.accent).opacity(editorFocused && !reduceTransparency ? 0.07 : 0), radius: 3)
+                Color(nsColor: capturing ? SidePanelTokens.accent : SidePanelTokens.border).opacity(capturing ? 0.7 : 1), lineWidth: 1))
             .overlay(alignment: .bottom) {
                 if !commands.isEmpty { commandPicker(maximumHeight: commandHeight).offset(y: -outerHeight - 8) }
             }
@@ -400,7 +400,7 @@ struct SidePanelView: View {
             }
         }
         .padding(.horizontal, availableWidth <= 420 ? 11 : availableWidth <= 580 ? 15 : 20)
-        .padding(.top, 12).padding(.bottom, availableWidth <= 420 ? 13 : availableWidth <= 580 ? 16 : 20)
+        .padding(.top, IslandDesignTokens.space4).padding(.bottom, availableWidth <= 420 ? 13 : availableWidth <= 580 ? 16 : 20)
         .zIndex(2)
     }
     private func commandPicker(maximumHeight: CGFloat) -> some View {
@@ -619,20 +619,7 @@ private struct SidePanelToolRow: View {
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Details").font(SidePanelTokens.caption)
-                    Spacer()
-                    Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(details, forType: .string)
-                    } label: { Image(systemName: "square.on.square") }
-                    .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
-                    .help("Copy tool details").accessibilityLabel("Copy tool details")
-                }
-                ScrollView([.horizontal, .vertical]) {
-                    Text(details).font(SidePanelTokens.mono).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }.frame(maxHeight: SidePanelTokens.composerMaximumHeight)
+                SidePanelToolDetails(text: details)
                 ForEach(item.tool?.files ?? [], id: \.path) { file in
                     Button {
                         let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
@@ -666,6 +653,41 @@ private struct SidePanelToolRow: View {
         return sections.joined(separator: "\n\n")
     }
 
+}
+
+/// The payload stays selectable and scrollable; Copy floats independently of
+/// its scroll position and uses the same glass treatment as the panel toolbar.
+struct SidePanelToolDetails: View {
+    let text: String
+    @State private var contentHeight = IslandDesignTokens.toolDetailMaximumHeight
+    var body: some View {
+        ScrollView([.horizontal, .vertical]) {
+            Text(text).font(SidePanelTokens.mono).textSelection(.enabled)
+                .fixedSize(horizontal: true, vertical: true)
+                .padding(.top, IslandDesignTokens.scrollFadeHeight)
+                .padding(.bottom, IslandDesignTokens.floatingActionClearance)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
+                    let next = ceil(height)
+                    if contentHeight != next { contentHeight = next }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(height: min(IslandDesignTokens.toolDetailMaximumHeight,
+                           max(IslandDesignTokens.floatingActionClearance + IslandDesignTokens.scrollFadeHeight, contentHeight)))
+        .scrollEdgeFades(surface: Color(nsColor: SidePanelTokens.surface),
+                         bottomHeight: IslandDesignTokens.scrollActionFadeHeight)
+        .overlay(alignment: .bottomLeading) {
+            SidePanelGlassGroup {
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(text, forType: .string)
+                } label: { Image(systemName: "square.on.square") }
+                    .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
+                    .help("Copy tool details").accessibilityLabel("Copy tool details")
+            }.padding(.vertical, IslandDesignTokens.floatingPillInset)
+        }
+        .accessibilityIdentifier("panel.tool-details")
+    }
 }
 
 struct SidePanelMessageRow: View {

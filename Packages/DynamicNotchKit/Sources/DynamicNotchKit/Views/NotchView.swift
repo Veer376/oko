@@ -11,7 +11,7 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
     @ObservedObject private var dynamicNotch: DynamicNotch<Expanded, CompactLeading, CompactTrailing>
     @State private var compactLeadingWidth: CGFloat = 0
     @State private var compactTrailingWidth: CGFloat = 0
-    private let safeAreaInset: CGFloat = 15
+    private let safeAreaInset: CGFloat = 7.5
 
     init(dynamicNotch: DynamicNotch<Expanded, CompactLeading, CompactTrailing>) {
         self.dynamicNotch = dynamicNotch

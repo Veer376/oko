@@ -21,7 +21,7 @@ public struct IslandWorkActivity: Equatable, Sendable, Identifiable {
     public let title: String
     public let command: String
     public let symbol: String
-    public init(id: String, title: String, command: String = "", symbol: String = "wrench") {
+    public init(id: String, title: String, command: String = "", symbol: String = "gearshape") {
         self.id = id; self.title = title; self.command = command; self.symbol = symbol
     }
 }

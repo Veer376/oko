@@ -46,7 +46,7 @@ struct IslandLiveActivityView: View {
             }
             guard !Task.isCancelled else { return }
             let audio = desired.kind == .listening || desired.kind == .speaking
-            withAnimation(reduceMotion || !active || audio ? nil : .easeInOut(duration: 0.18)) {
+            withAnimation(reduceMotion || !active || audio ? nil : .easeInOut(duration: 0.34)) {
                 displayed = desired
             }
         }
@@ -69,6 +69,8 @@ struct IslandLiveActivityView: View {
             } else { loading(rotation: 0) }
         case .tool where glyph.symbol == "terminal":
             TerminalActivityGlyph(active: active && !reduceMotion)
+        case .tool where glyph.symbol == "magnifyingglass":
+            SearchActivityGlyph(active: active && !reduceMotion)
         case .tool, .attention:
             Image(systemName: glyph.symbol).font(.system(size: 14, weight: .medium))
                 .frame(width: 18, height: 18)
@@ -98,8 +100,14 @@ private struct TerminalActivityGlyph: View {
     let active: Bool
     var body: some View {
         if active {
-            TimelineView(.periodic(from: .distantPast, by: 0.65)) { context in
-                terminal(cursorVisible: Int(context.date.timeIntervalSinceReferenceDate / 0.65).isMultiple(of: 2))
+            TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
+                let time = context.date.timeIntervalSinceReferenceDate
+                // A brief, small rock once per four seconds; the glyph remains
+                // inside its fixed clipping box and never shifts the shell.
+                let phase = time.truncatingRemainder(dividingBy: 4)
+                let rock = phase < 0.6 ? sin(phase / 0.6 * .pi * 4) * 1.5 * sin(phase / 0.6 * .pi) : 0
+                terminal(cursorVisible: Int(time / 0.65).isMultiple(of: 2))
+                    .rotationEffect(.degrees(rock))
             }
         } else { terminal(cursorVisible: true) }
     }
@@ -111,5 +119,30 @@ private struct TerminalActivityGlyph: View {
                 Capsule().frame(width: 4, height: 1).opacity(cursorVisible ? 1 : 0)
             }.offset(y: 0.5)
         }.frame(width: 18, height: 18)
+    }
+}
+
+/// The moving highlight is masked to the SF Symbol, never painted across the
+/// notch. Only an active search mounts a periodic view; reduced motion is static.
+private struct SearchActivityGlyph: View {
+    let active: Bool
+    private var icon: some View {
+        Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium))
+            .frame(width: 18, height: 18)
+    }
+    var body: some View {
+        if active {
+            TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
+                let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.8) / 2.8
+                icon.opacity(0.7).overlay {
+                    LinearGradient(colors: [.clear, .white.opacity(0.95), .clear],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 10, height: 28).rotationEffect(.degrees(25))
+                        .offset(x: phase * 40 - 20)
+                        .frame(width: 18, height: 18)
+                        .mask(icon)
+                }
+            }
+        } else { icon }
     }
 }

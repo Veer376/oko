@@ -11,7 +11,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testNotchRequestContextFixturesAndHeaderReplacementRetainReader() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/notch-request-context-2026-10-29")
+            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let source = CompanionIslandModel()
         let requests = InteractionRequestStore()
@@ -110,7 +110,99 @@ final class NativePanelIntegrationTests: XCTestCase {
         let cameraBand = NSHostingView(rootView: IslandTopBand(controller: island, cameraWidth: 180, height: 32).background(.black))
         try await render(cameraBand, size: CGSize(width: 400, height: 32), appearance: .darkAqua,
             to: directory.appendingPathComponent("camera-exclusion-band.png"))
+        let request = NSHostingView(rootView: IslandRequestText(
+            text: "can you run one harmless exec_command tool with wait of 1 minute - and after that one search...",
+            isExpanded: false, isDraft: false, availableWidth: 380, onToggle: {})
+            .padding(10).frame(width: 400).background(.black))
+        try await render(request, size: CGSize(width: 400, height: request.fittingSize.height), appearance: .darkAqua,
+                         to: directory.appendingPathComponent("request-wrapping-reproduction.png"))
     }
+    func testTrailingAttachmentRowsKeepTheirRightEdgeAfterWrapping() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let probes = AttachmentPlacementProbes()
+        let host = NSHostingView(rootView: SidePanelPillLayout(spacing: 6, trailing: true) {
+            AttachmentPlacementView(probes: probes, name: "first").frame(width: 120, height: 28)
+            AttachmentPlacementView(probes: probes, name: "second").frame(width: 90, height: 28)
+            AttachmentPlacementView(probes: probes, name: "third").frame(width: 60, height: 28)
+        }.frame(width: 200, alignment: .trailing))
+        host.frame = NSRect(x: 0, y: 0, width: 200, height: host.fittingSize.height)
+        await settle(host)
+        let first = try XCTUnwrap(probes.views["first"])
+        let second = try XCTUnwrap(probes.views["second"])
+        let third = try XCTUnwrap(probes.views["third"])
+        let a = first.convert(first.bounds, to: host)
+        let b = second.convert(second.bounds, to: host)
+        let c = third.convert(third.bounds, to: host)
+        XCTAssertEqual(a.maxX, 200, accuracy: 1)
+        XCTAssertEqual(c.maxX, 200, accuracy: 1)
+        XCTAssertEqual(b.minY, c.minY, accuracy: 1)
+        XCTAssertEqual(c.minX - b.maxX, 6, accuracy: 1)
+        XCTAssertGreaterThan(abs(a.minY - b.minY), 20)
+
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("companion-alignment-fixture.txt")
+        try Data("Fixture attachment".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let presentation = SidePanelPresentation()
+        let item = CodexTimelineItem(id: "aligned-user", itemID: "aligned-user", kind: .user,
+            text: "Please review these two attachments and give me a concise overview of the changes.",
+            attachments: [.init(id: UUID(), name: "Release notes.txt", path: file.path, kind: .file, createdAt: .distantPast),
+                          .init(id: UUID(), name: "Specification.txt", path: file.path, kind: .file, createdAt: .distantPast)])
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            let row = NSHostingView(rootView: SidePanelMessageRow(item: item, markdown: presentation.markdown(for: item),
+                presentation: presentation, actions: .init(), onPreview: { _ in }, availableWidth: 380)
+                .padding(10).frame(width: 400).background(Color(nsColor: SidePanelTokens.canvas)))
+            try await render(row, size: CGSize(width: 400, height: row.fittingSize.height), appearance: appearance,
+                             to: directory.appendingPathComponent("human-attachments-\(appearance == .aqua ? "light" : "dark").png"))
+        }
+    }
+
+    func testToolDetailsUseOneSelectableViewportWithFloatingCopy() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let text = "Arguments\n{\n  \"command\": \"swift test\"\n}\n\nResult\n" +
+            (1...25).map { "Test \($0) passed; output remains selectable and scrollable." }.joined(separator: "\n")
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            for bottom in [false, true] {
+                let host = NSHostingView(rootView: SidePanelToolDetails(text: text)
+                    .padding(12).frame(width: 440).background(Color(nsColor: SidePanelTokens.surface)))
+                try await render(host, size: CGSize(width: 440, height: 264), appearance: appearance,
+                    to: directory.appendingPathComponent("tool-details-\(bottom ? "bottom" : "top")-\(appearance == .aqua ? "light" : "dark").png"),
+                    scrollToBottom: bottom)
+                let scrolls = descendants(of: NSScrollView.self, in: host)
+                XCTAssertEqual(scrolls.count, 1, "Arguments and results share one scroll owner")
+                let scroll = try XCTUnwrap(scrolls.first)
+                XCTAssertGreaterThan(try XCTUnwrap(scroll.documentView).frame.height, scroll.contentView.bounds.height)
+            }
+        }
+        let short = NSHostingView(rootView: SidePanelToolDetails(text: "Result\nDone").frame(width: 400))
+        short.frame = NSRect(x: 0, y: 0, width: 400, height: IslandDesignTokens.toolDetailMaximumHeight)
+        await settle(short)
+        XCTAssertLessThan(short.fittingSize.height, IslandDesignTokens.toolDetailMaximumHeight,
+                          "Short output must not reserve a large blank tool viewport")
+
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            for bottom in [false, true] {
+                let composer = SidePanelComposerModel()
+                let presentation = SidePanelPresentation()
+                let messages = (0..<8).map { i in
+                    CodexTimelineItem(id: "fade-\(i)", itemID: "fade-\(i)", kind: .assistant,
+                        text: "Response \(i + 1)\n\n" + String(repeating: "The transcript scrolls beneath the shared edge fade while toolbar pills stay visible. ", count: 3))
+                }
+                presentation.update(timeline: .init(items: messages), agent: .init())
+                let host = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation,
+                    actions: .init(), onClose: {}))
+                try await render(host, size: CGSize(width: 440, height: 620), appearance: appearance,
+                    to: directory.appendingPathComponent("panel-fades-\(bottom ? "bottom" : "top")-\(appearance == .aqua ? "light" : "dark").png"),
+                    scrollToBottom: bottom, scrollToTop: !bottom)
+            }
+        }
+    }
+
     func testMovablePanelRetainsWindowEditorAndDraftThroughSettingsAndHide() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel(); composer.text = "A draft that must survive"
@@ -672,7 +764,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         return (composer, presentation)
     }
 
-    private func render<V: View>(_ view: NSHostingView<V>, size: CGSize, appearance: NSAppearance.Name, to url: URL, scrollToBottom: Bool = false, fitHeightAfterLayout: Bool = false) async throws {
+    private func render<V: View>(_ view: NSHostingView<V>, size: CGSize, appearance: NSAppearance.Name, to url: URL, scrollToBottom: Bool = false, scrollToTop: Bool = false, fitHeightAfterLayout: Bool = false) async throws {
         var expectedHeight = size.height
         let panel = NSPanel(contentRect: CGRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isReleasedWhenClosed = false; panel.appearance = NSAppearance(named: appearance)
@@ -709,8 +801,9 @@ final class NativePanelIntegrationTests: XCTestCase {
             view.layoutSubtreeIfNeeded()
         }
         if url.lastPathComponent.hasPrefix("reader-image-") { try await Task.sleep(for: .milliseconds(750)); view.layoutSubtreeIfNeeded() }
-        if scrollToBottom, let scroll = descendants(of: NSScrollView.self, in: view).max(by: { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }), let document = scroll.documentView {
-            let y = document.isFlipped ? max(0, document.frame.height - scroll.contentView.bounds.height) : 0
+        if scrollToBottom || scrollToTop, let scroll = descendants(of: NSScrollView.self, in: view).max(by: { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }), let document = scroll.documentView {
+            let end = max(0, document.frame.height - scroll.contentView.bounds.height)
+            let y = document.isFlipped ? (scrollToBottom ? end : 0) : (scrollToBottom ? 0 : end)
             scroll.contentView.scroll(to: CGPoint(x: 0, y: y)); scroll.reflectScrolledClipView(scroll.contentView)
             await settle(view)
         }
@@ -776,4 +869,17 @@ private struct PanelVisualCapturer: WindowScreenshotCapturing {
         let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")!
         return SceneImage(png: png, width: 1, height: 1, capturedAt: Date(timeIntervalSince1970: 1800000001))
     }
+}
+
+@MainActor
+private final class AttachmentPlacementProbes {
+    var views: [String: NSView] = [:]
+}
+private struct AttachmentPlacementView: NSViewRepresentable {
+    let probes: AttachmentPlacementProbes
+    let name: String
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(); probes.views[name] = view; return view
+    }
+    func updateNSView(_ view: NSView, context: Context) {}
 }

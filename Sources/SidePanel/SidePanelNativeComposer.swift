@@ -71,9 +71,11 @@ struct SidePanelNativeComposer: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.drawsBackground = false
+        scroll.focusRingType = .none
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         let view = ComposerTextView()
+        view.focusRingType = .none
         view.isRichText = false
         view.importsGraphics = false
         view.allowsUndo = true

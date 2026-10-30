@@ -1,0 +1,41 @@
+{
+  "date": "2026-10-29",
+  "behavior": {
+    "humanMessageContents": "Restored leading alignment inside right-positioned bubbles; notch request alignment unchanged",
+    "toolDetails": "Removed Details heading; arguments and result share one selectable viewport with stationary glass Copy",
+    "edgeFades": "Shared ScrollEdgeFade/scrollEdgeFades in panel, tool details and notch; all fade layers ignore hit-testing/accessibility",
+    "tokens": "Portable JSON source generates native CGFloat values and CSS dimensions/unitless gradient effects"
+  },
+  "checks": {
+    "automatedApp": {
+      "executed": 613,
+      "failed": 0,
+      "log": "/private/tmp/companion-scroll-surfaces-integration.log"
+    },
+    "Python": {
+      "passed": 14
+    },
+    "finalNativeFixtures": {
+      "passed": 3,
+      "failed": 0,
+      "log": "/private/tmp/companion-scroll-surfaces-focused.log"
+    },
+    "MVCIsland": {
+      "executed": 49,
+      "skipped": 1,
+      "failed": 0,
+      "skipReason": "Opt-in compositor capture not requested; motion unchanged",
+      "log": "/private/tmp/island-scroll-surfaces-tests.log"
+    },
+    "generatedTokens": "deterministic --check passed"
+  },
+  "scope": "Final native fixtures include footer-dependent panel fade height and protected end padding. The automated run preceded those final dimension-only adjustments. Actual hardware and enabled OS accessibility preferences are separate acceptance.",
+  "mainWorkingFiles": "Concurrent main snapshot remains unchanged; this work continues in the managed worktree.",
+  "Release": {
+    "result": "passed",
+    "signatureVerified": true,
+    "executableSHA256": "818c51e07ca32013d60a5369dd3378cc5decd14dc1c9e51c7272f448ae317816",
+    "log": "/private/tmp/companion-scroll-surfaces-release-final.log"
+  },
+  "installation": "installation.json"
+}
