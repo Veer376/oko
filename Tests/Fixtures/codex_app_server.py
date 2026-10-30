@@ -311,19 +311,19 @@ for line in sys.stdin:
                              'reason': 'Read a fixture file', 'permissions': {'fileSystem': {'read': ['/tmp/resource-fixture.txt']}}}})
             if prompt == 'resource-foreign':
                 finish(active, 'foreign resource request ignored')
-        elif prompt.startswith(('companion-tool:', 'companion-legacy-tool:', 'companion-direct-tool:')):
+        elif prompt.startswith(('companion-tool:', 'companion-legacy-tool:', 'companion-direct-tool:', 'companion-old-direct-tool:')):
             tool_turn = active
             send({'id': 'companion-call', 'method': 'item/tool/call',
                   'params': {'threadId': current_thread, 'turnId': active,
-                             'namespace': 'companion_cua' if prompt.startswith('companion-direct-tool:') else None,
-                             'tool': 'js' if prompt.startswith('companion-direct-tool:') else 'companion_js' if prompt.startswith('companion-legacy-tool:') else 'cua_repl_js',
+                             'namespace': 'cua_repl' if prompt.startswith('companion-direct-tool:') else 'companion_cua' if prompt.startswith('companion-old-direct-tool:') else None,
+                             'tool': 'js' if prompt.startswith(('companion-direct-tool:', 'companion-old-direct-tool:')) else 'companion_js' if prompt.startswith('companion-legacy-tool:') else 'cua_repl_js',
                              'arguments': {'code': prompt.split(':', 1)[1]}}})
-        elif prompt in ('companion-reset', 'companion-legacy-reset', 'companion-direct-reset'):
+        elif prompt in ('companion-reset', 'companion-legacy-reset', 'companion-direct-reset', 'companion-old-direct-reset'):
             tool_turn = active
             send({'id': 'companion-call', 'method': 'item/tool/call',
                   'params': {'threadId': current_thread, 'turnId': active,
-                             'namespace': 'companion_cua' if prompt == 'companion-direct-reset' else None,
-                             'tool': 'js_reset' if prompt == 'companion-direct-reset' else 'companion_js_reset' if prompt == 'companion-legacy-reset' else 'cua_repl_js_reset',
+                             'namespace': 'cua_repl' if prompt == 'companion-direct-reset' else 'companion_cua' if prompt == 'companion-old-direct-reset' else None,
+                             'tool': 'js_reset' if prompt in ('companion-direct-reset', 'companion-old-direct-reset') else 'companion_js_reset' if prompt == 'companion-legacy-reset' else 'cua_repl_js_reset',
                              'arguments': {}}})
         elif prompt == 'foreign-tool':
             send({'id': 'foreign-call', 'method': 'item/tool/call',

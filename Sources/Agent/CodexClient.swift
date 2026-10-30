@@ -30,20 +30,21 @@ struct CodexDynamicTool: Sendable {
         let name: String
     }
     let directAlias: DirectAlias?
+    let legacyDirectAliases: [DirectAlias]
     let name: String
     /// Dispatch-only compatibility for schemas already stored on older threads.
     let legacyNames: [String]
     let description: String
     let inputSchema: CodexJSON
     let invoke: @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON
-    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, description: String, inputSchema: CodexJSON,
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [], description: String, inputSchema: CodexJSON,
          run: @escaping @Sendable (CodexJSON) async throws -> CodexJSON) {
-        self.name = name; self.directAlias = directAlias; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
+        self.name = name; self.directAlias = directAlias; self.legacyDirectAliases = legacyDirectAliases; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
         invoke = { arguments, _ in try await run(arguments) }
     }
-    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, description: String, inputSchema: CodexJSON,
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [], description: String, inputSchema: CodexJSON,
          runWithContext: @escaping @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON) {
-        self.name = name; self.directAlias = directAlias; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
+        self.name = name; self.directAlias = directAlias; self.legacyDirectAliases = legacyDirectAliases; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
     }
     var definition: CodexJSON {
         .object(["type": .string("function"), "name": .string(name),
@@ -52,7 +53,10 @@ struct CodexDynamicTool: Sendable {
     /// The alias is a second exposure of this handler, not another tool owner.
     func matches(namespace: String?, name: String?) -> Bool {
         guard let name else { return false }
-        if let namespace { return directAlias?.namespace == namespace && directAlias?.name == name }
+        if let namespace {
+            return (directAlias?.namespace == namespace && directAlias?.name == name)
+                || legacyDirectAliases.contains { $0.namespace == namespace && $0.name == name }
+        }
         return self.name == name || legacyNames.contains(name)
     }
     static func definitions(_ tools: [Self]) -> [CodexJSON] {

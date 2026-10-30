@@ -673,7 +673,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         try await bridge.register(run, policy: .init())
         let tools = bridge.tools
         let nested = try XCTUnwrap(tools.first { $0.matches(namespace: nil, name: "cua_repl_js") })
-        let direct = try XCTUnwrap(tools.first { $0.matches(namespace: "companion_cua", name: "js") })
+        let direct = try XCTUnwrap(tools.first { $0.matches(namespace: "cua_repl", name: "js") })
         let arguments: CodexJSON = .object(["code": .string("identity")])
         let first = try await nested.invoke(arguments, context(run))
         let second = try await direct.invoke(arguments, context(run))
@@ -692,17 +692,21 @@ final class ComputerUseBridgeTests: XCTestCase {
         let definitions = CodexDynamicTool.definitions(tools)
         XCTAssertEqual(definitions.count, 3)
         XCTAssertEqual(definitions.last?["type"], .string("namespace"))
-        XCTAssertEqual(definitions.last?["name"], .string("companion_cua"))
+        XCTAssertEqual(definitions.last?["name"], .string("cua_repl"))
         XCTAssertEqual(definitions.last?["tools"].array.map { $0["name"].string }, ["js", "js_reset"])
-        XCTAssertTrue(tools[0].matches(namespace: "companion_cua", name: "js"))
+        XCTAssertTrue(tools[0].matches(namespace: "cua_repl", name: "js"))
         XCTAssertTrue(tools[0].matches(namespace: nil, name: "cua_repl_js"))
+        XCTAssertTrue(tools[0].matches(namespace: "companion_cua", name: "js"))
+        XCTAssertTrue(tools[1].matches(namespace: "companion_cua", name: "js_reset"))
+        XCTAssertEqual(definitions[0]["inputSchema"], definitions.last?["tools"].array[0]["inputSchema"])
+        XCTAssertEqual(definitions[1]["inputSchema"], definitions.last?["tools"].array[1]["inputSchema"])
         XCTAssertFalse(tools[0].matches(namespace: "foreign", name: "cua_repl_js"))
         XCTAssertFalse(tools[0].matches(namespace: nil, name: "js"))
         let settings = CodexRuntimeSettings.standard
         XCTAssertTrue(settings.launchArguments.contains("agents.enabled=false"))
         XCTAssertTrue(settings.launchArguments.contains("features.multi_agent=false"))
         XCTAssertTrue(settings.launchArguments.contains("features.multi_agent_v2=false"))
-        XCTAssertTrue(settings.launchArguments.contains("features.code_mode.direct_only_tool_namespaces=[\"companion_cua\"]"))
+        XCTAssertTrue(settings.launchArguments.contains("features.code_mode.direct_only_tool_namespaces=[\"cua_repl\"]"))
     }
 
     func testRenamedToolsDispatchNewAndPersistedLegacyNamesWithoutReplacingConversation() async throws {
@@ -712,7 +716,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
         var thread: String?
         for (prompt, expected) in [("companion-tool:echo", "echo"), ("companion-legacy-tool:echo", "echo"),
-                                   ("companion-direct-tool:echo", "echo"), ("companion-reset", "reset"), ("companion-direct-reset", "reset"), ("companion-legacy-reset", "reset")] {
+                                   ("companion-direct-tool:echo", "echo"), ("companion-old-direct-tool:echo", "echo"), ("companion-reset", "reset"), ("companion-direct-reset", "reset"), ("companion-old-direct-reset", "reset"), ("companion-legacy-reset", "reset")] {
             let result = try await worker.run(prompt: prompt, threadID: thread, scene: nil, workspace: config.scratch, onDelta: { _ in })
             if let thread { XCTAssertEqual(result.threadID, thread) }
             thread = result.threadID
