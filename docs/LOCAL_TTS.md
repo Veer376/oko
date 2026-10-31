@@ -16,6 +16,8 @@ Phonon 31M runs through the pinned FluidAudio / Core ML Swift package, on-device
 2. Run `scripts/voice/setup-phonon.sh`. It builds `CompanionPhononWorker` using the pinned FluidAudio revision and installs it under `~/Library/Application Support/Companion/Speech/phonon/bin/`. It does not modify the running app.
 3. Select **Settings → Voice → Spoken responses → Phonon 31M**, then open **Voice** to search or preview the 10 recommended voices. Retired `speechProvider` values resolve to Phonon; explicit saved ElevenLabs selection is retained.
 
+The Phonon browser uses a **distinct, short preview sentence for each curated voice** to highlight the delivery described by its model metadata (e.g. Zoey's excitement, Hadley's steadiness, Delia's sincerity, and Miles's dynamic range). The sample text is selected by voice ID and passed through the existing native speech pipeline only when Play is pressed. Previewing does not change the saved voice; Stop and sheet dismissal cancel playback. This does not alter ElevenLabs or generate any ElevenLabs audio.
+
 `scripts/test-integration.sh local-phonon` tests the actual installed worker via Swift, including default, Zoey and additional installed voice groups, streamed PCM and process teardown. It discards PCM instead of using speakers and does not contact a paid TTS service. `automated` covers protocol, cancellation, and coordinator behavior without real synthesis. Signed-app playback and microphone/device interactions still need separate user-level acceptance.
 
 This development setup is per-Mac; packaging Core ML model assets for distribution is separate launch work.

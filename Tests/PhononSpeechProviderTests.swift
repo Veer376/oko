@@ -45,6 +45,20 @@ final class PhononSpeechProviderTests: XCTestCase {
         XCTAssertNil(controller.errorMessage)
     }
 
+    func testEveryCuratedVoiceHasDistinctExpressivePreviewCopy() {
+        let curated = PhononVoice.curatedIDs.compactMap(PhononVoice.init(rawValue:))
+        XCTAssertEqual(curated.count, 10)
+        XCTAssertEqual(PhononVoicePreviewController.sampleTexts.count, curated.count)
+        let samples = curated.map { PhononVoicePreviewController.sampleText(for: $0) }
+        XCTAssertEqual(Set(samples).count, curated.count, "Every voice should audition different copy")
+        for sample in samples {
+            XCTAssertGreaterThanOrEqual(sample.split(separator: " ").count, 12)
+            XCTAssertLessThanOrEqual(sample.split(separator: " ").count, 34)
+        }
+        XCTAssertNotEqual(PhononVoicePreviewController.sampleText(for: .zoey),
+                          PhononVoicePreviewController.sampleText(for: .standard))
+    }
+
     func testWorkerFrameValidation() throws {
         XCTAssertEqual(PhononWireEvent.decode(Data(#"{"type":"ready"}"#.utf8)), .ready)
         XCTAssertEqual(PhononWireEvent.decode(Data(#"{"type":"done","id":"a"}"#.utf8)), .done(id: "a"))

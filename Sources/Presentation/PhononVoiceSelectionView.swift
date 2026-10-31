@@ -55,7 +55,7 @@ struct PhononVoiceSelectionView: View {
             .padding(10)
             .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 9))
 
-            Text("Press play to hear each voice before selecting it.")
+            Text("Each preview uses a sentence chosen to highlight that voice's character.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if let error = preview.errorMessage {
@@ -152,7 +152,25 @@ final class PhononVoicePreviewController: ObservableObject {
 
     private var speech: SpeechCoordinator?
     private var revision = UUID()
-    static let sampleText = "Hello there! It's wonderful to meet you. What a lovely surprise!"
+    /// Voice-specific copy encourages the delivery described in the installed
+    /// Phonon catalog. These are auditions, not synthesized voice recordings:
+    /// the native worker produces speech only when a user presses Play.
+    static let sampleTexts: [String: String] = [
+        "default": "Here's your update. Your meeting starts at nine, and I've put the notes in order for you.",
+        "en_us_Zoey": "No way, you actually did it! That's amazing. Okay, you've got to tell me everything!",
+        "en_us_Juniper": "I'm glad you're here. We can take this one step at a time, and find what feels right for you.",
+        "en_us_Hadley": "Everything is in place. Take your time; I'll keep the important details ready when you need them.",
+        "en_us_Delia": "I missed that detail, and I should have caught it sooner. I've corrected it. Here's what changed.",
+        "en_us_Miles": "This is the turning point. We started with a question, and now we have an answer worth acting on.",
+        "en_us_Micah": "We've got a plan, we've got momentum, and the best part? We're just getting started!",
+        "en_gb_Maeve": "Right, I've checked your schedule. Two quick updates, one easy decision, and you're all set.",
+        "en_gb_Hugh": "That sounds like a long day. Let me take care of the details, so you can have a quiet moment.",
+        "en_gb_Bryony": "It's a peaceful evening. I've sorted your reminders, and there's nothing urgent left to worry about."
+    ]
+
+    static func sampleText(for voice: PhononVoice) -> String {
+        sampleTexts[voice.rawValue] ?? sampleTexts["default"]!
+    }
 
     func toggle(_ voice: PhononVoice) {
         if activeVoice == voice {
@@ -183,7 +201,7 @@ final class PhononVoicePreviewController: ObservableObject {
         )
         speech = coordinator
         coordinator.begin(preload: true)
-        coordinator.complete(finalText: Self.sampleText)
+        coordinator.complete(finalText: Self.sampleText(for: voice))
     }
 
     func stop() {
