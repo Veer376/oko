@@ -226,11 +226,42 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     @Published private(set) var computerUseStatus = ComputerUseInstallation.usesUpstream ? "CuaDriver · not connected" : "Separate helper · not connected"
     @Published private(set) var computerUseApps = AppCoordinator.isTestHost ? [] : ComputerUseInstallation.selectedApps()
+    @Published private(set) var computerUseBrowserSettings = AppCoordinator.isTestHost ? ComputerUseBrowserSettings.unavailable : ComputerUseInstallation.browserSettings()
     private var computerUseConnectionTask: Task<Void, Never>?
     private var computerUseConnectionID = UUID()
     var canConfigureComputerUse: Bool { canChangePanelConversation && computerUseConnectionTask == nil && !isQuitting }
     private var nextControlPolicy: ComputerControlPolicy {
         .init(foregroundAllowed: true, visualGroundingEnabled: false, enabled: computerUseEnabled)
+    }
+    func refreshComputerUseBrowserSettings() {
+        guard !Self.isTestHost, computerUseConnectionTask == nil else { return }
+        computerUseBrowserSettings = ComputerUseInstallation.browserSettings()
+    }
+    func selectComputerUseBrowser(_ backend: ComputerUseBrowserBackend) {
+        guard canConfigureComputerUse, backend != computerUseBrowserSettings.backend else { return }
+        let profile = ComputerUseInstallation.profile
+        let id = UUID(); computerUseConnectionID = id
+        computerUseStatus = "Retiring current browser connection…"
+        computerUseConnectionTask = Task { [weak self] in
+            guard let self else { return }
+            defer { if computerUseConnectionID == id { computerUseConnectionTask = nil } }
+            do {
+                let settings = try await ComputerUseInstallation.changeBrowserBackend(backend, at: profile,
+                    disconnect: { try await self.agent.disconnectComputerUse() },
+                    checkAdmission: {
+                        guard self.computerUseConnectionID == id, !self.isQuitting, self.canChangePanelConversation else {
+                            throw ComputerUseFailure.retired
+                        }
+                    })
+                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
+                computerUseBrowserSettings = settings
+                computerUseStatus = "\(backend == .openClaw ? settings.openClawTitle : backend.title) browser saved; applies on the next control session."
+            } catch {
+                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
+                computerUseBrowserSettings = ComputerUseInstallation.browserSettings(at: profile)
+                computerUseStatus = error.localizedDescription
+            }
+        }
     }
     func selectComputerUseApp() {
         guard canConfigureComputerUse else { return }

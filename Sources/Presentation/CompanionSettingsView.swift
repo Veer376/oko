@@ -64,9 +64,13 @@ struct CompanionSettingsView: View {
         .font(.system(size: 12))
         .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
         .tint(Color(nsColor: SidePanelTokens.accent))
-        .onAppear { if permissionSnapshot == nil { permissions = .read() } }
+        .onAppear {
+            if permissionSnapshot == nil { permissions = .read() }
+            coordinator.refreshComputerUseBrowserSettings()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if permissionSnapshot == nil { permissions = .read() }
+            coordinator.refreshComputerUseBrowserSettings()
         }
         .onChange(of: coordinator.preferredSettingsSection) { _, value in section = value }
     }
@@ -370,6 +374,18 @@ struct CompanionSettingsView: View {
             }.help("Remove this grant; access from another listed grant may remain")
         }.padding(.vertical, 9)
     }
+                if coordinator.computerUseBrowserSettings.openClawSelectable || coordinator.computerUseBrowserSettings.backend == .openClaw {
+                    Picker("Browser", selection: Binding(get: { coordinator.computerUseBrowserSettings.backend },
+                                                        set: coordinator.selectComputerUseBrowser)) {
+                        Text("Current").tag(ComputerUseBrowserBackend.current)
+                        Text(coordinator.computerUseBrowserSettings.openClawTitle)
+                            .tag(ComputerUseBrowserBackend.openClaw)
+                            .disabled(!coordinator.computerUseBrowserSettings.openClawSelectable)
+                    }
+                    .disabled(!coordinator.canConfigureComputerUse || applicationSnapshot != nil)
+                    .padding(.top, 10)
+                    note(coordinator.computerUseBrowserSettings.status)
+                }
     private var diagnostics: some View {
         Group {
             settingsGroup("Interaction diagnostics") {

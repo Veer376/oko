@@ -61,7 +61,7 @@ actor ComputerUseBridge {
         [CodexDynamicTool(name: "cua_repl_js", legacyNames: ["companion_js"], directAlias: .init(namespace: "cua_repl", name: "js"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js")], description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed native and browser API contract. Use cua.getApp(name) for native AX/screenshots/actions, cua.listBrowsers() for configured browsers, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
             inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false),
                 "properties": .object(["code": .object(["type": .string("string")]),
-                    "timeout_ms": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(30000)])]),
+                    "timeout_ms": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(90000)])]),
                 "required": .array([.string("code")])]), runWithContext: { [self] arguments, context in
                     try await self.executeTool("js", arguments: arguments, context: context)
                 }),
@@ -103,7 +103,9 @@ actor ComputerUseBridge {
         env["COMPANION_CUA_COORDINATES"] = policy.visualGroundingEnabled ? "allow" : "deny"
         configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env,
                               requestTimeout: configuration.requestTimeout, profileURL: configuration.profileURL)
-        let key = ConnectionKey(configuration: configuration, revision: try configuration.launchRevision())
+        let launch = try configuration.launchSnapshot()
+        configuration.requestTimeout = launch.requestTimeout
+        let key = ConnectionKey(configuration: configuration, revision: launch.revision)
         session = Session(run: run, trace: trace)
         trace?.emit("computerUseAdmissionStarted", operation: .begin, outcome: .started)
         // Retiring a provisional session joins admission, so an in-flight
@@ -328,6 +330,8 @@ actor ComputerUseBridge {
         guard session == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         let probe = ComputerUseTransport()
         do {
+            var configuration = configuration
+            configuration.requestTimeout = try configuration.launchSnapshot().requestTimeout
             try await probe.open(configuration)
             let response = try await probe.call("get_status", arguments: .object([:]))
             try await probe.close()

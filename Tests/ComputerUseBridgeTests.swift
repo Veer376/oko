@@ -715,6 +715,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let config = codex(root), bridge = trackedBridge(configuration: try fixture(root))
         XCTAssertEqual(bridge.tools.map { $0.definition["name"].string }, ["cua_repl_js", "cua_repl_js_reset"])
+        XCTAssertEqual(bridge.tools[0].definition["inputSchema"]["properties"]["timeout_ms"]["maximum"], .integer(90000))
         let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
         var thread: String?
         for (prompt, expected) in [("companion-tool:echo", "echo"), ("companion-legacy-tool:echo", "echo"),
