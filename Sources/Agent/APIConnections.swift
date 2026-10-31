@@ -155,26 +155,19 @@ protocol APISecretStoring: Sendable {
     func remove(_ id: UUID) throws
 }
 struct APIKeychain: APISecretStoring {
-    private func query(_ id: UUID) -> [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "dev.macvoicecompanion.api-connections", kSecAttrAccount as String: id.uuidString] }
+    private let manager: CredentialManager
+    init(manager: CredentialManager = .shared) { self.manager = manager }
+
     func read(_ id: UUID) throws -> APIConnectionSecrets {
-        var q = query(id); q[kSecReturnData as String] = true; q[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(q as CFDictionary, &result)
-        if status == errSecItemNotFound { return .init() }
-        guard status == errSecSuccess, let data = result as? Data, let value = try? JSONDecoder().decode(APIConnectionSecrets.self, from: data) else { throw APIConnectionError.secretStore }
+        guard let data = try manager.read(.apiConnection(id)) else { return .init() }
+        guard let value = try? JSONDecoder().decode(APIConnectionSecrets.self, from: data) else { throw APIConnectionError.secretStore }
         return value
     }
     func write(_ value: APIConnectionSecrets, id: UUID) throws {
-        let data = try JSONEncoder().encode(value), q = query(id)
-        let status = SecItemUpdate(q as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecItemNotFound {
-            var addition = q; addition[kSecValueData as String] = data; addition[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-            guard SecItemAdd(addition as CFDictionary, nil) == errSecSuccess else { throw APIConnectionError.secretStore }
-        } else if status != errSecSuccess { throw APIConnectionError.secretStore }
+        try manager.save(JSONEncoder().encode(value), for: .apiConnection(id))
     }
     func remove(_ id: UUID) throws {
-        let status = SecItemDelete(query(id) as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else { throw APIConnectionError.secretStore }
+        try manager.remove(.apiConnection(id))
     }
 }
 
