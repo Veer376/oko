@@ -1,11 +1,95 @@
 import Foundation
 
-enum PhononVoice: String, CaseIterable, Identifiable, Sendable {
-    case standard = "default"
-    case zoey = "en_us_Zoey"
+/// Expose the voices shipped with the installed model pack, not a fixed shortlist.
+/// The raw value is the filename stem consumed by FluidAudio's voice loader.
+struct PhononVoice: RawRepresentable, Hashable, Identifiable, Sendable {
+    let rawValue: String
+
+    init?(rawValue: String) {
+        guard rawValue == "default" || (
+            !rawValue.isEmpty && rawValue.utf8.count <= 160 &&
+            !rawValue.contains("/") && !rawValue.contains("\\") &&
+            !rawValue.contains("..") &&
+            !rawValue.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains)
+        ) else { return nil }
+        self.rawValue = rawValue
+    }
+
+    static let standard = PhononVoice(rawValue: "default")!
+    static let zoey = PhononVoice(rawValue: "en_us_Zoey")!
 
     var id: String { rawValue }
-    var title: String { self == .standard ? "Default" : "Zoey" }
+
+    static var modelCacheURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".cache/fluidaudio/Models/pocket-tts/phonon/phonon-31m-en")
+    }
+
+    static let groups: [(prefix: String, label: String)] = [
+        ("en_us_", "English · US"),
+        ("en_gb_", "English · UK"),
+        ("es_es_", "Spanish · Spain"),
+        ("es_mx_", "Spanish · Mexico"),
+        ("de_de_", "German"),
+        ("fr_fr_", "French"),
+        ("pt_br_", "Portuguese · Brazil"),
+        ("characters_", "Characters")
+    ]
+
+    var group: String {
+        guard rawValue != "default" else { return "Default" }
+        return Self.groups.first(where: { rawValue.hasPrefix($0.prefix) })?.label ?? "Other"
+    }
+
+    var title: String {
+        guard rawValue != "default" else { return "Default" }
+        guard let prefix = Self.groups.first(where: { rawValue.hasPrefix($0.prefix) })?.prefix else {
+            return rawValue
+        }
+        return String(rawValue.dropFirst(prefix.count))
+    }
+
+    private struct CatalogEntry: Decodable {
+        let name: String
+        let locale: String
+        let gender: String?
+        let description: String?
+    }
+
+    private static let catalogDetails: [String: String] = {
+        let file = modelCacheURL.appendingPathComponent("voices_catalog.jsonl")
+        guard let data = try? String(contentsOf: file, encoding: .utf8) else { return [:] }
+        var result: [String: String] = [:]
+        for line in data.split(whereSeparator: \.isNewline) {
+            guard let entry = try? JSONDecoder().decode(CatalogEntry.self, from: Data(line.utf8)) else {
+                continue
+            }
+            let name = entry.locale.replacingOccurrences(of: "-", with: "_") + "_" + entry.name
+            let pieces = [entry.gender?.capitalized, entry.description].compactMap { $0 }
+            result[name.decomposedStringWithCanonicalMapping] = pieces.joined(separator: " · ")
+        }
+        return result
+    }()
+
+    var details: String? {
+        guard self != .standard else { return "Built-in default voice" }
+        return Self.catalogDetails[rawValue.decomposedStringWithCanonicalMapping]
+    }
+
+    static var available: [PhononVoice] {
+        let directory = modelCacheURL.appendingPathComponent("voices", isDirectory: true)
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        let installed = files.compactMap { filename -> PhononVoice? in
+            guard filename.hasSuffix(".safetensors") else { return nil }
+            return PhononVoice(rawValue: String(filename.dropLast(".safetensors".count)))
+        }
+        let sorted = installed.filter { $0 != standard }.sorted { lhs, rhs in
+            let li = groups.firstIndex(where: { $0.label == lhs.group }) ?? groups.count
+            let ri = groups.firstIndex(where: { $0.label == rhs.group }) ?? groups.count
+            return li == ri ? lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending : li < ri
+        }
+        return [standard] + sorted
+    }
 }
 
 enum PhononWireEvent: Equatable, Sendable {

@@ -98,6 +98,7 @@
 		9050626E7D860385E5C6E1F1 /* ElevenLabsAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC438D15E2540B7D9CCC942 /* ElevenLabsAccountTests.swift */; };
 		92CDBE9E266FF7681C8B7200 /* DiagnosticModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AD8618893CFEF7FECF9976 /* DiagnosticModels.swift */; };
 		96AB3BFAE8EA8D4F5CB8EEC0 /* MacVoiceCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C43FDD65318F60E2763DCE /* MacVoiceCompanionApp.swift */; };
+		97A3F7DB85A3E5E799524F8A /* PhononVoiceSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45AE3682398D0CCA614C2C9 /* PhononVoiceSelectionView.swift */; };
 		9870140337A990811113E90C /* GeminiLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */; };
 		9B8E4B884A0A8C998A492D87 /* InteractionRequestCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF675A10EE2E5F7A3EABCB55 /* InteractionRequestCard.swift */; };
 		9C0E3E93DCB5CB3BFE84F7E5 /* MathRendering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C012AD164AFE8189B218B8 /* MathRendering.swift */; };
@@ -286,6 +287,7 @@
 		AED2C26B11C7F6FF34FEA5A6 /* ComputerUseBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseBridge.swift; sourceTree = "<group>"; };
 		B06F2DB55E6CC440369479A0 /* CompanionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSettingsView.swift; sourceTree = "<group>"; };
 		B2837FE261CEF26C1D7AE5B4 /* SidePanelComposerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelComposerModel.swift; sourceTree = "<group>"; };
+		B45AE3682398D0CCA614C2C9 /* PhononVoiceSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhononVoiceSelectionView.swift; sourceTree = "<group>"; };
 		B8A5362B976C6CE5A7F12408 /* ComputerUseRuntimeSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseRuntimeSmokeTests.swift; sourceTree = "<group>"; };
 		B93B12375B3A06193C19E421 /* codex_app_server.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = codex_app_server.py; sourceTree = "<group>"; };
 		BAEF011D652E9EA78C47476E /* ComputerUseSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseSettings.swift; sourceTree = "<group>"; };
@@ -546,6 +548,7 @@
 				C03DE3D537DF8B007D14F469 /* ElevenLabsSettings.swift */,
 				DF675A10EE2E5F7A3EABCB55 /* InteractionRequestCard.swift */,
 				8DA97AB2D73C75E46C42552C /* InteractionRequestStore.swift */,
+				B45AE3682398D0CCA614C2C9 /* PhononVoiceSelectionView.swift */,
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -944,6 +947,7 @@
 				11BC18EE77976871B48B461B /* NativeWindowCapture.swift in Sources */,
 				1A14AD5FF5705F71B355B9FB /* NativeWindowContext.swift in Sources */,
 				7F42B1C596DAE6E7A6187BB5 /* PhononSpeechProvider.swift in Sources */,
+				97A3F7DB85A3E5E799524F8A /* PhononVoiceSelectionView.swift in Sources */,
 				EFE74621ECE473990C178763 /* ResourcePermissions.swift in Sources */,
 				BDE32229F0E765521EEA94E4 /* ResponseHotkeyMonitor.swift in Sources */,
 				CB76399AA23A61AB7ED7104A /* SceneCapture.swift in Sources */,

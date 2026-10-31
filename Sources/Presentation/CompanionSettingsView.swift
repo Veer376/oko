@@ -19,6 +19,7 @@ enum CompanionAppearance: String, CaseIterable, Identifiable {
 struct CompanionSettingsView: View {
     @ObservedObject var coordinator: AppCoordinator
     @State private var section = Section.general
+    @State private var showPhononVoicePicker = false
     @State private var showElevenLabsKeyEditor = false
     @State private var permissions: SettingsPermissionState
     private let permissionSnapshot: SettingsPermissionState?
@@ -82,6 +83,10 @@ struct CompanionSettingsView: View {
         .sheet(isPresented: $showElevenLabsKeyEditor) {
             ElevenLabsKeyEditor(account: coordinator.elevenLabsAccount,
                                 onSaved: coordinator.selectedElevenLabsVoiceChanged)
+        }
+        .sheet(isPresented: $showPhononVoicePicker) {
+            PhononVoiceSelectionView(selected: coordinator.selectedPhononVoice,
+                                      onSelect: coordinator.selectPhononVoice)
         }
     }
     @ViewBuilder private func navigation(horizontal: Bool, compactSidebar: Bool = false) -> some View {
@@ -337,11 +342,16 @@ struct CompanionSettingsView: View {
                 }
                 if coordinator.selectedSpeechProvider == .phonon {
                     row("Voice") {
-                        choiceMenu("Phonon voice", title: coordinator.selectedPhononVoice.title,
-                                   selection: Binding(get: { coordinator.selectedPhononVoice }, set: coordinator.selectPhononVoice)) {
-                            ForEach(PhononVoice.allCases) { Text($0.title).tag($0) }
-                        }.disabled(!coordinator.canChangeVoiceSettings)
+                        Button { showPhononVoicePicker = true } label: {
+                            SettingsMenuLabel(title: coordinator.selectedPhononVoice.title)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: 160, alignment: .trailing)
+                        .help("Choose from all installed Phonon voices")
+                        .accessibilityLabel("Choose Phonon voice")
+                        .disabled(!coordinator.canChangeVoiceSettings)
                     }
+                    note("\(PhononVoice.available.count) installed voices · Search by name or language.")
                 }
                 if coordinator.selectedSpeechProvider == .elevenLabs {
                     ElevenLabsVoiceSettings(

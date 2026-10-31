@@ -6,6 +6,19 @@ import FluidAudio
 @main
 @available(macOS 15.0, *)
 struct CompanionPhononWorker {
+    private static let voicesDirectory = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent(".cache/fluidaudio/Models/pocket-tts/phonon/phonon-31m-en/voices")
+
+    private static func availableVoice(_ name: String) -> Bool {
+        guard !name.isEmpty, name.utf8.count <= 160,
+              !name.contains("/"), !name.contains("\\"), !name.contains(".."),
+              !name.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else {
+            return false
+        }
+        return FileManager.default.fileExists(
+            atPath: voicesDirectory.appendingPathComponent(name + ".safetensors").path)
+    }
+
     static func main() async {
         do {
             let manager = PocketTtsSmallManager(model: .phonon31m)
@@ -18,7 +31,7 @@ struct CompanionPhononWorker {
                       let text = request["text"] as? String,
                       let voice = request["voice"] as? String,
                       text.utf8.count <= 12_000,
-                      ["default", "en_us_Zoey"].contains(voice) else {
+                      availableVoice(voice) else {
                     emit(["type": "error", "id": "", "reason": "input"])
                     continue
                 }

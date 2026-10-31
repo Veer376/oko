@@ -47,7 +47,7 @@ if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" 
     local-phonon)
       flag=COMPANION_RUN_PHONON_TEST
       suite=PhononSpeechProviderTests
-      echo "Local Phonon Core ML real synthesis, two voices, PCM discarded without speakers."
+      echo "Local Phonon Core ML real synthesis, representative installed voices, PCM discarded without speakers."
       ;;
     live-elevenlabs)
       flag=COMPANION_RUN_LIVE_ELEVENLABS_TEST

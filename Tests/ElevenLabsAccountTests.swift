@@ -63,7 +63,11 @@ final class ElevenLabsAccountTests: XCTestCase {
         XCTAssertFalse(page.has_more)
     }
 
-    func testOnlyTwoPhononVoicesExposed() {
-        XCTAssertEqual(PhononVoice.allCases, [.standard, .zoey])
+    func testPhononVoiceSelectionSupportsFullInstalledCatalog() {
+        XCTAssertEqual(PhononVoice.available.first, .standard)
+        if PhononSpeechSession.modelIsPresent {
+            XCTAssertGreaterThan(PhononVoice.available.count, 2)
+            XCTAssertTrue(PhononVoice.available.contains(.zoey))
+        }
     }
 }
