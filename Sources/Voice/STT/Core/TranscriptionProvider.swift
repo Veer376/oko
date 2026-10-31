@@ -23,11 +23,11 @@ enum TranscriptionError: Error, Equatable, Sendable {
         case .timeout: "Final transcription timed out. Please try again."
         case .invalidResponse: "Transcription provider returned an invalid response."
         case .empty: "No recognizable speech was returned."
-        case .localModelMissing: "Moonshine model is not installed. Run the Moonshine development setup."
-        case .localModelLoad: "Moonshine could not load its model. Check the local installation."
+        case .localModelMissing: "Local transcription engine is not installed. Run scripts/voice/setup-local-asr.sh."
+        case .localModelLoad: "Local transcription model could not load. Check its installation."
         case .localInference: "Local transcription failed. Please repeat."
-        case .localTimeout: "Moonshine is taking too long. Recording stopped; local cleanup may still be running."
-        case .localBacklog: "Moonshine could not keep up with recording. Please repeat."
+        case .localTimeout: "Local transcription timed out. Please retry."
+        case .localBacklog: "Local transcription could not keep up with recording. Please repeat."
         }
     }
 

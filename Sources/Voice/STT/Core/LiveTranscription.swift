@@ -15,15 +15,21 @@ protocol VoiceInteractionHandling: AnyObject {
 enum VoiceProviderChoice: String, CaseIterable, Identifiable {
     case gemini = "gemini"
     case groq = "groq"
-    case moonshine = "moonshine"
+    case parakeet = "parakeet"
+    case qwen06 = "qwen06"
+    case qwen17 = "qwen17"
     var id: String { rawValue }
     var title: String {
         switch self {
         case .gemini: "Gemini Live · default"
         case .groq: "Groq Whisper · chunked"
-        case .moonshine: "Moonshine Medium · local English"
+        case .parakeet: "Parakeet Ultra · local, fast"
+        case .qwen06: "Qwen3-ASR 0.6B · local"
+        case .qwen17: "Qwen3-ASR 1.7B · local"
         }
     }
+    var supportsVocabulary: Bool { self == .qwen06 || self == .qwen17 }
+    var isLocal: Bool { self == .parakeet || supportsVocabulary }
 }
 
 enum LiveTranscriptEvent: Sendable, Equatable {
@@ -61,10 +67,12 @@ protocol LiveTranscriptionProvider: Sendable {
 struct LiveTranscriptionPresentation: Sendable {
     let name: String
     var local = false
+    var streaming = true
     var preparing: String { local ? "Loading \(name)…" : "Connecting to \(name)…" }
     var unexpectedFailure: TranscriptionError { local ? .localInference : .network }
     static let gemini = Self(name: "Gemini Live")
-    static let moonshine = Self(name: "Moonshine", local: true)
+    static let parakeet = Self(name: "Parakeet Ultra", local: true)
+    static let qwen = Self(name: "Qwen3-ASR", local: true)
 }
 
 extension LiveTranscriptionProvider {

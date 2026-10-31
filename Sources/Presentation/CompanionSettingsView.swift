@@ -256,7 +256,58 @@ struct CompanionSettingsView: View {
                     }
                         .disabled(!coordinator.canChangeVoiceSettings)
                 }
-                note(coordinator.selectedProvider == .moonshine ? "Speech is transcribed locally using the installed Moonshine model." : coordinator.selectedProvider == .gemini ? "Microphone audio streams to Gemini while you speak." : "Audio excerpts are sent to Groq while you speak.")
+                if coordinator.selectedProvider.isLocal {
+                    note(LocalASRPaths.installed(coordinator.selectedProvider,
+                                                 live: coordinator.localLiveTranscription)
+                        ? "Private, on-device recognition."
+                        : "Model setup required. Run scripts/voice/setup-local-asr.sh from the project.")
+                    Toggle("Live transcription", isOn: Binding(
+                        get: { coordinator.localLiveTranscription },
+                        set: coordinator.setLocalLiveTranscription
+                    ))
+                    .toggleStyle(.switch)
+                    .disabled(!coordinator.canChangeVoiceSettings)
+                    .accessibilityHint("Shows provisional words while recording; keeps the selected local model loaded for 30 seconds after transcription")
+                    note(coordinator.localLiveTranscription
+                        ? "Updates while you speak. The model stays warm for 30 seconds after the last recording."
+                        : "Transcribes after you finish speaking; releases memory immediately.")
+                } else {
+                    note(coordinator.selectedProvider == .gemini
+                        ? "Microphone audio streams to Gemini while you speak."
+                        : "Audio excerpts are sent to Groq while you speak.")
+                }
+                if coordinator.selectedProvider.supportsVocabulary {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
+                            Label("Vocabulary hints", systemImage: "textformat.abc")
+                                .font(.system(size: 12, weight: .semibold))
+                            Spacer(minLength: 4)
+                            Text("\(LocalASRProvider.terms(coordinator.qwenVocabulary).count)/40")
+                                .font(.system(size: 11, design: .rounded).monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            if !coordinator.qwenVocabulary.isEmpty {
+                                Button("Clear") { coordinator.setQwenVocabulary("") }
+                                    .buttonStyle(.borderless)
+                                    .disabled(!coordinator.canChangeVoiceSettings)
+                                    .accessibilityLabel("Clear Qwen vocabulary")
+                            }
+                        }
+                        TextField("e.g. Alex Chen, Acme Studio, São Paulo, Bluetooth",
+                                  text: Binding(get: { coordinator.qwenVocabulary },
+                                                set: coordinator.setQwenVocabulary), axis: .vertical)
+                            .lineLimit(2...4)
+                            .textFieldStyle(.plain)
+                            .padding(10)
+                            .background(RoundedRectangle(cornerRadius: 10)
+                                .fill(Color(nsColor: .textBackgroundColor)))
+                            .overlay(RoundedRectangle(cornerRadius: 10)
+                                .strokeBorder(Color(nsColor: .separatorColor).opacity(0.6)))
+                            .disabled(!coordinator.canChangeVoiceSettings)
+                            .accessibilityLabel("Custom vocabulary for Qwen speech recognition")
+                        note("Separate names and technical terms with commas or new lines. Up to 40 terms; saved on this Mac for both Qwen models.")
+                    }
+                    .padding(.vertical, 6)
+                }
                 if let warning = coordinator.voiceDisplay.warning { note(warning, warning: true) }
             }
             settingsGroup("Spoken responses") {
@@ -323,6 +374,18 @@ struct CompanionSettingsView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 note(coordinator.computerUseStatus)
+                if coordinator.computerUseBrowserSettings.openClawSelectable || coordinator.computerUseBrowserSettings.backend == .openClaw {
+                    Picker("Browser", selection: Binding(get: { coordinator.computerUseBrowserSettings.backend },
+                                                        set: coordinator.selectComputerUseBrowser)) {
+                        Text("Current").tag(ComputerUseBrowserBackend.current)
+                        Text(coordinator.computerUseBrowserSettings.openClawTitle)
+                            .tag(ComputerUseBrowserBackend.openClaw)
+                            .disabled(!coordinator.computerUseBrowserSettings.openClawSelectable)
+                    }
+                    .disabled(!coordinator.canConfigureComputerUse || applicationSnapshot != nil)
+                    .padding(.top, 10)
+                    note(coordinator.computerUseBrowserSettings.status)
+                }
                 HStack {
                     Text("Allowed apps")
                     Spacer(minLength: 8)
@@ -374,18 +437,6 @@ struct CompanionSettingsView: View {
             }.help("Remove this grant; access from another listed grant may remain")
         }.padding(.vertical, 9)
     }
-                if coordinator.computerUseBrowserSettings.openClawSelectable || coordinator.computerUseBrowserSettings.backend == .openClaw {
-                    Picker("Browser", selection: Binding(get: { coordinator.computerUseBrowserSettings.backend },
-                                                        set: coordinator.selectComputerUseBrowser)) {
-                        Text("Current").tag(ComputerUseBrowserBackend.current)
-                        Text(coordinator.computerUseBrowserSettings.openClawTitle)
-                            .tag(ComputerUseBrowserBackend.openClaw)
-                            .disabled(!coordinator.computerUseBrowserSettings.openClawSelectable)
-                    }
-                    .disabled(!coordinator.canConfigureComputerUse || applicationSnapshot != nil)
-                    .padding(.top, 10)
-                    note(coordinator.computerUseBrowserSettings.status)
-                }
     private var diagnostics: some View {
         Group {
             settingsGroup("Interaction diagnostics") {

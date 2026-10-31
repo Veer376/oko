@@ -70,7 +70,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         display = VoiceDisplay(
             phase: .preparing,
             warning: provider.presentation.preparing,
-            streaming: true
+            streaming: provider.presentation.streaming
         )
         if let problem = provider.configurationIssue {
             fail(id, problem.userMessage, reason: problem.traceFailure)

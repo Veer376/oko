@@ -441,6 +441,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard oldValue != selectedProvider else { return }
             reset()
             voiceController = nil
+            let previous = oldValue
+            Task { await localASRWarmRuntime.shutdownIfEngine(previous) }
             AppCoordinator.preferences.set(selectedProvider.rawValue, forKey: "transcriptionProvider")
         }
     }
@@ -498,7 +500,26 @@ final class AppCoordinator: NSObject, ObservableObject {
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
     private let localSpeech = LocalSpeechRuntime()
-    private let localTranscription = MoonshineRuntime()
+    private let localASRWarmRuntime = LocalASRWarmRuntime()
+    @Published private(set) var localLiveTranscription = AppCoordinator.preferences.bool(forKey: "localLiveTranscription")
+    func setLocalLiveTranscription(_ enabled: Bool) {
+        guard canChangeVoiceSettings, localLiveTranscription != enabled else { return }
+        localLiveTranscription = enabled
+        Self.preferences.set(enabled, forKey: "localLiveTranscription")
+        voiceController = nil
+        if !enabled { Task { await localASRWarmRuntime.shutdownIfIdle() } }
+    }
+    @Published private(set) var qwenVocabulary: String = AppCoordinator.preferences.string(forKey: "qwenVocabulary") ?? ""
+    func setQwenVocabulary(_ text: String) {
+        guard canChangeVoiceSettings else { return }
+        let bounded = String(text.prefix(2_000))
+        guard qwenVocabulary != bounded else { return }
+        qwenVocabulary = bounded
+        Self.preferences.set(bounded, forKey: "qwenVocabulary")
+        // The provider snapshots hints at construction. Rebuild it before the
+        // next recording; an earlier session must never retain stale hints.
+        if selectedProvider.supportsVocabulary { voiceController = nil }
+    }
     @Published private(set) var selectedKokoroVoice: KokoroVoice = KokoroVoice(
         rawValue: AppCoordinator.preferences.string(forKey: "kokoroVoice") ?? ""
     ) ?? .heart {
@@ -597,9 +618,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         let controller: any VoiceInteractionHandling
         switch selectedProvider {
-        case .moonshine:
+        case .parakeet, .qwen06, .qwen17:
             controller = StreamingVoiceController(
-                recorder: makeMicrophoneCapture(), provider: MoonshineProvider(runtime: localTranscription),
+                recorder: makeMicrophoneCapture(),
+                provider: LocalASRProvider(model: selectedProvider, vocabulary: qwenVocabulary,
+                                          live: localLiveTranscription, warmRuntime: localASRWarmRuntime),
                 publish: publish, onFinalTranscript: transcriptReady
             )
         case .gemini:
@@ -791,7 +814,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         recordingGesture = nil
         shortcut.resetHeldState()
         voice.cancel()
-        localTranscription.shutdown()
         stopSpeech()
         localSpeech.shutdown()
         audioDucking.reset()

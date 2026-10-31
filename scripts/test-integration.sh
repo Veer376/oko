@@ -41,8 +41,8 @@ if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" 
       ;;
     local-stt)
       flag=COMPANION_RUN_LOCAL_STT_TEST
-      suite=MoonshineLiveTests
-      echo "Opt-in cached Moonshine streaming test (file only; no microphone or speakers)."
+      suite=LocalASRProviderTests
+      echo "Local ASR provider tests (installed Parakeet/Qwen engines, synthetic fixture; no microphone)."
       ;;
     local-providers)
       flag=COMPANION_RUN_LOCAL_PROVIDERS_TEST
@@ -104,11 +104,6 @@ for configuration in plan["TestConfigurations"]:
     for target in configuration.get("TestTargets", []):
         target.setdefault("EnvironmentVariables", {})[flag] = "1"
         target.setdefault("TestingEnvironmentVariables", {})[flag] = "1"
-        if flag == "COMPANION_RUN_LOCAL_STT_TEST":
-            for name in ("COMPANION_MOONSHINE_MODEL", "COMPANION_MOONSHINE_WAV"):
-                if name in os.environ:
-                    target["EnvironmentVariables"][name] = os.environ[name]
-                    target["TestingEnvironmentVariables"][name] = os.environ[name]
 with open(destination, "wb") as handle:
     plistlib.dump(plan, handle)
 PY
@@ -130,7 +125,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests CompanionInstructionTests CompanionIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseBrowserSettingsTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests MoonshineConfigurationTests MoonshineTranscriptTests MoonshineRuntimeTests MoonshineVoiceTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests KokoroSentenceTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests CompanionInstructionTests CompanionIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseBrowserSettingsTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests LocalASRProviderTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests KokoroSentenceTests LocalSpeechRuntimeTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi
@@ -143,5 +138,4 @@ fi
 
 if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 -B -m unittest discover -s Tests -p "test_*worker.py"
-  python3 -B -m unittest discover -s Tests -p "test_moonshine_setup.py"
 fi

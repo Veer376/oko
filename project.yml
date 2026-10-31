@@ -7,9 +7,6 @@ packages:
     path: Packages/AudioDucking
   MVCIsland:
     path: Packages/MVCIsland
-  Moonshine:
-    url: https://github.com/moonshine-ai/moonshine-swift
-    exactVersion: 0.1.5
   MarkdownUI:
     url: https://github.com/gonzalezreal/swift-markdown-ui
     exactVersion: 2.4.1
@@ -42,8 +39,6 @@ targets:
         product: MVCIslandUI
       - package: MVCIsland
         product: MVCIslandCore
-      - package: Moonshine
-        product: MoonshineVoice
       - package: MarkdownUI
         product: MarkdownUI
       - package: CMark
