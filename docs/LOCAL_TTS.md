@@ -19,3 +19,9 @@ Phonon 31M runs through the pinned FluidAudio / Core ML Swift package, on-device
 `scripts/test-integration.sh local-phonon` tests the actual installed worker via Swift, including two voices, streamed PCM and process teardown. It discards PCM instead of using speakers and does not contact a paid TTS service. `automated` covers protocol, cancellation, and coordinator behavior without real synthesis. Signed-app playback and microphone/device interactions still need separate user-level acceptance.
 
 This development setup is per-Mac; packaging Core ML model assets for distribution is separate launch work.
+
+## ElevenLabs account and voice settings
+
+Settings > Voice > Spoken responses offers the account's selectable ElevenLabs voices when ElevenLabs is selected. Phonon remains restricted to Default and Zoey. The ElevenLabs model remains `eleven_flash_v2_5` with the existing WebSocket streaming path.
+
+The shared Settings > APIs page contains the ElevenLabs account and existing Codex-compatible API connections. ElevenLabs credentials are managed independently from model API connection credentials but use the same macOS Keychain mechanism. The voice list uses authenticated, paginated GET /v2/voices requests; these are metadata requests, not speech generation. Voice IDs are stored in local preferences; API-key contents are never persisted there. An existing development key is imported only once, and subsequent deletion does not silently recover it from the old configuration. Removing the key disables ElevenLabs speech without affecting Phonon. Key changes and deletions terminate any active ElevenLabs speech.

@@ -19,6 +19,7 @@ enum CompanionAppearance: String, CaseIterable, Identifiable {
 struct CompanionSettingsView: View {
     @ObservedObject var coordinator: AppCoordinator
     @State private var section = Section.general
+    @State private var showElevenLabsKeyEditor = false
     @State private var permissions: SettingsPermissionState
     private let permissionSnapshot: SettingsPermissionState?
     private let applicationSnapshot: [String]?
@@ -32,13 +33,13 @@ struct CompanionSettingsView: View {
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
     enum Section: String, CaseIterable {
-        case general = "General", voice = "Voice", access = "Access", developer = "Developer", diagnostics = "Diagnostics"
+        case general = "General", voice = "Voice", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
         var symbol: String {
             switch self {
             case .general: "slider.horizontal.3"
             case .voice: "waveform"
             case .access: "checkmark.shield"
-            case .developer: "curlybraces"
+            case .developer: "key.horizontal"
             case .diagnostics: "waveform.path.ecg"
             }
         }
@@ -73,6 +74,15 @@ struct CompanionSettingsView: View {
             coordinator.refreshComputerUseBrowserSettings()
         }
         .onChange(of: coordinator.preferredSettingsSection) { _, value in section = value }
+        .onChange(of: coordinator.selectedSpeechProvider) { _, value in
+            if value == .elevenLabs && !coordinator.elevenLabsAccount.hasKey {
+                showElevenLabsKeyEditor = true
+            }
+        }
+        .sheet(isPresented: $showElevenLabsKeyEditor) {
+            ElevenLabsKeyEditor(account: coordinator.elevenLabsAccount,
+                                onSaved: coordinator.selectedElevenLabsVoiceChanged)
+        }
     }
     @ViewBuilder private func navigation(horizontal: Bool, compactSidebar: Bool = false) -> some View {
         if horizontal {
@@ -106,7 +116,15 @@ struct CompanionSettingsView: View {
                 case .general: general
                 case .voice: voice
                 case .access: access
-                case .developer: APIConnectionsSettings(store: coordinator.apiConnections, changesPending: coordinator.apiConfigurationPending)
+                case .developer:
+                    VStack(alignment: .leading, spacing: 20) {
+                        ElevenLabsAPISettings(account: coordinator.elevenLabsAccount,
+                            openEditor: { showElevenLabsKeyEditor = true },
+                            onRemoval: coordinator.selectedElevenLabsVoiceChanged)
+                        Divider()
+                        APIConnectionsSettings(store: coordinator.apiConnections,
+                                               changesPending: coordinator.apiConfigurationPending)
+                    }
                 case .diagnostics: diagnostics
                 }
             }
@@ -207,7 +225,7 @@ struct CompanionSettingsView: View {
             return id + " · Current Codex model"
         case .external(let name):
             if name.hasPrefix("api:") { return coordinator.codexModelLabel }
-            if name.hasPrefix("cliproxyapi:") { return "Previous API connection · Configure in Developer" }
+            if name.hasPrefix("cliproxyapi:") { return "Previous API connection · Configure in APIs" }
             return name + (coordinator.localCodexModels.contains(where: { $0.name == name }) ? " · Ollama" : " · Unavailable")
         }
     }
@@ -236,7 +254,7 @@ struct CompanionSettingsView: View {
             }
             if let selected = coordinator.selectedCodexModel,
                !(APIConnection.parseSelection(selected).map { id, model in coordinator.apiConnections.connections.contains { $0.id == id && $0.enabled && $0.models.contains { $0.id == model && $0.enabled } } } ?? coordinator.localCodexModels.contains { $0.name == selected }) {
-                Text(selected.hasPrefix("cliproxyapi:") ? "Previous API connection · Configure in Developer" : "Selected model · Unavailable")
+                Text(selected.hasPrefix("cliproxyapi:") ? "Previous API connection · Configure in APIs" : "Selected model · Unavailable")
                     .tag(CodexModelSelection.external(selected)).disabled(true)
             }
             SwiftUI.Section("Ollama") {
@@ -324,6 +342,13 @@ struct CompanionSettingsView: View {
                             ForEach(PhononVoice.allCases) { Text($0.title).tag($0) }
                         }.disabled(!coordinator.canChangeVoiceSettings)
                     }
+                }
+                if coordinator.selectedSpeechProvider == .elevenLabs {
+                    ElevenLabsVoiceSettings(
+                        account: coordinator.elevenLabsAccount,
+                        canChange: coordinator.canChangeVoiceSettings,
+                        onVoiceChange: coordinator.selectedElevenLabsVoiceChanged,
+                        onManageKey: { showElevenLabsKeyEditor = true })
                 }
                 note("Voice requests speak automatically. Typed requests stay silent until you choose Speak.")
                 note(coordinator.selectedSpeechProvider == .phonon

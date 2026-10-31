@@ -380,6 +380,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     func selectTranscriptionProvider(_ value: VoiceProviderChoice) { if canChangeVoiceSettings { selectedProvider = value } }
     func selectSpeechProvider(_ value: SpeechProviderChoice) { if canChangeVoiceSettings { selectedSpeechProvider = value } }
     func selectPhononVoice(_ value: PhononVoice) { if canChangeVoiceSettings { selectedPhononVoice = value } }
+    func selectedElevenLabsVoiceChanged() {
+        if selectedSpeechProvider == .elevenLabs { stopSpeech() }
+    }
     private var playingMessageID: String? {
         switch narrationPolicy.target {
         case .manual(let id): return id
@@ -537,11 +540,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             AppCoordinator.preferences.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
         }
     }
+    let elevenLabsAccount = ElevenLabsAccount()
     private lazy var speech = SpeechCoordinator(
         makeProvider: { [unowned self] in
             switch selectedSpeechProvider {
             case .phonon: PhononSpeechProvider(voice: selectedPhononVoice)
-            case .elevenLabs: ElevenLabsSpeechProvider()
+            case .elevenLabs: ElevenLabsSpeechProvider(configuration: elevenLabsAccount.configuration())
             }
         },
         makePlayer: { [weak self] onPlaying, onFailure in
