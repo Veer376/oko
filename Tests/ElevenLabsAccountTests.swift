@@ -3,9 +3,29 @@ import XCTest
 
 private final class MockElevenLabsSecrets: ElevenLabsSecretStorage {
     var key: String?
-    func readKey() throws -> String? { key }
+    var readCount = 0
+    func readKey() throws -> String? {
+        readCount += 1
+        return key
+    }
     func saveKey(_ value: String) throws { key = value }
     func deleteKey() throws { key = nil }
+}
+
+private final class MockElevenLabsVoicesURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let response = HTTPURLResponse(url: request.url!, statusCode: 200,
+                                       httpVersion: "HTTP/1.1", headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data("""
+        {"voices":[{"voice_id":"voice_A","name":"Example Voice"}],
+         "has_more":false,"next_page_token":null}
+        """.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
 }
 
 @MainActor
@@ -20,6 +40,7 @@ final class ElevenLabsAccountTests: XCTestCase {
                                         developmentKey: { importedKey })
         XCTAssertEqual(secrets.key, importedKey)
         XCTAssertTrue(account.hasKey)
+        XCTAssertEqual(secrets.readCount, 1, "Startup must not read Keychain twice")
         account.selectVoice("voice-ABC_123")
         XCTAssertEqual(account.configuration()?.voiceID, "voice-ABC_123")
         XCTAssertEqual(defaults.string(forKey: "elevenLabsSelectedVoiceID"), "voice-ABC_123")
@@ -34,6 +55,40 @@ final class ElevenLabsAccountTests: XCTestCase {
                                          developmentKey: { importedKey })
         XCTAssertFalse(reopened.hasKey)
         XCTAssertEqual(reopened.selectedVoiceID, "voice-ABC_123")
+        XCTAssertEqual(secrets.readCount, 2, "A new account may read Keychain once")
+    }
+
+    func testSpeechAndVoiceRefreshNeverReopenKeychainWithinSession() async throws {
+        let secrets = MockElevenLabsSecrets()
+        secrets.key = "secure-test-credential-1234"
+        let suite = "test.elevenlabs.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: "elevenLabsKeyMigrationAttempted")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockElevenLabsVoicesURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+
+        let account = ElevenLabsAccount(storage: secrets, preferences: defaults,
+                                        session: session, developmentKey: { nil })
+        XCTAssertEqual(secrets.readCount, 1)
+        for _ in 0..<30 {
+            XCTAssertEqual(account.configuration()?.apiKey, "secure-test-credential-1234")
+        }
+        await account.refreshVoices()
+        XCTAssertEqual(account.voices.map(\.name), ["Example Voice"])
+        XCTAssertEqual(secrets.readCount, 1, "Synthesis and voice discovery must reuse session secret")
+
+        try account.saveKey("replacement-test-credential-1234")
+        XCTAssertEqual(account.configuration()?.apiKey, "replacement-test-credential-1234")
+        await account.refreshVoices()
+        XCTAssertEqual(secrets.readCount, 1, "Replacing a key must update the cache, not read it")
+
+        try account.removeKey()
+        XCTAssertNil(account.configuration())
+        await account.refreshVoices()
+        XCTAssertEqual(secrets.readCount, 1, "Removing a key must evict the in-memory credential")
     }
 
     func testBadKeyDoesNotOverwriteSavedCredential() throws {

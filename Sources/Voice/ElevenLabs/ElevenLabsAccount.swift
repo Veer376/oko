@@ -15,7 +15,7 @@ enum ElevenLabsAccountError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .keychain: "Could not update the API key in macOS Keychain."
+        case .keychain: "Could not access the API key in macOS Keychain."
         case .invalidKey: "Enter a valid ElevenLabs API key."
         case .unauthorized: "ElevenLabs rejected the API key. Check its permissions and try again."
         case .network: "Could not reach ElevenLabs. Your saved key has not been changed."
@@ -90,6 +90,10 @@ final class ElevenLabsAccount: ObservableObject {
     private let voicePreference = "elevenLabsSelectedVoiceID"
     private let migrationFlag = "elevenLabsKeyMigrationAttempted"
     private var credentialRevision = 0
+    // Keychain access may show a macOS authorization dialog. Read once per
+    // Companion session, not on every speech request or voice-list refresh.
+    // This value is memory-only; Keychain remains the durable secret store.
+    private var sessionKey: String?
 
     init(storage: any ElevenLabsSecretStorage = ElevenLabsKeychain(),
          preferences: UserDefaults = .standard, session: URLSession = .shared,
@@ -104,22 +108,25 @@ final class ElevenLabsAccount: ObservableObject {
         // migrated (or explicitly removed), Keychain is authoritative: deleting
         // the key must not silently re-enable the old environment variable.
         do {
+            var key = try storage.readKey()
             if !preferences.bool(forKey: migrationFlag) {
-                if try storage.readKey() == nil,
+                if key == nil,
                    let previous = developmentKey(),
                    !previous.isEmpty {
                     try storage.saveKey(previous)
+                    key = previous
                 }
                 preferences.set(true, forKey: migrationFlag)
             }
-            hasKey = try storage.readKey() != nil
+            sessionKey = key
+            hasKey = key != nil
         } catch {
             message = ElevenLabsAccountError.keychain.localizedDescription
         }
     }
 
     func configuration() -> ElevenLabsSpeechConfiguration? {
-        guard let key = try? storage.readKey(), !key.isEmpty else { return nil }
+        guard let key = sessionKey, !key.isEmpty else { return nil }
         return ElevenLabsSpeechConfiguration(apiKey: key, voiceID: selectedVoiceID,
                                              modelID: "eleven_flash_v2_5")
     }
@@ -131,6 +138,7 @@ final class ElevenLabsAccount: ObservableObject {
             throw ElevenLabsAccountError.invalidKey
         }
         try storage.saveKey(key)
+        sessionKey = key
         preferences.set(true, forKey: migrationFlag)
         credentialRevision += 1
         loadingVoices = false
@@ -141,6 +149,7 @@ final class ElevenLabsAccount: ObservableObject {
 
     func removeKey() throws {
         try storage.deleteKey()
+        sessionKey = nil
         preferences.set(true, forKey: migrationFlag)
         credentialRevision += 1
         loadingVoices = false
@@ -175,7 +184,7 @@ final class ElevenLabsAccount: ObservableObject {
 
     func refreshVoices() async {
         guard !loadingVoices else { return }
-        guard let key = try? storage.readKey(), !key.isEmpty else {
+        guard let key = sessionKey, !key.isEmpty else {
             message = "Add an ElevenLabs API key to load your voices."
             return
         }
