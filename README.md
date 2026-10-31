@@ -18,7 +18,7 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [Roadmap](docs/ROADMAP.md)
 - [Test plan](docs/TEST_PLAN.md)
 - [Integration tests and native Mac acceptance checklist](docs/INTEGRATION_TESTING.md)
-- [Experimental local streaming speech (Chatterbox Turbo 4-bit)](docs/LOCAL_TTS.md)
+- [Speech synthesis status and Phonon handoff](docs/LOCAL_TTS.md)
 - [M2.5 streaming spoken responses (ElevenLabs)](docs/M2_5_STREAMING_SPEECH.md)
 - [Shared spoken-text formatting and streaming limits](docs/SPEECH_TEXT_FORMATTING.md)
 - [Voice capture and transcription recovery diagnostics](docs/VOICE_RELIABILITY.md)
@@ -63,7 +63,7 @@ System appearance is the default, with explicit Light/Dark choices. Portable val
 
 ### Voice and reasoning
 
-The source supports Gemini Live, Groq Whisper and cached local Moonshine transcription. No automatic provider fallback is introduced. Existing speech providers and retirement/cancellation policies are retained. Local speech requires its existing runtime and model cache; this redesign adds no provisioning. See [local STT](docs/LOCAL_STT.md), [local TTS](docs/LOCAL_TTS.md) and [speech reliability](docs/VOICE_RELIABILITY.md).
+The source supports Gemini Live, Groq Whisper and local Parakeet Ultra / Qwen3-ASR transcription. ElevenLabs is temporarily the only TTS provider: earlier Chatterbox/Kokoro synthesis implementations have been removed while the native Phonon 31M integration awaits review. The speech coordinator, text formatting and PCM playback remain in place. See [local STT](docs/LOCAL_STT.md), [TTS status](docs/LOCAL_TTS.md) and [speech reliability](docs/VOICE_RELIABILITY.md).
 
 Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/PERMISSIONS_IMPLEMENTATION.md). Native Codex uses Companion's own home/login. [API Connections](docs/API_CONNECTIONS.md) in Settings → Developer offer OpenAI, Groq and Custom presets with their own authentication. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
 

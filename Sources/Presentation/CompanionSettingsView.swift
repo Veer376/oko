@@ -317,16 +317,8 @@ struct CompanionSettingsView: View {
                     }
                         .disabled(!coordinator.canChangeVoiceSettings)
                 }
-                if coordinator.selectedSpeechProvider == .kokoro {
-                    row("Voice") {
-                        choiceMenu("Voice", title: coordinator.selectedKokoroVoice.title, selection: Binding(get: { coordinator.selectedKokoroVoice }, set: coordinator.selectVoice)) {
-                            ForEach(KokoroVoice.allCases) { Text($0.title).tag($0) }
-                        }
-                            .disabled(!coordinator.canChangeVoiceSettings)
-                    }
-                }
                 note("Voice requests speak automatically. Typed requests stay silent until you choose Speak.")
-                note("Local providers use their existing runtime and cached model.")
+                note("ElevenLabs is the only speech provider during local TTS cleanup. Native Phonon integration is pending review.")
                 if let warning = coordinator.speechWarning { note(warning, warning: true) }
                 if !coordinator.canChangeVoiceSettings { note("Finish or stop current work before changing voice providers.") }
             }

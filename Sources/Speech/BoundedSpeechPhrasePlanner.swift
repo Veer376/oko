@@ -4,8 +4,8 @@ import Foundation
 /// Markdown and source-token stability belong to SpokenResponseFormatter; this
 /// owner only chooses inference-sized sentence/clause boundaries.
 struct BoundedSpeechPhrasePlanner {
-    /// Kokoro owns its phoneme budget. This mode never manufactures a clause
-    /// or length-based cut; other local providers retain their bounded policy.
+    /// Complete-sentence providers own their own inference limits; never manufacture a clause
+    /// or length-based cut; bounded clauses remain available for future providers.
     let sentencesOnly: Bool
     init(sentencesOnly: Bool = false) { self.sentencesOnly = sentencesOnly }
     static let maximumScalars = 120

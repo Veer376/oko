@@ -16,8 +16,8 @@ Initial product hypothesis: **a push-to-talk Mac assistant that understands the 
 
 | Area | Current evidence | Consequence |
 | --- | --- | --- |
-| STT | `VoiceProviderChoice` offers Gemini Live and Groq; both are network providers. No local STT provider is wired into this checkout. | Local STT is implementation work, not just a packaging check. An experiment elsewhere is not the app's active path. |
-| TTS | Local Chatterbox/MLX worker, bounded phrases/backpressure, cancellation and 30-second idle retirement exist. Python/model paths are development-specific. | Preserve the lifecycle work; establish quality, resource limits and a distributable runtime. |
+| STT | Local Parakeet Ultra and Qwen3-ASR (0.6B/1.7B) are available alongside Gemini Live and Groq. | Verify signed app/device paths separately from automated fixtures. |
+| TTS | ElevenLabs only in the current source; legacy local Kokoro/Chatterbox providers were removed. Phonon 31M is benchmarked, not integrated. | Review the TTS source boundary, then implement native Phonon streaming without restoring Python providers. |
 | Reported speech/RAM problems | User reports unnatural transcription and more than 1 GB RAM. Existing TTS experiments separately documented substantial model footprint. | Diagnose transcript accuracy, response wording and voice pronunciation separately. Measure app plus child workers; the report does not establish an STT leak. |
 | Agent | Persistent Codex client, app-owned login/home, conversations, queue and Stop exist. Runtime defaults to full access and approval policy `never`. | Another login service is not automatically needed. Safe project access and interactive approvals remain work. |
 | Computer use | Separate signed helper/MCP integration, saved app scope, expiry renewal, retryable cleanup and structured failures are implemented. | Extend the existing system. Current installed GUI Force Stop/Reconnect and broader native acceptance still need evidence. |

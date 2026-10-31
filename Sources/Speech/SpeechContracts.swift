@@ -1,14 +1,11 @@
 import Foundation
 
 enum SpeechProviderChoice: String, CaseIterable, Identifiable, Sendable {
-    case elevenLabs, chatterbox, kokoro, chatterboxNano
+    case elevenLabs
     var id: String { rawValue }
     var title: String {
         switch self {
         case .elevenLabs: "ElevenLabs"
-        case .chatterbox: "Chatterbox 4-bit · experimental"
-        case .kokoro: "Kokoro BF16 · experimental"
-        case .chatterboxNano: "Chatterbox Nano CPU · experimental"
         }
     }
 }
@@ -20,9 +17,6 @@ enum SpeechFailure: Error, Equatable {
     case playback
     case timedOut
     case backlog
-    case localNotConfigured
-    case localSynthesis
-    case localSentenceTooLong
 
     var userMessage: String {
         switch self {
@@ -31,9 +25,6 @@ enum SpeechFailure: Error, Equatable {
         case .invalidAudio: "Speech service returned invalid audio. The text answer is still available."
         case .playback: "Audio output is unavailable. The text answer is still available."
         case .timedOut: "Speech timed out. The text answer is still available."
-        case .localNotConfigured: "Local speech is unavailable. Check the selected provider's Python runtime and cached model."
-        case .localSynthesis: "Local speech synthesis failed. The text answer is still available."
-        case .localSentenceTooLong: "A sentence exceeds the selected speech model's capacity. Speech stopped without splitting it. The full text is available."
         case .backlog: "Speech could not keep up. The text answer is still available."
         }
     }

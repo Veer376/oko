@@ -7,9 +7,9 @@ final class CompanionInstructionTests: XCTestCase {
     func testOnlyShortcutRecordingWithClosedConversationUsesVoicePersona() {
         for shortcut in [false, true] {
             for visible in [false, true] {
-                let context = CompanionInstructionContext.recording(shortcut: shortcut, panelVisible: visible, speechProvider: .kokoro)
+                let context = CompanionInstructionContext.recording(shortcut: shortcut, panelVisible: visible, speechProvider: .elevenLabs)
                 XCTAssertEqual(context.responseMode, shortcut && !visible ? .voiceAssistant : .conversation)
-                XCTAssertEqual(context.speechProvider, .kokoro)
+                XCTAssertEqual(context.speechProvider, .elevenLabs)
             }
         }
     }
@@ -33,13 +33,13 @@ final class CompanionInstructionTests: XCTestCase {
 
     func testRecordingBindingFreezesContextAndRejectsWrongOrCancelledCallbacks() {
         let binding = RecordingContextBinding(), recording = UUID(), invocation = UUID()
-        var context = CompanionInstructionContext.recording(shortcut: true, panelVisible: false, speechProvider: .chatterbox)
+        var context = CompanionInstructionContext.recording(shortcut: true, panelVisible: false, speechProvider: .elevenLabs)
         binding.bind(recording, invocationID: invocation, context: nil, trace: nil, instructions: context)
-        context.responseMode = .conversation; context.speechProvider = .kokoro
+        context.responseMode = .conversation; context.speechProvider = nil
         XCTAssertNil(binding.take(UUID()))
         let accepted = binding.take(recording)
         XCTAssertEqual(accepted?.instructions.responseMode, .voiceAssistant)
-        XCTAssertEqual(accepted?.instructions.speechProvider, .chatterbox)
+        XCTAssertEqual(accepted?.instructions.speechProvider, .elevenLabs)
         XCTAssertNil(binding.take(recording))
         binding.bind(recording, invocationID: invocation, context: nil, trace: nil, instructions: context)
         binding.cancel(); XCTAssertNil(binding.take(recording))

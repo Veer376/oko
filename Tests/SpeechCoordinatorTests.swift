@@ -796,8 +796,6 @@ final class SpeechCoordinatorTests: XCTestCase {
         await wait { setup.provider.sessions.count == 2 && setup.provider.sessions[1].finishCount == 1 }
         XCTAssertEqual(setup.provider.sessions[1].messages.map(\.text).joined(separator: " "), "Hello chuckle welcome.")
         setup.speech.cancel()
-        XCTAssertTrue(NanoSpeechProvider(runtime: LocalSpeechRuntime()).supportedTextTags.contains("[chuckle]"))
-        XCTAssertTrue(KokoroSpeechProvider(voice: .heart, runtime: LocalSpeechRuntime()).supportedTextTags.isEmpty)
     }
 
     func testProviderFailureDoesNotBecomeCodexFailure() async {

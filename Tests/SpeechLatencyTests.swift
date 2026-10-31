@@ -19,47 +19,6 @@ final class SpeechLatencyTests: XCTestCase {
         }
         XCTFail("Condition did not become true")
     }
-    func testFirstPhraseMilestonesAreOrderedCorrelatedAndContentFree() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
-        try Data().write(to: root.appendingPathComponent("model.safetensors"))
-        let store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
-        let runtime = LocalSpeechRuntime(diagnostics: store)
-        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/local_tts_worker.py")
-        let configuration = LocalSpeechConfiguration(python: URL(fileURLWithPath: "/usr/bin/python3"), script: fixture, model: root)
-        let provider = LocalSpeechProvider(configuration: configuration, runtime: runtime)
-        var packets = 0
-        let speech = SpeechCoordinator(makeProvider: { provider }, makePlayer: { playing, _ in
-            LatencyPlayer(onPlaying: playing, onPacket: { packets += 1 })
-        }, onPlaying: { _ in }, onWarning: { warning in XCTAssertNil(warning) }, diagnostics: store)
-        let context = store.context(interaction: UUID(), conversation: UUID())
-        speech.begin(context: context, preload: true)
-        // Enough stable text for the earlier first cut, but not the old 240-scalar threshold.
-        let answer = String(repeating: "word ", count: 33)
-        speech.receive(delta: answer)
-        await wait { packets == 2 }
-        XCTAssertEqual(runtime.launches, 1)
-        speech.complete(finalText: answer)
-        await wait { !speech.isBusy }
-        runtime.shutdown(); await runtime.waitForShutdown(); await store.flush()
-        let rows = try records(store.directory)
-        let names = ["speechFirstPhraseReady", "speechFirstPhraseSendStarted", "localSpeechFirstRequestStarted",
-                     "localSpeechFirstInferenceDispatchStarted", "localSpeechFirstPacketReceived", "speechFirstAudio", "playbackStarted"]
-        let milestones = rows.filter { names.contains($0.event) }
-        XCTAssertEqual(milestones.map(\.event), names)
-        XCTAssertEqual(Set(milestones.compactMap { $0.context.playbackID }).count, 1)
-        XCTAssertTrue(milestones.allSatisfy { $0.context.interactionID == context.interactionID })
-        let inference = try XCTUnwrap(rows.first { $0.event == "localSpeechFirstInferenceDispatchStarted" })
-        let audio = try XCTUnwrap(rows.first { $0.event == "localSpeechFirstPacketReceived" })
-        XCTAssertNotNil(inference.context.connectionID); XCTAssertNotNil(inference.context.rpcID)
-        XCTAssertEqual(inference.context, audio.context)
-        XCTAssertEqual(rows.filter { $0.event == "speechPreparationCompleted" }.count, 1)
-        let encoded = try JSONEncoder().encode(milestones)
-        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("word"))
-        XCTAssertEqual(store.health.droppedRecords, 0)
-        XCTAssertFalse(runtime.hasWorker)
-    }
     func testCancelledPreparationCannotEmitLateReadyOrDispatchMilestones() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let store = DiagnosticStore(directory: root)

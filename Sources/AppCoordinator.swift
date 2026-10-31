@@ -379,7 +379,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     var canStopCurrentInteraction: Bool { isInteractionActive || voiceSubmissionTask != nil }
     func selectTranscriptionProvider(_ value: VoiceProviderChoice) { if canChangeVoiceSettings { selectedProvider = value } }
     func selectSpeechProvider(_ value: SpeechProviderChoice) { if canChangeVoiceSettings { selectedSpeechProvider = value } }
-    func selectVoice(_ value: KokoroVoice) { if canChangeVoiceSettings { selectedKokoroVoice = value } }
     private var playingMessageID: String? {
         switch narrationPolicy.target {
         case .manual(let id): return id
@@ -499,7 +498,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
-    private let localSpeech = LocalSpeechRuntime()
     private let localASRWarmRuntime = LocalASRWarmRuntime()
     @Published private(set) var localLiveTranscription = AppCoordinator.preferences.bool(forKey: "localLiveTranscription")
     func setLocalLiveTranscription(_ enabled: Bool) {
@@ -520,30 +518,18 @@ final class AppCoordinator: NSObject, ObservableObject {
         // next recording; an earlier session must never retain stale hints.
         if selectedProvider.supportsVocabulary { voiceController = nil }
     }
-    @Published private(set) var selectedKokoroVoice: KokoroVoice = KokoroVoice(
-        rawValue: AppCoordinator.preferences.string(forKey: "kokoroVoice") ?? ""
-    ) ?? .heart {
-        didSet {
-            guard oldValue != selectedKokoroVoice else { return }
-            if selectedSpeechProvider == .kokoro { stopSpeech(); localSpeech.shutdown() }
-            AppCoordinator.preferences.set(selectedKokoroVoice.rawValue, forKey: "kokoroVoice")
-        }
-    }
     @Published private(set) var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
         rawValue: AppCoordinator.preferences.string(forKey: "speechProvider") ?? ""
-    ) ?? .chatterbox {
+    ) ?? .elevenLabs {
         didSet {
             guard oldValue != selectedSpeechProvider else { return }
-            stopSpeech(); localSpeech.shutdown()
+            stopSpeech()
             AppCoordinator.preferences.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
         }
     }
     private lazy var speech = SpeechCoordinator(
         makeProvider: { [unowned self] in
             switch selectedSpeechProvider {
-            case .chatterbox: ChatterboxSpeechProvider(runtime: localSpeech)
-            case .kokoro: KokoroSpeechProvider(voice: selectedKokoroVoice, runtime: localSpeech)
-            case .chatterboxNano: NanoSpeechProvider(runtime: localSpeech)
             case .elevenLabs: ElevenLabsSpeechProvider()
             }
         },
@@ -815,7 +801,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
-        localSpeech.shutdown()
         audioDucking.reset()
         agent.resetRuntime()
         agent.dismiss()
@@ -1086,7 +1071,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
-        Task { await audioDucking.shutdown(); await localSpeech.waitForShutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
+        Task { await audioDucking.shutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
     }
 
     func toggleExpandedResponse() {

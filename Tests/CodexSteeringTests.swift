@@ -6,7 +6,7 @@ import XCTest
 final class CodexSteeringTests: XCTestCase {
     func testSteeringKeepsEachAcceptedInstructionContext() async throws {
         let worker = SteeringWorker(), agent = session(worker)
-        let voice = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: .kokoro)
+        let voice = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: .elevenLabs)
         agent.submit("A")
         await wait { worker.started == 1 }
         agent.submit("Voice direction", instructions: voice)
