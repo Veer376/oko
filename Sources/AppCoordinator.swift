@@ -379,6 +379,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     var canStopCurrentInteraction: Bool { isInteractionActive || voiceSubmissionTask != nil }
     func selectTranscriptionProvider(_ value: VoiceProviderChoice) { if canChangeVoiceSettings { selectedProvider = value } }
     func selectSpeechProvider(_ value: SpeechProviderChoice) { if canChangeVoiceSettings { selectedSpeechProvider = value } }
+    func selectPhononVoice(_ value: PhononVoice) { if canChangeVoiceSettings { selectedPhononVoice = value } }
     private var playingMessageID: String? {
         switch narrationPolicy.target {
         case .manual(let id): return id
@@ -518,9 +519,18 @@ final class AppCoordinator: NSObject, ObservableObject {
         // next recording; an earlier session must never retain stale hints.
         if selectedProvider.supportsVocabulary { voiceController = nil }
     }
+    @Published private(set) var selectedPhononVoice: PhononVoice = PhononVoice(
+        rawValue: AppCoordinator.preferences.string(forKey: "phononVoice") ?? ""
+    ) ?? .standard {
+        didSet {
+            guard oldValue != selectedPhononVoice else { return }
+            if selectedSpeechProvider == .phonon { stopSpeech() }
+            AppCoordinator.preferences.set(selectedPhononVoice.rawValue, forKey: "phononVoice")
+        }
+    }
     @Published private(set) var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
         rawValue: AppCoordinator.preferences.string(forKey: "speechProvider") ?? ""
-    ) ?? .elevenLabs {
+    ) ?? .phonon {
         didSet {
             guard oldValue != selectedSpeechProvider else { return }
             stopSpeech()
@@ -530,6 +540,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var speech = SpeechCoordinator(
         makeProvider: { [unowned self] in
             switch selectedSpeechProvider {
+            case .phonon: PhononSpeechProvider(voice: selectedPhononVoice)
             case .elevenLabs: ElevenLabsSpeechProvider()
             }
         },

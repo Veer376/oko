@@ -84,7 +84,7 @@ enum CompanionInstructions {
     /// matching speech/text rendering contract; a model prompt alone is insufficient.
     private static func speechSections(for provider: SpeechProviderChoice) -> [Section] {
         switch provider {
-        case .elevenLabs: []
+        case .phonon, .elevenLabs: []
         }
     }
 

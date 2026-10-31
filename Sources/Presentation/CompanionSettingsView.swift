@@ -317,8 +317,18 @@ struct CompanionSettingsView: View {
                     }
                         .disabled(!coordinator.canChangeVoiceSettings)
                 }
+                if coordinator.selectedSpeechProvider == .phonon {
+                    row("Voice") {
+                        choiceMenu("Phonon voice", title: coordinator.selectedPhononVoice.title,
+                                   selection: Binding(get: { coordinator.selectedPhononVoice }, set: coordinator.selectPhononVoice)) {
+                            ForEach(PhononVoice.allCases) { Text($0.title).tag($0) }
+                        }.disabled(!coordinator.canChangeVoiceSettings)
+                    }
+                }
                 note("Voice requests speak automatically. Typed requests stay silent until you choose Speak.")
-                note("ElevenLabs is the only speech provider during local TTS cleanup. Native Phonon integration is pending review.")
+                note(coordinator.selectedSpeechProvider == .phonon
+                     ? "Phonon runs locally using Core ML. Default and Zoey voices do not send speech text to a service."
+                     : "ElevenLabs sends speech text to its service; existing credentials are required.")
                 if let warning = coordinator.speechWarning { note(warning, warning: true) }
                 if !coordinator.canChangeVoiceSettings { note("Finish or stop current work before changing voice providers.") }
             }

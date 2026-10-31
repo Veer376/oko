@@ -1,13 +1,21 @@
-# Speech synthesis provider status — 31 October 2026
+# Phonon 31M — native speech synthesis
 
-The source tree currently retains **ElevenLabs** as its only TTS provider. Chatterbox Turbo, Chatterbox Nano and Kokoro Python/MLX adapters, local subprocess runtime, bundled workers, provisioning scripts, and obsolete model-specific tests have been removed. No local TTS model is selectable in this source revision.
+Phonon 31M runs through the pinned FluidAudio / Core ML Swift package, on-device. Companion supports two voices: **Default** (the Phonon engine default) and **Zoey** (`en_us_Zoey`). ElevenLabs remains selectable for comparisons. Legacy Python Kokoro, Chatterbox Turbo, and Nano providers are retired.
 
-**Phonon 31M is not integrated yet.** Its native Swift/Core ML implementation and voice choices (including Default and Zoey) are pending source review and explicit authorization. Do not treat downloaded benchmark assets as a deployed provider.
+## Ownership and behavior
 
-The shared speech coordinator, text formatter, segmentation policies, PCM playback, audio ducking, cancellation/diagnostics and ElevenLabs provider remain available. Microphone capture and STT (Parakeet Ultra, Qwen3-ASR, Gemini and Groq) are separate and unchanged by this cleanup.
+- `Sources/Voice/Phonon/PhononSpeechProvider.swift` implements the existing `SpeechStreamingProvider` / `SpeechTextSession` contracts. The existing `SpeechCoordinator`, `SpokenResponseFormatter`, sentence segmentation, `StreamingPCMPlayer`, audio ducking and cancellation stay in place.
+- `scripts/voice/ParakeetWorker/Sources/CompanionPhononWorker/main.swift` is a separate native Swift process, sharing the **pinned FluidAudio dependency** with the Parakeet STT worker, but not its inference instance. One loaded Core ML Phonon manager handles successive sentences of one speech turn.
+- Companion sends bounded `{id,text,voice}` JSON-line requests to the child process. The child streams 24 kHz mono PCM16 in 80 ms frames, with matching IDs and terminal `done`/`error` events. Bytes are delivered incrementally through the app's existing player, without WAV files, microphone use or speech-content logging.
+- The model loads on `prepare` (during automatic narration preparation) or first `send` (manual Speak). Neither `connect` nor a silent/typed request initializes the model. Stop, a new speech turn, reset, or normal playback drain terminates the worker and releases process-owned memory. No warm worker is retained across turns; cached startup avoids persistent model memory.
+- A 25-second startup timeout and a 60-second **no-progress** inference timeout bound stalls. A missing model or worker reports a local speech error and leaves the text answer available. The app checks cached assets before starting a worker; it does not silently switch to ElevenLabs.
 
-Previously stored `speechProvider` preferences naming a retired local model now resolve to `elevenLabs` when this source revision runs; no new key or credential is created. Spoken responses require the existing ElevenLabs credentials. Voice input and text replies do not depend on TTS availability.
+## Development setup
 
-The installed `/Applications/Companion.app` is **not automatically rebuilt or redeployed** by deleting source and benchmarks. Build and deploy require a separate step. Historical benchmarks and older diagnosis documents are retrospective evidence, not current provider documentation.
+1. Provision the Phonon 31M English Core ML pack to `~/.cache/fluidaudio/Models/pocket-tts/phonon/phonon-31m-en` (the verified FluidAudio cache). It includes compiled Core ML models, voice catalog, and voice files. This Mac already has it.
+2. Run `scripts/voice/setup-phonon.sh`. It builds `CompanionPhononWorker` using the pinned FluidAudio revision and installs it under `~/Library/Application Support/Companion/Speech/phonon/bin/`. It does not modify the running app.
+3. Select **Settings → Voice → Spoken responses → Phonon 31M**, then **Default** or **Zoey**. Retired `speechProvider` values resolve to Phonon; explicit saved ElevenLabs selection is retained.
 
-Validation: `scripts/test-integration.sh automated` for local tests; optional `live-elevenlabs` is billed and should only run on explicit request.
+`scripts/test-integration.sh local-phonon` tests the actual installed worker via Swift, including two voices, streamed PCM and process teardown. It discards PCM instead of using speakers and does not contact a paid TTS service. `automated` covers protocol, cancellation, and coordinator behavior without real synthesis. Signed-app playback and microphone/device interactions still need separate user-level acceptance.
+
+This development setup is per-Mac; packaging Core ML model assets for distribution is separate launch work.

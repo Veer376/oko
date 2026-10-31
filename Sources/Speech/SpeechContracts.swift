@@ -1,10 +1,11 @@
 import Foundation
 
 enum SpeechProviderChoice: String, CaseIterable, Identifiable, Sendable {
-    case elevenLabs
+    case phonon, elevenLabs
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .phonon: "Phonon 31M · On-device"
         case .elevenLabs: "ElevenLabs"
         }
     }
@@ -17,6 +18,8 @@ enum SpeechFailure: Error, Equatable {
     case playback
     case timedOut
     case backlog
+    case localNotConfigured
+    case localSynthesis
 
     var userMessage: String {
         switch self {
@@ -26,6 +29,8 @@ enum SpeechFailure: Error, Equatable {
         case .playback: "Audio output is unavailable. The text answer is still available."
         case .timedOut: "Speech timed out. The text answer is still available."
         case .backlog: "Speech could not keep up. The text answer is still available."
+        case .localNotConfigured: "Phonon is not installed or could not load. The text answer is still available."
+        case .localSynthesis: "On-device speech synthesis failed. The text answer is still available."
         }
     }
 }

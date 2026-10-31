@@ -75,7 +75,7 @@ Automated pointer/idle policies, hosted native fixtures and monotonic timing fix
 
 ## Speech synthesis checks
 
-The current source keeps ElevenLabs only; local Kokoro/Chatterbox TTS and their opt-in suites have been removed ahead of the Phonon integration review. Offline automated speech-coordinator, formatting and audio-player tests remain. `scripts/test-integration.sh live-elevenlabs` makes a billed network request and is opt-in; it is not part of automated tests. See [LOCAL_TTS.md](LOCAL_TTS.md).
+Phonon 31M and ElevenLabs are selectable. After provisioning native Core ML assets and running `scripts/voice/setup-phonon.sh`, use `scripts/test-integration.sh local-phonon` for both local voices, streamed PCM and process teardown without microphone or speakers. Offline automated speech-coordinator, formatting and audio-player tests remain. `scripts/test-integration.sh live-elevenlabs` makes a billed network request and is opt-in; it is not part of automated tests. See [LOCAL_TTS.md](LOCAL_TTS.md).
 
 ## Cached local STT checks
 

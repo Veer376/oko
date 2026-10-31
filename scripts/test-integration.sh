@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|live-groq|local-stt) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|live-groq|local-stt]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|live-groq|local-stt|local-phonon) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|live-groq|local-stt|local-phonon]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -29,7 +29,7 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == live-groq || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt ]]; then
+if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == live-groq || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject only the opt-in flag into a temporary .xctestrun next to its
   # built products. Never inject API secrets (the app reads its existing env file).
@@ -43,6 +43,11 @@ if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" 
       flag=COMPANION_RUN_LOCAL_STT_TEST
       suite=LocalASRProviderTests
       echo "Local ASR provider tests (installed Parakeet/Qwen engines, synthetic fixture; no microphone)."
+      ;;
+    local-phonon)
+      flag=COMPANION_RUN_PHONON_TEST
+      suite=PhononSpeechProviderTests
+      echo "Local Phonon Core ML real synthesis, two voices, PCM discarded without speakers."
       ;;
     live-elevenlabs)
       flag=COMPANION_RUN_LIVE_ELEVENLABS_TEST
@@ -98,7 +103,7 @@ with open(destination, "wb") as handle:
     plistlib.dump(plan, handle)
 PY
   selector="MacVoiceCompanionTests/$suite"
-  timeouts=()
+  timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120)
   if [[ "$mode" == live-groq ]]; then
     timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 90 -maximum-test-execution-time-allowance 90)
   fi
@@ -115,7 +120,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests CompanionInstructionTests CompanionIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseBrowserSettingsTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests LocalASRProviderTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
+    for suite in GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests CompanionInstructionTests CompanionIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseBrowserSettingsTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests LocalASRProviderTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests PhononSpeechProviderTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests; do
       selectors+=("-only-testing:MacVoiceCompanionTests/$suite")
     done
   fi

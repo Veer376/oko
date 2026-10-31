@@ -10,6 +10,9 @@ let package = Package(
     targets: [
         .executableTarget(name: "CompanionParakeetWorker", dependencies: [
             .product(name: "FluidAudio", package: "FluidAudio")
+        ]),
+        .executableTarget(name: "CompanionPhononWorker", dependencies: [
+            .product(name: "FluidAudio", package: "FluidAudio")
         ])
     ]
 )
