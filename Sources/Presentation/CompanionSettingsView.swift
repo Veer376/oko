@@ -351,7 +351,7 @@ struct CompanionSettingsView: View {
                         .accessibilityLabel("Choose Phonon voice")
                         .disabled(!coordinator.canChangeVoiceSettings)
                     }
-                    note("\(PhononVoice.available.count) installed voices · Search by name or language.")
+                    note("\(PhononVoice.available.count) recommended voices · Search by name or accent.")
                 }
                 if coordinator.selectedSpeechProvider == .elevenLabs {
                     ElevenLabsVoiceSettings(

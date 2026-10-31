@@ -1,6 +1,5 @@
 import Foundation
 
-/// Expose the voices shipped with the installed model pack, not a fixed shortlist.
 /// The raw value is the filename stem consumed by FluidAudio's voice loader.
 struct PhononVoice: RawRepresentable, Hashable, Identifiable, Sendable {
     let rawValue: String
@@ -17,6 +16,33 @@ struct PhononVoice: RawRepresentable, Hashable, Identifiable, Sendable {
 
     static let standard = PhononVoice(rawValue: "default")!
     static let zoey = PhononVoice(rawValue: "en_us_Zoey")!
+
+    /// A deliberately small assistant-focused selection. The source model
+    /// contains many dramatic/character voices, but those don't fit everyday
+    /// conversational listening. Keep the chosen identities stable across app
+    /// upgrades and verify their files exist before exposing them.
+    static let curatedIDs: [String] = [
+        "default",             // Built-in neutral reference
+        "en_us_Zoey",          // Playful and conversational
+        "en_us_Juniper",       // Warm, expressive, personable
+        "en_us_Hadley",        // Calm and reassuring
+        "en_us_Delia",         // Low, grounded, sincere
+        "en_us_Miles",         // Expressive, resonant male
+        "en_us_Micah",         // Bright, energetic male
+        "en_gb_Maeve",         // Attentive, brisk British
+        "en_gb_Hugh",          // Soft, patient British male
+        "en_gb_Bryony"         // Rich, relaxed British female
+    ]
+
+    static func isCurated(_ voice: PhononVoice) -> Bool {
+        curatedIDs.contains(voice.rawValue)
+    }
+
+    static func preferred(rawValue: String?) -> PhononVoice {
+        guard let rawValue, let voice = PhononVoice(rawValue: rawValue),
+              isCurated(voice) else { return .standard }
+        return voice
+    }
 
     var id: String { rawValue }
 
@@ -78,17 +104,14 @@ struct PhononVoice: RawRepresentable, Hashable, Identifiable, Sendable {
 
     static var available: [PhononVoice] {
         let directory = modelCacheURL.appendingPathComponent("voices", isDirectory: true)
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-        let installed = files.compactMap { filename -> PhononVoice? in
-            guard filename.hasSuffix(".safetensors") else { return nil }
-            return PhononVoice(rawValue: String(filename.dropLast(".safetensors".count)))
+        return curatedIDs.compactMap { id in
+            guard let voice = PhononVoice(rawValue: id) else { return nil }
+            guard id == "default" ||
+                    FileManager.default.fileExists(
+                        atPath: directory.appendingPathComponent(id + ".safetensors").path
+                    ) else { return nil }
+            return voice
         }
-        let sorted = installed.filter { $0 != standard }.sorted { lhs, rhs in
-            let li = groups.firstIndex(where: { $0.label == lhs.group }) ?? groups.count
-            let ri = groups.firstIndex(where: { $0.label == rhs.group }) ?? groups.count
-            return li == ri ? lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending : li < ri
-        }
-        return [standard] + sorted
     }
 }
 

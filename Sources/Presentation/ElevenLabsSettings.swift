@@ -7,6 +7,12 @@ struct ElevenLabsVoiceSettings: View {
     let canChange: Bool
     let onVoiceChange: () -> Void
     let onManageKey: () -> Void
+    @State private var showVoiceBrowser = false
+
+    private var selectedVoiceName: String {
+        account.voices.first(where: { $0.id == account.selectedVoiceID })?.name
+            ?? "Current voice"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -22,32 +28,21 @@ struct ElevenLabsVoiceSettings: View {
                 HStack {
                     Text("Voice").font(.system(size: 12))
                     Spacer()
-                    Picker("ElevenLabs voice", selection: Binding(
-                        get: { account.selectedVoiceID },
-                        set: { id in onVoiceChange(); account.selectVoice(id) }
-                    )) {
-                        if !account.voices.contains(where: { $0.id == account.selectedVoiceID }) {
-                            Text("Current voice · \(account.selectedVoiceID)").tag(account.selectedVoiceID)
+                    Button { showVoiceBrowser = true } label: {
+                        HStack(spacing: 8) {
+                            Text(selectedVoiceName).lineLimit(1)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 9, weight: .semibold))
                         }
-                        ForEach(account.voices) { voice in
-                            Text(voice.name).tag(voice.id)
-                        }
+                        .font(.system(size: 12))
+                        .frame(maxWidth: 225, alignment: .trailing)
                     }
-                    .labelsHidden()
-                    .frame(maxWidth: 225)
-                    .disabled(!canChange || account.voices.isEmpty)
-                }
-                HStack {
-                    Button {
-                        Task { await account.refreshVoices() }
-                    } label: {
-                        Label("Refresh voices", systemImage: "arrow.clockwise")
-                    }
-                    .disabled(account.loadingVoices)
-                    if account.loadingVoices { ProgressView().controlSize(.small) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Choose ElevenLabs voice")
+                    .disabled(!canChange)
                 }
                 if account.voices.isEmpty {
-                    Text("Refresh to load the voices available to your ElevenLabs account.")
+                    Text("Open Voice to load the voices available to your ElevenLabs account.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -57,6 +52,133 @@ struct ElevenLabsVoiceSettings: View {
         }
         .task(id: account.hasKey) {
             if account.hasKey && account.voices.isEmpty { await account.refreshVoices() }
+        }
+        .sheet(isPresented: $showVoiceBrowser) {
+            ElevenLabsVoiceSelectionView(account: account, canChange: canChange) { id in
+                account.selectVoice(id)
+                onVoiceChange()
+            }
+        }
+    }
+}
+
+/// Mirrors Phonon's searchable selection sheet, but intentionally never
+/// synthesizes or previews ElevenLabs audio (metadata requests only).
+struct ElevenLabsVoiceSelectionView: View {
+    @ObservedObject var account: ElevenLabsAccount
+    let canChange: Bool
+    let onSelect: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    static func matching(_ voices: [ElevenLabsVoice], query: String) -> [ElevenLabsVoice] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return voices }
+        return voices.filter { $0.name.localizedStandardContains(term) }
+    }
+
+    private var filtered: [ElevenLabsVoice] {
+        Self.matching(account.voices, query: search)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("ElevenLabs voices").font(.title3.weight(.semibold))
+                    Text("\(account.voices.count) voices available to your account")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Done") { dismiss() }
+            }
+
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Search voices by name", text: $search)
+                    .textFieldStyle(.plain)
+                    .accessibilityLabel("Search ElevenLabs voices")
+                if !search.isEmpty {
+                    Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear voice search")
+                }
+            }
+            .padding(10)
+            .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 9))
+
+            HStack(spacing: 8) {
+                Text("Select a voice without generating audio.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button {
+                    Task { await account.refreshVoices() }
+                } label: { Image(systemName: "arrow.clockwise") }
+                    .buttonStyle(.plain)
+                    .help("Refresh ElevenLabs voices")
+                    .accessibilityLabel("Refresh ElevenLabs voice list")
+                    .disabled(account.loadingVoices || !account.hasKey)
+                if account.loadingVoices { ProgressView().controlSize(.small) }
+            }
+
+            if let message = account.message {
+                Label(message, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 5) {
+                    if !filtered.isEmpty {
+                        Text("Available voices · \(filtered.count)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 8)
+                        ForEach(filtered) { voice in
+                            Button {
+                                guard canChange else { return }
+                                onSelect(voice.id)
+                                dismiss()
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Text(voice.name).font(.system(size: 13, weight: .medium))
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    if voice.id == account.selectedVoiceID {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundStyle(.tint)
+                                    }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 10)
+                                .background(voice.id == account.selectedVoiceID
+                                            ? Color.accentColor.opacity(0.10) : Color.clear,
+                                            in: RoundedRectangle(cornerRadius: 9))
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(!canChange)
+                            .accessibilityLabel("Select ElevenLabs voice \(voice.name)")
+                            .accessibilityAddTraits(voice.id == account.selectedVoiceID
+                                                    ? .isSelected : [])
+                        }
+                    } else {
+                        Text(account.loadingVoices ? "Loading voices…" :
+                             (search.isEmpty ? "No voices loaded. Refresh the list or check your API key."
+                                             : "No matching voices."))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 120)
+                    }
+                }
+                .padding(5)
+            }
+        }
+        .padding(20)
+        .frame(width: 510, height: 580)
+        .task {
+            if account.hasKey && account.voices.isEmpty {
+                await account.refreshVoices()
+            }
         }
     }
 }

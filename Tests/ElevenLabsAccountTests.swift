@@ -63,11 +63,26 @@ final class ElevenLabsAccountTests: XCTestCase {
         XCTAssertFalse(page.has_more)
     }
 
-    func testPhononVoiceSelectionSupportsFullInstalledCatalog() {
+    func testElevenLabsVoiceBrowserFiltersMetadataWithoutSynthesis() {
+        let voices = [
+            ElevenLabsVoice(id: "voice_A", name: "Rachel"),
+            ElevenLabsVoice(id: "voice_B", name: "Josh"),
+            ElevenLabsVoice(id: "voice_C", name: "Rachel Warm")
+        ]
+        XCTAssertEqual(ElevenLabsVoiceSelectionView.matching(voices, query: "rachel").map(\.id),
+                       ["voice_A", "voice_C"])
+        XCTAssertEqual(ElevenLabsVoiceSelectionView.matching(voices, query: " JOSH ").map(\.id),
+                       ["voice_B"])
+        XCTAssertEqual(ElevenLabsVoiceSelectionView.matching(voices, query: "").count, 3)
+        XCTAssertTrue(ElevenLabsVoiceSelectionView.matching(voices, query: "nonexistent").isEmpty)
+    }
+
+    func testPhononVoiceSelectionUsesAssistantShortlist() {
         XCTAssertEqual(PhononVoice.available.first, .standard)
         if PhononSpeechSession.modelIsPresent {
-            XCTAssertGreaterThan(PhononVoice.available.count, 2)
+            XCTAssertEqual(PhononVoice.available.count, 10)
             XCTAssertTrue(PhononVoice.available.contains(.zoey))
+            XCTAssertFalse(PhononVoice.available.contains { $0.rawValue.hasPrefix("characters_") })
         }
     }
 }

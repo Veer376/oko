@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Searchable browser for every voice installed with the Phonon model pack.
-/// Voice names and availability come from the local model, never a fixed shortlist.
+/// Searchable browser for a small assistant-focused shortlist of installed voices.
 struct PhononVoiceSelectionView: View {
     let selected: PhononVoice
     let onSelect: (PhononVoice) -> Void
@@ -32,7 +31,7 @@ struct PhononVoiceSelectionView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Phonon voices").font(.title3.weight(.semibold))
-                    Text("\(installed.count) voices available on this Mac")
+                    Text("\(installed.count) assistant voices · curated for distinct delivery")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()

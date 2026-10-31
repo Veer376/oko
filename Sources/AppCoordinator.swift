@@ -522,9 +522,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         // next recording; an earlier session must never retain stale hints.
         if selectedProvider.supportsVocabulary { voiceController = nil }
     }
-    @Published private(set) var selectedPhononVoice: PhononVoice = PhononVoice(
-        rawValue: AppCoordinator.preferences.string(forKey: "phononVoice") ?? ""
-    ) ?? .standard {
+    @Published private(set) var selectedPhononVoice: PhononVoice = PhononVoice.preferred(
+        rawValue: AppCoordinator.preferences.string(forKey: "phononVoice")
+    ) {
         didSet {
             guard oldValue != selectedPhononVoice else { return }
             if selectedSpeechProvider == .phonon { stopSpeech() }

@@ -15,15 +15,19 @@ final class PhononSpeechProviderTests: XCTestCase {
         XCTAssertEqual(PhononVoice.available.first, .standard)
         if PhononSpeechSession.modelIsPresent {
             let voices = PhononVoice.available
-            let directory = PhononVoice.modelCacheURL.appendingPathComponent("voices")
-            let onDisk = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-            XCTAssertEqual(voices.count, onDisk.filter { $0.hasSuffix(".safetensors") }.count,
-                           "Expose every installed Phonon voice, not a fixed shortlist")
+            XCTAssertEqual(voices.count, 10, "Offer a manageable assistant shortlist")
+            XCTAssertEqual(Set(voices.map(\.rawValue)).count, 10)
             XCTAssertTrue(voices.contains(.zoey))
-            XCTAssertTrue(voices.contains(PhononVoice(rawValue: "en_gb_Lottie")!))
-            XCTAssertTrue(voices.contains(PhononVoice(rawValue: "characters_Old Mortlake")!))
+            XCTAssertTrue(voices.contains(PhononVoice(rawValue: "en_us_Miles")!))
+            XCTAssertTrue(voices.contains(PhononVoice(rawValue: "en_gb_Maeve")!))
+            XCTAssertFalse(voices.contains { $0.rawValue.hasPrefix("characters_") })
+            XCTAssertFalse(voices.contains(PhononVoice(rawValue: "en_gb_Lottie")!))
             XCTAssertNotNil(PhononVoice.zoey.details)
         }
+        XCTAssertEqual(PhononVoice.preferred(rawValue: "characters_Old Mortlake"), .standard)
+        XCTAssertEqual(PhononVoice.preferred(rawValue: "en_gb_Lottie"), .standard)
+        XCTAssertEqual(PhononVoice.preferred(rawValue: "en_us_Zoey"), .zoey)
+        XCTAssertEqual(PhononVoice.preferred(rawValue: nil), .standard)
         XCTAssertEqual(SpeechProviderChoice.allCases, [.phonon, .elevenLabs])
         XCTAssertEqual(PhononSpeechProvider(voice: .zoey).segmentationPolicy, .sentences)
         XCTAssertNil(PhononSpeechProvider(voice: .standard).firstAudioTimeout)
@@ -68,10 +72,10 @@ final class PhononSpeechProviderTests: XCTestCase {
         guard ProcessInfo.processInfo.environment["COMPANION_RUN_PHONON_TEST"] == "1" else {
             throw XCTSkip("Opt-in real Core ML synthesis without microphone or speakers")
         }
-        // Exercise default, historic Zoey and non-shortlisted voice groups.
+        // Exercise Default, Zoey, and contrasting US/UK voices in the shortlist.
         let candidates: [PhononVoice] = [.standard, .zoey,
-            PhononVoice(rawValue: "en_gb_Lottie")!,
-            PhononVoice(rawValue: "characters_Old Mortlake")!]
+            PhononVoice(rawValue: "en_us_Miles")!,
+            PhononVoice(rawValue: "en_gb_Maeve")!]
         for voice in candidates where PhononVoice.available.contains(voice) {
             let provider = PhononSpeechProvider(voice: voice)
             var bytes = 0

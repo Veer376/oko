@@ -1,6 +1,6 @@
 # Phonon 31M — native speech synthesis
 
-Phonon 31M runs through the pinned FluidAudio / Core ML Swift package, on-device. Companion exposes **every voice in the installed pack** through a searchable voice browser, grouped by language/accent: 102 named voices and **Default** (103 choices in the currently installed pack), including Zoey (`en_us_Zoey`). The worker validates voices against installed `.safetensors` files instead of enforcing a two-voice allowlist. ElevenLabs remains selectable for comparisons. Legacy Python Kokoro, Chatterbox Turbo, and Nano providers are retired.
+Phonon 31M runs through the pinned FluidAudio / Core ML Swift package, on-device. Companion offers **10 curated assistant voices**: Default, Zoey, Juniper, Hadley, Delia, Miles, Micah, Maeve, Hugh, and Bryony. These cover contrasting calm, warm, energetic, grounded, and expressive deliveries, with US and UK accents. The selection uses the shipped voice descriptions and distinctness criteria, not a controlled listening study. The other installed model voices and all character files remain on disk, but are hidden from the picker. Previously saved, non-shortlisted voices fall back to Default. The worker still validates voice assets against installed `.safetensors` files. ElevenLabs remains selectable for comparison. Legacy Python Kokoro, Chatterbox Turbo, and Nano providers are retired.
 
 ## Ownership and behavior
 
@@ -14,7 +14,7 @@ Phonon 31M runs through the pinned FluidAudio / Core ML Swift package, on-device
 
 1. Provision the Phonon 31M English Core ML pack to `~/.cache/fluidaudio/Models/pocket-tts/phonon/phonon-31m-en` (the verified FluidAudio cache). It includes compiled Core ML models, voice catalog, and voice files. This Mac already has it.
 2. Run `scripts/voice/setup-phonon.sh`. It builds `CompanionPhononWorker` using the pinned FluidAudio revision and installs it under `~/Library/Application Support/Companion/Speech/phonon/bin/`. It does not modify the running app.
-3. Select **Settings → Voice → Spoken responses → Phonon 31M**, then open **Voice** to search or browse every installed choice. Retired `speechProvider` values resolve to Phonon; explicit saved ElevenLabs selection is retained.
+3. Select **Settings → Voice → Spoken responses → Phonon 31M**, then open **Voice** to search or preview the 10 recommended voices. Retired `speechProvider` values resolve to Phonon; explicit saved ElevenLabs selection is retained.
 
 `scripts/test-integration.sh local-phonon` tests the actual installed worker via Swift, including default, Zoey and additional installed voice groups, streamed PCM and process teardown. It discards PCM instead of using speakers and does not contact a paid TTS service. `automated` covers protocol, cancellation, and coordinator behavior without real synthesis. Signed-app playback and microphone/device interactions still need separate user-level acceptance.
 
@@ -22,6 +22,6 @@ This development setup is per-Mac; packaging Core ML model assets for distributi
 
 ## ElevenLabs account and voice settings
 
-Settings > Voice > Spoken responses offers the account's selectable ElevenLabs voices when ElevenLabs is selected. Phonon shows all installed voices through its searchable browser. The ElevenLabs model remains `eleven_flash_v2_5` with the existing WebSocket streaming path.
+Settings > Voice > Spoken responses offers a searchable ElevenLabs selection dialog matching the Phonon dialog's dimensions and layout. It displays only voices available through the account's metadata API, with name search and refresh. **No ElevenLabs speech is generated and no previews are provided.** Phonon shows the 10 recommended voices with local preview playback. The ElevenLabs model remains `eleven_flash_v2_5` with the existing WebSocket streaming path.
 
 The shared Settings > APIs page contains the ElevenLabs account and existing Codex-compatible API connections. ElevenLabs credentials are managed independently from model API connection credentials but use the same macOS Keychain mechanism. The voice list uses authenticated, paginated GET /v2/voices requests; these are metadata requests, not speech generation. Voice IDs are stored in local preferences; API-key contents are never persisted there. An existing development key is imported only once, and subsequent deletion does not silently recover it from the old configuration. Removing the key disables ElevenLabs speech without affecting Phonon. Key changes and deletions terminate any active ElevenLabs speech.
