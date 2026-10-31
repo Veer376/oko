@@ -140,7 +140,13 @@ struct CompanionSettingsView: View {
                     VoiceSettingsPanel(
                         coordinator: coordinator,
                         openPhononVoices: { showPhononVoicePicker = true },
-                        manageElevenLabsKey: { showElevenLabsKeyEditor = true }
+                        manageElevenLabsKey: {
+                            if coordinator.elevenLabsAccount.hasKey {
+                                section = .developer
+                            } else {
+                                showElevenLabsKeyEditor = true
+                            }
+                        }
                     )
                 case .access: access
                 case .developer:
