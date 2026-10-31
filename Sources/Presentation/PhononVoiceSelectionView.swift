@@ -7,6 +7,7 @@ struct PhononVoiceSelectionView: View {
     let onSelect: (PhononVoice) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var preview = PhononVoicePreviewController()
     @State private var search = ""
 
     private var installed: [PhononVoice] { PhononVoice.available }
@@ -35,7 +36,10 @@ struct PhononVoiceSelectionView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") {
+                    preview.stop()
+                    dismiss()
+                }
             }
 
             HStack(spacing: 8) {
@@ -52,6 +56,15 @@ struct PhononVoiceSelectionView: View {
             .padding(10)
             .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 9))
 
+            Text("Press play to hear each voice before selecting it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if let error = preview.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     ForEach(groups, id: \.self) { group in
@@ -63,11 +76,12 @@ struct PhononVoiceSelectionView: View {
                                     .foregroundStyle(.secondary)
                                     .padding(.horizontal, 8)
                                 ForEach(matches) { voice in
-                                    Button {
-                                        onSelect(voice)
-                                        dismiss()
-                                    } label: {
-                                        HStack(alignment: .center, spacing: 10) {
+                                    HStack(alignment: .center, spacing: 10) {
+                                        Button {
+                                            preview.stop()
+                                            onSelect(voice)
+                                            dismiss()
+                                        } label: {
                                             VStack(alignment: .leading, spacing: 3) {
                                                 Text(voice.title).font(.system(size: 13, weight: .medium))
                                                 if let details = voice.details {
@@ -77,22 +91,39 @@ struct PhononVoiceSelectionView: View {
                                                         .lineLimit(2)
                                                 }
                                             }
-                                            Spacer(minLength: 6)
-                                            if voice == selected {
-                                                Image(systemName: "checkmark.circle.fill")
-                                                    .foregroundStyle(.tint)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .contentShape(Rectangle())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel("Select \(voice.title), \(group)")
+                                        .accessibilityAddTraits(voice == selected ? .isSelected : [])
+
+                                        Button { preview.toggle(voice) } label: {
+                                            if preview.activeVoice == voice && !preview.isPlaying {
+                                                ProgressView().controlSize(.small)
+                                                    .frame(width: 24, height: 24)
+                                            } else {
+                                                Image(systemName: preview.activeVoice == voice ? "stop.fill" : "play.fill")
+                                                    .font(.system(size: 12, weight: .semibold))
+                                                    .frame(width: 24, height: 24)
                                             }
                                         }
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 8)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(voice == selected ? Color.accentColor.opacity(0.10) : Color.clear,
-                                                    in: RoundedRectangle(cornerRadius: 9))
-                                        .contentShape(Rectangle())
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel(preview.activeVoice == voice
+                                                            ? "Stop preview of \(voice.title)"
+                                                            : "Preview \(voice.title)")
+                                        .help(preview.activeVoice == voice ? "Stop preview" : "Play voice sample")
+                                        .disabled(!PhononSpeechSession.modelIsPresent)
+                                        if voice == selected {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .foregroundStyle(.tint)
+                                                .accessibilityHidden(true)
+                                        }
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel("\(voice.title), \(group)")
-                                    .accessibilityAddTraits(voice == selected ? .isSelected : [])
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 8)
+                                    .background(voice == selected ? Color.accentColor.opacity(0.10) : Color.clear,
+                                                in: RoundedRectangle(cornerRadius: 9))
                                 }
                             }
                         }
@@ -108,5 +139,61 @@ struct PhononVoiceSelectionView: View {
         }
         .padding(20)
         .frame(width: 510, height: 580)
+        .onDisappear { preview.stop() }
+    }
+}
+
+/// Previews use their own Phonon session and native PCM player. The agent's
+/// speech turn and selected voice are never changed by an audition.
+@MainActor
+final class PhononVoicePreviewController: ObservableObject {
+    @Published private(set) var activeVoice: PhononVoice?
+    @Published private(set) var isPlaying = false
+    @Published private(set) var errorMessage: String?
+
+    private var speech: SpeechCoordinator?
+    private var revision = UUID()
+    static let sampleText = "Hello there! It's wonderful to meet you. What a lovely surprise!"
+
+    func toggle(_ voice: PhononVoice) {
+        if activeVoice == voice {
+            stop()
+            return
+        }
+
+        stop()
+        errorMessage = nil
+        activeVoice = voice
+        let current = revision
+        let coordinator = SpeechCoordinator(
+            makeProvider: { PhononSpeechProvider(voice: voice) },
+            onPlaying: { [weak self] playing in
+                guard let self, self.revision == current else { return }
+                self.isPlaying = playing
+            },
+            onWarning: { [weak self] warning in
+                guard let self, self.revision == current else { return }
+                if let warning { self.errorMessage = warning }
+            },
+            onFinished: { [weak self] in
+                guard let self, self.revision == current else { return }
+                self.activeVoice = nil
+                self.isPlaying = false
+                self.speech = nil
+            }
+        )
+        speech = coordinator
+        coordinator.begin(preload: true)
+        coordinator.complete(finalText: Self.sampleText)
+    }
+
+    func stop() {
+        // Invalidate callbacks before stopping the old worker and audio node.
+        revision = UUID()
+        let previous = speech
+        speech = nil
+        activeVoice = nil
+        isPlaying = false
+        previous?.cancel()
     }
 }

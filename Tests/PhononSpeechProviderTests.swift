@@ -29,6 +29,18 @@ final class PhononSpeechProviderTests: XCTestCase {
         XCTAssertNil(PhononSpeechProvider(voice: .standard).firstAudioTimeout)
     }
 
+    func testPreviewCanBeStoppedWithoutChangingVoiceSelection() {
+        // A preview must remain separate from AppCoordinator's persisted voice.
+        let controller = PhononVoicePreviewController()
+        controller.toggle(.zoey)
+        XCTAssertEqual(controller.activeVoice, .zoey)
+        XCTAssertFalse(controller.isPlaying)
+        controller.stop()
+        XCTAssertNil(controller.activeVoice)
+        XCTAssertFalse(controller.isPlaying)
+        XCTAssertNil(controller.errorMessage)
+    }
+
     func testWorkerFrameValidation() throws {
         XCTAssertEqual(PhononWireEvent.decode(Data(#"{"type":"ready"}"#.utf8)), .ready)
         XCTAssertEqual(PhononWireEvent.decode(Data(#"{"type":"done","id":"a"}"#.utf8)), .done(id: "a"))
