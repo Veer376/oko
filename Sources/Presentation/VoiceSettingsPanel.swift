@@ -120,7 +120,7 @@ struct VoiceSettingsPanel: View {
                         }
                     }
                 }
-                if elevenLabs && let message = account.message {
+                if elevenLabs, let message = account.message {
                     helpLine(message, warning: true)
                 }
                 if let warning = coordinator.speechWarning {
