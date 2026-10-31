@@ -31,15 +31,23 @@ protocol ElevenLabsSecretStorage {
 }
 
 struct ElevenLabsKeychain: ElevenLabsSecretStorage {
-    private let manager: CredentialManager
-
-    init(manager: CredentialManager = .shared) {
-        self.manager = manager
+    private var query: [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "dev.macvoicecompanion.tts.elevenlabs",
+            kSecAttrAccount as String: "api-key"
+        ]
     }
 
     func readKey() throws -> String? {
-        guard let data = try manager.read(.elevenLabs) else { return nil }
-        guard let key = String(data: data, encoding: .utf8) else {
+        var request = query
+        request[kSecReturnData as String] = true
+        request[kSecMatchLimit as String] = kSecMatchLimitOne
+        var value: CFTypeRef?
+        let result = SecItemCopyMatching(request as CFDictionary, &value)
+        if result == errSecItemNotFound { return nil }
+        guard result == errSecSuccess, let data = value as? Data,
+              let key = String(data: data, encoding: .utf8) else {
             throw ElevenLabsAccountError.keychain
         }
         return key
@@ -47,11 +55,24 @@ struct ElevenLabsKeychain: ElevenLabsSecretStorage {
 
     func saveKey(_ key: String) throws {
         guard let data = key.data(using: .utf8) else { throw ElevenLabsAccountError.invalidKey }
-        try manager.save(data, for: .elevenLabs)
+        let result = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if result == errSecItemNotFound {
+            var item = query
+            item[kSecValueData as String] = data
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else {
+                throw ElevenLabsAccountError.keychain
+            }
+        } else if result != errSecSuccess {
+            throw ElevenLabsAccountError.keychain
+        }
     }
 
     func deleteKey() throws {
-        try manager.remove(.elevenLabs)
+        let result = SecItemDelete(query as CFDictionary)
+        guard result == errSecSuccess || result == errSecItemNotFound else {
+            throw ElevenLabsAccountError.keychain
+        }
     }
 }
 
@@ -100,7 +121,7 @@ final class ElevenLabsAccount: ObservableObject {
             sessionKey = key
             hasKey = key != nil
         } catch {
-            message = error.localizedDescription
+            message = ElevenLabsAccountError.keychain.localizedDescription
         }
     }
 
