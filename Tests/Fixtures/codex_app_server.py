@@ -21,6 +21,7 @@ request_log = []
 current_thread = "fixture-thread"
 configuration = {'model': 'gpt-6-luna'}
 permission_replies = []
+signed_in = 'signed-out' not in sys.argv
 if 'group-child' in sys.argv:
     marker = os.path.join(os.path.dirname(os.environ['CODEX_HOME']), 'child-heartbeat')
     child_script = (
@@ -83,9 +84,19 @@ for line in sys.stdin:
                 time.sleep(0.01)
         reply(request, {'userAgent': 'Codex Desktop/0.157.0 fixture', 'codexHome': os.environ['CODEX_HOME'] + ('/different' if 'wrong-home' in sys.argv else '')})
     elif method == 'initialized':
-        pass
+        if 'notify-account-on-initialize' in sys.argv:
+            send({'method': 'account/updated', 'params': {}})
     elif method == 'account/read':
-        reply(request, {'account': None if 'signed-out' in sys.argv else {'type': 'chatgpt'}, 'requiresOpenaiAuth': True})
+        reply(request, {'account': {'type': 'chatgpt', 'email': 'fixture@example.test', 'planType': 'plus'} if signed_in else None, 'requiresOpenaiAuth': True})
+    elif method == 'account/rateLimits/read':
+        reply(request, {'rateLimits': {'planType': 'plus', 'primary': {'usedPercent': 25, 'windowDurationMins': 300, 'resetsAt': 1800000000},
+                                     'secondary': {'usedPercent': 50, 'windowDurationMins': 10080, 'resetsAt': 1800000000}},
+                        'rateLimitsByLimitId': None})
+    elif method == 'account/usage/read':
+        reply(request, {'summary': {'lifetimeTokens': 123456}, 'dailyUsageBuckets': []})
+    elif method == 'account/logout':
+        signed_in = False
+        reply(request, {})
     elif method == 'model/list':
         if 'hold-catalog' in sys.argv:
             root = os.path.dirname(os.environ['CODEX_HOME'])

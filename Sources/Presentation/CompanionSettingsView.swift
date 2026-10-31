@@ -34,9 +34,10 @@ struct CompanionSettingsView: View {
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
     enum Section: String, CaseIterable {
-        case general = "General", voice = "Voice", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
+        case account = "Account", general = "General", voice = "Voice", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
         var symbol: String {
             switch self {
+            case .account: "person.crop.circle"
             case .general: "slider.horizontal.3"
             case .voice: "waveform"
             case .access: "checkmark.shield"
@@ -135,6 +136,7 @@ struct CompanionSettingsView: View {
                     .tracking(-0.6)
                     .accessibilityAddTraits(.isHeader)
                 switch section {
+                case .account: AccountSettingsView(account: coordinator.codexAccount)
                 case .general: general
                 case .voice:
                     VoiceSettingsPanel(
@@ -232,19 +234,6 @@ struct CompanionSettingsView: View {
                 if let message = coordinator.localModelCatalogMessage { note(message) }
                 note("Switching models keeps this chat and draft. The selected model answers your next request.")
                     .help("Codex checks account access when you send.")
-                HStack(spacing: 9) {
-                    Image(systemName: "person.crop.circle").font(.system(size: 25, weight: .light))
-                        .foregroundStyle(Color(nsColor: SidePanelTokens.secondary)).frame(width: 29, height: 29)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Codex account")
-                        Text("Sign-in managed by Codex").font(.system(size: 11))
-                            .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
-                    }
-                    Spacer(minLength: 4)
-                    iconButton("Sign in to Companion’s Codex", symbol: "key", action: coordinator.signInToCodex)
-                        .disabled(!coordinator.canSelectCodexModel)
-                }.padding(.top, 14)
-                if let message = coordinator.codexAccountMessage { note(message) }
             }
         }
     }

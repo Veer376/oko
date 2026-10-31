@@ -429,7 +429,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var voiceDisplay = VoiceDisplay()
     @Published private(set) var agentDisplay = CodexAgentDisplay()
     @Published private(set) var speechWarning: String?
-    @Published private(set) var codexAccountMessage: String?
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
     @Published private(set) var shortcutDiagnostics = ModifierHotkeyDiagnostics()
@@ -587,6 +586,23 @@ final class AppCoordinator: NSObject, ObservableObject {
         computerUseConfiguration: ComputerUseInstallation.configuration,
         permissionStore: permissionStore,
         publish: { [weak self] next in self?.receiveAgentDisplay(next) }
+    )
+
+    lazy var codexAccount = CodexAccountStore(
+        readIdentity: {
+            try await CodexAccountReader.identity()
+        },
+        read: {
+            try await CodexAccountReader.snapshot()
+        },
+        login: { [weak self] in
+            guard let self else { throw CodexAgentError.interrupted }
+            return try await self.agent.signIn()
+        },
+        logout: { [weak self] in
+            guard let self else { throw CodexAgentError.interrupted }
+            try await self.agent.signOut()
+        }
     )
 
     private func receiveAgentDisplay(_ next: CodexAgentDisplay) {
@@ -1067,18 +1083,6 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func resumeCodexQueue() { agent.resumeQueue(); refreshOverlay() }
     func clearCodexQueue() { agent.clearQueue(); refreshOverlay() }
-    func signInToCodex() {
-        codexAccountMessage = "Opening Codex sign-in…"
-        Task {
-            do {
-                let url = try await agent.signIn()
-                NSWorkspace.shared.open(url)
-                codexAccountMessage = "Finish sign-in in your browser, then submit your request."
-            } catch {
-                codexAccountMessage = (error as? CodexAgentError)?.userMessage ?? "Codex sign-in could not start."
-            }
-        }
-    }
     func quit() {
         diagnosticHeartbeat?.cancel()
         isQuitting = true

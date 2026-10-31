@@ -132,6 +132,7 @@ actor CodexClient {
     private let tools: [CodexDynamicTool]
     private let extraSkillRoots: [URL]
     private let diagnostics: DiagnosticStore?
+    private let emitsAccountChangeNotifications: Bool
     private var aliases: [String: UUID] = [:]
     private let requestDeadline: Double
     private let questionRequest: @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON
@@ -174,6 +175,7 @@ actor CodexClient {
     private static let permissionCleanupMessage = "Previous command cleanup could not be confirmed. Restart Companion before running another task."
 
     init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
+         emitsAccountChangeNotifications: Bool = true,
          requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
          permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) },
          questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) },
@@ -184,6 +186,7 @@ actor CodexClient {
         }, uniquingKeysWith: { first, _ in first })
         self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
         self.tools = tools; self.diagnostics = diagnostics
+        self.emitsAccountChangeNotifications = emitsAccountChangeNotifications
         self.requestDeadline = requestDeadline
         self.extraSkillRoots = extraSkillRoots
         self.permissionRequest = permissionRequest
@@ -903,10 +906,19 @@ actor CodexClient {
             return
         }
         if Self.isAuthenticationFailure(params["error"]) || Self.isAuthenticationFailure(params["turn"]["error"]) { invalidatePreparation() }
-        if method == "account/updated" {
+        if method == "account/updated" || method == "account/login/completed" {
             invalidatePreparation()
+            if emitsAccountChangeNotifications {
+                await MainActor.run {
+                    NotificationCenter.default.post(name: .companionCodexAccountChanged, object: nil)
+                }
+            }
             return
         }
+        // A quota read can itself provoke a rate-limit update notification.
+        // Do not refetch here: doing so creates a feedback loop that keeps the
+        // Account UI perpetually refreshing. Manual/app activation reads remain.
+        if method == "account/rateLimits/updated" { return }
         if method == "thread/closed" || method == "thread/archived" ||
            (method == "thread/status/changed" && ["notLoaded", "systemError"].contains(params["status"]["type"].string ?? "")) {
             if let thread = params["threadId"].string {
@@ -1217,6 +1229,36 @@ actor CodexClient {
         if let resourceAuthorityEpoch, resourceAuthorityEpoch != epoch {
             throw CodexAgentError.turnFailed(Self.permissionCleanupMessage)
         }
+    }
+
+    func accountIdentity() async throws -> CodexAccountSnapshot {
+        try await connect()
+        let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
+        return CodexAccountSnapshot(account: account, limits: nil, usage: nil)
+    }
+
+    func accountSnapshot() async throws -> CodexAccountSnapshot {
+        try await connect()
+        let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
+        guard account["account"] != .null else {
+            return CodexAccountSnapshot(account: account, limits: nil, usage: nil)
+        }
+        var limits: CodexJSON?
+        var usage: CodexJSON?
+        var errors: [String] = []
+        do { limits = try await rpc("account/rateLimits/read", .object([:])) }
+        catch { errors.append("Rate limits are temporarily unavailable.") }
+        do { usage = try await rpc("account/usage/read", .object([:])) }
+        catch { errors.append("Token usage is temporarily unavailable.") }
+        return CodexAccountSnapshot(account: account, limits: limits, usage: usage,
+                                    usageWarning: errors.isEmpty ? nil : errors.joined(separator: " "))
+    }
+
+    func logout() async throws {
+        guard active == nil else { throw CodexAgentError.turnFailed("Stop the current turn before signing out.") }
+        try await connect()
+        _ = try await rpc("account/logout", .null)
+        invalidatePreparation()
     }
 
     func login() async throws -> URL {

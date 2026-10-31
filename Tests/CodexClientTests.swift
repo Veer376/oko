@@ -27,6 +27,27 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    @MainActor
+    func testCodexAccountReadsQuotaUsageAndSignsOutOnlyItsOwnRuntime() async throws {
+        let client = CodexClient(settings: settings())
+        let identity = try await client.accountIdentity()
+        XCTAssertTrue(identity.connected)
+        XCTAssertEqual(identity.email, "fixture@example.test")
+        XCTAssertNil(identity.primary, "Identity read must not wait for quota data")
+        let connected = try await client.accountSnapshot()
+        XCTAssertTrue(connected.connected)
+        XCTAssertEqual(connected.email, "fixture@example.test")
+        XCTAssertEqual(connected.plan, "plus")
+        XCTAssertEqual(connected.primary?.title, "5-hour window")
+        XCTAssertEqual(connected.secondary?.title, "7-day window")
+        XCTAssertEqual(connected.lifetimeTokens, 123_456)
+        XCTAssertEqual(connected.dailyBucketCount, 0)
+        try await client.logout()
+        let signedOut = try await client.accountSnapshot()
+        XCTAssertFalse(signedOut.connected)
+        XCTAssertNil(signedOut.primary)
+        await client.close()
+    }
     func testQuestionRequestsUseNativeRPCForBothBlockingModes() async throws {
         for prompt in ["question", "question-optional"] {
             let conversation = UUID()

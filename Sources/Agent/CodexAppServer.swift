@@ -226,6 +226,7 @@ final class CodexAppServer: CodexRunning {
         if let run { try await computerUse?.end(run, reason: "stop") }
     }
     func signIn() async throws -> URL { try await client.login() }
+    func signOut() async throws { try await client.logout() }
 }
 
 /// One selected conversation; a project picker can later select another record.
@@ -1185,7 +1186,7 @@ final class CodexAgentCoordinator {
     func disconnectComputerUse() async throws { try await computerUse?.disconnect() }
     func shutdown() async { resetRuntime(); await retiring?.value; try? await computerUse?.shutdown() }
     func signIn() async throws -> URL {
-        guard task == nil else { throw CodexAgentError.turnFailed("Stop Codex before signing in.") }
+        guard task == nil && queued.isEmpty else { throw CodexAgentError.turnFailed("Finish queued Codex work before signing in.") }
         let current = generation
         await retiring?.value
         guard generation == current else { throw CodexAgentError.interrupted }
@@ -1194,6 +1195,16 @@ final class CodexAgentCoordinator {
         let url = try await native.signIn()
         guard generation == current else { throw CodexAgentError.interrupted }
         return url
+    }
+    func signOut() async throws {
+        guard task == nil && queued.isEmpty else { throw CodexAgentError.turnFailed("Finish queued Codex work before signing out.") }
+        let current = generation
+        await retiring?.value
+        guard generation == current else { throw CodexAgentError.interrupted }
+        let connection = worker ?? makeCurrentWorker(); worker = connection
+        guard let native = connection as? CodexAppServer else { throw CodexAgentError.launchFailed }
+        try await native.signOut()
+        guard generation == current else { throw CodexAgentError.interrupted }
     }
     func dismiss() { guard task == nil, queued.isEmpty else { return }; display.phase = .idle }
     private func scheduleDismissal(after seconds: Double, generation: Int) {
