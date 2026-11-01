@@ -1,0 +1,58 @@
+# Persistent REPL with upstream CuaDriver
+
+27 October 2026. The backend default remains the old native provider; Companion selects the upstream provider through its separate installed launch configuration. Official Driver permissions and signing remain unchanged.
+
+## Ownership and launch
+
+The existing MCP `js` / dynamic `cua_repl_js` uses the supervised persistent worker. Variables, functions and app wrappers survive successful cells in the owning control session. Reset, Stop, timeout, release and process replacement clear bindings. Companion's accepted-run transport still closes between normal turns; conversation-long persistence is deferred.
+
+`UpstreamNativeProvider` maps the native facade to public CuaDriver operations. `UpstreamClient` owns one stdio proxy and named Driver session. The signed Driver owns permissions and effects; the inherited host channel owns turn authority. Shared daemons are never stopped by the adapter.
+
+After `npm run build`, launch `node dist/server.js` with:
+
+```sh
+export COMPANION_CUA_NATIVE_PROVIDER=upstream
+export COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriver.app/Contents/MacOS/cua-driver
+export COMPANION_CUA_HOME=/absolute/private/runtime-directory
+# Optional already-running dedicated daemon:
+# export COMPANION_CUA_UPSTREAM_SOCKET=/absolute/private/driver.sock
+# Optional bundle-ID scope; old helper grants do not transfer:
+# export COMPANION_CUA_SELECTED_APPS='["dev.macvoicecompanion.computeruse.fixture"]'
+```
+
+Old installed-helper bootstrap/profile/release environments are rejected in this mode. The proxy requests no browser-profile grant and disables telemetry/update checks. These are direct source-launch settings. `scripts/install-upstream-runtime.py --root /absolute/private/installed/upstream --node /absolute/path/to/node --driver /Applications/CuaDriver.app/Contents/MacOS/cua-driver` freezes a built runtime and writes its separate private profile/launcher. It preserves prior upstream profiles for rollback and does not start or grant the Driver.
+
+## Interface and compatibility
+
+```js
+var windows = await cua.listWindows({ emit: false });
+// Select an actual inventory result first.
+var app = await cua.getApp({ pid: selected.pid, windowId: selected.windowId });
+var state = await app.getAXState();
+// A later cell reuses app and ordinary JavaScript variables.
+await app.click(indexFromThatState);
+await app.getAXStateAndScreenshot();
+```
+
+Named/bundle/path selectors require one matching app and one titled window, launching the app when needed. Duplicate names from helper processes resolve only when exactly one matching running process owns windows. Multiple actual window owners or multiple titled windows refuse and require explicit selection. Bindings stay pinned; they do not follow a later frontmost window or replace a closed window with a sibling. This difference is intentional. Current snapshot tokens ground numeric actions; observing the same window through another wrapper invalidates its old index map. Coordinate clicks require a captured frame and pass its capture ID.
+
+Observations currently request full trees even when diffing is allowed. Upstream diffs omit unchanged rows, so full observations preserve a complete row map until incremental merging is implemented. No performance parity is claimed.
+
+Mapped: inventory, exact AX/image observations, clicks, setValue, typeText, shortcuts/keys, integer page scroll and supported secondary AX actions. Input requests background delivery with no implicit foreground retry. Paste, text selection, hold/chord click, drag and fractional page scroll refuse explicitly. Browser methods retain the existing separately configured Playwright provider.
+
+## Stop and recovery
+
+Revocation immediately fences future dispatch and obsolete output. Pending responses remain tracked. Retirement requires response drain and exact `end_session` returning `active:false`. Timeout, crash or missing proof keeps admission fenced; reset retries that same cleanup owner without replaying input.
+
+**Ordinary upstream MCP is serial.** An admitted native action may finish after the initial Stop request before `end_session` arrives. Stop acknowledgement waits for it. No preemption or reversal of effects is claimed. The restricted opt-in typed carrier is not a drop-in replacement for this full operation set.
+
+## Verification
+
+- Transport/provider tests exercise real stdio fixtures, serial Stop, late replies, cleanup retries/deadlines, crash, wrong server, exact windows, stale maps, app scope and unsupported-operation refusal.
+- `scripts/upstream-native-acceptance.mjs --run` passes ten scenarios against official signed 0.38.0 and an independent AppKit oracle: persistence; five exact clicks; sibling isolation; pinned background window while its sibling stays key; Unicode editing and typing; shortcut/arrow input; full-window screenshot; unsupported paste; native Stop/drain; fresh-run and process recovery without replay. Related assertions are combined; this is not ten repetitions of every behavior.
+- The opt-in Swift `ComputerUseUpstreamRuntimeSmokeTests` passes through production Bridge/Transport with native AX/images, persistence, host Stop, recovery and obsolete-owner rejection. It does not prove the visible GUI Stop button or replace the installed app.
+- The exported native-only commit candidate passes 267 backend tests and eight installer Python tests, using the committed SDK patch with its pinned dependency. Companion automated regression passes 463 Swift tests plus 11 Python tests; the opt-in Swift native smoke and its reproducible `scripts/test-upstream-native.sh` runner pass separately. The app trial document records final evidence. Fixture and private Driver exit, socket/PID-file removal and continued shared Driver/Chrome operation are recorded in `cleanup.json`.
+
+Live runner requires explicit authorization and `COMPANION_UPSTREAM_ACCEPTANCE_CONFIG` pointing to private JSON with `socket`, `fixtureOracle`, `fixturePid`, `fixtureWindow`. Private evidence is under `research/evidence/upstream-repl/`. Failed trials remain: wrong harness host fields, then an incorrect one-UTF-16-unit arrow expectation over a Devanagari grapheme. The final arrow case ends in ASCII. Neither is counted as a Driver defect or pass. Review also caught partial diff maps, corrected by full observations and a regression test.
+
+Still unverified: full native parity, rich paste/selection port, multi-display, immediate native preemption, browser replacement, conversation-long persistence and signed GUI Stop/model-driven workflow acceptance.

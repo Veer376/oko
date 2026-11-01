@@ -1,0 +1,23 @@
+name: Native CUA quality
+on:
+  push:
+  pull_request:
+jobs:
+  validate:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci --ignore-scripts
+      - run: python3 scripts/prepare-sources.py
+      - run: npm run check
+      - run: pip install ruff==0.14.1
+      - run: ruff format --check scripts/*.py tests/*.py

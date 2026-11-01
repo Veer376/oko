@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "native_driver": {
+      "repository": "https://github.com/tanishqkancharla/cua",
+      "commit": "9e9219a0ca84ea195b9cf3be35b42a6379699448",
+      "path": "libs/cua-driver",
+      "version": "0.36.0"
+    }
+  },
+  "tooling": {
+    "node": "24.14.0",
+    "rust": "1.99.1"
+  },
+  "build_observations": [
+    {
+      "status": "reproduced",
+      "observation": "Pinned native source selects Rust 1.97.1. A minimal zerofrom0.1.8 + zerofrom-derive0.1.7 probe fails E0463 on1.97.1 and passes on1.99.1 on this host; original locked driver build failed at same boundary. Root build scripts explicitly select1.99.1; source lockfile remains unchanged.",
+      "evidence": [
+        "research/evidence/native-build.log",
+        "research/evidence/proc-macro-probe197-pinned.log",
+        "research/evidence/proc-macro-probe199-pinned.log"
+      ]
+    }
+  ]
+}
