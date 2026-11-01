@@ -9,7 +9,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKEND = ROOT.parent / 'companion-computer-use'
+BACKEND = ROOT / 'ComputerUse'
 
 
 def identifier(value):

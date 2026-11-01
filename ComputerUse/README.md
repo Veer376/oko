@@ -1,8 +1,8 @@
-# Companion Computer Use
+# Computer Use — Mac Voice Companion module
 
-A native macOS computer-use MCP service built around the upstream **CuaDriver**. The service provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
+A native macOS computer-use MCP service built around the upstream **CuaDriver**, maintained inside the Mac Voice Companion repository under `ComputerUse/`. The service remains a **separate process** from the Swift application. It provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
 
-**Scope:** Native macOS only. Browser automation and the former OpenSky backend are not in this production branch. Historical and experimental browser implementations remain on `research/browser-experiments-2026-11-01`.
+**Scope:** Native macOS only. Browser automation and the former OpenSky backend are not in this production module. The original standalone repository retains browser research and independent worktrees; its history is reachable from the monorepo's subtree import commit.
 
 ## Architecture
 
@@ -21,18 +21,17 @@ src/server.ts                     MCP tools and control admission
                               Signed native CuaDriver on macOS
 ```
 
-CuaDriver is a pinned upstream Git submodule under `vendor/cua`. The reviewed local compatibility patch lives at `patches/native-identity.patch`, with its upstream revision in `sources.lock.json`. The service **does not auto-launch or grant** a native driver.
+CuaDriver is pinned in `sources.lock.json` and retrieved on demand by `scripts/prepare-sources.py` into the ignored `vendor/cua/` checkout. The reviewed compatibility patch is `patches/native-identity.patch`. It is **not** an embedded Git submodule of the Swift repository. The service **does not auto-launch or grant** a native driver.
 
 ## Setup
 
-Requires macOS, Node.js 24+, npm, Python 3, a separately provisioned native CuaDriver, and the appropriate macOS Accessibility/Screen Recording permissions.
+Requires macOS, Node.js 24+, npm, Python 3, a separately provisioned native CuaDriver, and the appropriate macOS Accessibility/Screen Recording permissions. Run the following from the monorepo's `ComputerUse/` directory:
 
 ```sh
 npm ci --ignore-scripts
 python3 scripts/prepare-sources.py
 npm run build
 npm run check
-sh scripts/setup-hooks.sh
 ```
 
 Use the standalone MCP executable after an explicit driver has been installed:
@@ -74,11 +73,11 @@ No raw text, credentials, screenshots or evaluated JavaScript are included in no
 - `npm run format` / `npm run format:check`: deterministic formatting of owned JavaScript, TypeScript, JSON, and Markdown.
 - `npm run lint`: TypeScript lint rules; `npm run typecheck`: static types.
 - `npm run test:unit`: isolated Node tests; `npm run test:python`: installation and provenance tests.
-- `npm run check`: full local quality gate. Git hooks run this gate before commit and push.
+- `npm run check`: full local quality gate, also run by the monorepo's Computer Use CI workflow. The parent repository manages its own Git hooks.
 - `uvx --from ruff==0.14.1 ruff format --check scripts/*.py tests/*.py`: Python formatter gate.
 
 Native signed/permissioned acceptance uses **explicit, isolated fixtures**, never the ordinary unit-test gate. See `docs/ARCHITECTURE.md`, `docs/UPSTREAM_NATIVE_REPL.md`, and `AGENTS.md`.
 
 ## History
 
-Research branch: `research/browser-experiments-2026-11-01` at archival commit `2598725`. Separate worktree `chatgpt/c01` is preserved until its unique native changes are reconciled. The installed macOS application and its active configuration are not modified by a source cleanup.
+The former separate backend's history was imported by Git subtree, with archival research commit `2598725` and original `chatgpt/c01` worktree still recoverable from that checkout. Importing source does not change the installed runtime or existing users' profiles. Installed artifacts remain independently frozen and validated.

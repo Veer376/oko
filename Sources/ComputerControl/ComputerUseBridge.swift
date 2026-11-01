@@ -58,7 +58,7 @@ actor ComputerUseBridge {
     }
 
     nonisolated var tools: [CodexDynamicTool] {
-        [CodexDynamicTool(name: "cua_repl_js", legacyNames: ["companion_js"], directAlias: .init(namespace: "cua_repl", name: "js"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js")], description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed native and browser API contract. Use cua.getApp(name) for native AX/screenshots/actions, cua.listBrowsers() for configured browsers, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
+        [CodexDynamicTool(name: "cua_repl_js", legacyNames: ["companion_js"], directAlias: .init(namespace: "cua_repl", name: "js"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js")], description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed runtime's actual API contract. Use cua.getApp(name) for native AX/screenshots/actions, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
             inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false),
                 "properties": .object(["code": .object(["type": .string("string")]),
                     "timeout_ms": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(90000)])]),

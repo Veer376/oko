@@ -1,6 +1,0 @@
-#!/bin/sh
-set -eu
-cd "$(git rev-parse --show-toplevel)"
-git diff --cached --check
-npm run check
-uvx --from ruff==0.14.1 ruff format --check scripts/*.py tests/*.py
