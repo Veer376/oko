@@ -38,6 +38,13 @@ def freeze(source, stage):
     shutil.copy2(source / 'package.json', stage / 'package.json')
     shutil.copy2(source / 'vendor/cua/LICENSE.md', stage / 'cua-LICENSE.md')
     shutil.copy2(source / 'scripts/upstream-bootstrap.py', stage / 'bootstrap.py')
+    provenance = source / 'browser-extension'
+    if provenance.is_dir():
+        notices = stage / 'browser-extension-provenance'
+        notices.mkdir()
+        for original, name in (('source-lock.json', 'source-lock.json'), ('upstream/LICENSE', 'LICENSE'), ('upstream/NOTICE', 'NOTICE')):
+            if (provenance / original).is_file():
+                shutil.copy2(provenance / original, notices / name)
 
 
 def install(base, node, driver, selected=None, source=ROOT):
@@ -68,10 +75,11 @@ def install(base, node, driver, selected=None, source=ROOT):
         profile = dict(version=1, provider='upstream', release=release, runtime=str(destination), files=inventory,
                        node=str(node), nodeSHA256=BOOT.digest(node), driver=str(driver), driverSHA256=BOOT.digest(driver),
                        home=str(home), desktopLease=str(base.parent.parent / 'desktop-control.lock'),
+                       configurationGeneration=str(uuid.uuid4()),
                        selectedApps=old.get('selectedApps', []) if selected is None else sorted(set(selected)))
         # Browser state is independent from the previous OpenSky profile. Only
         # values already explicitly configured in this upstream profile survive.
-        for key in ('chromeExecutable', 'chromeTokenFile', 'chromeProfileDirName', 'upstreamSocket'):
+        for key in ('chromeExecutable', 'chromeTokenFile', 'chromeProfileDirName', 'upstreamSocket', 'browserMode', 'browserPairingRoot', 'openclaw', 'openclawTrial'):
             if key in old:
                 profile[key] = old[key]
         BOOT.validate(profile)
@@ -92,7 +100,7 @@ def install(base, node, driver, selected=None, source=ROOT):
         temporary.chmod(0o600)
         temporary.replace(profile_path)
         return {'release': release, 'profile': str(profile_path), 'bootstrap': str(base / 'bootstrap.py'),
-                'selectedApps': profile['selectedApps'], 'browserConfigured': 'chromeExecutable' in profile}
+                'selectedApps': profile['selectedApps'], 'browserConfigured': 'chromeExecutable' in profile or profile.get('browserMode') in ('paired', 'openclaw-api')}
     finally:
         if stage.exists():
             shutil.rmtree(stage)

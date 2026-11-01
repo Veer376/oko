@@ -1,6 +1,6 @@
 # Expiry, cleanup and recovery repair — 2026-10-20
 
-Initial 20 October rollout: installed after a verified Mac reboot retired legacy processes, using runtime `dc80b091c3ff306308dd`. The 23 October startup repair was installed as `70d89a8261b4fe78b2e3`. Current backend release `5b19125a40e8111d47db` adds [multiple idle connections and exclusive session-level control](MULTI_CLIENT_CONTROL.md), building on the [26 October ownership repair](REQUEST_OWNERSHIP_REPAIR_2026-10-26.md). Existing signed helper identity, macOS permissions and saved native scope are preserved.
+Initial 20 October rollout: installed after a verified Mac reboot retired legacy processes, using runtime `dc80b091c3ff306308dd`. The 23 October startup repair was installed as `70d89a8261b4fe78b2e3`. Current backend release `7408cab8bc5198373932` fixes [Chrome signed-clone identity and complete browser guidance](CHROME_AUTHORIZATION_DOM_REPAIR_2026-10-26.md), preserving [multiple idle connections and exclusive session-level control](MULTI_CLIENT_CONTROL.md) and the [26 October ownership repair](REQUEST_OWNERSHIP_REPAIR_2026-10-26.md). Existing signed helper identity, macOS permissions and saved native scope are preserved.
 
 ## Ownership and behavior
 

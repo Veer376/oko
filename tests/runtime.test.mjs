@@ -200,6 +200,7 @@ test('overlapping cells reject as busy and documentation replay deduplicates per
  await assert.rejects(runtime.execute('nodeRepl.write("overlap")'),/busy/);await running;
  const result=await runtime.execute('await cua.rewriteDocumentation();await cua.rewriteDocumentation();nodeRepl.write(undefined)');
  assert.equal(result.content.length,2);assert.equal(result.content[1].text,'undefined');
+ assert.match(result.content[0].text,/cua\.getBrowser/);assert.match(result.content[0].text,/selected provider API/);assert.ok(!result.content[0].text.includes('extension-granted tabs'));
 });
 
 test('unawaited facade validation failure reports failure and preserves kernel bindings',async t=>{

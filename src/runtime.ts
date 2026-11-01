@@ -5,12 +5,12 @@ import { realpath, stat } from 'node:fs/promises';
 import { isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageOutput } from '../vendor/opensky/dist/node-repl.js';
-import {DiagnosticJournal,type DiagnosticEvent} from './diagnostics.js';
+import {DiagnosticJournal,diagnosticSpan,type DiagnosticEvent,type DiagnosticTrace} from './diagnostics.js';
 import {validateBrowser,browserDocumentation,type BrowserProvider,type BrowserCallRecord} from './browser-contract.js';
 import { nativeDocumentation, validateNative, NoDispatchError, type Content, type NativeProvider, type NativeCallRecord } from './contract.js';
 
 export interface ExecutionResult { [key:string]:unknown; content:Content[]; isError?:boolean; structuredContent:{error?:ControlIssue;failures?:ControlIssue[];outcome:'completed'|'failed'|'unknown';generation:number;nativePending:number;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserPending:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number;diagnostics?:ReturnType<DiagnosticJournal['health']>} }
-type Execution={failure?:ControlIssue;failures:ControlIssue[];id:number;generation:number;startedAt:number;authorize?:()=>void;revocationReason?:DiagnosticEvent['reason'];content:Content[];resolve:(result:ExecutionResult)=>void;timer:NodeJS.Timeout;signal:AbortController;revoked:boolean;dispatched:Set<string>;unknown:boolean;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number};
+type Execution={trace:DiagnosticTrace;failure?:ControlIssue;failures:ControlIssue[];id:number;generation:number;startedAt:number;authorize?:()=>void;revocationReason?:DiagnosticEvent['reason'];content:Content[];resolve:(result:ExecutionResult)=>void;timer:NodeJS.Timeout;signal:AbortController;revoked:boolean;dispatched:Set<string>;unknown:boolean;nativeCalls:NativeCallRecord[];nativeCallsOmitted:number;browserCalls:BrowserCallRecord[];browserCallsOmitted:number};
 
 /** One supervised evaluator and one native-operation lane per MCP connection. */
 export class Runtime {
@@ -27,6 +27,7 @@ export class Runtime {
   private nativeCleanup:'idle'|'pending'|'failed'='idle';
   private moduleDirectories:string[]=[];
   private ended=new Set<string>();
+  private lastTrace?:DiagnosticTrace;
   constructor(private readonly provider:NativeProvider,private readonly diagnostics?:DiagnosticJournal,private readonly browser?:BrowserProvider){}
   private async ensureWorker():Promise<void> {
     if(this.closed)throw new Error('Runtime closed');
@@ -46,23 +47,26 @@ export class Runtime {
     worker.stderr?.on('data',()=>{/* Worker diagnostics cannot corrupt MCP stdout or expose evaluated content. */});
     return this.starting;
   }
-  async execute(code:string,timeoutMs=30000,signal?:AbortSignal,authorize?:()=>void):Promise<ExecutionResult>{
+  async execute(code:string,timeoutMs=30000,signal?:AbortSignal,authorize?:()=>void,diagnosticContext:DiagnosticTrace={}):Promise<ExecutionResult>{
     authorize?.();
     if(this.closed)throw new Error('Runtime closed');
     if(this.active)throw new Error('Evaluator busy; wait for the active cell or reset it');
     // Reserve before awaiting startup so two simultaneous requests cannot both enter.
-    const id=++this.sequence;
+    const id=++this.sequence,generation=this.generation;
+    const trace:DiagnosticTrace={...diagnosticContext,parentSpanId:diagnosticContext.spanId,spanId:randomUUID()};this.lastTrace=trace;
     const result=new Promise<ExecutionResult>(resolve=>{
       const timer=setTimeout(()=>{if(this.active?.id!==id)return;this.revoke('Execution timed out; kernel reset. Native effects already dispatched may be unknown','timeout');this.killWorker();this.finish('Execution timed out; kernel reset',true);},Math.min(timeoutMs,2147483647));
-      this.active={id,generation:this.generation,startedAt:performance.now(),authorize,content:[],failures:[],resolve,timer,signal:new AbortController(),revoked:false,dispatched:new Set(),unknown:false,nativeCalls:[],nativeCallsOmitted:0,browserCalls:[],browserCallsOmitted:0};
-      this.diagnostics?.record({event:'execution_start',execution:id,generation:this.generation});
+      this.active={trace,id,generation:this.generation,startedAt:performance.now(),authorize,content:[],failures:[],resolve,timer,signal:new AbortController(),revoked:false,dispatched:new Set(),unknown:false,nativeCalls:[],nativeCallsOmitted:0,browserCalls:[],browserCallsOmitted:0};
+      this.diagnostics?.record({...trace,event:'execution_start',execution:id,generation:this.generation});
     });
     const abort=()=>{if(this.active?.id!==id)return;this.revoke('Execution cancelled; dispatched native effects may be unknown','cancelled');this.killWorker();this.finish('Execution cancelled; kernel reset',true);};
     signal?.addEventListener('abort',abort,{once:true});
     try {
       if(signal?.aborted)abort();
       if(this.activeId()===id) {
-        await this.ensureWorker();
+        const connectionState=this.worker?.connected?'reused':'cold';
+        await diagnosticSpan(event=>this.diagnostics?.record({...trace,...event,parentSpanId:trace.spanId,execution:id,generation,late:this.active?.id!==id||this.active.revoked}),
+          'evaluator_startup',()=>this.ensureWorker(),{connectionState,processRole:'server'});
         authorize?.();
         if(this.activeId()===id)this.worker!.send({kind:'evaluate',execution:id,code,timeoutMs:Math.min(timeoutMs,2147483647),moduleDirectories:this.moduleDirectories});
       }
@@ -108,10 +112,13 @@ export class Runtime {
         if(!this.browser){if(args.operation==='list'){respond([]);return;}throw new NoDispatchError('Browser provider unavailable; configure an explicit isolated browser executable');}
         validated={method:'browser',args};
       }else validated=validateNative(message.method,message.args);
-    } catch(error){this.diagnostics?.record({event:'native_end',execution:active.id,generation:active.generation,outcome:'refused',reason:'no_dispatch'});respond(undefined,error instanceof Error?error.message:String(error));return;}
+    } catch(error){this.diagnostics?.record({...active.trace,event:'native_end',execution:active.id,generation:active.generation,outcome:'refused',reason:'no_dispatch',...(browserCall?{method:'browser' as const}:{})});respond(undefined,error instanceof Error?error.message:String(error));return;}
     const operationId=randomUUID();
     const startedAt=performance.now();
-    const trace=(event:DiagnosticEvent)=>this.diagnostics?.record({...event,execution:active.id,generation:active.generation,operationId,late:this.active!==active||active.revoked});
+    const {hostRunID,toolCallID,interactionID,submissionID}=active.trace;
+    const correlation={hostRunID,toolCallID,interactionID,submissionID};
+    const browserFields=validated.method==='browser'?{browserOperation:validated.args.operation,browserAction:validated.args.operation==='locator'?validated.args.action:validated.args.operation==='openclaw'?validated.args.request.action:undefined}:{};
+    const trace=(event:DiagnosticEvent)=>this.diagnostics?.record({spanId:operationId,parentSpanId:active.trace.spanId,...event,...browserFields,...correlation,execution:active.id,generation:active.generation,operationId,late:this.active!==active||active.revoked});
     trace({event:'native_start',method:validated.method});
     this.inFlight.add(operationId);active.dispatched.add(operationId);if(browserCall)this.browserInFlight.add(operationId);
     try {
@@ -142,11 +149,12 @@ export class Runtime {
   }
   private recordBrowser(active:Execution,request:ReturnType<typeof validateBrowser>,outcome:BrowserCallRecord['outcome'],startedAt:number):void {
     if(this.active!==active)return;
-    if(active.browserCalls.length<256)active.browserCalls.push({operation:request.operation,outcome,elapsedMs:performance.now()-startedAt});else ++active.browserCallsOmitted;
+    const action=request.operation==='upstream'||request.operation==='openclaw'?request.request.action:request.operation==='locator'?request.action:undefined;
+    if(active.browserCalls.length<256)active.browserCalls.push({operation:request.operation,...(action?{action}:{}),outcome,elapsedMs:performance.now()-startedAt});else ++active.browserCallsOmitted;
   }
   private revoke(reason:string,code:DiagnosticEvent['reason']='reset'):void {
-    const active=this.active;++this.generation;
-    this.diagnostics?.record({event:'revoke',execution:active?.id,generation:this.generation,reason:code,pending:this.inFlight.size});
+    const active=this.active,trace=active?.trace??this.lastTrace;++this.generation;
+    this.diagnostics?.record({...trace,event:'revoke',execution:active?.id,generation:this.generation,reason:code,pending:this.inFlight.size});
     // Native retirement owns its own lifetime; killing the evaluator must not
     // kill the exact session cleanup needed before another generation acts.
     if(this.provider.revoke||this.browser){
@@ -156,7 +164,7 @@ export class Runtime {
         if(results.some(result=>result.status==='rejected'))throw new Error('Provider cleanup unconfirmed');
       })();
       this.nativeRetirement=retirement;
-      void retirement.then(()=>{if(this.nativeRetirement===retirement)this.nativeCleanup='idle';this.diagnostics?.record({event:'cleanup',outcome:'completed',reason:'cleanup_confirmed'});},()=>{if(this.nativeRetirement===retirement)this.nativeCleanup='failed';this.diagnostics?.record({event:'cleanup',outcome:'unknown',reason:'cleanup_failed'});});
+      void retirement.then(()=>{if(this.nativeRetirement===retirement)this.nativeCleanup='idle';this.diagnostics?.record({...trace,event:'cleanup',outcome:'completed',reason:'cleanup_confirmed'});},()=>{if(this.nativeRetirement===retirement)this.nativeCleanup='failed';this.diagnostics?.record({...trace,event:'cleanup',outcome:'unknown',reason:'cleanup_failed'});});
     }
     if(!active)return;
     active.revoked=true;active.revocationReason=code;active.signal.abort();
@@ -168,8 +176,12 @@ export class Runtime {
     clearTimeout(active.timer);this.active=undefined;
     if(error)active.content.push({type:'text',text:error});
     const outcome=active.unknown?'unknown':isError?'failed':'completed';
-    this.diagnostics?.record({event:'execution_end',execution:active.id,generation:active.generation,outcome,elapsedMs:performance.now()-active.startedAt,pending:this.inFlight.size,...(active.revocationReason?{reason:active.revocationReason}:isError?{reason:'evaluation_error' as const}:{})});
-    const delivered=active.nativeCalls.some(call=>call.outcome==='completed')||active.browserCalls.some(call=>call.outcome==='completed'&&!['list','tabs','state','screenshot'].includes(call.operation));
+    this.diagnostics?.record({...active.trace,event:'execution_end',execution:active.id,generation:active.generation,outcome,elapsedMs:performance.now()-active.startedAt,pending:this.inFlight.size,...(active.revocationReason?{reason:active.revocationReason}:isError?{reason:'evaluation_error' as const}:{})});
+    const delivered=active.nativeCalls.some(call=>call.outcome==='completed')||active.browserCalls.some(call=>call.outcome==='completed'&&(
+      call.operation==='upstream'?['click','type','select','navigate'].includes(call.action??''):
+      call.operation==='openclaw'?['click','type','select','press','hover','drag','scroll','scrollIntoView','dialog','upload','download'].includes(call.action??''):
+      call.operation==='locator'?['click','fill','press','check','uncheck'].includes(call.action??''):
+      ['new','close','goto','back','forward','reload'].includes(call.operation)));
     const delivery=active.unknown?'unknown':delivered?'dispatched':'not_dispatched';
     const failure=isError?{...(active.failure??controlFailure('execution_failed','evaluation','Execution failed','fresh_observation').issue),delivery,cleanup:this.nativeCleanup==='failed'?'unconfirmed':this.nativeCleanup==='pending'?'pending':'not_required'} as ControlIssue:undefined;
     active.resolve({content:active.content,isError:isError||undefined,structuredContent:{...(failure?{error:failure}:{}),...(active.failures.length?{failures:active.failures}:{}),outcome,generation:active.generation,nativePending:this.inFlight.size-this.browserInFlight.size,browserPending:this.browserInFlight.size,browserCalls:[...active.browserCalls],browserCallsOmitted:active.browserCallsOmitted,nativeCalls:[...active.nativeCalls],nativeCallsOmitted:active.nativeCallsOmitted,...(this.diagnostics?{diagnostics:this.diagnostics.health()}:{})}});
@@ -209,15 +221,15 @@ export class Runtime {
   }
   async close():Promise<void>{
     try{
-      if(!this.closed){this.closed=true;this.diagnostics?.record({event:'cleanup',reason:'close',pending:this.inFlight.size});await this.reset();}
+      if(!this.closed){this.closed=true;this.diagnostics?.record({...this.lastTrace,event:'cleanup',reason:'close',pending:this.inFlight.size});await this.reset();}
       const cleanup=await Promise.allSettled([Promise.resolve().then(()=>this.provider.close?.()),Promise.resolve().then(()=>this.browser?.close())]);
       if(cleanup.some(result=>result.status==='rejected'))throw new Error('Provider close unconfirmed');
       // Retirement callbacks retain their own lifetime, including late native
       // receipts. A final provider close supersedes an earlier failed attempt.
       await this.nativeRetirement?.catch(()=>undefined);
-      this.diagnostics?.record({event:'cleanup',outcome:'completed',reason:'cleanup_confirmed'});
+      this.diagnostics?.record({...this.lastTrace,event:'cleanup',outcome:'completed',reason:'cleanup_confirmed'});
       await this.diagnostics?.close();
-    }catch(error){this.diagnostics?.record({event:'cleanup',outcome:'unknown',reason:'cleanup_failed'});await this.diagnostics?.flush();throw error;}
+    }catch(error){this.diagnostics?.record({...this.lastTrace,event:'cleanup',outcome:'unknown',reason:'cleanup_failed'});await this.diagnostics?.flush();throw error;}
   }
-  documentation(){return nativeDocumentation+' '+browserDocumentation;}
+  documentation(){return nativeDocumentation+' Call cua.getBrowser({id}) for the selected browser provider contract.';}
 }

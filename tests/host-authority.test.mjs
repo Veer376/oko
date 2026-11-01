@@ -89,3 +89,17 @@ test('turn retirement clears registered module authority and rejects late path p
  await f.authority.end(grant.lease);assert.deepEqual(f.runtime.moduleDirectories,[]);
  let checks=0;await assert.rejects(f.runtime.addModuleDirectory(path,()=>{if(++checks===2)throw Error('late stale authority');}),/late stale/);assert.deepEqual(f.runtime.moduleDirectories,[]);
 });
+
+
+test('configured cold-browser cell budget is forwarded through MCP while explicit deadlines remain authoritative',async t=>{
+ for(const [configured,expected] of [[undefined,30000],[90000,90000]]){
+  const resources=createServer({async call(){return[];},async revoke(){}},undefined,undefined,{hostControlled:true,...(configured===undefined?{}:{defaultExecutionTimeoutMs:configured})});
+  const client=new Client({name:'deadline-boundary',version:'1'},{capabilities:{}}),[ct,st]=InMemoryTransport.createLinkedPair();await resources.server.connect(st);await client.connect(ct);t.after(async()=>{await client.close();await resources.closeRuntime();});
+  const forwarded=[];const original=resources.runtime.execute.bind(resources.runtime);resources.runtime.execute=(...args)=>{forwarded.push(args[1]);return original(...args);};
+  const grant=resources.authority.begin('deadline-'+String(configured),600000);
+  const first=await client.callTool({name:'js',arguments:{lease:grant.lease,code:'nodeRepl.write(42)'}});assert.equal(first.isError,undefined);assert.equal(forwarded[0],expected);
+  const explicit=await client.callTool({name:'js',arguments:{lease:grant.lease,code:'nodeRepl.write(43)',timeout_ms:1500}});assert.equal(explicit.isError,undefined);assert.equal(forwarded[1],1500);
+  await resources.authority.end(grant.lease);
+ }
+ assert.throws(()=>createServer({async call(){}},undefined,undefined,{defaultExecutionTimeoutMs:90001}),/deadline/);
+});

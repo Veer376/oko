@@ -5,16 +5,27 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { methodNames, type NativeMethod } from './contract.js';
 
-const events=['execution_start','execution_end','native_start','native_end','native_receipt','native_step','recovery','revoke','cleanup'] as const;
+const events=['browser_dispatch','span_start','span_end','tool_start','tool_end','execution_start','execution_end','native_start','native_end','native_receipt','native_step','recovery','revoke','cleanup'] as const;
 const tools=['list_apps','list_windows','get_window_state','click','double_click','right_click','drag','scroll','type_text','press_key','hotkey','set_value','select_text','native_paste','bring_to_front','launch_app','invoke_menu','end_session','close_window','browser_prepare','get_browser_state','browser_click','browser_key','browser_navigate','browser_pointer','browser_type'] as const;
 const reasons=['provider_error','no_dispatch','cancelled','timeout','worker_exit','reset','turn_ended','close','cleanup_failed','cleanup_confirmed','invalid_output','pending_work','worker_timeout','startup_error','evaluation_error','host_stop','host_turn_end','host_expired','host_disconnect','control_idle'] as const;
 const decisions=['ineligible_target','identity_unavailable','snapshot_changed','window_changed','incomplete_snapshot','ambiguous_identifier','identity_changed','current_target_unavailable','rebound'] as const;
 const fields=['role','subrole','roleDescription','title','description','value','valueDescription','help','identifier','url','placeholderValue'] as const;
-const enums={code:errorCodes,failurePhase:failurePhases,cleanup:cleanupStates,event:events,method:[...methodNames,'browser'],tool:tools,reason:reasons,decision:decisions,
+const phases=['tool_call','admission','evaluator_startup','extension_worker_startup','browser_preflight','browser_credentials','browser_factory','cdp_readiness','browser_operation','browser_readiness','browser_permission','target_resolution','document_validation','snapshot','locator_resolution','locator_action','navigation','pointer_preparation','browser_cleanup','response'] as const;
+const browserOperations=['openclaw','list','select','tabs','new','bind','claim','snapshot','screenshot','url','title','close','goto','back','forward','reload','locator','upstream','acquire','frames','frame_snapshot','dialog','dialog_handle','downloads','popups'] as const;
+const browserActions=['screenshot','hover','drag','scroll','scrollIntoView','snapshot','type','select','dialogs','dialog','download','upload','click','fill','press','count','innerText','textContent','allTextContents','getAttribute','isVisible','isEnabled','check','uncheck','setInputFiles'] as const;
+const enums={browserBackend:['paired','openclaw-api'],code:errorCodes,failurePhase:failurePhases,cleanup:cleanupStates,event:events,method:[...methodNames,'browser'],tool:tools,reason:reasons,decision:decisions,
   outcome:['completed','refused','unknown','failed'],requestedDelivery:['background','foreground','unspecified'],
   actualDelivery:['background','foreground','not_applicable','unknown'],route:['accessibility','synthetic_events','global_input','system_api','dom','trusted_input'],
-  effect:['confirmed','partial','unverifiable','suspected_noop','refused']} as const;
-export interface DiagnosticEvent {
+  effect:['confirmed','partial','unverifiable','suspected_noop','refused'],phase:phases,browserOperation:browserOperations,browserAction:browserActions,
+  connectionState:['cold','warm','reused','not_required'],processRole:['server','extension_worker'],delivery:['not_dispatched','dispatched','unknown'],
+  mcpTool:['js','js_reset','js_add_node_module_dir','turn_ended','release_control','get_status']} as const;
+export interface DiagnosticCorrelation {hostRunID:string;toolCallID:string;interactionID?:string;submissionID?:string}
+export interface DiagnosticTrace extends Partial<DiagnosticCorrelation> {spanId?:string;parentSpanId?:string}
+export interface DiagnosticEvent extends DiagnosticTrace {
+  browserBackend?:'paired'|'openclaw-api';browserRelease?:string;serviceEpoch?:string;
+  phase?:typeof phases[number];browserOperation?:typeof browserOperations[number];browserAction?:typeof browserActions[number];
+  connectionState?:typeof enums.connectionState[number];processRole?:typeof enums.processRole[number];mcpTool?:typeof enums.mcpTool[number];
+  delivery?:typeof enums.delivery[number];targetAlias?:string;documentAlias?:string;count?:number;sourceTimestamp?:string;sourceSequence?:number;sourceInstanceID?:string;
   correlationID?:string;code?:typeof errorCodes[number];failurePhase?:typeof failurePhases[number];cleanup?:typeof cleanupStates[number];
   event:typeof events[number]; execution?:number; generation?:number; operationId?:string; method?:NativeMethod|'browser';
   tool?:typeof tools[number]; outcome?:'completed'|'refused'|'unknown'|'failed'; reason?:typeof reasons[number];
@@ -26,22 +37,53 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=(value:unknown)=>typeof value==='string'&&/^[0-9a-f]{64}$/i.test(value)?value.toLowerCase():'unavailable';
 const positive=(value:unknown,fallback:number)=>Number.isSafeInteger(value)&&Number(value)>0?Number(value):fallback;
 /** Only own data properties are read: accessors, raw payloads and arbitrary strings cannot enter the journal. */
-function sanitize(input:unknown):Record<string,unknown>|undefined {
+export function sanitizeDiagnosticEvent(input:unknown):Record<string,unknown>|undefined {
   if(!input||typeof input!=='object')return;
   const get=(key:string)=>Object.getOwnPropertyDescriptor(input,key)?.value;
   const result:Record<string,unknown>={};
   for(const [key,allowed] of Object.entries(enums)){const value=get(key);if(typeof value==='string'&&(allowed as readonly string[]).includes(value))result[key]=value;}
   if(!result.event)return;
-  for(const key of ['execution','generation','pending']){const value=get(key);if(Number.isSafeInteger(value)&&value>=0)result[key]=value;}
+  for(const key of ['execution','generation','pending','count','sourceSequence']){const value=get(key);if(Number.isSafeInteger(value)&&value>=0)result[key]=value;}
   const elapsed=get('elapsedMs');if(typeof elapsed==='number'&&Number.isFinite(elapsed)&&elapsed>=0)result.elapsedMs=elapsed;
   for(const key of ['late','moved']){const value=get(key);if(typeof value==='boolean')result[key]=value;}
-  const correlation=get('correlationID');if(typeof correlation==='string'&&uuid.test(correlation))result.correlationID=correlation.toLowerCase();
-  const operation=get('operationId');if(typeof operation==='string'&&uuid.test(operation))result.operationId=operation.toLowerCase();
+  for(const key of ['correlationID','operationId','hostRunID','toolCallID','interactionID','submissionID','spanId','parentSpanId','targetAlias','documentAlias','sourceInstanceID','serviceEpoch']){const value=get(key);if(typeof value==='string'&&uuid.test(value))result[key]=value.toLowerCase();}
+  const sourceTimestamp=get('sourceTimestamp');if(typeof sourceTimestamp==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(sourceTimestamp))result.sourceTimestamp=sourceTimestamp;
+  const release=get('browserRelease');if(typeof release==='string'&&/^[a-f0-9]{64}$/.test(release))result.browserRelease=release;
   const changed=get('changedFields');if(Array.isArray(changed)){
     const safe:string[]=[];for(let i=0;i<Math.min(changed.length,fields.length);i++){const value=Object.getOwnPropertyDescriptor(changed,String(i))?.value;if(typeof value==='string'&&(fields as readonly string[]).includes(value)&&!safe.includes(value))safe.push(value);}
     result.changedFields=safe;
   }
   return result;
+}
+
+/** Metadata is correlation only. Call only after authenticated host admission; never inspect model arguments. */
+export function hostDiagnosticCorrelation(meta:unknown):DiagnosticCorrelation|undefined {
+  try{
+  if(!meta||typeof meta!=='object')return;
+  const envelope=Object.getOwnPropertyDescriptor(meta,'dev.macvoicecompanion/diagnostics')?.value;
+  if(!envelope||typeof envelope!=='object'||Object.getOwnPropertyDescriptor(envelope,'v')?.value!==1)return;
+  const result:Record<string,string>={};
+  for(const [source,target] of [['runID','hostRunID'],['toolCallID','toolCallID'],['interactionID','interactionID'],['submissionID','submissionID']]){
+    const value=Object.getOwnPropertyDescriptor(envelope,source!)?.value;
+    if(value===undefined&&source!=='runID'&&source!=='toolCallID')continue;
+    if(typeof value!=='string'||!uuid.test(value))return;
+    result[target!]=value.toLowerCase();
+  }
+  return result as unknown as DiagnosticCorrelation;
+  }catch{return;}
+}
+/** A tracing failure must not change delivery, authorization or cleanup behavior. */
+export function emitDiagnostic(record:((event:DiagnosticEvent)=>void)|undefined,event:DiagnosticEvent):void {try{record?.(event);}catch{}}
+export function diagnosticStep<T>(record:((event:DiagnosticEvent)=>void)|undefined,phase:DiagnosticEvent['phase'],work:()=>T,attributes:Partial<DiagnosticEvent>={}):T{
+  const spanId=randomUUID(),started=performance.now();emitDiagnostic(record,{...attributes,event:'span_start',phase,spanId});
+  try{const result=work();emitDiagnostic(record,{...attributes,event:'span_end',phase,spanId,outcome:'completed',elapsedMs:performance.now()-started});return result;}
+  catch(error){emitDiagnostic(record,{...attributes,event:'span_end',phase,spanId,outcome:'failed',elapsedMs:performance.now()-started});throw error;}
+}
+export async function diagnosticSpan<T>(record:((event:DiagnosticEvent)=>void)|undefined,phase:DiagnosticEvent['phase'],work:(spanId:string)=>Promise<T>,attributes:Partial<DiagnosticEvent>={}):Promise<T>{
+  const spanId=randomUUID(),started=performance.now();
+  emitDiagnostic(record,{...attributes,event:'span_start',phase,spanId});
+  try{const result=await work(spanId);emitDiagnostic(record,{...attributes,event:'span_end',phase,spanId,outcome:'completed',elapsedMs:performance.now()-started});return result;}
+  catch(error){emitDiagnostic(record,{...attributes,event:'span_end',phase,spanId,outcome:'failed',elapsedMs:performance.now()-started});throw error;}
 }
 
 /** Best effort local diagnostics, never an input authority. Rotation retains at most two bounded files.
@@ -73,8 +115,8 @@ export class DiagnosticJournal {
   record(event:DiagnosticEvent):void {
     try {
       if(this.closed||this.disabled||this.queue.length>=this.maxQueue){this.dropped++;return;}
-      const safe=sanitize(event);if(!safe){this.dropped++;return;}
-      const line=JSON.stringify({...safe,...this.identity,runId:this.runId,sequence:++this.sequence,timestamp:new Date().toISOString()})+'\n';
+      const safe=sanitizeDiagnosticEvent(event);if(!safe){this.dropped++;return;}
+      const line=JSON.stringify({...safe,...this.identity,schemaVersion:2,runId:this.runId,sequence:++this.sequence,timestamp:new Date().toISOString()})+'\n';
       if(Buffer.byteLength(line)>this.maxBytes){this.dropped++;return;}
       this.queue.push(line);this.drain();
     }catch{this.dropped++;}

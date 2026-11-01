@@ -12,16 +12,26 @@ import stat
 UUID = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.I)
 HASH = re.compile(r"^[0-9a-f]{64}$", re.I)
 ENUMS = {
-    "event": "execution_start execution_end native_start native_end native_receipt native_step recovery revoke cleanup".split(),
-    "method": "list_apps get_app_state click drag paste perform_secondary_action press_key scroll select_text set_value type_text".split(),
+    "event": "browser_dispatch span_start span_end tool_start tool_end execution_start execution_end native_start native_end native_receipt native_step recovery revoke cleanup".split(),
+    "method": "list_apps get_app_state click drag paste perform_secondary_action press_key scroll select_text set_value type_text browser".split(),
     "tool": "list_apps list_windows get_window_state click double_click right_click drag scroll type_text press_key hotkey set_value select_text native_paste bring_to_front launch_app invoke_menu end_session close_window browser_prepare get_browser_state browser_click browser_key browser_navigate browser_pointer browser_type".split(),
     "outcome": "completed refused unknown failed".split(),
-    "reason": "provider_error no_dispatch cancelled timeout worker_exit reset turn_ended close cleanup_failed cleanup_confirmed invalid_output pending_work worker_timeout startup_error evaluation_error host_stop host_turn_end host_expired host_disconnect".split(),
+    "reason": "provider_error no_dispatch cancelled timeout worker_exit reset turn_ended close cleanup_failed cleanup_confirmed invalid_output pending_work worker_timeout startup_error evaluation_error host_stop host_turn_end host_expired host_disconnect control_idle".split(),
     "decision": "ineligible_target identity_unavailable snapshot_changed window_changed incomplete_snapshot ambiguous_identifier identity_changed current_target_unavailable rebound".split(),
     "requestedDelivery": "background foreground unspecified".split(),
     "actualDelivery": "background foreground not_applicable unknown".split(),
     "route": "accessibility synthetic_events global_input system_api dom trusted_input".split(),
     "effect": "confirmed partial unverifiable suspected_noop refused".split(),
+    "phase": "tool_call admission evaluator_startup extension_worker_startup browser_preflight browser_credentials browser_factory cdp_readiness browser_operation browser_readiness browser_permission target_resolution document_validation snapshot locator_resolution locator_action navigation pointer_preparation browser_cleanup response".split(),
+    "browserOperation": "list select tabs new bind claim snapshot screenshot url title close goto back forward reload locator".split(),
+    "browserAction": "click fill press count innerText textContent allTextContents getAttribute isVisible isEnabled check uncheck".split(),
+    "connectionState": "cold warm reused not_required".split(),
+    "processRole": "server extension_worker".split(),
+    "mcpTool": "js js_reset js_add_node_module_dir turn_ended release_control get_status".split(),
+    "delivery": "not_dispatched dispatched unknown".split(),
+    "code": "policy_idle_expired policy_absolute_expired policy_expired authorization_denied authorization_revoked app_not_approved missing_macos_permission competing_client native_context_reset transport_failure cleanup_unconfirmed helper_update_required invalid_policy invalid_configuration bootstrap_failure execution_failed".split(),
+    "failurePhase": "bootstrap readiness authorization dispatch evaluation cleanup transport".split(),
+    "cleanup": "not_required pending confirmed unconfirmed".split(),
 }
 FIELDS = "role subrole roleDescription title description value valueDescription help identifier url placeholderValue".split()
 MAX_BYTES = 4 * 1024 * 1024
@@ -43,7 +53,7 @@ def clean(value, run_id):
     for key, allowed in ENUMS.items():
         if isinstance(value.get(key), str) and value[key] in allowed:
             result[key] = value[key]
-    for key in ("execution", "generation", "pending"):
+    for key in ("execution", "generation", "pending", "count", "sourceSequence"):
         if type(value.get(key)) is int and 0 <= value[key] <= 9007199254740991:
             result[key] = value[key]
     for key in ("late", "moved"):
@@ -52,9 +62,15 @@ def clean(value, run_id):
     elapsed = value.get("elapsedMs")
     if type(elapsed) in (int, float) and math.isfinite(elapsed) and elapsed >= 0:
         result["elapsedMs"] = elapsed
-    operation = value.get("operationId")
-    if isinstance(operation, str) and UUID.fullmatch(operation):
-        result["operationId"] = operation.lower()
+    for key in ("operationId", "correlationID", "hostRunID", "toolCallID", "interactionID", "submissionID", "spanId", "parentSpanId", "targetAlias", "documentAlias", "sourceInstanceID"):
+        item = value.get(key)
+        if isinstance(item, str) and UUID.fullmatch(item):
+            result[key] = item.lower()
+    source_timestamp = value.get("sourceTimestamp")
+    if isinstance(source_timestamp, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", source_timestamp):
+        result["sourceTimestamp"] = source_timestamp
+    if type(value.get("schemaVersion")) is int and value["schemaVersion"] in (1, 2):
+        result["schemaVersion"] = value["schemaVersion"]
     if isinstance(value.get("changedFields"), list):
         result["changedFields"] = list(dict.fromkeys(item for item in value["changedFields"][:11] if isinstance(item, str) and item in FIELDS))
     return result
@@ -111,6 +127,28 @@ def read_run(base, run_id):
         pass  # Active and historical runs may have no capture-health marker.
     except (OSError, ValueError, TypeError):
         report["readErrors"] += 1
+    reasons = []
+    if corrupt:
+        reasons.append("corrupt_lines")
+    if report["readErrors"]:
+        reasons.append("read_errors")
+    if truncated:
+        reasons.append("file_truncated")
+    if rows and (rows[0]["sequence"] != 1 or any(b["sequence"] != a["sequence"] + 1 for a, b in zip(rows, rows[1:]))):
+        reasons.append("sequence_gap_or_rotation")
+    health = report.get("captureHealthAtClose")
+    if health is None:
+        reasons.append("open_capture_or_health_unavailable")
+    elif any(health.get(key, 0) for key in ("dropped", "writeErrors")):
+        reasons.append("capture_loss")
+    starts = {row["spanId"] for row in rows if row["event"] == "span_start" and row.get("spanId")}
+    ends = {row["spanId"] for row in rows if row["event"] == "span_end" and row.get("spanId")}
+    report["openSpanCount"] = len(starts - ends)
+    if report["openSpanCount"]:
+        reasons.append("unfinished_spans")
+    report["incomplete"] = bool(reasons)
+    report["incompleteReasons"] = reasons
+    report["schemaVersions"] = sorted({row.get("schemaVersion", 1) for row in rows})
     return rows, report
 
 
@@ -127,12 +165,14 @@ def incidents(rows):
     timeout/cleanup failures remain visible even when that execution had a failed
     operation. Uncorrelated historical events remain separate incidents.
     """
-    operations, execution_rows, uncorrelated = {}, {}, []
+    operations, execution_rows, tool_rows, uncorrelated = {}, {}, {}, []
     for row in rows:
         if row.get("operationId"):
             operations.setdefault(row["operationId"], []).append(row)
         elif "execution" in row:
             execution_rows.setdefault((row["execution"], row.get("generation")), []).append(row)
+        elif row.get("toolCallID"):
+            tool_rows.setdefault((row.get("hostRunID"), row["toolCallID"]), []).append(row)
         elif is_failure(row):
             uncorrelated.append([row])
     failed_operations = [peers for peers in operations.values() if any(is_failure(row) for row in peers)]
@@ -144,6 +184,13 @@ def incidents(rows):
             # Nonfailure peer rows supply context, but suppressed parent failure
             # rows must not re-enter the evidence count or cause selection.
             candidates.append([row for row in peers if not is_failure(row) or row in failures])
+    failed_tools = {(row.get("hostRunID"), row["toolCallID"]) for peers in candidates for row in peers if row.get("toolCallID") and is_failure(row)}
+    for key, peers in tool_rows.items():
+        # A tool response wraps its operation/execution outcome; admission or
+        # independent cleanup failures remain their own evidence.
+        selected = [row for row in peers if not (row["event"] == "tool_end" and key in failed_tools)]
+        if any(is_failure(row) for row in selected):
+            candidates.append(selected)
     candidates.extend(uncorrelated)
     for peers in candidates:
         failures = [row for row in peers if is_failure(row)]
@@ -152,8 +199,8 @@ def incidents(rows):
         cause = next((row for row in failures if row.get("reason") and row["reason"] != "provider_error"), None)
         cause = cause or next((row for row in failures if row.get("reason")), None)
         fingerprint = {}
-        for key in ("runtimeBuild", "configuredNativeBuild", "method", "tool"):
-            fingerprint[key] = next((row[key] for row in peers if key in row), "unavailable")
+        for key in ("runtimeBuild", "configuredNativeBuild", "method", "tool", "browserOperation", "browserAction", "phase", "code", "failurePhase"):
+            fingerprint[key] = next((row[key] for row in failures if key in row), next((row[key] for row in peers if key in row), "unavailable"))
         fingerprint["reason"] = cause.get("reason", "unavailable") if cause else "unavailable"
         fingerprint["decision"] = concrete["decision"] if concrete else "unavailable"
         yield {"fingerprint": fingerprint, "failureEvents": len(failures),
@@ -166,7 +213,11 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("summary")
     inspect = commands.add_parser("inspect")
-    inspect.add_argument("--run", required=True)
+    inspect.add_argument("--run")
+    inspect.add_argument("--interaction")
+    inspect.add_argument("--host-run")
+    inspect.add_argument("--tool-call")
+    inspect.add_argument("--operation")
     inspect.add_argument("--limit", type=int, default=100)
     args = parser.parse_args()
     try:
@@ -174,10 +225,25 @@ def main():
         if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
             parser.error("diagnostic directory refused")
         if args.command == "inspect":
-            if not UUID.fullmatch(args.run) or not 1 <= args.limit <= 1000:
-                parser.error("a UUID run and limit 1..1000 are required")
-            rows, report = read_run(args.directory, args.run)
-            print(json.dumps({**report, "shown": min(len(rows), args.limit), "records": rows[-args.limit:]}, indent=2))
+            selectors = {"interactionID": args.interaction, "hostRunID": args.host_run, "toolCallID": args.tool_call, "operationId": args.operation}
+            selectors = {key: value.lower() for key, value in selectors.items() if value is not None}
+            if not 1 <= args.limit <= 1000 or any(not UUID.fullmatch(value) for value in selectors.values()) or (args.run is not None and not UUID.fullmatch(args.run)) or (not args.run and not selectors):
+                parser.error("a UUID run or selector and limit 1..1000 are required")
+            run_ids = [args.run] if args.run else sorted(path.name for path in args.directory.iterdir() if UUID.fullmatch(path.name))
+            records, reports = [], []
+            for run_id in run_ids[:MAX_RUNS]:
+                try:
+                    rows, report = read_run(args.directory, run_id)
+                    reports.append(report)
+                    records.extend(row for row in rows if all(row.get(key) == value for key, value in selectors.items()))
+                except (OSError, ValueError):
+                    reports.append({"runId": run_id, "readErrors": 1, "incomplete": True, "incompleteReasons": ["read_errors"]})
+            records.sort(key=lambda row: (row["timestamp"], row["runId"], row["sequence"]))
+            omitted = max(0, len(records) - args.limit)
+            single = reports[0] if args.run and len(reports) == 1 else {"runs": reports}
+            print(json.dumps({**single, "selectors": selectors, "matches": len(records), "shown": min(len(records), args.limit), "omittedRecords": omitted,
+                              "omittedRuns": max(0, len(run_ids) - MAX_RUNS), "selectionIncomplete": bool(omitted or len(run_ids) > MAX_RUNS or any(report.get("incomplete") for report in reports)),
+                              "records": records[-args.limit:], "snapshotMayRaceActiveRotation": True, "clockNote": "elapsedMs is measured in the emitting process; sourceTimestamp is not a shared monotonic clock"}, indent=2))
             return
         run_ids = sorted(path.name for path in args.directory.iterdir() if UUID.fullmatch(path.name))
         groups, reports = {}, []

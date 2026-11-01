@@ -30,15 +30,23 @@ def absolute(value):
     return Path(value)
 
 
-def private_profile(path):
+def private_profile(path, *, with_digest=False):
     path = absolute(str(path))
-    metadata = path.lstat()
-    if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid() or metadata.st_mode & 0o077:
-        raise BootstrapFailure('Expected an owned private profile')
-    value = json.loads(path.read_text())
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, 'rb') as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid() or metadata.st_mode & 0o077 or not 0 < metadata.st_size <= 16 * 1024 * 1024:
+                raise BootstrapFailure('Expected an owned private profile')
+            raw = stream.read(16 * 1024 * 1024 + 1)
+            if len(raw) > 16 * 1024 * 1024:
+                raise BootstrapFailure('Profile limit exceeded')
+    except OSError as error:
+        raise BootstrapFailure('Private profile unavailable') from error
+    value = json.loads(raw)
     if not isinstance(value, dict) or value.get('version') != 1 or value.get('provider') != 'upstream':
         raise BootstrapFailure('Unsupported profile')
-    return value
+    return (value, hashlib.sha256(raw).hexdigest()) if with_digest else value
 
 
 def validate(profile):
@@ -65,9 +73,28 @@ def validate(profile):
     selected = profile['selectedApps']
     if not isinstance(selected, list) or not all(isinstance(item, str) and re.fullmatch('[A-Za-z0-9_.-]+', item) for item in selected):
         raise BootstrapFailure('Invalid application scope')
-    for key in ('chromeExecutable', 'chromeTokenFile', 'upstreamSocket'):
+    for key in ('chromeExecutable', 'chromeTokenFile', 'upstreamSocket', 'browserPairingRoot'):
         if key in profile:
             absolute(profile[key])
+    if profile.get('browserMode') not in (None, 'paired', 'openclaw-api'):
+        raise BootstrapFailure('Unsupported installed browser mode')
+    if profile.get('browserMode') == 'paired' and 'browserPairingRoot' not in profile:
+        raise BootstrapFailure('Paired browser root is required')
+    if profile.get('browserMode') == 'paired' and 'chromeExecutable' in profile:
+        raise BootstrapFailure('One browser provider must own the connection')
+    if profile.get('browserMode') == 'openclaw-api':
+        configured = profile.get('openclaw')
+        if not isinstance(configured, dict) or set(configured) != {'manifestPath', 'serviceRoot'}:
+            raise BootstrapFailure('Incomplete private browser configuration')
+        for key in ('manifestPath', 'serviceRoot'):
+            absolute(configured[key])
+        if 'chromeExecutable' in profile:
+            raise BootstrapFailure('One browser provider must own the connection')
+    if 'configurationGeneration' in profile:
+        try:
+            uuid.UUID(profile['configurationGeneration'])
+        except (ValueError, TypeError, AttributeError):
+            raise BootstrapFailure('Invalid configuration generation')
     if ('chromeExecutable' in profile) != ('chromeTokenFile' in profile):
         raise BootstrapFailure('Incomplete browser configuration')
     if 'chromeProfileDirName' in profile and (not isinstance(profile['chromeProfileDirName'], str) or not profile['chromeProfileDirName'] or '\0' in profile['chromeProfileDirName']):
@@ -104,7 +131,13 @@ def environment(profile, inherited, boot):
                DO_NOT_TRACK='1', CUA_DRIVER_RS_TELEMETRY_ENABLED='0', CUA_DRIVER_RS_UPDATE_CHECK='false')
     if 'upstreamSocket' in profile:
         env['COMPANION_CUA_UPSTREAM_SOCKET'] = profile['upstreamSocket']
-    if 'chromeExecutable' in profile:
+    if profile.get('browserMode') == 'paired':
+        env.update(COMPANION_CUA_BROWSER_MODE='paired', COMPANION_CUA_BROWSER_PAIRING_ROOT=profile['browserPairingRoot'])
+    elif profile.get('browserMode') == 'openclaw-api':
+        env.update(COMPANION_CUA_BROWSER_MODE='openclaw-api',
+                   COMPANION_CUA_OPENCLAW_MANIFEST=profile['openclaw']['manifestPath'],
+                   COMPANION_CUA_OPENCLAW_SERVICE_ROOT=profile['openclaw']['serviceRoot'])
+    elif 'chromeExecutable' in profile:
         env.update(COMPANION_CUA_BROWSER_MODE='existing', COMPANION_CUA_BROWSER_EXECUTABLE=profile['chromeExecutable'],
                    COMPANION_CUA_EXTENSION_TOKEN_FILE=profile['chromeTokenFile'])
         if 'chromeProfileDirName' in profile:
@@ -117,13 +150,15 @@ def main():
     parser.add_argument('--profile', required=True)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    profile = private_profile(args.profile)
+    profile, profile_hash = private_profile(args.profile, with_digest=True)
     runtime = validate(profile)
     if args.check:
         print(json.dumps({'provider': 'upstream', 'release': profile['release'], 'integrity': 'verified',
-                          'selectedApps': profile['selectedApps'], 'browserConfigured': 'chromeExecutable' in profile}))
+                          'selectedApps': profile['selectedApps'], 'browserConfigured': 'chromeExecutable' in profile or profile.get('browserMode') in ('paired', 'openclaw-api')}))
         return
     env = environment(profile, os.environ, boot_identity())
+    env.update(COMPANION_CUA_CONNECTION_PROFILE=str(absolute(args.profile)),
+               COMPANION_CUA_CONNECTION_PROFILE_SHA256=profile_hash)
     os.execve(profile['node'], [profile['node'], str(runtime / 'dist/server.js')], env)
 
 

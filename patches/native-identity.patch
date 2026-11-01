@@ -1719,13 +1719,26 @@ index 00049bb9d..b06f43198 100644
          assert_eq!(embedded["session_mode_delegation_ready"], true);
          assert_eq!(
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs b/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs
-index 8c9d098be..85b064803 100644
+index 8c9d098be..876625b1b 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs
 +++ b/libs/cua-driver/rust/crates/platform-macos/src/apps/mod.rs
-@@ -127,6 +127,75 @@ fn bundle_root_of_executable(path: &str) -> Option<&str> {
-     Some(&path[..at + ".app".len()])
- }
- 
+@@ -122,9 +122,97 @@ fn path_of_pid(pid: i32) -> Option<String> {
+ /// (`LSUIElement`) that says it is not a user-facing app. Taking the outermost
+ /// bundle would list every helper as "Google Chrome".
+ fn bundle_root_of_executable(path: &str) -> Option<&str> {
+-    let marker = ".app/Contents/MacOS/";
+-    let at = path.rfind(marker)?;
+-    Some(&path[..at + ".app".len()])
++    // macOS may execute a signed clone from a Foo.app.bundle directory while
++    // ps still reports the original launch path. Resolve the actual bundle
++    // containing the kernel executable, including nested helper bundles.
++    [".app/Contents/MacOS/", ".app.bundle/Contents/MacOS/"]
++        .iter()
++        .filter_map(|marker| path.rfind(marker).map(|at| at + marker.len() - "/Contents/MacOS/".len()))
++        .max()
++        .map(|end| &path[..end])
++}
++
 +/// A fresh kernel lifetime and executable pair; never retained across requests.
 +#[derive(Debug, PartialEq, Eq)]
 +struct ApplicationProcessIdentity {
@@ -1756,6 +1769,20 @@ index 8c9d098be..85b064803 100644
 +        started,
 +        executable,
 +    })
++}
++
++/// Kernel-backed process fingerprint shared by native and browser admission.
++/// ps comm is a launch label on macOS code-sign clones, not the executable
++/// returned by proc_pidpath. Mixing those sources rejects the same live app.
++pub(crate) fn kernel_process_details(pid: i64) -> Result<(String, String), String> {
++    let pid = i32::try_from(pid).ok().filter(|pid| *pid > 0)
++        .ok_or("process identity requires a positive process ID")?;
++    let before = application_process_identity(pid)?;
++    let after = application_process_identity(pid)?;
++    if before != after {
++        return Err("process changed during fingerprint resolution".into());
++    }
++    Ok((format!("{}:{}", before.started.0, before.started.1), before.executable))
 +}
 +
 +/// Exact-PID bounded authorization metadata, not a public application listing.
@@ -1793,12 +1820,10 @@ index 8c9d098be..85b064803 100644
 +        identity["launch_path"] = serde_json::Value::String(path);
 +    }
 +    Ok(identity)
-+}
-+
+ }
+ 
  /// Does this bundle declare itself a background/agent process — the
- /// `NSApplicationActivationPolicyRegular` filter, read from the bundle instead
- /// of from AppKit's cache.
-@@ -1054,6 +1123,65 @@ mod tests {
+@@ -1054,6 +1142,92 @@ mod tests {
      };
      use std::collections::HashSet;
  
@@ -1827,6 +1852,33 @@ index 8c9d098be..85b064803 100644
 +                .unwrap_err(),
 +                "application process changed during identity resolution"
 +            );
++        }
++    }
++    #[test]
++    fn code_sign_clone_identity_preserves_actual_bundle_and_executable() {
++        let root = "/private/var/folders/fixture/X/com.google.Chrome.code_sign_clone/clone/Google Chrome.app.bundle";
++        let executable = format!("{root}/Contents/MacOS/Google Chrome");
++        assert_eq!(super::bundle_root_of_executable(&executable), Some(root));
++        let identity = super::finish_application_identity(
++            42, identity_process((7, 1), &executable), identity_process((7, 1), &executable),
++            Some((root.into(), "com.google.Chrome".into())),
++        ).unwrap();
++        assert_eq!(identity["executable"], executable);
++        assert_eq!(identity["launch_path"], root);
++        assert_eq!(identity["bundle_id"], "com.google.Chrome");
++        let nested = format!("{root}/Contents/Frameworks/Helper.app/Contents/MacOS/Helper");
++        assert_eq!(super::bundle_root_of_executable(&nested), Some(format!("{root}/Contents/Frameworks/Helper.app").as_str()));
++        assert_eq!(super::bundle_root_of_executable("/tmp/Foo.app.bundle.evil/Contents/MacOS/Foo"), None);
++    }
++    #[test]
++    fn kernel_process_fingerprint_matches_application_executable_and_rejects_invalid_pids() {
++        let pid = std::process::id() as i64;
++        let (started, executable) = super::kernel_process_details(pid).unwrap();
++        let identity = super::application_identity(pid as i32).unwrap();
++        assert!(!started.is_empty());
++        assert_eq!(identity["executable"], executable);
++        for invalid in [0, -1, i64::MAX] {
++            assert!(super::kernel_process_details(invalid).is_err());
 +        }
 +    }
 +    #[test]
@@ -2840,6 +2892,54 @@ index 192131435..8d09d848f 100644
              title: title.map(str::to_owned),
              value: None,
              formatted_value: None,
+diff --git a/libs/cua-driver/rust/crates/platform-macos/src/browser/platform.rs b/libs/cua-driver/rust/crates/platform-macos/src/browser/platform.rs
+index 219cd56ab..d8948915c 100644
+--- a/libs/cua-driver/rust/crates/platform-macos/src/browser/platform.rs
++++ b/libs/cua-driver/rust/crates/platform-macos/src/browser/platform.rs
+@@ -682,40 +682,10 @@ fn exact_browser_surface_ids(
+ }
+ 
+ async fn process_details(pid: i64) -> Result<(String, String), BrowserRefusal> {
+-    let output = tokio::process::Command::new("ps")
+-        .args(["-p", &pid.to_string(), "-o", "lstart=", "-o", "comm="])
+-        .stdin(Stdio::null())
+-        .stderr(Stdio::null())
+-        .output()
++    tokio::task::spawn_blocking(move || crate::apps::kernel_process_details(pid))
+         .await
+-        .map_err(|error| {
+-            cua_driver_core::browser::refusal::inspection_spawn_refusal(
+-                format!("could not inspect browser process {pid}"),
+-                "ps",
+-                Some(pid),
+-                &error,
+-            )
+-        })?;
+-    if !output.status.success() {
+-        return Err(refusal(
+-            BrowserRefusalCode::BrowserBindingStale,
+-            format!("browser process {pid} is no longer available"),
+-        ));
+-    }
+-    let text = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+-    if text.is_empty() {
+-        return Err(refusal(
+-            BrowserRefusalCode::BrowserBindingStale,
+-            format!("browser process {pid} has no process identity"),
+-        ));
+-    }
+-    let split = text
+-        .char_indices()
+-        .nth(24)
+-        .map(|(index, _)| index)
+-        .unwrap_or(text.len());
+-    let (started, executable) = text.split_at(split);
+-    Ok((started.trim().to_owned(), executable.trim().to_owned()))
++        .map_err(|_| refusal(BrowserRefusalCode::BrowserBindingStale, "process identity worker failed"))?
++        .map_err(|message| refusal(BrowserRefusalCode::BrowserBindingStale, message))
+ }
+ 
+ fn parse_loopback_lsof_ports(text: &str) -> Vec<u16> {
 diff --git a/libs/cua-driver/rust/crates/platform-macos/src/browser/setup_ui.rs b/libs/cua-driver/rust/crates/platform-macos/src/browser/setup_ui.rs
 index d0fed2ab3..1491c3477 100644
 --- a/libs/cua-driver/rust/crates/platform-macos/src/browser/setup_ui.rs

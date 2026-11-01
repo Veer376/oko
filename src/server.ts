@@ -13,29 +13,36 @@ import {browserDocumentation,type BrowserProvider} from './browser-contract.js';
 import { Runtime } from './runtime.js';
 import { OpenSkyProvider } from './provider.js';
 import {UpstreamNativeProvider} from './upstream-provider.js';
+import {UpstreamClient} from './upstream-client.js';
+import {UpstreamBrowserBridge} from './upstream-browser-bridge.js';
+import {OpenClawServiceClient} from './openclaw-service.js';
+import {OpenClawBrowserProvider} from './openclaw-browser-provider.js';
+import {PairedExtensionBrowserProvider} from './paired-extension-provider.js';
 import { nativeDocumentation, toolSchemas, type NativeProvider } from './contract.js';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import {readFile,readdir,rm,open,lstat} from 'node:fs/promises';
 import {constants} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dirname} from 'node:path';
-import {DiagnosticJournal,type DiagnosticEvent} from './diagnostics.js';
+import {DiagnosticJournal,hostDiagnosticCorrelation,diagnosticSpan,type DiagnosticEvent,type DiagnosticCorrelation} from './diagnostics.js';
 import {HostAuthority} from './host-authority.js';
 import {attachHostChannel,hostDescriptor} from './host-channel.js';
 
 export const tools=[
  {name:'get_status',description:'Read connection, desktop ownership and configured capabilities without input or captured content.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
- {name:'js',description:`Execute JavaScript with persistent bindings and top-level await. The first call acquires exclusive control across cells; standalone clients must call release_control when finished. Idle standalone control expires after 60 seconds without a pending call; expiry clears bindings. A busy refusal is not queued or replayed. ${nativeDocumentation} ${browserDocumentation}`,inputSchema:{type:'object',additionalProperties:false,properties:{code:{type:'string'},title:{type:'string',minLength:1,maxLength:80},timeout_ms:{type:'integer',minimum:1}},required:['code']}},
+ {name:'js',description:`Execute JavaScript with persistent bindings and top-level await. The first call acquires exclusive control across cells; standalone clients must call release_control when finished. Idle standalone control expires after 60 seconds without a pending call; expiry clears bindings. A busy refusal is not queued or replayed. ${nativeDocumentation} Call cua.getBrowser({id}) for the selected browser provider contract.`,inputSchema:{type:'object',additionalProperties:false,properties:{code:{type:'string'},title:{type:'string',minLength:1,maxLength:80},timeout_ms:{type:'integer',minimum:1}},required:['code']}},
  {name:'release_control',description:'Finish this standalone control session: retire native/browser work, clear bindings and module roots, and release exclusive desktop control after confirmed cleanup. Call when finished so another connected client can act. The MCP connection remains open.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
  {name:'js_reset',description:'Reset the JavaScript kernel, clear bindings and release desktop control after confirmed cleanup. Registered module roots survive this reset. Already-dispatched native work may remain unknown; never replay it.',inputSchema:{type:'object',additionalProperties:false,properties:{}}},
  {name:'js_add_node_module_dir',description:'Register an absolute node_modules directory for ESM package imports. Directories survive reset. Builtins and modules outside registered roots are unavailable.',inputSchema:{type:'object',additionalProperties:false,properties:{path:{type:'string',minLength:1}},required:['path']}},
  {name:'turn_ended',description:'Compatibility notification that revokes this connection’s active execution. Supplied labels are not authenticated host authority. This connection retires its control session and clears bindings after confirmed cleanup. Already-dispatched native effects may remain unknown.',inputSchema:{type:'object',additionalProperties:false,properties:{hook_event_name:{type:'string',minLength:1},session_id:{type:'string',minLength:1},turn_id:{type:'string',minLength:1}},required:['hook_event_name','session_id','turn_id']}}
 ];
-export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJournal,browser?:BrowserProvider,options:{hostControlled?:boolean;hostCleanupTimeoutMs?:number;controlIdleTimeoutMs?:number;desktopLease?:DesktopLease;status?:()=>Promise<unknown>;readiness?:NativeReadiness;resetNativeIdentity?:()=>void}={}){
+export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJournal,browser?:BrowserProvider,options:{hostControlled?:boolean;hostCleanupTimeoutMs?:number;controlIdleTimeoutMs?:number;desktopLease?:DesktopLease;status?:()=>Promise<unknown>;readiness?:NativeReadiness;resetNativeIdentity?:()=>void;validateConfiguration?:()=>Promise<void>;defaultExecutionTimeoutMs?:number}={}){
  if(options.hostControlled&&typeof provider.revoke!=='function')throw new Error('Host-controlled native provider must acknowledge retirement');
+ const defaultExecutionTimeoutMs=options.defaultExecutionTimeoutMs??30000;
+ if(!Number.isSafeInteger(defaultExecutionTimeoutMs)||defaultExecutionTimeoutMs<1||defaultExecutionTimeoutMs>90000)throw new Error('Invalid default execution deadline');
  const runtime=new Runtime(provider,diagnostics,browser);
  type RequestOwner={phase:'admitting'|'evaluating'|'retiring'|'cleanup_failed';kind:'cell'|'retirement';abort:AbortController;finished:Promise<void>;finish:()=>void;retirement?:Promise<Awaited<ReturnType<Runtime['reset']>>>};
  let owner:RequestOwner|undefined;
@@ -93,16 +100,26 @@ export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJour
  const server=new Server({name:'companion-computer-use',version:'0.1.0'},{capabilities:{tools:{}}});
  server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:exposedTools}));
  server.setRequestHandler(CallToolRequestSchema,async(request,extra)=>{
+  const started=performance.now(),spanId=randomUUID();let correlation:DiagnosticCorrelation|undefined;
+  let outcome:DiagnosticEvent['outcome']='completed',issue:ReturnType<typeof errorResult>['structuredContent']['error']|undefined;
+  const mcpTool=request.params.name as DiagnosticEvent['mcpTool'];
+  const record=(event:DiagnosticEvent)=>diagnostics?.record({parentSpanId:spanId,...event,...correlation,mcpTool});
+  let toolStarted=false;const startTool=()=>{if(!toolStarted){toolStarted=true;record({event:'tool_start',spanId,parentSpanId:undefined,phase:'tool_call'});}};
   try {
    let args=request.params.arguments??{},authorize:(()=>void)|undefined;
    if(request.params.name==='get_status'){
+    startTool();
     const status={server:'companion-computer-use',host:authority?.status()??{phase:'standalone'},desktop:await options.desktopLease?.status()??{scope:'connection_only'},request:{phase:owner?.phase??'idle'},control:{owned:!!controller,idleTimeoutMs:options.hostControlled?null:idleMs},configuration:await options.status?.()??{}};
     return {content:[{type:'text',text:JSON.stringify(status)}],structuredContent:status};
    }
    if(authority){
     const {lease,...payload}=args;authorize=()=>authority.assert(lease);authorize();args=payload;
+    // SDK 1.32.1 supplies original params._meta on extra, outside model-authored arguments.
+    // A malformed envelope is ignored, never a reason to admit or deny input.
+    correlation=hostDiagnosticCorrelation(extra._meta);
     if(request.params.name==='turn_ended'||request.params.name==='release_control')throw new Error('Host-controlled turns retire through the host channel');
    }
+   startTool();
    switch(request.params.name){
     case 'js':{
      const input=toolSchemas.js.parse(args),current=reserve('cell');
@@ -112,8 +129,10 @@ export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJour
       if(connectionClosing||signal.aborted||current.phase==='retiring'||owner!==current)throw controlFailure('execution_failed','readiness','Request retired before evaluation; no work replayed.','reconnect');
      };
      try{
+      await diagnosticSpan(record,'admission',async()=>{
       if(!controller&&options.desktopLease){
        controller=await options.desktopLease.acquire();admit();
+       try{await options.validateConfiguration?.();admit();}catch(error){await controller.release();controller=undefined;throw error;}
       }
       admit();
       if(options.readiness&&await options.readiness.inspect()!=='valid'){
@@ -122,7 +141,9 @@ export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJour
        throw controlFailure('native_context_reset','readiness','Native authority renewed. This cell was not evaluated; create fresh bindings and observe again.','fresh_observation');
       }
       admit();current.phase='evaluating';
-      return await runtime.execute(input.code,input.timeout_ms,signal,authorize);
+      });
+      const result=await runtime.execute(input.code,input.timeout_ms??defaultExecutionTimeoutMs,signal,authorize,{...correlation,spanId});
+      outcome=result.structuredContent.outcome;issue=result.structuredContent.error;return result;
      }finally{
       try{if(controller){
        if(signal.aborted&&current.phase!=='retiring')await runtime.reset();
@@ -149,7 +170,8 @@ export function createServer(provider:NativeProvider,diagnostics?:DiagnosticJour
     }
     default:throw new Error(`Unknown tool: ${request.params.name}`);
    }
-  }catch(error){return errorResult(error);}
+  }catch(error){const failure=errorResult(error);issue=failure.structuredContent.error;outcome='failed';return failure;}
+  finally{startTool();record({event:'tool_end',spanId,parentSpanId:undefined,phase:'tool_call',outcome,elapsedMs:performance.now()-started,...(issue?{code:issue.code,failurePhase:issue.phase,correlationID:issue.correlationID,delivery:issue.delivery,cleanup:issue.cleanup}:{})});}
  });
  // Transport closure and signals share one observed cleanup attempt. The
  // underlying Runtime retains ownership for an explicit later cleanup retry.
@@ -214,20 +236,29 @@ export async function main(){
  const selectedApps=JSON.parse(process.env.COMPANION_CUA_SELECTED_APPS??'[]');
  if(!Array.isArray(selectedApps)||!selectedApps.every(value=>typeof value==='string'&&value.length))throw new Error('Selected app scope must be a string array');
  const upstreamOptions:ConstructorParameters<typeof UpstreamNativeProvider>[0]={command:upstreamExecutable!,args:['mcp',...(process.env.COMPANION_CUA_UPSTREAM_SOCKET?['--socket',process.env.COMPANION_CUA_UPSTREAM_SOCKET]:[])],coordinatePolicy,selectedApps,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:homedir()}};
- const provider=nativeProvider==='upstream'?new UpstreamNativeProvider(upstreamOptions):new OpenSkyProvider({binaryPath:binaryPath!,appPath:appPath!,homeDir,socket:process.env.COMPANION_CUA_SOCKET,foregroundPolicy,coordinatePolicy,nativeTransport});
+ const upstreamClient=nativeProvider==='upstream'?new UpstreamClient(upstreamOptions):undefined;
+ const provider=upstreamClient?new UpstreamNativeProvider(upstreamOptions,upstreamClient):new OpenSkyProvider({binaryPath:binaryPath!,appPath:appPath!,homeDir,socket:process.env.COMPANION_CUA_SOCKET,foregroundPolicy,coordinatePolicy,nativeTransport});
  const diagnostics=new DiagnosticJournal(join(homeDir,'diagnostics'),{
   runtimeBuild:await runtimeBuildHash(),configuredNativeBuild:await fileHash(nativeProvider==='upstream'?upstreamExecutable!:binaryPath!),
  });
  const browserPath=process.env.COMPANION_CUA_BROWSER_EXECUTABLE;
  const browserMode=process.env.COMPANION_CUA_BROWSER_MODE??'isolated';
- if(!['isolated','existing'].includes(browserMode))throw new Error('COMPANION_CUA_BROWSER_MODE must be isolated or existing');
+ if(!['isolated','existing','upstream','paired','openclaw-api'].includes(browserMode))throw new Error('COMPANION_CUA_BROWSER_MODE must be isolated, existing, upstream, paired or openclaw-api');
+ if(browserMode==='upstream'&&!upstreamClient)throw new Error('Upstream browser mode requires the upstream native session owner');
  if(browserMode==='existing'&&!browserPath)throw new Error('Existing Chrome requires COMPANION_CUA_BROWSER_EXECUTABLE');
- const browser=browserMode==='existing'?new ExtensionBrowserProvider({executablePath:browserPath!,tokenFile:process.env.COMPANION_CUA_EXTENSION_TOKEN_FILE??join(homedir(),'.config/playwright-extension/chrome.env'),workspace:homeDir,profileDirName:process.env.COMPANION_CUA_CHROME_PROFILE,clientName:'Mac Voice Companion'}):browserPath?new IsolatedBrowserProvider({executablePath:browserPath}):undefined;
+ let pairing: {root:string;extensionId:string;profileId:string}|undefined;
+ if(browserMode==='paired'){
+  const root=process.env.COMPANION_CUA_BROWSER_PAIRING_ROOT;if(!root||!root.startsWith('/'))throw new Error('Explicit browser pairing root required');
+  const info=await lstat(join(root,'config.json'));if(!info.isFile()||info.isSymbolicLink()||info.uid!==process.getuid?.()||info.mode&0o077)throw new Error('Private paired browser configuration required');
+  const config=JSON.parse(await readFile(join(root,'config.json'),'utf8'));
+  pairing={root,extensionId:config.extensionId,profileId:config.pairedProfileId};
+ }
+ const browser=browserMode==='openclaw-api'?new OpenClawBrowserProvider({...(process.env.COMPANION_CUA_OPENCLAW_MANIFEST?{service:new OpenClawServiceClient({root:process.env.COMPANION_CUA_OPENCLAW_SERVICE_ROOT??'',manifestPath:process.env.COMPANION_CUA_OPENCLAW_MANIFEST,admission:()=>{if(!desktopLease)throw new Error('Desktop admission unavailable');return {token:desktopLease.admissionToken(),pid:process.pid,bootSessionUUID:process.env.COMPANION_CUA_BOOT_SESSION_UUID??'',desktopLeasePath:process.env.COMPANION_CUA_DESKTOP_LEASE??''};}}),allowBorrowedClose:true}:{}),baseURL:process.env.COMPANION_CUA_OPENCLAW_URL??'',tokenFile:process.env.COMPANION_CUA_OPENCLAW_TOKEN_FILE??'',profile:process.env.COMPANION_CUA_OPENCLAW_PROFILE??'',version:process.env.COMPANION_CUA_OPENCLAW_VERSION??'',retirementMode:process.env.COMPANION_CUA_OPENCLAW_OWNED_SERVICE==='1'?'exclusive-profile':'client-only',selectedApps}):pairing?new PairedExtensionBrowserProvider({...pairing,selectedApps}):browserMode==='upstream'?new UpstreamBrowserBridge(upstreamClient!,selectedApps):browserMode==='existing'?new ExtensionBrowserProvider({executablePath:browserPath!,tokenFile:process.env.COMPANION_CUA_EXTENSION_TOKEN_FILE??join(homedir(),'.config/playwright-extension/chrome.env'),workspace:homeDir,profileDirName:process.env.COMPANION_CUA_CHROME_PROFILE,clientName:'Mac Voice Companion'}):browserPath?new IsolatedBrowserProvider({executablePath:browserPath}):undefined;
  const statusClient=nativeProvider==='opensky'?new CuaDriverClient({binaryPath:binaryPath!,appPath:appPath!,socket:process.env.COMPANION_CUA_SOCKET,autoStart:false,autoInstall:false,env:{...process.env,CUA_HOME:homeDir}}):undefined;
  const leasePath=process.env.COMPANION_CUA_DESKTOP_LEASE;
  const desktopLease=leasePath?new DesktopLease(leasePath,process.env.COMPANION_CUA_BOOT_SESSION_UUID):undefined;
  const readiness=nativeProvider==='opensky'&&desktopLease&&process.env.COMPANION_CUA_PROFILE&&process.env.COMPANION_CUA_BOOTSTRAP?new NativeReadiness(process.env.COMPANION_CUA_SOCKET!,process.env.COMPANION_CUA_PROFILE,process.env.COMPANION_CUA_BOOTSTRAP,desktopLease):undefined;
- const {server,closeRuntime,authority}=createServer(provider,diagnostics,browser,{hostControlled:hostFd!==undefined,desktopLease,readiness,resetNativeIdentity:provider instanceof OpenSkyProvider?()=>provider.resetRetiredDaemonIdentity():undefined,status:async()=>({release:process.env.COMPANION_CUA_RELEASE??'development',nativeProvider,nativeTransport:nativeProvider==='upstream'?'mcp':nativeTransport,foregroundPolicy:nativeProvider==='upstream'?'background_only':foregroundPolicy,coordinatePolicy,browser:{mode:browserMode,configured:!!browser,availability:'not_probed'},selectedApps,readiness:process.env.COMPANION_CUA_RELEASE?'bootstrap_verified':'not_probed',authorization:readiness?{lifetime:await readiness.inspect()}:{availability:'not_probed'},...(nativeProvider==='upstream'?{nativeCapabilities:{exactWindowBinding:true,paste:false,selectText:false,heldInput:false,modifiedClick:false,drag:false,fractionalPageScroll:false}}:{}),permissions:statusClient?await (readiness?nativeQuery(process.env.COMPANION_CUA_SOCKET!,'authorization_status').then(value=>value.macos_permissions):statusClient.permissionStatus()).then(value=>value?{accessibility:value.accessibility===true,screenRecording:value.screen_recording===true,attribution:'helper'}:{availability:'unknown'}).catch(()=>({availability:'unknown'})):{availability:'not_probed',attribution:'upstream_driver'}})});
+ const {server,closeRuntime,authority}=createServer(provider,diagnostics,browser,{hostControlled:hostFd!==undefined,defaultExecutionTimeoutMs:browserMode==='openclaw-api'&&process.env.COMPANION_CUA_OPENCLAW_MANIFEST?90000:30000,validateConfiguration:process.env.COMPANION_CUA_CONNECTION_PROFILE?()=>verifyConfiguration(process.env.COMPANION_CUA_CONNECTION_PROFILE!,process.env.COMPANION_CUA_CONNECTION_PROFILE_SHA256!):undefined,desktopLease,readiness,resetNativeIdentity:provider instanceof OpenSkyProvider?()=>provider.resetRetiredDaemonIdentity():undefined,status:async()=>({release:process.env.COMPANION_CUA_RELEASE??'development',nativeProvider,nativeTransport:nativeProvider==='upstream'?'mcp':nativeTransport,foregroundPolicy:nativeProvider==='upstream'?'background_only':foregroundPolicy,coordinatePolicy,browser:{mode:browserMode,configured:!!browser,availability:'not_probed'},selectedApps,readiness:process.env.COMPANION_CUA_RELEASE?'bootstrap_verified':'not_probed',authorization:readiness?{lifetime:await readiness.inspect()}:{availability:'not_probed'},...(nativeProvider==='upstream'?{nativeCapabilities:{exactWindowBinding:true,paste:false,selectText:false,heldInput:false,modifiedClick:false,drag:false,fractionalPageScroll:false}}:{}),permissions:statusClient?await (readiness?nativeQuery(process.env.COMPANION_CUA_SOCKET!,'authorization_status').then(value=>value.macos_permissions):statusClient.permissionStatus()).then(value=>value?{accessibility:value.accessibility===true,screenRecording:value.screen_recording===true,attribution:'helper'}:{availability:'unknown'}).catch(()=>({availability:'unknown'})):{availability:'not_probed',attribution:'upstream_driver'}})});
  let hostChannel:ReturnType<typeof attachHostChannel>|undefined;
  let shutdownPromise:Promise<void>|undefined;
  const shutdown=()=>{
@@ -269,3 +300,11 @@ async function runtimeBuildHash():Promise<string>{
  }catch{return 'unavailable';}
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===realpathSync(process.argv[1]))main().catch(error=>{process.stderr.write(`${error instanceof Error?error.message:String(error)}\n`);process.exitCode=1;});
+
+export async function verifyConfiguration(path:string,expected:string):Promise<void>{
+ if(!path.startsWith('/')||!/^[a-f0-9]{64}$/.test(expected))throw controlFailure('invalid_configuration','readiness','Installed configuration identity unavailable; reconnect before control.','reconnect');
+ try{
+  const fd=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+  try{const info=await fd.stat();if(!info.isFile()||info.uid!==process.getuid?.()||info.mode&0o077||info.size>16*1024*1024)throw Error('Invalid profile');const actual=createHash('sha256').update(await fd.readFile()).digest('hex');if(actual!==expected)throw Error('Changed profile');}finally{await fd.close();}
+ }catch{throw controlFailure('invalid_configuration','readiness','Installed configuration changed; reconnect. This cell was not evaluated.','reconnect');}
+}

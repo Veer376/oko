@@ -41,6 +41,60 @@ class UpstreamInstallationTests(unittest.TestCase):
     def profile(self):
         return BOOT.private_profile(self.base / 'connection.json')
 
+    def test_paired_browser_launch_keeps_pairing_distinct_from_legacy_token(self):
+        self.install()
+        profile = self.profile()
+        profile['browserMode'] = 'paired'
+        profile['browserPairingRoot'] = str(self.root / 'pairing')
+        BOOT.validate(profile)
+        env = BOOT.environment(profile, {'PATH': '/usr/bin'}, 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee')
+        self.assertEqual(env['COMPANION_CUA_BROWSER_MODE'], 'paired')
+        self.assertEqual(env['COMPANION_CUA_BROWSER_PAIRING_ROOT'], str(self.root / 'pairing'))
+        self.assertNotIn('COMPANION_CUA_EXTENSION_TOKEN_FILE', env)
+        profile['chromeExecutable'] = '/Applications/Chrome'
+        profile['chromeTokenFile'] = str(self.root / 'token')
+        with self.assertRaises(BOOT.BootstrapFailure):
+            BOOT.validate(profile)
+
+    def test_openclaw_launch_preserves_pairing_and_defers_browser_runtime_readiness(self):
+        self.install()
+        profile = self.profile()
+        profile.update(browserMode='openclaw-api', browserPairingRoot=str(self.root / 'original-pairing'),
+                       openclaw=dict(manifestPath=str(self.root / 'missing-manifest.json'), serviceRoot=str(self.root / 'service')))
+        BOOT.validate(profile)  # Browser absence cannot prevent native startup.
+        env = BOOT.environment(profile, {}, 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee')
+        self.assertEqual(env['COMPANION_CUA_BROWSER_MODE'], 'openclaw-api')
+        self.assertEqual(env['COMPANION_CUA_OPENCLAW_MANIFEST'], profile['openclaw']['manifestPath'])
+        self.assertNotIn('COMPANION_CUA_BROWSER_PAIRING_ROOT', env)
+        (self.base / 'connection.json').write_text(json.dumps(profile))
+        self.install()
+        again = self.profile()
+        self.assertEqual(again['openclaw'], profile['openclaw'])
+        self.assertEqual(again['browserPairingRoot'], profile['browserPairingRoot'])
+        self.assertNotEqual(again['configurationGeneration'], profile['configurationGeneration'])
+        again['openclaw']['manifestPath'] = 'relative'
+        with self.assertRaises(BOOT.BootstrapFailure):
+            BOOT.validate(again)
+
+    def test_launch_profile_fingerprint_matches_the_bytes_that_were_parsed(self):
+        self.install()
+        profile, fingerprint = BOOT.private_profile(self.base / 'connection.json', with_digest=True)
+        original = BOOT.validate
+        def concurrent_change(value):
+            result = original(value)
+            changed = dict(value, selectedApps=['other.app'])
+            (self.base / 'connection.json').write_text(json.dumps(changed))
+            return result
+        with patch.object(sys, 'argv', ['bootstrap', '--profile', str(self.base / 'connection.json')]), \
+             patch.object(BOOT, 'boot_identity', return_value='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'), \
+             patch.object(BOOT, 'validate', side_effect=concurrent_change), \
+             patch.object(BOOT.os, 'execve') as execute:
+            BOOT.main()
+        env = execute.call_args.args[2]
+        self.assertEqual(env['COMPANION_CUA_CONNECTION_PROFILE_SHA256'], fingerprint)
+        self.assertEqual(env['COMPANION_CUA_SELECTED_APPS'], '[]')
+        self.assertNotEqual(fingerprint, BOOT.digest(self.base / 'connection.json'))
+
     def test_freezes_dependencies_and_defaults_without_old_helper_or_browser_grants(self):
         result = self.install()
         profile = self.profile()

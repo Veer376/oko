@@ -1,4 +1,5 @@
 import {nativeDocumentation} from './contract.js';
+import {browserDocumentation,driverBrowserDocumentation} from './browser-contract.js';
 import {browserFacadeFactory} from './browser-facade.js';
 /** Installed in the evaluator realm. Only JSON strings cross the host membrane. */
 export const facadeFactory = `
@@ -63,7 +64,7 @@ const cua={...browserAPI,computer:Object.freeze(computer),
   async listWindows(options){const o=strict(options,['emit']);observeOptions(o);const windows=await rpc('list_windows');if(o.emit!==false)write(windows);return windows;},
   async getState(options){const o=strict(options,['emit']);observeOptions(o);const state={apps:[],browsers:[]};try{state.apps=await rpc('list_apps');}catch(error){state.errors=[String(error.message??error)];}try{state.browsers=await browserRPC('list');}catch(error){(state.errors??=[]).push(String(error.message??error));}if(o.emit!==false)write(state);return state;},
   async getApp(app){if(typeof app!=='string'){strict(app,['pid','windowId']);if(!Number.isSafeInteger(app?.pid)||app.pid<1||!Number.isSafeInteger(app?.windowId)||app.windowId<1)throw new Error('Exact app target requires positive pid and windowId');}else if(!app.trim())throw new Error('App target must be a nonempty string');const s=await rpc('get_app_state',{app,disableDiff:true,includeScreenshot:false});write(s.text);return bound(s.targetHandle??s.app??app);},
-  async rewriteDocumentation(){if(docsEmitted)return;docsEmitted=true;write(${JSON.stringify(nativeDocumentation)});}
+  async rewriteDocumentation(){if(docsEmitted)return;docsEmitted=true;write(${JSON.stringify(nativeDocumentation+' For browser operations call cua.getBrowser({id}) to receive the selected provider API; cua.listBrowsers() reports its capabilities.')});}
 };
 cua.initialize=cua.getState;
 globalThis.cua=trackedAPI(cua);
