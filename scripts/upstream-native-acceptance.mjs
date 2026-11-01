@@ -267,12 +267,12 @@ try {
       await command('set', { text: baseline.windows[0].text });
     } catch {}
   const files = [
-    'src/upstream-provider.ts',
-    'src/upstream-client.ts',
-    'src/facade.ts',
+    'src/native/provider.ts',
+    'src/native/client.ts',
+    'src/runtime/facade.ts',
     'src/server.ts',
-    'src/contract.ts',
-    'src/runtime.ts',
+    'src/native/contract.ts',
+    'src/runtime/runtime.ts',
   ];
   const hashes = {};
   for (const file of files)
