@@ -1,16 +1,14 @@
 ---
 name: companion-computer-use
-description: Observe and operate selected macOS applications and authorized existing Chrome tabs through the Companion Computer Use MCP server.
+description: Observe and control authorized native macOS applications through the Companion Computer Use CuaDriver MCP runtime.
 ---
 
-Use the `companion-computer-use` MCP tools for this backend. `get_status` reports the installed release, helper permissions and desktop ownership. This is independent from OpenAI's built-in computer-use tools.
+Use the connected native CuaDriver MCP tools. Inside Mac Voice Companion the two agent-facing tools are `cua_repl_js` and `cua_repl_js_reset`; standalone clients use `js`, `js_reset`, `get_status`, and `release_control` as appropriate. Host-controlled turn admission and retirement are separate from model-provided arguments.
 
-Use `js` for persistent JavaScript. For standalone MCP clients, call `release_control` when finished to retire resources and release desktop control while keeping MCP connected. `js_reset` also releases control and clears bindings. Inside Mac Voice Companion the host exposes these as `cua_repl_js` and `cua_repl_js_reset` and supplies turn authority and retirement itself.
+Start with `await cua.rewriteDocumentation()` to obtain the installed native contract. Use `cua.listApps()`, `cua.listWindows()`, `cua.getApp(name)` or `cua.getApp({pid,windowId})` to bind a specific native application window. Inspect the current AX state or screenshot before issuing input. Use `nodeRepl.write(value)` for text output and `await nodeRepl.emitImage(bytes)` for images. Persistent bindings survive within one authorized run.
 
-Start with `await cua.rewriteDocumentation()` to obtain the installed native and browser contracts. Use `nodeRepl.write(value)` for output and `await nodeRepl.emitImage(bytes)` for images. Bindings persist within the control session until release, reset, host retirement or standalone idle expiry (60 seconds without a pending cell).
+Native application operations include accessibility state and screenshot reads, element clicks, keyboard input, scrolling, setValue and capability-gated text selection. A method described by the JavaScript facade may still be unsupported by the selected upstream provider; respect explicit refusals. Screenshot-coordinate input is denied by default until separately authorized and verified.
 
-Native entry points are `cua.getApp(name)`, `cua.listApps()` and `cua.getState()`. Observe the bound target before input. Native app scope is selected in configuration; foreground activation is allowed. Coordinate input remains disabled pending grounding acceptance.
+**Browser automation is not shipped in this native-only release.** Chrome may be observed as a native app if Accessibility grants it, but DOM/Playwright tab control is not available. Browser research is preserved separately.
 
-For Chrome webpage controls use `cua.getBrowser({id:'chrome'})` and tab Playwright locators, which do not require native AX traversal or AppleScript JavaScript. Only extension-authorized tabs are available; an empty `browser.user.openTabs()` means no tabs are granted to this connection. Ask the user to grant the intended tab through the Playwright extension before acting on an existing personal page. Use `browser.user.openTabs()` and `browser.user.claimTab(id)` for a borrowed tab. Borrowed tabs cannot be closed. Reset detaches the connection and preserves physical Chrome tabs. A DOM snapshot is a main-document ARIA representation; iframe expansion and arbitrary evaluate are unavailable.
-
-Compatible connections may remain idle together; one controller owns the desktop across cells. A busy desktop refusal means another controller or uncertain cleanup owns control. Finish or stop that controller from its own client before retrying with fresh observations. Do not remove ownership records or replay uncertain input. Stop/reset fences future input; it does not roll back delivered effects. Use a fresh observation to determine application state after an interruption.
+Stop/reset and failed cleanup can leave earlier dispatched effects uncertain. Do not retry mutations without a fresh observation. A lost acknowledgement never proves that the target operation did not happen. On standalone MCP connections release control when finished; do not manipulate lease files or copy host capability tokens. Keep content, credentials and screenshots out of ordinary diagnostic logs.

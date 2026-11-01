@@ -14,7 +14,7 @@ For a Node launcher, create the fourth stdio pipe explicitly:
 
 ```js
 const child = spawn(node, [serverPath], {
-  env: {...reviewedEnvironment, COMPANION_CUA_HOST_FD: '3'},
+  env: { ...reviewedEnvironment, COMPANION_CUA_HOST_FD: '3' },
   stdio: ['pipe', 'pipe', 'pipe', 'pipe'],
 });
 // Agent MCP uses stdin/stdout; only the trusted host uses child.stdio[3].
@@ -28,11 +28,11 @@ Authentication here means possession of that inherited host transport and an iss
 
 The stream carries newline-delimited JSON. A trusted bootstrap failure emits `startup_failed` with the shared typed error before MCP startup. A ready runtime first emits `{"event":"ready","protocol":1}`. The host uses increasing positive integer request IDs. Responses contain the same `id` and either `result` or a fixed `error`.
 
-| Request | Result / behavior |
-| --- | --- |
-| `{"id":1,"method":"begin","turnId":"accepted-run","ttlMs":30000}` | Issues a random `lease`, `epoch` and lifetime while idle. Each turn ID is single-use in this process. |
-| `{"id":2,"method":"end","lease":"…","reason":"stop"}` | Fences admission and starts retirement synchronously; responds after cleanup is confirmed or its deadline fails. `turn_end` is also accepted. |
-| `{"id":3,"method":"status"}` | Reports phase, epoch, cleanup and the active lease's remaining lifetime. Never returns the capability. |
+| Request                                                           | Result / behavior                                                                                                                             |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{"id":1,"method":"begin","turnId":"accepted-run","ttlMs":30000}` | Issues a random `lease`, `epoch` and lifetime while idle. Each turn ID is single-use in this process.                                         |
+| `{"id":2,"method":"end","lease":"…","reason":"stop"}`             | Fences admission and starts retirement synchronously; responds after cleanup is confirmed or its deadline fails. `turn_end` is also accepted. |
+| `{"id":3,"method":"status"}`                                      | Reports phase, epoch, cleanup and the active lease's remaining lifetime. Never returns the capability.                                        |
 
 The MCP caller supplies the issued `lease` with `js`, `js_reset` and `js_add_node_module_dir`. The host-control transport itself never enters evaluated JavaScript. Host mode excludes the unauthenticated compatibility `turn_ended` tool. A model cannot grant or extend a turn through MCP.
 

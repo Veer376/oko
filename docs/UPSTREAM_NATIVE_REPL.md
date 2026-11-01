@@ -25,9 +25,9 @@ Old installed-helper bootstrap/profile/release environments are rejected in this
 ## Interface and compatibility
 
 ```js
-var windows = await cua.listWindows({emit:false});
+var windows = await cua.listWindows({ emit: false });
 // Select an actual inventory result first.
-var app = await cua.getApp({pid: selected.pid, windowId: selected.windowId});
+var app = await cua.getApp({ pid: selected.pid, windowId: selected.windowId });
 var state = await app.getAXState();
 // A later cell reuses app and ordinary JavaScript variables.
 await app.click(indexFromThatState);

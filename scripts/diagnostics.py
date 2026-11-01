@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Read bounded local diagnostic metadata; never execute or replay recorded operations."""
+
 import argparse
 import collections
 import json
@@ -40,16 +41,29 @@ HEALTH_COUNTERS = ("queued", "written", "dropped", "writeErrors", "retentionErro
 
 
 def clean(value, run_id):
-    if not isinstance(value, dict) or value.get("runId") != run_id or value.get("event") not in ENUMS["event"]:
+    if (
+        not isinstance(value, dict)
+        or value.get("runId") != run_id
+        or value.get("event") not in ENUMS["event"]
+    ):
         raise ValueError("invalid event")
     sequence = value.get("sequence")
     timestamp = value.get("timestamp")
-    if type(sequence) is not int or sequence < 1 or not isinstance(timestamp, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", timestamp):
+    if (
+        type(sequence) is not int
+        or sequence < 1
+        or not isinstance(timestamp, str)
+        or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", timestamp)
+    ):
         raise ValueError("invalid correlation")
     result = {"runId": run_id, "sequence": sequence, "timestamp": timestamp}
     for key in ("runtimeBuild", "configuredNativeBuild"):
         item = value.get(key)
-        result[key] = item.lower() if isinstance(item, str) and HASH.fullmatch(item) else "unavailable"
+        result[key] = (
+            item.lower()
+            if isinstance(item, str) and HASH.fullmatch(item)
+            else "unavailable"
+        )
     for key, allowed in ENUMS.items():
         if isinstance(value.get(key), str) and value[key] in allowed:
             result[key] = value[key]
@@ -62,17 +76,37 @@ def clean(value, run_id):
     elapsed = value.get("elapsedMs")
     if type(elapsed) in (int, float) and math.isfinite(elapsed) and elapsed >= 0:
         result["elapsedMs"] = elapsed
-    for key in ("operationId", "correlationID", "hostRunID", "toolCallID", "interactionID", "submissionID", "spanId", "parentSpanId", "targetAlias", "documentAlias", "sourceInstanceID"):
+    for key in (
+        "operationId",
+        "correlationID",
+        "hostRunID",
+        "toolCallID",
+        "interactionID",
+        "submissionID",
+        "spanId",
+        "parentSpanId",
+        "targetAlias",
+        "documentAlias",
+        "sourceInstanceID",
+    ):
         item = value.get(key)
         if isinstance(item, str) and UUID.fullmatch(item):
             result[key] = item.lower()
     source_timestamp = value.get("sourceTimestamp")
-    if isinstance(source_timestamp, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", source_timestamp):
+    if isinstance(source_timestamp, str) and re.fullmatch(
+        r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", source_timestamp
+    ):
         result["sourceTimestamp"] = source_timestamp
     if type(value.get("schemaVersion")) is int and value["schemaVersion"] in (1, 2):
         result["schemaVersion"] = value["schemaVersion"]
     if isinstance(value.get("changedFields"), list):
-        result["changedFields"] = list(dict.fromkeys(item for item in value["changedFields"][:11] if isinstance(item, str) and item in FIELDS))
+        result["changedFields"] = list(
+            dict.fromkeys(
+                item
+                for item in value["changedFields"][:11]
+                if isinstance(item, str) and item in FIELDS
+            )
+        )
     return result
 
 
@@ -106,8 +140,17 @@ def read_run(base, run_id):
                 rows.append(clean(json.loads(line), run_id))
             except (ValueError, TypeError, OverflowError):
                 corrupt += 1
-    rows = sorted({row["sequence"]: row for row in rows}.values(), key=lambda row: row["sequence"])
-    report = {"runId": run_id, "events": len(rows), "corruptLines": corrupt, "readErrors": errors, "truncated": truncated, "failureEvents": sum(is_failure(row) for row in rows)}
+    rows = sorted(
+        {row["sequence"]: row for row in rows}.values(), key=lambda row: row["sequence"]
+    )
+    report = {
+        "runId": run_id,
+        "events": len(rows),
+        "corruptLines": corrupt,
+        "readErrors": errors,
+        "truncated": truncated,
+        "failureEvents": sum(is_failure(row) for row in rows),
+    }
     try:
         fd = os.open(path / "closed.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(fd, "rb") as stream:
@@ -120,7 +163,8 @@ def read_run(base, run_id):
         health = marker.get("captureHealth")
         if isinstance(health, dict):
             report["captureHealthAtClose"] = {
-                key: health[key] for key in HEALTH_COUNTERS
+                key: health[key]
+                for key in HEALTH_COUNTERS
                 if type(health.get(key)) is int and 0 <= health[key] <= 9007199254740991
             }
     except FileNotFoundError:
@@ -134,15 +178,26 @@ def read_run(base, run_id):
         reasons.append("read_errors")
     if truncated:
         reasons.append("file_truncated")
-    if rows and (rows[0]["sequence"] != 1 or any(b["sequence"] != a["sequence"] + 1 for a, b in zip(rows, rows[1:]))):
+    if rows and (
+        rows[0]["sequence"] != 1
+        or any(b["sequence"] != a["sequence"] + 1 for a, b in zip(rows, rows[1:]))
+    ):
         reasons.append("sequence_gap_or_rotation")
     health = report.get("captureHealthAtClose")
     if health is None:
         reasons.append("open_capture_or_health_unavailable")
     elif any(health.get(key, 0) for key in ("dropped", "writeErrors")):
         reasons.append("capture_loss")
-    starts = {row["spanId"] for row in rows if row["event"] == "span_start" and row.get("spanId")}
-    ends = {row["spanId"] for row in rows if row["event"] == "span_end" and row.get("spanId")}
+    starts = {
+        row["spanId"]
+        for row in rows
+        if row["event"] == "span_start" and row.get("spanId")
+    }
+    ends = {
+        row["spanId"]
+        for row in rows
+        if row["event"] == "span_end" and row.get("spanId")
+    }
     report["openSpanCount"] = len(starts - ends)
     if report["openSpanCount"]:
         reasons.append("unfinished_spans")
@@ -153,9 +208,25 @@ def read_run(base, run_id):
 
 
 def is_failure(row):
-    return (row.get("outcome") in ("failed", "refused", "unknown") or row.get("effect") == "refused"
-            or (row.get("event") == "recovery" and row.get("decision") not in (None, "rebound"))
-            or row.get("reason") in ("provider_error", "timeout", "worker_exit", "cleanup_failed", "invalid_output", "worker_timeout", "startup_error", "evaluation_error"))
+    return (
+        row.get("outcome") in ("failed", "refused", "unknown")
+        or row.get("effect") == "refused"
+        or (
+            row.get("event") == "recovery"
+            and row.get("decision") not in (None, "rebound")
+        )
+        or row.get("reason")
+        in (
+            "provider_error",
+            "timeout",
+            "worker_exit",
+            "cleanup_failed",
+            "invalid_output",
+            "worker_timeout",
+            "startup_error",
+            "evaluation_error",
+        )
+    )
 
 
 def incidents(rows):
@@ -170,41 +241,100 @@ def incidents(rows):
         if row.get("operationId"):
             operations.setdefault(row["operationId"], []).append(row)
         elif "execution" in row:
-            execution_rows.setdefault((row["execution"], row.get("generation")), []).append(row)
+            execution_rows.setdefault(
+                (row["execution"], row.get("generation")), []
+            ).append(row)
         elif row.get("toolCallID"):
-            tool_rows.setdefault((row.get("hostRunID"), row["toolCallID"]), []).append(row)
+            tool_rows.setdefault((row.get("hostRunID"), row["toolCallID"]), []).append(
+                row
+            )
         elif is_failure(row):
             uncorrelated.append([row])
-    failed_operations = [peers for peers in operations.values() if any(is_failure(row) for row in peers)]
-    failed_executions = {(row["execution"], row.get("generation")) for peers in failed_operations for row in peers if "execution" in row}
+    failed_operations = [
+        peers for peers in operations.values() if any(is_failure(row) for row in peers)
+    ]
+    failed_executions = {
+        (row["execution"], row.get("generation"))
+        for peers in failed_operations
+        for row in peers
+        if "execution" in row
+    }
     candidates = list(failed_operations)
     for key, peers in execution_rows.items():
-        failures = [row for row in peers if is_failure(row) and not (row["event"] == "execution_end" and key in failed_executions)]
+        failures = [
+            row
+            for row in peers
+            if is_failure(row)
+            and not (row["event"] == "execution_end" and key in failed_executions)
+        ]
         if failures:
             # Nonfailure peer rows supply context, but suppressed parent failure
             # rows must not re-enter the evidence count or cause selection.
-            candidates.append([row for row in peers if not is_failure(row) or row in failures])
-    failed_tools = {(row.get("hostRunID"), row["toolCallID"]) for peers in candidates for row in peers if row.get("toolCallID") and is_failure(row)}
+            candidates.append(
+                [row for row in peers if not is_failure(row) or row in failures]
+            )
+    failed_tools = {
+        (row.get("hostRunID"), row["toolCallID"])
+        for peers in candidates
+        for row in peers
+        if row.get("toolCallID") and is_failure(row)
+    }
     for key, peers in tool_rows.items():
         # A tool response wraps its operation/execution outcome; admission or
         # independent cleanup failures remain their own evidence.
-        selected = [row for row in peers if not (row["event"] == "tool_end" and key in failed_tools)]
+        selected = [
+            row
+            for row in peers
+            if not (row["event"] == "tool_end" and key in failed_tools)
+        ]
         if any(is_failure(row) for row in selected):
             candidates.append(selected)
     candidates.extend(uncorrelated)
     for peers in candidates:
         failures = [row for row in peers if is_failure(row)]
-        concrete = next((row for row in failures if row.get("event") == "recovery" and row.get("decision")), None)
+        concrete = next(
+            (
+                row
+                for row in failures
+                if row.get("event") == "recovery" and row.get("decision")
+            ),
+            None,
+        )
         # Prefer a concrete lifecycle cause over the generic provider wrapper.
-        cause = next((row for row in failures if row.get("reason") and row["reason"] != "provider_error"), None)
+        cause = next(
+            (
+                row
+                for row in failures
+                if row.get("reason") and row["reason"] != "provider_error"
+            ),
+            None,
+        )
         cause = cause or next((row for row in failures if row.get("reason")), None)
         fingerprint = {}
-        for key in ("runtimeBuild", "configuredNativeBuild", "method", "tool", "browserOperation", "browserAction", "phase", "code", "failurePhase"):
-            fingerprint[key] = next((row[key] for row in failures if key in row), next((row[key] for row in peers if key in row), "unavailable"))
-        fingerprint["reason"] = cause.get("reason", "unavailable") if cause else "unavailable"
+        for key in (
+            "runtimeBuild",
+            "configuredNativeBuild",
+            "method",
+            "tool",
+            "browserOperation",
+            "browserAction",
+            "phase",
+            "code",
+            "failurePhase",
+        ):
+            fingerprint[key] = next(
+                (row[key] for row in failures if key in row),
+                next((row[key] for row in peers if key in row), "unavailable"),
+            )
+        fingerprint["reason"] = (
+            cause.get("reason", "unavailable") if cause else "unavailable"
+        )
         fingerprint["decision"] = concrete["decision"] if concrete else "unavailable"
-        yield {"fingerprint": fingerprint, "failureEvents": len(failures),
-               "lateEvents": sum(bool(row.get("late")) for row in peers)}
+        yield {
+            "fingerprint": fingerprint,
+            "failureEvents": len(failures),
+            "lateEvents": sum(bool(row.get("late")) for row in peers),
+        }
 
 
 def main():
@@ -225,46 +355,138 @@ def main():
         if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
             parser.error("diagnostic directory refused")
         if args.command == "inspect":
-            selectors = {"interactionID": args.interaction, "hostRunID": args.host_run, "toolCallID": args.tool_call, "operationId": args.operation}
-            selectors = {key: value.lower() for key, value in selectors.items() if value is not None}
-            if not 1 <= args.limit <= 1000 or any(not UUID.fullmatch(value) for value in selectors.values()) or (args.run is not None and not UUID.fullmatch(args.run)) or (not args.run and not selectors):
+            selectors = {
+                "interactionID": args.interaction,
+                "hostRunID": args.host_run,
+                "toolCallID": args.tool_call,
+                "operationId": args.operation,
+            }
+            selectors = {
+                key: value.lower()
+                for key, value in selectors.items()
+                if value is not None
+            }
+            if (
+                not 1 <= args.limit <= 1000
+                or any(not UUID.fullmatch(value) for value in selectors.values())
+                or (args.run is not None and not UUID.fullmatch(args.run))
+                or (not args.run and not selectors)
+            ):
                 parser.error("a UUID run or selector and limit 1..1000 are required")
-            run_ids = [args.run] if args.run else sorted(path.name for path in args.directory.iterdir() if UUID.fullmatch(path.name))
+            run_ids = (
+                [args.run]
+                if args.run
+                else sorted(
+                    path.name
+                    for path in args.directory.iterdir()
+                    if UUID.fullmatch(path.name)
+                )
+            )
             records, reports = [], []
             for run_id in run_ids[:MAX_RUNS]:
                 try:
                     rows, report = read_run(args.directory, run_id)
                     reports.append(report)
-                    records.extend(row for row in rows if all(row.get(key) == value for key, value in selectors.items()))
+                    records.extend(
+                        row
+                        for row in rows
+                        if all(
+                            row.get(key) == value for key, value in selectors.items()
+                        )
+                    )
                 except (OSError, ValueError):
-                    reports.append({"runId": run_id, "readErrors": 1, "incomplete": True, "incompleteReasons": ["read_errors"]})
-            records.sort(key=lambda row: (row["timestamp"], row["runId"], row["sequence"]))
+                    reports.append(
+                        {
+                            "runId": run_id,
+                            "readErrors": 1,
+                            "incomplete": True,
+                            "incompleteReasons": ["read_errors"],
+                        }
+                    )
+            records.sort(
+                key=lambda row: (row["timestamp"], row["runId"], row["sequence"])
+            )
             omitted = max(0, len(records) - args.limit)
             single = reports[0] if args.run and len(reports) == 1 else {"runs": reports}
-            print(json.dumps({**single, "selectors": selectors, "matches": len(records), "shown": min(len(records), args.limit), "omittedRecords": omitted,
-                              "omittedRuns": max(0, len(run_ids) - MAX_RUNS), "selectionIncomplete": bool(omitted or len(run_ids) > MAX_RUNS or any(report.get("incomplete") for report in reports)),
-                              "records": records[-args.limit:], "snapshotMayRaceActiveRotation": True, "clockNote": "elapsedMs is measured in the emitting process; sourceTimestamp is not a shared monotonic clock"}, indent=2))
+            print(
+                json.dumps(
+                    {
+                        **single,
+                        "selectors": selectors,
+                        "matches": len(records),
+                        "shown": min(len(records), args.limit),
+                        "omittedRecords": omitted,
+                        "omittedRuns": max(0, len(run_ids) - MAX_RUNS),
+                        "selectionIncomplete": bool(
+                            omitted
+                            or len(run_ids) > MAX_RUNS
+                            or any(report.get("incomplete") for report in reports)
+                        ),
+                        "records": records[-args.limit :],
+                        "snapshotMayRaceActiveRotation": True,
+                        "clockNote": "elapsedMs is measured in the emitting process; sourceTimestamp is not a shared monotonic clock",
+                    },
+                    indent=2,
+                )
+            )
             return
-        run_ids = sorted(path.name for path in args.directory.iterdir() if UUID.fullmatch(path.name))
+        run_ids = sorted(
+            path.name for path in args.directory.iterdir() if UUID.fullmatch(path.name)
+        )
         groups, reports = {}, []
         for run_id in run_ids[:MAX_RUNS]:
             try:
                 rows, report = read_run(args.directory, run_id)
                 reports.append(report)
-                failed_executions = {(row["execution"], row.get("generation")) for row in rows if row.get("operationId") and "execution" in row and is_failure(row)}
-                report["propagatedExecutionEndEvents"] = sum(row["event"] == "execution_end" and is_failure(row) and (row.get("execution"), row.get("generation")) in failed_executions for row in rows)
+                failed_executions = {
+                    (row["execution"], row.get("generation"))
+                    for row in rows
+                    if row.get("operationId") and "execution" in row and is_failure(row)
+                }
+                report["propagatedExecutionEndEvents"] = sum(
+                    row["event"] == "execution_end"
+                    and is_failure(row)
+                    and (row.get("execution"), row.get("generation"))
+                    in failed_executions
+                    for row in rows
+                )
             except (OSError, ValueError):
                 reports.append({"runId": run_id, "readErrors": 1})
                 continue
             for incident in incidents(rows):
                 signature = tuple(incident["fingerprint"].values())
-                group = groups.setdefault(signature, {"fingerprint": incident["fingerprint"], "count": 0, "failureEvents": 0, "late": 0, "lateEvents": 0, "runs": collections.Counter()})
+                group = groups.setdefault(
+                    signature,
+                    {
+                        "fingerprint": incident["fingerprint"],
+                        "count": 0,
+                        "failureEvents": 0,
+                        "late": 0,
+                        "lateEvents": 0,
+                        "runs": collections.Counter(),
+                    },
+                )
                 group["count"] += 1
                 group["failureEvents"] += incident["failureEvents"]
                 group["late"] += incident["lateEvents"] > 0
                 group["lateEvents"] += incident["lateEvents"]
                 group["runs"][run_id] += 1
-        print(json.dumps({"runs": reports, "omittedRuns": max(0, len(run_ids) - MAX_RUNS), "failureGroups": sorted(groups.values(), key=lambda group: -group["count"]), "limits": {"runs": MAX_RUNS, "bytesPerFile": MAX_BYTES}, "snapshotMayRaceActiveRotation": True, "countUnit": "correlated_incidents", "captureHealthIsCloseSnapshot": True}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "runs": reports,
+                    "omittedRuns": max(0, len(run_ids) - MAX_RUNS),
+                    "failureGroups": sorted(
+                        groups.values(), key=lambda group: -group["count"]
+                    ),
+                    "limits": {"runs": MAX_RUNS, "bytesPerFile": MAX_BYTES},
+                    "snapshotMayRaceActiveRotation": True,
+                    "countUnit": "correlated_incidents",
+                    "captureHealthIsCloseSnapshot": True,
+                },
+                indent=2,
+            )
+        )
     except (OSError, ValueError):
         parser.exit(1, "Unable to read diagnostic metadata.\n")
 
