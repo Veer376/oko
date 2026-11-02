@@ -27,6 +27,7 @@
 		1BB06BFFB8414E2F756EEEC9 /* SidePanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B6FC93A057777FED8A0722 /* SidePanelController.swift */; };
 		1DB42FC74528DC0687A04B77 /* GroqTranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F2857206EC9D07090A5834 /* GroqTranscriptionProvider.swift */; };
 		1DE7E4BA9271E405121386F7 /* DiagnosticStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711302B6A15C249F5A74C671 /* DiagnosticStore.swift */; };
+		22CB242B27060BED7872B7B0 /* VoiceSettingsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2156CDF3E90FB59561A93A /* VoiceSettingsPanel.swift */; };
 		250640ED4E77338D5E19E263 /* CompanionInstructionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13AAE9B5DAF708A24220DFC /* CompanionInstructionTests.swift */; };
 		260B19F8E05A639B7FFB4F98 /* CodexAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4F4495AF4A3CDB5F12A665 /* CodexAccount.swift */; };
 		261D9A5E4EC7032380BB53E9 /* MathMarkdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA53A76C9E2BEDA8D8E4153 /* MathMarkdownTests.swift */; };
@@ -289,6 +290,7 @@
 		A1CAD1429D40DCB61D877C59 /* APIConnectionsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConnectionsSettings.swift; sourceTree = "<group>"; };
 		A7823F6F848955927680B872 /* StreamingVoiceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingVoiceController.swift; sourceTree = "<group>"; };
 		AB5687402595E71435D8A3B1 /* direct_tool_inventory.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = direct_tool_inventory.py; sourceTree = "<group>"; };
+		AC2156CDF3E90FB59561A93A /* VoiceSettingsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSettingsPanel.swift; sourceTree = "<group>"; };
 		AD4606C319952CC73FA616B1 /* MacVoiceCompanion-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MacVoiceCompanion-Bridging-Header.h"; sourceTree = "<group>"; };
 		AED2C26B11C7F6FF34FEA5A6 /* ComputerUseBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseBridge.swift; sourceTree = "<group>"; };
 		B06F2DB55E6CC440369479A0 /* CompanionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionSettingsView.swift; sourceTree = "<group>"; };
@@ -561,6 +563,7 @@
 				DF675A10EE2E5F7A3EABCB55 /* InteractionRequestCard.swift */,
 				8DA97AB2D73C75E46C42552C /* InteractionRequestStore.swift */,
 				B45AE3682398D0CCA614C2C9 /* PhononVoiceSelectionView.swift */,
+				AC2156CDF3E90FB59561A93A /* VoiceSettingsPanel.swift */,
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -989,6 +992,7 @@
 				56E9F7B7E4B1AD364574A12D /* VoiceCaptureLifecycle.swift in Sources */,
 				E50E86D78FC6DEBA03305450 /* VoiceDisplay.swift in Sources */,
 				7E8CC6B7B9F8BE3F0C085C0F /* VoiceSessionController.swift in Sources */,
+				22CB242B27060BED7872B7B0 /* VoiceSettingsPanel.swift in Sources */,
 				FBB6469BB0E8A8A2710ED8F7 /* WindowContext.swift in Sources */,
 				5FCD6811EC1A4B11ECA2F51F /* WorkspaceLifecycleMonitor.swift in Sources */,
 			);

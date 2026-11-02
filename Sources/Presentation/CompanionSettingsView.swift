@@ -60,11 +60,11 @@ struct CompanionSettingsView: View {
                     navigation(horizontal: false, compactSidebar: geometry.size.width <= 580)
                         .frame(width: geometry.size.width <= 580 ? 125 : 168)
                         .padding(.top, 24)
-                    content(horizontalInset: geometry.size.width <= 580 ? 19 : 25)
                         .background(Color(nsColor: SidePanelTokens.tint).opacity(0.32))
                     Rectangle()
                         .fill(Color(nsColor: SidePanelTokens.line).opacity(0.65))
                         .frame(width: 1)
+                    content(horizontalInset: geometry.size.width <= 580 ? 19 : 25)
                 }
             }
         }
@@ -101,22 +101,22 @@ struct CompanionSettingsView: View {
             }.accessibilityElement(children: .contain).accessibilityLabel("Settings sections")
         } else {
             VStack(alignment: .leading, spacing: 5) {
-                ForEach(Section.allCases, id: \.self) { item in
                 Text("SETTINGS")
                     .font(.system(size: 10, weight: .semibold))
                     .tracking(1.2)
                     .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     .padding(.horizontal, 12)
                     .padding(.bottom, 9)
+                ForEach(Section.allCases, id: \.self) { item in
                     sectionButton(item, horizontal: false, compact: compactSidebar)
                 }
                 Spacer(minLength: 0)
-            }
                 Text("Companion for macOS")
                     .font(.system(size: 10))
                     .foregroundStyle(Color(nsColor: SidePanelTokens.secondary).opacity(0.75))
                     .padding(.horizontal, 12)
                     .padding(.bottom, 15)
+            }
             .padding(.horizontal, 10)
             .accessibilityElement(children: .contain).accessibilityLabel("Settings sections")
         }
@@ -161,9 +161,9 @@ struct CompanionSettingsView: View {
                 case .diagnostics: diagnostics
                 }
             }
+            .frame(maxWidth: 690, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, horizontalInset).padding(.top, 25).padding(.bottom, 24)
-            .frame(maxWidth: 690, alignment: .leading)
             .id(section)
         }.scrollBounceBehavior(.basedOnSize)
     }
