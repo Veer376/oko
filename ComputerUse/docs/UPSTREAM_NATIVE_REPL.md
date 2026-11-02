@@ -1,6 +1,6 @@
 # Persistent REPL with upstream CuaDriver
 
-27 October 2026. The backend default remains the old native provider; Companion selects the upstream provider through its separate installed launch configuration. Official Driver permissions and signing remain unchanged.
+2 November 2026. This native adapter uses the signed local driver from the pinned Veer376/cua fork. The official CuaDriver.app is not a supported fallback. The installed bootstrap validates the fork driver identity and select_text capability before launch.
 
 ## Ownership and launch
 
@@ -49,10 +49,10 @@ Revocation immediately fences future dispatch and obsolete output. Pending respo
 ## Verification
 
 - Transport/provider tests exercise real stdio fixtures, serial Stop, late replies, cleanup retries/deadlines, crash, wrong server, exact windows, stale maps, app scope and unsupported-operation refusal.
-- `scripts/upstream-native-acceptance.mjs --run` passes ten scenarios against official signed 0.38.0 and an independent AppKit oracle: persistence; five exact clicks; sibling isolation; pinned background window while its sibling stays key; Unicode editing and typing; shortcut/arrow input; full-window screenshot; unsupported paste; native Stop/drain; fresh-run and process recovery without replay. Related assertions are combined; this is not ten repetitions of every behavior.
+- `scripts/upstream-native-acceptance.mjs --run` passed 11 checks against the _previously installed_ signed local fork driver (0.38.0) and an independent AppKit oracle: persistence; five exact clicks; sibling isolation; pinned background window while its sibling stays key; Unicode editing/typing, **fork `select_text` exact-range readback**; shortcut/arrow input; full-window screenshot; unsupported paste; native Stop/drain; fresh-run and process recovery without replay. The freshly built/signed candidate passed a scoped ten-check subset, but the full trial **failed** its sibling key-window transition. See `../../docs/COMPUTER_USE_P0_P1_CHECKPOINT_2026-11-02.md`; do not count that candidate as accepted.
 - The opt-in Swift `ComputerUseUpstreamRuntimeSmokeTests` passes through production Bridge/Transport with native AX/images, persistence, host Stop, recovery and obsolete-owner rejection. It does not prove the visible GUI Stop button or replace the installed app.
-- The exported native-only commit candidate passes 267 backend tests and eight installer Python tests, using the committed SDK patch with its pinned dependency. Companion automated regression passes 463 Swift tests plus 11 Python tests; the opt-in Swift native smoke and its reproducible `scripts/test-upstream-native.sh` runner pass separately. The app trial document records final evidence. Fixture and private Driver exit, socket/PID-file removal and continued shared Driver/Chrome operation are recorded in `cleanup.json`.
+- The current native module passes **142 Node tests and 17 Python tests**. The opt-in Swift native smoke passed one executable scenario with two separate opt-in cases skipped against both installed and candidate signed drivers. This is a test-host result, **not** full signed Companion GUI acceptance. See the dated P0/P1 checkpoint for the failed candidate trial, outstanding ownership/focus gates, and explicit evidence paths.
 
 Live runner requires explicit authorization and `COMPANION_UPSTREAM_ACCEPTANCE_CONFIG` pointing to private JSON with `socket`, `fixtureOracle`, `fixturePid`, `fixtureWindow`. Private evidence is under `research/evidence/upstream-repl/`. Failed trials remain: wrong harness host fields, then an incorrect one-UTF-16-unit arrow expectation over a Devanagari grapheme. The final arrow case ends in ASCII. Neither is counted as a Driver defect or pass. Review also caught partial diff maps, corrected by full observations and a regression test.
 
-Still unverified: full native parity, rich paste/selection port, multi-display, immediate native preemption, browser replacement, conversation-long persistence and signed GUI Stop/model-driven workflow acceptance.
+Still unverified: full native parity, rich paste, multi-display, immediate native preemption, browser replacement, conversation-long persistence and signed GUI Stop/model-driven workflow acceptance.

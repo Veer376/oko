@@ -7,7 +7,7 @@ cd "$root"
 for tool in xcodegen xcodebuild python3; do
   command -v "$tool" >/dev/null || { echo "Missing prerequisite: $tool" >&2; exit 2; }
 done
-export COMPANION_CUA_UPSTREAM_EXECUTABLE="${COMPANION_CUA_UPSTREAM_EXECUTABLE:-/Applications/CuaDriver.app/Contents/MacOS/cua-driver}"
+export COMPANION_CUA_UPSTREAM_EXECUTABLE="${COMPANION_CUA_UPSTREAM_EXECUTABLE:-/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local}"
 derived="${COMPANION_UPSTREAM_TEST_DERIVED_DATA:-${TMPDIR:-/tmp/}companion-upstream-native-derived-data}"
 python3 - "$derived" <<'PY'
 import os, pathlib, stat, sys

@@ -87,9 +87,15 @@ def main():
             "Native source changed during build; no installable manifest was written. Rebuild from frozen sources."
         )
     binary = ROOT / "build/native/release/cua-driver"
+    # /usr/bin/python3 on supported macOS installations may be Python 3.9,
+    # which has no hashlib.file_digest. Hash the complete built executable.
+    binary_hash = hashlib.sha256()
+    with binary.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            binary_hash.update(chunk)
     manifest = {
         "source": expected,
-        "binary_sha256": hashlib.file_digest(binary.open("rb"), "sha256").hexdigest(),
+        "binary_sha256": binary_hash.hexdigest(),
     }
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 

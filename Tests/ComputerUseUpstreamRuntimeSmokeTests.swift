@@ -24,7 +24,7 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
             "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
             "TMPDIR": NSTemporaryDirectory(), "COMPANION_CUA_HOME": root.path,
             "COMPANION_CUA_NATIVE_PROVIDER": "upstream",
-            "COMPANION_CUA_UPSTREAM_EXECUTABLE": "/Applications/CuaDriver.app/Contents/MacOS/cua-driver",
+            "COMPANION_CUA_UPSTREAM_EXECUTABLE": "/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local",
         ], requestTimeout: .seconds(45), profileURL: env["COMPANION_CUA_TEST_PROFILE"].map { URL(fileURLWithPath: $0) })
         let bridge = ComputerUseBridge(configuration: configuration)
         let first = ComputerUseRun(id: UUID()), second = ComputerUseRun(id: UUID())
@@ -84,7 +84,7 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
         XCTAssertGreaterThan(window, 0)
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("computer-use-upstream-\(UUID())")
         defer { try? FileManager.default.removeItem(at: root) }
-        let executable = env["COMPANION_CUA_UPSTREAM_EXECUTABLE"] ?? "/Applications/CuaDriver.app/Contents/MacOS/cua-driver"
+        let executable = env["COMPANION_CUA_UPSTREAM_EXECUTABLE"] ?? "/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local"
         let configuration = ComputerUseConfiguration(
             executable: URL(fileURLWithPath: node), arguments: [server], environment: [
                 "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",

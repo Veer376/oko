@@ -50,6 +50,7 @@ async function connect() {
       COMPANION_CUA_HOME: home,
       COMPANION_CUA_NATIVE_PROVIDER: 'upstream',
       COMPANION_CUA_UPSTREAM_EXECUTABLE:
+        process.env.COMPANION_CUA_UPSTREAM_EXECUTABLE ??
         '/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local',
       COMPANION_CUA_UPSTREAM_SOCKET: config.socket,
       COMPANION_CUA_HOST_FD: '3',
@@ -147,6 +148,16 @@ try {
   await until((s) => s.windows[0].text === seed, 'field value');
   assert.equal((await oracle()).windows[1].text, baseline.windows[1].text);
   checks.push('Unicode setValue, sibling field unchanged');
+  // This operation is deliberately absent from the official binary baseline.
+  // The signed Veer376 fork must select exactly the requested text, and the
+  // independent fixture oracle must confirm the UTF-16 range.
+  await cell(refresh + 'await app.selectText(field,"REPL",{selectionType:"text"});', 'select-text');
+  await until(
+    (s) => s.windows[0].selection?.[0] === 9 && s.windows[0].selection?.[1] === 4,
+    'fork select_text selected REPL',
+  );
+  assert.deepEqual((await oracle()).windows[1].selection, baseline.windows[1].selection);
+  checks.push('fork select_text, exact UTF-16 range, sibling selection unchanged');
   await cell('await app.pressKey("cmd+a");', 'keyboard-select');
   await until((s) => s.windows[0].selection?.[1] === seed.length, 'select-all range');
   const typed = 'Typed upstream नमस्ते X';
