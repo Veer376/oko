@@ -1,9 +1,7 @@
 """Native-only frozen installer: no browser or retired SDK dependencies."""
 
-import hashlib
 import importlib.util
 import json
-import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -75,6 +73,7 @@ class UpstreamInstallTests(unittest.TestCase):
             profile, {"HOME": str(self.root)}, "123e4567-e89b-12d3-a456-426614174000"
         )
         self.assertEqual(environment["COMPANION_CUA_NATIVE_PROVIDER"], "upstream")
+        self.assertEqual(environment["COMPANION_CUA_RELEASE"], profile["release"])
         self.assertFalse(
             any(
                 k.startswith("COMPANION_CUA_BROWSER") or "OPENCLAW" in k

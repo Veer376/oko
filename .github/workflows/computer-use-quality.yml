@@ -5,12 +5,20 @@ on:
       - 'ComputerUse/**'
       - 'Sources/ComputerControl/ComputerUseBridge.swift'
       - 'scripts/computer-use-timeline.py'
+      - 'scripts/reliability_*.py'
+      - 'scripts/evaluate-reliability.py'
+      - 'Tests/test_computer_use_timeline.py'
+      - 'Tests/test_reliability_*.py'
       - '.github/workflows/computer-use-quality.yml'
   pull_request:
     paths:
       - 'ComputerUse/**'
       - 'Sources/ComputerControl/ComputerUseBridge.swift'
       - 'scripts/computer-use-timeline.py'
+      - 'scripts/reliability_*.py'
+      - 'scripts/evaluate-reliability.py'
+      - 'Tests/test_computer_use_timeline.py'
+      - 'Tests/test_reliability_*.py'
       - '.github/workflows/computer-use-quality.yml'
 jobs:
   validate:
@@ -33,3 +41,7 @@ jobs:
       - run: npm run check
       - run: pip install ruff==0.14.1
       - run: ruff format --check scripts/*.py tests/*.py
+      - run: python3 -m unittest discover -s Tests -p 'test_computer_use_timeline.py'
+        working-directory: .
+      - run: python3 -m unittest discover -s Tests -p 'test_reliability_*.py'
+        working-directory: .

@@ -24,6 +24,62 @@ Start with `python3 scripts/diagnostics.py summary`; drill down with `inspect`, 
 
 Menu exports use the same metadata/content distinction. Ordinary bundles exclude captured text/audio. The menu selects the current/latest capture from this launch; CLI `sessions` can discover older retained sessions. Selecting captured-content export or the CLI's `--include-content --session ID` includes the chosen session without preview. Both write completeness manifests and committed prefixes; WAV headers are reconstructed for copied prefixes. Missing artifacts, incomplete audio, collection loss and unreadable crash evidence stay labeled. Offline replay checks every manifest-listed file and reconstructs events only. Deterministic fake-server cases exercise event orders without live Codex/model/tool actions.
 
+## Joined interaction evidence and evaluation (November 2, 2026)
+
+The Swift v2 diagnostic store and Node CUA journal remain separate, bounded local
+writers. `scripts/computer-use-timeline.py` is a **read-only joiner**, not a new
+capture service, driver, tracing SDK or replay engine. It selects by trusted
+interaction ID and tool-call UUID, and emits a compact chronology, individual
+measured intervals, tool-level failure classification and explicit missing-evidence
+reasons. Cross-process timestamps give an approximate order, **not** a common
+monotonic latency measurement; stage durations are never added together.
+
+```sh
+python3 scripts/computer-use-timeline.py \
+  --interaction INTERACTION_UUID \
+  --backend-directory "$HOME/Library/Application Support/CompanionComputerUse/diagnostics"
+```
+
+This is a bounded snapshot: app CLI pagination, backend journal omissions,
+writer loss, stale launch health, unrelated launches and truncated output are
+flagged. The current runtime profile release is shown separately as an **inspection-time**
+snapshot; it is not proof of which release produced historical records. An app
+image UUID is associated only with a matching observed launch. Voice-only and
+non-CUA Codex interactions do not require a Computer Use tool receipt.
+
+The new `analysis` and `chronology` fields are derived from metadata,
+not independent proof that a UI effect occurred. A native operation can be
+completed, refused, failed or unknown after dispatch; a tool receipt does not
+establish task success. Unknown native effects must be re-observed, not retried.
+
+`reliability_analysis.py` maps allowlisted error codes into conservative
+failure explanations. `taskOutcome` is always `not_evaluated` in a timeline;
+that is intentional. The optional offline scorecard can count *independently
+observed* fixture/app postconditions when an authorized test harness produces a
+JSONL record:
+
+```sh
+python3 scripts/evaluate-reliability.py --input /private/path/to/evaluation-results.jsonl
+```
+
+Each line is an object with `schemaVersion: 1`, a safe `scenarioID`, `buildID`,
+`environment` (`deterministic_fixture` or `signed_app`), boolean
+`startStateCaptured`/`endStateCaptured`, `delivery`, optional
+`expectedDelivery` (default `completed`), and `checks`. Each check has a safe
+`name`, `source` (`fixture_oracle` or `signed_app_state`), plus numerical/boolean
+`expected` and `observed`. `tool_receipt` is deliberately **not** an independent
+source. Absent state, unknown effects, or missing evidence produce `inconclusive`;
+verified postcondition mismatch produces `failed`. Successful safety refusals
+can be tested using `expectedDelivery: refused` and an independent unchanged
+state check. The rate denominator includes inconclusive runs; fixture and signed
+app evidence are scored separately per build. No transcripts, screenshot content,
+clipboard, prompts, paths, selectors or user text belong in these records.
+
+These are evaluation *infrastructure and diagnostic-fixture tests*, not a claim
+that real audio ducking, keyboard focus, typeText or signed-app desktop tasks
+have passed. Those require separately authorized, controlled physical acceptance
+runs and genuine postcondition capture from the target application.
+
 ## Native performance and crash evidence
 
 Signposted intervals cover microphone readiness, transcription finalization, RPC, first agent/speech output and UI layout. Use Instruments' Points of Interest alongside Time Profiler to evaluate actual CPU/layout behavior; counters alone do not establish performance regressions. Diagnostic admission microbenchmarks measure the producer cost separately from signed-app/hardware acceptance.

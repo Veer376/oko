@@ -160,6 +160,7 @@ def environment(profile, inherited, boot):
         env["COMPANION_CUA_HOST_FD"] = fd
     env.update(
         COMPANION_CUA_NATIVE_PROVIDER="upstream",
+        COMPANION_CUA_RELEASE=profile["release"],
         COMPANION_CUA_UPSTREAM_EXECUTABLE=profile["driver"],
         COMPANION_CUA_HOME=profile["home"],
         COMPANION_CUA_DESKTOP_LEASE=profile["desktopLease"],

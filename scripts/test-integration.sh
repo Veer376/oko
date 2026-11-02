@@ -133,4 +133,6 @@ fi
 
 if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 -B -m unittest discover -s Tests -p "test_*worker.py"
+  python3 -B -m unittest discover -s Tests -p "test_computer_use_timeline.py"
+  python3 -B -m unittest discover -s Tests -p "test_reliability_*.py"
 fi

@@ -135,6 +135,7 @@
 		C31F0442BADBC92BBB00A61B /* test_tts_benchmark.py in Resources */ = {isa = PBXBuildFile; fileRef = 66CECE75D6752BE564C369D5 /* test_tts_benchmark.py */; };
 		C32AC21DCBDE48FE35AD76F7 /* CompanionNotchContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C833CE33BAF86E1824BC39 /* CompanionNotchContent.swift */; };
 		C37A88AA4D9B626A7676A945 /* AudioDuckingCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08BF9774F5BB9D4036AED35 /* AudioDuckingCoordinator.swift */; };
+		C4B80CC309CC3252F76AF05B /* test_reliability_analysis.py in Resources */ = {isa = PBXBuildFile; fileRef = 8BB1AE52CD39A2848220857E /* test_reliability_analysis.py */; };
 		C74A8E8215E7FE4DE9EA136D /* ComputerUseBrowserSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0442FAD6134EB8508ABFA34E /* ComputerUseBrowserSettingsTests.swift */; };
 		C9FFB144BC8AFD37FC5BEF95 /* MicrophoneTapCompatibilityTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 521F6F568EE5896BD8D1FFEE /* MicrophoneTapCompatibilityTests.m */; };
 		CAD4B0D34AA3C9CF87A93D22 /* SidePanelComposerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6902418C40D157F471ECB0A6 /* SidePanelComposerTests.swift */; };
@@ -158,6 +159,7 @@
 		EAEF808FD49E28F52299140B /* VoiceCaptureLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E533E91EE3A0E4B75374D5BD /* VoiceCaptureLifecycleTests.swift */; };
 		ED2BF59E8F295E3619056BEE /* CompanionIslandModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336B4F7C5EA1A9AFE3DEF640 /* CompanionIslandModel.swift */; };
 		EDFBC32B21524EDAEE1C2C76 /* LiveTranscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CBEC221C060177931151C5 /* LiveTranscription.swift */; };
+		EE04AEF599AE26D2415AC7F5 /* test_reliability_evaluation.py in Resources */ = {isa = PBXBuildFile; fileRef = 7EFAFAAC80371962AFDD84D8 /* test_reliability_evaluation.py */; };
 		EE70267ADB82FD29BE98AF48 /* PhononSpeechProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D5F218C893FBDB955E4AD04 /* PhononSpeechProviderTests.swift */; };
 		EF2F5FB058076E5B544D09AD /* ComputerUseSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAEF011D652E9EA78C47476E /* ComputerUseSettings.swift */; };
 		EFE74621ECE473990C178763 /* ResourcePermissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0264B0B362438E0E2453C2CC /* ResourcePermissions.swift */; };
@@ -264,6 +266,7 @@
 		7B79968F5AF1DF390FE05A57 /* GeminiLiveProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveProvider.swift; sourceTree = "<group>"; };
 		7B8A852E6EF4F62FC5C34339 /* CodexRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexRuntime.swift; sourceTree = "<group>"; };
 		7C5A3DC884CC354E28ED00E7 /* CompanionIconButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIconButtonStyle.swift; sourceTree = "<group>"; };
+		7EFAFAAC80371962AFDD84D8 /* test_reliability_evaluation.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = test_reliability_evaluation.py; sourceTree = "<group>"; };
 		7F98CDE6AC9E2BFFD6F90447 /* NativeMicrophoneSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMicrophoneSmokeTests.swift; sourceTree = "<group>"; };
 		81F2BE4D397AB90EAD422274 /* ResponseHotkeyMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseHotkeyMonitor.swift; sourceTree = "<group>"; };
 		8216397255B36EE27F7F30A5 /* WorkspaceLifecycleMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceLifecycleMonitor.swift; sourceTree = "<group>"; };
@@ -272,6 +275,7 @@
 		8A498BBB7A1E47CC52AC1F2E /* GeminiLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiLiveTests.swift; sourceTree = "<group>"; };
 		8A8C9B29C4A536239165F934 /* TranscriptAssembler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptAssembler.swift; sourceTree = "<group>"; };
 		8B2C1D5D266FEAF1F3EEAB99 /* ComputerUseTextSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseTextSelectionTests.swift; sourceTree = "<group>"; };
+		8BB1AE52CD39A2848220857E /* test_reliability_analysis.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = test_reliability_analysis.py; sourceTree = "<group>"; };
 		8C0FC873170C650E34354240 /* NativeWindowCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWindowCapture.swift; sourceTree = "<group>"; };
 		8DA97AB2D73C75E46C42552C /* InteractionRequestStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionRequestStore.swift; sourceTree = "<group>"; };
 		8FEE91673D6375B78D9095CB /* test_computer_use_timeline.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = test_computer_use_timeline.py; sourceTree = "<group>"; };
@@ -529,6 +533,8 @@
 				1FDA2B29FC3D9DE9E2D1F6D8 /* SpokenResponseFormatterTests.swift */,
 				8FEE91673D6375B78D9095CB /* test_computer_use_timeline.py */,
 				044A27309DD41854BA5305BA /* test_diagnostics_cli.py */,
+				8BB1AE52CD39A2848220857E /* test_reliability_analysis.py */,
+				7EFAFAAC80371962AFDD84D8 /* test_reliability_evaluation.py */,
 				66CECE75D6752BE564C369D5 /* test_tts_benchmark.py */,
 				E533E91EE3A0E4B75374D5BD /* VoiceCaptureLifecycleTests.swift */,
 				2263D66F839056B26B09F9F5 /* VoiceModelsTests.swift */,
@@ -829,6 +835,8 @@
 				0D726017EADFC3451431E31D /* responses_api.py in Resources */,
 				12B0344EAB083D26E420783D /* test_computer_use_timeline.py in Resources */,
 				64649A3CD49768A56D35C894 /* test_diagnostics_cli.py in Resources */,
+				C4B80CC309CC3252F76AF05B /* test_reliability_analysis.py in Resources */,
+				EE04AEF599AE26D2415AC7F5 /* test_reliability_evaluation.py in Resources */,
 				C31F0442BADBC92BBB00A61B /* test_tts_benchmark.py in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
