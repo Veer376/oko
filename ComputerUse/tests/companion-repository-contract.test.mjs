@@ -25,6 +25,6 @@ test('Companion exposes the same native MCP tool contract as its in-repo Compute
 
 test('Companion diagnostics refer to the in-repository backend rather than the retired sibling path', async () => {
   const timeline = await source('scripts/computer-use-timeline.py');
-  assert.match(timeline, /BACKEND = ROOT \/ 'ComputerUse'/);
+  assert.match(timeline, /BACKEND\s*=\s*ROOT\s*\/\s*['"]ComputerUse['"]/);
   assert.doesNotMatch(timeline, /ROOT\.parent \/ 'companion-computer-use'/);
 });

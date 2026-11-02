@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore exact source pins and reviewed local patches without discarding edits."""
+"""Verify the exact Veer376/cua source without altering other checkouts."""
 
 import json
 from pathlib import Path
@@ -20,9 +20,15 @@ def run(*args, cwd=ROOT, capture=False):
 
 def main():
     sources = json.loads((ROOT / "sources.lock.json").read_text())["sources"]
-    for name, key, patch in [("cua", "native_driver", "native-identity.patch")]:
+    for name, key in [("veer376-cua", "native_driver")]:
         spec = sources[key]
         path = ROOT / "vendor" / name
+        if spec["repository"].rstrip("/") != "https://github.com/Veer376/cua":
+            raise SystemExit("Only Veer376/cua is permitted for the native driver")
+        if spec.get("patch") is not None:
+            raise SystemExit(
+                "Fork changes belong in Veer376/cua, not an implicit local patch"
+            )
         if not (path / ".git").exists():
             run(
                 "git",
@@ -32,10 +38,17 @@ def main():
                 spec["repository"],
                 str(path),
             )
-            if name == "cua":
+            if name == "veer376-cua":
                 run("git", "sparse-checkout", "init", "--cone", cwd=path)
                 run("git", "sparse-checkout", "set", *SPARSE, cwd=path)
             run("git", "checkout", spec["commit"], cwd=path)
+        origin = run(
+            "git", "remote", "get-url", "origin", cwd=path, capture=True
+        ).stdout.strip()
+        if origin.rstrip("/").removesuffix(".git") != "https://github.com/Veer376/cua":
+            raise SystemExit(
+                f"{name}: wrong origin; expected Veer376/cua, refusing fallback"
+            )
         head = run("git", "rev-parse", "HEAD", cwd=path, capture=True).stdout.strip()
         if head != spec["commit"]:
             raise SystemExit(
@@ -45,26 +58,16 @@ def main():
             "git", "ls-files", "--others", "--exclude-standard", cwd=path, capture=True
         ).stdout:
             raise SystemExit(
-                f"{name}: untracked sources are not represented by the recorded patch."
+                f"{name}: untracked sources are not permitted in a pinned source checkout."
             )
-        patch_path = ROOT / "patches" / patch
-        # An already-applied patch is acceptable; arbitrary local changes are not replaced.
-        dirty = run(
-            "git",
-            "diff",
-            "--binary",
-            "--no-ext-diff",
-            "--no-textconv",
-            "HEAD",
-            cwd=path,
-            capture=True,
-        ).stdout
+        # No third-party shadow patch: every native fix must be reviewed and
+        # committed in the pinned Veer376/cua fork itself.
+        dirty = run("git", "status", "--porcelain=v1", cwd=path, capture=True).stdout
         if dirty:
-            if dirty != patch_path.read_text():
-                raise SystemExit(f"{name}: changes differ from the recorded patch.")
-        else:
-            run("git", "apply", str(patch_path), cwd=path)
-        print(f"{name}: verified {head} + {patch}")
+            raise SystemExit(
+                f"{name}: dirty native source; preserve edits before building"
+            )
+        print(f"{name}: verified pinned clean fork {head}")
 
 
 if __name__ == "__main__":

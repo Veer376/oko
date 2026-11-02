@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def source_identity():
-    source = ROOT / "vendor/cua"
+    source = ROOT / "vendor/veer376-cua"
     untracked = subprocess.check_output(
         ["git", "-C", str(source), "ls-files", "--others", "--exclude-standard"]
     )
@@ -19,9 +19,26 @@ def source_identity():
         raise SystemExit(
             "Untracked native source is not represented by the recorded patch; preserve and record it before building."
         )
+    lock = json.loads((ROOT / "sources.lock.json").read_text())["sources"][
+        "native_driver"
+    ]
+    if (
+        lock["repository"] != "https://github.com/Veer376/cua"
+        or lock.get("patch") is not None
+    ):
+        raise SystemExit(
+            "Native source lock is not the single authoritative Veer376/cua fork"
+        )
+    origin = subprocess.check_output(
+        ["git", "-C", str(source), "remote", "get-url", "origin"], text=True
+    ).strip()
+    if origin.removesuffix(".git").rstrip("/") != lock["repository"]:
+        raise SystemExit("Native source origin differs from the fork lock")
     head = subprocess.check_output(
         ["git", "-C", str(source), "rev-parse", "HEAD"], text=True
     ).strip()
+    if head != lock["commit"]:
+        raise SystemExit("Native source commit differs from the fork lock")
     diff = subprocess.check_output(
         [
             "git",
@@ -34,7 +51,12 @@ def source_identity():
             "HEAD",
         ]
     )
+    if diff:
+        raise SystemExit(
+            "Native source has uncommitted changes; commit them in Veer376/cua"
+        )
     return {
+        "repository": lock["repository"],
         "commit": head,
         "diff_sha256": hashlib.sha256(diff).hexdigest(),
         "rust": "1.99.1",

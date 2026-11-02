@@ -9,5 +9,5 @@ export CARGO_TARGET_DIR="$ROOT/build/native"
 python3 "$ROOT/scripts/prepare-sources.py"
 python3 "$ROOT/scripts/native_build_manifest.py" --begin
 "$CARGO_HOME/bin/cargo" build --locked --release \
-  --manifest-path "$ROOT/vendor/cua/libs/cua-driver/rust/Cargo.toml" -p cua-driver
+  --manifest-path "$ROOT/vendor/veer376-cua/libs/cua-driver/rust/Cargo.toml" -p cua-driver
 python3 "$ROOT/scripts/native_build_manifest.py" --finish

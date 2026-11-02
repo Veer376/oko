@@ -2,10 +2,12 @@
   "schema_version": 1,
   "sources": {
     "native_driver": {
-      "repository": "https://github.com/tanishqkancharla/cua",
-      "commit": "9e9219a0ca84ea195b9cf3be35b42a6379699448",
+      "repository": "https://github.com/Veer376/cua",
+      "commit": "dc65afd44fc35b7ae70c390aaedac2df04de5791",
       "path": "libs/cua-driver",
-      "version": "0.36.0"
+      "version": "0.38.0",
+      "patch": null,
+      "ref": "refs/heads/companion/driver-baseline"
     }
   },
   "tooling": {

@@ -12,7 +12,7 @@ After `npm run build`, launch `node dist/server.js` with:
 
 ```sh
 export COMPANION_CUA_NATIVE_PROVIDER=upstream
-export COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriver.app/Contents/MacOS/cua-driver
+export COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local
 export COMPANION_CUA_HOME=/absolute/private/runtime-directory
 # Optional already-running dedicated daemon:
 # export COMPANION_CUA_UPSTREAM_SOCKET=/absolute/private/driver.sock
@@ -20,7 +20,7 @@ export COMPANION_CUA_HOME=/absolute/private/runtime-directory
 # export COMPANION_CUA_SELECTED_APPS='["dev.macvoicecompanion.computeruse.fixture"]'
 ```
 
-Old installed-helper bootstrap/profile/release environments are rejected in this mode. The proxy requests no browser-profile grant and disables telemetry/update checks. These are direct source-launch settings. `scripts/install-upstream-runtime.py --root /absolute/private/installed/upstream --node /absolute/path/to/node --driver /Applications/CuaDriver.app/Contents/MacOS/cua-driver` freezes a built runtime and writes its separate private profile/launcher. It preserves prior upstream profiles for rollback and does not start or grant the Driver.
+Old installed-helper bootstrap/profile/release environments are rejected in this mode. The proxy requests no browser-profile grant and disables telemetry/update checks. These are direct source-launch settings. `scripts/install-upstream-runtime.py --root /absolute/private/installed/upstream --node /absolute/path/to/node --driver /Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` freezes a built runtime and writes its separate private profile/launcher. It preserves prior upstream profiles for rollback and does not start or grant the Driver.
 
 ## Interface and compatibility
 
@@ -38,7 +38,7 @@ Named/bundle/path selectors require one matching app and one titled window, laun
 
 Observations currently request full trees even when diffing is allowed. Upstream diffs omit unchanged rows, so full observations preserve a complete row map until incremental merging is implemented. No performance parity is claimed.
 
-Mapped: inventory, exact AX/image observations, clicks, setValue, typeText, shortcuts/keys, integer page scroll and supported secondary AX actions. Input requests background delivery with no implicit foreground retry. Paste, text selection, hold/chord click, drag and fractional page scroll refuse explicitly. Browser methods retain the existing separately configured Playwright provider.
+Mapped: inventory, exact AX/image observations, clicks, setValue, typeText, shortcuts/keys, integer page scroll and supported secondary AX actions. Input requests background delivery with no implicit foreground retry. Paste, hold/chord click, drag and fractional page scroll refuse explicitly. Browser methods retain the existing separately configured Playwright provider.
 
 ## Stop and recovery
 

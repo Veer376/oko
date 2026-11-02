@@ -21,7 +21,9 @@ src/server.ts                     MCP tools and control admission
                               Signed native CuaDriver on macOS
 ```
 
-CuaDriver is pinned in `sources.lock.json` and retrieved on demand by `scripts/prepare-sources.py` into the ignored `vendor/cua/` checkout. The reviewed compatibility patch is `patches/native-identity.patch`. It is **not** an embedded Git submodule of the Swift repository. The service **does not auto-launch or grant** a native driver.
+**Authoritative native-driver source: [`Veer376/cua`](https://github.com/Veer376/cua)**, pinned at `dc65afd44` (published at `companion/driver-baseline`) in `sources.lock.json`. The checkout is `vendor/veer376-cua/`; the historical dirty `vendor/cua/` remains separate and is never chosen as a fallback. `scripts/prepare-sources.py` verifies the exact repository, commit and clean state; `scripts/native_build_manifest.py` records the same source identity. The archived `patches/native-identity.patch` targeted an older fork and is NOT applied. All future fixes, `select_text` changes and chosen upstream PRs must first land as reviewed commits in `Veer376/cua`, then update the source pin explicitly. Do not use any automatic upstream product downloader or switch to `trycua/cua` / `tanishqkancharla/cua` on failure.
+
+**The only accepted installed driver:** `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (bundle `com.trycua.driver.local`), signed with a stable identity. The installer and bootstrap fail closed on the official `CuaDriver.app` and require the selected local driver to advertise `select_text`. This enforces a driver _identity and capability policy_, not cryptographic proof of a specific source commit for an already-installed binary; exact source-to-binary provenance requires a build manifest created in the same validated source build. The service **does not auto-launch or grant** a native driver.
 
 ## Setup
 
@@ -37,12 +39,20 @@ npm run check
 Use the standalone MCP executable after an explicit driver has been installed:
 
 ```sh
-COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriver.app/Contents/MacOS/cua-driver \
+COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local \
   COMPANION_CUA_COORDINATES=deny \
   node dist/server.js
 ```
 
 `COMPANION_CUA_HOME`, `COMPANION_CUA_DESKTOP_LEASE`, `COMPANION_CUA_HOST_FD`, `COMPANION_CUA_SELECTED_APPS` and the optional upstream socket are configured by the host/installer. Do not synthesize a host lease or re-use stale installed profiles.
+
+## Safe driver upgrade and deployment
+
+1. Review upstream issues/PRs against `Veer376/cua` and commit selected changes **there**, preserving `select_text` and native targeting contracts. Publish a reviewed fork commit; update `sources.lock.json` to that immutable SHA. Never install a prebuilt upstream release as a substitute.
+2. In `ComputerUse/`, run `python3 scripts/prepare-sources.py`, `npm run check`, and native source/build checks when the Rust toolchain is available. `scripts/build-native.sh` builds the pinned fork; a missing Rust toolchain is a blocker, **not** permission to fall back to a different binary.
+3. Use the fork's `libs/cua-driver/scripts/install-local.sh --require-stable-signing` only when no active client is using the local driver. Preserve the designated signing requirement and macOS Accessibility/Screen Recording grants; verify `select_text` and exact-window tests before switching.
+4. Install the frozen Node runtime with `python3 scripts/install-upstream-runtime.py --root "$HOME/Library/Application Support/CompanionComputerUse/installed/upstream" --node /usr/local/bin/node --driver /Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` and run the installed `bootstrap.py --check`. The installer checkpoints previous profiles and only affects **future** child process launches. Do not forcibly terminate active CUA sessions.
+5. Run fixture and signed-app acceptance (focus, typing, selection, click, scroll, Stop/reconnect) before declaring production readiness. Note the outcome of each separately. Do not grant wider app permissions, foreground, coordinates or browser scope implicitly.
 
 ## MCP tools
 

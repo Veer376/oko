@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,13 +26,19 @@ class UpstreamInstallTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        # Synthetic fixture tests avoid installed macOS apps; real policy is
+        # exercised separately against the actual signed local driver.
+        for module in (BOOT, INSTALL.BOOT):
+            verifier = patch.object(module, "verify_fork_driver")
+            verifier.start()
+            self.addCleanup(verifier.stop)
         self.source = self.root / "source"
-        for folder in ("dist", "node_modules/acorn", "scripts", "vendor/cua"):
+        for folder in ("dist", "node_modules/acorn", "scripts", "vendor/veer376-cua"):
             (self.source / folder).mkdir(parents=True, exist_ok=True)
         (self.source / "dist/server.js").write_text("export {};\n")
         (self.source / "node_modules/acorn/index.js").write_text("export {};\n")
         (self.source / "package.json").write_text('{"name":"fixture"}\n')
-        (self.source / "vendor/cua/LICENSE.md").write_text("upstream license\n")
+        (self.source / "vendor/veer376-cua/LICENSE.md").write_text("upstream license\n")
         (self.source / "scripts/upstream-bootstrap.py").write_text(
             (ROOT / "scripts/upstream-bootstrap.py").read_text()
         )
@@ -63,6 +70,8 @@ class UpstreamInstallTests(unittest.TestCase):
         )
         profile = json.loads(Path(result["profile"]).read_text())
         self.assertEqual(profile["provider"], "upstream")
+        self.assertEqual(profile["driverRepository"], "https://github.com/Veer376/cua")
+        self.assertEqual(profile["driverBundleID"], "com.trycua.driver.local")
         self.assertEqual(profile["selectedApps"], ["com.apple.TextEdit"])
         self.assertFalse(result["browserConfigured"])
         self.assertFalse(
@@ -102,6 +111,79 @@ class UpstreamInstallTests(unittest.TestCase):
                 changed = dict(profile, **{field: "unexpected"})
                 with self.assertRaises(BOOT.BootstrapFailure):
                     BOOT.validate(changed)
+
+
+class ForkDriverPolicyTests(unittest.TestCase):
+    """Independent production guards; synthetic installer tests mock only macOS binaries."""
+
+    def test_official_driver_is_rejected_before_any_install_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            if not Path(
+                "/Applications/CuaDriver.app/Contents/MacOS/cua-driver"
+            ).exists():
+                self.skipTest(
+                    "Official driver not installed; path-rejection test covers policy"
+                )
+            node = root / "node"
+            node.write_text("#!/bin/sh\nexit 0\n")
+            node.chmod(0o700)
+            base = root / "new-install"
+            with self.assertRaises(INSTALL.BOOT.BootstrapFailure):
+                INSTALL.install(
+                    base,
+                    node,
+                    Path("/Applications/CuaDriver.app/Contents/MacOS/cua-driver"),
+                )
+            self.assertFalse(base.exists())
+
+    def test_real_installer_refuses_wrong_source_before_mutating_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory) / "unchanged"
+            with patch.object(
+                INSTALL.SOURCE_IDENTITY,
+                "source_identity",
+                side_effect=SystemExit("wrong fork"),
+            ):
+                with patch.object(INSTALL.BOOT, "verify_fork_driver"):
+                    with self.assertRaises(SystemExit):
+                        INSTALL.install(
+                            base,
+                            Path("/usr/local/bin/node"),
+                            Path(INSTALL.BOOT.FORK_DRIVER),
+                        )
+            self.assertFalse(base.exists())
+
+    def test_other_driver_paths_are_rejected(self):
+        for candidate in (
+            "/Applications/CuaDriver.app/Contents/MacOS/cua-driver",
+            "/tmp/fake/CuaDriverLocal.app/Contents/MacOS/cua-driver-local",
+        ):
+            with self.subTest(candidate=candidate):
+                with self.assertRaises(BOOT.BootstrapFailure):
+                    BOOT.verify_fork_driver(candidate)
+
+    def test_wrong_source_identity_in_profile_is_rejected(self):
+        case = UpstreamInstallTests(
+            "test_installed_profile_keeps_native_scope_but_no_browser_configuration"
+        )
+        case.setUp()
+        try:
+            result = INSTALL.install(
+                case.root / "private", case.node, case.driver, source=case.source
+            )
+            profile = json.loads(Path(result["profile"]).read_text())
+            profile["driverRepository"] = "https://github.com/trycua/cua"
+            with self.assertRaises(BOOT.BootstrapFailure):
+                BOOT.validate(profile)
+        finally:
+            case.doCleanups()
+
+    def test_installed_signed_local_driver_supports_select_text(self):
+        driver = Path(BOOT.FORK_DRIVER)
+        if not driver.exists():
+            self.skipTest("No provisioned local fork driver on this host")
+        BOOT.verify_fork_driver(driver)
 
 
 if __name__ == "__main__":

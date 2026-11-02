@@ -64,6 +64,48 @@ def private_profile(path, *, with_digest=False):
     return (value, hashlib.sha256(raw).hexdigest()) if with_digest else value
 
 
+# Fail closed before launching *any* Node evaluator or native action.
+# A Developer ID CuaDriver from /Applications is NOT the maintained fork.
+FORK_DRIVER = "/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local"
+FORK_BUNDLE_ID = "com.trycua.driver.local"
+FORK_REPOSITORY = "https://github.com/Veer376/cua"
+
+
+def verify_fork_driver(path):
+    path = absolute(str(path))
+    if str(path) != FORK_DRIVER or path.is_symlink():
+        raise BootstrapFailure("Only the Veer376/cua signed local driver is supported")
+    bundle = path.parent.parent.parent
+    try:
+        for command in (
+            ["/usr/bin/codesign", "--verify", "--deep", "--strict", str(bundle)],
+            [str(path), "list-tools"],
+        ):
+            checked = subprocess.run(
+                command, capture_output=True, text=True, timeout=12, check=False
+            )
+            if checked.returncode != 0:
+                raise BootstrapFailure("Fork driver signature or tool roster failed")
+            if command[1] == "list-tools" and not re.search(
+                r"(?m)^select_text:\s", checked.stdout
+            ):
+                raise BootstrapFailure("Fork driver does not advertise select_text")
+        details = subprocess.run(
+            ["/usr/bin/codesign", "-dv", "--verbose=2", str(bundle)],
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+        if (
+            details.returncode != 0
+            or f"Identifier={FORK_BUNDLE_ID}" not in details.stderr.splitlines()
+        ):
+            raise BootstrapFailure("Wrong native driver bundle identity")
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise BootstrapFailure("Fork driver verification unavailable") from error
+
+
 def validate(profile):
     runtime = absolute(profile["runtime"])
     metadata = runtime.lstat()
@@ -92,6 +134,12 @@ def validate(profile):
             or digest(path) != profile[key + "SHA256"]
         ):
             raise BootstrapFailure("Executable integrity mismatch")
+    if (
+        profile.get("driverRepository") != FORK_REPOSITORY
+        or profile.get("driverBundleID") != FORK_BUNDLE_ID
+    ):
+        raise BootstrapFailure("Runtime profile is not pinned to Veer376/cua")
+    verify_fork_driver(profile["driver"])
     for key in ("home", "desktopLease"):
         absolute(profile[key])
     selected = profile["selectedApps"]

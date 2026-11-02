@@ -1,5 +1,12 @@
 # Engineering guardrails
 
+## Authoritative native driver (non-negotiable)
+
+- Native driver fixes and integrations belong in **https://github.com/Veer376/cua**, local working tree `/Users/aryaveer/Projects/cua`; upstream `trycua/cua` contributes only via explicitly reviewed/merged upstream PRs. Preserve fork-specific `select_text`, permission and identity behavior.
+- `sources.lock.json` pins the exact reviewed fork SHA; `prepare-sources.py` checks out `vendor/veer376-cua` and refuses wrong remotes, dirty source and silent patch application. The legacy `vendor/cua` and 10K-line `native-identity.patch` are _historical_, not production sources.
+- Never select `/Applications/CuaDriver.app` or download/install an official upstream product as a fallback. The allowed signed local driver is `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local`. The bootstrap/installer verify this bundle identity and `select_text` roster. Never claim a binary was compiled from a commit without a matching build provenance record.
+- Changing source, native driver, profile or TCC permissions requires focused tests, safe checkpoint/rollback and independent signed desktop validation. Preserve live clients. No automated self-updates.
+
 ## Change control
 
 - Inspect the working tree, worktrees, and ownership of relevant processes before editing. Never discard, overwrite, or absorb another agent's work without authorization.

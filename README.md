@@ -69,6 +69,12 @@ Requests share one Codex conversation; new input steers an acknowledged active t
 
 ## Computer Use module
 
+### Native driver ownership — mandatory fork policy
+
+**Only [`Veer376/cua`](https://github.com/Veer376/cua) is the maintained native CUA driver source.** Companion's runtime uses the separately signed `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (`com.trycua.driver.local`), not the upstream official `/Applications/CuaDriver.app` binary. The local driver carries our `select_text` API. Installing upstream's official binary, silently falling back to it, or substituting `tanishqkancharla/cua` is a regression.
+
+See [ComputerUse/README.md](ComputerUse/README.md), [the exact source pin](ComputerUse/sources.lock.json), [runtime installer](ComputerUse/scripts/install-upstream-runtime.py), and [agent contract](ComputerUse/AGENTS.md). Review upstream PRs in our fork, merge/cherry-pick explicitly with history and focused regression tests, pin a reviewed commit and build/sign/test from that source before activating a runtime profile. **Never overwrite a signed driver or running control session just to get a green build.** The old `ComputerUse/patches/native-identity.patch` is archived historical material; it is not silently applied to the new canonical fork.
+
 Native Computer Use source now lives in [`ComputerUse/`](ComputerUse/README.md) in this repository. The Swift `ComputerUseBridge` owns accepted-turn authorization and Stop; the separate TypeScript MCP/JavaScript worker owns execution, and the signed CuaDriver owns macOS input and observation. A shared repository does **not** combine those processes or grant permissions. Build and test the module independently with `cd ComputerUse && npm ci --ignore-scripts && npm run check`. Installed runtime packaging and deployment remain separate operations, with no automatic cutover when source changes.
 
 ## Invocation context

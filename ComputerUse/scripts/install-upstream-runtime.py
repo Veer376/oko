@@ -18,6 +18,12 @@ SPEC = importlib.util.spec_from_file_location(
 BOOT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BOOT)
 
+SOURCE_SPEC = importlib.util.spec_from_file_location(
+    "fork_source_identity", ROOT / "scripts/native_build_manifest.py"
+)
+SOURCE_IDENTITY = importlib.util.module_from_spec(SOURCE_SPEC)
+SOURCE_SPEC.loader.exec_module(SOURCE_IDENTITY)
+
 
 def hashes(root):
     return {
@@ -36,7 +42,7 @@ def freeze(source, stage):
         ignore=shutil.ignore_patterns(".cache", ".git", "typescript", "@types"),
     )
     shutil.copy2(source / "package.json", stage / "package.json")
-    shutil.copy2(source / "vendor/cua/LICENSE.md", stage / "cua-LICENSE.md")
+    shutil.copy2(source / "vendor/veer376-cua/LICENSE.md", stage / "cua-LICENSE.md")
     shutil.copy2(source / "scripts/upstream-bootstrap.py", stage / "bootstrap.py")
 
 
@@ -46,6 +52,11 @@ def install(base, node, driver, selected=None, source=ROOT):
     driver = BOOT.absolute(str(driver)).resolve()
     if not all(path.is_file() and os.access(path, os.X_OK) for path in (node, driver)):
         raise ValueError("Node and Driver must be existing executable files")
+    # Both gates precede any install mutation: no stale/dirty/unreviewed driver
+    # sources and no fallback to the official signed product.
+    if source.resolve() == ROOT.resolve():
+        SOURCE_IDENTITY.source_identity()
+    BOOT.verify_fork_driver(driver)
     base.mkdir(parents=True, exist_ok=True, mode=0o700)
     if (
         base.is_symlink()
@@ -80,6 +91,8 @@ def install(base, node, driver, selected=None, source=ROOT):
             node=str(node),
             nodeSHA256=BOOT.digest(node),
             driver=str(driver),
+            driverRepository=BOOT.FORK_REPOSITORY,
+            driverBundleID=BOOT.FORK_BUNDLE_ID,
             driverSHA256=BOOT.digest(driver),
             home=str(home),
             desktopLease=str(base.parent.parent / "desktop-control.lock"),

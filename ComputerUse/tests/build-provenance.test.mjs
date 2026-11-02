@@ -10,7 +10,7 @@ const script = fileURLToPath(new URL('../scripts/native_build_manifest.py', impo
 test('native source identity covers staged/unstaged edits and refuses untracked source', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'companion-provenance-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const source = join(root, 'vendor', 'cua');
+  const source = join(root, 'vendor', 'veer376-cua');
   await mkdir(source, { recursive: true });
   const git = (...args) => execFileSync('git', ['-C', source, ...args], { encoding: 'utf8' });
   git('init', '-q');
@@ -25,6 +25,19 @@ test('native source identity covers staged/unstaged edits and refuses untracked 
     '-qm',
     'baseline',
   );
+  git('remote', 'add', 'origin', 'https://github.com/Veer376/cua.git');
+  await writeFile(
+    join(root, 'sources.lock.json'),
+    JSON.stringify({
+      sources: {
+        native_driver: {
+          repository: 'https://github.com/Veer376/cua',
+          commit: git('rev-parse', 'HEAD').trim(),
+          patch: null,
+        },
+      },
+    }),
+  );
   const identity = () =>
     spawnSync(
       'python3',
@@ -36,15 +49,21 @@ test('native source identity covers staged/unstaged edits and refuses untracked 
       ],
       { encoding: 'utf8' },
     );
-  const baseline = JSON.parse(identity().stdout);
+  const baseline = identity();
+  assert.equal(baseline.status, 0, baseline.stderr);
+  const clean = JSON.parse(baseline.stdout);
+  assert.equal(clean.repository, 'https://github.com/Veer376/cua');
   await writeFile(join(source, 'source.rs'), 'staged change\n');
   git('add', 'source.rs');
-  const staged = JSON.parse(identity().stdout);
-  assert.notEqual(staged.diff_sha256, baseline.diff_sha256);
+  let refused = identity();
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Native source has uncommitted changes/);
   await writeFile(join(source, 'source.rs'), 'staged and unstaged change\n');
-  assert.notEqual(JSON.parse(identity().stdout).diff_sha256, staged.diff_sha256);
+  refused = identity();
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Native source has uncommitted changes/);
   await writeFile(join(source, 'untracked.rs'), 'new source\n');
-  const refused = identity();
+  refused = identity();
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /Untracked native source/);
 });

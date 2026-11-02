@@ -49,7 +49,8 @@ async function connect() {
       TMPDIR: process.env.TMPDIR,
       COMPANION_CUA_HOME: home,
       COMPANION_CUA_NATIVE_PROVIDER: 'upstream',
-      COMPANION_CUA_UPSTREAM_EXECUTABLE: '/Applications/CuaDriver.app/Contents/MacOS/cua-driver',
+      COMPANION_CUA_UPSTREAM_EXECUTABLE:
+        '/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local',
       COMPANION_CUA_UPSTREAM_SOCKET: config.socket,
       COMPANION_CUA_HOST_FD: '3',
     },

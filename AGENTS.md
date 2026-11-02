@@ -4,6 +4,10 @@ Scope: this repository. Keep decisions proportional to the current native macOS 
 
 Prefer familiar icon-only controls for routine actions, with tooltips and accessibility labels. Retain text for meaningful context, status, and unfamiliar or destructive actions.
 
+## Computer Use driver source (mandatory)
+
+`Veer376/cua` is the **sole authoritative native-driver fork**. See [ComputerUse/AGENTS.md](ComputerUse/AGENTS.md) and [ComputerUse/README.md](ComputerUse/README.md). The installed signed local driver is `CuaDriverLocal.app`, NOT official `CuaDriver.app`. Preserve the fork's `select_text` and pinned commit; do not silently substitute official driver binaries, old vendor checkout or unreviewed patches. Keep the native signing/TCC identity and preserve active sessions. Review upstream PRs individually in the fork and update pin only after tests.
+
 ## Start with the real code
 
 1. **Trace before editing.** Read the affected implementation, callers, state owners, and existing tests. For nontrivial features, establish the user-visible invariant, owning state, external effects, cancellation/failure behavior, and verification before implementation; extend an existing boundary when it fits. `Sources/` is the implemented behavior; `docs/ARCHITECTURE.md` includes future design. `project.yml` generates `MacVoiceCompanion.xcodeproj`—update the specification when build configuration changes.

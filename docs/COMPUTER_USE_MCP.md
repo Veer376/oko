@@ -1,5 +1,7 @@
 # Computer Use inside Mac Voice Companion
 
+**Driver provenance:** only [`Veer376/cua`](https://github.com/Veer376/cua) is the source of native driver changes. Frozen Node runtime and macOS-signed CuaDriver are distinct components. The live configured driver must be `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local`, not the official Cua product. See `ComputerUse/sources.lock.json` and `ComputerUse/AGENTS.md` for source/build/install gates.
+
 ## Source and execution boundary
 
 The **authoritative native-only Computer Use source** lives in [`ComputerUse/`](../ComputerUse/README.md) in this repository. Its original commits were imported with Git subtree rather than copied without history. The original standalone checkout and experimental research remain available for recovery; it is no longer the development location for production Computer Use changes.
