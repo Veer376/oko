@@ -26,7 +26,14 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var audioDuckingWarning: String?
     private lazy var audioDucking = AudioDuckingCoordinator(
         enabled: audioDuckingEnabled && audioDuckingSupported && !Self.isTestHost,
-        onWarning: { [weak self] in self?.audioDuckingWarning = $0 }
+        onWarning: { [weak self] warning in
+            guard let self else { return }
+            self.audioDuckingWarning = warning
+            // A native failure disables the runtime. Keep the visible switch in sync
+            // so another recording cannot silently appear to have ducking enabled.
+            // Retrying requires the user to explicitly enable it again.
+            if warning != nil && self.audioDuckingEnabled { self.audioDuckingEnabled = false }
+        }
     )
     private func makeMicrophoneCapture() -> MicrophoneCapture {
         MicrophoneCapture(onNativeCapture: { [weak self] id, active in

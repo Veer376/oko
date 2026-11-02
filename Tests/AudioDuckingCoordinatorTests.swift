@@ -82,6 +82,39 @@ final class AudioDuckingCoordinatorTests: XCTestCase {
         owner.acquire(UUID(), reason: .playback); owner.setEnabled(true)
         XCTAssertEqual(creations, 1)
     }
+    func testNativeFailureTurnsOffDuckingUntilExplicitRetry() async {
+        let first = FakeDuckingRuntime(), next = FakeDuckingRuntime()
+        let retiring = expectation(description: "failed runtime retiring")
+        first.onFinish = { retiring.fulfill() }
+        var creations = 0, warnings: [String?] = []
+        var owner: AudioDuckingCoordinator!
+        var report: (@MainActor (String) -> Void)?
+        owner = AudioDuckingCoordinator(enabled: true, makeRuntime: { callback in
+            creations += 1
+            if creations == 1 { report = callback; return first }
+            return next
+        }, onWarning: { warning in
+            warnings.append(warning)
+            // Same policy as AppCoordinator: surface the native failure by turning
+            // off the user's switch, not by silently remaining apparently enabled.
+            if warning != nil { owner.setEnabled(false) }
+        })
+        let recording = UUID()
+        owner.acquire(recording, reason: .recording)
+        report?("HAL refused tap")
+        await fulfillment(of: [retiring], timeout: 2)
+        XCTAssertEqual(creations, 1)
+        XCTAssertEqual(warnings.last!, "Couldn’t lower other audio. HAL refused tap")
+        owner.release(recording)
+        first.complete()
+        await Task.yield()
+        let secondRecording = UUID()
+        owner.acquire(secondRecording, reason: .recording)
+        XCTAssertEqual(creations, 1, "Failure must not silently retry")
+        owner.setEnabled(true)
+        XCTAssertEqual(creations, 2, "Explicit retry may start a fresh runtime after cleanup")
+        XCTAssertEqual(next.acquired.count, 1)
+    }
     func testShutdownWaitsAndNeverRestartsForHeldLease() async {
         let fake = FakeDuckingRuntime()
         let retiring = expectation(description: "retiring")

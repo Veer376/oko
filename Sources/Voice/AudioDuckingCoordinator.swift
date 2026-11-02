@@ -18,7 +18,13 @@ private final class NativeAudioDuckingRuntime: AudioDuckingRunning {
         runtime = AudioDuckingRuntime { event in
             // Phase transitions only; never serialize PCM or high-frequency health events.
             guard event.name != "audioHealth" else { return }
-            logger.info("\(event.name, privacy: .public) generation=\(event.generation ?? 0) \(event.message ?? "", privacy: .public)")
+            if event.name == "failure" || event.name == "cleanupFailed" {
+                // Error-level events survive default macOS log collection and identify
+                // the HAL failure without recording intercepted audio.
+                logger.error("\(event.name, privacy: .public) generation=\(event.generation ?? 0) \(event.message ?? "", privacy: .public)")
+            } else {
+                logger.info("\(event.name, privacy: .public) generation=\(event.generation ?? 0)")
+            }
             if event.name == "failure" || event.name == "cleanupFailed" {
                 let message = event.message ?? "Audio routing failed"
                 Task { @MainActor in onWarning(message) }
