@@ -11,57 +11,19 @@
 - Brand name, website, icon and five or six eye animations remain in scope. No full character engine is required for a small eye identity.
 - No mandatory Companion account or subscription in the first release. Provider authentication remains separate and necessary. Future identity/feedback services should not require redesigning local conversations or memory.
 
-The ordering below reflects risk and dependencies. It is not a requirement to finish all engineering before trying a name or drawing eyes. First evaluate local TTS, then local STT/combined resources, then choose provider credentials. Packaging feasibility is checked during speech validation; end-to-end checks run throughout.
+## Settled decisions — latest user update
 
-## 1. Validate local TTS before choosing the launch provider strategy
+- Local TTS and STT are accepted by the user; remove model-selection/evaluation campaigns from the remaining launch backlog. The user reports very low resource use for the chosen models. This plan does not identify their exact revisions or independently certify that measurement; release packaging must pin the actual chosen assets.
+- Speech remains local. No speech cloud-provider setup, speech API keys or cloud fallback is required for the proposed first release.
+- Codex is the sole launch agent runtime, preserving its integrated tool pipeline. Alternative model integrations and CLIProxyAPI are not launch dependencies. Exact available search/image tools still depend on the pinned runtime, account, configuration and service support.
+- First-run model delivery remains unfinished and belongs to packaging and onboarding below, not a separate speech-evaluation package.
+- Codex authentication/distribution qualification and actual account access remain release checks, not an open provider-selection exercise. OpenAI's current pricing documents limited Free/Go Luna access in its desktop app; this does not establish Free/Go entitlement through Companion's CLI/app-server path. Test successful inference and the required tools on that exact path before advertising support. Image generation is documented as unavailable on Free.
 
-**Why first:** whether the existing local voice meets the release bar determines whether we need a cloud speech credential and related onboarding. Evaluate the actual implementation before introducing another provider.
+The ranked work now starts with screen context and native actions. Packaging feasibility can progress early; naming/eye artwork can proceed as a bounded independent design task. End-to-end checks run throughout.
 
-- Listen to the current local source build using short conversational answers, a long answer, names/numbers, punctuation and interrupted playback. Distinguish model pronunciation/prosody from text segmentation or player gaps.
-- Measure cold/warm first audible response, complete-answer playback, process-tree memory, pressure, cancellation, output-device changes and actual idle retirement. Generated PCM alone does not prove audible quality or smooth playback.
-- Evaluate one candidate at a time. Choose one launch voice/runtime; do not turn this into integration of every experimental provider. Text stays usable when narration fails.
-- Assess the runtime/model distribution cost alongside quality: required Python/native dependencies, asset size, model/voice licenses and clean-install feasibility. Keep model/worker ownership in the existing speech runtime.
-- Decide from the result: accept local TTS; make a bounded correction to a demonstrated defect and retest; or explicitly select a system/cloud alternative. Only the last case introduces a new speech-provider decision. No automatic cloud fallback or user API-key requirement is assumed.
-- Retain the user listening decision together with build, provider, voice and route. Run real speaker/device tests only with the required authorization.
+## 1. Make screen context and native actions a reliable product contract
 
-**Done when:** the user has heard the actual candidate and we have a recorded quality/resource/distribution decision. A passing source or file-only test is insufficient.
-
-**Discussion decision:** can we ship this local TTS, what correction is necessary, or does speech need another route?
-
-## 2. Validate local STT and decide speech asset delivery
-
-**Why second:** with TTS evaluated, establish whether the whole speech path can remain local before deciding which provider credentials to ask users for.
-
-- Keep one default local STT model and state language/hardware limits. Current Moonshine support is English; cloud language settings do not add local Hindi support. Verify real short/long speech, names, pauses, silence, cancellation and first/last-word preservation.
-- Measure microphone release, finalization latency, repeated sessions, process-tree memory, pressure and actual post-idle behavior. Moonshine's documented native retention remains unresolved; releasing a Swift object is not proof of reclaimed RAM.
-- Check combined STT/TTS use on the supported device configuration. Model loading, queued inference, interruption, sleep/quit and device changes must not create overlapping owners or unacceptable pressure.
-- Choose bundled STT weights versus onboarding download after measuring size/licensing and clean-install feasibility. A smaller app plus explicit first-run download is the initial candidate, not a settled choice. Apply a consistent asset-management contract to the selected TTS where appropriate.
-- Provision assets atomically with version/integrity checks, progress, cancel/retry, enough-disk checks, offline cached reuse and remove/re-download controls. Developer setup scripts are not the consumer setup experience.
-- If local STT fails the release bar, diagnose the demonstrated issue before selecting a cloud alternative. Hide unrelated experimental speech choices from the ordinary release path.
-
-**Done when:** local STT's accuracy/resource decision and the combined speech configuration are established, with a defined model installation/removal path and minimum supported hardware.
-
-**Discussion decision:** if both local TTS and STT pass, remove speech API credentials from the launch setup. If either fails, decide only that speech component's alternative. LLM authentication remains a separate requirement.
-
-## 3. Choose one supported agent connection and initial customer
-
-**Why third:** use the TTS/STT results to choose the complete credential experience. If both remain local, the user needs only a reasoning connection; do not add a speech API or choose the audience around an unneeded speech credential. An impressive login prototype does not establish a distributable supported integration.
-
-- If cloud speech is needed, compare a shared-provider setup against separate services using the exact supported endpoints, authentication, billing and quality. One Google key must not be assumed to enable every reasoning/STT/TTS route.
-- Choose one default route: supported user-account connection or user-provided API credentials. Confirm technical compatibility and the provider's distribution/authentication conditions for that exact route.
-- Define the initial audience in terms of behavior: Mac users already using AI who want voice, screen context and computer actions. Requiring API keys narrows the audience to technically comfortable users; it does not make all possible customers developers.
-- Acknowledge the trade-off: account connection can lower setup friction; API keys can add billing/account friction but avoid building our own inference billing service. Neither is equivalent to Companion signup.
-- Evaluate CLIProxyAPI as a separate candidate, not an automatic launch dependency. It provides protocol/account adapters; it does not itself establish permission to reuse every provider's subscription. If adopted, define binary/version, local-only authenticated listener, startup/exit ownership, credential location, refresh/logout, crash recovery, updates and removal. Do not inherit a globally installed personal proxy or its credentials.
-- Qualify the selected path with text, screen images, tool calls/results, conversation resumption, refusal, Stop and fresh-request recovery. Handle expired login, quota exhaustion and unavailable models truthfully.
-- Keep other configured providers in a developer area or out of the release UI. Do not require every provider to pass before shipping one.
-
-**Done when:** a fresh tester can connect the chosen provider and complete a real task without our account, hidden proxy configuration or developer assistance.
-
-**Discussion decision:** lowest-friction account route versus API-key-based technical alpha. CLIProxyAPI is optional until its total integration cost is justified.
-
-## 4. Make screen context and native actions a reliable product contract
-
-**Why fourth:** this is the central utility claim. Packaging an assistant that misunderstands its referent will not validate the product.
+**Why first:** this is the central utility claim. Packaging an assistant that misunderstands its referent will not validate the product.
 
 - Preserve the current invocation snapshot: original app/window identity, focused field, selected text, bounded surrounding text and explicit capture times. Keep unavailable/protected/truncated evidence visible rather than inventing completeness.
 - Qualify Chrome through native Accessibility and screenshots without the browser extension. Existing evidence covers a native text fixture and Chrome New Tab; qualify representative real pages, selected text, text fields and navigation separately.
@@ -75,9 +37,9 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 **Discussion decision:** the exact three launch tasks and which Chrome page types we promise. Full browser automation remains outside the promise.
 
-## 5. Add small, explicit personal memory
+## 2. Add small, explicit personal memory
 
-**Why fifth:** preserve useful personal continuity without building an ambient desktop database.
+**Why second:** preserve useful personal continuity without building an ambient desktop database.
 
 - Define one inspectable local memory store, distinct from chat history, credentials, permissions and invocation snapshots. A bounded structured file/store is sufficient initially; retrieval technology follows actual need.
 - Support remember, recall, correct and forget, plus Settings inspection/edit/delete and an off switch. Memory must survive app restart and be available in a fresh conversation when relevant.
@@ -90,11 +52,14 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 **Discussion decision:** explicit user-requested memories only, or opt-in agent suggestions. Automatic learning should not be advertised before it exists.
 
-## 6. Package Companion, the Codex runtime, CuaDriver and dependencies
+## 3. Package Companion, the Codex runtime, CuaDriver and dependencies
 
-**Why sixth:** one installable product must replace our collection of development paths. Build a thin packaging proof early, not only at the end.
+**Why third:** one installable product must replace our collection of development paths. Build a thin packaging proof early, not only at the end.
 
-- Inventory the exact required components: main app, the pinned Codex app-server executable/runtime (including when its model endpoint is another provider), persistent computer-use evaluator/bridge, CuaDriver, required Node/Python/native libraries, speech assets and licenses. Exclude browser extension/Gateway dependencies from the first release.
+- Inventory the exact required components: main app, the pinned Codex app-server executable/runtime (the sole launch agent runtime), persistent computer-use evaluator/bridge, CuaDriver, required Node/Python/native libraries, speech assets and licenses. Exclude browser extension/Gateway dependencies from the first release.
+- Pin the user-selected local STT/TTS models, voices, licenses and required runtimes. Choose bundled weights versus onboarding download from actual asset sizes and clean-install requirements; this is distribution work, not renewed model evaluation.
+- For downloaded assets, own explicit size/disk checks, progress, cancellation/retry, integrity/version verification, atomic activation, offline cached use and remove/re-download. The shipped app must not depend on personal caches or developer setup scripts.
+- Qualify the Codex login/distribution route and required tools on the pinned version. Do not equate model discovery or login success with successful inference; include ordinary use, quota refusal, logout and recovery. Do not assume Free/Go desktop availability grants Companion access.
 - Keep source repositories separate if useful while delivering one coordinated installation. Packaging the backend with Companion does not require merging all source into the app target or collapsing process ownership.
 - Choose a supported CuaDriver distribution method and preserve each executable's identity, notices and native permission attribution. Do not assume that nesting a helper under the app transfers macOS grants to it.
 - Remove dependencies on source checkouts, Homebrew/npm setup, developer Python, temporary files and personal caches. Pin compatible versions and verify complete artifacts before activation.
@@ -105,22 +70,23 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 **Discussion decision:** exact shipped dependency set and which parts are bundled versus first-run provisioned.
 
-## 7. Build resumable onboarding around actual readiness and permissions
+## 4. Build resumable onboarding around actual readiness and permissions
 
-**Why seventh:** onboarding presents the preceding services; it should not own their processes or invent readiness.
+**Why fourth:** onboarding presents the preceding services; it should not own their processes or invent readiness.
 
-- Flow: short introduction → device compatibility → connect agent → speech setup/test → optional screen/native access → first useful task. Permit typed setup and skipped optional capabilities.
+- Flow: short introduction → device compatibility → connect Codex → install/verify local speech assets and run a short setup check → optional screen/native access → first useful task. Permit typed setup and skipped optional capabilities.
 - Explain microphone, Companion Accessibility/screenshot context, CuaDriver's grants, project/files/commands and selected native apps separately. Request each when needed; show the exact app name the user should expect in System Settings.
-- Reuse the existing resource permission owner and request cards. Show This chat/Always/Not now where implemented and manage/revoke saved grants. Do not present an app restriction as enforced until package 4 proves it.
+- Reuse the existing resource permission owner and request cards. Show This chat/Always/Not now where implemented and manage/revoke saved grants. Do not present an app restriction as enforced until package 1 proves it.
 - Show meaningful states for not installed, downloading, permission denied, provider signed out, quota exhausted, ready and recovery blocked. Deep-link to the relevant setting and recheck after return/relaunch.
+- Explain speech download size/storage and local operation; derive readiness from the asset owner in package 3. No speech-provider account or API key is requested.
 - Resume interrupted setup. No duplicate helper/model installations, repeated mandatory prompts after a durable grant or user trapped in a failed optional step.
 - End with a real current-screen task and a visible result. A short skippable demo can explain the gesture and eyes; it does not replace the task.
 
 **Done when:** a tester reaches first value, including after one denied permission or interrupted download, without needing us to explain the development architecture.
 
-## 8. Add signed updates; defer a mandatory Companion account
+## 5. Add signed updates; defer a mandatory Companion account
 
-**Why eighth:** we need a safe path to improve the initial install, not a full account service first.
+**Why fifth:** we need a safe path to improve the initial install, not a full account service first.
 
 - Add a standard signed updater, with a small HTTPS update feed, version/build identity, release notes and Check for Updates. Sparkle is the candidate to evaluate rather than designing our own updater.
 - Offer update checks/installation under clear user settings. Publishing a build does not mean silently forcing it onto a running task. Quiesce/retire tool owners before updating; recover or refuse when cleanup is unresolved.
@@ -131,7 +97,7 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 **Done when:** a signed first release can discover and safely install a signed second release without losing local state or interrupting uncertain native ownership.
 
-## 9. Name the product and deliver the eye identity
+## 6. Name the product and deliver the eye identity
 
 **Priority within this package:** choose a temporary candidate name early; finish the final identity before website/release publication.
 
@@ -144,9 +110,9 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 **Done when:** approved mark, icon exports and five or six state-driven motions work in the real surfaces, including reduced motion and hidden/idle behavior.
 
-## 10. Website, positioning, privacy and terms
+## 7. Website, positioning, privacy and terms
 
-**Why tenth:** publish the actual product contract after the earlier choices, rather than marketing a security or capability promise we cannot establish.
+**Why seventh:** publish the actual product contract after the earlier choices, rather than marketing a security or capability promise we cannot establish.
 
 - Position around voice, the current screen and authorized actions. Explore the proposed taglines after checking which one communicates that benefit to testers. "Everywhere" should not imply background/scheduled automation or universal app compatibility.
 - Build a small distinctive site: eye identity/motion, clear hero, one real workflow demo, supported requirements, setup/download, known limitations, feedback/contact and legal/privacy pages. Reuse the app's visual tokens and original assets.
@@ -158,11 +124,12 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 **Done when:** every public promise matches the packaged build and a tester understands requirements, data flow and limitations before installing.
 
-## 11. Freeze the candidate and run a small launch with a feedback owner
+## 8. Freeze the candidate and run a small launch with a feedback owner
 
 **Why final:** this confirms all earlier packages together; it is not a substitute for their ongoing checks.
 
 - Review/checkpoint accumulated changes across the relevant repositories, exclude secrets/generated/private reference material, freeze exact builds and retain release artifacts/symbols. Existing broad test counts are historical unless they identify this candidate.
+- Exercise Codex account/required-tool access for every advertised supported plan, including Free/Go only if qualified on the actual Companion path.
 - Exercise clean installation, onboarding, speech, current Chrome/native context, personal recall, an authorized action, denial, Stop/Force Stop/recovery, sleep/relaunch and the first update. Use independent effect observations where actions mutate targets.
 - Start with a small named cohort, first assisted then independent. Record installation success, first useful task, repeat use and why people stop. Maintain one prioritized failure ledger tied to builds and reproduction evidence.
 - Block release for wrong-target effects, silent input replay, unusable cleanup/recovery, data loss, misleading permission boundaries or unacceptable resource pressure. Disable/defer unsupported capabilities rather than claiming broad support.
@@ -174,14 +141,13 @@ The ordering below reflects risk and dependencies. It is not a requirement to fi
 
 Scheduling; unattended long-running execution; isolated second-user desktops; automatic tab/window/project memory; continuous capture; extension/OpenClaw browser distribution; multiple agent integrations; mandatory Companion accounts; paid plans and hosted inference. These can be promoted only by an explicit scope decision, not by incidental implementation opportunity.
 
-## First decisions to discuss
+## Next discussions
 
-1. Test the existing local TTS and decide whether it is acceptable for release.
-2. Validate local STT and combined resource behavior; settle speech asset delivery.
-3. Choose the reasoning connection and any speech-provider alternative justified by those results, including whether CLIProxyAPI earns a place.
-4. Set the three exact screen/native tasks and minimum personal-memory behavior.
+1. The three exact current-screen/native workflows and their permission contract.
+2. The minimum personal-memory behavior.
+3. Packaging the pinned Codex/native runtime and chosen local speech assets, including first-run downloads.
 
-After those decisions, package/onboard/update the frozen scope. Name/eye artwork can proceed as a bounded independent design task without broadening the technical product.
+Local speech and Codex selection are settled; do not reopen provider evaluation unless a concrete new failure or explicit scope change justifies it. Codex access qualification remains a release check.
 
 ## References and evidence owners
 
@@ -190,5 +156,6 @@ After those decisions, package/onboard/update the frozen scope. Name/eye artwork
 - Speech state and evidence: [LOCAL_STT.md](LOCAL_STT.md), [LOCAL_TTS.md](LOCAL_TTS.md).
 - Current API connection ownership: [API_CONNECTIONS.md](API_CONNECTIONS.md).
 - Existing memory investigation: [MEMORY_ARCHITECTURE_RESEARCH.md](MEMORY_ARCHITECTURE_RESEARCH.md).
-- Optional proxy's upstream claims/license: [CLIProxyAPI repository](https://github.com/router-for-me/CLIProxyAPI). Provider authorization is a separate qualification.
 - Candidate updater and signature/feed requirements: [Sparkle documentation](https://sparkle-project.org/documentation/).
+
+- Current account/feature qualification reference: [OpenAI pricing](https://learn.chatgpt.com/docs/pricing). Eligibility must be verified for the exact integration path, not inferred from desktop availability.
