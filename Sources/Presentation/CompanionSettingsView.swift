@@ -73,11 +73,9 @@ struct CompanionSettingsView: View {
         .tint(Color(nsColor: SidePanelTokens.accent))
         .onAppear {
             if permissionSnapshot == nil { permissions = .read() }
-            coordinator.refreshComputerUseBrowserSettings()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if permissionSnapshot == nil { permissions = .read() }
-            coordinator.refreshComputerUseBrowserSettings()
         }
         .onChange(of: coordinator.preferredSettingsSection) { _, value in section = value }
         .onChange(of: coordinator.selectedSpeechProvider) { _, value in
@@ -330,18 +328,7 @@ struct CompanionSettingsView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 note(coordinator.computerUseStatus)
-                if coordinator.computerUseBrowserSettings.openClawSelectable || coordinator.computerUseBrowserSettings.backend == .openClaw {
-                    Picker("Browser", selection: Binding(get: { coordinator.computerUseBrowserSettings.backend },
-                                                        set: coordinator.selectComputerUseBrowser)) {
-                        Text("Current").tag(ComputerUseBrowserBackend.current)
-                        Text(coordinator.computerUseBrowserSettings.openClawTitle)
-                            .tag(ComputerUseBrowserBackend.openClaw)
-                            .disabled(!coordinator.computerUseBrowserSettings.openClawSelectable)
-                    }
-                    .disabled(!coordinator.canConfigureComputerUse || applicationSnapshot != nil)
-                    .padding(.top, 10)
-                    note(coordinator.computerUseBrowserSettings.status)
-                }
+                note("Native control only. Coordinate clicks require an app screenshot and the current window binding.")
                 HStack {
                     Text("Allowed apps")
                     Spacer(minLength: 8)
@@ -360,10 +347,9 @@ struct CompanionSettingsView: View {
                         }
                     }.padding(.top, 7)
                 }
-                note(ComputerUseInstallation.usesUpstream
-                     ? (allowedApplications.isEmpty ? "All apps are available through CuaDriver. Select an app to restrict its scope. Native actions request background delivery."
-                        : "CuaDriver is restricted to these apps. Native actions request background delivery.")
-                     : "Selected apps and macOS permissions are separate. Enabled requests can bring selected apps forward.")
+                note(allowedApplications.isEmpty
+                     ? "All apps are available through CuaDriver. Select an app to restrict its scope. Native actions request background delivery."
+                     : "CuaDriver is restricted to these apps. Native actions request background delivery.")
                 actionRow("Helper permissions", symbol: "arrow.up.right", action: coordinator.showComputerUsePermissions)
             }
         }

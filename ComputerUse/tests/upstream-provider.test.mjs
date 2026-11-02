@@ -8,7 +8,7 @@ const context = () => ({
   generation: 0,
   signal: new AbortController().signal,
 });
-function fixture() {
+function fixture(options = {}) {
   let epoch = 0,
     windows = [
       { pid: 9, window_id: 11, title: 'A', layer: 0 },
@@ -62,7 +62,7 @@ function fixture() {
       calls.push({ tool: 'CLOSE' });
     },
   };
-  const provider = new UpstreamNativeProvider({ command: '/unused' }, client);
+  const provider = new UpstreamNativeProvider({ command: '/unused', ...options }, client);
   return {
     provider,
     calls,
@@ -181,6 +181,20 @@ test('unsupported paste rejects before any provider operation, without weak typi
       /unsupported_capability/,
     );
   assert.equal(f.calls.length, 0);
+  await f.provider.close();
+});
+test('coordinate action refuses even with capture when coordinate policy is deny', async () => {
+  const f = fixture({ coordinatePolicy: 'deny' });
+  const a = await f.provider.call(
+    'get_app_state',
+    { app: { pid: 9, windowId: 11 }, includeScreenshot: true },
+    context(),
+  );
+  await assert.rejects(
+    f.provider.call('click', { app: a.app, x: 10, y: 20 }, context()),
+    /Coordinate input is disabled/,
+  );
+  assert.equal(f.calls.filter((c) => c.tool === 'click').length, 0);
   await f.provider.close();
 });
 test('coordinate actions require observation and configured coordinate permission', async () => {

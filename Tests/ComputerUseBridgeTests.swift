@@ -51,14 +51,25 @@ final class ComputerUseBridgeTests: XCTestCase {
             }.sorted { $0.sequence < $1.sequence }
     }
 
-    func testInstalledProviderSelectionKeepsProfilesAndInheritedEnvironmentSeparate() {
+    func testHostCoordinatePolicyEnablesNativeInputOnlyWhenExplicitlyAllowed() async throws {
+        for coordinatesAllowed in [false, true] {
+            let directory = root(); defer { try? FileManager.default.removeItem(at: directory) }
+            let bridge = trackedBridge(configuration: try fixture(directory))
+            let run = ComputerUseRun(id: UUID())
+            try await bridge.register(run, policy: .init(foregroundAllowed: true,
+                visualGroundingEnabled: coordinatesAllowed))
+            let reply = try await call(bridge, run, "policy")
+            XCTAssertEqual(reply.array.first?["text"].string,
+                coordinatesAllowed ? "allow:allow" : "allow:deny")
+            try await bridge.end(run, reason: "turn-ended")
+        }
+    }
+    func testNativeOnlyProviderKeepsInheritedEnvironmentPrivate() {
         let directory = URL(fileURLWithPath: "/private/runtime")
         let environment = ["HOME": "/Users/fixture", "PATH": "/usr/bin", "COMPANION_CUA_PROFILE": "old-authority", "TOKEN": "private"]
-        let upstream = ComputerUseInstallation.configuration(root: directory, upstream: true, environment: environment)
-        XCTAssertEqual(upstream.arguments, ["/private/runtime/upstream/bootstrap.py", "--profile", "/private/runtime/upstream/connection.json"])
-        XCTAssertEqual(upstream.environment, ["HOME": "/Users/fixture", "PATH": "/usr/bin"])
-        let previous = ComputerUseInstallation.configuration(root: directory, upstream: false, environment: environment)
-        XCTAssertEqual(previous.arguments, ["/private/runtime/bootstrap.py", "--profile", "/private/runtime/connection.json"])
+        let native = ComputerUseInstallation.configuration(root: directory, environment: environment)
+        XCTAssertEqual(native.arguments, ["/private/runtime/upstream/bootstrap.py", "--profile", "/private/runtime/upstream/connection.json"])
+        XCTAssertEqual(native.environment, ["HOME": "/Users/fixture", "PATH": "/usr/bin"])
     }
 
     func testTrustedCorrelationIsOutOfBandAndNestedAcrossAdmissionTransportAndCleanup() async throws {
@@ -368,20 +379,19 @@ final class ComputerUseBridgeTests: XCTestCase {
         }
         XCTAssertEqual(Set(pids).count, 4)
     }
-    func testPairedProfileRevisionIncludesConnectorAndRejectsSymlink() throws {
+    func testNativeProfileRevisionIgnoresUnrelatedFilesAndRejectsBrowserConfiguration() throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         var configuration = try fixture(root)
-        let profile = root.appendingPathComponent("profile.json"), pairing = root.appendingPathComponent("pairing")
-        try FileManager.default.createDirectory(at: pairing, withIntermediateDirectories: true)
+        let profile = root.appendingPathComponent("profile.json")
         configuration.profileURL = profile
-        try writePrivate(["browserMode": "paired", "browserPairingRoot": pairing.path], to: profile)
-        let record = pairing.appendingPathComponent("config.json")
-        try writePrivate(["pairedProfileId": "first"], to: record)
-        let before = try configuration.launchRevision()
-        try writePrivate(["pairedProfileId": "second"], to: record)
-        XCTAssertNotEqual(before, try configuration.launchRevision())
-        try FileManager.default.removeItem(at: record)
-        try FileManager.default.createSymbolicLink(at: record, withDestinationURL: profile)
+        try writePrivate(["provider": "upstream", "release": "first"], to: profile)
+        let initial = try configuration.launchRevision()
+        let unrelated = root.appendingPathComponent("browser-config.json")
+        try writePrivate(["pairedProfileId": "ignored"], to: unrelated)
+        XCTAssertEqual(initial, try configuration.launchRevision())
+        try writePrivate(["provider": "upstream", "release": "second"], to: profile)
+        XCTAssertNotEqual(initial, try configuration.launchRevision())
+        try writePrivate(["provider": "upstream", "browserMode": "paired"], to: profile)
         XCTAssertThrowsError(try configuration.launchRevision())
     }
     func testCompleteLargeRuntimeInventoryCanParticipateInWarmConnectionRevision() throws {
