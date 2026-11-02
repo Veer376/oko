@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-P0 **partially verified; do not promote the candidate**. P1 **Swift host bridge verified; signed Companion GUI not accepted**. This record is an evidence handoff to the diagnostics/evaluation workstream, not a claim that all desktop acceptance gates passed.
+**Follow-up status:** P0 source-built/signed candidate now passes the complete 11-check suite on multiple controlled trials, plus independent native scrolling. Previously observed focus failures remain preserved as intermittent evidence; their trigger is not conclusively explained. **Do not promote the candidate over a live driver:** installed cutover and actual signed Companion GUI end-to-end acceptance (P1) remain blocked by another conversation's desktop CUA ownership. The earlier observations below are retained for auditability.
 
 ## Provenance and deployment
 
@@ -40,3 +40,18 @@ The connected Local System `cua_repl` refused desktop access: **“Another conve
 4. Once all signed-app acceptance gates pass, resume diagnostics: end-to-end correlation, independently verified 10–15 workflow baselines, failure taxonomy, p50/p95 and evidence coverage. Do not promote partial native or XCTest successes to whole-app task success.
 
 The `ComputerUse/scripts/upstream-native-acceptance.mjs` runner now includes the fork `select_text` oracle assertion. Tests and executable defaults now point to `CuaDriverLocal.app`, never the upstream official binary. Other agents' screenshot and observability work was not staged in this checkpoint.
+
+## Follow-up: controlled old/new comparison and cold-start verification
+
+After the initial failed candidate trials, the native test was rerun with isolated driver processes and the **same fixture**:
+
+- An exact signed-bundle copy of the previous installed driver passed all **11/11** checks. Evidence: `ComputerUse/research/evidence/upstream-repl/2026-11-02T11-38-38.466Z-22d29d37-c602-45c0-a6e7-cea008ab821e/report.json`.
+- The source-built **signed candidate** subsequently passed **11/11** against that same fixture after the old driver's isolated daemon had exited. Evidence: `.../2026-11-02T11-40-57.735Z-ad05f567-0be7-43be-b635-803aec8d0292/report.json`.
+- With a **newly launched fixture**, the same candidate passed **11/11**. Evidence: `.../2026-11-02T11-41-59.391Z-fe86950b-aabf-40e7-8f4c-0178352526e4/report.json`.
+- After restarting **only the candidate's private daemon** and launching yet another fresh fixture, the candidate again passed **11/11**. Evidence: `.../2026-11-02T11-43-12.426Z-888fdbd6-5ef1-49bf-9636-b473db4062ed/report.json`.
+- Independently grounded candidate scrolling succeeded against an AppKit NSScrollView: the fixture's own `scrollOffset` changed **0 → 100**. Log: `~/.local-system/scratch/2026-11-02/p0p1-signed-candidate/scroll-acceptance.log`.
+- Candidate permissions reported Accessibility and Screen Recording granted; direct-capture status was a **historical** observation, not a new permission grant.
+
+**Interpretation:** The candidate's native feature set and full fixture acceptance were demonstrated repeatedly, including clean launches and daemon restart. The initial sibling-focus timeouts are not a deterministic binary-specific regression; the exact triggering UI/ownership condition is still an open reliability question for subsequent diagnostics. Retain both failed and passing reports—do not silently retry or suppress failures in the acceptance runner.
+
+**Next external gate:** a different conversation still owns Local System's CUA REPL. Wait for that owner to **voluntarily release** before modifying `/Applications/CuaDriverLocal.app`, changing the installed runtime profile, restarting `/Applications/Companion.app`, or driving its GUI. No installed signed app acceptance has been claimed.
