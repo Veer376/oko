@@ -12,3 +12,8 @@ xcuserdata/
 __pycache__/
 *.py[cod]
 
+
+# Disposable browser sessions and machine-specific development resources.
+# These may contain private app state or depend on absolute local paths.
+/.playwright-cli/
+/Resources
