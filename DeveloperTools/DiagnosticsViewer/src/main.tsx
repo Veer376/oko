@@ -1,0 +1,525 @@
+import { StrictMode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  Activity, AlignLeft, ArrowDown, ArrowLeftRight, ArrowRight, BarChart3,
+  Check, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Clock3,
+  Copy, Database, FileClock, Filter, Info, Layers3, LockKeyhole,
+  Menu, MousePointer2, PauseCircle, PanelLeftClose, PanelLeftOpen, Maximize2,
+  Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, X, XCircle,
+} from 'lucide-react';
+import type {
+  CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail,
+  TraceEvent, TraceListItem, TraceStage, View,
+} from './types';
+import './style.css';
+
+const fetchJson = async <T,>(path: string, signal?: AbortSignal): Promise<T> => {
+  const response = await fetch(path, { credentials: 'same-origin', signal, cache: 'no-store' });
+  if (!response.ok) throw new Error(response.status === 401 ? 'Inspector session expired. Relaunch the local server.' :
+    `Unable to read diagnostic data (${response.status}).`);
+  return await response.json() as T;
+};
+
+const formatDuration = (ms: number | null, precision = 2): string =>
+  ms === null ? '—' : ms >= 1000 ? `${(ms / 1000).toFixed(precision)} s` : `${ms.toFixed(ms < 10 ? 1 : 0)} ms`;
+const shortId = (id: string): string => id.length > 12 ? id.slice(0, 8) : id;
+const timeLabel = (value: string | null): string => {
+  if (!value) return 'Time unavailable';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Time unavailable';
+  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date);
+};
+const friendly = (value: string): string => value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ')
+  .replace(/\b\w/g, c => c.toUpperCase());
+
+function statusName(outcome: Outcome): string {
+  return ({ verified: 'Verified', unverified: 'Unverified', failed: 'Failed',
+    interrupted: 'Interrupted', running: 'In progress', unknown: 'Unknown' })[outcome];
+}
+
+function Status({ outcome, small = false }: { outcome: Outcome; small?: boolean }) {
+  const Icon = outcome === 'verified' ? CheckCircle2 : outcome === 'failed' ? XCircle :
+    outcome === 'interrupted' ? PauseCircle : outcome === 'running' ? Radio : CircleAlert;
+  return <span className={`status status-${outcome} ${small ? 'status-small' : ''}`}>
+    <Icon size={small ? 13 : 14} aria-hidden="true" />{statusName(outcome)}</span>;
+}
+
+function CoverageLabel({ coverage }: { coverage: Coverage }) {
+  return <span className={`coverage coverage-${coverage}`}>
+    {coverage === 'complete' ? <Check size={12} /> : <CircleAlert size={12} />}
+    {coverage === 'complete' ? 'Trace complete' : coverage === 'incomplete' ? 'Evidence gap' : 'Not assessed'}
+  </span>;
+}
+
+function Navigation({ active, onChange, compact, onCompact, collapsed, onCollapse }: {
+  active: View; onChange: (view: View) => void; compact: boolean; onCompact: () => void;
+  collapsed: boolean; onCollapse: () => void;
+}) {
+  const nav = [
+    { id: 'traces' as const, label: 'Trace explorer', icon: Layers3 },
+    { id: 'evaluations' as const, label: 'Evaluations', icon: BarChart3 },
+    { id: 'capture' as const, label: 'Capture health', icon: Activity },
+  ];
+  return <aside className={`sidebar ${compact ? 'sidebar-open' : ''} ${collapsed ? 'sidebar-rail' : ''}`}>
+    <div className="brand-row">
+      <span className="brand-mark"><Activity size={20} strokeWidth={2.2} /></span>
+      <div className="brand-name"><strong>Companion</strong><span>Developer tools</span></div>
+      <button className="mobile-close icon-btn" title="Close navigation" onClick={onCompact}><X size={18}/></button>
+    </div>
+    <div className="sidebar-section">WORKSPACE</div>
+    <nav aria-label="Main navigation" className="nav-list">
+      {nav.map(({ id, label, icon: Icon }) => <button key={id}
+        type="button" className={`nav-item ${id === active ? 'nav-active' : ''}`}
+        title={collapsed ? label : undefined} aria-label={label}
+        aria-current={id === active ? 'page' : undefined}
+        onClick={() => { onChange(id); if (compact) onCompact(); }}>
+        <Icon size={18} strokeWidth={1.9} /><span>{label}</span>
+        {id === active && <span className="nav-active-dot"/>}
+      </button>)}
+    </nav>
+    <div className="sidebar-separator"/>
+    <div className="sidebar-section">ENVIRONMENT</div>
+    <div className="side-env"><span className="pulse-dot"/>Local inspection<span className="side-env-tag">P4</span></div>
+    <div className="sidebar-footer">
+      <div className="sidebar-footer-icon"><ShieldCheck size={18}/></div>
+      <div><strong>Private & read-only</strong><p>Bound to this Mac. No desktop control or raw captured content.</p></div>
+    </div>
+    <button type="button" className="rail-toggle" onClick={onCollapse}
+      aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+      title={collapsed ? 'Expand navigation' : 'Collapse navigation'}>
+      {collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}
+      <span>{collapsed ? '' : 'Collapse navigation'}</span>
+    </button>
+  </aside>;
+}
+
+type StatusFilter = 'all' | 'verified' | 'problems' | 'gaps';
+type SourceFilter = 'all' | 'live' | 'p3';
+
+function matchesTrace(item: TraceListItem, filter: StatusFilter, source: SourceFilter, query: string): boolean {
+  if (source === 'live' && item.source !== 'live') return false;
+  if (source === 'p3' && item.source === 'live') return false;
+  if (filter === 'verified' && item.outcome !== 'verified') return false;
+  if (filter === 'problems' && !['failed', 'interrupted', 'unknown'].includes(item.outcome)) return false;
+  if (filter === 'gaps' && item.coverage === 'complete') return false;
+  return `${item.title} ${item.interactionId} ${item.source} ${item.id}`.toLowerCase().includes(query.trim().toLowerCase());
+}
+
+/** Discoverable scroll affordance for macOS overlay-scrollbar environments. */
+function usePaneScrollMore(dependencies: readonly unknown[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [hasMore, setHasMore] = useState(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) { setHasMore(false); return; }
+    const update = () => setHasMore(element.scrollHeight - element.clientHeight - element.scrollTop > 24);
+    update();
+    // An inactive Chrome window may throttle animation frames; initialization
+    // cannot rely on rAF or the first ResizeObserver callback alone.
+    const fallback = window.setTimeout(update, 50);
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    for (const child of element.children) observer.observe(child);
+    element.addEventListener('scroll', update, { passive: true });
+    return () => {
+      window.clearTimeout(fallback);
+      observer.disconnect();
+      element.removeEventListener('scroll', update);
+    };
+  }, [...dependencies]);
+  return { ref, hasMore, down: () => ref.current?.scrollBy({ top: Math.max(200, ref.current.clientHeight * .85), behavior: 'auto' }) };
+}
+
+function TraceList({ items, selected, onSelect, filter, setFilter, source, setSource,
+  query, setQuery, searchRef }: {
+  items: TraceListItem[]; selected: string | null; onSelect: (id: string) => void;
+  filter: StatusFilter; setFilter: (value: StatusFilter) => void;
+  source: SourceFilter; setSource: (value: SourceFilter) => void;
+  query: string; setQuery: (value: string) => void; searchRef: React.RefObject<HTMLInputElement | null>;
+}) {
+  const filtered = useMemo(() => items.filter(item => matchesTrace(item, filter, source, query)), [items, query, filter, source]);
+  const { ref: listScrollRef, hasMore: listMore, down: listDown } = usePaneScrollMore([filtered.length, filter, source, query]);
+  useEffect(() => { listScrollRef.current?.scrollTo({ top: 0 }); }, [filter, source, query]);
+  return <section className="trace-list" aria-label="Interaction list">
+    <div className="trace-list-top"><div><strong>Interactions</strong><span>{filtered.length} / {items.length}</span></div>
+      <Filter size={14} aria-hidden="true" /></div>
+    <div className="trace-search"><Search size={16} aria-hidden="true"/>
+      <input ref={searchRef} type="search" aria-label="Search interaction IDs or task names"
+        placeholder="Search interactions..." value={query} onChange={event => setQuery(event.target.value)}/>
+      <kbd>⌘ K</kbd></div>
+    <div className="trace-filters">
+      <label className="select-wrap"><span className="sr-only">Filter by status</span>
+        <select value={filter} onChange={event => setFilter(event.target.value as StatusFilter)}>
+          <option value="all">All outcomes</option><option value="verified">Verified</option>
+          <option value="problems">Failures & stops</option><option value="gaps">Limited evidence</option>
+        </select><ChevronDown size={14}/></label>
+      <label className="select-wrap"><span className="sr-only">Filter by source</span>
+        <select value={source} onChange={event => setSource(event.target.value as SourceFilter)}>
+          <option value="all">All sources</option><option value="live">Live app</option><option value="p3">P3 baseline</option>
+        </select><ChevronDown size={14}/></label>
+    </div>
+    <div className="trace-scroller" ref={listScrollRef} tabIndex={0} role="region" aria-label="Interactions, scroll for more">
+      {filtered.length ? filtered.map(item => <button key={item.id} type="button"
+        className={`trace-row ${selected === item.id ? 'trace-row-active' : ''}`}
+        onClick={() => onSelect(item.id)} aria-current={selected === item.id ? 'true' : undefined}>
+        <div className="trace-row-heading"><span className={`trace-marker marker-${item.outcome}`}/>
+          <strong>{item.title}</strong><ChevronRight size={14} className="trace-arrow"/></div>
+        <div className="trace-row-meta"><span>{timeLabel(item.timestamp)} · {shortId(item.interactionId)}</span>
+          <span>{formatDuration(item.durationMs, 1)}</span></div>
+        <div className="trace-row-tags"><span className={`row-mini-${item.outcome}`}>{statusName(item.outcome)}</span>
+          {item.coverage === 'incomplete' ? <span className="coverage coverage-incomplete" title="Historical trace cannot be certified"><CircleAlert size={11}/> Evidence gap</span> :
+          item.coverage === 'complete' ? <span className="coverage coverage-complete"><Check size={11}/> Trace complete</span> : null}</div>
+      </button>) : <div className="empty-list"><Search size={24}/><strong>No matching traces</strong>
+        <p>Try a different source, outcome or search term.</p>
+        <button onClick={() => { setQuery(''); setFilter('all'); setSource('all'); }}>Clear filters</button></div>}
+    </div>
+    {listMore && <button type="button" className="pane-more list-more" onClick={listDown}
+      aria-label="Scroll down in interactions"><ArrowDown size={13}/> More interactions</button>}
+  </section>;
+}
+
+function EventRow({ event, max }: { event: TraceEvent; max: number }) {
+  const width = event.durationMs !== null && max > 0 ? Math.max(2, (event.durationMs / max) * 100) : 0;
+  return <div className="event-row">
+    <div className="event-name"><span className={`event-origin ${event.source === 'CUA' ? 'event-cua' : ''}`}/>
+      <span>{friendly(event.name)}</span>{event.phase && <span className="event-phase">{event.phase}</span>}</div>
+    <div className="event-duration">
+      {event.durationMs !== null && <span className="event-bar" style={{ width: `${width}%` }}/ >}
+      <span>{formatDuration(event.durationMs, 1)}</span>
+    </div>
+    <div className="event-outcome">{event.outcome || '—'}</div>
+  </div>;
+}
+
+function TraceStageCard({ stage, index, selected, onSelect }: {
+  stage: TraceStage; index: number; selected: boolean; onSelect: () => void;
+}) {
+  const durations = stage.events.map(item => item.durationMs).filter((x): x is number => x !== null);
+  const longest = durations.length ? Math.max(...durations) : null;
+  const max = longest ?? 0;
+  return <div className={`stage-card ${selected ? 'stage-selected' : ''}`}>
+    <button type="button" className="stage-trigger" aria-expanded={selected} onClick={onSelect}>
+      <div className="stage-index">{stage.observed ? <Check size={15}/> : <span>{index + 1}</span>}</div>
+      <div className="stage-text"><strong>{stage.label}</strong><small>{stage.source}</small></div>
+      <span className="stage-summary">{stage.events.length ? `${stage.events.length} events` : stage.id === 'effect' && stage.observed ? 'Fixture verified' : 'No observed events'}</span>
+      <span className="stage-time">{formatDuration(longest, 1)}{longest !== null && <span className="stage-time-caption"> longest event</span>}</span>
+      {selected ? <ChevronDown size={17}/> : <ChevronRight size={17}/ >}
+    </button>
+    {selected && <div className="stage-content">
+      {stage.id === 'effect' ? <div className={`stage-effect ${stage.observed ? 'stage-effect-verified' : ''}`}>
+        {stage.observed ? <CheckCircle2 size={19}/> : <CircleAlert size={19}/>}
+        <div><strong>{stage.observed ? 'Independently verified desktop effect' : 'No independent effect oracle'}</strong>
+          <p>{stage.observed ? 'The P3 fixture compared actual window state with the expected result.' : 'A completed tool or agent run cannot prove the intended desktop effect.'}</p></div>
+      </div> : stage.events.length ? <>
+        <div className="event-head"><span>EVENT</span><span>DURATION</span><span>RESULT</span></div>
+        <div className="event-table">{stage.events.slice(0, 100).map((event, idx) => <EventRow key={`${event.name}-${idx}`} event={event} max={max}/>)}</div>
+        {stage.events.length > 100 && <p className="subtle-note">Showing first 100 sanitized events in this stage.</p>}
+      </> : <p className="empty-stage">No source events were observed for this stage. This is not evidence that it never ran.</p>}
+    </div>}
+  </div>;
+}
+
+function LiveActivityPanel({ activity }: { activity: NonNullable<TraceDetail['liveActivity']> }) {
+  const [clock, setClock] = useState(Date.now());
+  useEffect(() => {
+    if (activity.terminal) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [activity.terminal]);
+  const relative = (iso: string | null) => iso && Number.isFinite(Date.parse(iso))
+    ? formatDuration(Math.max(0, clock - Date.parse(iso)), 0) : 'not recorded';
+  const readable = (ms: number) => ms >= 60000
+    ? `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s` : `${Math.floor(ms / 1000)}s`;
+  return <section className="live-activity" aria-label="Live interaction activity" aria-live="off">
+    <div className="live-activity-title"><span className={activity.terminal?'live-observed-dot':'live-active-dot'}/>
+      <strong>{activity.phase}</strong><span className="live-source">APP JOURNAL</span></div>
+    <p>{activity.explanation}</p>
+    <div className="live-metrics">
+      <span><Clock3 size={13}/>{activity.startedAt ? (activity.terminal?'Started ':'Elapsed ')+
+        (activity.terminal?timeLabel(activity.startedAt):relative(activity.startedAt)) : 'Start unknown'}</span>
+      <span>Last event {activity.terminal?timeLabel(activity.lastEventAt):`${relative(activity.lastEventAt)} ago`}</span>
+      <span>{activity.toolCalls} calls · {activity.completedTools} completed · <b className={activity.failedTools?'live-failed':''}>{activity.failedTools} failed</b></span>
+    </div>
+    {activity.acknowledgedAt && <div className="live-signal-gap"><Timer size={14}/>
+      {activity.modelSignalGapMs !== null
+        ? <>First model/tool event <strong>{readable(activity.modelSignalGapMs)}</strong> after turn acknowledgment.</>
+        : activity.terminal ? 'No first model/tool event was retained.' :
+          <>No model/tool event observed yet; acknowledged {relative(activity.acknowledgedAt)} ago.</>}
+      <span>This is an observed gap, not a diagnosis of model-provider latency.</span>
+    </div>}
+    {activity.activeToolId && <div className="live-pending"><Radio size={13}/>
+      Tool {shortId(activity.activeToolId)} pending for {relative(activity.activeToolStartedAt)}; no completion yet recorded.
+    </div>}
+  </section>;
+}
+
+function Detail({ id, trace, loading, error }: { id: string | null; trace: TraceDetail | null; loading: boolean; error: string | null }) {
+  const [tab, setTab] = useState<'timeline' | 'tools' | 'evidence'>('timeline');
+  const [stage, setStage] = useState('cua');
+  const [showMissing, setShowMissing] = useState(false);
+  const [expandedTool, setExpandedTool] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const { ref: scrollRef, hasMore: detailMore, down: detailDown } = usePaneScrollMore([id, tab, stage, expandedTool, trace, loading]);
+  useEffect(() => { setTab('timeline'); setStage('cua'); setShowMissing(false); setExpandedTool(null); setCopyState('idle'); }, [id]);
+  useEffect(() => {
+    if (!trace || trace.trace.id !== id) return;
+    const first = trace.stages.find(x => x.id === 'cua' && x.observed) ||
+      trace.stages.find(x => x.id === 'codex' && x.observed) ||
+      trace.stages.find(x => x.observed);
+    setStage(first?.id ?? '');
+  }, [id, trace?.trace.id]);
+  useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [id]);
+  if (loading) return <div className="detail-body status-placeholder"><RefreshCw className="spin" size={24}/>Loading diagnostic trace…</div>;
+  if (error) return <div className="detail-body status-placeholder"><CircleAlert size={25}/><strong>Unable to load trace</strong><p>{error}</p></div>;
+  if (!trace) return <div className="detail-body status-placeholder"><AlignLeft size={26}/><strong>Select an interaction</strong><p>Choose a trace to inspect its execution path and evidence.</p></div>;
+  const t = trace.trace;
+  const copy = () => {
+    void navigator.clipboard.writeText(t.interactionId)
+      .then(() => { setCopyState('copied'); window.setTimeout(() => setCopyState('idle'), 1800); })
+      .catch(() => setCopyState('failed'));
+  };
+  return <section className="detail" aria-label="Selected trace">
+    <div className="detail-header">
+      <div className="detail-name-row"><div className="detail-name-group"><h2>{t.title}</h2>
+          <span className="detail-uuid" title={t.interactionId}>{shortId(t.interactionId)} · {t.source === 'live' ? 'Live' : 'P3 evaluation'}</span></div>
+        <button type="button" className="copy-btn" onClick={copy} title="Copy interaction UUID" aria-label="Copy interaction ID">
+          {copyState === 'copied' ? <Check size={15}/> : copyState === 'failed' ? <CircleAlert size={15}/> : <Copy size={15}/ >}
+          {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy unavailable' : 'Copy ID'}</button></div>
+      <div className="detail-badges"><Status outcome={t.outcome}/><CoverageLabel coverage={t.coverage}/>
+        {t.durationMs !== null && <span className="detail-inline-stat"><Clock3 size={13}/>{formatDuration(t.durationMs)} <span>({t.durationKind})</span></span>}
+        <span className="detail-inline-stat">{t.toolCount} tool {t.toolCount === 1 ? 'call' : 'calls'}</span>
+        <span className="header-source">{timeLabel(t.timestamp)}</span></div>
+    </div>
+    <div className="tabs detail-tabs" role="tablist" aria-label="Trace detail sections">
+      {([['timeline','Timeline'],['tools','Tool calls'],['evidence','Evidence']] as const).map(([value,label]) =>
+        <button key={value} type="button" role="tab" aria-selected={tab===value} className={tab===value?'tab-active':''} onClick={()=>setTab(value)}>{label}</button>)}
+    </div>
+    <div className="detail-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="Trace details, scroll for more">
+      {trace.liveActivity && <LiveActivityPanel activity={trace.liveActivity}/>}
+      {t.coverage === 'incomplete' && <div className="trace-warning"><CircleAlert size={15}/>
+        <span>{t.source==='live' ? 'App lifecycle and Computer Use tool events are available. Native backend coverage is not certified for this interaction.' : 'Historical evidence incomplete; this does not establish an action failure.'}</span></div>}
+      <details className="trace-explanation"><summary><Info size={14}/> Why this status?<ChevronDown size={14}/></summary>
+        <p>{trace.interpretation}</p>
+        {trace.reasons.length > 0 && <code>{trace.reasons.join(' · ')}</code>}
+        <p className="explanation-clock">{trace.clockNote}</p>
+      </details>
+      {tab === 'timeline' && <div className="timeline-tab">
+        <div className="timeline-heading"><strong>Execution path</strong><span>{trace.stages.filter(x=>x.observed).length} / {trace.stages.length} stages observed</span>
+          {trace.stages.some(x=>!x.observed) && <button type="button" className="missing-toggle" onClick={()=>setShowMissing(v=>!v)}>
+            {showMissing ? 'Hide unavailable' : 'Show unavailable'}<ChevronDown size={13}/></button>}</div>
+        <div className="timeline-stages">{trace.stages.filter(x=>showMissing||x.observed).map((item,index) =>
+          <TraceStageCard key={item.id} stage={item} index={index} selected={stage===item.id}
+            onSelect={()=>setStage(stage===item.id?'':item.id)}/>)}</div>
+      </div>}
+      {tab === 'tools' && <div className="tools-tab"><div className="section-heading">
+        <div><h3>Tool call inspection</h3><p>Companion → CUA correlation with source-specific outcomes</p></div><span className="section-badge">{trace.tools.length} calls</span></div>
+        {trace.tools.length ? trace.tools.map((tool,index) => <div key={tool.id} className="tool-card">
+          <button type="button" className="tool-trigger" onClick={()=>setExpandedTool(expandedTool===tool.id?null:tool.id)} aria-expanded={expandedTool===tool.id}>
+            <div className="tool-count"><TerminalSquare size={19}/></div>
+            <div><strong>Computer Use · call {index+1}</strong><span>{shortId(tool.id)} · {friendly(tool.category)}</span></div>
+            <span className="tool-verdict">{friendly(tool.verdict)}</span>
+            {expandedTool===tool.id?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</button>
+          <div className="tool-links"><span className={tool.appObserved?'linked':'unlinked'}>{tool.appObserved?<Check size={13}/>:<CircleAlert size={13}/>} App record</span>
+            <ArrowLeftRight size={13}/><span className={tool.backendObserved?'linked':'unlinked'}>{tool.backendObserved?<Check size={13}/>:<CircleAlert size={13}/>} Backend record</span></div>
+          {expandedTool===tool.id && <div className="tool-content"><p>{tool.explanation}</p>
+            <div className="tool-event-head">RECORDED EVENTS · {tool.events.length}</div>
+            {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
+              <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>
+              <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}</span></div>)}
+            {tool.events.length>65 && <p className="subtle-note">Additional records omitted from view.</p>}</div>}
+        </div>) : <div className="simple-empty">No linked Computer Use tool calls were available for this interaction.</div>}
+      </div>}
+      {tab === 'evidence' && <div className="evidence-tab">
+        <div className="section-heading"><div><h3>Evidence & provenance</h3><p>Source identifiers only — captured content is never loaded</p></div><ShieldCheck size={19}/></div>
+        <div className="evidence-table">{trace.evidence.map(item=><div key={item.label} className="evidence-line">
+          <span>{item.label}</span><code>{item.value}</code></div>)}</div>
+        <div className="evidence-notice"><LockKeyhole size={18}/><div><strong>Metadata-only inspection</strong>
+          <p>Prompts, speech, screenshot pixels, tokens and raw native arguments are excluded from the viewer API.</p></div></div>
+      </div>}
+    </div>
+    {detailMore && <button type="button" className="pane-more detail-more" onClick={detailDown}
+      aria-label="Scroll down in trace details"><ArrowDown size={13}/> More details</button>}
+  </section>;
+}
+
+function TraceExplorer({ data, onRefresh, refreshing, error }: { data: Overview; onRefresh: () => void; refreshing: boolean; error: string|null }) {
+  const [selected, setSelected] = useState<string|null>(null);
+  const [focused, setFocused] = useState(false);
+  const [detail, setDetail] = useState<TraceDetail|null>(null);
+  const [loading, setLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string|null>(null);
+  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [source, setSource] = useState<SourceFilter>('all');
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const revealAfterSelection = useRef<string | null>(null);
+  const visible = useMemo(() => data.traces.filter(item => matchesTrace(item, filter, source, query)), [data.traces, filter, source, query]);
+  useEffect(() => {
+    if (!visible.some(item => item.id === selected)) {
+      const next = visible[0]?.id ?? null;
+      if (next !== selected) setSelected(next);
+    }
+  }, [visible, selected]);
+  useEffect(() => {
+    if (!selected) { setLoading(false); setDetail(null); setDetailError(null); return; }
+    const control = new AbortController();
+    setLoading(detail?.trace.id !== selected); setDetailError(null);
+    let pending = false;
+    const update = async () => {
+      if (pending || control.signal.aborted || document.hidden) return;
+      pending = true;
+      try {
+        const value = await fetchJson<TraceDetail>(`/api/traces/${encodeURIComponent(selected)}`, control.signal);
+        if (!control.signal.aborted) { setDetail(value); setLoading(false); setDetailError(null); }
+      } catch (err) {
+        if (!control.signal.aborted) { setLoading(false); setDetailError(err instanceof Error ? err.message : 'Read failed'); }
+      } finally { pending = false; }
+    };
+    void update();
+    const timer = selected.startsWith('live-') ? window.setInterval(() => { void update(); }, 3000) : null;
+    return () => { control.abort(); if (timer !== null) window.clearInterval(timer); };
+  }, [selected, data.generatedAt]);
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      if ((event.metaKey||event.ctrlKey) && event.key.toLowerCase()==='k') { event.preventDefault();searchRef.current?.focus(); }
+      if (event.key==='Escape' && document.activeElement===searchRef.current) { setQuery('');searchRef.current?.blur(); }
+    };
+    window.addEventListener('keydown',handle);return()=>window.removeEventListener('keydown',handle);
+  }, []);
+  useLayoutEffect(() => {
+    if (revealAfterSelection.current !== selected || !selected || loading || detail?.trace.id !== selected) return;
+    revealAfterSelection.current = null;
+    document.querySelector('.detail')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, [selected, loading, detail]);
+  const selectTrace = (id: string) => {
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      revealAfterSelection.current = id;
+      if (id === selected && detail?.trace.id === id && !loading) {
+        revealAfterSelection.current = null;
+        document.querySelector('.detail')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    }
+    setSelected(id);
+  };
+  return <div className="view-wrap trace-page">
+    <header className="inspector-toolbar"><div className="inspector-toolbar-title">
+      <h1>Interactions</h1><span>{data.traces.length} records</span></div>
+      <div className="inspector-toolbar-actions">
+        <button className="inspector-tool-button" type="button" onClick={()=>setFocused(v=>!v)}
+          title={focused?'Show interaction list':'Expand trace details'} aria-label={focused?'Show interaction list':'Expand trace details'}>
+          {focused?<Minimize2 size={16}/>:<Maximize2 size={16}/>}<span>{focused?'Show list':'Expand trace'}</span>
+        </button>
+        <button className="inspector-tool-button refresh-tool" type="button" onClick={onRefresh} disabled={refreshing}
+          title="Refresh diagnostics" aria-label="Refresh diagnostics"><RefreshCw size={16} className={refreshing?'spin':''}/></button>
+      </div></header>
+    {error && <div className="inline-error"><CircleAlert size={17}/>{error}</div>}
+    {data.warnings.map(warning=><div className="inline-warning" key={warning}><CircleAlert size={16}/>{warning}</div>)}
+    <div className={`workspace ${focused?'workspace-focused':''}`}><TraceList items={data.traces} selected={selected} onSelect={selectTrace}
+      filter={filter} setFilter={setFilter} source={source} setSource={setSource}
+      query={query} setQuery={setQuery} searchRef={searchRef}/>
+      <Detail id={selected} trace={detail} loading={loading} error={detailError}/></div>
+  </div>;
+}
+
+function CohortCard({ cohort, onSelect, source }: { cohort: CohortMetrics; onSelect: (v: View)=>void; source: string }) {
+  const [showMethod, setShowMethod] = useState(false);
+  const fullyVerified = cohort.attempted > 0 && cohort.complete === cohort.attempted && cohort.passed === cohort.attempted;
+  const percentage = cohort.attempted > 0 ? Math.round(100 * cohort.passed / cohort.attempted) : null;
+  return <div className="cohort-card"><div className="cohort-head"><div><span className="cohort-label">P3 / SIGNED COMPANION</span>
+    <h3>{cohort.name}</h3><p>{cohort.latencyEndpoint}</p></div><span className={`cohort-complete ${fullyVerified ? '' : 'cohort-review'}`}>
+      {fullyVerified ? <CheckCircle2 size={15}/> : <CircleAlert size={15}/>}{fullyVerified ? 'Fully verified' : 'Review cohort'}</span></div>
+    <div className="cohort-stats"><div><strong>{cohort.passed}/{cohort.attempted}</strong><span>Tasks passed</span></div>
+      <div><strong>{cohort.complete}/{cohort.attempted}</strong><span>Complete traces</span></div>
+      <div><strong>{cohort.p50.toFixed(2)} s</strong><span>p50 latency</span></div>
+      <div><strong>{cohort.p95.toFixed(2)} s</strong><span>p95 latency</span></div></div>
+    <div className="cohort-scale"><div><span>VERIFIED TASKS</span><span>{percentage === null ? '—' : `${percentage}%`}</span></div>
+      <div className="cohort-progress"><span style={{width:`${cohort.attempted ? 100*cohort.passed/cohort.attempted:0}%`}}/></div></div>
+    <div className="cohort-footer"><button onClick={()=>setShowMethod(!showMethod)} className="text-btn">
+      <Info size={15}/>{showMethod?'Hide methodology':'Measurement details'}<ChevronDown size={14}/></button>
+      <button className="text-btn text-link" onClick={()=>onSelect('traces')}>Inspect traces <ArrowRight size={14}/></button></div>
+    {showMethod && <p className="cohort-explanation">These numbers apply only to the {cohort.attempted} {source} tasks. The p50 and p95 reflect <strong>{cohort.latencyEndpoint.toLowerCase()}</strong>, not a combined agent-stage duration. They are not a production-wide success estimate.</p>}
+  </div>;
+}
+
+function Evaluations({ data, onSelect }: { data: Overview; onSelect: (view: View)=>void }) {
+  return <div className="view-wrap evaluations-view"><header className="view-header"><div><div className="eyebrow">OBSERVABILITY / EVALUATION</div>
+    <h1>Evaluation baseline</h1><p>Repeatable measurements from the signed Companion P3 cohort.</p></div>
+    <span className="scope-pill"><Database size={15}/> Fixed candidate · 2026-11-04</span></header>
+    <div className="method-warning"><Info size={19}/><div><strong>Scope matters</strong><p>{data.summary ? `${data.summary.attempted} controlled trials` : 'Controlled trials'} on a disposable fixture do not establish a population-wide task success rate. Latency endpoints vary by cohort and are deliberately not pooled.</p></div></div>
+    <div className="cohort-stack">{data.cohorts.length ? data.cohorts.map((c,i)=><CohortCard key={c.name} cohort={c} onSelect={onSelect} source={i===0?'repeated action':'distinct workflow'}/>) :
+      <div className="simple-empty">No saved P3 evaluation scorecard was found.</div>}</div>
+    <div className="method-panels"><div><div className="method-icon"><MousePointer2 size={20}/></div><h3>Independent oracle</h3>
+      <p>The desktop fixture state—not Codex’s answer or a tool completion receipt—determines whether a task passed.</p></div>
+      <div><div className="method-icon"><FileClock size={20}/></div><h3>Evidence completeness</h3>
+      <p>Trace coverage is measured separately from task success. Incomplete records stay visibly incomplete.</p></div>
+      <div><div className="method-icon"><Timer size={20}/></div><h3>Unmixed timing</h3>
+      <p>Process-local spans are never added as if clocks were synchronized. Cohorts retain their original endpoints.</p></div></div>
+  </div>;
+}
+
+function Capture({ health, onRefresh, refreshing }: { health: CaptureHealth; onRefresh:()=>void; refreshing:boolean }) {
+  const failures = health.counters.some(x=>x.value !== null && x.value>0);
+  const observedCounters = health.counters.some(x=>x.value !== null);
+  const uncertain = !health.available || !observedCounters || health.stale === true;
+  const captureTitle = !health.available ? 'Status unavailable' : health.stale === true ? 'Capture status is stale' :
+    !observedCounters ? 'Capture counters unavailable' : failures ? 'Capture issues recorded' : 'No errors in available counters';
+  return <div className="view-wrap capture-view"><header className="view-header"><div><div className="eyebrow">OBSERVABILITY / SOURCES</div>
+    <h1>Capture health</h1><p>Monitor local journal availability and recording integrity.</p></div>
+    <button className="button button-secondary" onClick={onRefresh} disabled={refreshing}>
+      <RefreshCw size={16} className={refreshing?'spin':''}/> Refresh status</button></header>
+    <div className="health-hero"><div className={`health-symbol ${uncertain?'health-unknown':failures?'health-warning':'health-good'}`}>
+      {!uncertain&&!failures?<ShieldCheck size={26}/>:<CircleAlert size={26}/>}</div>
+      <div><span>COMPANION DIAGNOSTIC WRITER</span><h2>{captureTitle}</h2>
+        <p>Source counters reflect the app writer, not completeness of every historical trace.</p></div>
+      <div className="health-source"><span className="source-label">SOURCE</span><strong>Local Companion</strong>
+        <small>{health.available?'Metadata journal':'Missing status file'}</small></div></div>
+    <div className="health-section-title"><h3>Recording counters</h3><span>From app status.json</span></div>
+    <div className="health-grid">{health.counters.map(x=><div className="health-counter" key={x.label}>
+      <span>{x.label}</span><strong className={x.value!==null&&x.value>0?'caution':''}>{x.value??'—'}</strong>
+      <small>{x.value===null?'Unavailable':x.value===0?'No reported issues':'Review source records'}</small></div>)}</div>
+    <div className="health-details"><div><div className="section-heading"><div><h3>Active source identity</h3><p>Metadata only, no sensitive runtime data</p></div></div>
+      <div className="evidence-line"><span>App launch</span><code>{health.launchId??'Unavailable'}</code></div>
+      <div className="evidence-line"><span>Build UUID</span><code>{health.buildId??'Unavailable'}</code></div>
+      <div className="evidence-line"><span>Reported stale</span><code>{health.stale===null?'Not reported':health.stale?'Yes':'No'}</code></div>
+      <div className="evidence-line"><span>Backend journals</span><code>{health.backendStatus}</code></div>
+    </div></div>
+    <div className="evidence-notice"><LockKeyhole size={18}/><div><strong>Capturing metadata is separate from content capture</strong>
+      <p>{health.note} This viewer cannot change capture settings, delete records, or operate the desktop.</p></div></div>
+  </div>;
+}
+
+function App() {
+  const [view, setView] = useState<View>('traces');
+  const [navCollapsed, setNavCollapsed] = useState(true);
+  const [data, setData] = useState<Overview|null>(null);
+  const [error, setError] = useState<string|null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    try { const next = await fetchJson<Overview>('/api/overview'); setData(next);setError(null); }
+    catch (err) { setError(err instanceof Error?err.message:'Unable to load diagnostics'); }
+    finally { setRefreshing(false); }
+  };
+  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    const timer = window.setInterval(()=>{ if(!document.hidden)void refresh(); },8_000);
+    return ()=>window.clearInterval(timer);
+  }, []);
+  return <div className="shell">
+    <Navigation active={view} onChange={setView} compact={mobileOpen} onCompact={()=>setMobileOpen(false)}
+      collapsed={navCollapsed} onCollapse={()=>setNavCollapsed(v=>!v)}/>
+    <main className={`main ${view === 'traces' ? 'main-inspector' : ''}`}><div className="mobile-topbar"><button className="icon-btn" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button>
+      <span><Activity size={17}/> Companion Diagnostics</span></div>
+      {data ? view==='traces'?<TraceExplorer data={data} onRefresh={()=>void refresh()} refreshing={refreshing} error={error}/>
+        :view==='evaluations'?<Evaluations data={data} onSelect={setView}/>
+        :<Capture health={data.health} onRefresh={()=>void refresh()} refreshing={refreshing}/>
+        :<div className="initial-loading"><span className="initial-mark"><Activity size={26}/></span>
+          <h1>Companion Diagnostics</h1><p>{error||'Reading local evaluation and diagnostic metadata…'}</p>
+          {error?<button className="button button-secondary" onClick={()=>void refresh()}><RefreshCw size={15}/>Retry</button>:<RefreshCw className="spin" size={20}/>}</div>}
+    </main>
+    {mobileOpen&&<button className="mobile-overlay" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
+  </div>;
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);

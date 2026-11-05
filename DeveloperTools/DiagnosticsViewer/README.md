@@ -1,0 +1,181 @@
+# Companion Diagnostics — P4 developer-only inspector
+
+This is a **separate, local-only TypeScript application**, not a pane in
+Mac Voice Companion. It provides a familiar trace explorer for examining
+Companion → Codex → Computer Use → native driver diagnostic evidence.
+
+It **never drives the Mac**. It does not modify Swift files, stop services,
+change grants, capture screenshots, access raw prompt/audio content, or call
+Computer Use methods. The existing Companion app and installed signed driver
+continue running independently.
+
+## Run on this Mac
+
+Requires Node 24+ and the existing P2/P3 diagnostic evidence. In Terminal:
+
+```bash
+cd /Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/DeveloperTools/DiagnosticsViewer
+npm ci
+npm run check
+npm start
+```
+
+The terminal prints a **private, per-process login URL** beginning with
+`http://127.0.0.1:<port>/session/...`. Open that exact URL on the **same Mac**.
+It sets a local HttpOnly session cookie and redirects to the dashboard. Do
+not share the login URL or copy it into public issue trackers. Keep the
+terminal running during use; Ctrl-C stops the viewer. The HTTP port is
+selected dynamically to avoid interfering with existing services. You may
+override it with `P4_PORT` if necessary. The app binds **only** to
+`127.0.0.1`; it is not an internet service, a LAN service, or a new plugin.
+
+During development the `npm run dev` script builds and launches the **same
+private server** rather than exposing an unauthenticated Vite development
+server with no diagnostics API.
+
+## What the three screens mean
+
+**Trace explorer.** Search interaction IDs/task names; filter by verified
+effects, problems, evidence gaps, and live vs. P3 archives. Click a record
+to inspect five stages: input and queue, Codex, Computer Use, native driver,
+and independently verified desktop effect. Expand a stage to view its
+sanitized source events, process-local durations, outcome and phase. **Tool
+calls** shows Companion/backend evidence correlation with the original
+tool-call IDs and classified operation receipts. **Evidence** contains only
+identifiers and provenance labels, not raw captured content.
+
+**Interaction-first workspace (November 4 UX revision).** On desktop the
+navigation is an icon rail by default, with an accessible Expand navigation
+control. Trace Explorer deliberately has no large KPI cards: the saved P3
+metrics belong in **Evaluations**, not above the work area. The trace list
+and detail region scroll independently, and the compact detail header keeps
+the selected task/status/trace identity visible. **Expand trace** temporarily
+hides the list to devote the full width to one interaction. Missing/unobserved
+stages are hidden by default but accessible through **Show unavailable**;
+the original trace completeness and independent-effect classifications are
+never altered. Interpretation and clock notes are under **Why this status?**.
+At narrower widths the list and details stack with normal page scrolling.
+
+**Scrolling and keyboard interaction.** In desktop-width windows, the main
+trace workspace stays in view; the **interaction list and trace details
+scroll independently**, including long expanded native-event stages. The
+trace header stays visible, and detail tabs remain available while scrolling.
+On macOS systems with normally hidden scrollbars, a **More interactions** or
+**More details** control appears until its pane reaches the bottom. Click it
+to advance within that pane, use the trackpad/mouse wheel over the pane, or
+Tab into a labeled scroll region and use Page Down/arrow keys. Search uses
+⌘K, and filtering resets the interaction list to the first matching item.
+Selecting another trace resets its detail scroll position. At narrower
+widths (900 px and below), details are stacked full-width below the bounded
+interaction picker; selecting an interaction brings its detail into view.
+That mode uses natural **page scrolling**, intentionally, without extra
+inner scroll regions in the event table.
+
+See [`UX_AUDIT_2026-11-04.md`](UX_AUDIT_2026-11-04.md) for the layout root
+cause, fixes and browser-verification boundaries.
+
+**Evaluations.** Uses the saved signed-GUI P3 scorecard; keeps the 12
+repeatability tasks and 12 distinct workflows separate. The repeatability
+latency endpoint is *send → fixture effect*. The distinct-workflow latency
+endpoint is *send → app terminal*. Do **not** pool or sum them, and do not
+extrapolate 24/24 controlled fixture successes into a production success
+rate. The original 12+12 source records remain the authority.
+
+**Capture health.** Shows bounded metadata from the active Companion
+diagnostic writer's `status.json`, including omitted/dropped/encoding/write
+counters where present. Current source health is **not** a certificate that
+every historical backend trace was retained. A live trace may be
+**incomplete** or **unverified** even if the app writer has zero errors.
+
+## Read-only data flow
+
+```text
+                          P4 private local server (Node)
+P3 result.json ─┐           ┌── bounded, sanitized overview ─┐
+P3 timeline.json├─ read ────┤                                 ├── React viewer
+P3 scorecard.json┘           └── individual trace projections ┘
+
+Companion events-*.jsonl ─── bounded parsing ── live metadata
+Companion status.json ────── read-only ──────── health counters
+CUA diagnostics.py via existing computer-use-timeline.py
+                   └── allowlisted, read-only live trace projection
+```
+
+No raw journal, arbitrary file path, microphone recording, screenshot,
+native code payload, authentication token, or captured prompt is returned
+to the browser. The server only serves known sanitized fields, bounded by
+record count and size. It uses regular-file/no-symlink checks for local
+reads and requires a randomly generated session cookie for **all** data
+endpoints. It rejects foreign Origin/Host, cross-site API requests, and all
+POST/PUT/PATCH/DELETE methods. Only same-origin GET and HEAD are served.
+
+Default locations:
+
+- P3 archive: `~/.local-system/scratch/2026-11-04/p3-final`
+- Live Companion app: `~/Library/Application Support/MacVoiceCompanion/Diagnostics`
+- CUA backend: `~/Library/Application Support/CompanionComputerUse/upstream-native/diagnostics`
+
+For a local test environment, override these only in the launching shell:
+
+```bash
+P4_EVIDENCE_ROOT=/private/path/to/p3 \
+P4_APP_DIAGNOSTICS=/private/path/to/app-diagnostics \
+P4_BACKEND_DIAGNOSTICS=/private/path/to/backend-diagnostics \
+npm start
+```
+
+## Interpretation rules
+
+An app `runCompleted` or CUA `tool_end(completed)` proves **execution
+reported completion**, not that a requested desktop effect happened. The
+P3 archive contains an independent fixture oracle; those tasks may be
+marked **Verified**. Ordinary live app records are **Unverified** without
+an oracle. A failed or missing trace stays incomplete; the viewer never
+reconstructs missing native events or infers a successful action.
+
+The P3 screenshot workflow retains its original failed scorer record and
+separate signed audit. The viewer only marks it verified when the original
+expected vs. observed state and authenticated audit agree. The P3
+after-Stop recovery trace has a verified desktop effect but **incomplete
+retrospective backend capture** because journal rotation could not certify
+the older records. Both facts are displayed separately.
+
+Process-local durations can overlap and do not share a guaranteed monotonic
+clock across Companion, Node and native driver. The stage timeline shows
+individual observed durations and labels the longest recorded event; it is
+**not** an invented end-to-end stage waterfall. Additional cross-process
+clock instrumentation would be required for a truly synchronized waterfall.
+
+Live view is a **bounded recent snapshot**, not guaranteed full history.
+It reads up to five recent app journal segments and the first 18,000 events
+within the configured limits. Frequent playback and layout events are excluded
+from each interaction's retained event budget so they cannot hide the latest
+Computer Use results or terminal status. The selected live trace is refreshed
+every 3 seconds while visible; the interaction list refreshes about every 8
+seconds. It does not require or trigger a Companion/backend restart. The live
+activity card displays the last observed phase, event recency, pending tool,
+counts of completed versus failed tool calls and, where instrumented, the
+gap from turn acknowledgment to the first recorded model/tool event. A large
+gap is an observed symptom, **not** proof of provider, network, or inference
+latency. It cannot expose Codex's
+private reasoning or certify unrecorded native-driver effects.
+
+## Verification
+
+```bash
+npm run check
+```
+
+This performs TypeScript type checking, ten Node tests, and a production
+Vite build. The tests cover content sanitization, oracle vs. tool receipts,
+symlink/traversal refusal, missing data, live unverified semantics, old
+partial journals (never falsely marked still active), localhost
+session authentication, same-origin API access, and read-only method checks.
+
+Browser verification was performed against the **real local server**, with
+live P3 data, using Playwright: navigating through the trace explorer,
+evaluation cards, capture-health counters, searching and filtering,
+expanding tool-call events and evidence references, and a narrow layout.
+
+**Intended audience:** engineering/developer use only. No settings tab or
+public-facing UI is added to the macOS Companion application.
