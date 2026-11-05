@@ -72,6 +72,8 @@ Start with `await cua.rewriteDocumentation()` to read the runtime's installed ca
 
 Each native request has a bounded correlation trail, a native-operation receipt (where available), and a classified outcome. Transport success does not prove an application effect. Stop/reset prevent new input; already delivered input must be verified before any retry.
 
+**P5 planning and test-first foundation:** see [`docs/COMPUTER_USE_P5_JS_RUNTIME_RELIABILITY_PLAN.md`](../docs/COMPUTER_USE_P5_JS_RUNTIME_RELIABILITY_PLAN.md). The new `tests/p5-repl-contract.test.mjs` covers real REPL wrapping and mock-provider delivery semantics without desktop input. It does not change the evaluator's production behavior.
+
 ```sh
 python3 scripts/diagnostics.py --directory "$HOME/Library/Application Support/CompanionComputerUse/diagnostics" summary
 ```
