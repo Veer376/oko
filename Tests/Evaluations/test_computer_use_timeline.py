@@ -145,6 +145,51 @@ class ComputerUseTimelineTests(unittest.TestCase):
         self.assertIn("backend_capture_or_selection_incomplete",
                       incomplete["incompleteReasons"])
 
+    def testEvaluationProjectionKeepsOnlySafeFailureOrigin(self):
+        backend = self.backend()
+        backend["records"][0].update({
+            "event": "execution_end", "outcome": "failed",
+            "failureOrigin": {"kind": "js_rejection", "stage": "settle"},
+            "error": "PRIVATE_EXCEPTION", "rawCode": "PRIVATE_SOURCE",
+        })
+        report = timeline.join_reports(
+            self.interaction, self.app(), backend,
+            app_status=self.status(), evaluation_view=True)
+        record = report["tools"][0]["backendEvents"][0]
+        self.assertEqual(record["failureOrigin"], {
+            "kind": "js_rejection", "stage": "settle"})
+        self.assertNotIn("PRIVATE", json.dumps(report))
+        backend["records"][0]["failureOrigin"] = {
+            "kind": "PRIVATE_SOURCE", "stage": "settle"}
+        poisoned = timeline.join_reports(
+            self.interaction, self.app(), backend,
+            app_status=self.status(), evaluation_view=True)
+        self.assertNotIn("failureOrigin", poisoned["tools"][0]["backendEvents"][0])
+
+    def testBoundedReaderToTimelineCarriesFailureOriginWithoutPrivateData(self):
+        module = importlib.util.spec_from_file_location(
+            "cua_reader_for_projection",
+            Path(__file__).resolve().parents[2] / "ComputerUse/scripts/diagnostics.py")
+        reader = importlib.util.module_from_spec(module)
+        module.loader.exec_module(reader)
+        run_id = str(uuid.uuid4())
+        original = self.backend()["records"][0]
+        original.update({
+            "runId": run_id, "sequence": 1,
+            "timestamp": "2026-11-05T10:00:00.000Z",
+            "event": "execution_end", "outcome": "failed",
+            "failureOrigin": {"kind": "native_refusal", "stage": "native"},
+            "error": "PRIVATE_NATIVE_FAILURE",
+        })
+        cleaned = reader.clean(original, run_id)
+        backend = {"records": [cleaned], "selectionIncomplete": False}
+        report = timeline.join_reports(
+            self.interaction, self.app(), backend,
+            app_status=self.status(), evaluation_view=True)
+        self.assertEqual(report["tools"][0]["backendEvents"][0]["failureOrigin"], {
+            "kind": "native_refusal", "stage": "native"})
+        self.assertNotIn("PRIVATE", json.dumps(report))
+
     def testUnavailableAndTruncatedEvidenceRemainExplicit(self):
         app = self.app()
         app.update(

@@ -325,7 +325,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
             <div className="tool-event-head">RECORDED EVENTS · {tool.events.length}</div>
             {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
               <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>
-              <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}</span></div>)}
+              <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}{e.failureOrigin ? ` · ${friendly(e.failureOrigin.kind)} (${friendly(e.failureOrigin.stage)})` : ''}</span></div>)}
             {tool.events.length>65 && <p className="subtle-note">Additional records omitted from view.</p>}</div>}
         </div>) : <div className="simple-empty">No linked Computer Use tool calls were available for this interaction.</div>}
       </div>}

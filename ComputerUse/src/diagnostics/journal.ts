@@ -14,6 +14,7 @@ import {
 import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { methodNames, type NativeMethod } from '../native/contract.js';
+import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
 
 const events = [
   'browser_dispatch',
@@ -221,6 +222,7 @@ export interface DiagnosticTrace extends Partial<DiagnosticCorrelation> {
   parentSpanId?: string;
 }
 export interface DiagnosticEvent extends DiagnosticTrace {
+  failureOrigin?: FailureOrigin;
   browserBackend?: 'paired' | 'openclaw-api';
   browserRelease?: string;
   serviceEpoch?: string;
@@ -276,6 +278,8 @@ export function sanitizeDiagnosticEvent(input: unknown): Record<string, unknown>
       result[key] = value;
   }
   if (!result.event) return;
+  const origin = normalizeFailureOrigin(get('failureOrigin'));
+  if (origin) result.failureOrigin = origin;
   for (const key of ['execution', 'generation', 'pending', 'count', 'sourceSequence']) {
     const value = get(key);
     if (Number.isSafeInteger(value) && value >= 0) result[key] = value;

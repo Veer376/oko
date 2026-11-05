@@ -372,10 +372,29 @@ function eventProjection(event: unknown, source: TraceEvent['source']): TraceEve
   const name = str(row.event);
   if (!name || !EVENT.test(name)) return null;
   const details = obj(row.details);
+  const origin = obj(row.failureOrigin);
+  const kind = Object.getOwnPropertyDescriptor(origin, 'kind')?.value;
+  const stage = Object.getOwnPropertyDescriptor(origin, 'stage')?.value;
+  const validOrigins: Record<string, readonly string[]> = {
+    source_syntax: ['transform', 'compile'],
+    repl_transform: ['transform', 'compile'],
+    js_exception: ['execute'],
+    js_rejection: ['settle'],
+    facade_validation: ['facade'],
+    native_refusal: ['native'],
+    native_uncertain: ['native'],
+    deadline: ['execute', 'worker'],
+    worker_failure: ['worker'],
+    unclassified: ['unknown'],
+  };
+  const failureOrigin = source === 'CUA' && typeof kind === 'string' &&
+    typeof stage === 'string' && Object.hasOwn(validOrigins, kind) &&
+    validOrigins[kind]?.includes(stage) ? { kind, stage } : null;
   return { name, source,
     durationMs: measured(details.durationMS) ?? measured(row.elapsedMs) ?? null,
     outcome: safeToken(row.outcome) || safeToken(details.outcome),
     phase: safeToken(details.phase),
+    failureOrigin,
   };
 }
 

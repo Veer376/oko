@@ -52,6 +52,25 @@ class CloseMarkerIntegrityTests(unittest.TestCase):
     def report(self):
         return reader.read_run(self.root, self.run_id)[1]
 
+    def test_failure_origin_survives_bounded_reader_without_raw_error(self):
+        self.write_events(count=1)
+        row = {
+            "runId": self.run_id, "sequence": 1,
+            "timestamp": "2026-11-02T10:00:00.000Z",
+            "event": "execution_end", "outcome": "failed",
+            "failureOrigin": {"kind": "js_rejection", "stage": "settle"},
+            "error": "PRIVATE_ERROR", "codeSource": "PRIVATE_SOURCE",
+        }
+        (self.run / "events.jsonl").write_text(json.dumps(row) + "\n")
+        rows, _ = reader.read_run(self.root, self.run_id)
+        self.assertEqual(rows[0]["failureOrigin"], {
+            "kind": "js_rejection", "stage": "settle"})
+        self.assertNotIn("PRIVATE", json.dumps(rows))
+        row["failureOrigin"] = {"kind": "PRIVATE_ERROR", "stage": "settle"}
+        (self.run / "events.jsonl").write_text(json.dumps(row) + "\n")
+        rows, _ = reader.read_run(self.root, self.run_id)
+        self.assertNotIn("failureOrigin", rows[0])
+
     def test_closed_complete_and_matching_count(self):
         self.write_events()
         self.write_marker()

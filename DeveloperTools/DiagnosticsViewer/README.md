@@ -89,6 +89,15 @@ every historical backend trace was retained. A live trace may be
 
 ## Read-only data flow
 
+For P5.1 source builds, the backend `execution_end` event can carry a bounded
+`failureOrigin` (`kind`, `stage`). Saved trace evaluation projections explicitly
+allowlist those two fields, and the Trace Explorer displays them alongside
+the tool outcome. This is **diagnostic classification**, not confirmation of
+desktop effects. Live app-only traces cannot claim the backend classification
+when no correlated backend record is available. `npm run check` builds the
+static client before exercising the HTTP test; a fresh checkout has no `dist/`
+until then.
+
 ```text
                           P4 private local server (Node)
 P3 result.json ─┐           ┌── bounded, sanitized overview ─┐

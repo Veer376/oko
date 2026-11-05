@@ -1,4 +1,5 @@
 import { ControlFailure, controlFailure, type ControlIssue } from '../shared/control-error.js';
+import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
 import { fork, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { realpath, stat } from 'node:fs/promises';
@@ -26,6 +27,7 @@ export interface ExecutionResult {
   isError?: boolean;
   structuredContent: {
     error?: ControlIssue;
+    failureOrigin?: FailureOrigin;
     failures?: ControlIssue[];
     outcome: 'completed' | 'failed' | 'unknown';
     generation: number;
@@ -268,13 +270,17 @@ export class Runtime {
         this.finish('Evaluator completed while native work remained pending; kernel reset', true);
         return;
       }
-      this.finish(message.error, Boolean(message.error));
+      this.finish(message.error, Boolean(message.error), message.failureOrigin);
       return;
     }
     if (message.kind !== 'rpc') return;
-    const respond = (value: unknown, error?: string) => {
+    const respond = (value: unknown, error?: string, origin?: FailureOrigin) => {
       if (this.worker === worker && this.active?.id === active.id && worker.connected)
-        worker.send({ kind: 'rpc_result', id: message.id, ...(error ? { error } : { value }) });
+        worker.send({
+          kind: 'rpc_result',
+          id: message.id,
+          ...(error ? { error, ...(origin ? { failureOrigin: origin } : {}) } : { value }),
+        });
     };
     let validated: ReturnType<typeof validateNative>;
     try {
@@ -298,7 +304,10 @@ export class Runtime {
         outcome: 'refused',
         reason: 'no_dispatch',
       });
-      respond(undefined, error instanceof Error ? error.message : String(error));
+      respond(undefined, error instanceof Error ? error.message : String(error), {
+        kind: 'native_refusal',
+        stage: 'native',
+      });
       return;
     }
     const operationId = randomUUID();
@@ -379,6 +388,9 @@ export class Runtime {
       respond(
         undefined,
         `${failure.issue.code}: ${failure.message}. Recovery: ${failure.issue.recovery}; delivery: ${failure.issue.delivery}; reference: ${failure.issue.correlationID}`,
+        refusal
+          ? { kind: 'native_refusal', stage: 'native' }
+          : { kind: 'native_uncertain', stage: 'native' },
       );
     } finally {
       this.inFlight.delete(operationId);
@@ -441,13 +453,25 @@ export class Runtime {
     if (active.dispatched.size) active.unknown = true;
     active.content.push({ type: 'text', text: reason });
   }
-  private finish(error?: string, isError = false): void {
+  private finish(error?: string, isError = false, originFromWorker?: unknown): void {
     const active = this.active;
     if (!active) return;
     clearTimeout(active.timer);
     this.active = undefined;
     if (error) active.content.push({ type: 'text', text: error });
     const outcome = active.unknown ? 'unknown' : isError ? 'failed' : 'completed';
+    const failureOrigin: FailureOrigin | undefined = !isError
+      ? undefined
+      : active.revocationReason === 'worker_timeout' || active.revocationReason === 'timeout'
+        ? { kind: 'deadline', stage: 'worker' }
+        : active.revocationReason === 'worker_exit'
+          ? { kind: 'worker_failure', stage: 'worker' }
+          : active.revocationReason
+            ? { kind: 'unclassified', stage: 'unknown' }
+            : (normalizeFailureOrigin(originFromWorker) ?? {
+                kind: 'unclassified',
+                stage: 'unknown',
+              });
     this.diagnostics?.record({
       ...active.trace,
       event: 'execution_end',
@@ -456,6 +480,7 @@ export class Runtime {
       outcome,
       elapsedMs: performance.now() - active.startedAt,
       pending: this.inFlight.size,
+      ...(failureOrigin ? { failureOrigin } : {}),
       ...(active.revocationReason
         ? { reason: active.revocationReason }
         : isError
@@ -487,6 +512,7 @@ export class Runtime {
       isError: isError || undefined,
       structuredContent: {
         ...(failure ? { error: failure } : {}),
+        ...(failureOrigin ? { failureOrigin } : {}),
         ...(active.failures.length ? { failures: active.failures } : {}),
         outcome,
         generation: active.generation,

@@ -10,6 +10,8 @@ const send = value => { const failure=__send(stringify(value));if(failure)throw 
 let sequence=0;
 let active=null;
 let docsEmitted=false;
+const origins=new WeakMap();
+const failure=(message)=>{const e=new Error(message);origins.set(e,{kind:'facade_validation',stage:'facade'});return e;};
 const settled = task => { tasks.delete(task);if(!tasks.size){for(const resolve of drainWaiters)resolve();drainWaiters.clear();} };
 // Return the rejecting promise to the caller. Observing it for draining must not
 // suppress Node's unhandled-rejection detection or classify caught errors as failures.
@@ -32,10 +34,10 @@ const emitImage = async value => {
   if(!(bytes instanceof Uint8Array))throw new Error('Expected Uint8Array image');
   send({kind:'image',execution:active,bytes:Array.from(bytes)});
 };
-const strict = (options, allowed) => { if(options===undefined)return {};if(!options||typeof options!=='object'||Array.isArray(options))throw new Error('Options must be an object');for(const key of Object.keys(options))if(!allowed.includes(key))throw new Error('Unsupported option: '+key);return options; };
-const observeOptions=options=>{const o=strict(options,['emit','disableDiffing']);if(o.emit!==undefined&&typeof o.emit!=='boolean')throw new Error('emit must be boolean');if(o.disableDiffing!==undefined&&typeof o.disableDiffing!=='boolean')throw new Error('disableDiffing must be boolean');return o;};
-const target=value=>typeof value==='number'?{element_index:value}:Array.isArray(value)&&value.length===2?{x:value[0],y:value[1]}:(()=>{throw new Error('Target must be index or [x,y]')})();
-const duration=value=>{if(!Number.isSafeInteger(value)||value<0||value>30000)throw new Error('durationMs must be integer 0..30000');return value/1000;};
+const strict = (options, allowed) => { if(options===undefined)return {};if(!options||typeof options!=='object'||Array.isArray(options))throw failure('Options must be an object');for(const key of Object.keys(options))if(!allowed.includes(key))throw failure('Unsupported option: '+key);return options; };
+const observeOptions=options=>{const o=strict(options,['emit','disableDiffing']);if(o.emit!==undefined&&typeof o.emit!=='boolean')throw failure('emit must be boolean');if(o.disableDiffing!==undefined&&typeof o.disableDiffing!=='boolean')throw failure('disableDiffing must be boolean');return o;};
+const target=value=>typeof value==='number'?{element_index:value}:Array.isArray(value)&&value.length===2?{x:value[0],y:value[1]}:(()=>{throw failure('Target must be index or [x,y]')})();
+const duration=value=>{if(!Number.isSafeInteger(value)||value<0||value>30000)throw failure('durationMs must be integer 0..30000');return value/1000;};
 const observe=(app,options)=>rpc('get_app_state',{app,...(options.disableDiffing===undefined?{}:{disableDiff:options.disableDiffing}),...(options.includeScreenshot===undefined?{}:{includeScreenshot:options.includeScreenshot})});
 const bound=initialApp=>{
 let app=initialApp;
@@ -72,9 +74,10 @@ return {
   end(){active=null;},
   async complete(value,initialFailure){
     let failure=initialFailure;
-    try{await value;}catch(error){failure=String(error?.message??error);}
+    let failureOrigin;
+    try{await value;}catch(error){failure=String(error?.message??error);failureOrigin=origins.get(error);}
     while(tasks.size)await new Promise(resolve=>drainWaiters.add(resolve));
-    send({kind:'ready_to_complete',...(failure?{error:failure}:{})});
+    send({kind:'ready_to_complete',...(failure?{error:failure}:{}) ,...(failureOrigin?{failureOrigin}:{})});
   },
   finish(id,failure){
     if(active!==id)return;
@@ -83,6 +86,7 @@ return {
     if(tasks.size){void this.complete(undefined,failure);return;}
     send({kind:'done',...(failure?{error:failure}:{})});active=null;
   },
-  receive(raw){const message=JSON.parse(raw),item=pending.get(message.id);if(!item)return;pending.delete(message.id);if(message.error)item.reject(new Error(message.error));else item.resolve(message.value);}
+  originOf(error){return error&&typeof error==='object'?origins.get(error):undefined;},
+  receive(raw){const message=JSON.parse(raw),item=pending.get(message.id);if(!item)return;pending.delete(message.id);if(message.error){const error=new Error(message.error);if(message.failureOrigin)origins.set(error,message.failureOrigin);item.reject(error);}else item.resolve(message.value);}
 };
 `;

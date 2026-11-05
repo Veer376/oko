@@ -298,6 +298,26 @@ def join_reports(
             result = {key: row[key] for key in ("event", "outcome") if key in row}
             if valid_duration(row.get("elapsedMs")):
                 result["elapsedMs"] = row["elapsedMs"]
+            # This second allowlist is deliberate: raw backend records are not
+            # trusted merely because the journal writer normally sanitizes them.
+            origin = row.get("failureOrigin")
+            stages = {
+                "source_syntax": ("transform", "compile"),
+                "repl_transform": ("transform", "compile"),
+                "js_exception": ("execute",),
+                "js_rejection": ("settle",),
+                "facade_validation": ("facade",),
+                "native_refusal": ("native",),
+                "native_uncertain": ("native",),
+                "deadline": ("execute", "worker"),
+                "worker_failure": ("worker",),
+                "unclassified": ("unknown",),
+            }
+            if (isinstance(origin, dict) and isinstance(origin.get("kind"), str)
+                    and isinstance(origin.get("stage"), str)
+                    and origin["stage"] in stages.get(origin["kind"], ())):
+                result["failureOrigin"] = {
+                    "kind": origin["kind"], "stage": origin["stage"]}
             return result
 
         report["interactionEvents"] = [projected_app(row) for row in general]

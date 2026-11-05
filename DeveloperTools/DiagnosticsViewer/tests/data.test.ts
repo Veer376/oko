@@ -24,7 +24,12 @@ test('source fields with captured content never reach the normalized trace', () 
       diagnosis: { verdict: 'operation_completed_unverified', explanation: 'PRIVATE_PROMPT' },
       coverage: { appObserved: true, backendObserved: true },
       appEvents: [{ event: 'toolCompleted', details: { durationMS: 9, rawText: 'PRIVATE_PROMPT' } }],
-      backendEvents: [{ event: 'native_end', outcome: 'completed', rawScreenshot: 'PRIVATE_PROMPT' }],
+      backendEvents: [
+        { event: 'native_end', outcome: 'completed', rawScreenshot: 'PRIVATE_PROMPT' },
+        { event: 'execution_end', outcome: 'failed',
+          failureOrigin: { kind: 'js_rejection', stage: 'settle' },
+          rawScreenshot: 'PRIVATE_PROMPT' },
+      ],
     }],
     incompleteReasons: ['backend_capture_or_selection_incomplete'],
     appCapture: { launchID: '33333333-3333-4333-8333-333333333333' },
@@ -37,6 +42,22 @@ test('source fields with captured content never reach the normalized trace', () 
   assert.ok(!JSON.stringify(detail).includes('<img'));
   assert.equal(detail.stages.find(x => x.id === 'native')?.observed, true);
   assert.deepEqual(detail.reasons, ['backend_capture_or_selection_incomplete']);
+  assert.deepEqual(detail.tools[0]?.events.find(x => x.name === 'execution_end')?.failureOrigin,
+    { kind: 'js_rejection', stage: 'settle' });
+});
+
+test('viewer only projects bounded failure-origin categories from backend metadata', () => {
+  const row = internal.eventProjection({
+    event: 'execution_end', outcome: 'failed',
+    failureOrigin: { kind: 'js_rejection', stage: 'settle' },
+    source: 'PRIVATE_PROMPT', error: 'PRIVATE_PROMPT',
+  }, 'CUA');
+  assert.deepEqual(row?.failureOrigin, { kind: 'js_rejection', stage: 'settle' });
+  assert.equal(JSON.stringify(row).includes('PRIVATE_PROMPT'), false);
+  const forged = internal.eventProjection({
+    event: 'execution_end', failureOrigin: { kind: 'PRIVATE_PROMPT', stage: 'settle' },
+  }, 'CUA');
+  assert.equal(forged?.failureOrigin, null);
 });
 
 test('independent effect and tool completion are separate facts', () => {

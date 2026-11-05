@@ -6,15 +6,30 @@ import { readFile, realpath } from 'node:fs/promises';
 import { createRequire, isBuiltin } from 'node:module';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse } from 'acorn';
 import { wrapAsync } from './repl.js';
 import { facadeFactory } from './facade.js';
 import { imageOutput } from './image-output.js';
+import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
 
 // An independent worker is the kill boundary. VM is capability reduction, not an OS sandbox.
 const context = vm.createContext({}, { codeGeneration: { strings: false, wasm: false } });
 const executions = new AsyncLocalStorage<number>();
 let current: number | undefined;
-const unhandledFailures = new Map<number, string>();
+const unhandledFailures = new Map<number, { message: string; origin?: FailureOrigin }>();
+const failureOrigins = new Map<number, FailureOrigin>();
+function syntaxAccepted(code: string): boolean {
+  try {
+    parse(code, {
+      ecmaVersion: 'latest',
+      allowAwaitOutsideFunction: true,
+      allowReturnOutsideFunction: true,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
 const errorMessage = (error: unknown): string => {
   try {
     return String((error as any)?.message ?? error);
@@ -27,7 +42,10 @@ const errorMessage = (error: unknown): string => {
 process.on('unhandledRejection', (error) => {
   const execution = executions.getStore();
   if (execution !== undefined && execution === current && !unhandledFailures.has(execution))
-    unhandledFailures.set(execution, errorMessage(error));
+    unhandledFailures.set(execution, {
+      message: errorMessage(error),
+      origin: normalizeFailureOrigin(controls.originOf(error)),
+    });
 });
 let moduleDirectories: string[] = [];
 const modules = new Map<string, vm.Module>();
@@ -44,14 +62,29 @@ const bridge = (raw: unknown): string | undefined => {
       // check-phase barrier lets those events arrive before we publish completion.
       setImmediate(() => {
         if (current !== execution) return;
-        const failure = payload.error ?? unhandledFailures.get(execution);
+        const unhandled = unhandledFailures.get(execution);
+        const failure = payload.error ?? unhandled?.message;
+        const trustedOrigin = payload.error
+          ? normalizeFailureOrigin(payload.failureOrigin)
+          : unhandled?.origin;
+        if (!failureOrigins.has(execution) && failure) {
+          failureOrigins.set(execution, trustedOrigin ?? { kind: 'js_rejection', stage: 'settle' });
+        }
         unhandledFailures.delete(execution);
         executions.run(execution, () => controls.finish(execution, failure));
       });
     } else if (payload.kind === 'image')
       send({ kind: 'output', execution, content: imageOutput(Uint8Array.from(payload.bytes)) });
-    else send({ ...payload, execution });
-    if (payload.kind === 'done') current = undefined;
+    else if (payload.kind === 'done') {
+      const origin = failureOrigins.get(execution);
+      send({
+        ...payload,
+        execution,
+        ...(payload.error && origin ? { failureOrigin: origin } : {}),
+      });
+      failureOrigins.delete(execution);
+      current = undefined;
+    } else send({ ...payload, execution });
     return undefined;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
@@ -65,6 +98,7 @@ const controls = initialize(bridge) as {
   complete(value: unknown, failure?: string): void;
   receive(raw: string): void;
   finish(id: number, failure?: string): void;
+  originOf(error: unknown): unknown;
 };
 // Import-hook failures originate in Node. Return only a realm-owned Error to evaluated code.
 const realmError = vm.compileFunction('return message=>new Error(message)', [], {
@@ -189,11 +223,15 @@ process.on('message', (message) => {
     // The realm drains its own native tasks and publishes a JSON completion.
     let result: unknown;
     let failure: string | undefined;
+    let stage: 'transform' | 'compile' | 'execute' = 'transform';
     try {
-      const script = new vm.Script(wrapAsync(msg.code), {
+      const transformed = wrapAsync(msg.code);
+      stage = 'compile';
+      const script = new vm.Script(transformed, {
         filename: 'companion-cua',
         importModuleDynamically: (spec) => importModule(spec),
       });
+      stage = 'execute';
       result = script.runInContext(context, { timeout: msg.timeoutMs });
     } catch (error) {
       // VM's synchronous deadline may beat the parent's wall timer. It must
@@ -207,6 +245,14 @@ process.on('message', (message) => {
         return;
       }
       failure = error instanceof Error ? error.message : String(error);
+      failureOrigins.set(
+        msg.execution,
+        stage === 'execute'
+          ? { kind: 'js_exception', stage: 'execute' }
+          : syntaxAccepted(msg.code)
+            ? { kind: 'repl_transform', stage }
+            : { kind: 'source_syntax', stage },
+      );
     }
     controls.complete(result, failure);
   });

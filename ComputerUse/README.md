@@ -72,7 +72,7 @@ Start with `await cua.rewriteDocumentation()` to read the runtime's installed ca
 
 Each native request has a bounded correlation trail, a native-operation receipt (where available), and a classified outcome. Transport success does not prove an application effect. Stop/reset prevent new input; already delivered input must be verified before any retry.
 
-**P5 planning and test-first foundation:** see [`docs/COMPUTER_USE_P5_JS_RUNTIME_RELIABILITY_PLAN.md`](../docs/COMPUTER_USE_P5_JS_RUNTIME_RELIABILITY_PLAN.md). The new `tests/p5-repl-contract.test.mjs` covers real REPL wrapping and mock-provider delivery semantics without desktop input. It does not change the evaluator's production behavior.
+**P5 evaluator reliability:** see [`docs/COMPUTER_USE_P5_JS_RUNTIME_RELIABILITY_PLAN.md`](../docs/COMPUTER_USE_P5_JS_RUNTIME_RELIABILITY_PLAN.md). The source-only contract suites `tests/p5-repl-contract.test.mjs` and `tests/p5-failure-origin.test.mjs` cover real REPL wrapping, supervised worker errors, and synthetic native delivery. P5.1 adds an optional, allowlisted `structuredContent.failureOrigin` object (`kind`, `stage`) on failed JS cells. It **does not** replace `structuredContent.error` or its delivery/cleanup/recovery contract. The same closed metadata is recorded on `execution_end` in the backend diagnostics, without raw source or exception messages. Historical errors that lack evidence remain unclassified; source checks alone are not signed-desktop acceptance.
 
 ```sh
 python3 scripts/diagnostics.py --directory "$HOME/Library/Application Support/CompanionComputerUse/diagnostics" summary

@@ -36,6 +36,20 @@ ENUMS = {
     "cleanup": "not_required pending confirmed unconfirmed".split(),
 }
 FIELDS = "role subrole roleDescription title description value valueDescription help identifier url placeholderValue".split()
+# Mirror the runtime's closed failure-origin contract at the reader boundary.
+# A JSON journal is input data, not permission to expose arbitrary strings.
+FAILURE_ORIGINS = {
+    "source_syntax": ("transform", "compile"),
+    "repl_transform": ("transform", "compile"),
+    "js_exception": ("execute",),
+    "js_rejection": ("settle",),
+    "facade_validation": ("facade",),
+    "native_refusal": ("native",),
+    "native_uncertain": ("native",),
+    "deadline": ("execute", "worker"),
+    "worker_failure": ("worker",),
+    "unclassified": ("unknown",),
+}
 MAX_BYTES = 4 * 1024 * 1024
 MAX_RUNS = 256
 HEALTH_COUNTERS = ("queued", "written", "dropped", "writeErrors", "retentionErrors")
@@ -68,6 +82,12 @@ def clean(value, run_id):
     for key, allowed in ENUMS.items():
         if isinstance(value.get(key), str) and value[key] in allowed:
             result[key] = value[key]
+    origin = value.get("failureOrigin")
+    if (isinstance(origin, dict) and type(origin.get("kind")) is str
+            and type(origin.get("stage")) is str
+            and origin["stage"] in FAILURE_ORIGINS.get(origin["kind"], ())):
+        result["failureOrigin"] = {
+            "kind": origin["kind"], "stage": origin["stage"]}
     for key in ("execution", "generation", "pending", "count", "sourceSequence"):
         if type(value.get(key)) is int and 0 <= value[key] <= 9007199254740991:
             result[key] = value[key]

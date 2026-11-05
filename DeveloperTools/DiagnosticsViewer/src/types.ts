@@ -23,6 +23,7 @@ export interface TraceEvent {
   durationMs: number | null;
   outcome: string | null;
   phase: string | null;
+  failureOrigin?: { kind: string; stage: string } | null;
 }
 
 export interface TraceStage {

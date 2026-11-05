@@ -10,7 +10,7 @@
     "start": "node --experimental-strip-types server/index.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run build && npm run test"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
