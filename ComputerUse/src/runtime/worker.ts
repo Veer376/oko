@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 import { types } from 'node:util';
-import { AsyncLocalStorage } from 'node:async_hooks';
+import { AsyncLocalStorage, createHook } from 'node:async_hooks';
 import { performance as hostPerformance } from 'node:perf_hooks';
 import { readFile, realpath } from 'node:fs/promises';
 import { createRequire, isBuiltin } from 'node:module';
@@ -16,6 +16,29 @@ import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-or
 const context = vm.createContext({}, { codeGeneration: { strings: false, wasm: false } });
 const executions = new AsyncLocalStorage<number>();
 let current: number | undefined;
+// Track unresolved evaluator promises, including native async/await jobs. A
+// callback from a completed cell must not run in a later cell's shared realm.
+const realmPromise = vm.runInContext('Promise', context) as PromiseConstructor;
+const pendingRealmPromises = new Map<number, number>();
+createHook({
+  init(asyncId, type, _triggerAsyncId, resource) {
+    const execution = executions.getStore();
+    if (
+      type === 'PROMISE' &&
+      execution !== undefined &&
+      execution === current &&
+      resource instanceof realmPromise
+    )
+      pendingRealmPromises.set(asyncId, execution);
+  },
+  promiseResolve(asyncId) {
+    pendingRealmPromises.delete(asyncId);
+  },
+}).enable();
+function hasPendingRealmPromises(execution: number): boolean {
+  for (const owner of pendingRealmPromises.values()) if (owner === execution) return true;
+  return false;
+}
 const unhandledFailures = new Map<number, { message: string; origin?: FailureOrigin }>();
 const failureOrigins = new Map<number, FailureOrigin>();
 const completionReady = new Set<number>();
@@ -91,11 +114,13 @@ const bridge = (raw: unknown): string | undefined => {
     else if (payload.kind === 'done') {
       const origin = failureOrigins.get(execution);
       cancelExecutionTimers(execution);
-      send({
-        ...payload,
-        execution,
-        ...(payload.error && origin ? { failureOrigin: origin } : {}),
-      });
+      if (hasPendingRealmPromises(execution)) send({ kind: 'pending_async_work', execution });
+      else
+        send({
+          ...payload,
+          execution,
+          ...(payload.error && origin ? { failureOrigin: origin } : {}),
+        });
       failureOrigins.delete(execution);
       completionReady.delete(execution);
       current = undefined;

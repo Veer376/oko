@@ -385,3 +385,92 @@ test('P5: an explicit dispatched provider failure is never downgraded to no-disp
   assert.equal(result.structuredContent.outcome, 'failed');
   assert.equal(result.structuredContent.error.delivery, 'dispatched');
 });
+
+test('P5: pending then callback is retired before another cell can run', async (t) => {
+  const runtime = fixture(t);
+  const first = await runtime.execute(
+    'globalThis.releasePending=null;globalThis.pending=new Promise(r=>{releasePending=r});pending.then(()=>{globalThis.staleMutation=33});nodeRepl.write("created")',
+    1000,
+  );
+  assert.equal(first.isError, true);
+  assert.match(text(first), /unresolved async work/i);
+  assert.deepEqual(first.structuredContent.failureOrigin, {
+    kind: 'worker_failure',
+    stage: 'worker',
+  });
+  const next = await runtime.execute(
+    'nodeRepl.write([typeof releasePending,typeof staleMutation])',
+  );
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), '["undefined","undefined"]');
+});
+
+test('P5: detached async-await is retired with its origin cell', async (t) => {
+  const runtime = fixture(t);
+  const first = await runtime.execute(
+    'globalThis.resolveLater=null;globalThis.later=new Promise(r=>{resolveLater=r});async function unfinished(){await later;globalThis.lateAwaitMutation=true};unfinished();nodeRepl.write("submitted")',
+    1000,
+  );
+  assert.equal(first.isError, true);
+  assert.match(text(first), /unresolved async work/i);
+  const next = await runtime.execute('nodeRepl.write(typeof lateAwaitMutation)');
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+});
+
+test('P5: resolved promises preserve ordinary REPL bindings', async (t) => {
+  const runtime = fixture(t);
+  const first = await runtime.execute(
+    'let retainedPromiseValue=41;await Promise.resolve(5);nodeRepl.write("complete")',
+    1000,
+  );
+  assert.equal(first.isError, undefined, text(first));
+  const next = await runtime.execute('nodeRepl.write(retainedPromiseValue+1)');
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), '42');
+});
+
+test('P5: pending callbacks never dispatch native input in the next cell', async (t) => {
+  const calls = [];
+  const runtime = fixture(t, {
+    async call(method) {
+      calls.push(method);
+      return [];
+    },
+  });
+  const first = await runtime.execute(
+    'globalThis.triggerOld=null;globalThis.oldTask=new Promise(r=>{triggerOld=r});oldTask.then(()=>cua.computer.type_text({app:"fixture",text:"never"}));nodeRepl.write("created")',
+    1000,
+  );
+  assert.equal(first.isError, true);
+  assert.equal(first.structuredContent.error.delivery, 'not_dispatched');
+  const next = await runtime.execute('nodeRepl.write(typeof triggerOld)', 500);
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+  assert.deepEqual(calls, []);
+});
+
+test('P5: pending callbacks do not erase an earlier confirmed native delivery', async (t) => {
+  const calls = [];
+  const runtime = fixture(t, {
+    async call(method, _args, context) {
+      calls.push(method);
+      context.recordNativeCall({
+        tool: method,
+        outcome: 'completed',
+        requestedDelivery: 'background',
+      });
+    },
+  });
+  const first = await runtime.execute(
+    'await cua.computer.type_text({app:"fixture",text:"synthetic"});globalThis.unresolved=new Promise(()=>{});nodeRepl.write("done")',
+    1000,
+  );
+  assert.deepEqual(calls, ['type_text']);
+  assert.equal(first.isError, true);
+  assert.equal(first.structuredContent.outcome, 'failed');
+  assert.equal(first.structuredContent.error.delivery, 'dispatched');
+  const next = await runtime.execute('nodeRepl.write(typeof unresolved)');
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+});

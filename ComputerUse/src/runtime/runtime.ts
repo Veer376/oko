@@ -293,6 +293,12 @@ export class Runtime {
       }
       return;
     }
+    if (message.kind === 'pending_async_work') {
+      this.revoke('Unresolved async work; kernel reset', 'pending_work');
+      this.killWorker();
+      this.finish('Unresolved async work; kernel reset', true);
+      return;
+    }
     if (message.kind === 'done') {
       // A worker completion must never orphan a native response. Fail closed if
       // evaluator task accounting regresses; retain pending effects as unknown.
@@ -538,7 +544,7 @@ export class Runtime {
         ? { kind: 'native_uncertain', stage: 'native' }
         : active.revocationReason === 'worker_timeout' || active.revocationReason === 'timeout'
           ? { kind: 'deadline', stage: 'worker' }
-          : active.revocationReason === 'worker_exit'
+          : active.revocationReason === 'worker_exit' || active.revocationReason === 'pending_work'
             ? { kind: 'worker_failure', stage: 'worker' }
             : active.revocationReason && active.revocationReason !== 'evaluation_error'
               ? { kind: 'unclassified', stage: 'unknown' }
