@@ -8,7 +8,7 @@ import uuid
 
 spec = importlib.util.spec_from_file_location(
     "computer_use_timeline",
-    Path(__file__).resolve().parents[1] / "scripts/computer-use-timeline.py",
+    Path(__file__).resolve().parents[2] / "scripts/computer-use-timeline.py",
 )
 timeline = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(timeline)

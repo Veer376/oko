@@ -135,4 +135,7 @@ if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 -B -m unittest discover -s Tests -p "test_*worker.py"
   python3 -B -m unittest discover -s Tests -p "test_computer_use_timeline.py"
   python3 -B -m unittest discover -s Tests -p "test_reliability_*.py"
+  # These are deterministic contract tests for the P3 runners/scorers, not live
+  # signed-GUI acceptance. Do not start a desktop fixture in this default mode.
+  python3 -B -m unittest discover -s Tests -p "test_p3_*.py"
 fi

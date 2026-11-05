@@ -69,6 +69,10 @@ targets:
           - "**/__pycache__/**"
           - "**/*.pyc"
           - "**/*.md"
+          # Python unittest cases are discovered by their own runner, not
+          # bundled as resources inside the Swift XCTest target.
+          - "**/test_*.py"
+          - "**/__init__.py"
     dependencies:
       - target: MacVoiceCompanion
     settings:

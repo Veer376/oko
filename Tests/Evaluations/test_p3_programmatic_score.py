@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts"))
 from score_p3_programmatic import trial_row
 from reliability_evaluation import evaluate
 
@@ -126,7 +126,7 @@ class P3HeadlessScoreTests(unittest.TestCase):
                 interactionID=self.interaction, expectedAClicks=1, observedAClicks=1,
                 expectedBClicks=0, observedBClicks=0)))
             (root / "trial-002").mkdir()
-            script = pathlib.Path(__file__).resolve().parents[1] / "scripts/score_p3_programmatic.py"
+            script = pathlib.Path(__file__).resolve().parents[2] / "scripts/score_p3_programmatic.py"
             done = subprocess.run([sys.executable, str(script), "--evidence-root", str(root)],
                                   capture_output=True, text=True, check=True)
             report = json.loads(done.stdout)

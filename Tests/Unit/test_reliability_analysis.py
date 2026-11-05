@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import unittest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 from reliability_analysis import classify_tool, summarize  # noqa: E402
 

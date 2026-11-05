@@ -4,7 +4,7 @@
 
 The **scenario** states required preconditions and expected postconditions. The **fixture oracle** independently measures the actual app state. The **diagnostics** explain the execution path. The read-only **evaluator** computes `passed`, `failed`, or `inconclusive`, plus trace coverage and process-local latencies.
 
-Existing implementation: `scripts/reliability_evaluation.py`, `scripts/reliability_integration.py`, `scripts/evaluate-reliability.py`, `scripts/computer-use-timeline.py`; tests currently live at `Tests/test_reliability_*.py` and `Tests/test_computer_use_timeline.py`. The evaluator does not dispatch native actions.
+Existing implementation: `scripts/reliability_evaluation.py`, `scripts/reliability_integration.py`, `scripts/evaluate-reliability.py`, `scripts/computer-use-timeline.py`; scoring and trace tests now live at `Tests/Evaluations/test_reliability_evaluation.py`, `Tests/Evaluations/test_computer_use_timeline.py`, and `Tests/Evaluations/test_p3_programmatic_score.py`. Integration and closed-journal checks are under `Tests/Integration/`. The evaluator does not dispatch native actions.
 
 **Reproduce the controlled cohort locally:**
 

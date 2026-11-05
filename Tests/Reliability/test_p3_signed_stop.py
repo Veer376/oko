@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/run-p3-signed-stop-recovery.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/run-p3-signed-stop-recovery.py"
 SPEC = importlib.util.spec_from_file_location("p3_gui_stop", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)

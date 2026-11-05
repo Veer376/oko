@@ -19,3 +19,8 @@ driver or claim to roll back input already delivered before Stop.
 reliability suite while Codex fails to select the correct native action.
 The latter is an **agent-level task failure**, not a passed native test or
 necessarily a defect in the signed CUA driver. Report both separately.
+
+The P3 Python tests here (`test_p3_fixed_cohort.py`, `test_p3_signed_gui.py`,
+`test_p3_signed_stop.py`, and `test_p3_signed_workflows.py`) validate the
+acceptance runners and scoring decisions with synthetic input; simply running
+these tests does not execute the live signed-GUI campaigns.

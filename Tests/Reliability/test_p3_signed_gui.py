@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/run-p3-signed-gui.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/run-p3-signed-gui.py"
 spec = importlib.util.spec_from_file_location("p3_signed_gui", SCRIPT)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
