@@ -281,6 +281,9 @@ export function createServer(
           request: { phase: owner?.phase ?? 'idle' },
           control: { owned: !!controller, idleTimeoutMs: options.hostControlled ? null : idleMs },
           configuration: (await options.status?.()) ?? {},
+          ...(process.env.COMPANION_CUA_DIAGNOSTIC_CHECKPOINT === '1' && diagnostics
+            ? { diagnostics: { runId: diagnostics.health().runId } }
+            : {}),
         };
         return {
           content: [{ type: 'text', text: JSON.stringify(status) }],
@@ -415,6 +418,15 @@ export function createServer(
             }
           : {}),
       });
+      // Explicit opt-in P2 capture barrier after each status or JS terminal
+      // event. Signed Companion only exposes JS, not get_status, so the
+      // source-owned capture boundary must cover its admitted tool calls.
+      // Failed checkpoints never turn a native operation into a success.
+      if (
+        (request.params.name === 'get_status' || request.params.name === 'js') &&
+        process.env.COMPANION_CUA_DIAGNOSTIC_CHECKPOINT === '1'
+      )
+        await diagnostics?.checkpoint();
     }
   });
   // Transport closure and signals share one observed cleanup attempt. The

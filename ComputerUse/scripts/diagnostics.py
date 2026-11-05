@@ -3,6 +3,7 @@
 
 import argparse
 import collections
+import hashlib
 import json
 import math
 import os
@@ -162,15 +163,78 @@ def read_run(base, run_id):
             raise ValueError("invalid marker")
         health = marker.get("captureHealth")
         if isinstance(health, dict):
-            report["captureHealthAtClose"] = {
+            checked = {
                 key: health[key]
                 for key in HEALTH_COUNTERS
                 if type(health.get(key)) is int and 0 <= health[key] <= 9007199254740991
             }
+            # A partially written marker must not silently turn missing loss
+            # counters into zero. A complete close marker includes every
+            # counter published by DiagnosticJournal.health().
+            if len(checked) == len(HEALTH_COUNTERS):
+                report["captureHealthAtClose"] = checked
+            else:
+                report["invalidCloseHealth"] = True
+        else:
+            report["invalidCloseHealth"] = True
     except FileNotFoundError:
         pass  # Active and historical runs may have no capture-health marker.
     except (OSError, ValueError, TypeError):
         report["readErrors"] += 1
+    if "captureHealthAtClose" not in report and not report.get("invalidCloseHealth"):
+        # A live writer's explicitly flushed status checkpoint authenticates
+        # byte prefixes; a normal uncheckpointed active run stays incomplete.
+        try:
+            fd = os.open(path / "checkpoint.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    raise ValueError("checkpoint marker refused")
+                data = stream.read(4097)
+            marker = json.loads(data) if len(data) <= 4096 else None
+            if not isinstance(marker, dict) or marker.get("runId") != run_id:
+                raise ValueError("invalid checkpoint")
+            raw_health = marker.get("captureHealth")
+            if not isinstance(raw_health, dict) or any(
+                type(raw_health.get(key)) is not int
+                or not 0 <= raw_health[key] <= 9007199254740991
+                for key in HEALTH_COUNTERS
+            ):
+                raise ValueError("invalid checkpoint health")
+            files = marker.get("files")
+            if not isinstance(files, list) or len(files) > 2:
+                raise ValueError("invalid checkpoint files")
+            selected, used = [], set()
+            for item in files:
+                if not isinstance(item, dict):
+                    raise ValueError("invalid checkpoint file")
+                name, length, digest = item.get("name"), item.get("bytes"), item.get("sha256")
+                if (name not in ("previous.jsonl", "events.jsonl") or name in used
+                        or type(length) is not int or not 0 <= length <= MAX_BYTES
+                        or not isinstance(digest, str) or not HASH.fullmatch(digest)):
+                    raise ValueError("invalid checkpoint metadata")
+                used.add(name)
+                fd = os.open(path / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                with os.fdopen(fd, "rb") as stream:
+                    info = os.fstat(stream.fileno())
+                    if not stat.S_ISREG(info.st_mode) or info.st_size < length:
+                        raise ValueError("checkpoint prefix unavailable")
+                    prefix = stream.read(length)
+                if len(prefix) != length or hashlib.sha256(prefix).hexdigest() != digest.lower():
+                    raise ValueError("checkpoint prefix changed")
+                if prefix and not prefix.endswith(b"\n"):
+                    raise ValueError("checkpoint partial line")
+                selected.extend(clean(json.loads(line), run_id) for line in prefix.splitlines())
+            if (len(selected) != raw_health["written"]
+                    or [row["sequence"] for row in selected] != list(range(1, len(selected) + 1))):
+                raise ValueError("checkpoint sequence mismatch")
+            rows = selected
+            report["captureHealthAtCheckpoint"] = {key: raw_health[key] for key in HEALTH_COUNTERS}
+            report["events"] = len(rows)
+            report["failureEvents"] = sum(is_failure(row) for row in rows)
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, TypeError):
+            report["checkpointInvalid"] = True
     reasons = []
     if corrupt:
         reasons.append("corrupt_lines")
@@ -183,11 +247,25 @@ def read_run(base, run_id):
         or any(b["sequence"] != a["sequence"] + 1 for a, b in zip(rows, rows[1:]))
     ):
         reasons.append("sequence_gap_or_rotation")
-    health = report.get("captureHealthAtClose")
+    health = report.get("captureHealthAtClose") or report.get("captureHealthAtCheckpoint")
     if health is None:
         reasons.append("open_capture_or_health_unavailable")
+        if report.get("invalidCloseHealth"):
+            reasons.append("close_health_incomplete")
+        if report.get("checkpointInvalid"):
+            reasons.append("checkpoint_invalid")
     elif any(health.get(key, 0) for key in ("dropped", "writeErrors")):
         reasons.append("capture_loss")
+    if health is not None:
+        if health["queued"]:
+            reasons.append("pending_queue_at_close" if "captureHealthAtClose" in report
+                           else "pending_queue_at_checkpoint")
+        # A zero-loss close marker is not sufficient when records were removed
+        # or truncated after the writer closed. Compare the writer's durable
+        # count with both the readable count and final sequence number.
+        if (health["written"] != len(rows)
+                or (rows and rows[-1]["sequence"] != health["written"])):
+            reasons.append("closed_record_count_mismatch")
     starts = {
         row["spanId"]
         for row in rows

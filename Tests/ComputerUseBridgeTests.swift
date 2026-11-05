@@ -70,6 +70,13 @@ final class ComputerUseBridgeTests: XCTestCase {
         let native = ComputerUseInstallation.configuration(root: directory, environment: environment)
         XCTAssertEqual(native.arguments, ["/private/runtime/upstream/bootstrap.py", "--profile", "/private/runtime/upstream/connection.json"])
         XCTAssertEqual(native.environment, ["HOME": "/Users/fixture", "PATH": "/usr/bin"])
+        let checkpoint = ComputerUseInstallation.configuration(root: directory,
+            environment: environment.merging(["COMPANION_CUA_DIAGNOSTIC_CHECKPOINT": "1"]) { _, proposed in proposed })
+        XCTAssertEqual(checkpoint.environment["COMPANION_CUA_DIAGNOSTIC_CHECKPOINT"], "1")
+        XCTAssertNil(checkpoint.environment["COMPANION_CUA_PROFILE"])
+        let invalidCheckpoint = ComputerUseInstallation.configuration(root: directory,
+            environment: ["COMPANION_CUA_DIAGNOSTIC_CHECKPOINT": "enabled", "TOKEN": "private"])
+        XCTAssertTrue(invalidCheckpoint.environment.isEmpty)
     }
 
     func testTrustedCorrelationIsOutOfBandAndNestedAcrossAdmissionTransportAndCleanup() async throws {

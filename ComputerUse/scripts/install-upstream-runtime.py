@@ -46,7 +46,7 @@ def freeze(source, stage):
     shutil.copy2(source / "scripts/upstream-bootstrap.py", stage / "bootstrap.py")
 
 
-def install(base, node, driver, selected=None, source=ROOT):
+def install(base, node, driver, selected=None, source=ROOT, diagnostic_checkpoint=False):
     base = BOOT.absolute(str(base))
     node = BOOT.absolute(str(node)).resolve()
     driver = BOOT.absolute(str(driver)).resolve()
@@ -101,6 +101,8 @@ def install(base, node, driver, selected=None, source=ROOT):
             if selected is None
             else sorted(set(selected)),
         )
+        if diagnostic_checkpoint is True:
+            profile["diagnosticCheckpoint"] = True
         # Preserve only the upstream native socket. Browser integrations are research-only.
         if "upstreamSocket" in old:
             profile["upstreamSocket"] = old["upstreamSocket"]
@@ -141,11 +143,14 @@ def main():
     parser.add_argument("--node", required=True)
     parser.add_argument("--driver", required=True)
     parser.add_argument("--select-app", action="append", default=None)
+    parser.add_argument("--diagnostic-checkpoint", action="store_true",
+                        help="Opt in to bounded P2 diagnostic checkpoints on get_status; disabled by default")
     args = parser.parse_args()
     print(
         json.dumps(
             install(
-                Path(args.root), Path(args.node), Path(args.driver), args.select_app
+                Path(args.root), Path(args.node), Path(args.driver), args.select_app,
+                diagnostic_checkpoint=args.diagnostic_checkpoint
             )
         )
     )

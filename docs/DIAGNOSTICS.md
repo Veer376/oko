@@ -37,7 +37,7 @@ monotonic latency measurement; stage durations are never added together.
 ```sh
 python3 scripts/computer-use-timeline.py \
   --interaction INTERACTION_UUID \
-  --backend-directory "$HOME/Library/Application Support/CompanionComputerUse/diagnostics"
+  --backend-directory "$HOME/Library/Application Support/CompanionComputerUse/upstream-native/diagnostics"
 ```
 
 This is a bounded snapshot: app CLI pagination, backend journal omissions,
@@ -61,6 +61,147 @@ JSONL record:
 ```sh
 python3 scripts/evaluate-reliability.py --input /private/path/to/evaluation-results.jsonl
 ```
+
+### P2 integrated evidence and diagnosis (review worktree)
+
+The scorecard can now join **existing** independent verification rows with the
+bounded timeline, preserving both evidence types independently:
+
+```sh
+python3 scripts/evaluate-reliability.py \
+  --input /private/path/to/evaluation-results.jsonl \
+  --backend-directory "$HOME/Library/Application Support/CompanionComputerUse/upstream-native/diagnostics"
+```
+
+The backend directory above is for the currently installed `upstream` runtime;
+confirm its actual `home` in the installed `connection.json` after a release
+change. The older top-level `CompanionComputerUse/diagnostics` directory can
+contain unrelated or stale records and falsely suggest an unpaired tool.
+Alternatively, save each read-only `computer-use-timeline.py` JSON result as
+`INTERACTION_UUID.json` and use `--timeline-directory PRIVATE_DIRECTORY`.
+For newly gathered joined evaluations, the live reader requests the compact
+`computer-use-timeline.py --evaluation-view` projection automatically. This
+retains paired tool IDs, native receipt categories, bounded elapsed/duration
+measurements, and all source-loss/capture-health indicators while omitting
+duplicate event chronology and unrelated event metadata. It **does not**
+make an actively written backend journal with no closed capture-health marker
+complete. Prior stored snapshots are not silently repaired.
+
+If an interaction contains both completed and refused native operations,
+neither receipt describes the entire interaction. When the independently
+checked effect has no attributed tool-call ID, a joined delivery discrepancy
+is `inconclusive` (`unattributed_mixed_native_operations`), not a confirmed
+failure or a pass. The original unjoined classification is retained on that
+row, and genuine independent postcondition failures remain failed.
+
+**Outcome precedence:** given independently captured state and valid trial
+preconditions, a verified wrong postcondition is `failed` even when native
+delivery is `unknown`. A matching independent observation with unknown delivery
+remains `inconclusive`. Neither state gaps nor unverified focus preconditions
+are converted into confirmed native failures.
+
+For focus-sensitive signed-GUI trials, include independent Boolean `preconditions`
+in the evaluation row, e.g. `fixture.foreground_stable` expected `true`,
+observed from a separate target/foreground oracle. The `source` must match
+the environment (`signed_app_state` for signed GUI or `fixture_oracle` for
+native fixture). An observed false precondition is `inconclusive` rather than
+a measured native-driver failure. Missing evidence is also inconclusive.
+The evaluator does **not** collect foreground state itself; an acceptance
+harness must record it before/during/after the trial. Historical trials without
+that observation are left unchanged.
+
+### Closed-run evidence integrity (November 3 P2 continuation)
+
+The Computer Use backend reader now requires **all five valid close-health
+counters** (`queued`, `written`, `dropped`, `writeErrors`, `retentionErrors`)
+instead of implicitly treating absent loss counters as zero. When a close
+marker is present, its recorded `written` count must agree with both readable
+records and their final sequence number. A marker with remaining queued work
+is incomplete. The bounded, read-only inspector reports
+`close_health_incomplete`, `closed_record_count_mismatch` or
+`pending_queue_at_close`, as applicable. A missing marker remains
+`open_capture_or_health_unavailable`; an active journal is **not** certified
+by this change. These checks do not touch the installed backend process.
+
+The integrated evaluator also exposes `captureGapReasons`: allowlisted source
+health/selection reasons counted **once per distinct interaction UUID**,
+separately from pass/fail and trace coverage. Unrecognized or user-supplied
+text is never copied into the summary. Node and app durations may be
+fractional milliseconds; finite nonnegative values are retained, but invalid
+or non-finite values are omitted. Latency percentiles are still withheld for
+incomplete traces. The deterministic sealed-journal integration fixture proves
+the positive read -> timeline -> independent scorecard path and verifies that
+removing one previously written event invalidates it. It does **not** prove
+complete capture from the running installed driver.
+
+The disposable native fixture can also publish sampled foreground ownership
+(`foregroundOwned`, `foregroundTransitionCount`,
+`externalForegroundSampleCount`) without foreign application identity. The
+native background-window acceptance runner attaches an independent Boolean
+`fixture.foreground_stable` precondition to its scorecard row. This catches
+observed desktop interruptions, **not** every possible sub-100 ms switch;
+missing fields from an older fixture become an unverified precondition.
+
+### Opt-in live backend capture boundary
+
+The native Computer Use backend does not need to exit solely for a P2 trace
+snapshot. Starting **the test backend** with
+`COMPANION_CUA_DIAGNOSTIC_CHECKPOINT=1` enables an opt-in bounded checkpoint
+after the `get_status` tool's terminal diagnostic event. The writer flushes
+its queue and publishes private `checkpoint.json` containing only health
+counters and SHA-256 hashes/byte lengths of the selected journal prefixes.
+It does not persist new input contents or grant desktop privileges.
+
+The read-only `ComputerUse/scripts/diagnostics.py` inspector validates every
+prefix against a private regular file opened with `O_NOFOLLOW`; records beyond
+the checkpoint are excluded. A missing marker, bad checksum, partial health,
+sequence gap, dropped events, changed/rotated prefix or unreadable source
+means **incomplete**, never a claimed lossless observation. A finalized
+`closed.json` still takes precedence. This is a bounded **backend-only**
+source health improvement; Companion's own signed-app capture health must
+also be current and independently valid for a complete joined trace.
+
+The checkpoint is disabled unless the backend was explicitly launched with
+the opt-in environment value. It is not retroactively applied to an installed
+runtime and does not require restarting the user's running native driver.
+
+For an opt-in backend, `get_status` also returns `diagnostics.runId` (a UUID,
+not an authorization token). Capture this exact run ID alongside the real
+Companion interaction UUID. `computer-use-timeline.py --backend-run <UUID>`
+passes the exact run to the read-only backend inspector. Equivalently, a
+source-owned evaluation JSONL row may contain `backendRunID`; the live-join
+evaluator validates it and selects only that run. This prevents unrelated
+older, open journals from contaminating the *new* run's completeness result.
+Without a verified run selector, the inspector deliberately retains its
+conservative all-runs completeness policy. A run ID must never be guessed
+from the wall clock or association with another process.
+
+For a join, each independent JSONL row includes the original `interactionID`
+UUID and, where available, `toolCallID` UUID. Source-independent verdicts remain
+`passed`, `failed` or `inconclusive`; the parallel `traceCoverage` reports
+`complete`, `incomplete` or `missing` with a reason. Paired app/backend events
+do **not** verify a desktop effect. Interactions without CUA correlation do
+not become successes merely because an app emitted Codex events. The output's
+per-event p50/p95 is computed from **process-local** durations on complete
+bounded traces; samples under 20 are flagged and stages are never summed to
+invent an end-to-end measurement. A current runtime-profile release is not a
+historical per-run binary attestation. The join never invokes native input,
+turns on content capture, or loads screenshots/prompts.
+
+The optional native fixture acceptance runner now saves a private
+`evaluation-results.jsonl` beside its report when actually executed. Only
+separately read AppKit oracle state enters its numerical/boolean assertions;
+unknown effects after Stop remain `inconclusive`, and runner-only / tool-receipt
+checks are not upgraded to independent task verification. These rows use
+`environment: deterministic_fixture` because a signed *driver* is not a signed
+*Companion GUI*. Its `configured_…` build label fingerprints the requested
+executable, not the running daemon's provenance. Those fixture rows have no
+Companion `interactionID` and therefore intentionally produce **missing**
+cross-process trace coverage in integrated mode.
+
+See [COMPUTER_USE_P2_EVALUATION.md](COMPUTER_USE_P2_EVALUATION.md) for the
+scenario matrix and acceptance criteria. Existing P0/P1 acceptance remains a
+separate historical result; do not reuse it as an invented P2 sample.
 
 Each line is an object with `schemaVersion: 1`, a safe `scenarioID`, `buildID`,
 `environment` (`deterministic_fixture` or `signed_app`), boolean

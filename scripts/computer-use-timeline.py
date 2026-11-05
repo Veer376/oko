@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import os
 import re
 import stat
@@ -102,6 +103,7 @@ def join_reports(
     tool=None,
     runtime_profile=None,
     max_bytes=65536,
+    evaluation_view=False,
 ):
     """Inputs come from allowlisting inspectors, not raw diagnostic files."""
     interaction = identifier(interaction)
@@ -276,7 +278,35 @@ def join_reports(
         except ValueError:
             pass
     report["analysis"] = summarize(report)
-    report["chronology"] = chronology(report)
+    if evaluation_view:
+        # Evaluation needs correlation, receipt classifications and same-process
+        # durations, not duplicate chronology or verbose per-event metadata.
+        # Preserve source-reader incompleteness and capture-health indicators;
+        # projection alone is not proof of a lossless source journal.
+        def valid_duration(value):
+            return (type(value) in (int, float) and math.isfinite(value)
+                    and 0 <= value <= 86_400_000)
+
+        def projected_app(row):
+            result = {"event": row.get("event")}
+            details = row.get("details")
+            if isinstance(details, dict) and valid_duration(details.get("durationMS")):
+                result["details"] = {"durationMS": details["durationMS"]}
+            return result
+
+        def projected_backend(row):
+            result = {key: row[key] for key in ("event", "outcome") if key in row}
+            if valid_duration(row.get("elapsedMs")):
+                result["elapsedMs"] = row["elapsedMs"]
+            return result
+
+        report["interactionEvents"] = [projected_app(row) for row in general]
+        for entry in tools:
+            entry["appEvents"] = [projected_app(row) for row in entry["appEvents"]]
+            entry["backendEvents"] = [projected_backend(row) for row in entry["backendEvents"]]
+        report["evaluationProjection"] = "allowlisted_events_v1"
+    else:
+        report["chronology"] = chronology(report)
 
     def size():
         return len(json.dumps(report, separators=(",", ":")).encode())
@@ -296,7 +326,8 @@ def join_reports(
             reasons.append("output_byte_limit")
         report["incomplete"] = True
         report["analysis"] = summarize(report)
-        report["chronology"] = chronology(report)
+        if not evaluation_view:
+            report["chronology"] = chronology(report)
     return report
 
 
@@ -311,6 +342,7 @@ def main():
         / "Library/Application Support/MacVoiceCompanion/Diagnostics",
     )
     parser.add_argument("--backend-directory", type=Path, required=True)
+    parser.add_argument("--backend-run", help="Exact backend diagnostic run UUID, observed from its status; avoids unrelated historical runs")
     parser.add_argument(
         "--runtime-profile",
         type=Path,
@@ -318,10 +350,13 @@ def main():
         / "Library/Application Support/CompanionComputerUse/installed/upstream/connection.json",
     )
     parser.add_argument("--max-bytes", type=int, default=65536)
+    parser.add_argument("--evaluation-view", action="store_true",
+                        help="Emit compact allowlisted events for independent scorecards")
     args = parser.parse_args()
     try:
         interaction = identifier(args.interaction)
         tool = identifier(args.tool_call) if args.tool_call else None
+        backend_run = identifier(args.backend_run) if args.backend_run else None
         if not 4096 <= args.max_bytes <= 65536:
             raise ValueError("invalid output bound")
         app_command = [
@@ -348,6 +383,8 @@ def main():
             "--limit",
             "400",
         ]
+        if backend_run:
+            backend_command += ["--run", backend_run]
         if tool:
             app_command += ["--tool", tool]
             backend_command += ["--tool-call", tool]
@@ -366,6 +403,7 @@ def main():
             tool=tool,
             runtime_profile=runtime_profile_snapshot(args.runtime_profile),
             max_bytes=args.max_bytes,
+            evaluation_view=args.evaluation_view,
         )
         print(json.dumps(report, separators=(",", ":")))
     except ValueError:

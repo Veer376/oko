@@ -107,6 +107,66 @@ test('sanitizes every payload, owns correlation, flushes, closes once and refuse
   assert.equal(journal.health().dropped, 2);
 });
 
+test('opt-in live checkpoint authenticates the captured prefix without requiring process exit', async (t) => {
+  const dir = await base(t),
+    journal = new DiagnosticJournal(dir, identity);
+  journal.record(event);
+  journal.record({ ...event, outcome: 'completed' });
+  assert.equal(await journal.checkpoint(), true);
+  const inspect = () =>
+    spawnSync(
+      'python3',
+      ['scripts/diagnostics.py', '--directory', dir, 'inspect', '--run', journal.health().runId],
+      { encoding: 'utf8' },
+    );
+  let out = inspect();
+  assert.equal(out.status, 0, out.stderr);
+  let result = JSON.parse(out.stdout);
+  assert.equal(result.incomplete, false);
+  assert.equal(result.events, 2);
+  assert.equal(result.captureHealthAtCheckpoint.written, 2);
+  journal.record(event);
+  await journal.flush();
+  // Events appended after the barrier may not be used as capture evidence.
+  out = inspect();
+  assert.equal(out.status, 0, out.stderr);
+  result = JSON.parse(out.stdout);
+  assert.equal(result.incomplete, false);
+  assert.equal(result.events, 2);
+  const log = join(journal.directory, 'events.jsonl');
+  const contents = await readFile(log, 'utf8');
+  await writeFile(log, contents.replace('provider_error', 'provider_errxr'));
+  out = inspect();
+  assert.equal(out.status, 0, out.stderr);
+  result = JSON.parse(out.stdout);
+  assert.equal(result.incomplete, true);
+  assert.ok(result.incompleteReasons.includes('checkpoint_invalid'));
+  assert.equal(result.captureHealthAtCheckpoint, undefined);
+  await journal.close();
+});
+
+test('checkpoint rejects symlink metadata and never certifies incomplete post-rotation runs', async (t) => {
+  const dir = await base(t),
+    journal = new DiagnosticJournal(dir, identity, { maxBytes: 800 });
+  for (let n = 0; n < 12; n++) {
+    journal.record(event);
+    await journal.flush();
+  }
+  assert.equal(await journal.checkpoint(), false, 'older discarded events cannot be certified');
+  const outside = join(dir, 'outside');
+  await writeFile(outside, 'NOT DIAGNOSTIC DATA');
+  await symlink(outside, join(journal.directory, 'checkpoint.json'));
+  const inspect = spawnSync(
+    'python3',
+    ['scripts/diagnostics.py', '--directory', dir, 'inspect', '--run', journal.health().runId],
+    { encoding: 'utf8' },
+  );
+  assert.equal(inspect.status, 0, inspect.stderr);
+  assert.equal(JSON.parse(inspect.stdout).incomplete, true);
+  assert.ok(!inspect.stdout.includes('NOT DIAGNOSTIC DATA'));
+  await journal.close();
+});
+
 test('bounded synchronous bursts drop overflow without throwing or unbounded tasks', async (t) => {
   const journal = new DiagnosticJournal(await base(t), identity, { maxQueue: 2 });
   for (let i = 0; i < 20; i++) journal.record(event);
@@ -456,7 +516,7 @@ test('CLI counts recurring correlated failures once per operation and separately
   assert.deepEqual(Object.values(report.failureGroups[0].runs), [2, 2]);
 });
 
-test('CLI close health permits only bounded counters and never follows marker symlinks', async (t) => {
+test('CLI refuses partial close health and never follows marker symlinks', async (t) => {
   const dir = await base(t),
     journal = new DiagnosticJournal(dir, identity);
   journal.record(event);
@@ -485,7 +545,10 @@ test('CLI close health permits only bounded counters and never follows marker sy
   let out = inspect();
   assert.equal(out.status, 0, out.stderr);
   assert.ok(!out.stdout.includes('PRIVATE'));
-  assert.deepEqual(JSON.parse(out.stdout).captureHealthAtClose, { queued: 0, written: 1 });
+  // A partial marker is not evidence of a lossless journal. Its valid subset
+  // may not silently stand in for omitted or malformed loss counters.
+  assert.equal(JSON.parse(out.stdout).captureHealthAtClose, undefined);
+  assert.ok(JSON.parse(out.stdout).incompleteReasons.includes('close_health_incomplete'));
   const outside = join(dir, 'outside');
   await writeFile(outside, 'PRIVATE');
   await rm(marker);

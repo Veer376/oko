@@ -109,6 +109,42 @@ class ComputerUseTimelineTests(unittest.TestCase):
         self.assertTrue(call["backendEvents"][0]["late"])
         self.assertNotIn("foreign", json.dumps(report))
 
+    def testEvaluationViewKeepsFullAllowlistedEventsWithoutByteLimitLoss(self):
+        app, backend = self.app(), self.backend()
+        app_event = dict(app["records"][0])
+        app_event["details"] = {"durationMS": 9, "privateText": "NEVER LEAK" * 160}
+        app["records"] = [app_event] * 140
+        backend_event = dict(backend["records"][0])
+        backend_event["unneededMetadata"] = "NEVER LEAK" * 160
+        backend["records"] = [backend_event] * 140
+        original = timeline.join_reports(
+            self.interaction, app, backend, app_status=self.status())
+        compact = timeline.join_reports(
+            self.interaction, app, backend, app_status=self.status(),
+            evaluation_view=True)
+        self.assertGreater(original["outputOmittedEvents"], 0)
+        self.assertFalse(compact["incomplete"])
+        self.assertEqual(compact["outputOmittedEvents"], 0)
+        self.assertEqual(compact["evaluationProjection"], "allowlisted_events_v1")
+        self.assertNotIn("chronology", compact)
+        self.assertEqual(len(compact["tools"][0]["appEvents"]), 140)
+        self.assertEqual(len(compact["tools"][0]["backendEvents"]), 140)
+        self.assertEqual(compact["tools"][0]["appEvents"][0]["details"],
+                         {"durationMS": 9})
+        self.assertNotIn("NEVER LEAK", json.dumps(compact))
+        self.assertLessEqual(len(json.dumps(compact, separators=(",", ":")).encode()),
+                             65536)
+
+        # Compression is not a health waiver: source-reader gaps still fail
+        # coverage despite having a complete compact result under the cap.
+        backend["selectionIncomplete"] = True
+        incomplete = timeline.join_reports(
+            self.interaction, app, backend, app_status=self.status(),
+            evaluation_view=True)
+        self.assertTrue(incomplete["incomplete"])
+        self.assertIn("backend_capture_or_selection_incomplete",
+                      incomplete["incompleteReasons"])
+
     def testUnavailableAndTruncatedEvidenceRemainExplicit(self):
         app = self.app()
         app.update(

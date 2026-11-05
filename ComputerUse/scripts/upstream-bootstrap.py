@@ -107,6 +107,10 @@ def verify_fork_driver(path):
 
 
 def validate(profile):
+    # Capture checkpoints are metadata-only and opt-in per private profile;
+    # a string or inherited environment value is not authority to enable one.
+    if "diagnosticCheckpoint" in profile and type(profile["diagnosticCheckpoint"]) is not bool:
+        raise BootstrapFailure("Invalid diagnostic checkpoint setting")
     runtime = absolute(profile["runtime"])
     metadata = runtime.lstat()
     if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid():
@@ -218,6 +222,8 @@ def environment(profile, inherited, boot):
         CUA_DRIVER_RS_TELEMETRY_ENABLED="0",
         CUA_DRIVER_RS_UPDATE_CHECK="false",
     )
+    if profile.get("diagnosticCheckpoint") is True:
+        env["COMPANION_CUA_DIAGNOSTIC_CHECKPOINT"] = "1"
     if "upstreamSocket" in profile:
         env["COMPANION_CUA_UPSTREAM_SOCKET"] = profile["upstreamSocket"]
     return env

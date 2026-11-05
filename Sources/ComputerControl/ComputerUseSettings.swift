@@ -65,7 +65,10 @@ enum ComputerUseInstallation {
         let directory = root.appendingPathComponent("upstream")
         return .init(executable: URL(fileURLWithPath: "/usr/bin/python3"),
               arguments: [directory.appendingPathComponent("bootstrap.py").path, "--profile", directory.appendingPathComponent("connection.json").path],
-              environment: environment.filter { ["HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG"].contains($0.key) },
+              environment: environment.filter {
+                  ["HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG"].contains($0.key)
+                      || ($0.key == "COMPANION_CUA_DIAGNOSTIC_CHECKPOINT" && $0.value == "1")
+              },
               profileURL: directory.appendingPathComponent("connection.json"))
     }
     static func selectedApps() -> [String] {

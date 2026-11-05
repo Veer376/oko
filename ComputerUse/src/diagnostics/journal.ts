@@ -11,7 +11,7 @@ import {
   rm,
   type FileHandle,
 } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { methodNames, type NativeMethod } from '../native/contract.js';
 
@@ -583,6 +583,69 @@ export class DiagnosticJournal {
   async flush(): Promise<void> {
     await this.ready;
     while (this.draining) await this.draining;
+  }
+  /** Opt-in, bounded read-only-evaluation barrier while the host remains alive.
+   * The separate inspector must authenticate every file prefix before treating
+   * this as a complete capture. This never grants input authority. */
+  async checkpoint(): Promise<boolean> {
+    let temporary: string | undefined;
+    try {
+      await this.flush();
+      if (this.closed || this.disabled || this.queue.length || !this.ownedLease) return false;
+      await this.file?.sync();
+      const health = this.health();
+      const files: { name: string; bytes: number; sha256: string }[] = [];
+      let remaining = health.written;
+      for (const name of ['previous.jsonl', 'events.jsonl']) {
+        const path = join(this.directory, name);
+        let data: Buffer;
+        try {
+          const source = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+          try {
+            const info = await source.stat();
+            if (!info.isFile() || info.size > this.maxBytes) return false;
+            data = await source.readFile();
+            if (data.byteLength > this.maxBytes) return false;
+          } finally {
+            await source.close();
+          }
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+          return false;
+        }
+        // A concurrent append may extend beyond this barrier. Pin exactly
+        // the first `written` newline-delimited records, not later operations.
+        let bytes = 0;
+        while (remaining > 0) {
+          const newline = data.indexOf(10, bytes);
+          if (newline < 0) break;
+          bytes = newline + 1;
+          remaining--;
+        }
+        files.push({
+          name,
+          bytes,
+          sha256: createHash('sha256').update(data.subarray(0, bytes)).digest('hex'),
+        });
+      }
+      if (remaining !== 0) return false;
+      temporary = `checkpoint-${randomUUID()}.tmp`;
+      const marker = await this.create(temporary);
+      try {
+        await marker.writeFile(JSON.stringify({ runId: this.runId, captureHealth: health, files }));
+        await marker.sync();
+      } finally {
+        await marker.close();
+      }
+      await rename(join(this.directory, temporary), join(this.directory, 'checkpoint.json'));
+      temporary = undefined;
+      return true;
+    } catch {
+      this.retentionErrors++;
+      return false;
+    } finally {
+      if (temporary) await unlink(join(this.directory, temporary)).catch(() => {});
+    }
   }
   close(): Promise<void> {
     return (this.closing ??= (async () => {

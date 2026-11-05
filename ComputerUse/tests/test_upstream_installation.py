@@ -112,6 +112,30 @@ class UpstreamInstallTests(unittest.TestCase):
                 with self.assertRaises(BOOT.BootstrapFailure):
                     BOOT.validate(changed)
 
+    def test_diagnostic_checkpoint_requires_explicit_boolean_profile_opt_in(self):
+        base = self.root / "private-checkpoint"
+        baseline = INSTALL.install(base, self.node, self.driver, source=self.source)
+        original = json.loads(Path(baseline["profile"]).read_text())
+        self.assertNotIn("diagnosticCheckpoint", original)
+        injected = BOOT.environment(original, {"HOME": str(self.root),
+            "COMPANION_CUA_DIAGNOSTIC_CHECKPOINT": "1"},
+            "123e4567-e89b-12d3-a456-426614174000")
+        self.assertNotIn("COMPANION_CUA_DIAGNOSTIC_CHECKPOINT", injected)
+        opted = INSTALL.install(base, self.node, self.driver, source=self.source,
+                               diagnostic_checkpoint=True)
+        profile = json.loads(Path(opted["profile"]).read_text())
+        self.assertIs(profile["diagnosticCheckpoint"], True)
+        self.assertEqual(BOOT.validate(profile), Path(profile["runtime"]))
+        enabled = BOOT.environment(profile, {"HOME": str(self.root)},
+            "123e4567-e89b-12d3-a456-426614174000")
+        self.assertEqual(enabled["COMPANION_CUA_DIAGNOSTIC_CHECKPOINT"], "1")
+        for bad in ("1", 1, None, [], {}):
+            with self.subTest(bad=repr(bad)):
+                with self.assertRaises(BOOT.BootstrapFailure):
+                    BOOT.validate({**profile, "diagnosticCheckpoint": bad})
+        restored = INSTALL.install(base, self.node, self.driver, source=self.source)
+        self.assertNotIn("diagnosticCheckpoint", json.loads(Path(restored["profile"]).read_text()))
+
 
 class ForkDriverPolicyTests(unittest.TestCase):
     """Independent production guards; synthetic installer tests mock only macOS binaries."""
