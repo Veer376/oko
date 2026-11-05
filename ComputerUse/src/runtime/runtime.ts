@@ -494,19 +494,30 @@ export class Runtime {
     clearTimeout(active.timer);
     this.active = undefined;
     if (error) active.content.push({ type: 'text', text: error });
-    const outcome = active.unknown ? 'unknown' : isError ? 'failed' : 'completed';
-    const failureOrigin: FailureOrigin | undefined = !isError
+    // A JS catch only handles the rejected promise, not the possibility that
+    // native input already took effect. Swift relies on isError to fail the tool.
+    const caughtUncertainNative = active.unknown && !isError;
+    if (caughtUncertainNative)
+      active.content.push({
+        type: 'text',
+        text: 'Native operation outcome unknown; observe desktop state before retrying.',
+      });
+    const failed = isError || caughtUncertainNative;
+    const outcome = active.unknown ? 'unknown' : failed ? 'failed' : 'completed';
+    const failureOrigin: FailureOrigin | undefined = !failed
       ? undefined
-      : active.revocationReason === 'worker_timeout' || active.revocationReason === 'timeout'
-        ? { kind: 'deadline', stage: 'worker' }
-        : active.revocationReason === 'worker_exit'
-          ? { kind: 'worker_failure', stage: 'worker' }
-          : active.revocationReason && active.revocationReason !== 'evaluation_error'
-            ? { kind: 'unclassified', stage: 'unknown' }
-            : (normalizeFailureOrigin(originFromWorker) ?? {
-                kind: 'unclassified',
-                stage: 'unknown',
-              });
+      : caughtUncertainNative
+        ? { kind: 'native_uncertain', stage: 'native' }
+        : active.revocationReason === 'worker_timeout' || active.revocationReason === 'timeout'
+          ? { kind: 'deadline', stage: 'worker' }
+          : active.revocationReason === 'worker_exit'
+            ? { kind: 'worker_failure', stage: 'worker' }
+            : active.revocationReason && active.revocationReason !== 'evaluation_error'
+              ? { kind: 'unclassified', stage: 'unknown' }
+              : (normalizeFailureOrigin(originFromWorker) ?? {
+                  kind: 'unclassified',
+                  stage: 'unknown',
+                });
     this.diagnostics?.record({
       ...active.trace,
       event: 'execution_end',
@@ -518,13 +529,15 @@ export class Runtime {
       ...(failureOrigin ? { failureOrigin } : {}),
       ...(active.revocationReason
         ? { reason: active.revocationReason }
-        : isError
-          ? { reason: 'evaluation_error' as const }
-          : {}),
+        : caughtUncertainNative
+          ? { reason: 'provider_error' as const }
+          : failed
+            ? { reason: 'evaluation_error' as const }
+            : {}),
     });
     const delivered = active.nativeCalls.some((call) => call.outcome === 'completed');
     const delivery = active.unknown ? 'unknown' : delivered ? 'dispatched' : 'not_dispatched';
-    const failure = isError
+    const failure = failed
       ? ({
           ...(active.failure ??
             controlFailure(
@@ -544,7 +557,7 @@ export class Runtime {
       : undefined;
     active.resolve({
       content: active.content,
-      isError: isError || undefined,
+      isError: failed || undefined,
       structuredContent: {
         ...(failure ? { error: failure } : {}),
         ...(failureOrigin ? { failureOrigin } : {}),

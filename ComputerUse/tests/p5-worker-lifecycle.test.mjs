@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { Runtime } from '../dist/runtime/runtime.js';
+import { NoDispatchError } from '../dist/native/contract.js';
 
 const text = (result) =>
   result.content
@@ -279,4 +280,50 @@ test('P5.3: Stop retires an awaited timer and no scheduled work survives the nex
   assert.equal(text(fresh), 'undefined');
   await new Promise((resolve) => setTimeout(resolve, 220));
   assert.equal(text(await runtime.execute('nodeRepl.write(typeof lateAfterStop)')), 'undefined');
+});
+
+test('P5: a caught uncertain native failure is still a failed tool with unknown delivery', async (t) => {
+  const calls = [];
+  const runtime = fixture(t, {
+    async call(method) {
+      calls.push(method);
+      throw new Error('SYNTHETIC_PROVIDER_MAY_HAVE_DISPATCHED');
+    },
+  });
+  const result = await runtime.execute(
+    'try { await cua.computer.type_text({app:"fixture",text:"synthetic"}) } catch { nodeRepl.write("caught") }',
+    1000,
+  );
+  assert.deepEqual(calls, ['type_text']);
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent.outcome, 'unknown');
+  assert.equal(result.structuredContent.error.code, 'execution_failed');
+  assert.equal(result.structuredContent.error.phase, 'dispatch');
+  assert.equal(result.structuredContent.error.delivery, 'unknown');
+  assert.deepEqual(result.structuredContent.failureOrigin, {
+    kind: 'native_uncertain',
+    stage: 'native',
+  });
+  assert.match(text(result), /unknown|uncertain/i);
+  assert.equal(text(result).includes('SYNTHETIC_PROVIDER_MAY_HAVE_DISPATCHED'), false);
+});
+
+test('P5: a caught confirmed no-dispatch refusal can still be handled successfully by JS', async (t) => {
+  const calls = [];
+  const runtime = fixture(t, {
+    async call(method) {
+      calls.push(method);
+      throw new NoDispatchError('SYNTHETIC_REFUSED_BEFORE_DISPATCH');
+    },
+  });
+  const result = await runtime.execute(
+    'try { await cua.computer.type_text({app:"fixture",text:"synthetic"}) } catch { nodeRepl.write("handled refusal") }',
+    1000,
+  );
+  assert.deepEqual(calls, ['type_text']);
+  assert.equal(result.isError, undefined);
+  assert.equal(result.structuredContent.outcome, 'completed');
+  assert.equal(result.structuredContent.error, undefined);
+  assert.equal(result.structuredContent.failures[0].delivery, 'not_dispatched');
+  assert.equal(text(result), 'handled refusal');
 });
