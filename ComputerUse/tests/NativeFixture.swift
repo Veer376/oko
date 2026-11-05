@@ -530,6 +530,11 @@ final class NativeFixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate 
     private var timer: Timer?
     private var lastCommand = ""
     private var blocked = false
+    // Oracle-only foreground sampling. No foreign app identities, titles, or
+    // window contents are retained. Every state publish is one sample.
+    private var lastForegroundOwned: Bool?
+    private var foregroundTransitionCount = 0
+    private var externalForegroundSampleCount = 0
     private var clipboardFingerprint: [String: Any] = [:]
     private var clipboardCleanup = "not_requested"
     private var keyEvents: [[String: Any]] = []
@@ -874,6 +879,13 @@ final class NativeFixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate 
     }
     private func publish() {
         let publishedAt = Date().timeIntervalSince1970 * 1000
+        let foregroundOwned = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            == ProcessInfo.processInfo.processIdentifier
+        if let lastForegroundOwned, lastForegroundOwned != foregroundOwned {
+            foregroundTransitionCount += 1
+        }
+        if !foregroundOwned { externalForegroundSampleCount += 1 }
+        lastForegroundOwned = foregroundOwned
         if observeMouse, let scrollView {
             let offset = Double(scrollView.documentVisibleRect.minY)
             if (viewportSamples.last?["scrollY"] as? Double) != offset {
@@ -888,6 +900,9 @@ final class NativeFixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate 
             "clockUptimeMs": ProcessInfo.processInfo.systemUptime * 1000,
             "lastClick": lastClick,
             "lastCommand": lastCommand, "blocked": blocked, "active": NSApplication.shared.isActive,
+            "foregroundOwned": foregroundOwned,
+            "foregroundTransitionCount": foregroundTransitionCount,
+            "externalForegroundSampleCount": externalForegroundSampleCount,
             "clipboardFingerprint": clipboardFingerprint,
             "clipboardCleanup": clipboardCleanup, "keyEvents": keyEvents, "keyEventCount": keyEventCount,
             "keyEventsDropped": keyEventsDropped,

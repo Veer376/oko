@@ -87,6 +87,11 @@ for line in sys.stdin:
         if 'notify-account-on-initialize' in sys.argv:
             send({'method': 'account/updated', 'params': {}})
     elif method == 'account/read':
+        if ('notify-account-during-read-once' in sys.argv and
+                sum(r['method'] == 'account/read' for r in request_log) == 1):
+            send({'method': 'account/updated', 'params': {}})
+        if 'notify-account-during-read-always' in sys.argv:
+            send({'method': 'account/updated', 'params': {}})
         reply(request, {'account': {'type': 'chatgpt', 'email': 'fixture@example.test', 'planType': 'plus'} if signed_in else None, 'requiresOpenaiAuth': True})
     elif method == 'account/rateLimits/read':
         reply(request, {'rateLimits': {'planType': 'plus', 'primary': {'usedPercent': 25, 'windowDurationMins': 300, 'resetsAt': 1800000000},

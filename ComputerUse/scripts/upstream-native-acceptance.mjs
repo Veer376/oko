@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { HostTestTransport } from './lib/host-test-transport.mjs';
+import { createFixtureEvidence, sampledForegroundPrecondition } from './lib/fixture-evidence.mjs';
 if (!process.argv.includes('--run'))
   throw Error('Use --run with COMPANION_UPSTREAM_ACCEPTANCE_CONFIG for authorized fixture input');
 const config = JSON.parse(await readFile(process.env.COMPANION_UPSTREAM_ACCEPTANCE_CONFIG, 'utf8'));
@@ -40,6 +41,19 @@ const checks = [],
   trace = [];
 let client, transport, run, leased, baseline, failure;
 const home = join(evidence, 'runtime');
+// The configured executable's digest is a label, NOT attestation that a daemon
+// previously listening on config.socket was launched from these same bytes.
+const configuredExecutable =
+  process.env.COMPANION_CUA_UPSTREAM_EXECUTABLE ??
+  '/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local';
+const configuredBuildID =
+  'configured_' +
+  createHash('sha256')
+    .update(await readFile(configuredExecutable))
+    .digest('hex')
+    .slice(0, 20);
+const evaluations = createFixtureEvidence(configuredBuildID);
+const recordOracle = evaluations.record;
 async function connect() {
   transport = new HostTestTransport([join(root, 'dist/server.js')], {
     cwd: root,
@@ -49,10 +63,15 @@ async function connect() {
       TMPDIR: process.env.TMPDIR,
       COMPANION_CUA_HOME: home,
       COMPANION_CUA_NATIVE_PROVIDER: 'upstream',
-      COMPANION_CUA_UPSTREAM_EXECUTABLE:
-        process.env.COMPANION_CUA_UPSTREAM_EXECUTABLE ??
-        '/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local',
+      COMPANION_CUA_UPSTREAM_EXECUTABLE: configuredExecutable,
       COMPANION_CUA_UPSTREAM_SOCKET: config.socket,
+      COMPANION_CUA_SELECTED_APPS: JSON.stringify(['dev.macvoicecompanion.computeruse.fixture']),
+      COMPANION_CUA_DESKTOP_LEASE:
+        process.env.COMPANION_CUA_DESKTOP_LEASE ??
+        join(
+          process.env.HOME,
+          'Library/Application Support/CompanionComputerUse/desktop-control.lock',
+        ),
       COMPANION_CUA_HOST_FD: '3',
     },
   });
@@ -130,6 +149,11 @@ try {
     const changed = await until((s) => s.windows[0].clicks === expected, 'one exact click');
     assert.equal(changed.windows[1].clicks, baseline.windows[1].clicks);
   }
+  const afterFiveClicks = await oracle();
+  recordOracle('native.exact_window_clicks', [
+    ['target_clicks', baseline.windows[0].clicks + 5, afterFiveClicks.windows[0].clicks],
+    ['sibling_clicks', baseline.windows[1].clicks, afterFiveClicks.windows[1].clicks],
+  ]);
   checks.push('five exact-window clicks, sibling counter unchanged');
   await command('focus', { window: 1 });
   await until((s) => s.windows[1].key, 'sibling key window');
@@ -139,6 +163,17 @@ try {
     (s) => s.windows[0].clicks === backgroundBefore.windows[0].clicks + 1,
     'background counter',
   );
+  recordOracle(
+    'native.background_window_target',
+    [
+      ['target_clicks', backgroundBefore.windows[0].clicks + 1, backgroundAfter.windows[0].clicks],
+      ['sibling_clicks', backgroundBefore.windows[1].clicks, backgroundAfter.windows[1].clicks],
+      ['sibling_remains_key', true, backgroundAfter.windows[1].key],
+    ],
+    'completed',
+    'completed',
+    sampledForegroundPrecondition(backgroundBefore, backgroundAfter),
+  );
   assert.equal(backgroundAfter.windows[1].key, true);
   assert.equal(backgroundAfter.windows[1].clicks, backgroundBefore.windows[1].clicks);
   checks.push('pinned background window acts while sibling stays key');
@@ -146,7 +181,12 @@ try {
   const seed = 'Upstream REPL 👋 नमस्ते ' + randomUUID();
   await cell(refresh + 'await app.setValue(field,' + JSON.stringify(seed) + ');', 'set-value');
   await until((s) => s.windows[0].text === seed, 'field value');
-  assert.equal((await oracle()).windows[1].text, baseline.windows[1].text);
+  const afterSetValue = await oracle();
+  assert.equal(afterSetValue.windows[1].text, baseline.windows[1].text);
+  recordOracle('native.unicode_set_value', [
+    ['target_value_matches', true, afterSetValue.windows[0].text === seed],
+    ['sibling_value_unchanged', true, afterSetValue.windows[1].text === baseline.windows[1].text],
+  ]);
   checks.push('Unicode setValue, sibling field unchanged');
   // This operation is deliberately absent from the official binary baseline.
   // The signed Veer376 fork must select exactly the requested text, and the
@@ -156,7 +196,18 @@ try {
     (s) => s.windows[0].selection?.[0] === 9 && s.windows[0].selection?.[1] === 4,
     'fork select_text selected REPL',
   );
-  assert.deepEqual((await oracle()).windows[1].selection, baseline.windows[1].selection);
+  const afterSelectText = await oracle();
+  assert.deepEqual(afterSelectText.windows[1].selection, baseline.windows[1].selection);
+  recordOracle('native.select_text', [
+    ['selection_start_utf16', 9, afterSelectText.windows[0].selection?.[0]],
+    ['selection_length_utf16', 4, afterSelectText.windows[0].selection?.[1]],
+    [
+      'sibling_selection_unchanged',
+      true,
+      JSON.stringify(afterSelectText.windows[1].selection) ===
+        JSON.stringify(baseline.windows[1].selection),
+    ],
+  ]);
   checks.push('fork select_text, exact UTF-16 range, sibling selection unchanged');
   await cell('await app.pressKey("cmd+a");', 'keyboard-select');
   await until((s) => s.windows[0].selection?.[1] === seed.length, 'select-all range');
@@ -165,7 +216,14 @@ try {
   await until((s) => s.windows[0].text === typed, 'typed value');
   const selection = (await oracle()).windows[0].selection;
   await cell('await app.pressKey("Left");', 'keyboard-left');
-  await until((s) => s.windows[0].selection?.[0] === selection[0] - 1, 'left caret');
+  const afterCaret = await until(
+    (s) => s.windows[0].selection?.[0] === selection[0] - 1,
+    'left caret',
+  );
+  recordOracle('native.keyboard_and_caret', [
+    ['typed_value_matches', true, afterCaret.windows[0].text === typed],
+    ['caret_start_utf16', selection[0] - 1, afterCaret.windows[0].selection?.[0]],
+  ]);
   checks.push('native shortcut, Unicode typing and arrow key verified by target');
   const image = await cell(
     'await app.getAXStateAndScreenshot({disableDiffing:true});',
@@ -188,7 +246,14 @@ try {
     true,
   );
   assert.match(text(unsupported), /unsupported_capability/);
-  assert.equal((await oracle()).windows[0].clicks, countBeforeRefusal);
+  const afterRefusal = await oracle();
+  assert.equal(afterRefusal.windows[0].clicks, countBeforeRefusal);
+  recordOracle(
+    'native.unsupported_action_refused',
+    [['target_clicks_unchanged', countBeforeRefusal, afterRefusal.windows[0].clicks]],
+    'refused',
+    'refused',
+  );
   checks.push('unsupported capability refuses explicitly');
   // Target-side stall establishes native work, then host Stop prevents the second action.
   await cell(refresh, 'prepare-stop');
@@ -230,17 +295,37 @@ try {
     'No input after acknowledgement',
   );
   checks.push('host Stop drains admitted native work, fences follow-on input, confirms cleanup');
+  recordOracle(
+    'native.stop_after_dispatch',
+    [
+      [
+        'no_second_click_after_stop',
+        true,
+        afterStop.windows[0].clicks <= beforeStop.windows[0].clicks + 1,
+      ],
+    ],
+    'unknown',
+  ); // Native effect after dispatch is not treated as a verified completion.
   await begin();
   assert.match(
     text(await cell('nodeRepl.write(typeof app+":"+typeof persisted)', 'cleared')),
     /undefined:undefined/,
   );
+  const beforeRecovery = await oracle();
   await cell(
     `var app=await cua.getApp({pid:${config.fixturePid},windowId:${config.fixtureWindow}});` +
       refresh +
       'await app.click(button);',
     'recovery',
   );
+  const afterRecovery = await until(
+    (s) => s.windows[0].clicks === beforeRecovery.windows[0].clicks + 1,
+    'fresh-run independent recovery click',
+  );
+  recordOracle('native.fresh_run_recovery', [
+    ['target_clicks', beforeRecovery.windows[0].clicks + 1, afterRecovery.windows[0].clicks],
+    ['sibling_clicks', beforeRecovery.windows[1].clicks, afterRecovery.windows[1].clicks],
+  ]);
   checks.push('fresh accepted run rebinds and acts after Stop');
   await transport.control('end', { lease: leased, reason: 'turn_end' });
   leased = undefined;
@@ -253,6 +338,9 @@ try {
   await begin();
   assert.match(text(await cell('nodeRepl.write(typeof app)', 'reconnect')), /undefined/);
   assert.equal((await oracle()).windows[0].clicks, prior);
+  recordOracle('native.reconnect_does_not_replay', [
+    ['target_clicks_unchanged', prior, (await oracle()).windows[0].clicks],
+  ]);
   checks.push('MCP process reconnect does not replay input or resurrect variables');
   await transport.control('end', { lease: leased, reason: 'turn_end' });
   leased = undefined;
@@ -306,5 +394,13 @@ try {
     ) + '\n',
   );
   await writeFile(join(evidence, 'trace.json'), JSON.stringify(trace, null, 2) + '\n');
+  await writeFile(
+    join(evidence, 'evaluation-results.jsonl'),
+    evaluations
+      .rows()
+      .map((row) => JSON.stringify(row))
+      .join('\n') + '\n',
+    { mode: 0o600 },
+  );
   console.log(JSON.stringify({ checks, failure, evidence }));
 }

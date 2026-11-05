@@ -68,6 +68,7 @@ targets:
         excludes:
           - "**/__pycache__/**"
           - "**/*.pyc"
+          - "**/*.md"
     dependencies:
       - target: MacVoiceCompanion
     settings:

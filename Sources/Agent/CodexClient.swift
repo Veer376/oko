@@ -156,6 +156,9 @@ actor CodexClient {
     private var readyConnection: UUID?
     private var prepared: Prepared?
     private var preparationRevision = UUID()
+    /// Incremented only for explicit account-change notifications. A newly
+    /// launched app-server can emit one while account/read is still pending.
+    private var accountNotificationRevision: UInt64 = 0
     private var preparation: (id: UUID, key: PreparationKey, task: Task<String, Error>)?
 
     private var opening: Task<Void, Error>?
@@ -556,8 +559,23 @@ actor CodexClient {
     /// cannot poison a simultaneous submission's preparation.
     func prepare(conversation: CodexConversation) async throws -> String {
         guard conversation.runtimeHome == settings.home.path else { throw CodexAgentError.invalidResponse }
-        return try await prepare(conversationID: conversation.id, threadID: conversation.threadID,
-                                 workspace: URL(fileURLWithPath: conversation.workspace))
+        let revision = accountNotificationRevision
+        let workspace = URL(fileURLWithPath: conversation.workspace)
+        do {
+            return try await prepare(conversationID: conversation.id, threadID: conversation.threadID,
+                                     workspace: workspace)
+        } catch {
+            // Only metadata was being prepared; no model turn or native action
+            // has been dispatched. An account-change notification invalidates
+            // the old preparation, so re-read current account state exactly
+            // once. Explicit Stop/close and unrelated failures never retry.
+            guard !Task.isCancelled, epoch != nil,
+                  accountNotificationRevision != revision else { throw error }
+            diagnostics?.emit("preparationRetryAfterAccountNotification", subsystem: .codex,
+                              details: .init(outcome: .started))
+            return try await prepare(conversationID: conversation.id, threadID: conversation.threadID,
+                                     workspace: workspace)
+        }
     }
 
     private func prepare(conversationID: UUID?, threadID: String?, workspace: URL) async throws -> String {
@@ -907,6 +925,14 @@ actor CodexClient {
         }
         if Self.isAuthenticationFailure(params["error"]) || Self.isAuthenticationFailure(params["turn"]["error"]) { invalidatePreparation() }
         if method == "account/updated" || method == "account/login/completed" {
+            accountNotificationRevision &+= 1
+            if preparation != nil {
+                // Fixed metadata only. A startup account notification can
+                // invalidate an in-flight account/read without native input;
+                // distinguish that from the user pressing Stop in P3 traces.
+                diagnostics?.emit("preparationInvalidatedByAccountNotification", subsystem: .codex,
+                    details: .init(outcome: .cancelled))
+            }
             invalidatePreparation()
             if emitsAccountChangeNotifications {
                 await MainActor.run {

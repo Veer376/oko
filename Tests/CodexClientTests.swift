@@ -339,6 +339,31 @@ final class CodexClientTests: XCTestCase {
         await runtime.close()
     }
 
+    func testStartupAccountNotificationRecoversOneMetadataPreparationWithoutReplayingTools() async throws {
+        var config = settings(); config.arguments.append("notify-account-during-read-once")
+        let runtime = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        let thread = try await runtime.prepare(conversation: conversation)
+        XCTAssertEqual(thread, "fixture-thread")
+        let requests = try await runtime.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "account/read" }.count, 2)
+        XCTAssertEqual(requests.filter { $0["method"].string == "thread/start" }.count, 1)
+        XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 0)
+        await runtime.close()
+    }
+
+    func testRepeatedAccountNotificationsDoNotCauseUnboundedPreparationRetries() async throws {
+        var config = settings(); config.arguments.append("notify-account-during-read-always")
+        let runtime = CodexClient(settings: config)
+        let conversation = CodexConversation(runtimeHome: config.home.path, workspace: config.scratch.path)
+        do { _ = try await runtime.prepare(conversation: conversation); XCTFail("Repeated invalidations unexpectedly succeeded") }
+        catch { }
+        let requests = try await runtime.configuration()["requests"].array
+        XCTAssertEqual(requests.filter { $0["method"].string == "account/read" }.count, 2)
+        XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 0)
+        await runtime.close()
+    }
+
     func testUnloadedThreadIsResumedWithoutRepeatingAuthenticationOrModelList() async throws {
         let client = CodexClient(settings: settings())
         let first = try await client.run(prompt: "unload-thread", threadID: nil) { _ in }
