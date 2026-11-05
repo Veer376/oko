@@ -6,6 +6,8 @@
 
 The existing MCP `js` / dynamic `cua_repl_js` uses the supervised persistent worker. Variables, functions and app wrappers survive successful cells in the owning control session. Reset, Stop, timeout, release and process replacement clear bindings. Companion's accepted-run transport still closes between normal turns; conversation-long persistence is deferred.
 
+**P5.2 declaration boundary (November 5, 2026):** Direct program-level `let`/`const`/`var`, named functions/classes and destructuring declarations persist between cells. Explicit anonymous/parenthesized function and class _expressions_ return values without creating bindings. Hoisted function declarations must not move ahead of directive prologues (`"use strict"`). Declaring a persistent binding named `globalThis`, `__cuaInternalLogs`, `__proto__`, `undefined`, `NaN`, `Infinity`, `cua`, `nodeRepl`, or `console` is refused before evaluation; use a different name. Malformed source wrapped in an invalid extra pair of parentheses is **not** silently repaired or executed. Only **direct** program-level declarations are persisted: a `var` introduced solely inside a `for` header or nested block remains scoped to that asynchronous cell and is not retained for the next call. Put a persistent variable at the top level before the loop if its result is needed later. This explicit subset is not full ECMAScript cross-cell lexical-environment emulation.
+
 `UpstreamNativeProvider` maps the native facade to public CuaDriver operations. `UpstreamClient` owns one stdio proxy and named Driver session. The signed Driver owns permissions and effects; the inherited host channel owns turn authority. Shared daemons are never stopped by the adapter.
 
 After `npm run build`, launch `node dist/server.js` with:

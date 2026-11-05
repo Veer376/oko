@@ -1,19 +1,60 @@
 /** Persistent JavaScript cell compilation for the isolated CUA evaluator.
  * Derived from the MIT-licensed async REPL utility previously used by this project.
  */
-import vm from 'node:vm';
 import { parse, type Node } from 'acorn';
 
+// Only top-level persisted declarations pass through this list. Nested lexical
+// variables remain local JavaScript. Global __proto__ has a prototype setter;
+// undefined/NaN/Infinity cannot be assigned; the helpers must remain callable.
+const reservedPersistentBindings = new Set([
+  'globalThis',
+  '__cuaInternalLogs',
+  '__proto__',
+  'undefined',
+  'NaN',
+  'Infinity',
+  'cua',
+  'nodeRepl',
+  'console',
+]);
+
 export function wrapAsync(code: string): string {
-  const trimmed = stripReplWrapper(code);
+  // Never "repair" invalid code by removing outer parentheses: the original
+  // utility did this on parser failure and could turn an invalid parenthesized
+  // native-action statement into a valid, executable action.
+  const trimmed = code.trim();
+  // Prefer the script grammar when it is unambiguously a single declaration.
+  // Parenthesizing a named function/class turns it into an expression, and
+  // `let [name] = rhs` can become the unrelated `let[name] = rhs` assignment.
+  // Both silently discard the persistent binding expected in a REPL.
+  let isDeclaration = false;
   try {
-    // Parse without executing, and allow await in an expression. A plain
-    // Function constructor rejects await and incorrectly treats it as a body.
+    const script = parse(trimmed, {
+      ecmaVersion: 'latest',
+      allowAwaitOutsideFunction: true,
+      allowReturnOutsideFunction: true,
+    });
+    isDeclaration =
+      script.body.length === 1 &&
+      (script.body[0].type === 'VariableDeclaration' ||
+        script.body[0].type === 'FunctionDeclaration' ||
+        script.body[0].type === 'ClassDeclaration');
+  } catch {
+    // Anonymous function expressions and object literals can be valid inside
+    // parentheses even when they are not standalone script declarations.
+  }
+  // Never swallow transformation errors (e.g. reserved helper names).
+  if (isDeclaration) return `(async () => {\n${persistDeclarations(trimmed)}\n})()`;
+  try {
+    // Parse without executing and allow top-level await in an expression.
     parse(`(${trimmed}\n)`, { ecmaVersion: 'latest', allowAwaitOutsideFunction: true });
     return `(async () => (${trimmed}\n))()`;
   } catch {
-    return `(async () => {\n${persistDeclarations(trimmed)}\n})()`;
+    // A cell containing statements cannot fit inside one expression.
   }
+  // Keep transformer failures outside the parser's catch: a refused reserved
+  // binding must fail closed, never fall back to executing it as an expression.
+  return `(async () => {\n${persistDeclarations(trimmed)}\n})()`;
 }
 
 // Async cells need a wrapper, but its lexical scope must not discard the
@@ -29,7 +70,7 @@ function persistDeclarations(code: string): string {
   const pattern = (node: Ast): string => {
     switch (node.type) {
       case 'Identifier':
-        if (['globalThis', '__cuaInternalLogs'].includes(node.name))
+        if (reservedPersistentBindings.has(node.name))
           throw new SyntaxError(`Reserved REPL binding ${node.name}`);
         return `globalThis[${JSON.stringify(node.name)}]`;
       case 'RestElement':
@@ -97,18 +138,17 @@ function persistDeclarations(code: string): string {
   }
   for (const edit of edits.sort((a, b) => b.start - a.start))
     code = code.slice(0, edit.start) + edit.text + code.slice(edit.end);
-  return hoisted.join('\n') + '\n' + code;
-}
 
-function stripReplWrapper(code: string): string {
-  const trimmed = code.replace(/^\s+|\s+$/g, '');
-  if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
-    try {
-      new vm.Script(trimmed);
-      return trimmed;
-    } catch {
-      return trimmed.slice(1, -1);
-    }
+  if (!hoisted.length) return code;
+  // Directive prologues are semantically significant: putting a hoisted
+  // assignment before "use strict" silently turns strict cells into sloppy
+  // cells. Acorn marks the exact leading directive statements (including ASI).
+  // The other edits are all after them, so their original end offsets still
+  // refer to the same positions in the transformed code.
+  let directiveEnd = 0;
+  for (const statement of program.body as Ast[]) {
+    if (statement.type !== 'ExpressionStatement' || typeof statement.directive !== 'string') break;
+    directiveEnd = statement.end;
   }
-  return code;
+  return `${code.slice(0, directiveEnd)}\n${hoisted.join('\n')}\n${code.slice(directiveEnd)}`;
 }
