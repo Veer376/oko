@@ -92,6 +92,14 @@ export class UpstreamNativeProvider implements NativeProvider {
         'Upstream operation failed: ' + code + '; effects may be unknown; observe before retrying',
       );
     }
+    if (tool === 'launch_app')
+      context.recordNativeCall?.({
+        tool,
+        outcome: 'completed',
+        requestedDelivery: 'unspecified',
+        actualDelivery: 'not_applicable',
+        effect: 'unverifiable',
+      });
     return { value, images: (result.content ?? []).filter((part: any) => part.type === 'image') };
   }
   private allowed(bundleId: string): void {

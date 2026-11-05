@@ -3,6 +3,41 @@ import assert from 'node:assert/strict';
 import { UpstreamNativeProvider } from '../dist/native/provider.js';
 import { Runtime } from '../dist/runtime/runtime.js';
 import { NoDispatchError } from '../dist/native/contract.js';
+
+test('P5: launch before window-resolution failure must count as dispatched', async (t) => {
+  const calls = [];
+  const client = {
+    hasTool: () => true,
+    async call(tool) {
+      calls.push(tool);
+      if (tool === 'list_apps')
+        return {
+          structuredContent: {
+            apps: [{ pid: 0, bundle_id: 'test.fixture', name: 'Fixture', running: false }],
+          },
+        };
+      if (tool === 'launch_app') return { structuredContent: { pid: 42 } };
+      if (tool === 'list_windows') return { structuredContent: { windows: [] } };
+      throw new Error('unexpected synthetic operation');
+    },
+    async revoke() {},
+    async close() {},
+  };
+  const provider = new UpstreamNativeProvider(
+    { command: '/unused', selectedApps: ['test.fixture'] },
+    client,
+  );
+  const runtime = new Runtime(provider);
+  t.after(() => runtime.close());
+  const result = await runtime.execute('await cua.getApp("Fixture")', 1000);
+  assert.deepEqual(calls, ['list_apps', 'launch_app', 'list_windows']);
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent.error.delivery, 'dispatched');
+  assert.equal(result.structuredContent.outcome, 'failed');
+  assert.equal(result.structuredContent.nativeCalls.length, 1);
+  assert.equal(result.structuredContent.nativeCalls[0].tool, 'launch_app');
+  assert.equal(result.structuredContent.nativeCalls[0].outcome, 'completed');
+});
 const context = () => ({
   operationId: 'test',
   generation: 0,

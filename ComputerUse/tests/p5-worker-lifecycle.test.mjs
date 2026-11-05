@@ -327,3 +327,61 @@ test('P5: a caught confirmed no-dispatch refusal can still be handled successful
   assert.equal(result.structuredContent.failures[0].delivery, 'not_dispatched');
   assert.equal(text(result), 'handled refusal');
 });
+
+test('P5: missing mutation receipt is unknown even when provider resolves successfully', async (t) => {
+  const methods = [];
+  const runtime = fixture(t, {
+    async call(method) {
+      methods.push(method);
+      // A fulfilled provider promise is not an independently reported delivery receipt.
+      return undefined;
+    },
+  });
+  const result = await runtime.execute(
+    'try { await cua.computer.type_text({app:"fixture",text:"synthetic"}) } catch { nodeRepl.write("caught") }',
+    1000,
+  );
+  assert.deepEqual(methods, ['type_text']);
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent.outcome, 'unknown');
+  assert.equal(result.structuredContent.error.delivery, 'unknown');
+  assert.deepEqual(result.structuredContent.failureOrigin, {
+    kind: 'native_uncertain',
+    stage: 'native',
+  });
+  assert.match(text(result), /receipt|unknown/i);
+});
+
+test('P5: receipt-less observation is not mistaken for native input', async (t) => {
+  const runtime = fixture(t, {
+    async call(method) {
+      assert.equal(method, 'list_apps');
+      return [];
+    },
+  });
+  const result = await runtime.execute('nodeRepl.write(await cua.listApps({emit:false}))', 1000);
+  assert.equal(result.isError, undefined);
+  assert.equal(result.structuredContent.outcome, 'completed');
+  assert.equal(text(result), '[]');
+});
+
+test('P5: an explicit dispatched provider failure is never downgraded to no-dispatch', async (t) => {
+  const { controlFailure } = await import('../dist/shared/control-error.js');
+  const runtime = fixture(t, {
+    async call() {
+      throw controlFailure(
+        'execution_failed',
+        'dispatch',
+        'Synthetic post-dispatch failure',
+        'fresh_observation',
+        'dispatched',
+      );
+    },
+  });
+  const result = await runtime.execute(
+    'await cua.computer.type_text({app:"fixture",text:"synthetic"})',
+  );
+  assert.equal(result.isError, true);
+  assert.equal(result.structuredContent.outcome, 'failed');
+  assert.equal(result.structuredContent.error.delivery, 'dispatched');
+});

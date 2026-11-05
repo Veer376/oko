@@ -16,8 +16,18 @@ function fixture(t, override) {
   const provider = {
     async call(method, args, context) {
       calls.push({ method, args, context });
-      return override
-        ? override(method, args, context)
+      // This fixture simulates successful native delivery for input methods.
+      // Tests for missing receipts use a separate deliberately receipt-less provider.
+      let reported = false;
+      const receiptContext = {
+        ...context,
+        recordNativeCall(record) {
+          reported = true;
+          context.recordNativeCall?.(record);
+        },
+      };
+      const result = override
+        ? await override(method, args, receiptContext)
         : method === 'list_apps'
           ? [{ id: 'fixture' }]
           : method === 'get_app_state'
@@ -28,6 +38,15 @@ function fixture(t, override) {
                 screenshotBytes: png,
               }
             : undefined;
+      if (!reported && !['list_apps', 'list_windows', 'get_app_state'].includes(method))
+        context.recordNativeCall?.({
+          tool: method,
+          outcome: 'completed',
+          requestedDelivery: 'background',
+          actualDelivery: 'background',
+          effect: 'unverifiable',
+        });
+      return result;
     },
   };
   const runtime = new Runtime(provider);

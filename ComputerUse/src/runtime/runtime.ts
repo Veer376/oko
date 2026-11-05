@@ -347,6 +347,10 @@ export class Runtime {
     }
     const operationId = randomUUID();
     const startedAt = performance.now();
+    // A provider promise resolving is not a native delivery receipt. Retain
+    // effects recorded by this operation even if a later lookup refuses.
+    let completedReceipt = false;
+    let unknownReceipt = false;
     const { hostRunID, toolCallID, interactionID, submissionID } = active.trace;
     const correlation = { hostRunID, toolCallID, interactionID, submissionID };
 
@@ -371,6 +375,8 @@ export class Runtime {
         signal: active.signal.signal,
         authorize: active.authorize,
         recordNativeCall: (record: NativeCallRecord) => {
+          if (record.outcome === 'completed') completedReceipt = true;
+          if (record.outcome === 'unknown') unknownReceipt = true;
           // The journal validates this adapter receipt against closed enums;
           // arbitrary provider strings never become diagnostic payloads.
           trace({ event: 'native_receipt', ...record } as DiagnosticEvent);
@@ -381,6 +387,17 @@ export class Runtime {
         recordDiagnostic: trace,
       };
       const value = await this.provider.call(validated.method, validated.args, dispatchContext);
+      if (
+        !['list_apps', 'list_windows', 'get_app_state'].includes(validated.method) &&
+        (!completedReceipt || unknownReceipt)
+      )
+        throw controlFailure(
+          'execution_failed',
+          'dispatch',
+          'Native input finished without an unambiguous completed receipt; effects may be unknown',
+          'fresh_observation',
+          'unknown',
+        );
       trace({
         event: 'native_end',
         method: validated.method,
@@ -393,25 +410,36 @@ export class Runtime {
         respond(undefined, 'Operation outcome unknown after revocation; no retry was attempted');
       } else respond(value);
     } catch (error) {
-      const refusal =
+      const reportedNoDispatch =
         error instanceof NoDispatchError ||
         (error instanceof ControlFailure && error.issue.delivery === 'not_dispatched');
+      const refusal = reportedNoDispatch && !completedReceipt && !unknownReceipt;
+      const delivery =
+        unknownReceipt || (error instanceof ControlFailure && error.issue.delivery === 'unknown')
+          ? 'unknown'
+          : reportedNoDispatch
+            ? completedReceipt
+              ? 'dispatched'
+              : 'not_dispatched'
+            : error instanceof ControlFailure && error.issue.delivery === 'dispatched'
+              ? 'dispatched'
+              : 'unknown';
       const failure =
         error instanceof ControlFailure
-          ? error
+          ? new ControlFailure(error.message, { ...error.issue, delivery })
           : controlFailure(
               'execution_failed',
               'dispatch',
               error instanceof Error ? error.message : String(error),
               'fresh_observation',
-              refusal ? 'not_dispatched' : 'unknown',
+              delivery,
             );
       active.failure = failure.issue;
       if (active.failures.length < 16) active.failures.push(failure.issue);
       trace({
         event: 'native_end',
         method: validated.method,
-        outcome: refusal ? 'refused' : 'unknown',
+        outcome: refusal ? 'refused' : delivery === 'dispatched' ? 'failed' : 'unknown',
         reason: refusal ? 'no_dispatch' : (active.revocationReason ?? 'provider_error'),
         failurePhase: failure.issue.phase,
         cleanup: failure.issue.cleanup,
@@ -419,7 +447,7 @@ export class Runtime {
         correlationID: failure.issue.correlationID,
         elapsedMs: performance.now() - startedAt,
       });
-      if (!refusal) active.unknown = true;
+      if (delivery === 'unknown') active.unknown = true;
       respond(
         undefined,
         `${failure.issue.code}: ${failure.message}. Recovery: ${failure.issue.recovery}; delivery: ${failure.issue.delivery}; reference: ${failure.issue.correlationID}`,
@@ -536,7 +564,11 @@ export class Runtime {
             : {}),
     });
     const delivered = active.nativeCalls.some((call) => call.outcome === 'completed');
-    const delivery = active.unknown ? 'unknown' : delivered ? 'dispatched' : 'not_dispatched';
+    const delivery = active.unknown
+      ? 'unknown'
+      : delivered || active.failure?.delivery === 'dispatched'
+        ? 'dispatched'
+        : 'not_dispatched';
     const failure = failed
       ? ({
           ...(active.failure ??
