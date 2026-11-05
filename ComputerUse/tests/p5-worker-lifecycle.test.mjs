@@ -1,0 +1,282 @@
+/**
+ * P5.3 - real worker subprocess, synthetic provider, no installed app/driver.
+ * We test cross-cell ownership separately from native dispatch certainty.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { Runtime } from '../dist/runtime/runtime.js';
+
+const text = (result) =>
+  result.content
+    .filter((item) => item.type === 'text')
+    .map((item) => item.text)
+    .join('\n');
+
+function fixture(t, provider = { async call() {} }) {
+  const runtime = new Runtime(provider);
+  t.after(() => runtime.close());
+  return runtime;
+}
+
+test('P5.3: delayed timer from a completed cell cannot mutate a later cell', async (t) => {
+  const runtime = fixture(t);
+  const first = await runtime.execute(
+    'setTimeout(() => { globalThis.staleTimerMutation = 1; }, 60); nodeRepl.write("complete")',
+    1000,
+  );
+  assert.equal(first.isError, undefined);
+  assert.equal(text(first), 'complete');
+  await new Promise((resolve) => setTimeout(resolve, 110));
+  const second = await runtime.execute('nodeRepl.write(typeof staleTimerMutation)', 500);
+  assert.equal(second.isError, undefined);
+  assert.equal(text(second), 'undefined');
+});
+
+test('P5.3: pending timer callback exception is a JS failure, not a silent deadline', async (t) => {
+  const runtime = fixture(t);
+  const failed = await runtime.execute(
+    'let shouldReset=1;await new Promise(() => setTimeout(() => { throw new Error("PRIVATE_TIMER_FAILURE") }, 10))',
+    300,
+  );
+  assert.equal(failed.isError, true);
+  assert.equal(failed.structuredContent.outcome, 'failed');
+  assert.deepEqual(failed.structuredContent.failureOrigin, {
+    kind: 'js_exception',
+    stage: 'execute',
+  });
+  assert.equal(failed.structuredContent.error.delivery, 'not_dispatched');
+  assert.match(text(failed), /timer callback/i);
+  assert.equal(text(failed).includes('PRIVATE_TIMER_FAILURE'), false);
+  const next = await runtime.execute('nodeRepl.write(typeof shouldReset)', 500);
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+});
+
+test('P5.3: awaited timer still works; explicitly cleared timer has no effect', async (t) => {
+  const runtime = fixture(t);
+  const completed = await runtime.execute(
+    'let clockFired=false;let handle=setTimeout(()=>{clockFired=true},15);await new Promise(resolve=>setTimeout(resolve,35));nodeRepl.write(clockFired)',
+    1000,
+  );
+  assert.equal(completed.isError, undefined);
+  assert.equal(text(completed), 'true');
+  const cleared = await runtime.execute(
+    'let cleared=0;let token=setTimeout(()=>{cleared++},60);clearTimeout(token);nodeRepl.write("done")',
+    1000,
+  );
+  assert.equal(cleared.isError, undefined);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(text(await runtime.execute('nodeRepl.write(cleared)', 500)), '0');
+});
+
+test('P5.3: an unhandled timer exception during native work is unknown; no replay', async (t) => {
+  let admit;
+  let release;
+  const entered = new Promise((resolve) => (admit = resolve));
+  const native = new Promise((resolve) => (release = resolve));
+  const calls = [];
+  const runtime = fixture(t, {
+    async call(method) {
+      calls.push(method);
+      admit();
+      await native;
+      return [];
+    },
+  });
+  const resultPromise = runtime.execute(
+    'setTimeout(() => { throw Error("PRIVATE_TIMER_WITH_NATIVE") }, 40);await cua.listApps({emit:false})',
+    350,
+  );
+  try {
+    await entered;
+    const failed = await resultPromise;
+    assert.equal(failed.isError, true);
+    assert.deepEqual(failed.structuredContent.failureOrigin, {
+      kind: 'js_exception',
+      stage: 'execute',
+    });
+    assert.equal(failed.structuredContent.outcome, 'unknown');
+    assert.equal(failed.structuredContent.error.delivery, 'unknown');
+    assert.deepEqual(calls, ['list_apps']);
+    const blocked = await runtime.execute('await cua.listApps({emit:false})', 500);
+    assert.equal(blocked.isError, true);
+    assert.deepEqual(calls, ['list_apps']);
+  } finally {
+    release?.();
+  }
+  await runtime.settle();
+  assert.deepEqual(calls, ['list_apps']);
+});
+
+test('P5.3: worker fences same-turn native timers immediately on callback failure', async (t) => {
+  const worker = fork(new URL('../dist/runtime/worker.js', import.meta.url), [], {
+    execArgv: ['--experimental-vm-modules', '--disable-warning=ExperimentalWarning'],
+    stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+  });
+  t.after(() => worker.kill('SIGKILL'));
+  const [ready] = await once(worker, 'message', { signal: AbortSignal.timeout(1500) });
+  assert.equal(ready.kind, 'ready');
+
+  const messages = [];
+  worker.on('message', (message) => messages.push(message));
+  worker.send({
+    kind: 'evaluate',
+    execution: 1,
+    code: 'setTimeout(()=>{throw Error("boom")},0);setTimeout(()=>cua.computer.type_text({app:"handle:fixture",text:"NEVER"}),0);await new Promise(()=>{})',
+    timeoutMs: 1000,
+    moduleDirectories: [],
+  });
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  assert.equal(messages.filter((message) => message.kind === 'timer_exception').length, 1);
+  assert.equal(messages.filter((message) => message.kind === 'rpc').length, 0);
+});
+
+test('P5.3: unhandled rejection cannot hide behind an unrelated unresolved top-level await', async (t) => {
+  const runtime = fixture(t);
+  const failed = await runtime.execute(
+    'let rejectedCellBinding=7;Promise.reject(Error("PRIVATE_UNHANDLED"));await new Promise(()=>{})',
+    350,
+  );
+  assert.equal(failed.isError, true);
+  assert.equal(failed.structuredContent.outcome, 'failed');
+  assert.deepEqual(failed.structuredContent.failureOrigin, {
+    kind: 'js_rejection',
+    stage: 'settle',
+  });
+  assert.equal(failed.structuredContent.error.delivery, 'not_dispatched');
+  assert.equal(text(failed).includes('PRIVATE_UNHANDLED'), false);
+  const next = await runtime.execute('nodeRepl.write(typeof rejectedCellBinding)', 500);
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+});
+
+test('P5.3: stale worker failure messages cannot terminate the next cell', async (t) => {
+  const runtime = fixture(t);
+  const first = await runtime.execute('nodeRepl.write("warm")', 500);
+  assert.equal(first.isError, undefined);
+  const priorId = runtime.sequence;
+  const running = runtime.execute(
+    'let alive=71;await new Promise(resolve=>setTimeout(resolve,65));nodeRepl.write(alive)',
+    500,
+  );
+  await runtime.onMessage(runtime.worker, { kind: 'timer_exception', execution: priorId });
+  await runtime.onMessage(runtime.worker, { kind: 'unhandled_rejection', execution: priorId });
+  await runtime.onMessage(runtime.worker, { kind: 'done', execution: priorId });
+  const result = await running;
+  assert.equal(result.isError, undefined, text(result));
+  assert.equal(text(result), '71');
+});
+
+test('P5.3: worker crash during an awaited timer resets bindings without replay', async (t) => {
+  const calls = [];
+  const runtime = fixture(t, {
+    async call(method) {
+      calls.push(method);
+      return [];
+    },
+  });
+  assert.equal((await runtime.execute('nodeRepl.write("warm")')).isError, undefined);
+  const running = runtime.execute(
+    'let preCrashBinding=13;await new Promise(resolve=>setTimeout(resolve,180))',
+    900,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 35));
+  assert.ok(runtime.worker);
+  runtime.worker.kill('SIGKILL'); // only the isolated synthetic evaluator child
+  const result = await running;
+  assert.equal(result.isError, true);
+  assert.deepEqual(result.structuredContent.failureOrigin, {
+    kind: 'worker_failure',
+    stage: 'worker',
+  });
+  const next = await runtime.execute('nodeRepl.write(typeof preCrashBinding)', 500);
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+  assert.deepEqual(calls, []);
+});
+
+test('P5.3: authorization loss during a running cell cannot be hidden until the deadline', async (t) => {
+  const runtime = fixture(t);
+  await runtime.execute('nodeRepl.write("warm")', 500);
+  let authorized = true;
+  const authorize = () => {
+    if (!authorized) throw new Error('PRIVATE_AUTHORIZATION_DETAIL');
+  };
+  const running = runtime.execute(
+    'let privateOldBinding=19;await new Promise(resolve=>setTimeout(resolve,75));nodeRepl.write("SHOULD_NOT_SURFACE")',
+    450,
+    undefined,
+    authorize,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  authorized = false;
+  const failed = await running;
+  assert.equal(failed.isError, true);
+  assert.equal(failed.structuredContent.error.code, 'authorization_revoked');
+  assert.equal(failed.structuredContent.error.delivery, 'not_dispatched');
+  assert.equal(text(failed).includes('SHOULD_NOT_SURFACE'), false);
+  assert.equal(text(failed).includes('PRIVATE_AUTHORIZATION_DETAIL'), false);
+  authorized = true;
+  const next = await runtime.execute('nodeRepl.write(typeof privateOldBinding)', 500);
+  assert.equal(next.isError, undefined);
+  assert.equal(text(next), 'undefined');
+});
+
+test('P5.3: authorization loss after a completed native input retains its receipt and never retries', async (t) => {
+  const calls = [];
+  let recordDelivery;
+  const delivered = new Promise((resolve) => (recordDelivery = resolve));
+  const runtime = fixture(t, {
+    async call(method, _args, context) {
+      calls.push(method);
+      context.recordNativeCall({
+        tool: 'type_text',
+        outcome: 'completed',
+        requestedDelivery: 'background',
+      });
+      recordDelivery();
+    },
+  });
+  assert.equal((await runtime.execute('nodeRepl.write("warm")')).isError, undefined);
+  let authorized = true;
+  const authorize = () => {
+    if (!authorized) throw Error('PRIVATE_AUTH_AFTER_DELIVERY');
+  };
+  const running = runtime.execute(
+    'await cua.computer.type_text({app:"handle:fixture",text:"SYNTHETIC"}); await new Promise(resolve=>setTimeout(resolve,150))',
+    500,
+    undefined,
+    authorize,
+  );
+  await delivered;
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  authorized = false;
+  const failed = await running;
+  assert.equal(failed.isError, true);
+  assert.equal(failed.structuredContent.error.code, 'authorization_revoked');
+  assert.equal(failed.structuredContent.error.delivery, 'dispatched');
+  assert.equal(failed.structuredContent.nativeCalls.length, 1);
+  assert.deepEqual(calls, ['type_text']);
+  assert.equal(text(failed).includes('PRIVATE_AUTH_AFTER_DELIVERY'), false);
+});
+
+test('P5.3: Stop retires an awaited timer and no scheduled work survives the next kernel', async (t) => {
+  const runtime = fixture(t);
+  assert.equal((await runtime.execute('nodeRepl.write("warm")')).isError, undefined);
+  const running = runtime.execute(
+    'let oldGeneration=1;await new Promise(resolve=>setTimeout(()=>{globalThis.lateAfterStop=1;resolve()},175))',
+    800,
+  );
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  const stopped = await runtime.reset('host_stop');
+  assert.equal(stopped.nativePending, 0);
+  const finished = await running;
+  assert.equal(finished.isError, true);
+  const fresh = await runtime.execute('nodeRepl.write(typeof oldGeneration)', 500);
+  assert.equal(fresh.isError, undefined);
+  assert.equal(text(fresh), 'undefined');
+  await new Promise((resolve) => setTimeout(resolve, 220));
+  assert.equal(text(await runtime.execute('nodeRepl.write(typeof lateAfterStop)')), 'undefined');
+});

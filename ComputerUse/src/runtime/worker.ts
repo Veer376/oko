@@ -18,6 +18,7 @@ const executions = new AsyncLocalStorage<number>();
 let current: number | undefined;
 const unhandledFailures = new Map<number, { message: string; origin?: FailureOrigin }>();
 const failureOrigins = new Map<number, FailureOrigin>();
+const completionReady = new Set<number>();
 function syntaxAccepted(code: string): boolean {
   try {
     parse(code, {
@@ -41,11 +42,22 @@ const errorMessage = (error: unknown): string => {
 // unhandled rejections without attaching handlers that would change JS semantics.
 process.on('unhandledRejection', (error) => {
   const execution = executions.getStore();
-  if (execution !== undefined && execution === current && !unhandledFailures.has(execution))
+  if (execution !== undefined && execution === current && !unhandledFailures.has(execution)) {
     unhandledFailures.set(execution, {
       message: errorMessage(error),
       origin: normalizeFailureOrigin(controls.originOf(error)),
     });
+    if (!completionReady.has(execution)) {
+      // The root cell is still awaiting a promise. Merely recording an
+      // unrelated unhandled rejection would leave it stuck until timeout and
+      // incorrectly label the cause as a deadline. A suspended root cannot be
+      // safely left running after we report failure: fence this kernel now.
+      current = undefined;
+      cancelExecutionTimers(execution);
+      controls.end();
+      send({ kind: 'unhandled_rejection', execution });
+    }
+  }
 });
 let moduleDirectories: string[] = [];
 const modules = new Map<string, vm.Module>();
@@ -58,6 +70,7 @@ const bridge = (raw: unknown): string | undefined => {
     if (typeof raw !== 'string') throw new Error('Bridge requires JSON');
     const payload = JSON.parse(raw);
     if (payload.kind === 'ready_to_complete') {
+      completionReady.add(execution);
       // Node emits unhandledRejection after the microtask queue drains. A host
       // check-phase barrier lets those events arrive before we publish completion.
       setImmediate(() => {
@@ -77,12 +90,14 @@ const bridge = (raw: unknown): string | undefined => {
       send({ kind: 'output', execution, content: imageOutput(Uint8Array.from(payload.bytes)) });
     else if (payload.kind === 'done') {
       const origin = failureOrigins.get(execution);
+      cancelExecutionTimers(execution);
       send({
         ...payload,
         execution,
         ...(payload.error && origin ? { failureOrigin: origin } : {}),
       });
       failureOrigins.delete(execution);
+      completionReady.delete(execution);
       current = undefined;
     } else send({ ...payload, execution });
     return undefined;
@@ -95,6 +110,7 @@ const initialize = vm.compileFunction(`return (__send)=>{${facadeFactory}}`, [],
 })();
 const controls = initialize(bridge) as {
   begin(id: number): void;
+  end(): void;
   complete(value: unknown, failure?: string): void;
   receive(raw: string): void;
   finish(id: number, failure?: string): void;
@@ -113,8 +129,15 @@ const importModule = async (spec: string, parent?: string): Promise<vm.Module> =
     throw realmError(error instanceof Error ? error.message : String(error));
   }
 };
-const timers = new Map<number, NodeJS.Timeout>();
+const timers = new Map<number, { execution: number; timeout: NodeJS.Timeout }>();
 let timerSequence = 0;
+function cancelExecutionTimers(execution: number): void {
+  for (const [id, timer] of timers) {
+    if (timer.execution !== execution) continue;
+    clearTimeout(timer.timeout);
+    timers.delete(id);
+  }
+}
 const initTimers = vm.compileFunction(
   `return (__schedule,__clear)=>{ const RealmError=Error;const toNumber=Number;globalThis.setTimeout=(callback,ms=0)=>{if(typeof callback!=='function')throw new RealmError('Timer callback must be a function');const delay=toNumber(ms);try{return __schedule(callback,delay);}catch(error){throw new RealmError(String(error?.message??error));}};globalThis.clearTimeout=id=>{if(typeof id==='number')__clear(id);}; };`,
   [],
@@ -122,25 +145,39 @@ const initTimers = vm.compileFunction(
 )();
 initTimers(
   (callback: () => void, ms: number) => {
+    const execution = executions.getStore();
+    if (execution === undefined || execution !== current)
+      throw new Error('Timer unavailable outside active execution');
     const id = ++timerSequence;
-    timers.set(
-      id,
-      setTimeout(
+    timers.set(id, {
+      execution,
+      timeout: setTimeout(
         () => {
           timers.delete(id);
+          if (execution !== current) return;
           try {
             callback();
           } catch {
-            /* late callbacks cannot publish */
+            // A callback exception during a live cell must not be silently
+            // reinterpreted as a deadline timeout. Fence synchronously before
+            // publishing the failure: another same-turn timer must not have a
+            // chance to dispatch native input while the parent handles IPC.
+            current = undefined;
+            cancelExecutionTimers(execution);
+            controls.end();
+            // Send no exception object, evaluated source or user content.
+            send({ kind: 'timer_exception', execution });
           }
         },
         Math.min(Math.max(Number(ms) || 0, 0), 2147483647),
       ),
-    );
+    });
     return id;
   },
   (id: number) => {
-    clearTimeout(timers.get(id));
+    const timer = timers.get(id);
+    if (!timer || timer.execution !== executions.getStore() || timer.execution !== current) return;
+    clearTimeout(timer.timeout);
     timers.delete(id);
   },
 );

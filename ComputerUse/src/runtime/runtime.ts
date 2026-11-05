@@ -230,7 +230,26 @@ export class Runtime {
     if (!active || message.execution !== active.id) return;
     try {
       active.authorize?.();
-    } catch {
+    } catch (error) {
+      // Silently dropping a late worker message leaves the cell unresolved
+      // until its deadline, which misclassifies authorization loss as a JS
+      // timeout. Revoke the exact generation now; never forward host errors
+      // verbatim because they may contain confidential authorization detail.
+      const failure =
+        error instanceof ControlFailure
+          ? error
+          : controlFailure(
+              'authorization_revoked',
+              'authorization',
+              'Evaluator authorization is no longer valid',
+              'reconnect',
+              'not_dispatched',
+            );
+      active.failure = failure.issue;
+      if (active.failures.length < 16) active.failures.push(failure.issue);
+      this.revoke('Evaluator authorization lost; kernel reset', 'reset');
+      this.killWorker();
+      this.finish('Evaluator authorization lost; kernel reset', true);
       return;
     }
     if (message.kind === 'execution_timeout') {
@@ -240,6 +259,22 @@ export class Runtime {
       );
       this.killWorker();
       this.finish('Execution timed out; kernel reset', true);
+      return;
+    }
+    if (message.kind === 'timer_exception' || message.kind === 'unhandled_rejection') {
+      // An uncaught callback or a genuinely unhandled rejection during a
+      // suspended root cell cannot be safely resumed. The worker has already
+      // fenced this execution; retire it and preserve native uncertainty.
+      const timerException = message.kind === 'timer_exception';
+      const failureMessage = timerException
+        ? 'Uncaught timer callback; kernel reset'
+        : 'Unhandled promise rejection during pending execution; kernel reset';
+      this.revoke(failureMessage, 'evaluation_error');
+      this.killWorker();
+      this.finish(failureMessage, true, {
+        kind: timerException ? 'js_exception' : 'js_rejection',
+        stage: timerException ? 'execute' : 'settle',
+      });
       return;
     }
     if (message.kind === 'output') {
@@ -466,7 +501,7 @@ export class Runtime {
         ? { kind: 'deadline', stage: 'worker' }
         : active.revocationReason === 'worker_exit'
           ? { kind: 'worker_failure', stage: 'worker' }
-          : active.revocationReason
+          : active.revocationReason && active.revocationReason !== 'evaluation_error'
             ? { kind: 'unclassified', stage: 'unknown' }
             : (normalizeFailureOrigin(originFromWorker) ?? {
                 kind: 'unclassified',
