@@ -7,6 +7,17 @@ import { isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageOutput } from './image-output.js';
 import {
+  MAX_CODE_BYTES,
+  MAX_EXECUTION_MS,
+  MAX_IMAGE_OUTPUT_BYTES,
+  MAX_IPC_BYTES,
+  MAX_RESULT_BYTES,
+  MAX_TEXT_ITEM_BYTES,
+  MAX_TEXT_OUTPUT_BYTES,
+  MAX_WORKER_OLD_SPACE_MB,
+  boundedWireBytes,
+} from '../shared/resource-limits.js';
+import {
   DiagnosticJournal,
   diagnosticSpan,
   type DiagnosticEvent,
@@ -47,6 +58,8 @@ type Execution = {
   authorize?: () => void;
   revocationReason?: DiagnosticEvent['reason'];
   content: Content[];
+  textBytes: number;
+  imageBytes: number;
   resolve: (result: ExecutionResult) => void;
   timer: NodeJS.Timeout;
   signal: AbortController;
@@ -82,7 +95,11 @@ export class Runtime {
     if (this.starting) return this.starting;
     if (this.worker?.connected) return;
     const worker = fork(fileURLToPath(new URL('./worker.js', import.meta.url)), [], {
-      execArgv: ['--experimental-vm-modules', '--disable-warning=ExperimentalWarning'],
+      execArgv: [
+        '--experimental-vm-modules',
+        '--disable-warning=ExperimentalWarning',
+        `--max-old-space-size=${MAX_WORKER_OLD_SPACE_MB}`,
+      ],
       env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR },
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     });
@@ -133,6 +150,10 @@ export class Runtime {
     diagnosticContext: DiagnosticTrace = {},
   ): Promise<ExecutionResult> {
     authorize?.();
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_EXECUTION_MS)
+      throw new RangeError('Execution timeout exceeds limit');
+    if (typeof code !== 'string' || Buffer.byteLength(code, 'utf8') > MAX_CODE_BYTES)
+      throw new RangeError('Execution code exceeds byte limit');
     if (this.closed) throw new Error('Runtime closed');
     if (this.active) throw new Error('Evaluator busy; wait for the active cell or reset it');
     // Reserve before awaiting startup so two simultaneous requests cannot both enter.
@@ -164,6 +185,8 @@ export class Runtime {
         startedAt: performance.now(),
         authorize,
         content: [],
+        textBytes: 0,
+        imageBytes: 0,
         failures: [],
         resolve,
         timer,
@@ -226,6 +249,10 @@ export class Runtime {
   }
   private async onMessage(worker: ChildProcess, message: any): Promise<void> {
     if (worker !== this.worker) return;
+    if (message.kind === 'memory_limit' && !this.active) {
+      this.killWorker();
+      return;
+    }
     const active = this.active;
     if (!active || message.execution !== active.id) return;
     try {
@@ -281,16 +308,35 @@ export class Runtime {
       if (active.revoked) return;
       try {
         const item = message.content;
-        if (item?.type === 'text' && typeof item.text === 'string')
+        if (item?.type === 'text' && typeof item.text === 'string') {
+          const size = Buffer.byteLength(item.text, 'utf8');
+          if (size > MAX_TEXT_ITEM_BYTES || active.textBytes + size > MAX_TEXT_OUTPUT_BYTES)
+            throw new Error('Text output exceeds limit');
+          active.textBytes += size;
           active.content.push({ type: 'text', text: item.text });
-        else if (item?.type === 'image')
-          active.content.push(imageOutput(`data:${item.mimeType};base64,${item.data}`));
-        else throw new Error('Invalid evaluator output');
+        } else if (item?.type === 'image') {
+          const image = imageOutput(`data:${item.mimeType};base64,${item.data}`);
+          const size = Buffer.byteLength(image.data, 'base64');
+          if (active.imageBytes + size > MAX_IMAGE_OUTPUT_BYTES)
+            throw new Error('Image output exceeds aggregate limit');
+          active.imageBytes += size;
+          active.content.push(image);
+        } else throw new Error('Invalid evaluator output');
       } catch (error) {
         this.revoke('Invalid evaluator output', 'invalid_output');
         this.killWorker();
         this.finish(String(error), true);
       }
+      return;
+    }
+    if (message.kind === 'resource_limit' || message.kind === 'memory_limit') {
+      const reason =
+        message.kind === 'memory_limit'
+          ? 'Worker memory limit exceeded'
+          : 'Evaluator IPC or output limit exceeded';
+      this.revoke(reason, 'invalid_output');
+      this.killWorker();
+      this.finish(`${reason}; kernel reset`, true);
       return;
     }
     if (message.kind === 'pending_async_work') {
@@ -316,6 +362,23 @@ export class Runtime {
     }
     if (message.kind !== 'rpc') return;
     const respond = (value: unknown, error?: string, origin?: FailureOrigin) => {
+      try {
+        if (
+          boundedWireBytes({
+            kind: 'rpc_result',
+            id: message.id,
+            ...(error ? { error } : { value }),
+          }) > MAX_IPC_BYTES
+        )
+          throw new Error('Native response exceeds IPC limit');
+      } catch {
+        if (this.active?.id === active.id) {
+          this.revoke('Native response exceeds IPC limit', 'invalid_output');
+          this.killWorker();
+          this.finish('Native response exceeds IPC limit; kernel reset', true);
+        }
+        return;
+      }
       if (this.worker === worker && this.active?.id === active.id && worker.connected)
         worker.send({
           kind: 'rpc_result',
@@ -552,23 +615,6 @@ export class Runtime {
                   kind: 'unclassified',
                   stage: 'unknown',
                 });
-    this.diagnostics?.record({
-      ...active.trace,
-      event: 'execution_end',
-      execution: active.id,
-      generation: active.generation,
-      outcome,
-      elapsedMs: performance.now() - active.startedAt,
-      pending: this.inFlight.size,
-      ...(failureOrigin ? { failureOrigin } : {}),
-      ...(active.revocationReason
-        ? { reason: active.revocationReason }
-        : caughtUncertainNative
-          ? { reason: 'provider_error' as const }
-          : failed
-            ? { reason: 'evaluation_error' as const }
-            : {}),
-    });
     const delivered = active.nativeCalls.some((call) => call.outcome === 'completed');
     const delivery = active.unknown
       ? 'unknown'
@@ -593,7 +639,7 @@ export class Runtime {
                 : 'not_required',
         } as ControlIssue)
       : undefined;
-    active.resolve({
+    const response: ExecutionResult = {
       content: active.content,
       isError: failed || undefined,
       structuredContent: {
@@ -607,7 +653,59 @@ export class Runtime {
         nativeCallsOmitted: active.nativeCallsOmitted,
         ...(this.diagnostics ? { diagnostics: this.diagnostics.health() } : {}),
       },
+    };
+    let oversize = false;
+    try {
+      oversize = boundedWireBytes(response) > MAX_RESULT_BYTES;
+    } catch {
+      oversize = true;
+    }
+    if (oversize) {
+      // The final MCP result also crosses Swift IPC. Do not permit individually
+      // valid output items and errors to combine into an oversized frame.
+      this.killWorker();
+      response.content = [
+        { type: 'text', text: 'Evaluator result exceeds output limit; kernel reset' },
+      ];
+      response.isError = true;
+      response.structuredContent.outcome = active.unknown ? 'unknown' : 'failed';
+      response.structuredContent.error = {
+        ...controlFailure(
+          'execution_failed',
+          'evaluation',
+          'Evaluator output limit exceeded',
+          'fresh_observation',
+        ).issue,
+        delivery,
+        cleanup: failure?.cleanup ?? 'not_required',
+      };
+      response.structuredContent.failureOrigin = { kind: 'worker_failure', stage: 'worker' };
+      response.structuredContent.nativeCalls = [];
+      response.structuredContent.nativeCallsOmitted += active.nativeCalls.length;
+      delete response.structuredContent.failures;
+    }
+    this.diagnostics?.record({
+      ...active.trace,
+      event: 'execution_end',
+      execution: active.id,
+      generation: active.generation,
+      outcome: response.structuredContent.outcome,
+      elapsedMs: performance.now() - active.startedAt,
+      pending: this.inFlight.size,
+      ...(response.structuredContent.failureOrigin
+        ? { failureOrigin: response.structuredContent.failureOrigin }
+        : {}),
+      ...(oversize
+        ? { reason: 'invalid_output' as const }
+        : active.revocationReason
+          ? { reason: active.revocationReason }
+          : caughtUncertainNative
+            ? { reason: 'provider_error' as const }
+            : failed
+              ? { reason: 'evaluation_error' as const }
+              : {}),
     });
+    active.resolve(response);
   }
   private killWorker() {
     const worker = this.worker;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_CODE_BYTES, MAX_EXECUTION_MS } from '../shared/resource-limits.js';
 import type { DiagnosticEvent } from '../diagnostics/journal.js';
 export const methodNames = [
   'list_apps',
@@ -102,9 +103,15 @@ export function validateNative(
 export const toolSchemas = {
   js: z
     .object({
-      code: z.string(),
+      code: z
+        .string()
+        .max(MAX_CODE_BYTES)
+        .refine(
+          (value) => Buffer.byteLength(value, 'utf8') <= MAX_CODE_BYTES,
+          'Code exceeds byte limit',
+        ),
       title: z.string().min(1).max(80).optional(),
-      timeout_ms: z.number().int().min(1).optional(),
+      timeout_ms: z.number().int().min(1).max(MAX_EXECUTION_MS).optional(),
     })
     .strict(),
   js_reset: z.object({}).strict(),

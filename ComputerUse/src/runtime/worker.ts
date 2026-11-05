@@ -11,6 +11,15 @@ import { wrapAsync } from './repl.js';
 import { facadeFactory } from './facade.js';
 import { imageOutput } from './image-output.js';
 import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
+import {
+  MAX_CODE_BYTES,
+  MAX_EXECUTION_MS,
+  MAX_IMAGE_BYTES,
+  MAX_IPC_BYTES,
+  MAX_RPC_REQUEST_BYTES,
+  MAX_TEXT_ITEM_BYTES,
+  MAX_WORKER_RSS_BYTES,
+} from '../shared/resource-limits.js';
 
 // An independent worker is the kill boundary. VM is capability reduction, not an OS sandbox.
 const context = vm.createContext({}, { codeGeneration: { strings: false, wasm: false } });
@@ -85,13 +94,41 @@ process.on('unhandledRejection', (error) => {
 let moduleDirectories: string[] = [];
 const modules = new Map<string, vm.Module>();
 const send = (message: unknown) => process.send?.(message);
+// RSS is a secondary watchdog; --max-old-space-size is the primary heap ceiling.
+const memoryWatchdog = setInterval(() => {
+  if (process.memoryUsage().rss > MAX_WORKER_RSS_BYTES) {
+    send({ kind: 'memory_limit', execution: current });
+    clearInterval(memoryWatchdog);
+  }
+}, 250);
+memoryWatchdog.unref();
 const bridge = (raw: unknown): string | undefined => {
   try {
     const execution = executions.getStore();
     if (execution === undefined || execution !== current)
       throw new Error('Execution expired; no native dispatch or output allowed');
     if (typeof raw !== 'string') throw new Error('Bridge requires JSON');
+    if (Buffer.byteLength(raw, 'utf8') > MAX_IPC_BYTES) {
+      send({ kind: 'resource_limit', execution });
+      throw new Error('Evaluator IPC payload exceeds limit');
+    }
     const payload = JSON.parse(raw);
+    if (payload.kind === 'rpc' && Buffer.byteLength(raw, 'utf8') > MAX_RPC_REQUEST_BYTES) {
+      send({ kind: 'resource_limit', execution });
+      throw new Error('Native request exceeds IPC limit');
+    }
+    if (
+      (payload.kind === 'ready_to_complete' || payload.kind === 'done') &&
+      typeof payload.error === 'string' &&
+      Buffer.byteLength(payload.error, 'utf8') > MAX_TEXT_ITEM_BYTES
+    ) {
+      send({ kind: 'resource_limit', execution });
+      throw new Error('Evaluator error output exceeds limit');
+    }
+    if (payload.kind === 'resource_limit') {
+      send({ kind: 'resource_limit', execution });
+      return undefined;
+    }
     if (payload.kind === 'ready_to_complete') {
       completionReady.add(execution);
       // Node emits unhandledRejection after the microtask queue drains. A host
@@ -109,9 +146,13 @@ const bridge = (raw: unknown): string | undefined => {
         unhandledFailures.delete(execution);
         executions.run(execution, () => controls.finish(execution, failure));
       });
-    } else if (payload.kind === 'image')
+    } else if (payload.kind === 'image') {
+      if (!Array.isArray(payload.bytes) || payload.bytes.length > MAX_IMAGE_BYTES) {
+        send({ kind: 'resource_limit', execution });
+        throw new Error('Image output exceeds limit');
+      }
       send({ kind: 'output', execution, content: imageOutput(Uint8Array.from(payload.bytes)) });
-    else if (payload.kind === 'done') {
+    } else if (payload.kind === 'done') {
       const origin = failureOrigins.get(execution);
       cancelExecutionTimers(execution);
       if (hasPendingRealmPromises(execution)) send({ kind: 'pending_async_work', execution });
@@ -270,13 +311,28 @@ process.on('message', (message) => {
   const msg = message as any;
   if (msg.kind === 'rpc_result') {
     try {
-      controls.receive(JSON.stringify(msg));
+      const wire = JSON.stringify(msg);
+      if (Buffer.byteLength(wire, 'utf8') > MAX_IPC_BYTES) {
+        send({ kind: 'resource_limit', execution: current });
+        return;
+      }
+      controls.receive(wire);
     } catch (error) {
       send({ kind: 'fatal', error: String(error) });
     }
     return;
   }
   if (msg.kind !== 'evaluate') return;
+  if (
+    typeof msg.code !== 'string' ||
+    Buffer.byteLength(msg.code, 'utf8') > MAX_CODE_BYTES ||
+    !Number.isSafeInteger(msg.timeoutMs) ||
+    msg.timeoutMs < 1 ||
+    msg.timeoutMs > MAX_EXECUTION_MS
+  ) {
+    send({ kind: 'resource_limit', execution: msg.execution });
+    return;
+  }
   moduleDirectories = msg.moduleDirectories;
   current = msg.execution;
   executions.run(msg.execution, () => {

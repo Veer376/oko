@@ -1,4 +1,5 @@
 import { nativeDocumentation } from '../native/contract.js';
+import { MAX_IMAGE_BYTES, MAX_TEXT_ITEM_BYTES } from '../shared/resource-limits.js';
 /** Installed in the evaluator realm. Only JSON strings cross the host membrane. */
 export const facadeFactory = `
 const pending = new Map();
@@ -12,6 +13,7 @@ let active=null;
 let docsEmitted=false;
 const origins=new WeakMap();
 const failure=(message)=>{const e=new Error(message);origins.set(e,{kind:'facade_validation',stage:'facade'});return e;};
+const limit=message=>{send({kind:'resource_limit'});throw failure(message);};
 const settled = task => { tasks.delete(task);if(!tasks.size){for(const resolve of drainWaiters)resolve();drainWaiters.clear();} };
 // Return the rejecting promise to the caller. Observing it for draining must not
 // suppress Node's unhandled-rejection detection or classify caught errors as failures.
@@ -27,11 +29,12 @@ const rpc = (method,args={}) => {
   return promise;
 };
 const emit = content => {if(!active)throw new Error('Output unavailable outside active execution');send({kind:'output',execution:active,content});};
-const write = value => {const encoded=typeof value==='string'?value:JSON.stringify(value);emit({type:'text',text:encoded===undefined?String(value):encoded});};
+const write = value => {const encoded=typeof value==='string'?value:JSON.stringify(value);const text=encoded===undefined?String(value):encoded;if(text.length>${MAX_TEXT_ITEM_BYTES})limit('Text output exceeds limit');emit({type:'text',text});};
 const emitImage = async value => {
   let bytes=value instanceof Uint8Array?value:value?.bytes;
-  if(typeof value==='string') { const match=/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]*={0,2})$/.exec(value);if(!match)throw new Error('Expected image data URL');return emit({type:'image',mimeType:match[1],data:match[2]}); }
+  if(typeof value==='string') {if(value.length>${4 * Math.ceil(MAX_IMAGE_BYTES / 3) + 32})limit('Image output exceeds limit');const match=/^data:(image\\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]*={0,2})$/.exec(value);if(!match)throw new Error('Expected image data URL');return emit({type:'image',mimeType:match[1],data:match[2]}); }
   if(!(bytes instanceof Uint8Array))throw new Error('Expected Uint8Array image');
+  if(bytes.byteLength>${MAX_IMAGE_BYTES})limit('Image output exceeds limit');
   send({kind:'image',execution:active,bytes:Array.from(bytes)});
 };
 const strict = (options, allowed) => { if(options===undefined)return {};if(!options||typeof options!=='object'||Array.isArray(options))throw failure('Options must be an object');for(const key of Object.keys(options))if(!allowed.includes(key))throw failure('Unsupported option: '+key);return options; };

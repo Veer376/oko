@@ -9,6 +9,7 @@ import { Runtime } from './runtime/runtime.js';
 import { UpstreamNativeProvider } from './native/provider.js';
 import { UpstreamClient } from './native/client.js';
 import { nativeDocumentation, toolSchemas, type NativeProvider } from './native/contract.js';
+import { MAX_CODE_BYTES, MAX_EXECUTION_MS } from './shared/resource-limits.js';
 
 import { homedir } from 'node:os';
 import { readFile, readdir, rm, open, lstat } from 'node:fs/promises';
@@ -39,9 +40,9 @@ export const tools = [
       type: 'object',
       additionalProperties: false,
       properties: {
-        code: { type: 'string' },
+        code: { type: 'string', maxLength: MAX_CODE_BYTES },
         title: { type: 'string', minLength: 1, maxLength: 80 },
-        timeout_ms: { type: 'integer', minimum: 1 },
+        timeout_ms: { type: 'integer', minimum: 1, maximum: MAX_EXECUTION_MS },
       },
       required: ['code'],
     },
