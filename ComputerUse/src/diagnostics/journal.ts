@@ -209,7 +209,7 @@ const enums = {
   connectionState: ['cold', 'warm', 'reused', 'not_required'],
   processRole: ['server', 'extension_worker'],
   delivery: ['not_dispatched', 'dispatched', 'unknown'],
-  mcpTool: ['js', 'js_reset', 'js_add_node_module_dir', 'release_control', 'get_status'],
+  mcpTool: ['js', 'js_reset', 'release_control', 'get_status'],
 } as const;
 export interface DiagnosticCorrelation {
   hostRunID: string;

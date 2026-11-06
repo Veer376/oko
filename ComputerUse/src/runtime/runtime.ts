@@ -2,8 +2,6 @@ import { ControlFailure, controlFailure, type ControlIssue } from '../shared/con
 import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
 import { fork, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { realpath, stat } from 'node:fs/promises';
-import { isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageOutput } from './image-output.js';
 import {
@@ -83,7 +81,6 @@ export class Runtime {
   private drainWaiters = new Set<() => void>();
   private nativeRetirement?: Promise<void>;
   private nativeCleanup: 'idle' | 'pending' | 'failed' = 'idle';
-  private moduleDirectories: string[] = [];
 
   private lastTrace?: DiagnosticTrace;
   constructor(
@@ -236,7 +233,6 @@ export class Runtime {
             execution: id,
             code,
             timeoutMs: Math.min(timeoutMs, 2147483647),
-            moduleDirectories: this.moduleDirectories,
           });
       }
     } catch (error) {
@@ -723,11 +719,7 @@ export class Runtime {
   }
   /** Host acknowledgement waits for provider retirement AND dispatched replies.
    * This does not prove absence of application effects after delivered input. */
-  clearModuleDirectories(): void {
-    this.moduleDirectories = [];
-  }
   async retire(reason: DiagnosticEvent['reason'] = 'reset'): Promise<void> {
-    this.clearModuleDirectories();
     await this.reset(reason);
     let waiter: (() => void) | undefined;
     const drained = this.inFlight.size
@@ -764,15 +756,6 @@ export class Runtime {
     } finally {
       if (waiter) this.drainWaiters.delete(waiter);
     }
-  }
-  async addModuleDirectory(path: string, authorize?: () => void): Promise<void> {
-    authorize?.();
-    if (!isAbsolute(path)) throw new Error('Module directory must be absolute');
-    const canonical = await realpath(path);
-    if (basename(canonical) !== 'node_modules' || !(await stat(canonical)).isDirectory())
-      throw new Error('Expected an existing node_modules directory');
-    authorize?.();
-    if (!this.moduleDirectories.includes(canonical)) this.moduleDirectories.push(canonical);
   }
   async close(): Promise<void> {
     try {

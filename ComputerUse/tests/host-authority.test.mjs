@@ -134,9 +134,9 @@ test('disconnect during retirement is terminal even when the earlier Stop finish
 test('MCP tools cannot mint authority or retire a host turn using compatibility labels', async (t) => {
   const f = await fixture(t),
     listed = await f.client.listTools();
-  assert.equal(
-    listed.tools.some((x) => x.name === 'turn_ended'),
-    false,
+  assert.deepEqual(
+    listed.tools.map((tool) => tool.name),
+    ['get_status', 'js', 'js_reset'],
   );
   for (const tool of listed.tools.filter((x) => x.name !== 'get_status'))
     assert.ok(tool.inputSchema.required.includes('lease'));
@@ -228,27 +228,4 @@ test('host mode refuses a provider without an acknowledged retirement boundary',
     () => createServer({ async call() {} }, undefined, { hostControlled: true }),
     /acknowledge retirement/,
   );
-});
-test('turn retirement clears registered module authority and rejects late path publication', async (t) => {
-  const { mkdtemp, mkdir, rm, realpath } = await import('node:fs/promises');
-  const { join } = await import('node:path');
-  const { tmpdir } = await import('node:os');
-  const root = await mkdtemp(join(tmpdir(), 'host-module-')),
-    path = join(root, 'node_modules');
-  await mkdir(path);
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const f = await fixture(t),
-    grant = f.authority.begin('one', 60000);
-  await f.runtime.addModuleDirectory(path, () => f.authority.assert(grant.lease));
-  assert.deepEqual(f.runtime.moduleDirectories, [await realpath(path)]);
-  await f.authority.end(grant.lease);
-  assert.deepEqual(f.runtime.moduleDirectories, []);
-  let checks = 0;
-  await assert.rejects(
-    f.runtime.addModuleDirectory(path, () => {
-      if (++checks === 2) throw Error('late stale authority');
-    }),
-    /late stale/,
-  );
-  assert.deepEqual(f.runtime.moduleDirectories, []);
 });

@@ -1,8 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm, access } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { Runtime } from '../dist/runtime/runtime.js';
 import { toolSchemas, NoDispatchError } from '../dist/native/contract.js';
 const png = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -266,6 +263,7 @@ test('host import and timer failures never expose Node constructors', async (t) 
   for (const source of [
     'await import("node:process")',
     'await import("missing-package")',
+    'await import("file:///etc/passwd")',
     'setTimeout(()=>{},Symbol())',
   ]) {
     const result = await runtime.execute(
@@ -279,34 +277,6 @@ test('host import and timer failures never expose Node constructors', async (t) 
   );
   assert.equal(result.isError, undefined, text(result));
   assert.equal(text(result), 'blocked');
-});
-test('registered ESM module roots survive reset; builtins and filesystem escapes fail', async (t) => {
-  const { runtime } = fixture(t);
-  const root = await mkdtemp(join(tmpdir(), 'companion-modules-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const modules = join(root, 'node_modules');
-  await mkdir(join(modules, 'fixture'), { recursive: true });
-  await writeFile(
-    join(modules, 'fixture', 'package.json'),
-    JSON.stringify({ name: 'fixture', type: 'module', exports: './index.js' }),
-  );
-  await writeFile(join(modules, 'fixture', 'index.js'), 'export function square(n){return n*n}');
-  await runtime.addModuleDirectory(modules);
-  assert.equal(
-    text(await runtime.execute('let lib=await import("fixture");nodeRepl.write(lib.square(4))')),
-    '16',
-  );
-  await runtime.reset();
-  assert.equal(
-    text(await runtime.execute('nodeRepl.write((await import("fixture")).square(5))')),
-    '25',
-  );
-  for (const spec of ['node:process', 'fs', '/etc/passwd', 'file:///etc/passwd'])
-    assert.equal(
-      (await runtime.execute(`await import(${JSON.stringify(spec)})`)).isError,
-      true,
-      spec,
-    );
 });
 test('tool schemas reject additional and malformed parameters', () => {
   assert.equal(toolSchemas.js.safeParse({ code: '1', extra: true }).success, false);

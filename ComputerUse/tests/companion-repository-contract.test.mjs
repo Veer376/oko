@@ -8,9 +8,10 @@ const repository = fileURLToPath(new URL('../../', import.meta.url));
 const source = (relative) => readFile(join(repository, relative), 'utf8');
 
 test('Companion exposes the same native MCP tool contract as its in-repo Computer Use service', async () => {
-  const [bridge, server] = await Promise.all([
+  const [bridge, server, catalog] = await Promise.all([
     source('Sources/ComputerControl/ComputerUseBridge.swift'),
-    source('ComputerUse/src/server.ts'),
+    source('ComputerUse/src/mcp-session.ts'),
+    source('ComputerUse/src/mcp-tools.ts'),
   ]);
 
   assert.match(bridge, /CodexDynamicTool\(name: "cua_repl_js"/);
@@ -19,7 +20,7 @@ test('Companion exposes the same native MCP tool contract as its in-repo Compute
   assert.match(bridge, /executeTool\("js_reset"/);
   assert.match(server, /name: 'companion-computer-use'/);
   for (const tool of ['js', 'js_reset', 'get_status', 'release_control']) {
-    assert.match(server, new RegExp(`name: '${tool}'`));
+    assert.match(catalog, new RegExp(`name: '${tool}'`));
   }
 });
 

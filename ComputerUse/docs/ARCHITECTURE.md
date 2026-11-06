@@ -4,7 +4,10 @@ The production service is a **native CuaDriver MCP adapter**. Browser research i
 
 | Module                        | Owner and responsibility                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------- |
-| `src/server.ts`               | MCP tool definitions, status, client admission, host-controlled mode          |
+| `src/server.ts`               | Executable bootstrap and transport wiring                                     |
+| `src/mcp-tools.ts`            | Public tool definitions and host-mode schemas                                 |
+| `src/mcp-session.ts`          | Status, request admission, and retirement                                     |
+| `src/installation.ts`         | Installed profile verification and build identity                             |
 | `src/native/client.ts`        | Owns a CuaDriver MCP connection and its session generation                    |
 | `src/native/provider.ts`      | Exact-window binding, policy checks, native method/receipt translation        |
 | `src/native/contract.ts`      | Native method schemas, explicit unsupported capability behavior               |

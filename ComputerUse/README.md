@@ -10,7 +10,9 @@ A native macOS computer-use MCP service built around the upstream **CuaDriver**,
 Mac Voice Companion (two agent-facing tools)
        | authenticated turn and Stop lifecycle
        v
-src/server.ts                     MCP tools and control admission
+src/server.ts                     Bootstrap and transport wiring
+  src/mcp-tools.ts                Public tool definitions
+  src/mcp-session.ts              Request ownership and retirement
        |
        +--> src/runtime/           Isolated JavaScript worker + native facade
        +--> src/lifecycle/         Desktop ownership, host channel, errors
@@ -21,7 +23,7 @@ src/server.ts                     MCP tools and control admission
                               Signed native CuaDriver on macOS
 ```
 
-**Authoritative native-driver source: [`Veer376/cua`](https://github.com/Veer376/cua)**, pinned at `dc65afd44` (published at `companion/driver-baseline`) in `sources.lock.json`. The checkout is `vendor/veer376-cua/`; the historical dirty `vendor/cua/` remains separate and is never chosen as a fallback. `scripts/prepare-sources.py` verifies the exact repository, commit and clean state; `scripts/native_build_manifest.py` records the same source identity. The archived `patches/native-identity.patch` targeted an older fork and is NOT applied. All future fixes, `select_text` changes and chosen upstream PRs must first land as reviewed commits in `Veer376/cua`, then update the source pin explicitly. Do not use any automatic upstream product downloader or switch to `trycua/cua` / `tanishqkancharla/cua` on failure.
+**Authoritative native-driver source: [`Veer376/cua`](https://github.com/Veer376/cua)**, pinned at `dc65afd44` (published at `companion/driver-baseline`) in `sources.lock.json`. The checkout is `vendor/veer376-cua/`; the historical `vendor/cua/` checkout is no longer needed. `scripts/prepare-sources.py` verifies the exact repository, commit and clean state; `scripts/native_build_manifest.py` records the same source identity. The archived `patches/native-identity.patch` targeted an older fork and is NOT applied. All future fixes, `select_text` changes and chosen upstream PRs must first land as reviewed commits in `Veer376/cua`, then update the source pin explicitly. Do not use any automatic upstream product downloader or switch to `trycua/cua` / `tanishqkancharla/cua` on failure.
 
 **The only accepted installed driver:** `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (bundle `com.trycua.driver.local`), signed with a stable identity. The installer and bootstrap fail closed on the official `CuaDriver.app` and require the selected local driver to advertise `select_text`. This enforces a driver _identity and capability policy_, not cryptographic proof of a specific source commit for an already-installed binary; exact source-to-binary provenance requires a build manifest created in the same validated source build. The service **does not auto-launch or grant** a native driver.
 
@@ -56,17 +58,18 @@ COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriverLocal.app/Contents/MacO
 
 ## MCP tools
 
-| Tool                     | Scope                                                |
-| ------------------------ | ---------------------------------------------------- |
-| `js`                     | Run persistent JavaScript against native CUA         |
-| `js_reset`               | Reset state, fence future input, await exact cleanup |
-| `get_status`             | Read status and desktop admission metadata           |
-| `release_control`        | Explicit standalone controller retirement            |
-| `js_add_node_module_dir` | Register an authorized module import root            |
+| Tool              | Scope                                                |
+| ----------------- | ---------------------------------------------------- |
+| `js`              | Run persistent JavaScript against native CUA         |
+| `js_reset`        | Reset state, fence future input, await exact cleanup |
+| `get_status`      | Read status and desktop admission metadata           |
+| `release_control` | Explicit standalone controller retirement            |
 
 Mac Voice Companion advertises only `cua_repl_js` and `cua_repl_js_reset` to its agent. Host-controlled turns are granted/revoked outside model arguments. A normal standalone client releases its desktop ownership explicitly or on idle expiry.
 
 Start with `await cua.rewriteDocumentation()` to read the runtime's installed capability contract. The adapter supports native app discovery, exact-window observations, screenshots, supported accessibility actions and text selection when advertised by the driver. Paste, drag and modified/held input are explicitly unavailable through this upstream adapter. **Coordinate input defaults to denied** and is not enabled as part of this cleanup.
+
+The JavaScript evaluator does not load Node modules.
 
 ## Reliability and diagnostics
 

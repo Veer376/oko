@@ -115,7 +115,6 @@ export const toolSchemas = {
     })
     .strict(),
   js_reset: z.object({}).strict(),
-  js_add_node_module_dir: z.object({ path: z.string().min(1) }).strict(),
 };
 export type Content =
   { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string };

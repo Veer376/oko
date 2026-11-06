@@ -127,7 +127,6 @@ test('P5.3: worker fences same-turn native timers immediately on callback failur
     execution: 1,
     code: 'setTimeout(()=>{throw Error("boom")},0);setTimeout(()=>cua.computer.type_text({app:"handle:fixture",text:"NEVER"}),0);await new Promise(()=>{})',
     timeoutMs: 1000,
-    moduleDirectories: [],
   });
   await new Promise((resolve) => setTimeout(resolve, 90));
   assert.equal(messages.filter((message) => message.kind === 'timer_exception').length, 1);

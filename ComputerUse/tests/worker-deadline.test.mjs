@@ -17,7 +17,6 @@ test('real VM synchronous timeout emits retirement instead of ordinary completio
     execution: 1,
     code: 'while(true){}',
     timeoutMs: 30,
-    moduleDirectories: [],
   });
   const [message] = await receipt;
   assert.deepEqual(message, { kind: 'execution_timeout', execution: 1 });

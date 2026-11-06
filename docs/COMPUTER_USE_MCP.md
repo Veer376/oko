@@ -25,7 +25,7 @@ A single repository **does not** put arbitrary evaluated JavaScript or the nativ
 
 ## Contracts
 
-Companion exposes only `cua_repl_js` and `cua_repl_js_reset` to its agent and maps them to the backend's `js` and `js_reset` tools. The backend also contains the standalone `get_status`, `release_control`, and `js_add_node_module_dir` tools, with access limited by its operating mode. The installed backend must perform the existing MCP handshake and reject stale host capabilities. The server identity stays `companion-computer-use` to preserve protocol compatibility.
+Companion exposes only `cua_repl_js` and `cua_repl_js_reset` to its agent and maps them to the backend's `js` and `js_reset` tools. The backend also contains the read-only `get_status` tool and the standalone-only `release_control` tool. The installed backend must perform the existing MCP handshake and reject stale host capabilities. The server identity stays `companion-computer-use` to preserve protocol compatibility.
 
 The Swift host owns accepted-turn authority and Stop/retirement. The backend owns persistent JavaScript execution, native driver admission and desktop leasing. Neither side automatically replays native effects whose outcome is unknown. Runtime packages are immutable and selected through private installed profiles, not loaded from the development checkout.
 

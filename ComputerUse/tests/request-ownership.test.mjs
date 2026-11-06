@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -269,7 +269,7 @@ test('disconnect during admission drains the exact request and never evaluates i
   assert.equal(calls, 0);
   assert.equal((await f.lease.status()).busy, false);
 });
-test('host Stop joining reset clears module authority and waits for pending native cleanup', async (t) => {
+test('host Stop joins reset and waits for pending native cleanup', async (t) => {
   const entered = deferred(),
     reply = deferred();
   const f = await fixture(
@@ -282,26 +282,6 @@ test('host Stop joining reset clears module authority and waits for pending nati
     },
     { hostControlled: true },
   );
-  const modules = join(f.root, 'node_modules');
-  await mkdir(join(modules, 'owned-module'), { recursive: true });
-  await writeFile(
-    join(modules, 'owned-module/package.json'),
-    JSON.stringify({ name: 'owned-module', type: 'module', exports: './index.js' }),
-  );
-  await writeFile(join(modules, 'owned-module/index.js'), 'export const value=42;');
-  assert.notEqual(
-    (
-      await f.client.callTool({
-        name: 'js_add_node_module_dir',
-        arguments: { lease: f.grant.lease, path: modules },
-      })
-    ).isError,
-    true,
-  );
-  assert.equal(
-    text(await f.cell('const mod=await import("owned-module");nodeRepl.write(mod.value)')),
-    '42',
-  );
   const first = f.cell('await cua.listApps({emit:false})');
   await entered.promise;
   const reset = f.reset(),
@@ -310,31 +290,10 @@ test('host Stop joining reset clears module authority and waits for pending nati
   await first;
   await reset;
   assert.equal((await stop).cleanup, 'confirmed');
-  const next = f.authority.begin('next', 60000),
-    result = await f.client.callTool({
-      name: 'js',
-      arguments: { lease: next.lease, code: 'await import("owned-module")' },
-    });
-  assert.equal(result.isError, true);
-});
-test('ordinary reset preserves registered module roots while clearing evaluated bindings', async (t) => {
-  const f = await fixture(t);
-  const modules = join(f.root, 'node_modules');
-  await mkdir(join(modules, 'reset-module'), { recursive: true });
-  await writeFile(
-    join(modules, 'reset-module/package.json'),
-    JSON.stringify({ name: 'reset-module', type: 'module', exports: './index.js' }),
-  );
-  await writeFile(join(modules, 'reset-module/index.js'), 'export const value=42;');
-  await f.client.callTool({ name: 'js_add_node_module_dir', arguments: { path: modules } });
-  await f.cell('let prior=1');
-  await f.reset();
-  assert.equal(
-    text(
-      await f.cell(
-        'nodeRepl.write(typeof prior);const m=await import("reset-module");nodeRepl.write(m.value)',
-      ),
-    ),
-    'undefined\n42',
-  );
+  const next = f.authority.begin('next', 60000);
+  const result = await f.client.callTool({
+    name: 'js',
+    arguments: { lease: next.lease, code: 'nodeRepl.write("FRESH")' },
+  });
+  assert.equal(text(result), 'FRESH');
 });

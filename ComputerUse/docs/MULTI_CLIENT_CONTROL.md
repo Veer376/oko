@@ -5,8 +5,8 @@ Compatible MCP clients can remain connected to the same installed helper. Connec
 ## Retirement and transfer
 
 - Companion's trusted host channel ends the controller session on turn completion, Stop, expiry or disconnect. Host authority remains private to that host; another connected client cannot stop or inherit its turn.
-- Standalone MCP callers use `release_control` when finished. It waits for native and browser retirement, clears bindings and module roots, then releases desktop ownership while leaving the transport connected.
-- `js_reset` also releases controller ownership after cleanup and clears bindings, while preserving registered module roots. The standalone compatibility `turn_ended` notification now retires idle as well as active control; its labels convey no host authority.
+- Standalone MCP callers use `release_control` when finished. It waits for native retirement, clears bindings, then releases desktop ownership while leaving the transport connected.
+- `js_reset` also releases controller ownership after cleanup and clears bindings.
 - A standalone controller with no pending cell expires after 60 seconds of inactivity. Retirement clears its bindings and permits transfer only after cleanup. Status polling does not renew this deadline. Pending calls are governed by their existing execution deadlines; the idle timer does not interrupt them.
 - Contention returns a bounded `desktop_owner`/PID busy refusal. Requests are neither queued nor replayed. A new session uses fresh observations; bindings from a released session are gone.
 

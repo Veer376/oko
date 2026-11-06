@@ -2,10 +2,6 @@ import vm from 'node:vm';
 import { types } from 'node:util';
 import { AsyncLocalStorage, createHook } from 'node:async_hooks';
 import { performance as hostPerformance } from 'node:perf_hooks';
-import { readFile, realpath } from 'node:fs/promises';
-import { createRequire, isBuiltin } from 'node:module';
-import { dirname, isAbsolute, join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse } from 'acorn';
 import { wrapAsync } from './repl.js';
 import { facadeFactory } from './facade.js';
@@ -91,8 +87,6 @@ process.on('unhandledRejection', (error) => {
     }
   }
 });
-let moduleDirectories: string[] = [];
-const modules = new Map<string, vm.Module>();
 const send = (message: unknown) => process.send?.(message);
 // RSS is a secondary watchdog; --max-old-space-size is the primary heap ceiling.
 const memoryWatchdog = setInterval(() => {
@@ -186,15 +180,6 @@ const controls = initialize(bridge) as {
 const realmError = vm.compileFunction('return message=>new Error(message)', [], {
   parsingContext: context,
 })() as (message: string) => Error;
-const importModule = async (spec: string, parent?: string): Promise<vm.Module> => {
-  try {
-    const module = await loadModule(spec, parent);
-    await evaluated(module);
-    return module;
-  } catch (error) {
-    throw realmError(error instanceof Error ? error.message : String(error));
-  }
-};
 const timers = new Map<number, { execution: number; timeout: NodeJS.Timeout }>();
 let timerSequence = 0;
 function cancelExecutionTimers(execution: number): void {
@@ -256,57 +241,6 @@ const initClock = vm.compileFunction(
 )();
 initClock(() => hostPerformance.now());
 
-function contained(root: string, path: string): boolean {
-  const rel = relative(root, path);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
-}
-async function loadModule(specifier: string, parent?: string): Promise<vm.Module> {
-  if (isBuiltin(specifier) || specifier.startsWith('node:'))
-    throw new Error('Builtin module imports are unavailable');
-  let resolved: string | undefined;
-  if (parent && (specifier.startsWith('./') || specifier.startsWith('../')))
-    resolved = fileURLToPath(new URL(specifier, parent));
-  else {
-    if (specifier.startsWith('.') || isAbsolute(specifier) || specifier.startsWith('file:'))
-      throw new Error('Import a package from an explicitly registered node_modules directory');
-    for (const directory of moduleDirectories) {
-      try {
-        resolved = createRequire(join(dirname(directory), 'package.json')).resolve(specifier);
-        break;
-      } catch {
-        /* try next registered root */
-      }
-    }
-  }
-  if (!resolved) throw new Error(`Module not found in registered directories: ${specifier}`);
-  const canonical = await realpath(resolved);
-  if (!moduleDirectories.some((directory) => contained(directory, canonical)))
-    throw new Error('Module resolution escaped registered directories');
-  const cached = modules.get(canonical);
-  if (cached) return cached;
-  const source = await readFile(canonical, 'utf8');
-  if (canonical.endsWith('.json')) throw new Error('JSON imports are currently unsupported');
-  const module = new vm.SourceTextModule(source, {
-    context,
-    identifier: pathToFileURL(canonical).href,
-    initializeImportMeta(meta) {
-      meta.url = pathToFileURL(canonical).href;
-    },
-    importModuleDynamically: (spec, owner) => importModule(spec, owner.identifier),
-  });
-  modules.set(canonical, module);
-  try {
-    await module.link((spec, owner) => loadModule(spec, owner.identifier));
-  } catch (error) {
-    modules.delete(canonical);
-    throw error;
-  }
-  return module;
-}
-async function evaluated(module: vm.Module) {
-  if (module.status === 'linked') await module.evaluate();
-  if (module.status === 'errored') throw module.error;
-}
 process.on('message', (message) => {
   const msg = message as any;
   if (msg.kind === 'rpc_result') {
@@ -333,7 +267,6 @@ process.on('message', (message) => {
     send({ kind: 'resource_limit', execution: msg.execution });
     return;
   }
-  moduleDirectories = msg.moduleDirectories;
   current = msg.execution;
   executions.run(msg.execution, () => {
     controls.begin(msg.execution);
@@ -347,7 +280,9 @@ process.on('message', (message) => {
       stage = 'compile';
       const script = new vm.Script(transformed, {
         filename: 'companion-cua',
-        importModuleDynamically: (spec) => importModule(spec),
+        importModuleDynamically: async () => {
+          throw realmError('Module imports are unavailable');
+        },
       });
       stage = 'execute';
       result = script.runInContext(context, { timeout: msg.timeoutMs });

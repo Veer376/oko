@@ -4,7 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../dist/server.js';
 
-test('MCP initialize/list/call/reset/module-dir and native ImageContent roundtrip', async (t) => {
+test('MCP initialize/list/call/reset and native ImageContent roundtrip', async (t) => {
   const calls = [];
   const { server, runtime } = createServer({
     async call(method, args) {
@@ -30,8 +30,15 @@ test('MCP initialize/list/call/reset/module-dir and native ImageContent roundtri
   const list = await client.listTools();
   assert.deepEqual(
     list.tools.map((tool) => tool.name),
-    ['get_status', 'js', 'release_control', 'js_reset', 'js_add_node_module_dir'],
+    ['get_status', 'js', 'release_control', 'js_reset'],
   );
+  const removed = await client.callTool({
+    name: 'js_add_node_module_dir',
+    arguments: { path: '/unused/node_modules' },
+  });
+  assert.equal(removed.isError, true);
+  assert.equal(calls.length, 0);
+
   const response = await client.callTool({
     name: 'js',
     arguments: {

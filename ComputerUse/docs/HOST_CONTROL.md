@@ -54,7 +54,7 @@ Expiry and host Stop immediately invalidate the capability. Runtime admission is
 
 A confirmed acknowledgement requires provider retirement and settlement of all tracked dispatched replies. Native session/runtime cleanup now also retires its detached window observer lease and pending late report; stopped work cannot republish them. Ownership is captured from canonical dispatch ancestry. See [observer lifecycle](WINDOW_OBSERVER_LIFECYCLE.md). It does not prove that an application undid input, cancelled network side effects or finished its animations. Browser detach preserves physical tabs; native cleanup uses the exact owned session. Input is never replayed automatically.
 
-The default cleanup deadline is 15 seconds. Failed or timed-out cleanup stays fenced even if work later finishes; an explicit host `end` retry can confirm recovery. Unconfirmed retirement receipts include the shared typed error. A fresh turn is unavailable until confirmation. Host disconnect is terminal for this process. A turn ending also clears evaluator bindings and registered module roots; ordinary `js_reset` retains its prior module-root behavior.
+The default cleanup deadline is 15 seconds. Failed or timed-out cleanup stays fenced even if work later finishes; an explicit host `end` retry can confirm recovery. Unconfirmed retirement receipts include the shared typed error. A fresh turn is unavailable until confirmation. Host disconnect is terminal for this process. A turn ending clears evaluator bindings.
 
 Ordinary diagnostics retain fixed `host_stop`, `host_turn_end`, `host_expired` and `host_disconnect` reasons, not capabilities or arbitrary host turn labels.
 
