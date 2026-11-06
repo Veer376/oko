@@ -1,0 +1,104 @@
+{
+  "candidate": "nano-cpu",
+  "mode": "tags",
+  "pid": 43241,
+  "workerBootMonotonic": 13958.59214525,
+  "runs": [
+    {
+      "paragraph": "tags",
+      "priming": false,
+      "seed": 123,
+      "startMonotonic": 13963.767648833,
+      "chunks": [
+        {
+          "phrase": 0,
+          "receivedSeconds": 1.113290125000276,
+          "generateWaitSeconds": 1.113226167000903,
+          "audioSeconds": 1.64,
+          "frames": 39360,
+          "joinAmplitudeJump": null
+        },
+        {
+          "phrase": 1,
+          "receivedSeconds": 2.449542124999425,
+          "generateWaitSeconds": 1.3360851669986005,
+          "audioSeconds": 2.8,
+          "frames": 67200,
+          "joinAmplitudeJump": 0.00011474929215182783
+        },
+        {
+          "phrase": 2,
+          "receivedSeconds": 3.54267124999933,
+          "generateWaitSeconds": 1.093009999998685,
+          "audioSeconds": 1.96,
+          "frames": 47040,
+          "joinAmplitudeJump": 9.667166295912466e-05
+        }
+      ],
+      "phrases": [
+        {
+          "index": 0,
+          "startSeconds": 6.304199996520765e-05,
+          "inputScalars": 28,
+          "chunks": 1,
+          "elapsedSeconds": 1.1133793330009212
+        },
+        {
+          "index": 1,
+          "startSeconds": 1.1134543749994918,
+          "inputScalars": 35,
+          "chunks": 1,
+          "elapsedSeconds": 1.3361957500001154
+        },
+        {
+          "index": 2,
+          "startSeconds": 2.449659583000539,
+          "inputScalars": 29,
+          "chunks": 1,
+          "elapsedSeconds": 1.0931120839995856
+        }
+      ],
+      "file": "nano-cpu-tags-00-tags.wav",
+      "generationSeconds": 3.542901167000309,
+      "firstAudioSeconds": 1.113290125000276,
+      "audioSeconds": 6.4,
+      "rtf": 0.5535783073437983,
+      "maxAbs": 0.7424143552780151,
+      "samplesOutsideUnitRange": 0,
+      "postRunMemoryBytes": {
+        "resident": 2947481600,
+        "footprint": 2830077120
+      },
+      "productionTimeline": {
+        "interArrivalSeconds": [
+          1.3362519999991491,
+          1.0931291249999049
+        ],
+        "immediatePlaybackPredictedGapsSeconds": []
+      }
+    }
+  ],
+  "status": "passed",
+  "importSeconds": 1.9443892909985152,
+  "readinessSeconds": 3.2303610000017215,
+  "workerReadySeconds": 5.174750291000237,
+  "readyMonotonic": 13963.766895541,
+  "loadedMemoryBytes": {
+    "resident": 2609938432,
+    "footprint": 2502986608
+  },
+  "versions": {
+    "torch": "2.6.0",
+    "numpy": "1.26.4",
+    "chatterbox-tts": "0.1.7",
+    "transformers": "5.2.0"
+  },
+  "sampleRate": 24000,
+  "cacheLimitBytes": null,
+  "peakSampledBytes": {
+    "resident": 4522835968,
+    "footprint": 2829995200
+  },
+  "memorySampleIntervalSeconds": 0.01,
+  "exitMonotonic": 13967.310890791
+}

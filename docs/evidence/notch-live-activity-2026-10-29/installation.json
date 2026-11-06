@@ -1,0 +1,17 @@
+{
+  "installedAtUTC": "2026-10-29T11:01:38.762183+00:00",
+  "sourceCommit": "6cebb98f23878b5e6f6935c5b401455a614fff10",
+  "installedPath": "/Applications/Companion.app",
+  "candidate": "/private/tmp/companion-presence-release/Build/Products/Release/MacVoiceCompanion.app",
+  "backupPath": "/Applications/.Companion-before-live-activity-20261029-163138.app",
+  "sha256": "14bd75e121d4c47943aa424ac007bb91ce460583be5ddf802d455c2cf3c6ed9a",
+  "previousSHA256": "35b9322ebe8ec90419210d5d3618f567a550783adfc68ca04c577e32c1ec7a57",
+  "signatureVerified": true,
+  "designatedRequirementPreserved": true,
+  "sourceMatchesMain": true,
+  "draft": "User confirmed no unsent draft/attachments; cooperative UI quit requested.",
+  "physicalAcceptance": "Pending real hardware/audio/input acceptance.",
+  "runningPID": 52965,
+  "runningProcessPath": "/Applications/Companion.app/Contents/MacOS/MacVoiceCompanion",
+  "postLaunchUI": "Native app accessible; idle notch has no persistent activity."
+}

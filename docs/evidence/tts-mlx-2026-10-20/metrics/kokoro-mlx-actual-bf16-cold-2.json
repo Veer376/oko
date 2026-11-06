@@ -1,0 +1,183 @@
+{
+  "candidate": "kokoro-mlx-actual-bf16",
+  "mode": "cold",
+  "pid": 44114,
+  "workerBootMonotonic": 14236.2777415,
+  "runs": [
+    {
+      "paragraph": "plain",
+      "priming": false,
+      "seed": 123,
+      "startMonotonic": 14237.968229666,
+      "chunks": [
+        {
+          "phrase": 0,
+          "receivedSeconds": 0.2140782090009452,
+          "generateWaitSeconds": 0.21402066700102296,
+          "audioSeconds": 3.4,
+          "frames": 81600,
+          "joinAmplitudeJump": null
+        },
+        {
+          "phrase": 1,
+          "receivedSeconds": 0.44059533400104556,
+          "generateWaitSeconds": 0.22630208400005358,
+          "audioSeconds": 3.95,
+          "frames": 94800,
+          "joinAmplitudeJump": 2.3914395583801706e-06
+        },
+        {
+          "phrase": 2,
+          "receivedSeconds": 0.712904834001165,
+          "generateWaitSeconds": 0.27207562500007043,
+          "audioSeconds": 4.65,
+          "frames": 111600,
+          "joinAmplitudeJump": 2.268346404932231e-06
+        },
+        {
+          "phrase": 3,
+          "receivedSeconds": 0.9988917090013274,
+          "generateWaitSeconds": 0.28572600000006787,
+          "audioSeconds": 5.025,
+          "frames": 120600,
+          "joinAmplitudeJump": 1.5499600900525934e-06
+        },
+        {
+          "phrase": 4,
+          "receivedSeconds": 1.3721448340002098,
+          "generateWaitSeconds": 0.3729640419987845,
+          "audioSeconds": 6.525,
+          "frames": 156600,
+          "joinAmplitudeJump": 1.5482261002119913e-06
+        },
+        {
+          "phrase": 5,
+          "receivedSeconds": 1.704748792000828,
+          "generateWaitSeconds": 0.3323144170008163,
+          "audioSeconds": 5.675,
+          "frames": 136200,
+          "joinAmplitudeJump": 1.9762433718373273e-06
+        },
+        {
+          "phrase": 6,
+          "receivedSeconds": 2.0074300420001236,
+          "generateWaitSeconds": 0.30238645799909136,
+          "audioSeconds": 5.2,
+          "frames": 124800,
+          "joinAmplitudeJump": 2.0728465450758904e-06
+        }
+      ],
+      "phrases": [
+        {
+          "index": 0,
+          "startSeconds": 5.662500007019844e-05,
+          "inputScalars": 47,
+          "chunks": 1,
+          "elapsedSeconds": 0.21423308399971575
+        },
+        {
+          "index": 1,
+          "startSeconds": 0.21429141699991305,
+          "inputScalars": 59,
+          "chunks": 1,
+          "elapsedSeconds": 0.22653366700069455
+        },
+        {
+          "index": 2,
+          "startSeconds": 0.44082704200081935,
+          "inputScalars": 73,
+          "chunks": 1,
+          "elapsedSeconds": 0.27233466699908604
+        },
+        {
+          "index": 3,
+          "startSeconds": 0.7131636670001171,
+          "inputScalars": 73,
+          "chunks": 1,
+          "elapsedSeconds": 0.28601275000073656
+        },
+        {
+          "index": 4,
+          "startSeconds": 0.9991783750010654,
+          "inputScalars": 88,
+          "chunks": 1,
+          "elapsedSeconds": 0.3732527089996438
+        },
+        {
+          "index": 5,
+          "startSeconds": 1.3724324590002652,
+          "inputScalars": 90,
+          "chunks": 1,
+          "elapsedSeconds": 0.3326078330010205
+        },
+        {
+          "index": 6,
+          "startSeconds": 1.7050415840003552,
+          "inputScalars": 86,
+          "chunks": 1,
+          "elapsedSeconds": 0.3026408750010887
+        }
+      ],
+      "file": "kokoro-mlx-actual-bf16-cold-2-00-plain.wav",
+      "generationSeconds": 2.0078558750010416,
+      "firstAudioSeconds": 0.2140782090009452,
+      "audioSeconds": 34.425,
+      "rtf": 0.05832551561368313,
+      "maxAbs": 0.5411942601203918,
+      "samplesOutsideUnitRange": 0,
+      "postRunMemoryBytes": {
+        "resident": 499597312,
+        "footprint": 893371784
+      },
+      "productionTimeline": {
+        "interArrivalSeconds": [
+          0.22651712500010035,
+          0.27230950000011944,
+          0.2859868750001624,
+          0.3732531249988824,
+          0.33260395800061815,
+          0.3026812499992957
+        ],
+        "immediatePlaybackPredictedGapsSeconds": []
+      },
+      "mlxAllocatorBytes": {
+        "peak": 1527174258,
+        "active": 164537622,
+        "cache": 266106308
+      }
+    }
+  ],
+  "status": "passed",
+  "importSeconds": 0.11143904100026703,
+  "readinessSeconds": 1.5782694589997845,
+  "workerReadySeconds": 1.6897085000000516,
+  "readyMonotonic": 14237.96745,
+  "loadedMemoryBytes": {
+    "resident": 742834176,
+    "footprint": 831784352
+  },
+  "versions": {
+    "mlx-audio": "0.5.9",
+    "mlx": "0.32.4",
+    "mlx-metal": "0.32.4",
+    "torch": "2.14.1",
+    "misaki": "0.9.4",
+    "spacy": "3.8.16",
+    "en-core-web-sm": "3.8.0",
+    "numpy": "2.4.6",
+    "transformers": "5.20.2"
+  },
+  "sampleRate": 24000,
+  "modelParameterDtypes": {
+    "mlx.core.bfloat16": 548
+  },
+  "parameterDtypeRequested": "bfloat16",
+  "cacheLimitBytes": 268435456,
+  "peakSampledBytes": {
+    "resident": 747995136,
+    "footprint": 2228487536
+  },
+  "memorySampleIntervalSeconds": 0.01,
+  "memoryReadErrors": 0,
+  "exitMonotonic": 14239.976570541
+}

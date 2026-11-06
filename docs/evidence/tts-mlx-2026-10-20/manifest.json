@@ -1,0 +1,148 @@
+{
+  "candidates": {
+    "kokoro-cpu": {
+      "backend": "cpu-kokoro",
+      "python": "/private/tmp/companion-tts-audition/pocket-env/bin/python",
+      "model": "/private/tmp/companion-tts-audition/kokoro-model",
+      "nativeStreaming": false
+    },
+    "kokoro-mlx-bf16": {
+      "backend": "mlx-kokoro",
+      "python": "/private/tmp/companion-tts-mlx-benchmark/mlx-env/bin/python",
+      "model": "/private/tmp/companion-tts-mlx-benchmark/models/kokoro-bf16",
+      "nativeStreaming": false
+    },
+    "kokoro-mlx-4bit": {
+      "backend": "mlx-kokoro",
+      "python": "/private/tmp/companion-tts-mlx-benchmark/mlx-env/bin/python",
+      "model": "/private/tmp/companion-tts-mlx-benchmark/models/kokoro-4bit",
+      "nativeStreaming": false
+    },
+    "nano-cpu": {
+      "backend": "cpu-nano",
+      "python": "/private/tmp/companion-tts-audition/nano-env/bin/python",
+      "model": "/private/tmp/companion-tts-audition/nano-model",
+      "nativeStreaming": false
+    },
+    "turbo-mlx-4bit": {
+      "backend": "mlx-turbo",
+      "python": "/private/tmp/companion-tts-mlx-benchmark/mlx-env/bin/python",
+      "model": "/Users/aryaveer/.cache/huggingface/hub/models--mlx-community--chatterbox-turbo-4bit/snapshots/c63817725071d7b5269c7b558772d6e8cbf59cec",
+      "nativeStreaming": true
+    }
+  },
+  "phrases": {
+    "expressive": [
+      {
+        "boundary": "sentence",
+        "inferenceText": "Hi, it's Jerry from the infrastructure team!",
+        "text": "Hi, it's Jerry from the infrastructure team!"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "I'm calling to sell you absolutely NOTHING!",
+        "text": "I'm calling to sell you absolutely NOTHING!"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "No features, no perks, not even a dashboard!",
+        "text": "No features, no perks, not even a dashboard!"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "Just one tiny race condition, wearing a very expensive hat.",
+        "text": "Just one tiny race condition, wearing a very expensive hat."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "Our cache forgets everything, so technically, we've invented privacy!",
+        "text": "Our cache forgets everything, so technically, we've invented privacy!"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "The server returns HTTP 200, which means the disaster is officially successful.",
+        "text": "The server returns HTTP 200, which means the disaster is officially successful."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "And the best part?",
+        "text": "And the best part?"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "Zero latency, because we never send the request!",
+        "text": "Zero latency, because we never send the request!"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "So, what do you think?",
+        "text": "So, what do you think?"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "Ready to merge this masterpiece, or should we add another loading spinner?",
+        "text": "Ready to merge this masterpiece, or should we add another loading spinner?"
+      }
+    ],
+    "plain": [
+      {
+        "boundary": "sentence",
+        "inferenceText": "Okay, I found the issue in the request handler.",
+        "text": "Okay, I found the issue in the request handler."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "We were rebuilding the cache every time a response arrived.",
+        "text": "We were rebuilding the cache every time a response arrived."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "That made the interface feel slow, even though the server was doing fine.",
+        "text": "That made the interface feel slow, even though the server was doing fine."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "I also caught a race condition between cancellation and the next request.",
+        "text": "I also caught a race condition between cancellation and the next request."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "The fix is pretty small: keep one worker, validate the JSON, and ignore stale callbacks.",
+        "text": "The fix is pretty small: keep one worker, validate the JSON, and ignore stale callbacks."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "Before we ship it, I want to check memory pressure and run the same test a few more times.",
+        "text": "Before we ship it, I want to check memory pressure and run the same test a few more times."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "If the numbers stay steady, we can merge it and get back to building the useful stuff.",
+        "text": "If the numbers stay steady, we can merge it and get back to building the useful stuff."
+      }
+    ],
+    "tags": [
+      {
+        "boundary": "sentence",
+        "inferenceText": "Our cache forgot everything.",
+        "text": "Our cache forgot everything."
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "[chuckle] That's privacy by design!",
+        "text": "[chuckle] That's privacy by design!"
+      },
+      {
+        "boundary": "sentence",
+        "inferenceText": "[sigh] Time to read the logs.",
+        "text": "[sigh] Time to read the logs."
+      }
+    ]
+  },
+  "plannerSHA256": "89f64af8f1d82b3fde5f8b3b156d52d8bfe51777ba4fa8a90b4ba41a806d3bae",
+  "notes": [
+    "Final-only actual Swift planner boundaries; same inputs for every backend.",
+    "Only inference is offline; package/weight provisioning is separate.",
+    "Fresh process is not an emptied operating-system file cache."
+  ]
+}

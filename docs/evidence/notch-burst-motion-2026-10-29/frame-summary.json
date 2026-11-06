@@ -1,0 +1,268 @@
+{
+  "before": {
+    "streamStatuses": 487,
+    "completeFrames": 112,
+    "captureErrors": [],
+    "phases": {
+      "idle": {
+        "completeFrames": 8,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "listening-enter": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "listening-exit": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "error-enter": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "error-exit": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "listening-reenter": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "hover-expand": {
+        "completeFrames": 38,
+        "distinctContourWidths": 17,
+        "firstContourWidth": 508.0,
+        "lastContourWidth": 431.0
+      },
+      "hover-collapse": {
+        "completeFrames": 41,
+        "distinctContourWidths": 20,
+        "firstContourWidth": 431.0,
+        "lastContourWidth": 511.0
+      },
+      "audio-level-update-4": {
+        "completeFrames": 8,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "audio-level-update-5": {
+        "completeFrames": 2,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "audio-level-update-6": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "audio-level-update-7": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "before-replacement": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "progress-before-preemption": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "failure-preemption": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "preempted-cue-expiry": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "rapid-reversal-open": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "rapid-reversal-close": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "rapid-reversal-reopen": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 511.0,
+        "lastContourWidth": 511.0
+      },
+      "rapid-reversal-final-close": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      }
+    }
+  },
+  "after": {
+    "streamStatuses": 607,
+    "completeFrames": 558,
+    "captureErrors": [],
+    "phases": {
+      "idle": {
+        "completeFrames": 7,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 143.0
+      },
+      "listening-enter": {
+        "completeFrames": 41,
+        "distinctContourWidths": 32,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 339.0
+      },
+      "listening-exit": {
+        "completeFrames": 39,
+        "distinctContourWidths": 31,
+        "firstContourWidth": 339.0,
+        "lastContourWidth": 143.0
+      },
+      "error-enter": {
+        "completeFrames": 40,
+        "distinctContourWidths": 32,
+        "firstContourWidth": 148.0,
+        "lastContourWidth": 427.0
+      },
+      "error-exit": {
+        "completeFrames": 40,
+        "distinctContourWidths": 33,
+        "firstContourWidth": 427.0,
+        "lastContourWidth": 144.0
+      },
+      "listening-reenter": {
+        "completeFrames": 14,
+        "distinctContourWidths": 14,
+        "firstContourWidth": 143.0,
+        "lastContourWidth": 295.0
+      },
+      "hover-expand": {
+        "completeFrames": 41,
+        "distinctContourWidths": 20,
+        "firstContourWidth": 301.0,
+        "lastContourWidth": 431.0
+      },
+      "hover-collapse": {
+        "completeFrames": 40,
+        "distinctContourWidths": 19,
+        "firstContourWidth": 431.0,
+        "lastContourWidth": 339.0
+      },
+      "audio-level-update-4": {
+        "completeFrames": 7,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 339.0,
+        "lastContourWidth": 339.0
+      },
+      "audio-level-update-5": {
+        "completeFrames": 3,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 339.0,
+        "lastContourWidth": 339.0
+      },
+      "audio-level-update-6": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 339.0,
+        "lastContourWidth": 339.0
+      },
+      "audio-level-update-7": {
+        "completeFrames": 1,
+        "distinctContourWidths": 1,
+        "firstContourWidth": 339.0,
+        "lastContourWidth": 339.0
+      },
+      "before-replacement": {
+        "completeFrames": 38,
+        "distinctContourWidths": 30,
+        "firstContourWidth": 328.0,
+        "lastContourWidth": 143.0
+      },
+      "progress-before-preemption": {
+        "completeFrames": 11,
+        "distinctContourWidths": 11,
+        "firstContourWidth": 170.0,
+        "lastContourWidth": 361.0
+      },
+      "failure-preemption": {
+        "completeFrames": 28,
+        "distinctContourWidths": 19,
+        "firstContourWidth": 371.0,
+        "lastContourWidth": 427.0
+      },
+      "preempted-cue-expiry": {
+        "completeFrames": 40,
+        "distinctContourWidths": 32,
+        "firstContourWidth": 426.0,
+        "lastContourWidth": 144.0
+      },
+      "rapid-reversal-open": {
+        "completeFrames": 7,
+        "distinctContourWidths": 7,
+        "firstContourWidth": 144.0,
+        "lastContourWidth": 223.0
+      },
+      "rapid-reversal-close": {
+        "completeFrames": 7,
+        "distinctContourWidths": 6,
+        "firstContourWidth": 239.0,
+        "lastContourWidth": 219.0
+      },
+      "rapid-reversal-reopen": {
+        "completeFrames": 38,
+        "distinctContourWidths": 30,
+        "firstContourWidth": 211.0,
+        "lastContourWidth": 339.0
+      },
+      "rapid-reversal-final-close": {
+        "completeFrames": 38,
+        "distinctContourWidths": 30,
+        "firstContourWidth": 331.0,
+        "lastContourWidth": 143.0
+      },
+      "speaking-enter": {
+        "completeFrames": 38,
+        "distinctContourWidths": 30,
+        "firstContourWidth": 152.0,
+        "lastContourWidth": 339.0
+      },
+      "speaking-exit": {
+        "completeFrames": 39,
+        "distinctContourWidths": 31,
+        "firstContourWidth": 338.0,
+        "lastContourWidth": 143.0
+      }
+    }
+  }
+}

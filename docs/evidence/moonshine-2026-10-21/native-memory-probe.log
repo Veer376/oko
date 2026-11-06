@@ -1,0 +1,14 @@
+NATIVE_MEMORY stage=baseline resident=9551872 footprint=3949048
+NATIVE_MEMORY stage=model_ready resident=859258880 footprint=588022936
+NATIVE_MEMORY stage=after_stream_0 resident=1559216128 footprint=1285015232
+NATIVE_MEMORY stage=after_stream_1 resident=1783644160 footprint=1509541736
+NATIVE_MEMORY stage=after_stream_2 resident=1785856000 footprint=1511753576
+NATIVE_MEMORY stage=after_stream_3 resident=1785856000 footprint=1511753576
+NATIVE_MEMORY stage=after_stream_4 resident=1785856000 footprint=1511753576
+NATIVE_MEMORY stage=after_stream_5 resident=1786331136 footprint=1512228712
+NATIVE_MEMORY stage=after_stream_6 resident=1786560512 footprint=1512458088
+NATIVE_MEMORY stage=after_stream_7 resident=1786560512 footprint=1512458088
+NATIVE_MEMORY stage=model_freed resident=1509408768 footprint=1492109016
+NATIVE_MEMORY stage=settled resident=1509408768 footprint=1492109016
+DIAGNOSTIC_RELIEF bytes=0
+NATIVE_MEMORY stage=after_allocator_relief resident=1509408768 footprint=1492109016

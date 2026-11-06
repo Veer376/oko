@@ -1,0 +1,11 @@
+/private/tmp/companion-tts-audition/nano-env/lib/python3.11/site-packages/diffusers/models/lora.py:393: FutureWarning: `LoRACompatibleLinear` is deprecated and will be removed in version 1.0.0. Use of `LoRACompatibleLinear` is deprecated. Please switch to PEFT backend by installing PEFT: `pip install peft`.
+  deprecate("LoRACompatibleLinear", "1.0.0", deprecation_message)
+  0%|          | 0/1000 [00:00<?, ?it/s]  1%|▏         | 14/1000 [00:00<00:07, 138.04it/s]  3%|▎         | 29/1000 [00:00<00:06, 142.31it/s]  4%|▎         | 37/1000 [00:00<00:06, 138.51it/s]
+S3 Token -> Mel Inference...
+  0%|          | 0/2 [00:00<?, ?it/s] 50%|█████     | 1/2 [00:00<00:00,  4.45it/s]100%|██████████| 2/2 [00:00<00:00,  4.39it/s]100%|██████████| 2/2 [00:00<00:00,  4.40it/s]
+  0%|          | 0/1000 [00:00<?, ?it/s]  1%|▏         | 14/1000 [00:00<00:07, 138.80it/s]  3%|▎         | 29/1000 [00:00<00:06, 141.27it/s]  4%|▍         | 44/1000 [00:00<00:06, 141.59it/s]  6%|▌         | 59/1000 [00:00<00:06, 141.55it/s]  7%|▋         | 66/1000 [00:00<00:06, 139.19it/s]
+S3 Token -> Mel Inference...
+  0%|          | 0/2 [00:00<?, ?it/s] 50%|█████     | 1/2 [00:00<00:00,  3.89it/s]100%|██████████| 2/2 [00:00<00:00,  3.90it/s]100%|██████████| 2/2 [00:00<00:00,  3.90it/s]
+  0%|          | 0/1000 [00:00<?, ?it/s]  2%|▏         | 15/1000 [00:00<00:06, 141.94it/s]  3%|▎         | 30/1000 [00:00<00:06, 142.14it/s]  4%|▍         | 45/1000 [00:00<00:06, 141.66it/s]  4%|▍         | 45/1000 [00:00<00:06, 138.60it/s]
+S3 Token -> Mel Inference...
+  0%|          | 0/2 [00:00<?, ?it/s] 50%|█████     | 1/2 [00:00<00:00,  4.16it/s]100%|██████████| 2/2 [00:00<00:00,  4.16it/s]100%|██████████| 2/2 [00:00<00:00,  4.16it/s]

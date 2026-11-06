@@ -1,0 +1,1387 @@
+{
+  "kokoro-cpu": {
+    "processes": [
+      {
+        "file": "kokoro-cpu-cold-1.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 2352398336,
+          "footprint": 2266516048
+        },
+        "versions": {
+          "torch": "2.14.1",
+          "kokoro": "0.9.4",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -192.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 497.765625,
+        "compressorPeakMiB": 527.765625,
+        "processLaunchToWorkerBootSeconds": 0.017670791999989888
+      },
+      {
+        "file": "kokoro-cpu-cold-2.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 2344910848,
+          "footprint": 2259061376
+        },
+        "versions": {
+          "torch": "2.14.1",
+          "kokoro": "0.9.4",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -24.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 524.71875,
+        "compressorPeakMiB": 529.078125,
+        "processLaunchToWorkerBootSeconds": 0.03402012500009732
+      },
+      {
+        "file": "kokoro-cpu-cold-3.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 2344124416,
+          "footprint": 2258258536
+        },
+        "versions": {
+          "torch": "2.14.1",
+          "kokoro": "0.9.4",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 529.0625,
+        "compressorPeakMiB": 529.140625,
+        "processLaunchToWorkerBootSeconds": 0.03299133299879031
+      },
+      {
+        "file": "kokoro-cpu-warm.json",
+        "mode": "warm",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 2351611904,
+          "footprint": 2265565824
+        },
+        "versions": {
+          "torch": "2.14.1",
+          "kokoro": "0.9.4",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -24.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 528.296875,
+        "compressorPeakMiB": 528.9375,
+        "processLaunchToWorkerBootSeconds": 0.03332395799952792
+      }
+    ],
+    "warm": {
+      "plain": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.3194172500006971,
+          "p95NearestRank": 0.33495154100091895,
+          "minimum": 0.3159951249999722,
+          "maximum": 0.33495154100091895
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 3.137356417000774,
+          "p95NearestRank": 3.2565555410001252,
+          "minimum": 3.1316022499995597,
+          "maximum": 3.2565555410001252
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 34.425,
+          "p95NearestRank": 34.425,
+          "minimum": 34.425,
+          "maximum": 34.425
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.09113598887438705,
+          "p95NearestRank": 0.09459856328250182,
+          "minimum": 0.09096883805372723,
+          "maximum": 0.09459856328250182
+        }
+      },
+      "expressive": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.28714975000002596,
+          "p95NearestRank": 0.28769958399971074,
+          "minimum": 0.2855109169995558,
+          "maximum": 0.28769958399971074
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 3.3668302919995767,
+          "p95NearestRank": 3.5395571249991917,
+          "minimum": 3.35200574999908,
+          "maximum": 3.5395571249991917
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 36.05,
+          "p95NearestRank": 36.05,
+          "minimum": 36.05,
+          "maximum": 36.05
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.09339335067959992,
+          "p95NearestRank": 0.09818466366155873,
+          "minimum": 0.09298212898749182,
+          "maximum": 0.09818466366155873
+        }
+      }
+    },
+    "cold": {
+      "importSeconds": {
+        "count": 3,
+        "median": 1.6089885420005885,
+        "p95NearestRank": 1.6432827080006973,
+        "minimum": 1.6015623750008672,
+        "maximum": 1.6432827080006973
+      },
+      "readinessSeconds": {
+        "count": 3,
+        "median": 0.8530641249999462,
+        "p95NearestRank": 0.87651200000073,
+        "minimum": 0.8505391670005338,
+        "maximum": 0.87651200000073
+      },
+      "workerReadySeconds": {
+        "count": 3,
+        "median": 2.478074375001597,
+        "p95NearestRank": 2.4963468330006435,
+        "minimum": 2.4595277090011223,
+        "maximum": 2.4963468330006435
+      },
+      "launchToFirstAudioSeconds": {
+        "count": 3,
+        "median": 2.841252374999385,
+        "p95NearestRank": 2.8416302079986053,
+        "minimum": 2.8256020000007993,
+        "maximum": 2.8416302079986053
+      }
+    },
+    "supplemental": []
+  },
+  "kokoro-mlx-4bit": {
+    "processes": [
+      {
+        "file": "kokoro-mlx-4bit-cold-1.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 777797632,
+          "footprint": 2366916120
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 483.015625,
+        "compressorPeakMiB": 483.09375,
+        "processLaunchToWorkerBootSeconds": 0.035830666000038036
+      },
+      {
+        "file": "kokoro-mlx-4bit-cold-2.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 778059776,
+          "footprint": 2366817840
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 482.765625,
+        "compressorPeakMiB": 484.625,
+        "processLaunchToWorkerBootSeconds": 0.036072249999051564
+      },
+      {
+        "file": "kokoro-mlx-4bit-cold-3.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 777994240,
+          "footprint": 2366834224
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -8.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 484.625,
+        "compressorPeakMiB": 484.625,
+        "processLaunchToWorkerBootSeconds": 0.03520479200051341
+      },
+      {
+        "file": "kokoro-mlx-4bit-warm.json",
+        "mode": "warm",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 780926976,
+          "footprint": 2369586736
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -16.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 480.671875,
+        "compressorPeakMiB": 481.046875,
+        "processLaunchToWorkerBootSeconds": 0.0351339580010972
+      }
+    ],
+    "warm": {
+      "plain": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.2012807499995688,
+          "p95NearestRank": 0.20253224999942177,
+          "minimum": 0.19943604200125264,
+          "maximum": 0.20253224999942177
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 1.983219707999524,
+          "p95NearestRank": 1.9914852499987319,
+          "minimum": 1.9778814159999456,
+          "maximum": 1.9914852499987319
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 34.05,
+          "p95NearestRank": 34.05,
+          "minimum": 34.05,
+          "maximum": 34.05
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.05824433797355431,
+          "p95NearestRank": 0.058487085168832074,
+          "minimum": 0.05808755994126125,
+          "maximum": 0.058487085168832074
+        }
+      },
+      "expressive": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.1803867500002525,
+          "p95NearestRank": 0.18084620899935544,
+          "minimum": 0.17712116700022307,
+          "maximum": 0.18084620899935544
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 2.1209825000005367,
+          "p95NearestRank": 2.1231734169996344,
+          "minimum": 2.113662292000299,
+          "maximum": 2.1231734169996344
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 36.225,
+          "p95NearestRank": 36.225,
+          "minimum": 36.225,
+          "maximum": 36.225
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.05855024154590853,
+          "p95NearestRank": 0.05861072234643573,
+          "minimum": 0.058348165410636275,
+          "maximum": 0.05861072234643573
+        }
+      }
+    },
+    "cold": {
+      "importSeconds": {
+        "count": 3,
+        "median": 0.11124920799920801,
+        "p95NearestRank": 0.11178045800079417,
+        "minimum": 0.11093054200136976,
+        "maximum": 0.11178045800079417
+      },
+      "readinessSeconds": {
+        "count": 3,
+        "median": 1.530142874999001,
+        "p95NearestRank": 1.547519541998554,
+        "minimum": 1.528269292000914,
+        "maximum": 1.547519541998554
+      },
+      "workerReadySeconds": {
+        "count": 3,
+        "median": 1.641923332999795,
+        "p95NearestRank": 1.6584500839999237,
+        "minimum": 1.639518500000122,
+        "maximum": 1.6584500839999237
+      },
+      "launchToFirstAudioSeconds": {
+        "count": 3,
+        "median": 1.8857660829999077,
+        "p95NearestRank": 2.0988647080012015,
+        "minimum": 1.8834895830004825,
+        "maximum": 2.0988647080012015
+      }
+    },
+    "supplemental": []
+  },
+  "kokoro-mlx-actual-bf16": {
+    "processes": [
+      {
+        "file": "kokoro-mlx-actual-bf16-cold-1.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 747798528,
+          "footprint": 2234779112
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 390.890625,
+        "compressorPeakMiB": 390.890625,
+        "processLaunchToWorkerBootSeconds": 0.019114417000309913
+      },
+      {
+        "file": "kokoro-mlx-actual-bf16-cold-2.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 747995136,
+          "footprint": 2228487536
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 390.828125,
+        "compressorPeakMiB": 390.859375,
+        "processLaunchToWorkerBootSeconds": 0.0359476249996078
+      },
+      {
+        "file": "kokoro-mlx-actual-bf16-cold-3.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 742801408,
+          "footprint": 2244642256
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 390.859375,
+        "compressorPeakMiB": 390.9375,
+        "processLaunchToWorkerBootSeconds": 0.0368472499994823
+      },
+      {
+        "file": "kokoro-mlx-actual-bf16-warm.json",
+        "mode": "warm",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 749764608,
+          "footprint": 2241660344
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -8.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 390.9375,
+        "compressorPeakMiB": 392.484375,
+        "processLaunchToWorkerBootSeconds": 0.03567295900029421
+      }
+    ],
+    "warm": {
+      "plain": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.20352683300006902,
+          "p95NearestRank": 0.20452279100027226,
+          "minimum": 0.19752641599916387,
+          "maximum": 0.20452279100027226
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 2.015295375000278,
+          "p95NearestRank": 2.0221447910007555,
+          "minimum": 2.0045581250014948,
+          "maximum": 2.0221447910007555
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 34.425,
+          "p95NearestRank": 34.425,
+          "minimum": 34.425,
+          "maximum": 34.425
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.058541623093689994,
+          "p95NearestRank": 0.05874058942631098,
+          "minimum": 0.05822972040672462,
+          "maximum": 0.05874058942631098
+        }
+      },
+      "expressive": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.18022104100055003,
+          "p95NearestRank": 0.18325700000059442,
+          "minimum": 0.17668779199993878,
+          "maximum": 0.18325700000059442
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 2.1135910419998254,
+          "p95NearestRank": 2.121508874999563,
+          "minimum": 2.108766833000118,
+          "maximum": 2.121508874999563
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 36.05,
+          "p95NearestRank": 36.05,
+          "minimum": 36.05,
+          "maximum": 36.05
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.05862943251039738,
+          "p95NearestRank": 0.058849067267671654,
+          "minimum": 0.058495612565883995,
+          "maximum": 0.058849067267671654
+        }
+      }
+    },
+    "cold": {
+      "importSeconds": {
+        "count": 3,
+        "median": 0.11250133399880724,
+        "p95NearestRank": 0.11349574999985634,
+        "minimum": 0.11143904100026703,
+        "maximum": 0.11349574999985634
+      },
+      "readinessSeconds": {
+        "count": 3,
+        "median": 1.5856707910006662,
+        "p95NearestRank": 1.8549120830011816,
+        "minimum": 1.5782694589997845,
+        "maximum": 1.8549120830011816
+      },
+      "workerReadySeconds": {
+        "count": 3,
+        "median": 1.6981721249994735,
+        "p95NearestRank": 1.968407833001038,
+        "minimum": 1.6897085000000516,
+        "maximum": 1.968407833001038
+      },
+      "launchToFirstAudioSeconds": {
+        "count": 3,
+        "median": 1.949538416998621,
+        "p95NearestRank": 3.0811020830005873,
+        "minimum": 1.9405139999998937,
+        "maximum": 3.0811020830005873
+      }
+    },
+    "supplemental": []
+  },
+  "kokoro-mlx-bf16": {
+    "processes": [
+      {
+        "file": "kokoro-mlx-bf16-cold-1.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 823099392,
+          "footprint": 2437203552
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 478.65625,
+        "compressorPeakMiB": 479.84375,
+        "processLaunchToWorkerBootSeconds": 0.032821042001160095
+      },
+      {
+        "file": "kokoro-mlx-bf16-cold-2.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 821313536,
+          "footprint": 2417493552
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 476.515625,
+        "compressorPeakMiB": 476.796875,
+        "processLaunchToWorkerBootSeconds": 0.03312241700041341
+      },
+      {
+        "file": "kokoro-mlx-bf16-cold-3.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 821755904,
+          "footprint": 2420426312
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 476.671875,
+        "compressorPeakMiB": 476.859375,
+        "processLaunchToWorkerBootSeconds": 0.03288174999943294
+      },
+      {
+        "file": "kokoro-mlx-bf16-warm.json",
+        "mode": "warm",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 823443456,
+          "footprint": 2444674632
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -24.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 476.984375,
+        "compressorPeakMiB": 483.015625,
+        "processLaunchToWorkerBootSeconds": 0.019598832999690785
+      }
+    ],
+    "warm": {
+      "plain": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.20148587500079884,
+          "p95NearestRank": 0.20293229200069618,
+          "minimum": 0.19854858300095657,
+          "maximum": 0.20293229200069618
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 1.9991500840005756,
+          "p95NearestRank": 2.0057370829999854,
+          "minimum": 1.9968669170011708,
+          "maximum": 2.0057370829999854
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 34.425,
+          "p95NearestRank": 34.425,
+          "minimum": 34.425,
+          "maximum": 34.425
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.05807262408135296,
+          "p95NearestRank": 0.05826396755265027,
+          "minimum": 0.058006301147455946,
+          "maximum": 0.05826396755265027
+        }
+      },
+      "expressive": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.1815330419995007,
+          "p95NearestRank": 0.18220258400106104,
+          "minimum": 0.17890991700005543,
+          "maximum": 0.18220258400106104
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 2.1135404590004327,
+          "p95NearestRank": 2.1274457090003125,
+          "minimum": 2.099293666000449,
+          "maximum": 2.1274457090003125
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 36.075,
+          "p95NearestRank": 36.075,
+          "minimum": 36.075,
+          "maximum": 36.075
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.0585874001108921,
+          "p95NearestRank": 0.05897285402634268,
+          "minimum": 0.05819247861401105,
+          "maximum": 0.05897285402634268
+        }
+      }
+    },
+    "cold": {
+      "importSeconds": {
+        "count": 3,
+        "median": 0.10967833399990923,
+        "p95NearestRank": 0.10988724999879196,
+        "minimum": 0.10957012499966368,
+        "maximum": 0.10988724999879196
+      },
+      "readinessSeconds": {
+        "count": 3,
+        "median": 1.353246874999968,
+        "p95NearestRank": 4.406654375001381,
+        "minimum": 1.349571000000651,
+        "maximum": 4.406654375001381
+      },
+      "workerReadySeconds": {
+        "count": 3,
+        "median": 1.4628169999996317,
+        "p95NearestRank": 4.516541625000173,
+        "minimum": 1.4592493340005603,
+        "maximum": 4.516541625000173
+      },
+      "launchToFirstAudioSeconds": {
+        "count": 3,
+        "median": 1.7147982919996139,
+        "p95NearestRank": 4.758323459000167,
+        "minimum": 1.7147853749993374,
+        "maximum": 4.758323459000167
+      }
+    },
+    "supplemental": []
+  },
+  "nano-cpu": {
+    "processes": [
+      {
+        "file": "nano-cpu-cold-1.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 4508057600,
+          "footprint": 3183087048
+        },
+        "versions": {
+          "torch": "2.6.0",
+          "numpy": "1.26.4",
+          "chatterbox-tts": "0.1.7",
+          "transformers": "5.2.0"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 478.09375,
+        "compressorPeakMiB": 479.1875,
+        "processLaunchToWorkerBootSeconds": 0.03598637499999313
+      },
+      {
+        "file": "nano-cpu-cold-2.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 4507975680,
+          "footprint": 3179400624
+        },
+        "versions": {
+          "torch": "2.6.0",
+          "numpy": "1.26.4",
+          "chatterbox-tts": "0.1.7",
+          "transformers": "5.2.0"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -8.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 395.078125,
+        "compressorPeakMiB": 396.0,
+        "processLaunchToWorkerBootSeconds": 0.03600325000115845
+      },
+      {
+        "file": "nano-cpu-cold-3.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 4505681920,
+          "footprint": 3179187656
+        },
+        "versions": {
+          "torch": "2.6.0",
+          "numpy": "1.26.4",
+          "chatterbox-tts": "0.1.7",
+          "transformers": "5.2.0"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 395.796875,
+        "compressorPeakMiB": 398.609375,
+        "processLaunchToWorkerBootSeconds": 0.03636449999976321
+      },
+      {
+        "file": "nano-cpu-tags.json",
+        "mode": "tags",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 4522835968,
+          "footprint": 2829995200
+        },
+        "versions": {
+          "torch": "2.6.0",
+          "numpy": "1.26.4",
+          "chatterbox-tts": "0.1.7",
+          "transformers": "5.2.0"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 449.234375,
+        "compressorPeakMiB": 449.359375,
+        "processLaunchToWorkerBootSeconds": 0.034902000001238775
+      },
+      {
+        "file": "nano-cpu-warm.json",
+        "mode": "warm",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 4537499648,
+          "footprint": 3445280392
+        },
+        "versions": {
+          "torch": "2.6.0",
+          "numpy": "1.26.4",
+          "chatterbox-tts": "0.1.7",
+          "transformers": "5.2.0"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -96.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 398.609375,
+        "compressorPeakMiB": 449.234375,
+        "processLaunchToWorkerBootSeconds": 0.03491479199874448
+      }
+    ],
+    "warm": {
+      "plain": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 1.3339143339999282,
+          "p95NearestRank": 1.4630497090001882,
+          "minimum": 1.2874472920011613,
+          "maximum": 1.4630497090001882
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 12.309917083999608,
+          "p95NearestRank": 12.580782417000592,
+          "minimum": 12.136969417000728,
+          "maximum": 12.580782417000592
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 27.84,
+          "p95NearestRank": 28.04,
+          "minimum": 27.12,
+          "maximum": 28.04
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.4486726967546573,
+          "p95NearestRank": 0.45619505627735263,
+          "minimum": 0.43595436124284226,
+          "maximum": 0.45619505627735263
+        }
+      },
+      "expressive": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 1.341989750000721,
+          "p95NearestRank": 1.3627965830000903,
+          "minimum": 1.2452975420001167,
+          "maximum": 1.3627965830000903
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 14.832876166999995,
+          "p95NearestRank": 15.450445582999237,
+          "minimum": 14.342011208998883,
+          "maximum": 15.450445582999237
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 30.08,
+          "p95NearestRank": 31.16,
+          "minimum": 29.64,
+          "maximum": 31.16
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.49023182496787115,
+          "p95NearestRank": 0.49711858375158424,
+          "minimum": 0.476795585405548,
+          "maximum": 0.49711858375158424
+        }
+      }
+    },
+    "cold": {
+      "importSeconds": {
+        "count": 3,
+        "median": 1.924938915999519,
+        "p95NearestRank": 2.759344666999823,
+        "minimum": 1.8958402079988446,
+        "maximum": 2.759344666999823
+      },
+      "readinessSeconds": {
+        "count": 3,
+        "median": 3.1742543750006007,
+        "p95NearestRank": 4.67514541699893,
+        "minimum": 3.074411625000721,
+        "maximum": 4.67514541699893
+      },
+      "workerReadySeconds": {
+        "count": 3,
+        "median": 5.070094582999445,
+        "p95NearestRank": 7.434490083998753,
+        "minimum": 4.99935054100024,
+        "maximum": 7.434490083998753
+      },
+      "launchToFirstAudioSeconds": {
+        "count": 3,
+        "median": 6.493227040999045,
+        "p95NearestRank": 8.960699999999633,
+        "minimum": 6.477365291000751,
+        "maximum": 8.960699999999633
+      }
+    },
+    "supplemental": [
+      "nano-cpu-tags.json"
+    ]
+  },
+  "turbo-mlx-4bit": {
+    "processes": [
+      {
+        "file": "turbo-mlx-4bit-cold-1.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 1462894592,
+          "footprint": 2496923664
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -48.0600000000004,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 449.109375,
+        "compressorPeakMiB": 450.265625,
+        "processLaunchToWorkerBootSeconds": 0.03222941700005322
+      },
+      {
+        "file": "turbo-mlx-4bit-cold-2.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 1418510336,
+          "footprint": 2473396192
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -24.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 420.4375,
+        "compressorPeakMiB": 420.4375,
+        "processLaunchToWorkerBootSeconds": 0.03599949999988894
+      },
+      {
+        "file": "turbo-mlx-4bit-cold-3.json",
+        "mode": "cold",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 1421344768,
+          "footprint": 2472445968
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": 0.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 411.828125,
+        "compressorPeakMiB": 411.828125,
+        "processLaunchToWorkerBootSeconds": 0.03950937500121654
+      },
+      {
+        "file": "turbo-mlx-4bit-stream.json",
+        "mode": "stream",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 1429241856,
+          "footprint": 2722252816
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -104.11999999999989,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 412.28125,
+        "compressorPeakMiB": 412.578125,
+        "processLaunchToWorkerBootSeconds": 0.03125758299938752
+      },
+      {
+        "file": "turbo-mlx-4bit-warm.json",
+        "mode": "warm",
+        "status": "passed",
+        "error": null,
+        "peakSampledBytes": {
+          "resident": 1434042368,
+          "footprint": 2622539864
+        },
+        "versions": {
+          "mlx-audio": "0.5.9",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "torch": "2.14.1",
+          "misaki": "0.9.4",
+          "spacy": "3.8.16",
+          "en-core-web-sm": "3.8.0",
+          "numpy": "2.4.6",
+          "transformers": "5.20.2"
+        },
+        "childReaped": true,
+        "returncode": 0,
+        "pressureReadErrors": 0,
+        "pressureLevels": [
+          1
+        ],
+        "swapChangeMiB": -8.0,
+        "swapoutsChange": 0,
+        "compressorBeforeMiB": 411.265625,
+        "compressorPeakMiB": 412.578125,
+        "processLaunchToWorkerBootSeconds": 0.03598799999963376
+      }
+    ],
+    "warm": {
+      "plain": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.6327712910006085,
+          "p95NearestRank": 1.013922708998507,
+          "minimum": 0.6204836249999062,
+          "maximum": 1.013922708998507
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 6.483280291000483,
+          "p95NearestRank": 7.543829083999299,
+          "minimum": 6.1576433749996795,
+          "maximum": 7.543829083999299
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 28.5025,
+          "p95NearestRank": 29.4625,
+          "minimum": 27.5025,
+          "maximum": 29.4625
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.228425272298088,
+          "p95NearestRank": 0.27429612158892097,
+          "minimum": 0.21603871151652237,
+          "maximum": 0.27429612158892097
+        }
+      },
+      "expressive": {
+        "firstAudioSeconds": {
+          "count": 5,
+          "median": 0.622553416998926,
+          "p95NearestRank": 0.6968192080003064,
+          "minimum": 0.599044208000123,
+          "maximum": 0.6968192080003064
+        },
+        "generationSeconds": {
+          "count": 5,
+          "median": 7.275046624999959,
+          "p95NearestRank": 7.959032500000831,
+          "minimum": 6.961236708000797,
+          "maximum": 7.959032500000831
+        },
+        "audioSeconds": {
+          "count": 5,
+          "median": 30.855,
+          "p95NearestRank": 31.335,
+          "minimum": 30.175,
+          "maximum": 31.335
+        },
+        "rtf": {
+          "count": 5,
+          "median": 0.2402175421043945,
+          "p95NearestRank": 0.2599716642169143,
+          "minimum": 0.22561130150707492,
+          "maximum": 0.2599716642169143
+        }
+      }
+    },
+    "cold": {
+      "importSeconds": {
+        "count": 3,
+        "median": 0.4475721250000788,
+        "p95NearestRank": 7.10724350000055,
+        "minimum": 0.44622383400019316,
+        "maximum": 7.10724350000055
+      },
+      "readinessSeconds": {
+        "count": 3,
+        "median": 1.2304090409998025,
+        "p95NearestRank": 3.0441262909989746,
+        "minimum": 1.2267312909989414,
+        "maximum": 3.0441262909989746
+      },
+      "workerReadySeconds": {
+        "count": 3,
+        "median": 1.6766328749999957,
+        "p95NearestRank": 10.151369790999524,
+        "minimum": 1.6743034159990202,
+        "maximum": 10.151369790999524
+      },
+      "launchToFirstAudioSeconds": {
+        "count": 3,
+        "median": 2.3714613749998534,
+        "p95NearestRank": 12.054126249999172,
+        "minimum": 2.3620423749998736,
+        "maximum": 12.054126249999172
+      }
+    },
+    "supplemental": [
+      "turbo-mlx-4bit-stream.json"
+    ]
+  }
+}

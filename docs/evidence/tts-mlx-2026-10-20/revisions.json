@@ -1,0 +1,16 @@
+{
+  "kokoro-bf16": {
+    "repository": "mlx-community/Kokoro-82M-bf16",
+    "revision": "a71e4d38b236d968966a2002c4c895dbd12b1c3c",
+    "path": "/private/tmp/companion-tts-mlx-benchmark/models/kokoro-bf16"
+  },
+  "kokoro-4bit": {
+    "repository": "mlx-community/Kokoro-82M-4bit",
+    "revision": "e4468a460f6f70b9125a003e0adb1ab7d4904bbd",
+    "path": "/private/tmp/companion-tts-mlx-benchmark/models/kokoro-4bit"
+  },
+  "nano-mlx": {
+    "repository": "Rybib/chatterbox-nano-fp16-mlx",
+    "revision": "8ee4e917e76c0f0bd3d0e1f5355c2a8074c0988e"
+  }
+}

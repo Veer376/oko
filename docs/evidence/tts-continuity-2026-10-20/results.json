@@ -1,0 +1,34 @@
+[
+  {
+    "sample": "sentence",
+    "mode": "before",
+    "phrases": 2,
+    "audioSeconds": 5.995,
+    "generationSeconds": 4.057368666999537,
+    "path": "/private/tmp/companion-continuity-samples/sentence-before.wav"
+  },
+  {
+    "sample": "sentence",
+    "mode": "after",
+    "phrases": 1,
+    "audioSeconds": 6.0375,
+    "generationSeconds": 5.414410290999513,
+    "path": "/private/tmp/companion-continuity-samples/sentence-after.wav"
+  },
+  {
+    "sample": "long",
+    "mode": "before",
+    "phrases": 3,
+    "audioSeconds": 13.6725,
+    "generationSeconds": 13.432544375000361,
+    "path": "/private/tmp/companion-continuity-samples/long-before.wav"
+  },
+  {
+    "sample": "long",
+    "mode": "after",
+    "phrases": 3,
+    "audioSeconds": 12.3125,
+    "generationSeconds": 8.040289167000083,
+    "path": "/private/tmp/companion-continuity-samples/long-after.wav"
+  }
+]

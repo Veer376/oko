@@ -1,0 +1,83 @@
+Building for debugging...
+[2 / 6] AudioDuckingProbe-product
+[4 / 8] AudioDuckingProbe-product
+[5 / 8] AudioDuckingProbe-product
+[7 / 8] AudioDuckingProbe-product
+Build complete! (1.26 sec)
+Test Suite 'All tests' started at 2026-10-28 14:54:19.058.
+Test Suite 'DuckingProbeTests.xctest' started at 2026-10-28 14:54:19.065.
+Test Suite 'DuckingBufferLayoutTests' started at 2026-10-28 14:54:19.065.
+Test Case '-[DuckingProbeTests.DuckingBufferLayoutTests testAmbiguousOrInconsistentLayoutFailsBeforeIO]' started.
+Test Case '-[DuckingProbeTests.DuckingBufferLayoutTests testAmbiguousOrInconsistentLayoutFailsBeforeIO]' passed (0.001 seconds).
+Test Case '-[DuckingProbeTests.DuckingBufferLayoutTests testDisabledPhysicalInputsPrecedeStereoTap]' started.
+Test Case '-[DuckingProbeTests.DuckingBufferLayoutTests testDisabledPhysicalInputsPrecedeStereoTap]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingBufferLayoutTests testObservedBuiltInTapLayoutIsStereoRegardlessOfLogicalChannelNumber]' started.
+Test Case '-[DuckingProbeTests.DuckingBufferLayoutTests testObservedBuiltInTapLayoutIsStereoRegardlessOfLogicalChannelNumber]' passed (0.000 seconds).
+Test Suite 'DuckingBufferLayoutTests' passed at 2026-10-28 14:54:19.067.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'DuckingDSPTests' started at 2026-10-28 14:54:19.067.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testEmergencySilenceOverridesGainAndIsPermanentForSession]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testEmergencySilenceOverridesGainAndIsPermanentForSession]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testFadeUsesAudioFramesAndReversalStartsAtCurrentGain]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testFadeUsesAudioFramesAndReversalStartsAtCurrentGain]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testFaultStaysLatchedUntilSessionIsDisposed]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testFaultStaysLatchedUntilSessionIsDisposed]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInterleavedAudioAttenuatesExactlyTwelveDB]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInterleavedAudioAttenuatesExactlyTwelveDB]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInterleavedToNoninterleavedPreservesBothChannels]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInterleavedToNoninterleavedPreservesBothChannels]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInvalidConfigurationAndCommandsAreRejected]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInvalidConfigurationAndCommandsAreRejected]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInvalidSamplesAreRejectedBeforeAnyOutput]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testInvalidSamplesAreRejectedBeforeAnyOutput]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testMismatchedFrameCountsAndMonoFailWithoutReadingPastBuffers]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testMismatchedFrameCountsAndMonoFailWithoutReadingPastBuffers]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testMonoAndOversizedBuffersAreRejected]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testMonoAndOversizedBuffersAreRejected]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testNoninterleavedAudioPreservesChannelOrder]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testNoninterleavedAudioPreservesChannelOrder]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testPhysicalInputMustBeDisabledAndIsNeverRead]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testPhysicalInputMustBeDisabledAndIsNeverRead]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testSilenceStillAdvancesCallbacksAndDoesNotIndicateFailure]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testSilenceStillAdvancesCallbacksAndDoesNotIndicateFailure]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingDSPTests testUnexpectedPhysicalInputFailsClosedAndOutputsSilence]' started.
+Test Case '-[DuckingProbeTests.DuckingDSPTests testUnexpectedPhysicalInputFailsClosedAndOutputsSilence]' passed (0.000 seconds).
+Test Suite 'DuckingDSPTests' passed at 2026-10-28 14:54:19.071.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'DuckingOwnershipTests' started at 2026-10-28 14:54:19.071.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testAcquireDuringRestorationRejectsOldTimer]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testAcquireDuringRestorationRejectsOldTimer]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testCancellationDuringStartupAndLateCallback]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testCancellationDuringStartupAndLateCallback]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testCleanupFailureBlocksReplacement]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testCleanupFailureBlocksReplacement]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testDisableAndResetCancelStartupWithoutRestart]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testDisableAndResetCancelStartupWithoutRestart]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testDisableThenReenableWaitsForOldStop]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testDisableThenReenableWaitsForOldStop]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testEarlierFadeCannotStopALaterFadeInSameNativeGeneration]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testEarlierFadeCannotStopALaterFadeInSameNativeGeneration]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testNativeFailureDoesNotRetryWithHeldOwner]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testNativeFailureDoesNotRetryWithHeldOwner]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testOverlappingRecordingAndPlaybackShareOneRuntime]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testOverlappingRecordingAndPlaybackShareOneRuntime]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testRapidDistinctSessionsRejectAllPriorCallbacks]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testRapidDistinctSessionsRejectAllPriorCallbacks]' passed (0.001 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testReleaseDuringRouteStopDoesNotRestart]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testReleaseDuringRouteStopDoesNotRestart]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testRouteChangeDisposesBeforeStartingReplacement]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testRouteChangeDisposesBeforeStartingReplacement]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testSilenceNeverAcquiresOwnershipByItself]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testSilenceNeverAcquiresOwnershipByItself]' passed (0.000 seconds).
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testUnknownAndDuplicateReleasesCannotRestore]' started.
+Test Case '-[DuckingProbeTests.DuckingOwnershipTests testUnknownAndDuplicateReleasesCannotRestore]' passed (0.000 seconds).
+Test Suite 'DuckingOwnershipTests' passed at 2026-10-28 14:54:19.076.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Suite 'DuckingProbeTests.xctest' passed at 2026-10-28 14:54:19.076.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+Test Suite 'All tests' passed at 2026-10-28 14:54:19.076.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.007 (0.018) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

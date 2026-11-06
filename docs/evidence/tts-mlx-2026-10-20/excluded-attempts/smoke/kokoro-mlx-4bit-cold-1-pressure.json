@@ -1,0 +1,68 @@
+{
+  "candidate": "kokoro-mlx-4bit",
+  "mode": "cold",
+  "launchMonotonic": 13393.798989291,
+  "childPID": 41802,
+  "returncode": 1,
+  "failure": null,
+  "childReaped": true,
+  "pressureIntervalSeconds": 1,
+  "samples": [
+    {
+      "stage": "before",
+      "monotonicSeconds": 13393.791506833,
+      "elapsedSeconds": 6.67001586407423e-07,
+      "pressureLevel": 1,
+      "swapUsedMiB": 919.81,
+      "pageSize": 16384,
+      "compressorPages": 305815,
+      "compressions": 6337714,
+      "decompressions": 3956393,
+      "swapins": 16781,
+      "swapouts": 105540,
+      "pageouts": 4815
+    },
+    {
+      "stage": "running",
+      "monotonicSeconds": 13394.803567,
+      "elapsedSeconds": 1.0120610000012675,
+      "pressureLevel": 1,
+      "swapUsedMiB": 919.81,
+      "pageSize": 16384,
+      "compressorPages": 305628,
+      "compressions": 6337714,
+      "decompressions": 3957232,
+      "swapins": 16785,
+      "swapouts": 105540,
+      "pageouts": 4815
+    },
+    {
+      "stage": "exited",
+      "monotonicSeconds": 13395.677068166,
+      "elapsedSeconds": 1.8855619580008351,
+      "pressureLevel": 1,
+      "swapUsedMiB": 919.81,
+      "pageSize": 16384,
+      "compressorPages": 305616,
+      "compressions": 6337714,
+      "decompressions": 3957296,
+      "swapins": 16785,
+      "swapouts": 105540,
+      "pageouts": 4815
+    },
+    {
+      "stage": "after3s",
+      "monotonicSeconds": 13398.685936583,
+      "elapsedSeconds": 4.89443087500149,
+      "pressureLevel": 1,
+      "swapUsedMiB": 919.81,
+      "pageSize": 16384,
+      "compressorPages": 305409,
+      "compressions": 6337714,
+      "decompressions": 3957889,
+      "swapins": 16785,
+      "swapouts": 105540,
+      "pageouts": 4815
+    }
+  ]
+}

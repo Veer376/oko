@@ -1,0 +1,371 @@
+{
+  "date": "2026-10-29",
+  "captureMethod": "ScreenCaptureKit own-window stream, requested60fps, no forced AppKit rendering in final comparison",
+  "sourceHashes": {
+    "Packages/MVCIsland/Sources/MVCIslandUI/Notch/NotchSurface.swift": "4f3610a99cd797548c0788d701fba6f250795f82c448a3aea1200e0678078ea4",
+    "Packages/MVCIsland/Sources/MVCIslandUI/Notch/CompactWingAnimationState.swift": "e376cb85b88bbb8f9ae53cd8b1ed70b1b5f33f7b1999fbd2f18273b2437b56cf",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/DynamicNotch/DynamicNotch.swift": "1c83f8fab9591326292abb66c6874f3bfcf87b579e0e52212f1301934cac4cea",
+    "Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchView.swift": "d54b8e2b36677831f0fa088095b941cf82abf432ca55ce7f8d613edc9a1ef86e",
+    "Packages/MVCIsland/Tests/MVCIslandUITests/IslandBurstMotionTests.swift": "dab96dc3af7cf8b2d0b50aab6de61c08eb0b0c62c438046812adc67bbe36367e"
+  },
+  "measurements": {
+    "before": {
+      "streamStatuses": 487,
+      "completeFrames": 112,
+      "captureErrors": [],
+      "nativeFrames": [
+        [
+          320,
+          416,
+          640,
+          416
+        ]
+      ],
+      "contourCenterRange": [
+        320.0,
+        320.0
+      ],
+      "initialTargetSize": [
+        156,
+        28
+      ],
+      "phaseSamples": {
+        "idle": {
+          "frames": 8,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "listening-enter": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "listening-exit": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "error-enter": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "error-exit": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "listening-reenter": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "hover-expand": {
+          "frames": 38,
+          "distinctWidths": 17,
+          "firstWidth": 508.0,
+          "lastWidth": 431.0
+        },
+        "hover-collapse": {
+          "frames": 41,
+          "distinctWidths": 20,
+          "firstWidth": 431.0,
+          "lastWidth": 511.0
+        },
+        "audio-level-update-4": {
+          "frames": 8,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "audio-level-update-5": {
+          "frames": 2,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "audio-level-update-6": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "audio-level-update-7": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "before-replacement": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "progress-before-preemption": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "failure-preemption": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "preempted-cue-expiry": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "rapid-reversal-open": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "rapid-reversal-close": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "rapid-reversal-reopen": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 511.0,
+          "lastWidth": 511.0
+        },
+        "rapid-reversal-final-close": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        }
+      }
+    },
+    "after": {
+      "streamStatuses": 607,
+      "completeFrames": 558,
+      "captureErrors": [],
+      "nativeFrames": [
+        [
+          320,
+          416,
+          640,
+          416
+        ]
+      ],
+      "contourCenterRange": [
+        319.75,
+        320.0
+      ],
+      "initialTargetSize": [
+        156,
+        28
+      ],
+      "phaseSamples": {
+        "idle": {
+          "frames": 7,
+          "distinctWidths": 1,
+          "firstWidth": 143.0,
+          "lastWidth": 143.0
+        },
+        "listening-enter": {
+          "frames": 41,
+          "distinctWidths": 32,
+          "firstWidth": 143.0,
+          "lastWidth": 339.0
+        },
+        "listening-exit": {
+          "frames": 39,
+          "distinctWidths": 31,
+          "firstWidth": 339.0,
+          "lastWidth": 143.0
+        },
+        "error-enter": {
+          "frames": 40,
+          "distinctWidths": 32,
+          "firstWidth": 148.0,
+          "lastWidth": 427.0
+        },
+        "error-exit": {
+          "frames": 40,
+          "distinctWidths": 33,
+          "firstWidth": 427.0,
+          "lastWidth": 144.0
+        },
+        "listening-reenter": {
+          "frames": 14,
+          "distinctWidths": 14,
+          "firstWidth": 143.0,
+          "lastWidth": 295.0
+        },
+        "hover-expand": {
+          "frames": 41,
+          "distinctWidths": 20,
+          "firstWidth": 301.0,
+          "lastWidth": 431.0
+        },
+        "hover-collapse": {
+          "frames": 40,
+          "distinctWidths": 19,
+          "firstWidth": 431.0,
+          "lastWidth": 339.0
+        },
+        "audio-level-update-4": {
+          "frames": 7,
+          "distinctWidths": 1,
+          "firstWidth": 339.0,
+          "lastWidth": 339.0
+        },
+        "audio-level-update-5": {
+          "frames": 3,
+          "distinctWidths": 1,
+          "firstWidth": 339.0,
+          "lastWidth": 339.0
+        },
+        "audio-level-update-6": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 339.0,
+          "lastWidth": 339.0
+        },
+        "audio-level-update-7": {
+          "frames": 1,
+          "distinctWidths": 1,
+          "firstWidth": 339.0,
+          "lastWidth": 339.0
+        },
+        "before-replacement": {
+          "frames": 38,
+          "distinctWidths": 30,
+          "firstWidth": 328.0,
+          "lastWidth": 143.0
+        },
+        "progress-before-preemption": {
+          "frames": 11,
+          "distinctWidths": 11,
+          "firstWidth": 170.0,
+          "lastWidth": 361.0
+        },
+        "failure-preemption": {
+          "frames": 28,
+          "distinctWidths": 19,
+          "firstWidth": 371.0,
+          "lastWidth": 427.0
+        },
+        "preempted-cue-expiry": {
+          "frames": 40,
+          "distinctWidths": 32,
+          "firstWidth": 426.0,
+          "lastWidth": 144.0
+        },
+        "rapid-reversal-open": {
+          "frames": 7,
+          "distinctWidths": 7,
+          "firstWidth": 144.0,
+          "lastWidth": 223.0
+        },
+        "rapid-reversal-close": {
+          "frames": 7,
+          "distinctWidths": 6,
+          "firstWidth": 239.0,
+          "lastWidth": 219.0
+        },
+        "rapid-reversal-reopen": {
+          "frames": 38,
+          "distinctWidths": 30,
+          "firstWidth": 211.0,
+          "lastWidth": 339.0
+        },
+        "rapid-reversal-final-close": {
+          "frames": 38,
+          "distinctWidths": 30,
+          "firstWidth": 331.0,
+          "lastWidth": 143.0
+        },
+        "speaking-enter": {
+          "frames": 38,
+          "distinctWidths": 30,
+          "firstWidth": 152.0,
+          "lastWidth": 339.0
+        },
+        "speaking-exit": {
+          "frames": 39,
+          "distinctWidths": 31,
+          "firstWidth": 338.0,
+          "lastWidth": 143.0
+        }
+      }
+    }
+  },
+  "contentCoverage": {
+    "error-enter": {
+      "frame": "0131.png",
+      "redLeadingPixels": 1584,
+      "secondaryTrailingPixels": 1373,
+      "passed": true
+    },
+    "failure-preemption": {
+      "frame": "0375.png",
+      "redLeadingPixels": 1584,
+      "secondaryTrailingPixels": 1373,
+      "passed": true
+    }
+  },
+  "candidate": {
+    "path": "/private/tmp/companion-presence-release/Build/Products/Release/MacVoiceCompanion.app",
+    "sha256": "35b9322ebe8ec90419210d5d3618f567a550783adfc68ca04c577e32c1ec7a57",
+    "signedReleaseBuild": "passed",
+    "deepStrictSignature": "passed",
+    "designatedRequirementMatchesInstalled": true,
+    "installed": true
+  },
+  "checks": {
+    "MVCIslandCore": {
+      "passed": 23,
+      "skipped": 0
+    },
+    "MVCIslandUI": {
+      "passed": 17,
+      "skipped": 0
+    },
+    "DynamicNotchKit": {
+      "passed": 8,
+      "skipped": 0
+    },
+    "automatedAppIntegration": {
+      "passed": 602,
+      "skipped": 0,
+      "scope": "Ran after persistent-host/rest correction and before final cue-content identity-only correction. Final identity correction verified by full package suite and clean compositor sequence."
+    },
+    "Python": {
+      "passed": 14
+    }
+  },
+  "logs": [
+    "/private/tmp/island-burst-final-clean.log",
+    "/private/tmp/dnk-burst-rest-tests-native.log",
+    "/private/tmp/companion-burst-motion-integration.log",
+    "/private/tmp/companion-burst-motion-release-final.log"
+  ],
+  "physicalAcceptance": "Pending installed signed-app hover and live audio; no microphone, playback, shortcuts, TCC, or credentials exercised/modified by controlled fixture.",
+  "notes": [
+    "Exploratory cacheDisplay-driven capture superseded by clean compositor stream.",
+    "Intermediate correction exposed idle-inset width leak and cue-side text reuse; both corrected and final frames verified.",
+    "A test-only temporary unretained SCStreamConfiguration.backgroundColor caused a capture-helper crash; retained CGColor fix and clean teardown verified.",
+    "Native package sandbox attempts without window server skipped; final native runs had zero skips.",
+    "Disk full during one fresh scratch build; only generated compiler caches removed, native tests then passed."
+  ],
+  "contourMethod": "At y=10pt, use complete near-black outer extents against the neutral background; internal text pixels do not terminate the contour. Captured backing scale2x.",
+  "approval": "Install/relaunch explicitly authorized and completed; user confirmed no unsent draft."
+}

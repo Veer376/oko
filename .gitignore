@@ -17,6 +17,3 @@ __pycache__/
 # These may contain private app state or depend on absolute local paths.
 /.playwright-cli/
 /Resources
-
-# Local documentation and generated evidence
-/docs/
