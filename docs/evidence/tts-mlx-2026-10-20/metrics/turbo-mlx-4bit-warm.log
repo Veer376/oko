@@ -1,307 +1,0 @@
-[transformers] You are using a model of type `chatterbox_turbo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.59it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 137.42it/s]Generating speech tokens:   6%|▌         | 45/800 [00:00<00:04, 163.33it/s]Generating speech tokens:   8%|▊         | 65/800 [00:00<00:04, 161.03it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 718.14it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 66.99it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 159.79it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:04, 184.26it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 195.32it/s]Generating speech tokens:  10%|▉         | 76/800 [00:00<00:04, 177.89it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 880.69it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.27it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 150.68it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 176.35it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 190.59it/s]Generating speech tokens:  11%|█         | 85/800 [00:00<00:04, 177.60it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 862.14it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.10it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:04, 157.96it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:03, 188.45it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 199.47it/s]Generating speech tokens:  12%|█▏        | 95/800 [00:00<00:03, 202.53it/s]Generating speech tokens:  12%|█▏        | 99/800 [00:00<00:03, 186.20it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 884.59it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.16it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 146.45it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 182.36it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:03, 198.01it/s]Generating speech tokens:  12%|█▏        | 95/800 [00:00<00:03, 205.06it/s]Generating speech tokens:  14%|█▍        | 116/800 [00:00<00:03, 202.72it/s]Generating speech tokens:  15%|█▌        | 123/800 [00:00<00:03, 186.94it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 869.56it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.41it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 151.80it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 184.84it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 199.50it/s]Generating speech tokens:  12%|█▏        | 96/800 [00:00<00:03, 202.85it/s]Generating speech tokens:  15%|█▍        | 117/800 [00:00<00:03, 200.67it/s]Generating speech tokens:  16%|█▌        | 125/800 [00:00<00:03, 187.48it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 885.72it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.99it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 136.31it/s]Generating speech tokens:   6%|▌         | 45/800 [00:00<00:04, 162.60it/s]Generating speech tokens:   8%|▊         | 65/800 [00:00<00:04, 175.69it/s]Generating speech tokens:  10%|█         | 84/800 [00:00<00:03, 180.08it/s]Generating speech tokens:  13%|█▎        | 105/800 [00:00<00:03, 187.85it/s]Generating speech tokens:  14%|█▎        | 108/800 [00:00<00:04, 170.46it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 806.05it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.82it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:04, 157.45it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:03, 188.24it/s]Generating speech tokens:   7%|▋         | 55/800 [00:00<00:04, 169.93it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 884.59it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.31it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 153.73it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 176.44it/s]Generating speech tokens:   8%|▊         | 66/800 [00:00<00:04, 164.90it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 702.50it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.17it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:04, 156.03it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:03, 187.02it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 198.53it/s]Generating speech tokens:  10%|▉         | 76/800 [00:00<00:04, 179.04it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 820.32it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.38it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 159.37it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:04, 183.41it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 195.83it/s]Generating speech tokens:  12%|█▏        | 97/800 [00:00<00:03, 204.71it/s]Generating speech tokens:  13%|█▎        | 102/800 [00:00<00:03, 187.34it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 898.04it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 57.76it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 150.84it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 180.11it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:03, 192.82it/s]Generating speech tokens:  12%|█▏        | 93/800 [00:00<00:03, 198.55it/s]Generating speech tokens:  12%|█▏        | 97/800 [00:00<00:03, 181.11it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 875.64it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.79it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 154.17it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 186.82it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 200.92it/s]Generating speech tokens:  12%|█▏        | 95/800 [00:00<00:03, 202.94it/s]Generating speech tokens:  14%|█▍        | 116/800 [00:00<00:03, 204.56it/s]Generating speech tokens:  17%|█▋        | 136/800 [00:00<00:03, 190.88it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 881.06it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 8/800 [00:00<00:10, 76.76it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 136.53it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 872.00it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.94it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 153.94it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 186.92it/s]Generating speech tokens:   8%|▊         | 68/800 [00:00<00:04, 176.87it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 879.86it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 8/800 [00:00<00:10, 77.09it/s]Generating speech tokens:   4%|▍         | 31/800 [00:00<00:04, 163.46it/s]Generating speech tokens:   4%|▍         | 36/800 [00:00<00:04, 154.75it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 880.69it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.99it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 152.61it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 179.90it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:03, 190.70it/s]Generating speech tokens:  11%|█         | 86/800 [00:00<00:04, 177.77it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 868.03it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.97it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 148.11it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 182.58it/s]Generating speech tokens:   8%|▊         | 64/800 [00:00<00:04, 171.20it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 888.06it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.89it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:04, 158.66it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:03, 188.81it/s]Generating speech tokens:   9%|▊         | 69/800 [00:00<00:04, 176.76it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 857.99it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.63it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 158.17it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:04, 181.93it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:03, 195.49it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 182.54it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 874.09it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.67it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 151.75it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 181.69it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:03, 193.86it/s]Generating speech tokens:  12%|█▏        | 93/800 [00:00<00:03, 196.46it/s]Generating speech tokens:  12%|█▏        | 94/800 [00:00<00:03, 179.95it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 753.90it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.99it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 146.38it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 182.20it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:03, 197.58it/s]Generating speech tokens:  12%|█▏        | 94/800 [00:00<00:03, 201.31it/s]Generating speech tokens:  14%|█▍        | 115/800 [00:00<00:03, 202.32it/s]Generating speech tokens:  17%|█▋        | 136/800 [00:00<00:03, 198.65it/s]Generating speech tokens:  17%|█▋        | 136/800 [00:00<00:03, 186.60it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 712.23it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.87it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 152.75it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 182.59it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 193.15it/s]Generating speech tokens:  12%|█▏        | 92/800 [00:00<00:03, 197.74it/s]Generating speech tokens:  14%|█▍        | 114/800 [00:00<00:03, 204.39it/s]Generating speech tokens:  16%|█▌        | 125/800 [00:00<00:03, 187.14it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 866.59it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.82it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 152.84it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 177.36it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:03, 188.08it/s]Generating speech tokens:  11%|█▏        | 91/800 [00:00<00:03, 195.63it/s]Generating speech tokens:  14%|█▎        | 109/800 [00:00<00:03, 182.93it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 763.09it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.61it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 160.81it/s]Generating speech tokens:   7%|▋         | 53/800 [00:00<00:03, 188.56it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:04, 174.03it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 854.06it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.53it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 159.18it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 181.98it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:04, 175.18it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 882.27it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.54it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 145.90it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 177.27it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 191.46it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:04, 171.43it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 892.41it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.83it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 151.79it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 182.36it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:03, 193.91it/s]Generating speech tokens:  10%|█         | 83/800 [00:00<00:04, 177.81it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 679.57it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.04it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 151.21it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 179.33it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:03, 194.32it/s]Generating speech tokens:  11%|█         | 85/800 [00:00<00:03, 179.68it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 804.12it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.76it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 160.61it/s]Generating speech tokens:   7%|▋         | 53/800 [00:00<00:03, 188.72it/s]Generating speech tokens:   9%|▉         | 75/800 [00:00<00:03, 197.54it/s]Generating speech tokens:  12%|█▏        | 96/800 [00:00<00:03, 201.90it/s]Generating speech tokens:  15%|█▍        | 118/800 [00:00<00:03, 205.53it/s]Generating speech tokens:  16%|█▋        | 130/800 [00:00<00:03, 190.45it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 823.46it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 8/800 [00:00<00:10, 76.66it/s]Generating speech tokens:   4%|▍         | 31/800 [00:00<00:04, 161.82it/s]Generating speech tokens:   4%|▍         | 33/800 [00:00<00:05, 147.98it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 797.78it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.71it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 153.27it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 181.04it/s]Generating speech tokens:   8%|▊         | 67/800 [00:00<00:04, 171.61it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 824.43it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.01it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 151.06it/s]Generating speech tokens:   5%|▌         | 40/800 [00:00<00:05, 150.71it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 881.80it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.88it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 146.54it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 174.49it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:03, 191.18it/s]Generating speech tokens:  11%|█▏        | 90/800 [00:00<00:03, 178.98it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 770.73it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.84it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 160.86it/s]Generating speech tokens:   7%|▋         | 53/800 [00:00<00:03, 188.50it/s]Generating speech tokens:   8%|▊         | 64/800 [00:00<00:04, 174.99it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 695.40it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 68.03it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:04, 159.66it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 181.16it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:03, 193.38it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:04, 176.15it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 790.56it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.37it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 143.13it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 179.53it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 195.01it/s]Generating speech tokens:  10%|█         | 84/800 [00:00<00:04, 178.78it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 813.01it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.68it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 153.07it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 179.95it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:03, 191.55it/s]Generating speech tokens:  12%|█▏        | 93/800 [00:00<00:03, 197.76it/s]Generating speech tokens:  12%|█▏        | 97/800 [00:00<00:03, 180.96it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 894.78it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.85it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 149.15it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 180.78it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 192.18it/s]Generating speech tokens:  12%|█▏        | 92/800 [00:00<00:03, 196.38it/s]Generating speech tokens:  14%|█▍        | 114/800 [00:00<00:03, 201.87it/s]Generating speech tokens:  17%|█▋        | 135/800 [00:00<00:03, 202.52it/s]Generating speech tokens:  18%|█▊        | 148/800 [00:00<00:03, 188.93it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 874.54it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.72it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 150.12it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 179.79it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:03, 195.08it/s]Generating speech tokens:  12%|█▏        | 93/800 [00:00<00:03, 189.73it/s]Generating speech tokens:  14%|█▍        | 113/800 [00:00<00:03, 190.40it/s]Generating speech tokens:  15%|█▌        | 123/800 [00:00<00:03, 178.59it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 726.79it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.82it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 140.21it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 172.69it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:03, 188.69it/s]Generating speech tokens:  11%|█▏        | 91/800 [00:00<00:03, 195.06it/s]Generating speech tokens:  14%|█▍        | 111/800 [00:00<00:03, 193.31it/s]Generating speech tokens:  15%|█▍        | 119/800 [00:00<00:03, 176.78it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 660.94it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:19, 39.82it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 137.78it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 169.61it/s]Generating speech tokens:   7%|▋         | 59/800 [00:00<00:04, 158.56it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 776.36it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.07it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 151.11it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 178.29it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 187.66it/s]Generating speech tokens:   9%|▉         | 72/800 [00:00<00:04, 170.21it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 731.61it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.25it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 145.41it/s]Generating speech tokens:   6%|▌         | 47/800 [00:00<00:04, 169.19it/s]Generating speech tokens:   8%|▊         | 68/800 [00:00<00:03, 184.51it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:04, 166.38it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 776.36it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 57.59it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 153.46it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:04, 180.26it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:03, 192.40it/s]Generating speech tokens:  11%|█         | 85/800 [00:00<00:04, 176.74it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 782.15it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.68it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 145.95it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 173.98it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:03, 189.76it/s]Generating speech tokens:  12%|█▏        | 92/800 [00:00<00:03, 198.83it/s]Generating speech tokens:  12%|█▏        | 97/800 [00:00<00:03, 180.17it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 794.60it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.00it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 150.50it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 174.52it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:03, 185.78it/s]Generating speech tokens:  12%|█▏        | 92/800 [00:00<00:03, 196.27it/s]Generating speech tokens:  14%|█▍        | 114/800 [00:00<00:03, 201.40it/s]Generating speech tokens:  15%|█▌        | 121/800 [00:00<00:03, 183.41it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 811.75it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 8/800 [00:00<00:10, 76.67it/s]Generating speech tokens:   4%|▎         | 29/800 [00:00<00:05, 152.69it/s]Generating speech tokens:   4%|▍         | 33/800 [00:00<00:05, 143.38it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 790.86it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.76it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 152.72it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 175.60it/s]Generating speech tokens:   9%|▊         | 69/800 [00:00<00:04, 168.35it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 748.85it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.59it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 140.25it/s]Generating speech tokens:   4%|▍         | 33/800 [00:00<00:05, 135.40it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 700.04it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.15it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 139.77it/s]Generating speech tokens:   6%|▌         | 47/800 [00:00<00:04, 168.24it/s]Generating speech tokens:   9%|▊         | 69/800 [00:00<00:03, 186.03it/s]Generating speech tokens:  11%|█▏        | 91/800 [00:00<00:03, 195.10it/s]Generating speech tokens:  13%|█▎        | 104/800 [00:00<00:03, 178.71it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 681.39it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.37it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 148.89it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:04, 173.76it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:04, 165.52it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 735.07it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.49it/s]Generating speech tokens:   2%|▏         | 18/800 [00:00<00:08, 93.16it/s]Generating speech tokens:   5%|▍         | 37/800 [00:00<00:05, 136.03it/s]Generating speech tokens:   7%|▋         | 58/800 [00:00<00:04, 163.97it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:04, 148.78it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 663.55it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.21it/s]Generating speech tokens:   3%|▎         | 24/800 [00:00<00:05, 130.71it/s]Generating speech tokens:   5%|▌         | 43/800 [00:00<00:04, 154.67it/s]Generating speech tokens:   8%|▊         | 63/800 [00:00<00:04, 169.35it/s]Generating speech tokens:  10%|█         | 83/800 [00:00<00:04, 178.32it/s]Generating speech tokens:  11%|█▏        | 90/800 [00:00<00:04, 162.20it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 642.46it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 58.09it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 145.02it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 173.92it/s]Generating speech tokens:   8%|▊         | 68/800 [00:00<00:03, 183.63it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 187.49it/s]Generating speech tokens:  12%|█▏        | 97/800 [00:00<00:04, 173.84it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 651.04it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.20it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 145.90it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 173.40it/s]Generating speech tokens:   9%|▊         | 69/800 [00:00<00:03, 187.30it/s]Generating speech tokens:  11%|█▏        | 90/800 [00:00<00:03, 192.96it/s]Generating speech tokens:  14%|█▍        | 110/800 [00:00<00:03, 193.50it/s]Generating speech tokens:  16%|█▋        | 130/800 [00:00<00:03, 195.02it/s]Generating speech tokens:  16%|█▋        | 131/800 [00:00<00:03, 180.81it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 688.27it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 57.49it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 148.07it/s]Generating speech tokens:   6%|▋         | 50/800 [00:00<00:04, 175.79it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:03, 186.90it/s]Generating speech tokens:  12%|█▏        | 92/800 [00:00<00:03, 193.25it/s]Generating speech tokens:  14%|█▍        | 114/800 [00:00<00:03, 198.88it/s]Generating speech tokens:  15%|█▌        | 122/800 [00:00<00:03, 181.61it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 704.21it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 47.86it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 138.70it/s]Generating speech tokens:   6%|▌         | 47/800 [00:00<00:04, 167.79it/s]Generating speech tokens:   8%|▊         | 67/800 [00:00<00:04, 179.88it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 189.02it/s]Generating speech tokens:  13%|█▎        | 107/800 [00:00<00:03, 174.41it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 682.11it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.61it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 135.84it/s]Generating speech tokens:   6%|▌         | 45/800 [00:00<00:04, 164.73it/s]Generating speech tokens:   7%|▋         | 56/800 [00:00<00:04, 154.75it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 626.20it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.85it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 135.72it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 168.25it/s]Generating speech tokens:   8%|▊         | 66/800 [00:00<00:04, 162.84it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 632.10it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 49.22it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 142.50it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 173.94it/s]Generating speech tokens:   8%|▊         | 64/800 [00:00<00:04, 163.81it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 648.92it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:15, 49.96it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 143.58it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 167.01it/s]Generating speech tokens:   8%|▊         | 65/800 [00:00<00:04, 175.91it/s]Generating speech tokens:  10%|█         | 84/800 [00:00<00:04, 167.77it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 671.57it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 47.56it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 135.19it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 167.25it/s]Generating speech tokens:   8%|▊         | 67/800 [00:00<00:03, 183.62it/s]Generating speech tokens:  11%|█         | 87/800 [00:00<00:03, 189.03it/s]Generating speech tokens:  12%|█▎        | 100/800 [00:00<00:04, 171.81it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 621.15it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.47it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 135.54it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 168.43it/s]Generating speech tokens:   8%|▊         | 67/800 [00:00<00:03, 184.24it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 190.92it/s]Generating speech tokens:  14%|█▎        | 108/800 [00:00<00:03, 191.67it/s]Generating speech tokens:  16%|█▌        | 128/800 [00:00<00:03, 191.55it/s]Generating speech tokens:  17%|█▋        | 136/800 [00:00<00:03, 177.96it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 679.57it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 59.44it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 147.20it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 132.68it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 644.29it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 47.95it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 139.65it/s]Generating speech tokens:   6%|▌         | 47/800 [00:00<00:04, 170.05it/s]Generating speech tokens:   8%|▊         | 63/800 [00:00<00:04, 160.25it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 728.05it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 7/800 [00:00<00:11, 67.48it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:05, 148.77it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:05, 135.31it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 603.67it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.41it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 140.48it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 166.67it/s]Generating speech tokens:   8%|▊         | 66/800 [00:00<00:04, 178.25it/s]Generating speech tokens:  11%|█         | 86/800 [00:00<00:03, 184.54it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:04, 167.27it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 622.25it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:19, 39.90it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 137.07it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 167.51it/s]Generating speech tokens:   8%|▊         | 66/800 [00:00<00:04, 179.83it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:04, 161.65it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 628.97it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.79it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 134.73it/s]Generating speech tokens:   6%|▌         | 44/800 [00:00<00:04, 159.32it/s]Generating speech tokens:   8%|▊         | 64/800 [00:00<00:04, 173.49it/s]Generating speech tokens:   9%|▉         | 75/800 [00:00<00:04, 160.49it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 602.28it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 47.67it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:05, 138.98it/s]Generating speech tokens:   6%|▌         | 47/800 [00:00<00:04, 168.29it/s]Generating speech tokens:   8%|▊         | 68/800 [00:00<00:04, 182.77it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 185.86it/s]Generating speech tokens:  12%|█▏        | 96/800 [00:00<00:04, 170.05it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 673.68it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 47.77it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 133.26it/s]Generating speech tokens:   6%|▌         | 46/800 [00:00<00:04, 165.77it/s]Generating speech tokens:   8%|▊         | 67/800 [00:00<00:04, 181.33it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 189.15it/s]Generating speech tokens:  11%|█▏        | 91/800 [00:00<00:04, 169.71it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 556.02it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.36it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 125.97it/s]Generating speech tokens:   5%|▌         | 43/800 [00:00<00:04, 156.30it/s]Generating speech tokens:   8%|▊         | 63/800 [00:00<00:04, 171.90it/s]Generating speech tokens:  10%|█         | 83/800 [00:00<00:03, 179.76it/s]Generating speech tokens:  13%|█▎        | 104/800 [00:00<00:03, 186.94it/s]Generating speech tokens:  15%|█▌        | 123/800 [00:00<00:03, 184.94it/s]Generating speech tokens:  18%|█▊        | 142/800 [00:00<00:03, 184.80it/s]Generating speech tokens:  18%|█▊        | 146/800 [00:00<00:03, 171.24it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 580.21it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 6/800 [00:00<00:13, 57.95it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:05, 143.58it/s]Generating speech tokens:   6%|▌         | 48/800 [00:00<00:04, 169.86it/s]Generating speech tokens:   8%|▊         | 68/800 [00:00<00:04, 178.91it/s]Generating speech tokens:  11%|█         | 88/800 [00:00<00:03, 183.20it/s]Generating speech tokens:  14%|█▎        | 108/800 [00:00<00:03, 188.57it/s]Generating speech tokens:  15%|█▌        | 121/800 [00:00<00:03, 174.32it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 642.07it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.13it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 132.77it/s]Generating speech tokens:   6%|▌         | 45/800 [00:00<00:04, 159.56it/s]Generating speech tokens:   8%|▊         | 65/800 [00:00<00:04, 174.07it/s]Generating speech tokens:  11%|█         | 85/800 [00:00<00:03, 182.51it/s]Generating speech tokens:  13%|█▎        | 102/800 [00:00<00:04, 168.46it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 561.90it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.62it/s]Generating speech tokens:   3%|▎         | 24/800 [00:00<00:05, 130.47it/s]Generating speech tokens:   6%|▌         | 44/800 [00:00<00:04, 159.00it/s]Generating speech tokens:   8%|▊         | 61/800 [00:00<00:04, 152.16it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 516.64it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.11it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 126.44it/s]Generating speech tokens:   5%|▌         | 43/800 [00:00<00:04, 156.15it/s]Generating speech tokens:   8%|▊         | 63/800 [00:00<00:04, 171.16it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:04, 156.63it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 598.25it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.19it/s]Generating speech tokens:   3%|▎         | 24/800 [00:00<00:05, 131.57it/s]Generating speech tokens:   6%|▌         | 44/800 [00:00<00:04, 159.05it/s]Generating speech tokens:   8%|▊         | 63/800 [00:00<00:04, 170.33it/s]Generating speech tokens:   8%|▊         | 68/800 [00:00<00:04, 153.68it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 595.40it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.94it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 121.69it/s]Generating speech tokens:   5%|▌         | 43/800 [00:00<00:04, 158.62it/s]Generating speech tokens:   8%|▊         | 63/800 [00:00<00:04, 173.73it/s]Generating speech tokens:  10%|█         | 84/800 [00:00<00:03, 183.83it/s]Generating speech tokens:  11%|█▏        | 90/800 [00:00<00:04, 164.03it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 565.31it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.64it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 125.38it/s]Generating speech tokens:   5%|▌         | 42/800 [00:00<00:04, 153.89it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:04, 169.28it/s]Generating speech tokens:  10%|█         | 82/800 [00:00<00:03, 179.92it/s]Generating speech tokens:  11%|█▏        | 91/800 [00:00<00:04, 162.60it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 563.07it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.33it/s]Generating speech tokens:   3%|▎         | 24/800 [00:00<00:05, 129.85it/s]Generating speech tokens:   5%|▌         | 43/800 [00:00<00:04, 155.88it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:04, 167.62it/s]Generating speech tokens:  10%|█         | 82/800 [00:00<00:04, 177.88it/s]Generating speech tokens:  13%|█▎        | 102/800 [00:00<00:03, 184.68it/s]Generating speech tokens:  15%|█▌        | 122/800 [00:00<00:03, 185.21it/s]Generating speech tokens:  16%|█▌        | 126/800 [00:00<00:04, 168.18it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 617.13it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.78it/s]Generating speech tokens:   3%|▎         | 24/800 [00:00<00:05, 130.74it/s]Generating speech tokens:   3%|▎         | 26/800 [00:00<00:06, 118.72it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 566.26it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.14it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 124.45it/s]Generating speech tokens:   5%|▌         | 42/800 [00:00<00:04, 153.87it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:04, 170.08it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:04, 155.30it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 511.13it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.27it/s]Generating speech tokens:   3%|▎         | 25/800 [00:00<00:05, 134.19it/s]Generating speech tokens:   5%|▌         | 41/800 [00:00<00:05, 140.24it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 494.55it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.54it/s]Generating speech tokens:   3%|▎         | 21/800 [00:00<00:06, 114.41it/s]Generating speech tokens:   4%|▍         | 36/800 [00:00<00:06, 126.35it/s]Generating speech tokens:   6%|▌         | 49/800 [00:00<00:05, 127.18it/s]Generating speech tokens:   8%|▊         | 64/800 [00:00<00:05, 132.90it/s]Generating speech tokens:  10%|█         | 81/800 [00:00<00:05, 143.58it/s]Generating speech tokens:  11%|█         | 86/800 [00:00<00:05, 128.94it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 365.31it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:28, 27.93it/s]Generating speech tokens:   2%|▏         | 15/800 [00:00<00:09, 78.83it/s]Generating speech tokens:   3%|▎         | 27/800 [00:00<00:08, 95.25it/s]Generating speech tokens:   5%|▍         | 39/800 [00:00<00:07, 104.33it/s]Generating speech tokens:   6%|▋         | 51/800 [00:00<00:07, 106.23it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:07, 104.97it/s]Generating speech tokens:   8%|▊         | 65/800 [00:00<00:07, 93.98it/s] 
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 225.40it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 2/800 [00:00<00:40, 19.78it/s]Generating speech tokens:   1%|▏         | 11/800 [00:00<00:12, 60.81it/s]Generating speech tokens:   3%|▎         | 21/800 [00:00<00:10, 75.94it/s]Generating speech tokens:   4%|▍         | 36/800 [00:00<00:07, 102.55it/s]Generating speech tokens:   6%|▋         | 52/800 [00:00<00:06, 120.49it/s]Generating speech tokens:   9%|▊         | 69/800 [00:00<00:05, 134.61it/s]Generating speech tokens:   9%|▉         | 71/800 [00:00<00:06, 110.55it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 466.53it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 48.16it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 118.25it/s]Generating speech tokens:   5%|▍         | 39/800 [00:00<00:05, 139.94it/s]Generating speech tokens:   7%|▋         | 56/800 [00:00<00:04, 150.44it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:04, 160.85it/s]Generating speech tokens:  10%|█         | 80/800 [00:00<00:04, 144.56it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 401.52it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 38.62it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 117.33it/s]Generating speech tokens:   5%|▍         | 39/800 [00:00<00:05, 138.39it/s]Generating speech tokens:   7%|▋         | 53/800 [00:00<00:05, 135.36it/s]Generating speech tokens:   9%|▉         | 70/800 [00:00<00:04, 146.35it/s]Generating speech tokens:  11%|█         | 86/800 [00:00<00:04, 148.95it/s]Generating speech tokens:  12%|█▏        | 96/800 [00:00<00:05, 139.90it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 450.35it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 2/800 [00:00<00:41, 19.41it/s]Generating speech tokens:   2%|▏         | 16/800 [00:00<00:09, 86.14it/s]Generating speech tokens:   4%|▎         | 28/800 [00:00<00:07, 98.35it/s]Generating speech tokens:   5%|▌         | 40/800 [00:00<00:07, 104.68it/s]Generating speech tokens:   7%|▋         | 57/800 [00:00<00:05, 125.57it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:05, 137.63it/s]Generating speech tokens:  11%|█▏        | 91/800 [00:00<00:04, 147.76it/s]Generating speech tokens:  14%|█▍        | 110/800 [00:00<00:04, 158.64it/s]Generating speech tokens:  16%|█▌        | 128/800 [00:00<00:04, 164.59it/s]Generating speech tokens:  16%|█▌        | 128/800 [00:00<00:04, 135.85it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 562.24it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 39.21it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 125.24it/s]Generating speech tokens:   5%|▌         | 43/800 [00:00<00:04, 155.84it/s]Generating speech tokens:   8%|▊         | 61/800 [00:00<00:04, 161.88it/s]Generating speech tokens:  10%|▉         | 78/800 [00:00<00:04, 164.27it/s]Generating speech tokens:  12%|█▏        | 96/800 [00:00<00:04, 168.78it/s]Generating speech tokens:  13%|█▎        | 105/800 [00:00<00:04, 155.02it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 507.75it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 38.88it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 125.22it/s]Generating speech tokens:   5%|▌         | 41/800 [00:00<00:05, 148.11it/s]Generating speech tokens:   7%|▋         | 58/800 [00:00<00:04, 156.09it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:04, 157.47it/s]Generating speech tokens:  12%|█▏        | 93/800 [00:00<00:04, 167.67it/s]Generating speech tokens:  14%|█▍        | 112/800 [00:00<00:03, 172.38it/s]Generating speech tokens:  14%|█▍        | 115/800 [00:00<00:04, 155.95it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 461.47it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.93it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 121.04it/s]Generating speech tokens:   5%|▌         | 41/800 [00:00<00:05, 150.54it/s]Generating speech tokens:   8%|▊         | 61/800 [00:00<00:04, 167.40it/s]Generating speech tokens:   8%|▊         | 62/800 [00:00<00:05, 147.21it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 465.65it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:19, 39.95it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 126.99it/s]Generating speech tokens:   5%|▌         | 41/800 [00:00<00:05, 148.74it/s]Generating speech tokens:   7%|▋         | 58/800 [00:00<00:04, 155.78it/s]Generating speech tokens:   9%|▉         | 74/800 [00:00<00:04, 147.25it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 510.44it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.91it/s]Generating speech tokens:   3%|▎         | 21/800 [00:00<00:06, 117.12it/s]Generating speech tokens:   5%|▌         | 40/800 [00:00<00:05, 147.34it/s]Generating speech tokens:   7%|▋         | 57/800 [00:00<00:04, 155.90it/s]Generating speech tokens:   9%|▉         | 73/800 [00:00<00:05, 144.48it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 522.59it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.67it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 121.34it/s]Generating speech tokens:   5%|▌         | 40/800 [00:00<00:05, 147.37it/s]Generating speech tokens:   7%|▋         | 58/800 [00:00<00:04, 157.68it/s]Generating speech tokens:   9%|▉         | 75/800 [00:00<00:04, 161.54it/s]Generating speech tokens:  10%|▉         | 78/800 [00:00<00:04, 146.86it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 510.75it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 38.86it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 123.15it/s]Generating speech tokens:   5%|▌         | 42/800 [00:00<00:04, 152.46it/s]Generating speech tokens:   8%|▊         | 60/800 [00:00<00:04, 162.80it/s]Generating speech tokens:  10%|▉         | 78/800 [00:00<00:04, 168.02it/s]Generating speech tokens:  12%|█▏        | 93/800 [00:00<00:04, 155.99it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 508.65it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 3/800 [00:00<00:26, 29.96it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 121.09it/s]Generating speech tokens:   5%|▌         | 41/800 [00:00<00:05, 151.69it/s]Generating speech tokens:   7%|▋         | 58/800 [00:00<00:04, 157.41it/s]Generating speech tokens:  10%|▉         | 76/800 [00:00<00:04, 162.82it/s]Generating speech tokens:  12%|█▏        | 95/800 [00:00<00:04, 170.46it/s]Generating speech tokens:  14%|█▍        | 113/800 [00:00<00:04, 169.84it/s]Generating speech tokens:  16%|█▌        | 127/800 [00:00<00:04, 157.64it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 500.90it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 38.43it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 118.79it/s]Generating speech tokens:   4%|▍         | 30/800 [00:00<00:06, 118.19it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 503.79it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:20, 38.70it/s]Generating speech tokens:   3%|▎         | 23/800 [00:00<00:06, 122.92it/s]Generating speech tokens:   5%|▌         | 42/800 [00:00<00:04, 152.06it/s]Generating speech tokens:   8%|▊         | 60/800 [00:00<00:04, 162.28it/s]Generating speech tokens:   8%|▊         | 61/800 [00:00<00:05, 144.42it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 436.91it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   1%|          | 5/800 [00:00<00:16, 47.75it/s]Generating speech tokens:   3%|▎         | 24/800 [00:00<00:06, 128.73it/s]Generating speech tokens:   5%|▌         | 42/800 [00:00<00:05, 135.98it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 339.28it/s]
-Generating speech tokens:   0%|          | 0/800 [00:00<?, ?it/s]Generating speech tokens:   0%|          | 4/800 [00:00<00:21, 37.87it/s]Generating speech tokens:   3%|▎         | 22/800 [00:00<00:06, 119.16it/s]Generating speech tokens:   5%|▌         | 40/800 [00:00<00:05, 145.45it/s]Generating speech tokens:   7%|▋         | 58/800 [00:00<00:04, 156.54it/s]Generating speech tokens:  10%|▉         | 76/800 [00:00<00:04, 162.28it/s]Generating speech tokens:  11%|█         | 86/800 [00:00<00:04, 149.34it/s]
-S3 Token -> Mel Inference...
-  0%|          | 0/2 [00:00<?, ?it/s]100%|██████████| 2/2 [00:00<00:00, 507.11it/s]

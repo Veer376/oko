@@ -1,9 +1,0 @@
-MOONSHINE_MEMORY stage=baseline resident_bytes=122519552 physical_footprint_bytes=45270048
-MOONSHINE_MEMORY stage=ready_0 resident_bytes=1231519744 physical_footprint_bytes=884721512
-MOONSHINE_SAMPLE index=0 prepare_ms=215.37970833378495 first_received_ms=292.74262499893666 finish_ms=0.22904166689841077 inference_ms=1926.757875000476 audio_seconds=12.0 snapshots=20 words=32
-MOONSHINE_MEMORY stage=ready_1 resident_bytes=1900658688 physical_footprint_bytes=1553418616
-MOONSHINE_SAMPLE index=1 prepare_ms=0.03654166721389629 first_received_ms=51.89562499799649 finish_ms=0.9240416693501174 inference_ms=2803.883416665485 audio_seconds=12.0 snapshots=21 words=32
-MOONSHINE_MEMORY stage=ready_2 resident_bytes=2123890688 physical_footprint_bytes=1779960328
-MOONSHINE_SAMPLE index=2 prepare_ms=0.051083334255963564 first_received_ms=80.26595833143801 finish_ms=0.16666666488163173 inference_ms=2984.3264166665904 audio_seconds=12.0 snapshots=21 words=32
-MOONSHINE_MEMORY stage=after_idle resident_bytes=1374093312 physical_footprint_bytes=1769064776
-MOONSHINE_MEMORY stage=after_shutdown resident_bytes=1800093696 physical_footprint_bytes=1812777312

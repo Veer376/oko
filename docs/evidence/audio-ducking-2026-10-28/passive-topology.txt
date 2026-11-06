@@ -1,8 +1,0 @@
-tap 0 118
-aggregate 0 119
-input bufferChannels [2]
-input stream 121 startingChannel Optional(5) format Optional(__C.AudioStreamBasicDescription(mSampleRate: 48000.0, mFormatID: 1819304813, mFormatFlags: 9, mBytesPerPacket: 8, mFramesPerPacket: 1, mBytesPerFrame: 8, mChannelsPerFrame: 2, mBitsPerChannel: 32, mReserved: 0))
-output bufferChannels [2]
-output stream 120 startingChannel Optional(1) format Optional(__C.AudioStreamBasicDescription(mSampleRate: 48000.0, mFormatID: 1819304813, mFormatFlags: 9, mBytesPerPacket: 8, mFramesPerPacket: 1, mBytesPerFrame: 8, mChannelsPerFrame: 2, mBitsPerChannel: 32, mReserved: 0))
-destroyAggregate 0
-destroyTap 0
