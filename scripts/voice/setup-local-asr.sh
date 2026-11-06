@@ -2,6 +2,7 @@
 # Stable development installation for local voice recognition engines.
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
+package="$repo/Workers/FluidAudio"
 root="$HOME/Library/Application Support/Companion/Transcription/LocalASR"
 mkdir -p "$root/bin"
 command -v uv >/dev/null || { echo "Install uv first" >&2; exit 1; }
@@ -9,7 +10,7 @@ if [[ ! -x "$root/.venv/bin/python" ]]; then
     uv venv --python 3.11 "$root/.venv"
 fi
 uv pip install --python "$root/.venv/bin/python" 'mlx-audio==0.6.3' 'mlx==0.32.4'
-cp "$repo/scripts/voice/qwen_transcribe.py" "$root/qwen_transcribe.py"
+cp "$repo/Workers/Qwen/qwen_transcribe.py" "$root/qwen_transcribe.py"
 
 if [[ -n "${FLUIDAUDIO_CLI_SOURCE:-}" ]]; then
     release="$FLUIDAUDIO_CLI_SOURCE"
@@ -28,8 +29,8 @@ cp "$release/fluidaudiocli" "$root/bin/fluidaudiocli"
 for bundle in "$release"/*.bundle; do
     [[ -d "$bundle" ]] && ditto "$bundle" "$root/bin/$(basename "$bundle")"
 done
-swift build --package-path "$repo/scripts/voice/ParakeetWorker" -c release -j 2
-native_release="$repo/scripts/voice/ParakeetWorker/.build/release"
+swift build --package-path "$package" -c release -j 2
+native_release="$package/.build/release"
 cp "$native_release/CompanionParakeetWorker" "$root/bin/CompanionParakeetWorker"
 for bundle in "$native_release"/*.bundle; do
     [[ -d "$bundle" ]] && ditto "$bundle" "$root/bin/$(basename "$bundle")"

@@ -19,4 +19,6 @@ Qwen vocabulary is a comma- or newline-separated list shared by the two sizes an
 
 From the project root, run scripts/voice/setup-local-asr.sh. The installer provisions the two Qwen BF16 models and their Python environment, the pinned FluidAudio batch CLI, and builds the separate native CompanionParakeetWorker executable. Initial model downloads require internet, but local transcription itself does not. This is currently a development installation, not an end-user bundled model installer.
 
+Worker source lives in [Workers/FluidAudio](../Workers/FluidAudio/Package.swift) for Parakeet and [Workers/Qwen](../Workers/Qwen/qwen_transcribe.py) for Qwen.
+
 Tests/LocalASRProviderTests.swift uses a synthesized 16-kHz PCM WAV fixture to exercise both local modes and all three providers, the real Swift-to-worker boundary, vocabulary, provisional transcription, warm reuse of one process, cancellation, and idle retirement with an accelerated test timeout. Run the LocalASRProviderTests XCTest suite after installing the models. Synthetic acceptance does not replace real speech, microphone permission, extended session, memory, or multilingual testing.

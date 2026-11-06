@@ -2,7 +2,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-package="$root/scripts/voice/ParakeetWorker"
+package="$root/Workers/FluidAudio"
 destination="$HOME/Library/Application Support/Companion/Speech/phonon/bin"
 model="$HOME/.cache/fluidaudio/Models/pocket-tts/phonon/phonon-31m-en"
 
