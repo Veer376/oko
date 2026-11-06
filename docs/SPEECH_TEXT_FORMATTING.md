@@ -42,6 +42,17 @@ Completion flushes held state once. Revised final text cannot replay text alread
 
 Focused tests cover complete-only versus streamed input, every split point in representative Markdown, one-character deltas, raw-source retention, decimal/domain boundaries, table headers, code cues, status/emoji handling, reference links, final suffixes, input limits and duplicate completion. Coordinator tests cover both segmentation policies, manual-final/streamed equivalence, empty/emoji-only silence, cancellation with held markup, and stale audio after replacement. Existing speech latency and shortcut/steering tests remain part of regression validation.
 
+The streaming regression matrix runs in the existing `SpokenResponseFormatterTests` and `SpeechTextSegmenterTests` suites, both selected by `scripts/test-integration.sh automated`. It checks explicit expected speech across scalar, line, fixed-width, uneven and empty-delta streams, as well as every two-chunk split. The late header pipe has a strict expected failure: once fixed, the test requires removing that marker. The segmenter test also invokes the idle flush directly during a partial table and verifies that speech resumes after the table, without relying on a timer or provider.
+
+To run just these suites on macOS:
+
+```sh
+xcodebuild test -project MacVoiceCompanion.xcodeproj -scheme MacVoiceCompanion \
+  -destination 'platform=macOS' -parallel-testing-enabled NO \
+  -only-testing:MacVoiceCompanionTests/SpokenResponseFormatterTests \
+  -only-testing:MacVoiceCompanionTests/SpeechTextSegmenterTests CODE_SIGNING_ALLOWED=NO
+```
+
 This establishes text projection and lifecycle behavior in an unsigned test host. Actual pronunciation, pause quality, physical interruption, Bluetooth routes and signed-app acceptance need a separately authorized listening trial. The installed app is not replaced by these checks.
 
 Verified on 26 October 2026: 64 focused XCTest cases and the automated integration suite (446 XCTest cases, 11 Python tests) passed with zero failures. Existing native visual fixture bytes were restored and verified after rendering checks. Local logs: `/tmp/companion-spoken-text-focused.log` and `/tmp/companion-spoken-text-integration.log`. Provider inference and signed-app listening were not run.

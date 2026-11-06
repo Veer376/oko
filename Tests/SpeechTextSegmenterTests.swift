@@ -43,6 +43,30 @@ final class SpeechTextSegmenterTests: XCTestCase {
         XCTAssertTrue(spoken.contains("the link in the conversation"))
     }
 
+    func testPauseCannotFlushIncompleteTableCells() {
+        let lead = "Here are the results of the comparison."
+        let table = "| Plan | Cost | Details |\n|---|---|---|\n"
+        let rowStart = "| Basic | $5 | "
+        let unfinished = String(repeating: "unreleased cell text ", count: 10)
+        let rowEnd = "|\n"
+        let rest = "| Plus | $10 | Extra details |\n\nThe next paragraph is still spoken."
+        let source = lead + "\n\n" + table + rowStart + unfinished + rowEnd + rest
+
+        for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses, .sentences] {
+            var segmenter = SpeechTextSegmenter(policy: policy)
+            let first = segmenter.append(lead + "\n\n" + table + rowStart + unfinished)
+            XCTAssertEqual(first.map(\.text), [lead], "\(policy): prose before the table should stream")
+            // Invoke the idle flush directly; wall-clock sleeps are unnecessary.
+            XCTAssertNil(segmenter.flushAtWordBoundary(), "\(policy): the unfinished cell must stay buffered")
+            XCTAssertTrue(segmenter.append(rowEnd).isEmpty, "\(policy): the table can still grow")
+            XCTAssertNil(segmenter.flushAtWordBoundary(), "\(policy): a complete row does not close the table")
+            let tail = segmenter.append(rest) + segmenter.complete(finalText: source)
+            XCTAssertEqual(tail.map(\.text).joined(separator: " "),
+                           "See the table in the conversation. The next paragraph is still spoken.", "\(policy)")
+            XCTAssertFalse(segmenter.usedConservativeFallback, "\(policy)")
+        }
+    }
+
     func testInputIsBoundedAndCompletionCannotRepeatSentText() {
         var segmenter = SpeechTextSegmenter()
         let big = String(repeating: "word ", count: 4_000)

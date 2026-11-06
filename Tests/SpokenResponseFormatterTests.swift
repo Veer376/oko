@@ -2,6 +2,99 @@ import XCTest
 @testable import MacVoiceCompanion
 
 final class SpokenResponseFormatterTests: XCTestCase {
+    func testStreamingRegressionMatrix() {
+        // Use independent expectations so a change affecting both complete and
+        // streamed input cannot silently make them agree on the wrong output.
+        let cases = [
+            ("prose and decimals",
+             "The build took 2.5 seconds. Version v1.2.3 is ready.\n\nContinue with verification.",
+             "The build took 2.5 seconds. Version v1.2.3 is ready. Continue with verification."),
+            ("headings and lists",
+             "## Options\nChoose one:\n1. **Use the app** first.\n2. **Pass a token** if needed.\n\nThen retry.",
+             "Options Choose one: 1. Use the app first. 2. Pass a token if needed. Then retry."),
+            ("links and code",
+             "Read [the guide](https://example.org/a_(b)).\n\n```swift\nprint(1)\n```\n\nThen retry.",
+             "Read the guide. See the code in the conversation. Then retry."),
+            ("inline code and paths",
+             "Open `Sources/App.swift:42`. Keep `user_id` as written.\n\nThen retry.",
+             "Open line 42 of the App Swift file in the Sources folder. Keep user_id as written. Then retry."),
+            ("math and emoji",
+             "✅ Ready. Compute $2+2$ now. 👩🏽‍💻 Then retry.",
+             "Completed. Ready. Compute the equation in the conversation now. Then retry."),
+            ("small table",
+             "Prices follow.\n\n| Plan | Cost |\n|---|---|\n| Basic | $5 |\n| Plus | $10 |\n\nThen retry.",
+             "Prices follow. Plan: Basic. Cost: $5. Plan: Plus. Cost: $10. Then retry."),
+            ("large quoted table",
+             "Prices follow.\n\n> | Plan | Cost |\n> |---|---|\n> | Basic | $5 |\n> | Plus | $10 |\n> | Pro | $20 |\n\nThen retry.",
+             "Prices follow. See the table in the conversation. Then retry."),
+            ("multilingual text",
+             "नमस्ते दुनिया। Café is open. 東京へ行きます。\n\nThen retry.",
+             "नमस्ते दुनिया। Café is open. 東京へ行きます。 Then retry."),
+            ("mixed answer",
+             "✅ Ready.\n\n1. **Open the app** first.\n2. Read [the guide](https://example.org/setup).\n\n| Plan | Cost |\n|---|---|\n| Basic | $5 |\n| Plus | $10 |\n| Pro | $20 |\n\nThen retry.",
+             "Completed. Ready. 1. Open the app first. 2. Read the guide. See the table in the conversation. Then retry.")
+        ]
+
+        for (name, source, expected) in cases {
+            for (pattern, chunks) in streamingPatterns(source) {
+                let context = "\(name) / \(pattern)"
+                var formatter = SpokenResponseFormatter()
+                var output = ""
+                for chunk in chunks { output += formatter.append(chunk) }
+                output += formatter.complete()
+                XCTAssertEqual(normalize(output), expected, context)
+                XCTAssertFalse(formatter.usedConservativeFallback, context)
+                XCTAssertEqual(formatter.complete(), "", context)
+                XCTAssertEqual(formatter.append("Late delta."), "", context)
+            }
+        }
+    }
+
+    func testStreamingTableWithLateHeaderPipeIsAKnownLimitation() {
+        let source = "Plan | Price\n--- | ---\nBasic | $5\nPlus | $10\nPro | $20\n\nThen retry."
+        let expected = "See the table in the conversation. Then retry."
+        XCTAssertEqual(formatted([source]), expected)
+        let streamed = formatted(["Plan ", "| Price\n", "--- | ---\n", "Basic | $5\n", "Plus | $10\n",
+                                  "Pro | $20\n\nThen retry."])
+        XCTAssertTrue(streamed.hasSuffix("Then retry."), "The late pipe must not suppress following prose")
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = true
+        XCTExpectFailure("A header without a leading pipe can be committed as prose before the first pipe arrives.", options: options) {
+            XCTAssertEqual(streamed, expected)
+        }
+    }
+
+    private func streamingPatterns(_ source: String) -> [(String, [String])] {
+        // Deltas are strings, not row/cell events. Scalar splits also model
+        // fragments arriving inside a multi-scalar grapheme (e.g. a keycap).
+        let scalars = source.unicodeScalars.map(String.init)
+        func chunks(_ widths: [Int]) -> [String] {
+            var result: [String] = []
+            var start = 0
+            while start < scalars.count {
+                let end = min(start + widths[result.count % widths.count], scalars.count)
+                result.append(scalars[start..<end].joined())
+                start = end
+            }
+            return result
+        }
+        var patterns = [
+            ("complete text", [source]),
+            ("scalar by scalar", scalars),
+            ("line by line", source.split(separator: "\n", omittingEmptySubsequences: false)
+                .enumerated().map { $0.offset == 0 ? String($0.element) : "\n" + $0.element }),
+            ("uneven bursts", chunks([1, 7, 2, 31, 3, 5, 13])),
+            ("bursts with empty deltas", chunks([2, 19, 4, 1, 43]).flatMap { ["", $0] })
+        ]
+        for width in [2, 3, 5, 8, 13, 32] {
+            patterns.append(("width \(width)", chunks([width])))
+        }
+        for split in 0...scalars.count {
+            patterns.append(("split \(split)", [scalars[..<split].joined(), scalars[split...].joined()]))
+        }
+        return patterns
+    }
+
     func testArrowsBecomeSpeechWithoutLosingRelationsOrReadingCodeDifferently() {
         let cases = [
             ("Observe → choose → act.", "Observe then choose then act."),
