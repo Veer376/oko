@@ -60,8 +60,13 @@ signed Companion must first be built from this new source to capture these
 extra fields; historical metadata-only interactions cannot supply them.
 
 Start the private viewer using `npm start`. Select a live interaction →
-**Tool calls**. Correlated JavaScript, arguments, results and errors load
-automatically inside that tab; there is no separate capture toggle, manual
+**Agent Observability**. A compact execution timeline shows the recorded prompt,
+first agent activity, chronological tool calls and final response. Tool rows
+show their measured wall time; expanding one reveals a **single scrollable
+surface** with highlighted JavaScript/JSON input followed by its output and
+errors. There are no redundant Arguments/Response headings or nested code
+scrollbars. Selecting a tool leaf in Overview opens its corresponding expanded
+row. Captured details load automatically; there is no capture toggle, manual
 load button or `P4_TOOL_CONTENT` environment switch. The viewer still requires
 its private authenticated, same-origin login session; ordinary overview and
 timeline endpoints never load content.
@@ -79,8 +84,8 @@ wall durations and context. Stages can overlap (recording and streaming STT,
 tools within agent execution); their durations are never summed. Microphone
 startup is separate from user-controlled speaking time. Missing begin/end
 timestamps remain unavailable, rather than rendered as fabricated zero-length
-bars. Tool leaves open the existing **Tool calls** inspector with actual code,
-arguments, results, errors and detailed timing. Source events and
+bars. Tool leaves open the **Agent Observability** tab at their matching call,
+where code, arguments, results, errors and detailed timing are available. Source events and
 correlation/provenance remain available in **advanced** details; **Evidence**
 retains its separate source-completeness view.
 

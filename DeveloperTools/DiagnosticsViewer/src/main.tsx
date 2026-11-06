@@ -4,7 +4,7 @@ import {
   Activity, AlignLeft, ArrowDown, ArrowLeftRight, ArrowRight, BarChart3,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Clock3,
   Copy, Database, FileClock, Filter, Info, Layers3, LockKeyhole,
-  Menu, MousePointer2, PauseCircle, PanelLeftClose, PanelLeftOpen, Maximize2,
+  Menu, MessageSquare, MousePointer2, PauseCircle, PanelLeftClose, PanelLeftOpen, Maximize2,
   Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, X, XCircle,
   BookOpen,
 } from 'lucide-react';
@@ -264,33 +264,41 @@ function LiveActivityPanel({ activity }: { activity: NonNullable<TraceDetail['li
 
 function CodePreview({ value, language = 'javascript' }: { value: string; language?: 'javascript' | 'json' | 'text' }) {
   // Plain React text nodes only; highlighted code is never injected or executed.
-  const tokens = tokenizeJavaScript(value);
-  return <pre className={`inspector-code inspector-${language}`}><code>{tokens.map(({token,kind}, index) =>
-    <span key={index} className={kind ? `code-${kind}` : undefined}>{token}</span>)}</code></pre>;
+  const tokens = language==='text' ? null : tokenizeJavaScript(value);
+  return <pre className={`inspector-code inspector-${language}`}><code>{tokens ? tokens.map(({token,kind}, index) =>
+    <span key={index} className={kind ? `code-${kind}` : undefined}>{token}</span>) : value}</code></pre>;
 }
 
+function ToolTextPreview({value}:{value:string}) {
+  if (value.length <= 40_000 && /^[\s]*[{\[]/.test(value)) {
+    try { return <CodePreview language="json" value={JSON.stringify(JSON.parse(value),null,2)}/>; }
+    catch { /* It is a textual response, not necessarily JSON. */ }
+  }
+  return <CodePreview language="text" value={value}/>;
+}
+
+// The entire expanded tool is one scrollable, selectable surface. Code comes
+// first; output follows directly, with no redundant input/output headings.
 function CapturedCallDetails({ call }: { call: CapturedToolContent | undefined }) {
-  if (!call) return <p className="tool-content-notice">No explicit content capture matched this exact tool-call ID.</p>;
+  if (!call) return <div className="ao-tool-scroll"><p className="tool-content-notice">Tool values unavailable in retained diagnostics.</p></div>;
   const code = typeof call.arguments?.code === 'string' ? call.arguments.code : null;
   const otherArgs = call.arguments ? Object.fromEntries(Object.entries(call.arguments).filter(([key]) => key !== 'code')) : null;
-  const milliseconds = call.requestAt && call.responseAt ? Date.parse(call.responseAt) - Date.parse(call.requestAt) : NaN;
-  return <div className="captured-tool-payload">
-    <div className="captured-call-head"><strong>{call.namespace ? `${call.namespace}.` : ''}{call.name || 'Tool invocation'}</strong>
-      {Number.isFinite(milliseconds) && milliseconds >= 0 && <span>{formatDuration(milliseconds)} · capture record interval</span>}</div>
-    <div className="api-section-heading"><h4>Arguments</h4>{code && <button type="button" className="inspector-copy" onClick={()=>void navigator.clipboard.writeText(code)}><Copy size={13}/> Copy code</button>}</div>
-    {otherArgs && Object.keys(otherArgs).length>0 && <CodePreview language="json" value={JSON.stringify(otherArgs,null,2)}/>}
-    {code ? <CodePreview value={code}/> : call.arguments ? (Object.keys(call.arguments).length === 0 ? <p className="subtle-note">No arguments.</p> : !otherArgs ? <CodePreview language="json" value={JSON.stringify(call.arguments,null,2)}/>:null) : <p className="tool-content-notice">Arguments omitted or unavailable.</p>}
-    <h4>Response</h4>
-    {call.response ? <>
-      <span className={`inspector-response-status ${call.response.success === false ? 'inspector-response-failed' : ''}`}>
-        {call.response.success === true ? 'Tool reported success' : call.response.success === false ? 'Tool reported failure' : 'Outcome unavailable'}</span>
+  const input = code ?? (call.arguments ? JSON.stringify(call.arguments, null, 2) : null);
+  return <div className="ao-tool-scroll" role="region" tabIndex={0} aria-label="Scrollable tool input and result">
+    {input ? <div className="ao-code-container"><CodePreview value={input} language={code ? 'javascript' : 'json'}/>
+      <button type="button" className="ao-copy-code" onClick={()=>void navigator.clipboard.writeText(input)} title="Copy tool input" aria-label="Copy tool input"><Copy size={13}/></button>
+    </div> : <p className="tool-content-notice">Input values not retained.</p>}
+    {code && otherArgs && Object.keys(otherArgs).length > 0 && <CodePreview language="json" value={JSON.stringify(otherArgs,null,2)}/>}
+    {call.response ? <div className="ao-tool-output">
+      <div className="ao-result-state"><span className={call.response.success === false ? 'ao-result-failed' : call.response.success === true ? 'ao-result-success' : ''}>
+        {call.response.success === true ? <Check size={12}/> : call.response.success === false ? <CircleAlert size={12}/> : <Info size={12}/>}
+        {call.response.success === true ? 'Completed' : call.response.success === false ? 'Failed' : 'Outcome unavailable'}</span></div>
       {call.response.error && <div className="inspector-error"><CircleAlert size={14}/>{call.response.error}</div>}
-      {call.response.contentItems.filter(item=>item.type==='text').map((item,i) =>
-        <CodePreview key={i} language="text" value={item.text || ''}/>)}
-      {call.response.contentItems.some(item=>item.type!=='text') &&
-        <p className="tool-content-notice">{call.response.contentItems.filter(item=>item.type!=='text').length} non-text result(s) omitted; image/file bytes are not stored.</p>}
-      {call.response.itemsOmitted && <p className="tool-content-notice">Some response items were omitted by the capture limit.</p>}
-    </> : <p className="tool-content-notice">Response not captured. The task may still be running or capture may have ended.</p>}
+      {call.response.contentItems.filter(item=>item.type==='text').map((item,i)=><ToolTextPreview key={i} value={item.text || ''}/>)}
+      {call.response.contentItems.some(item=>item.type!=='text') && <p className="tool-content-notice">
+        {call.response.contentItems.filter(item=>item.type!=='text').length} non-text item(s) omitted (image/file bytes are not stored).</p>}
+      {call.response.itemsOmitted && <p className="tool-content-notice">Output truncated by retention limits.</p>}
+    </div> : <p className="tool-content-notice">No tool result retained yet.</p>}
   </div>;
 }
 
@@ -324,7 +332,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
   }, [id, trace?.trace.id]);
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [id]);
   useEffect(() => {
-    if (tab !== 'timeline' || !id?.startsWith('live-') || trace?.trace.id !== id) return;
+    if (tab !== 'tools' || !id?.startsWith('live-') || trace?.trace.id !== id) return;
     const controller = new AbortController();
     setMessagesError(null);
     void fetchJson<InteractionMessageDetail>(`/api/traces/${id}/messages`,controller.signal)
@@ -332,14 +340,13 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
       .catch(reason=>{if(!controller.signal.aborted)setMessagesError(reason instanceof Error?reason.message:'Message unavailable');});
     return ()=>controller.abort();
   },[id,tab,trace?.trace.id,messageRefresh]);
-  // Read the actual correlated values as soon as the user opens Tool calls.
+  // Read correlated payloads as soon as Agent Observability is opened.
   // Requests remain authenticated, same-origin and scoped to this live trace.
   useEffect(() => {
     if (tab !== 'tools' || !id?.startsWith('live-') || trace?.trace.id !== id) return;
     const controller = new AbortController();
     captureAbort.current = controller;
     setCaptured(null); setCapturedError(null); setCapturedStatus('loading');
-    setExpandedTool(previous => previous ?? trace.tools[0]?.id ?? null);
     void (async () => {
       try {
         const result = await fetchJson<CapturedToolContentResult>(`/api/traces/${id}/tool-content`, controller.signal);
@@ -353,10 +360,24 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
     })();
     return () => controller.abort();
   }, [id, tab, trace?.trace.id, captureRefresh]);
+  // Overview tool leaves set expandedTool before switching tabs; bring the
+  // selected row into view without opening any other calls automatically.
+  useEffect(() => {
+    if (tab !== 'tools' || !expandedTool) return;
+    const frame = window.requestAnimationFrame(() => {
+      scrollRef.current?.querySelector('.ao-tool-open')?.scrollIntoView({block:'nearest'});
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [tab,expandedTool,trace?.trace.id]);
   if (loading) return <div className="detail-body status-placeholder"><RefreshCw className="spin" size={24}/>Loading diagnostic trace…</div>;
   if (error) return <div className="detail-body status-placeholder"><CircleAlert size={25}/><strong>Unable to load trace</strong><p>{error}</p></div>;
   if (!trace) return <div className="detail-body status-placeholder"><AlignLeft size={26}/><strong>Select an interaction</strong><p>Choose a trace to inspect its execution path and evidence.</p></div>;
   const t = trace.trace;
+  const toolTiming = new Map(trace.observability?.tools.map(timing=>[timing.id.toLowerCase(),timing]) ?? []);
+  const orderedTools = trace.tools.map((tool,index)=>({tool,index,start:Date.parse(toolTiming.get(tool.id.toLowerCase())?.startedAt ?? '')}))
+    .sort((a,b)=>Number.isFinite(a.start)&&Number.isFinite(b.start) ? a.start-b.start||a.index-b.index :
+      Number.isFinite(a.start) ? -1 : Number.isFinite(b.start) ? 1 : a.index-b.index)
+    .map(item=>item.tool);
   const copy = () => {
     void navigator.clipboard.writeText(t.interactionId)
       .then(() => { setCopyState('copied'); window.setTimeout(() => setCopyState('idle'), 1800); })
@@ -375,7 +396,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
         <span className="header-source">{timeLabel(t.timestamp)}</span></div>
     </div>
     <div className="tabs detail-tabs" role="tablist" aria-label="Trace detail sections">
-      {([['timeline','Overview'],['tools','Tool calls'],['evidence','Evidence']] as const).map(([value,label]) =>
+      {([['timeline','Overview'],['tools','Agent Observability'],['evidence','Evidence']] as const).map(([value,label]) =>
         <button key={value} type="button" role="tab" aria-selected={tab===value} className={tab===value?'tab-active':''} onClick={()=>setTab(value)}>{label}</button>)}
     </div>
     <div className="detail-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="Trace details, scroll for more">
@@ -389,16 +410,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
       </details>
       {tab === 'timeline' && <div className="timeline-tab">
         <LifecycleExplorer key={trace.trace.id} lifecycle={trace.lifecycle} observability={trace.observability}
-          onInspectTool={toolID=>{setExpandedTool(toolID);setTab('tools');}}/>
-        {t.source==='live' && <section className="obs-section obs-messages">
-          <div className="obs-message-heading"><h4>Interaction messages</h4>
-            <button type="button" className="inspector-tool-button" onClick={()=>setMessageRefresh(n=>n+1)} title="Reload this interaction's request and response"><RefreshCw size={13}/> Refresh</button></div>
-          {messagesError && <p className="obs-note">{messagesError}</p>}
-          {messages?.request ? <div className="obs-message"><strong>Request</strong><pre>{messages.request}{messages.requestTruncated?'\n[TRUNCATED]':''}</pre></div>
-            : <p className="obs-note">Request text unavailable in retained records.</p>}
-          {messages?.response && <div className="obs-message"><strong>Agent response</strong><pre>{messages.response}{messages.responseTruncated?'\n[TRUNCATED]':''}</pre></div>}
-          <p className="obs-note">Local, best-effort redacted text. It may contain private information and is excluded from the interaction list.</p>
-        </section>}
+          onInspectTool={toolID=>{setExpandedTool(toolID.toLowerCase());setTab('tools');}}/>
         <details className="obs-technical"><summary>Technical event log (advanced)</summary>
           <div className="timeline-heading"><strong>Recorded stages</strong><span>{trace.stages.filter(x=>x.observed).length} / {trace.stages.length} observed</span>
             {trace.stages.some(x=>!x.observed) && <button type="button" className="missing-toggle" onClick={()=>setShowMissing(v=>!v)}>
@@ -408,53 +420,86 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
               onSelect={()=>setStage(stage===item.id?'':item.id)}/>)}</div>
         </details>
       </div>}
-      {tab === 'tools' && <div className="tools-tab"><div className="section-heading">
-        <div><h3>Tool call inspection</h3><p>Companion → CUA correlation with source-specific outcomes</p></div><span className="section-badge">{trace.tools.length} calls</span></div>
-        <div className="tool-inspection-controls">
-          <div><strong>Formatted code, arguments and responses</strong>
-            <p>Actual tool inputs, code, outputs and errors from continuous local diagnostics, when available.</p></div>
-          {t.source === 'live' && <button type="button" className="inspector-tool-button" disabled={capturedStatus === 'loading'}
-            onClick={()=>setCaptureRefresh(value=>value+1)}>{capturedStatus === 'loading'?<RefreshCw size={14} className="spin"/>:<RefreshCw size={14}/>}{capturedStatus === 'loading'?'Loading details':'Refresh details'}</button>}
-        </div>
-        {t.source !== 'live' && <p className="tool-content-notice">Historical evaluation fixtures are metadata-only. No raw tool payloads are reconstructed or invented.</p>}
-        {capturedError && <div className="inspector-error"><CircleAlert size={15}/>{capturedError}</div>}
-        {captured && <p className="tool-content-notice">{captured.note} Detailed payloads: {captured.calls.length}/{trace.tools.length} calls.</p>}
-        {trace.tools.length ? trace.tools.map((tool,index) => <div key={tool.id} className="tool-card">
-          <button type="button" className="tool-trigger" onClick={()=>setExpandedTool(expandedTool===tool.id?null:tool.id)} aria-expanded={expandedTool===tool.id}>
-            <div className="tool-count"><TerminalSquare size={19}/></div>
-            <div><strong>{captured?.calls.find(call=>call.toolCallID===tool.id)?.name || `Computer Use · call ${index+1}`}</strong>
-              <span>{shortId(tool.id)}{tool.category !== 'app_only' ? ` · ${friendly(tool.category)}` : ''}</span>
-              {typeof captured?.calls.find(call=>call.toolCallID===tool.id)?.arguments?.code === 'string' &&
-                <span className="tool-inline-preview">{String(captured?.calls.find(call=>call.toolCallID===tool.id)?.arguments?.code).slice(0,120)}</span>}
+      {tab === 'tools' && <div className="ao-timeline">
+        <header className="ao-heading">
+          <div><h3>Agent execution</h3><p>Request, observed activity and tool calls</p></div>
+          <div className="ao-head-stats">
+            <span title="Turn acknowledgment to recorded completion"><Clock3 size={13}/> {formatDuration(trace.observability?.agentWindowMs ?? null,1)} agent</span>
+            <span title="Union of overlapping tool intervals">{formatDuration(trace.observability?.toolWallMs ?? null,1)} tools</span>
+            <span>{trace.tools.length} {trace.tools.length===1?'call':'calls'}</span>
+            {t.source==='live' && <button type="button" onClick={()=>{setCaptureRefresh(v=>v+1);setMessageRefresh(v=>v+1);}}
+              title="Refresh tool and message details" aria-label="Refresh agent observability"
+              disabled={capturedStatus==='loading'}><RefreshCw size={14} className={capturedStatus==='loading'?'spin':''}/></button>}
+          </div>
+        </header>
+        <div className="ao-stream">
+          <section className="ao-message ao-request">
+            <div className="ao-stream-glyph"><MessageSquare size={15}/></div>
+            <div className="ao-stream-content"><div className="ao-stream-title"><strong>Prompt</strong></div>
+              {messages?.request ? <pre tabIndex={0} className="ao-message-scroll">{messages.request}{messages.requestTruncated?'\n[Truncated]':''}</pre>
+                : <p className="ao-muted">{messagesError || (t.source!=='live' ? 'Original prompt unavailable in historical fixture.' : messages===null ? 'Loading recorded prompt…' : 'Prompt not retained for this interaction.')}</p>}
             </div>
-            <span className="tool-latency">{formatDuration(trace.observability?.tools.find(timing=>timing.id===tool.id)?.durationMs ?? null,1)}</span>
-            <span className="tool-verdict">{toolStatus(tool.verdict)}</span>
-            {expandedTool===tool.id?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</button>
-          {expandedTool===tool.id && <div className="tool-content">
-            {trace.observability?.tools.find(timing=>timing.id===tool.id)?.executionMs !== null &&
-             trace.observability?.tools.find(timing=>timing.id===tool.id)?.executionMs !== undefined &&
-              <p className="obs-tool-interval">Full tool-call wall time <strong>{formatDuration(trace.observability?.tools.find(timing=>timing.id===tool.id)?.durationMs ?? null,1)}</strong>
-                <span> · </span>Inner execution <strong>{formatDuration(trace.observability?.tools.find(timing=>timing.id===tool.id)?.executionMs ?? null,1)}</strong>
-                <span> (remaining time includes admission and bridge waiting)</span></p>}
-            {capturedStatus === 'loading' && <p className="tool-content-notice">Loading inputs and results…</p>}
-            {captured && <CapturedCallDetails call={captured.calls.find(call=>call.toolCallID===tool.id)}/>}
-            <details className="obs-technical"><summary>Technical events · {tool.events.length}</summary>
-              <p className="obs-note">{tool.explanation}</p>
-              <div className="tool-links"><span className={tool.appObserved?'linked':'unlinked'}>{tool.appObserved?<Check size={13}/>:<CircleAlert size={13}/>} App record</span>
-                <ArrowLeftRight size={13}/><span className={tool.backendObserved?'linked':'unlinked'}>{tool.backendObserved?<Check size={13}/>:<CircleAlert size={13}/>} Backend record</span></div>
-              {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
-                <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>
-                <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}{e.failureOrigin ? ` · ${friendly(e.failureOrigin.kind)} (${friendly(e.failureOrigin.stage)})` : ''}</span></div>)}
-              {tool.events.length>65 && <p className="subtle-note">Further internal events omitted from view.</p>}
-            </details></div>}
-        </div>) : <div className="simple-empty">No linked Computer Use tool calls were available for this interaction.</div>}
+          </section>
+          <div className="ao-activity"><span className="ao-stream-glyph"><Activity size={14}/></span>
+            <span>{trace.observability?.agentWindowMs != null || trace.observability?.inputToAckMs != null ? 'Turn acknowledged' : 'Agent activity'}</span>
+            <span className="ao-activity-time">{trace.observability?.acknowledgeToFirstSignalMs == null ? 'First activity timing unavailable' :
+              `First activity ${formatDuration(trace.observability.acknowledgeToFirstSignalMs,1)} later`}</span>
+          </div>
+          {capturedError && <div className="inspector-error"><CircleAlert size={15}/>{capturedError}</div>}
+          {t.source!=='live' && <p className="ao-muted">Historical fixture: tool code and text results were not retained.</p>}
+          {orderedTools.map((tool,index)=>{
+            const timing=toolTiming.get(tool.id.toLowerCase());
+            const call=captured?.calls.find(item=>item.toolCallID.toLowerCase()===tool.id.toLowerCase());
+            const code=typeof call?.arguments?.code==='string' ? call.arguments.code : null;
+            const preview=code || (call?.arguments ? JSON.stringify(call.arguments) : null);
+            const open=expandedTool===tool.id;
+            const failed=call?.response?.success===false || /failed|rejected/.test(tool.verdict);
+            return <article key={tool.id} className={`ao-tool ${open?'ao-tool-open':''}`} data-tool-id={tool.id}>
+              <button type="button" className="ao-tool-trigger" onClick={()=>setExpandedTool(open?null:tool.id)}
+                aria-expanded={open} aria-label={`${call?.name || 'Tool call'} · ${formatDuration(timing?.durationMs??null,1)} · ${open?'Collapse':'Expand'}`}>
+                <span className="ao-tool-icon"><TerminalSquare size={16}/></span>
+                <span className="ao-tool-heading">
+                  <strong>{call?.name || `Tool call ${index+1}`}</strong>
+                  <span className="ao-tool-preview">{preview ? preview.replace(/\s+/g,' ').slice(0,170) : shortId(tool.id)}</span>
+                </span>
+                <span className="ao-tool-time">{formatDuration(timing?.durationMs??null,1)}</span>
+                <span className={`ao-tool-dot ${failed?'ao-tool-dot-failed':timing?.outcome==='completed'?'ao-tool-dot-complete':''}`}
+                  title={failed?'Reported failure':toolStatus(tool.verdict)}/>
+                {open?<ChevronDown size={15}/>:<ChevronRight size={15}/>}
+              </button>
+              {open && <div className="ao-tool-expanded">
+                {timing?.executionMs != null && <div className="ao-execution-note">Wall {formatDuration(timing.durationMs,1)} <span>·</span> Execution {formatDuration(timing.executionMs,1)}</div>}
+                {capturedStatus==='loading' ? <p className="ao-muted">Loading tool details…</p>
+                  : <CapturedCallDetails call={call}/>}
+                <details className="ao-debug">
+                  <summary>Technical events · {tool.events.length}</summary>
+                  <div className="tool-links"><span className={tool.appObserved?'linked':'unlinked'}>{tool.appObserved?<Check size={13}/>:<CircleAlert size={13}/>} App record</span>
+                    <ArrowLeftRight size={13}/><span className={tool.backendObserved?'linked':'unlinked'}>{tool.backendObserved?<Check size={13}/>:<CircleAlert size={13}/>} Backend record</span></div>
+                  {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
+                    <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>
+                    <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}</span></div>)}
+                  {tool.events.length>65 && <p className="subtle-note">Further records omitted.</p>}
+                </details>
+              </div>}
+            </article>;
+          })}
+          {!trace.tools.length && <div className="ao-empty"><TerminalSquare size={16}/> No correlated tool calls recorded.</div>}
+          <section className="ao-message ao-reply">
+            <div className="ao-stream-glyph"><CheckCircle2 size={15}/></div>
+            <div className="ao-stream-content"><div className="ao-stream-title"><strong>Agent response</strong></div>
+              {messages?.response ? <pre className="ao-message-scroll" tabIndex={0}>{messages.response}{messages.responseTruncated?'\n[Truncated]':''}</pre>
+                : <p className="ao-muted">{messagesError || (messages===null && t.source==='live' ? 'Loading recorded response…' : 'No final response retained.')}</p>}
+            </div>
+          </section>
+        </div>
+        {t.source==='live' && <p className="ao-retention-note">Local, redacted, bounded diagnostic evidence. Tool completion does not verify the desktop effect.</p>}
       </div>}
       {tab === 'evidence' && <div className="evidence-tab">
         <div className="section-heading"><div><h3>Evidence & provenance</h3><p>Source identifiers only — captured content is never loaded</p></div><ShieldCheck size={19}/></div>
         <div className="evidence-table">{trace.evidence.map(item=><div key={item.label} className="evidence-line">
           <span>{item.label}</span><code>{item.value}</code></div>)}</div>
         <div className="evidence-notice"><LockKeyhole size={18}/><div><strong>Metadata-only inspection</strong>
-          <p>Prompts, speech, screenshot pixels, tokens and raw native arguments are excluded from the viewer API.</p></div></div>
+          <p>This section contains no private payloads. Captured prompts and tool text are available only in the authenticated Agent Observability detail view; microphone recordings and screenshot bytes are not retained.</p></div></div>
       </div>}
     </div>
     {detailMore && <button type="button" className="pane-more detail-more" onClick={detailDown}
