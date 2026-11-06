@@ -72,7 +72,7 @@ struct SpokenResponseFormatter {
 
         for (number, line) in lines.enumerated() {
             let isLast = number == lines.count - 1
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            let trimmed = Self.blockContent(line)
             let fenceRun = Self.fenceRun(line)
             if let active = fence {
                 if let run = fenceRun, run.0 == active.0, run.1 >= active.1,
@@ -139,6 +139,13 @@ struct SpokenResponseFormatter {
             // Trim tokens before checking inline syntax: trimming after a
             // closing backtick could otherwise expose half of an inline node.
             safeEnd = min(safeEnd, Self.inlineStableEnd(characters, limit: safeEnd, preservingTags: preservingTags))
+            // Withholding an inline opener can leave only a list marker behind
+            // ("1. **unfinished"). Classify the retained line again before cmark
+            // can publish it as prose and later reinterpret it as a list.
+            let lineStart = characters[..<safeEnd].lastIndex(of: "\n").map { $0 + 1 } ?? 0
+            if Self.isPotentialBlockPrefix(String(characters[lineStart..<safeEnd])) {
+                safeEnd = lineStart
+            }
         }
         var raw = String(characters.prefix(safeEnd))
         // Suppress late table reinterpretation after this line has been spoken.
@@ -169,7 +176,7 @@ struct SpokenResponseFormatter {
     }
 
     private static func isTableSeparator(_ line: String) -> Bool {
-        var value = line.trimmingCharacters(in: .whitespaces)
+        var value = blockContent(line)
         if value.hasPrefix("|") { value.removeFirst() }
         if value.hasSuffix("|") { value.removeLast() }
         let cells = value.split(separator: "|", omittingEmptySubsequences: false)
@@ -178,6 +185,16 @@ struct SpokenResponseFormatter {
             let dashes = text.trimmingCharacters(in: CharacterSet(charactersIn: ":"))
             return !dashes.isEmpty && dashes.allSatisfy({ $0 == "-" })
         }
+    }
+
+    /// Quote markers belong to the container, not its table separator or blank line.
+    private static func blockContent(_ line: String) -> String {
+        var value = line.trimmingCharacters(in: .whitespaces)
+        while value.hasPrefix(">") {
+            value.removeFirst()
+            value = value.trimmingCharacters(in: .whitespaces)
+        }
+        return value
     }
 
     private static func escapeUnescapedPipes(_ line: String) -> String {
@@ -422,12 +439,13 @@ struct SpokenResponseFormatter {
     private struct Renderer {
         private let sourceLines: [String]
         private let preservingTags: Set<String>
+        private let final: Bool
         private var suppressedHTML: String?
 
         static func render(_ source: String, final: Bool, preservingTags: Set<String>) -> String {
             guard !source.isEmpty, let document = parse(source) else { return "" }
             defer { cmark_node_free(document) }
-            var renderer = Renderer(sourceLines: source.components(separatedBy: "\n"), preservingTags: preservingTags)
+            var renderer = Renderer(sourceLines: source.components(separatedBy: "\n"), preservingTags: preservingTags, final: final)
             var result = renderer.children(document)
             result = clean(result)
             // AST paragraphs are closed provisionally while streaming. Only
@@ -516,7 +534,7 @@ struct SpokenResponseFormatter {
                 var number = cmark_node_get_list_start(node)
                 let ordered = cmark_node_get_list_type(node) == CMARK_ORDERED_LIST
                 while let item = child {
-                    if ordered { output += "Step \(number). " }
+                    if ordered { output += "\(number). " }
                     output += render(item)
                     number += 1
                     child = cmark_node_next(item)
@@ -549,9 +567,16 @@ struct SpokenResponseFormatter {
         }
 
         private mutating func table(_ node: UnsafeMutablePointer<cmark_node>) -> String {
-            guard cmark_gfm_extensions_get_table_columns(node) <= 4 else {
-                return "See the table in the conversation.\n"
+            // A trailing table may still grow. Do not narrate any cells until
+            // its block closes or input completes; a larger table needs one cue.
+            if !final, cmark_node_next(node) == nil {
+                let endLine = Int(cmark_node_get_end_line(node))
+                let followingLines = sourceLines.dropFirst(endLine)
+                guard followingLines.dropLast().contains(where: {
+                    SpokenResponseFormatter.blockContent($0).isEmpty
+                }) else { return "" }
             }
+            let columns = Int(cmark_gfm_extensions_get_table_columns(node))
             var rows = [[String]]()
             var row = cmark_node_first_child(node)
             while let current = row {
@@ -565,6 +590,8 @@ struct SpokenResponseFormatter {
                 row = cmark_node_next(current)
             }
             guard let headers = rows.first else { return "" }
+            // Include the visible header row; Markdown's separator is not a row.
+            guard rows.count * columns <= 6 else { return "See the table in the conversation.\n" }
             return rows.dropFirst().map { cells in
                 cells.enumerated().map { index, value in
                     let header = index < headers.count ? headers[index] : ""
@@ -581,7 +608,7 @@ struct SpokenResponseFormatter {
                 .replacingOccurrences(of: #"<[^>]*>"#, with: "", options: .regularExpression)
             guard let document = Self.parse(stripped) else { return "" }
             defer { cmark_node_free(document) }
-            var nested = Renderer(sourceLines: stripped.components(separatedBy: "\n"), preservingTags: preservingTags)
+            var nested = Renderer(sourceLines: stripped.components(separatedBy: "\n"), preservingTags: preservingTags, final: final)
             return nested.children(document)
         }
 

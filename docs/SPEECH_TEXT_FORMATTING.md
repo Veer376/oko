@@ -7,14 +7,14 @@ The engineering reference is LiveKit Agents' [streaming text transforms](https:/
 | Source | Spoken projection |
 | --- | --- |
 | Headings, emphasis, blockquotes | Keep words, remove structural markers. Preserve block separation. |
-| Ordered lists | Keep sequence as “Step 1,” “Step 2,” and so on, including a non-default starting number. |
+| Ordered lists | Keep numeric sequence as “1.”, “2.”, and so on, including a non-default starting number; do not invent “Step”. |
 | Checklists and recognizable status emoji | Keep completed, not-completed, failure and warning states as words. |
 | Backtick/tilde fences and indented code | One “See the code in the conversation.” cue per block; omit language markers and contents. |
 | Inline code | Retain short identifiers and values. Long/multiline snippets or expressions containing assignment/braces/semicolons get the code cue. |
 | Descriptive links | Keep the label. Bare URLs become “the link in the conversation.” |
 | Images | Keep existing alt text with an image cue; do not infer image contents. |
-| Tables with up to four columns | Speak each data row with header/value associations. Separator rows and pipes are omitted. |
-| Wider tables | “See the table in the conversation.” No invented summary. |
+| Tables with rows × columns ≤ 6 | Speak each data row with header/value associations. Count the header as a row; omit the Markdown separator and pipes. |
+| Tables with more than six cells | “See the table in the conversation.” No invented summary. |
 | Decorative emoji | Remove whole grapheme clusters, including modifiers/ZWJ sequences. Preserve ordinary digits; keycap digits retain their numeric value. |
 | Strikethrough | Omit deleted text, keeping the surrounding correction. |
 | Recognized HTML and entities | Keep visible text, decode entities, suppress comments/scripts/styles and raw tags. |
@@ -30,9 +30,11 @@ Provider control tags are a separate capability. Each provider declares an expli
 
 The formatter is a value owned by one speech turn. It reparses only the bounded accepted source with cmark and emits a stable, append-only spoken prefix. The final unfinished token waits for whitespace or completion: otherwise `1234.` could later become `1234.56`, or `example.` could become `example.org`. Ordinary prose continues to stream; incomplete links, inline code, entities and possible table headers wait for enough syntax to classify them. The adaptive timer flushes already-stable speech without imposing a second token delay. Existing local sentence/clause limits and the earlier first-phrase lookahead remain in the phrase planner.
 
-A prospective table with leading pipes is held until its separator row is known. If words from a line have already been spoken before a pipe arrives, that line remains prose: speech cannot retract those words and reinterpret them as a table header. Unbordered tables arriving in one complete chunk can be recognized; arbitrary chunking of a late pipe can therefore produce a different spoken projection. This is an explicit ambiguity boundary, not a guarantee of full incremental CommonMark editing semantics.
+A prospective table with leading pipes is held until its separator row is known. Quote prefixes are removed when classifying table separators and blank lines, so tables nested in blockquotes follow the same size rule. A recognized table remains held until the table block closes or the message completes, so an initially small table cannot release cells before growing beyond the six-cell limit. Surrounding prose can still stream. If words from a line have already been spoken before a pipe arrives, that line remains prose: speech cannot retract those words and reinterpret them as a table header. Unbordered tables arriving in one complete chunk can be recognized; arbitrary chunking of a late pipe can therefore produce a different spoken projection. For example, character-streaming `A | B` may release `A` before the first pipe and commit the line to prose; a later oversized table then cannot be replaced by a cue. Strict support for every such table would require withholding candidate prose lines until their structure is known, delaying speech. This is an explicit ambiguity boundary, not a guarantee of full incremental CommonMark editing semantics.
 
-If an unforeseen parse revision contradicts already-published speech, the formatter emits “See the rest of the response in the conversation.” once and leaves the remaining answer in the panel. `speechFormattingFallback` records that transition without user text. Supported regression fixtures assert that they do not take this path. Unsupported or malformed syntax must not replay old speech or silently suppress the whole remaining answer.
+After withholding unfinished inline formatting, the stability gate rechecks the retained line for a bare list marker. This prevents an unfinished bold first item from releasing “1.” as prose before cmark recognizes the list.
+
+If an unforeseen parse revision contradicts already-published speech, the formatter emits “See the rest of the response in the conversation.” once and leaves the remaining answer in the panel. `speechFormattingFallback` records that transition without user text. Supported regression fixtures assert that they do not take this path. The list regression matches CommonMark’s rule that an empty item cannot interrupt a paragraph; table regressions cover GFM examples 200–204 (escaped pipes, short/long rows, pipe-free body rows and block boundaries). See the [CommonMark list rules](https://spec.commonmark.org/0.31.2/#list-items) and [GFM table rules](https://github.github.com/gfm/#tables-extension-). Unsupported or malformed syntax must not replay old speech or silently suppress the whole remaining answer.
 
 Completion flushes held state once. Revised final text cannot replay text already sent to synthesis. Cancellation discards the formatter with the speech turn; provider/player callbacks remain protected by the existing turn identity. New turns begin with a new formatter. Formatting alone never allocates a native audio player.
 

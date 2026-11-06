@@ -724,7 +724,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testCancellationDiscardsHeldMarkdownWithoutContaminatingReplacement() async throws {
         for policy in [SpeechSegmentationPolicy.adaptive, .boundedClauses] {
-            for held in ["Read [private](https://private.example", "```swift\nprivate_code()", "| Private | Secret |\n| ---"] {
+            for held in ["Read [private](https://private.example", "```swift\nprivate_code()", "| Private | Secret |\n| ---", "| Private | Secret |\n| --- | --- |\n| A | B |\n", "1. **Unfinished"] {
                 let setup = setupSpeech()
                 setup.provider.segmentationPolicy = policy
                 setup.speech.begin()

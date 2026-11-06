@@ -112,10 +112,119 @@ final class SpokenResponseFormatterTests: XCTestCase {
 
     func testOrderedListsAndChecklistsKeepSequenceAndState() {
         let output = formatted(["1. Start recording\n2. Release shortcut\n\n- [x] Saved\n- [ ] Pending\n"])
-        for value in ["Step 1", "Start recording", "Step 2", "Release shortcut", "Completed", "Saved", "Not completed", "Pending"] {
+        for value in ["1.", "Start recording", "2.", "Release shortcut", "Completed", "Saved", "Not completed", "Pending"] {
             XCTAssertTrue(output.contains(value), output)
         }
         XCTAssertFalse(output.contains("[x]")); XCTAssertFalse(output.contains("[ ]"))
+    }
+
+    func testBoldListItemCannotPublishAnAmbiguousMarker() {
+        var formatter = SpokenResponseFormatter()
+        let prefix = formatter.append("You'd need to either:\n1. **Access")
+        XCTAssertEqual(normalize(prefix), "You'd need to either:")
+        let tail = formatter.append(" it through the app's normal UI** instead.\n2. **Pass a valid session token** when requesting.\n\nKeep this explanation.") + formatter.complete()
+        XCTAssertEqual(normalize(prefix + tail), "You'd need to either: 1. Access it through the app's normal UI instead. 2. Pass a valid session token when requesting. Keep this explanation.")
+        XCTAssertFalse(formatter.usedConservativeFallback)
+        for source in [
+            "You'd need to either:\n1. **Access it through the app's normal UI** instead.\n2. **Pass a valid session token** when requesting.\n\nKeep this explanation.",
+            "3. **First option** here.\n4. Second option.",
+            "1) *First option* here.\n2) Second option."
+        ] {
+            let expected = formatted([source])
+            XCTAssertFalse(expected.contains("Step"))
+            assertEverySplit(source, equals: expected)
+        }
+    }
+
+    func testSessionRequiredResponseKeepsItsFullTailAcrossStreamingBoundaries() {
+        let source = #"""
+        That's a JSON error response from a local server — it's returning `{"error": "session_required"}`. The page at `127.0.0.1:59551` is an API endpoint that expects a session token or cookie, and you're hitting it directly in the browser without one.
+
+        You'd need to either:
+        1. **Access it through the app's normal UI** instead of visiting the raw API URL directly, or
+        2. **Pass a valid session token** — usually as a header or query parameter — when making the request.
+
+        What's the app or service running on that port? That'll help me point you in the right direction.
+        """#
+        let expected = formatted([source])
+        XCTAssertTrue(expected.hasSuffix("That'll help me point you in the right direction."))
+        XCTAssertFalse(expected.contains("Step"))
+        assertEverySplit(source, equals: expected)
+        let chars = Array(source)
+        for width in [2, 4, 8, 16, 32] {
+            let chunks = stride(from: 0, to: chars.count, by: width).map { String(chars[$0..<min($0 + width, chars.count)]) }
+            XCTAssertEqual(formatted(chunks), expected)
+        }
+    }
+
+    func testTableCellBudgetIncludesHeadersAndSupportsEitherOrientation() {
+        for (columns, rows) in [(2, 3), (3, 2), (1, 6), (6, 2), (2, 4), (3, 3), (1, 7)] {
+            let headers = (1...columns).map { "H\($0)" }
+            var lines = ["| " + headers.joined(separator: " | ") + " |", "| " + Array(repeating: "---", count: columns).joined(separator: " | ") + " |"]
+            for row in 1..<rows { lines.append("| " + (1...columns).map { "R\(row)C\($0)" }.joined(separator: " | ") + " |") }
+            let source = "Before.\n\n" + lines.joined(separator: "\n") + "\n\nAfter."
+            let expected: String
+            if rows * columns <= 6 {
+                let values = (1..<rows).flatMap { row in (1...columns).map { "H\($0): R\(row)C\($0)." } }
+                expected = "Before. " + values.joined(separator: " ") + " After."
+            } else {
+                expected = "Before. See the table in the conversation. After."
+            }
+            assertEverySplit(source, equals: expected)
+        }
+    }
+
+    func testGrowingTableNeverReleasesCellsBeforeItsFinalSizeIsKnown() {
+        var formatter = SpokenResponseFormatter()
+        var output = formatter.append("Before.\n\n| Name | Cost |\n| --- | --- |\n| A | $1 |\n")
+        XCTAssertEqual(normalize(output), "Before.")
+        output += formatter.append("| B | $2 |\n") // Six cells including headers; still open.
+        XCTAssertEqual(normalize(output), "Before.")
+        output += formatter.append("| C | $3 |\n") // Eight cells; none may have escaped.
+        XCTAssertEqual(normalize(output), "Before.")
+        output += formatter.append("\nAfter. ")
+        output += formatter.complete()
+        XCTAssertEqual(normalize(output), "Before. See the table in the conversation. After.")
+        XCTAssertFalse(formatter.usedConservativeFallback)
+    }
+
+    func testTableCompletionAndSeparateTablesKeepIndependentBudgets() {
+        let small = "| A | B |\n| --- | --- |\n| one | two |"
+        let large = small + "\n| three | four |\n| five | six |"
+        assertEverySplit(small, equals: "A: one. B: two.")
+        assertEverySplit(large, equals: "See the table in the conversation.")
+        assertEverySplit(small + "\n\nBetween.\n\n" + large + "\n\nAfter.",
+                         equals: "A: one. B: two. Between. See the table in the conversation. After.")
+        var formatter = SpokenResponseFormatter()
+        XCTAssertEqual(formatter.append(small + "\n"), "")
+        XCTAssertEqual(normalize(formatter.append("\n")), "A: one. B: two.", "A closed small table can stream before message completion")
+        XCTAssertFalse(formatter.usedConservativeFallback)
+    }
+
+    func testGFMTableRowsEscapesAndBlockBoundariesAcrossEverySplit() {
+        // GFM examples 200–204: escaped pipes are contents; missing cells are
+        // padded, extra cells ignored, and a pipe-free body row is still a row.
+        let cases = [
+            ("| A | B |\n|---|---|\n| one \\| two | three |\n\nAfter.", "A: one | two. B: three. After."),
+            ("| A | B |\n|---|---|\n| one |\n| two | three | ignored |\n\nAfter.", "A: one. B: . A: two. B: three. After."),
+            ("| A | B |\n|---|---|\none\ntwo\nthree\n\nAfter.", "See the table in the conversation. After."),
+            ("| A | B |\n|---|---|\n| one | two |\n> After.", "A: one. B: two. After."),
+            ("- Item\n\n  | A | B |\n  |---|---|\n  | one | two |\n\nAfter.", "Item A: one. B: two. After.")
+        ]
+        for (source, expected) in cases { assertEverySplit(source, equals: expected) }
+    }
+
+    func testQuotedTablesRespectCellBudgetAndQuotedBlankLineClosure() {
+        let small = "> | A | B |\n> |---|---|\n> | one | two |"
+        let large = small + "\n> | three | four |\n> | five | six |"
+        assertEverySplit(small + "\n>\n> After.", equals: "A: one. B: two. After.")
+        assertEverySplit(large + "\n\nAfter.", equals: "See the table in the conversation. After.")
+        assertEverySplit(large.replacingOccurrences(of: ">", with: "> >") + "\n\nAfter.",
+                         equals: "See the table in the conversation. After.")
+        var formatter = SpokenResponseFormatter()
+        XCTAssertEqual(formatter.append(small + "\n"), "")
+        XCTAssertEqual(normalize(formatter.append(">\n")), "A: one. B: two.")
+        XCTAssertFalse(formatter.usedConservativeFallback)
     }
 
     func testFinalTaskAndPlainBracketLabelsKeepTrailingProseWithoutNewline() {
@@ -141,11 +250,10 @@ final class SpokenResponseFormatterTests: XCTestCase {
     }
 
     func testSimpleTableKeepsHeaderValueAssociations() {
-        let input = "| Plan | Storage | Price |\n| --- | ---: | ---: |\n| Basic | 10 GB | $5 |\n| Pro | 20 GB | $10 |\n"
+        let input = "| Plan | Storage | Price |\n| --- | ---: | ---: |\n| Basic | 10 GB | $5 |\n"
         let output = formatted([input])
         XCTAssertTrue(output.contains("Basic")); XCTAssertTrue(output.contains("Storage: 10 GB"), output)
         XCTAssertTrue(output.contains("Price: $5"), output)
-        XCTAssertTrue(output.contains("Pro")); XCTAssertTrue(output.contains("Storage: 20 GB"), output)
         XCTAssertFalse(output.contains("|")); XCTAssertFalse(output.contains("---"))
         XCTAssertEqual(formatted(input.map(String.init)), output)
     }

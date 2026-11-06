@@ -119,7 +119,7 @@ final class BoundedSpeechPhrasePlannerTests: XCTestCase {
         for character in source { phrases += segmenter.append(String(character)) }
         phrases += segmenter.complete(finalText: source)
         let spoken = phrases.map(\.text).joined(separator: " ").replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-        XCTAssertEqual(spoken, "First useful item Second useful item Step 1. Third useful item")
+        XCTAssertEqual(spoken, "First useful item Second useful item 1. Third useful item")
         assertBounded(phrases)
     }
     func testQuotedSentencesAndMultiplePunctuationKeepTheirEndings() {
