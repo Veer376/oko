@@ -14,7 +14,7 @@ continue running independently.
 Requires Node 24+ and the existing P2/P3 diagnostic evidence. In Terminal:
 
 ```bash
-cd /Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/DeveloperTools/DiagnosticsViewer
+cd /Users/aryaveer/Projects/mac-voice-companion/DeveloperTools/DiagnosticsViewer
 npm ci
 npm run check
 npm start
@@ -33,7 +33,19 @@ During development the `npm run dev` script builds and launches the **same
 private server** rather than exposing an unauthenticated Vite development
 server with no diagnostics API.
 
-## What the three screens mean
+## What the four screens mean
+
+**API Explorer (current checked-out P5 source).** The read-only API browser
+lists the available MCP tools, `cua` discovery methods, bound-app methods,
+output helpers, and low-level native calls, with searchable signatures,
+parameters, examples, guarded or refused operations, and source locations.
+Use the availability/category filters to distinguish implemented native calls
+from intentionally unavailable browser integration, drag, and paste. Contract
+tests ensure the catalog's callable names match the current facade and native
+method declarations; a mismatch fails `npm run check`. API documentation is
+**not a live installed-runtime probe**: an older signed Companion may have a
+different source release, and driver readiness or macOS permissions must be
+checked separately. Clicking a method never executes computer-use input.
 
 **Trace explorer.** Search interaction IDs/task names; filter by verified
 effects, problems, evidence gaps, and live vs. P3 archives. Click a record

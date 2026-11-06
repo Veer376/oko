@@ -6,7 +6,9 @@ import {
   Copy, Database, FileClock, Filter, Info, Layers3, LockKeyhole,
   Menu, MousePointer2, PauseCircle, PanelLeftClose, PanelLeftOpen, Maximize2,
   Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, X, XCircle,
+  BookOpen,
 } from 'lucide-react';
+import { ApiExplorer } from './ApiExplorer';
 import type {
   CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail,
   TraceEvent, TraceListItem, TraceStage, View,
@@ -57,6 +59,7 @@ function Navigation({ active, onChange, compact, onCompact, collapsed, onCollaps
 }) {
   const nav = [
     { id: 'traces' as const, label: 'Trace explorer', icon: Layers3 },
+    { id: 'api' as const, label: 'API explorer', icon: BookOpen },
     { id: 'evaluations' as const, label: 'Evaluations', icon: BarChart3 },
     { id: 'capture' as const, label: 'Capture health', icon: Activity },
   ];
@@ -511,7 +514,8 @@ function App() {
       collapsed={navCollapsed} onCollapse={()=>setNavCollapsed(v=>!v)}/>
     <main className={`main ${view === 'traces' ? 'main-inspector' : ''}`}><div className="mobile-topbar"><button className="icon-btn" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button>
       <span><Activity size={17}/> Companion Diagnostics</span></div>
-      {data ? view==='traces'?<TraceExplorer data={data} onRefresh={()=>void refresh()} refreshing={refreshing} error={error}/>
+      {view==='api'?<ApiExplorer/>
+        :data ? view==='traces'?<TraceExplorer data={data} onRefresh={()=>void refresh()} refreshing={refreshing} error={error}/>
         :view==='evaluations'?<Evaluations data={data} onSelect={setView}/>
         :<Capture health={data.health} onRefresh={()=>void refresh()} refreshing={refreshing}/>
         :<div className="initial-loading"><span className="initial-mark"><Activity size={26}/></span>

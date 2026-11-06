@@ -1,7 +1,7 @@
 export type Outcome = 'verified' | 'unverified' | 'failed' | 'interrupted' | 'running' | 'unknown';
 export type Coverage = 'complete' | 'incomplete' | 'missing';
 export type TraceSource = 'repeatability' | 'workflows' | 'recovery' | 'live';
-export type View = 'traces' | 'evaluations' | 'capture';
+export type View = 'traces' | 'evaluations' | 'capture' | 'api';
 
 export interface TraceListItem {
   id: string;
