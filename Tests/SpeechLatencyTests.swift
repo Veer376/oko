@@ -24,7 +24,7 @@ final class SpeechLatencyTests: XCTestCase {
         let store = DiagnosticStore(directory: root)
         defer { try? FileManager.default.removeItem(at: root) }
         let provider = HeldPreparationProvider()
-        let speech = SpeechCoordinator(makeProvider: { provider }, makePlayer: { _, _ in
+        let speech = SpeechCoordinator(makeProvider: { provider }, makePlayer: { _, _, _ in
             XCTFail("Cancelled preparation must not create a player")
             return LatencyPlayer(onPlaying: { _ in }, onPacket: {})
         }, onPlaying: { _ in }, onWarning: { _ in }, diagnostics: store)

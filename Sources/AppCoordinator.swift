@@ -17,22 +17,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         return .standard
     }()
     var audioDuckingSupported: Bool { if #available(macOS 14.2, *) { return true }; return false }
-    @Published var audioDuckingEnabled = AppCoordinator.preferences.object(forKey: "audioDuckingEnabled") as? Bool ?? true {
-        didSet {
-            AppCoordinator.preferences.set(audioDuckingEnabled, forKey: "audioDuckingEnabled")
-            audioDucking.setEnabled(audioDuckingEnabled && audioDuckingSupported && !Self.isTestHost)
-        }
-    }
     @Published private(set) var audioDuckingWarning: String?
     private lazy var audioDucking = AudioDuckingCoordinator(
-        enabled: audioDuckingEnabled && audioDuckingSupported && !Self.isTestHost,
+        enabled: audioDuckingSupported && !Self.isTestHost,
         onWarning: { [weak self] warning in
             guard let self else { return }
             self.audioDuckingWarning = warning
-            // A native failure disables the runtime. Keep the visible switch in sync
-            // so another recording cannot silently appear to have ducking enabled.
-            // Retrying requires the user to explicitly enable it again.
-            if warning != nil && self.audioDuckingEnabled { self.audioDuckingEnabled = false }
+
         }
     )
     private func makeMicrophoneCapture() -> MicrophoneCapture {
@@ -525,8 +516,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             case .elevenLabs: ElevenLabsSpeechProvider(configuration: elevenLabsAccount.configuration())
             }
         },
-        makePlayer: { [weak self] onPlaying, onFailure in
-            StreamingPCMPlayer(onPlaying: onPlaying, onFailure: onFailure,
+        makePlayer: { [weak self] gain, onPlaying, onFailure in
+            StreamingPCMPlayer(gain: gain, onPlaying: onPlaying, onFailure: onFailure,
                 onNativePlayback: { [weak self] id, active in
                     guard let self else { return }
                     if active { audioDucking.acquire(id, reason: .playback) } else { audioDucking.release(id) }

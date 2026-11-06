@@ -14,6 +14,7 @@ final class SpeechCoordinator {
     private let diagnostics: DiagnosticStore
     private let makeProvider: @MainActor () -> any SpeechStreamingProvider
     private let makePlayer: @MainActor (
+        Float,
         @escaping @MainActor (Bool) -> Void,
         @escaping @MainActor (SpeechFailure) -> Void
     ) -> any SpeechAudioPlaying
@@ -46,6 +47,7 @@ final class SpeechCoordinator {
     private var playbackActive = false
     private var lengthWarningSent = false
     private var diagnosticContext: DiagnosticContext?
+    private var playbackGain: Float = 1
     private var firstAudioTimeout: Double?
     var isPlaying: Bool { playbackActive }
     var isBusy: Bool { turnID != nil }
@@ -55,10 +57,11 @@ final class SpeechCoordinator {
             ElevenLabsSpeechProvider()
         },
         makePlayer: @escaping @MainActor (
+            Float,
             @escaping @MainActor (Bool) -> Void,
             @escaping @MainActor (SpeechFailure) -> Void
-        ) -> any SpeechAudioPlaying = { onPlaying, onFailure in
-            StreamingPCMPlayer(onPlaying: onPlaying, onFailure: onFailure)
+        ) -> any SpeechAudioPlaying = { gain, onPlaying, onFailure in
+            StreamingPCMPlayer(gain: gain, onPlaying: onPlaying, onFailure: onFailure)
         },
         onPlaying: @escaping @MainActor (Bool) -> Void,
         onWarning: @escaping @MainActor (String?) -> Void,
@@ -85,6 +88,7 @@ final class SpeechCoordinator {
         diagnostic("synthesisStarted", outcome: .started)
         if let diagnosticContext { diagnostics.span("SpeechFirstAudio", context: diagnosticContext, begin: true) }
         let provider = makeProvider()
+        playbackGain = provider.playbackGain
         firstAudioTimeout = provider.firstAudioTimeout
         preservingTags = provider.supportedTextTags
         text = SpeechTextSegmenter(policy: provider.segmentationPolicy, preservingTags: provider.supportedTextTags)
@@ -257,6 +261,7 @@ final class SpeechCoordinator {
         if player == nil {
             // Missing credentials or empty responses must not start an audio engine.
             player = makePlayer(
+                playbackGain,
                 { [weak self] active in
                     guard let self, self.turnID == id else { return }
                     self.playbackActive = active

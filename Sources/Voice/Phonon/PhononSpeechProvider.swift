@@ -174,6 +174,7 @@ private final class PhononPipeReader: @unchecked Sendable {
 @MainActor
 final class PhononSpeechProvider: SpeechStreamingProvider {
     let voice: PhononVoice
+    var playbackGain: Float { SpeechPlaybackConfiguration.gain(for: .phonon) }
     var segmentationPolicy: SpeechSegmentationPolicy { .sentences }
     // A local model's explicit loading/synthesis watchdogs own readiness.
     var firstAudioTimeout: Double? { nil }

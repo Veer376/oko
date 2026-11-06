@@ -2,7 +2,7 @@ import Foundation
 import MachO
 
 enum DiagnosticSubsystem: String, Codable, Sendable {
-    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection, scene, control
+    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection, scene, control, ducking
 }
 
 enum DiagnosticOutcome: String, Codable, Sendable {
@@ -72,6 +72,22 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var codex: CodexLatencyDiagnostic?
     var control: ControlExecutionDiagnostic?
     var computerUse: ComputerUseExecutionDiagnostic?
+    var ducking: AudioDuckingDiagnostic?
+}
+
+/// Native ducking control metadata only. No audio, device names or stable UIDs.
+/// Failure text originates solely from the owned HAL runtime (operation/OSStatus).
+struct AudioDuckingDiagnostic: Codable, Sendable, Equatable {
+    var enabled: Bool?
+    var activeLeases: Int?
+    var cause: String?
+    var nativePhase: String?
+    var nativeFailure: String?
+    var outputDevice: UInt32?
+    var sampleRate: Double?
+    var fault: UInt32?
+    var defaultInput: AudioDeviceDiagnostic?
+    var defaultOutput: AudioDeviceDiagnostic?
 }
 
 /// Numeric native layout facts only; no message, draft or provider content.

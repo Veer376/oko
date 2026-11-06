@@ -17,6 +17,39 @@ private final class FakeDuckingRuntime: AudioDuckingRunning {
 
 @MainActor
 final class AudioDuckingCoordinatorTests: XCTestCase {
+    func testDuckingFailureAndPreferenceTransitionsPersistWithoutAudio() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = DiagnosticStore(directory: root)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fake = FakeDuckingRuntime()
+        let retiring = expectation(description: "retiring"), replaced = expectation(description: "replaced")
+        fake.onFinish = { retiring.fulfill() }
+        var report: (@MainActor (String) -> Void)?
+        let owner = AudioDuckingCoordinator(enabled: true, makeRuntime: { callback in
+            report = callback; return fake
+        }, diagnostics: store, onWarning: { _ in })
+        let id = UUID()
+        owner.acquire(id, reason: .recording)
+        report?("synthetic native failure")
+        await fulfillment(of: [retiring], timeout: 2)
+        owner.release(id)
+        fake.complete()
+        // Re-enable during retirement; replacement must wait for actual cleanup.
+        fake.onAcquire = { replaced.fulfill() }
+        owner.acquire(UUID(), reason: .playback)
+        owner.setEnabled(true)
+        await fulfillment(of: [replaced], timeout: 2)
+        await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("events-") }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }
+        XCTAssertTrue(rows.contains { $0.event == "audioDucking_suspended" && $0.details.ducking?.cause == "nativeFailure" && $0.details.ducking?.enabled == true })
+        XCTAssertTrue(rows.contains { $0.event == "audioDucking_retired" && $0.details.ducking?.cause == "resourcesReleased" })
+        XCTAssertTrue(rows.contains { $0.event == "audioDucking_leaseAcquired" && $0.details.ducking?.cause == "playback" })
+    }
+
     func testOverlapSharesRuntimeAndDuplicateReleaseIsIgnored() {
         let fake = FakeDuckingRuntime()
         var creations = 0
@@ -82,7 +115,7 @@ final class AudioDuckingCoordinatorTests: XCTestCase {
         owner.acquire(UUID(), reason: .playback); owner.setEnabled(true)
         XCTAssertEqual(creations, 1)
     }
-    func testNativeFailureTurnsOffDuckingUntilExplicitRetry() async {
+    func testNativeFailureWaitsForNewLeaseAndRetriesAfterCleanup() async {
         let first = FakeDuckingRuntime(), next = FakeDuckingRuntime()
         let retiring = expectation(description: "failed runtime retiring")
         first.onFinish = { retiring.fulfill() }
@@ -95,9 +128,7 @@ final class AudioDuckingCoordinatorTests: XCTestCase {
             return next
         }, onWarning: { warning in
             warnings.append(warning)
-            // Same policy as AppCoordinator: surface the native failure by turning
-            // off the user's switch, not by silently remaining apparently enabled.
-            if warning != nil { owner.setEnabled(false) }
+
         })
         let recording = UUID()
         owner.acquire(recording, reason: .recording)
@@ -107,12 +138,12 @@ final class AudioDuckingCoordinatorTests: XCTestCase {
         XCTAssertEqual(warnings.last!, "Couldn’t lower other audio. HAL refused tap")
         owner.release(recording)
         first.complete()
-        await Task.yield()
-        let secondRecording = UUID()
-        owner.acquire(secondRecording, reason: .recording)
-        XCTAssertEqual(creations, 1, "Failure must not silently retry")
-        owner.setEnabled(true)
-        XCTAssertEqual(creations, 2, "Explicit retry may start a fresh runtime after cleanup")
+        XCTAssertEqual(creations, 1, "The failed lease must not loop on retry")
+        let replaced = expectation(description: "next lease retries after cleanup")
+        next.onAcquire = { replaced.fulfill() }
+        owner.acquire(UUID(), reason: .recording)
+        await fulfillment(of: [replaced], timeout: 2)
+        XCTAssertEqual(creations, 2)
         XCTAssertEqual(next.acquired.count, 1)
     }
     func testShutdownWaitsAndNeverRestartsForHeldLease() async {

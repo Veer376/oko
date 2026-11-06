@@ -75,6 +75,7 @@ struct ElevenLabsSpeechConfiguration {
 /// text, or decoded audio is logged or written to disk.
 @MainActor
 final class ElevenLabsSpeechProvider: SpeechStreamingProvider {
+    var playbackGain: Float { SpeechPlaybackConfiguration.gain(for: .elevenLabs) }
     private let configuration: ElevenLabsSpeechConfiguration?
 
     init(configuration: ElevenLabsSpeechConfiguration? = .development()) {

@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import Foundation
 
 enum PCM16LittleEndian {
@@ -15,6 +16,46 @@ enum PCM16LittleEndian {
     }
 }
 
+/// Shared graph setup for native playback and offline verification. The Audio Unit
+/// owns gain and limiting: PCM is never separately multiplied a second time.
+@MainActor
+struct SpeechPlaybackProcessing {
+    let limiter: AVAudioUnitEffect?
+    let drainFrames: Int
+
+    init(engine: AVAudioEngine, player: AVAudioPlayerNode, format: AVAudioFormat, gain: Float) throws {
+        guard gain.isFinite, gain > 0, gain <= 100 else { throw SpeechFailure.playback }
+        if gain <= 1 {
+            limiter = nil
+            drainFrames = 0
+            player.volume = gain
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            return
+        }
+        let unit = AVAudioUnitEffect(audioComponentDescription: AudioComponentDescription(
+            componentType: kAudioUnitType_Effect, componentSubType: kAudioUnitSubType_PeakLimiter,
+            componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0))
+        for (parameter, value): (AudioUnitParameterID, Float) in [
+            (kLimiterParam_PreGain, 20 * log10(gain)),
+            (kLimiterParam_AttackTime, 0.012),
+            (kLimiterParam_DecayTime, 0.024)
+        ] {
+            guard AudioUnitSetParameter(unit.audioUnit, parameter, kAudioUnitScope_Global, 0, value, 0) == noErr else {
+                throw SpeechFailure.playback
+            }
+        }
+        engine.attach(unit)
+        engine.connect(player, to: unit, format: format)
+        engine.connect(unit, to: engine.mainMixerNode, format: format)
+        limiter = unit
+        // Feed silence through the unit at natural completion so its lookahead
+        // cannot swallow the final syllable. This is not added on interruption.
+        let tail = max(0.012 + 0.024, unit.auAudioUnit.latency + unit.auAudioUnit.tailTime)
+        guard tail.isFinite, tail <= 1 else { throw SpeechFailure.playback }
+        drainFrames = Int(ceil(tail * format.sampleRate))
+    }
+}
+
 /// A dedicated playback engine: microphone tap ownership remains with the
 /// capture subsystem. Completion callbacks only hop to MainActor and never
 /// stop/modify AVAudioPlayerNode on CoreAudio's callback thread.
@@ -24,7 +65,9 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     private static let maxQueuedFrames = 24_000 * 24 // bounded ~24 s backlog
     private static let packetFrames = 2_400 // 100 ms; input chunks can be smaller
 
-    private let engine = AVAudioEngine()
+    private let engine: AVAudioEngine
+    private var processing: SpeechPlaybackProcessing?
+    private var hasScheduledAudio = false
     private let player = AVAudioPlayerNode()
     private let format = AVAudioFormat(
         commonFormat: .pcmFormatFloat32, sampleRate: sampleRate,
@@ -47,20 +90,29 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
 
     init(
+        gain: Float = 1,
+        engine: AVAudioEngine = AVAudioEngine(),
         onPlaying: @escaping @MainActor (Bool) -> Void,
         onFailure: @escaping @MainActor (SpeechFailure) -> Void,
         onNativePlayback: @escaping @MainActor (UUID, Bool) -> Void = { _, _ in }
     ) {
+        self.engine = engine
         self.onPlaying = onPlaying
         self.onFailure = onFailure
         self.onNativePlayback = onNativePlayback
         engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: format)
+        do {
+            processing = try SpeechPlaybackProcessing(engine: engine, player: player, format: format, gain: gain)
+        } catch {
+            // Player factories are nonthrowing; surface setup failure on first PCM.
+            processing = nil
+        }
         configurationToken = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, !self.stopped else { return }
+                guard let self, !self.stopped,
+                      !self.engine.isInManualRenderingMode || self.engine.manualRenderingMode != .offline else { return }
                 self.onFailure(.playback)
             }
         }
@@ -79,6 +131,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             try await Task.sleep(for: .milliseconds(40))
         }
         guard !stopped, !Task.isCancelled else { throw CancellationError() }
+        guard processing != nil else { throw SpeechFailure.playback }
         pendingPCM.append(bytes)
         while pendingPCM.count >= Self.packetFrames * 2 {
             let size = Self.packetFrames * 2
@@ -103,6 +156,9 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             try schedule(pendingPCM)
             pendingPCM.removeAll()
         }
+        if hasScheduledAudio, let frames = processing?.drainFrames, frames > 0 {
+            try schedule(Data(repeating: 0, count: frames * 2))
+        }
         if queuedFrames == 0 { stop() }
     }
 
@@ -123,10 +179,15 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         } catch {
             throw SpeechFailure.playback
         }
+        hasScheduledAudio = true
         queuedFrames += frames
         diagnostic("playbackBuffered")
         let current = generation
-        player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) {
+        // An offline engine has no device playback clock. Native completion
+        // still waits for dataPlayedBack, including downstream output latency.
+        let completion: AVAudioPlayerNodeCompletionCallbackType =
+            engine.isInManualRenderingMode && engine.manualRenderingMode == .offline ? .dataRendered : .dataPlayedBack
+        player.scheduleBuffer(buffer, completionCallbackType: completion) {
             [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.generation == current, !self.stopped else { return }

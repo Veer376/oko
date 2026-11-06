@@ -23,7 +23,7 @@ DETAIL_BOOLS = {'running', 'visible', 'expanded'}
 METHODS = {'initialize', 'account/read', 'account/login/start', 'config/read', 'thread/start',
            'thread/resume', 'model/list', 'turn/start', 'turn/interrupt', 'item/tool/call', 'unknown'}
 OUTCOMES = {'started', 'completed', 'rejected', 'cancelled', 'failed', 'timedOut', 'discarded', 'incomplete', 'dropped'}
-SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection', 'scene', 'control'}
+SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection', 'scene', 'control', 'ducking'}
 COMPUTER_USE_OPERATIONS = {'tool', 'bootstrap', 'initialize', 'begin', 'js', 'reset', 'end', 'status', 'close', 'unknown'}
 
 
@@ -124,6 +124,26 @@ def details(raw):
             result['codex']['warm'] = codex['warm']
     if isinstance(raw.get('audio'), dict):
         result['audio'] = audio_metadata(raw['audio'])
+    ducking = raw.get('ducking')
+    if isinstance(ducking, dict):
+        safe = {k: v for k, v in ducking.items()
+                if (k in {'enabled'} and type(v) is bool)
+                or (k in {'activeLeases', 'outputDevice', 'fault'} and type(v) is int)
+                or (k == 'sampleRate' and type(v) in (int, float))}
+        if ducking.get('cause') in {'startupPreference', 'alwaysOnPolicy', 'recording', 'playback',
+                                   'enable', 'disable', 'nativeFailure', 'resourcesReleased', 'cleanupFailed'}:
+            safe['cause'] = ducking['cause']
+        for field in ('defaultInput', 'defaultOutput'):
+            if isinstance(ducking.get(field), dict):
+                safe[field] = audio_metadata(ducking[field])
+        failure = ducking.get('nativeFailure')
+        if isinstance(failure, str) and failure:
+            safe['nativeFailurePresent'] = True
+            codes = re.findall(r'OSStatus (-?[0-9]{1,12})', failure[:512])
+            if codes: safe['nativeOSStatus'] = [int(code) for code in codes]
+            # Arbitrary imported error text is never echoed; full owned native
+            # messages remain in the local record for targeted investigation.
+        result['ducking'] = safe
     computer_use = raw.get('computerUse')
     if isinstance(computer_use, dict) and computer_use.get('operation') in COMPUTER_USE_OPERATIONS:
         safe = {'operation': computer_use['operation']}
@@ -151,7 +171,7 @@ def record(raw):
     if not isinstance(raw, dict):
         raise EvidenceError('invalid record')
     event = raw.get('event')
-    if not isinstance(event, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9]{0,79}', event):
+    if not isinstance(event, str) or not re.fullmatch(r'(?:[A-Za-z][A-Za-z0-9]{0,79}|audioDucking(?:Native)?_[A-Za-z]{1,50})', event):
         raise EvidenceError('invalid event name')
     version = raw.get('schemaVersion', 1)
     if version not in (1, 2):

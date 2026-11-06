@@ -4,6 +4,25 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testPlaybackGainIsFrozenBeforeFirstAudioAndRefreshedForNextTurn() async {
+        let setup = setupSpeech()
+        setup.provider.playbackGain = 1.70
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 1 }
+        setup.provider.playbackGain = 1.20
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.gains, [1.70])
+        setup.speech.cancel()
+        setup.speech.begin()
+        await wait { setup.provider.sessions.count == 2 }
+        // A stale provider callback must not create a player for the new turn.
+        await setup.provider.sessions[0].emitAudio()
+        XCTAssertEqual(setup.gains, [1.70])
+        await setup.provider.sessions[1].emitAudio()
+        XCTAssertEqual(setup.gains, [1.70, 1.20])
+        setup.speech.cancel()
+    }
+
     func testLiveCommentaryIsVoiceOnlyAndFinalRemainsSeparate() async throws {
         for voiceOrigin in [false, true] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
@@ -855,7 +874,8 @@ final class SpeechCoordinatorTests: XCTestCase {
         let setup = TestSpeech(provider: provider)
         setup.speech = SpeechCoordinator(
             makeProvider: { setup.provider },
-            makePlayer: { playing, failure in
+            makePlayer: { gain, playing, failure in
+                setup.gains.append(gain)
                 let player = FakeSpeechPlayer(onPlaying: playing, onFailure: failure)
                 setup.players.append(player)
                 return player
@@ -931,6 +951,7 @@ private final class ShortcutStopWorker: CodexRunning {
 
 @MainActor
 private final class TestSpeech {
+    var gains: [Float] = []
     var finished = 0
     let provider: FakeSpeechProvider
     var speech: SpeechCoordinator!
@@ -942,6 +963,7 @@ private final class TestSpeech {
 
 @MainActor
 private final class FakeSpeechProvider: SpeechStreamingProvider {
+    var playbackGain: Float = 1
     var sessions = [FakeSpeechSession]()
     var segmentationPolicy: SpeechSegmentationPolicy = .adaptive
     var firstAudioTimeout: Double? = 12

@@ -11,6 +11,16 @@ enum SpeechProviderChoice: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// Manual amplitude multipliers; no persistence or automatic calibration.
+enum SpeechPlaybackConfiguration {
+    static func gain(for provider: SpeechProviderChoice) -> Float {
+        switch provider {
+        case .phonon: 1.70
+        case .elevenLabs: 1.00
+        }
+    }
+}
+
 enum SpeechFailure: Error, Equatable {
     case notConfigured
     case connection
@@ -62,6 +72,7 @@ extension SpeechTextSession {
 
 @MainActor
 protocol SpeechStreamingProvider: AnyObject {
+    var playbackGain: Float { get }
     var segmentationPolicy: SpeechSegmentationPolicy { get }
     var firstAudioTimeout: Double? { get }
     /// Explicit provider capability; ordinary bracketed markup is not a tag.
@@ -74,6 +85,7 @@ protocol SpeechStreamingProvider: AnyObject {
 }
 
 extension SpeechStreamingProvider {
+    var playbackGain: Float { 1.00 }
     var segmentationPolicy: SpeechSegmentationPolicy { .adaptive }
     var firstAudioTimeout: Double? { 12 }
     var supportedTextTags: Set<String> { [] }

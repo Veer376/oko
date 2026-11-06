@@ -22,6 +22,14 @@ The Phonon browser uses a **distinct, short preview sentence for each curated vo
 
 This development setup is per-Mac; packaging Core ML model assets for distribution is separate launch work.
 
+## Manual playback gain
+
+`SpeechPlaybackConfiguration.gain(for:)` in `Sources/Speech/SpeechContracts.swift` owns manual amplitude multipliers: Phonon **1.70× (+4.61 dB)**, ElevenLabs **1.00×**. This is code configuration, with no preferences or UI. Phonon exposes the same gain for every curated voice. Conversation speech, replay and previews all capture the provider's gain at speech-session start, before awaiting synthesis; later changes apply to the next session.
+
+`SpeechPlaybackProcessing` in the existing player configures Apple's AUPeakLimiter for boosted playback. Its pre-gain applies the multiplier exactly once, with 12 ms attack and 24 ms decay; loud peaks may be limited rather than scaled linearly. Unity playback keeps the direct graph. Streaming packets share one limiter instance. Natural finish feeds silence for the unit's latency/tail (at least 36 ms); interruption discards queued output immediately. Failed gain/limiter setup surfaces the existing playback failure without an unprotected fallback. This does not change microphone, routes, ducking or system volume.
+
+Offline rendering tests exercise the production graph: quiet-signal gain, loud peaks, split-buffer continuity, final-sample retention, cancellation and session snapshotting. Offline rendering uses rendered-buffer completion because no physical playback clock exists; native playback retains played-back completion. Signed-app listening and hardware-route acceptance remain separate. The regenerated Juniper comparison measured −2.85 dBFS sample peak at 1.70×; [recorded measurements](evidence/phonon-gain-2026-11-06/measurements.json) include source/output hashes.
+
 ## ElevenLabs account and voice settings
 
 Settings > Voice > Spoken responses offers a searchable ElevenLabs selection dialog matching the Phonon dialog's dimensions and layout. It displays only voices available through the account's metadata API, with name search and refresh. **No ElevenLabs speech is generated and no previews are provided.** Phonon shows the 10 recommended voices with local preview playback. The ElevenLabs model remains `eleven_flash_v2_5` with the existing WebSocket streaming path.

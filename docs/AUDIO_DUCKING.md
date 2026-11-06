@@ -3,8 +3,7 @@
 Status: **integrated; the user reported Companion ducking working**. Formal signed-app
 route, cancellation and forced-termination acceptance remains open.
 
-Companion lowers other apps' audio during native recording and spoken playback. The menu's
-**Lower other audio** toggle defaults on and is disabled below macOS 14.2. System-audio access
+Companion lowers other apps' audio during native recording and spoken playback. Ducking is always requested on macOS 14.2 and later, with no user toggle. System-audio access
 is requested by macOS on first use. Audio stays in memory; master volume is never changed.
 The earlier Bluetooth profile-release work remains distinct from deliberate attenuation.
 
@@ -16,10 +15,7 @@ The player still has its own output-only engine, and the microphone lifecycle is
 
 Overlap shares a runtime; stale releases cannot release a new lease. Reset initiates awaited
 retirement, blocks replacement until completion and clears leases; new active leases are
-replayed only after cleanup. Quit awaits retirement before terminating. Disabling initiates
-the same cleanup without clearing actual active leases. Native failure disables the runtime,
-publishes a separate menu warning and retains failed cleanup resources for retry. Toggle off
-then on to retry after a permission/routing failure. There is no automatic fallback.
+replayed only after cleanup. Quit awaits retirement before terminating. Native failure suspends that attempt and publishes a separate menu warning. The next recording/playback lease can retry after confirmed cleanup; failed cleanup retains its native resources and requires app restart. There is no automatic fallback or retry loop within the failed attempt.
 
 ## Isolated implementation
 
@@ -168,3 +164,15 @@ Native tests still require the signed app and authorized hardware, not an XCTest
 API availability, mute semantics, CF ownership and disabled-stream behavior were checked
 against the installed CoreAudio SDK headers. These document intent, not successful hardware
 acceptance of this probe.
+
+
+## Persistent failure diagnostics
+
+Companion records bounded ducking transitions in its existing rotating diagnostic store under subsystem `ducking`, without enabling content/audio capture. Events include preference writes, lease acquisition/release, runtime creation/retirement, native route changes, attenuation/restoration and failure/cleanup. Native failure records retain the owned HAL operation/OSStatus message (bounded to 512 characters), generation, native phase, transient output device ID, sample rate/fault and current default input/output transport/rate. High-frequency audio-health events, PCM, peaks, device names and persistent UIDs are excluded.
+
+Inspect after reproducing with `python3 scripts/diagnostics.py timeline --subsystem ducking`; use the returned cursor for later pages. A `nativeFailure` suspension followed by retirement identifies a failed attempt; a later lease records the bounded retry. Route changes are observed by the existing active ducking runtime; no new always-on audio capture or idle device observer is installed.
+
+
+## Always-on policy
+
+Ducking is always requested on supported macOS versions. The menu toggle and saved enabled preference are no longer used. Native failure restores original audio and suspends that attempt; the next recording/playback lease may retry only after confirmed cleanup. There is no automatic retry loop within the failed attempt. Failed cleanup retains the native owner and blocks replacement until app restart. The `suspended` diagnostic event identifies native failure without persisting a disabled user preference.

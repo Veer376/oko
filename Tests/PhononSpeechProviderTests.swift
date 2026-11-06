@@ -5,6 +5,12 @@ import XCTest
 @MainActor
 final class PhononSpeechProviderTests: XCTestCase {
     func testVoiceSelectionAndLocalSpeechPolicy() {
+        XCTAssertEqual(SpeechPlaybackConfiguration.gain(for: .phonon), 1.70)
+        XCTAssertEqual(SpeechPlaybackConfiguration.gain(for: .elevenLabs), 1)
+        XCTAssertEqual(ElevenLabsSpeechProvider(configuration: nil).playbackGain, 1)
+        for voice in PhononVoice.curatedIDs.compactMap(PhononVoice.init(rawValue:)) {
+            XCTAssertEqual(PhononSpeechProvider(voice: voice).playbackGain, 1.70)
+        }
         XCTAssertEqual(PhononVoice.standard.rawValue, "default")
         XCTAssertEqual(PhononVoice.zoey.rawValue, "en_us_Zoey")
         XCTAssertEqual(PhononVoice.standard.title, "Default")
@@ -122,8 +128,9 @@ final class PhononSpeechProviderTests: XCTestCase {
         var warnings: [String] = []
         let speech = SpeechCoordinator(
             makeProvider: { PhononSpeechProvider(voice: .standard) },
-            makePlayer: { playing, _ in
-                PhononTestPlayer(onPlaying: playing, onPCM: { receivedBytes += $0.count })
+            makePlayer: { gain, playing, _ in
+                XCTAssertEqual(gain, 1.70)
+                return PhononTestPlayer(onPlaying: playing, onPCM: { receivedBytes += $0.count })
             },
             onPlaying: { _ in },
             onWarning: { warning in if let warning { warnings.append(warning) } },
