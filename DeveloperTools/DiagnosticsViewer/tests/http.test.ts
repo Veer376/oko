@@ -37,6 +37,16 @@ test('local server rejects unauthenticated, wrong-origin, and mutating requests'
   assert.ok((session.headers.get('set-cookie') || '').includes('HttpOnly'));
   const good = await fetch(root + '/api/overview', { headers: { Cookie: cookie! } });
   assert.equal(good.status, 200);
+  const runtime = await fetch(root + '/api/runtime-status', { headers: { Cookie: cookie! } });
+  assert.equal(runtime.status, 200);
+  const runtimeBody = await runtime.json() as Record<string, unknown>;
+  assert.equal(typeof runtimeBody.installed, 'boolean');
+  assert.ok(!JSON.stringify(runtimeBody).includes('selectedApps'));
+  const blockedPayload = await fetch(root + '/api/traces/live-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/tool-content', {
+    headers: { Cookie: cookie! },
+  });
+  assert.equal(blockedPayload.status, 403);
+  assert.equal((await fetch(root + '/api/traces/live-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/tool-content')).status, 401);
   const body = await good.json() as Record<string, unknown>;
   assert.ok(Array.isArray(body.traces));
   assert.ok(!JSON.stringify(body).includes('capturedPrompt'));

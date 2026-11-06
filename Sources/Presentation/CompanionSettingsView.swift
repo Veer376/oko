@@ -393,7 +393,7 @@ struct CompanionSettingsView: View {
                 } else {
                     actionRow("Capture for 15 minutes", symbol: "record.circle", action: coordinator.startDiagnosticCapture)
                 }
-                note("Content capture records interaction text and microphone audio. Ordinary diagnostic metadata is separate.")
+                note("For 15 minutes, content capture may record interaction text, microphone audio, and redacted Computer Use JavaScript, arguments and text responses. Sensitive app contents may appear; image bytes are omitted. Ordinary diagnostic metadata is separate. Use Delete captured content to remove saved captures.")
                 actionRow("Export metadata", symbol: "square.and.arrow.down") { coordinator.exportDiagnostics(includeContent: false) }
                 actionRow("Export captured content", symbol: "square.and.arrow.down") { coordinator.exportDiagnostics(includeContent: true) }
                 HStack {

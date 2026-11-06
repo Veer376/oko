@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { ApiExplorer } from './ApiExplorer';
 import type {
-  CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail,
+  CapturedToolContent, CapturedToolContentResult, CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail,
   TraceEvent, TraceListItem, TraceStage, View,
 } from './types';
 import './style.css';
@@ -256,14 +256,57 @@ function LiveActivityPanel({ activity }: { activity: NonNullable<TraceDetail['li
   </section>;
 }
 
+function CodePreview({ value, language = 'javascript' }: { value: string; language?: 'javascript' | 'json' | 'text' }) {
+  // Tokenize as React text nodes, never injected HTML or executed JavaScript.
+  const tokens = value.match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|await|async|return|throw|new|if|else|try|catch|function|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|[^\/'\"`]+|./g) || [];
+  const classify = (token: string) => token.startsWith('//') || token.startsWith('/*') ? 'comment' :
+    /^[\"'`]/.test(token) ? 'string' :
+      /^(?:const|let|var|await|async|return|throw|new|if|else|try|catch|function|true|false|null|undefined)$/.test(token) ? 'keyword' :
+        /^\d/.test(token) ? 'number' : '';
+  return <pre className={`inspector-code inspector-${language}`}><code>{tokens.map((token, index) =>
+    <span key={index} className={classify(token) ? `code-${classify(token)}` : undefined}>{token}</span>)}</code></pre>;
+}
+
+function CapturedCallDetails({ call }: { call: CapturedToolContent | undefined }) {
+  if (!call) return <p className="tool-content-notice">No explicit content capture matched this exact tool-call ID.</p>;
+  const code = typeof call.arguments?.code === 'string' ? call.arguments.code : null;
+  const otherArgs = call.arguments ? Object.fromEntries(Object.entries(call.arguments).filter(([key]) => key !== 'code')) : null;
+  const milliseconds = call.requestAt && call.responseAt ? Date.parse(call.responseAt) - Date.parse(call.requestAt) : NaN;
+  return <div className="captured-tool-payload">
+    <div className="captured-call-head"><strong>{call.namespace ? `${call.namespace}.` : ''}{call.name || 'Tool invocation'}</strong>
+      {Number.isFinite(milliseconds) && milliseconds >= 0 && <span>{formatDuration(milliseconds)} · capture record interval</span>}</div>
+    <div className="api-section-heading"><h4>Arguments</h4>{code && <button type="button" className="inspector-copy" onClick={()=>void navigator.clipboard.writeText(code)}><Copy size={13}/> Copy code</button>}</div>
+    {otherArgs && Object.keys(otherArgs).length>0 && <CodePreview language="json" value={JSON.stringify(otherArgs,null,2)}/>}
+    {code ? <CodePreview value={code}/> : call.arguments ? (Object.keys(call.arguments).length === 0 ? <p className="subtle-note">No arguments.</p> : !otherArgs ? <CodePreview language="json" value={JSON.stringify(call.arguments,null,2)}/>:null) : <p className="tool-content-notice">Arguments omitted or unavailable.</p>}
+    <h4>Response</h4>
+    {call.response ? <>
+      <span className={`inspector-response-status ${call.response.success === false ? 'inspector-response-failed' : ''}`}>
+        {call.response.success === true ? 'Tool reported success' : call.response.success === false ? 'Tool reported failure' : 'Outcome unavailable'}</span>
+      {call.response.error && <div className="inspector-error"><CircleAlert size={14}/>{call.response.error}</div>}
+      {call.response.contentItems.map((item,i) => item.type === 'text' ?
+        <CodePreview key={i} language="text" value={item.text || ''}/> :
+        <p key={i} className="tool-content-notice">Non-text result omitted (image/file contents are not stored).</p>)}
+      {call.response.itemsOmitted && <p className="tool-content-notice">Some response items were omitted by the capture limit.</p>}
+    </> : <p className="tool-content-notice">Response not captured. The task may still be running or capture may have ended.</p>}
+  </div>;
+}
+
 function Detail({ id, trace, loading, error }: { id: string | null; trace: TraceDetail | null; loading: boolean; error: string | null }) {
   const [tab, setTab] = useState<'timeline' | 'tools' | 'evidence'>('timeline');
   const [stage, setStage] = useState('cua');
   const [showMissing, setShowMissing] = useState(false);
   const [expandedTool, setExpandedTool] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [captured, setCaptured] = useState<CapturedToolContentResult | null>(null);
+  const [capturedStatus, setCapturedStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const [capturedError, setCapturedError] = useState<string | null>(null);
+  const captureAbort = useRef<AbortController | null>(null);
   const { ref: scrollRef, hasMore: detailMore, down: detailDown } = usePaneScrollMore([id, tab, stage, expandedTool, trace, loading]);
-  useEffect(() => { setTab('timeline'); setStage('cua'); setShowMissing(false); setExpandedTool(null); setCopyState('idle'); }, [id]);
+  useEffect(() => {
+    captureAbort.current?.abort(); setCaptured(null); setCapturedError(null); setCapturedStatus('idle');
+    setTab('timeline'); setStage('cua'); setShowMissing(false); setExpandedTool(null); setCopyState('idle');
+    return () => captureAbort.current?.abort();
+  }, [id]);
   useEffect(() => {
     if (!trace || trace.trace.id !== id) return;
     const first = trace.stages.find(x => x.id === 'cua' && x.observed) ||
@@ -276,6 +319,26 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
   if (error) return <div className="detail-body status-placeholder"><CircleAlert size={25}/><strong>Unable to load trace</strong><p>{error}</p></div>;
   if (!trace) return <div className="detail-body status-placeholder"><AlignLeft size={26}/><strong>Select an interaction</strong><p>Choose a trace to inspect its execution path and evidence.</p></div>;
   const t = trace.trace;
+  const loadCaptured = async () => {
+    if (!id || !id.startsWith('live-')) return;
+    captureAbort.current?.abort();
+    const controller = new AbortController(); captureAbort.current = controller;
+    setCaptured(null); setCapturedError(null); setCapturedStatus('loading');
+    try {
+      const response = await fetch(`/api/traces/${id}/tool-content`, {
+        cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(response.status === 403 ?
+          'Content inspection is disabled in this viewer process. Restart it with P4_TOOL_CONTENT=1, and enable a 15-minute capture in Companion before running a task.' :
+          `Unable to inspect captured tool content (${response.status}).`);
+      }
+      const result = await response.json() as CapturedToolContentResult;
+      if (!controller.signal.aborted) { setCaptured(result); setCapturedStatus('loaded'); }
+    } catch (cause) {
+      if (!controller.signal.aborted) { setCapturedError(cause instanceof Error ? cause.message : 'Capture unavailable');setCapturedStatus('error'); }
+    }
+  };
   const copy = () => {
     void navigator.clipboard.writeText(t.interactionId)
       .then(() => { setCopyState('copied'); window.setTimeout(() => setCopyState('idle'), 1800); })
@@ -316,6 +379,15 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
       </div>}
       {tab === 'tools' && <div className="tools-tab"><div className="section-heading">
         <div><h3>Tool call inspection</h3><p>Companion → CUA correlation with source-specific outcomes</p></div><span className="section-badge">{trace.tools.length} calls</span></div>
+        <div className="tool-inspection-controls">
+          <div><strong>Formatted code, arguments and responses</strong>
+            <p>Load redacted content only from an explicitly enabled Companion diagnostic capture. Ordinary traces never contain it.</p></div>
+          <button type="button" className="inspector-tool-button" disabled={t.source !== 'live' || capturedStatus === 'loading'}
+            onClick={()=>void loadCaptured()}>{capturedStatus === 'loading'?<RefreshCw size={14} className="spin"/>:<LockKeyhole size={14}/>}{capturedStatus === 'loaded'?'Reload capture':'Load captured content'}</button>
+        </div>
+        {t.source !== 'live' && <p className="tool-content-notice">Historical evaluation fixtures are metadata-only. No raw tool payloads are reconstructed or invented.</p>}
+        {capturedError && <div className="inspector-error"><CircleAlert size={15}/>{capturedError}</div>}
+        {captured && <p className="tool-content-notice">{captured.note} Exact captured payloads: {captured.calls.length}/{trace.tools.length} calls.</p>}
         {trace.tools.length ? trace.tools.map((tool,index) => <div key={tool.id} className="tool-card">
           <button type="button" className="tool-trigger" onClick={()=>setExpandedTool(expandedTool===tool.id?null:tool.id)} aria-expanded={expandedTool===tool.id}>
             <div className="tool-count"><TerminalSquare size={19}/></div>
@@ -325,6 +397,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
           <div className="tool-links"><span className={tool.appObserved?'linked':'unlinked'}>{tool.appObserved?<Check size={13}/>:<CircleAlert size={13}/>} App record</span>
             <ArrowLeftRight size={13}/><span className={tool.backendObserved?'linked':'unlinked'}>{tool.backendObserved?<Check size={13}/>:<CircleAlert size={13}/>} Backend record</span></div>
           {expandedTool===tool.id && <div className="tool-content"><p>{tool.explanation}</p>
+            {captured && <CapturedCallDetails call={captured.calls.find(call=>call.toolCallID===tool.id)}/>}
             <div className="tool-event-head">RECORDED EVENTS · {tool.events.length}</div>
             {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
               <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>

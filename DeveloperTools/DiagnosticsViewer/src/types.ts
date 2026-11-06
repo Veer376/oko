@@ -72,6 +72,27 @@ export interface TraceDetail {
   };
 }
 
+export interface CapturedToolContent {
+  toolCallID: string;
+  name: string | null;
+  namespace: string | null;
+  arguments: Record<string, unknown> | null;
+  response: {
+    success: boolean | null;
+    contentItems: { type: string; text?: string; truncated?: boolean }[];
+    itemsOmitted: boolean;
+    error: string | null;
+  } | null;
+  requestAt: string | null;
+  responseAt: string | null;
+}
+export interface CapturedToolContentResult {
+  source: 'opt-in Companion diagnostic capture';
+  interactionID: string;
+  calls: CapturedToolContent[];
+  note: string;
+}
+
 export interface CohortMetrics {
   name: string;
   attempted: number;

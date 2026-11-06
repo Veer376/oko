@@ -5,6 +5,8 @@ import { lstat, open, realpath } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { overview, traceDetail } from './data.ts';
+import { installedRuntimeStatus } from './runtime-status.ts';
+import { capturedToolContent } from './tool-content.ts';
 
 const HOST = '127.0.0.1';
 const ROOT = resolve(import.meta.dirname, '../dist');
@@ -106,6 +108,11 @@ export async function serve(req: IncomingMessage, res: ServerResponse, port: num
     error(res, 403, 'origin_rejected'); return;
   }
   if (!authorized(req.headers.cookie)) { error(res, 401, 'session_required'); return; }
+  if (url.pathname === '/api/runtime-status') {
+    try { json(res, 200, await installedRuntimeStatus()); }
+    catch { error(res, 503, 'runtime_status_unavailable'); }
+    return;
+  }
   if (url.pathname === '/api/overview') {
     if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
     activeQueries++;
@@ -115,6 +122,21 @@ export async function serve(req: IncomingMessage, res: ServerResponse, port: num
     return;
   }
   if (url.pathname.startsWith('/api/traces/')) {
+    const contentMatch = url.pathname.match(/^\/api\/traces\/(live-([a-f0-9-]{36}))\/tool-content$/);
+    if (contentMatch) {
+      // Sensitive content is never loaded by ordinary dashboard requests.
+      // Both the app capture and this viewer process must be explicitly enabled.
+      if (process.env.P4_TOOL_CONTENT !== '1') { error(res, 403, 'tool_content_disabled'); return; }
+      if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
+      activeQueries++;
+      try {
+        const detail = await traceDetail(contentMatch[1]);
+        if (!detail || detail.trace.source !== 'live') { error(res, 404, 'not_found'); return; }
+        json(res, 200, await capturedToolContent(contentMatch[2], detail.tools.map(tool => tool.id)));
+      } catch { error(res, 503, 'tool_content_unavailable'); }
+      finally { activeQueries--; }
+      return;
+    }
     if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
     const id = url.pathname.slice('/api/traces/'.length);
     if (!/^(repeat|workflow)-([1-9]|1[0-2])$/.test(id) &&

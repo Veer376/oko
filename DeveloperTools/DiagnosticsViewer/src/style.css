@@ -590,5 +590,32 @@ h1, h2, h3, p { margin-top: 0; }
 .api-source { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11px; color: #8da3bb; }
 .api-source code { color: #b4d2ef; overflow-wrap: anywhere; }
 .api-empty { padding: 22px; color: #94a8be; font-size: 12px; }
+.api-install-status { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px 18px; border: 1px solid #344559; padding: 13px 16px; border-radius: 9px; background: #121e2c; }
+.api-install-status > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.api-install-status > div span { font-size: 10px; color: #9ab0c9; }
+.api-install-status > div strong { font: 12px ui-monospace,SFMono-Regular,monospace; color: #e2efff; overflow-wrap: anywhere; }
+.api-install-status > p { grid-column: 1/-1; font-size: 11px; color: #afc0d5; line-height: 1.5; margin: 5px 0 0; }
+.tool-inspection-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; border: 1px solid #35516c; border-radius: 8px; padding: 13px 14px; background: #172738; }
+.tool-inspection-controls > div { min-width: 0; }
+.tool-inspection-controls strong { font-size: 12px; color: #e2eef9; }
+.tool-inspection-controls p { font-size: 11px; color: #a9bacd; line-height: 1.55; margin: 4px 0 0; }
+.tool-inspection-controls button { flex: 0 0 auto; white-space: nowrap; }
+.tool-content-notice { color: #91a7bf; font-size: 11px; line-height: 1.6; margin: 9px 0; }
+.captured-tool-payload { display: flex; flex-direction: column; gap: 11px; padding: 14px 0; border-bottom: 1px solid #334357; }
+.captured-tool-payload h4, .captured-tool-payload .api-section-heading h4 { font-size: 11px; color: #c9d9ed; margin: 4px 0; }
+.captured-call-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.captured-call-head strong { font: 12px ui-monospace,SFMono-Regular,monospace; overflow-wrap: anywhere; }
+.captured-call-head span { font-size: 10px; color: #9baec7; }
+.inspector-code { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #34435a; background: #0d1520; border-radius: 7px; padding: 12px 13px; font: 12px/1.65 ui-monospace,SFMono-Regular,monospace; color: #c2d9ee; max-height: 440px; overflow-y: auto; tab-size: 2; }
+.inspector-code .code-keyword { color: #c3a9f4; }
+.inspector-code .code-string { color: #a4d9a1; }
+.inspector-code .code-number { color: #ffc187; }
+.inspector-code .code-comment { color: #748ba2; }
+.inspector-response-status { display: inline-flex; align-self: start; border: 1px solid #3e6d55; color: #9fd9b8; border-radius: 6px; padding: 5px 7px; font-size: 10px; }
+.inspector-response-failed { border-color: #8b4c58; color: #f3aeb2; }
+.inspector-error { display: flex; align-items: flex-start; gap: 8px; border: 1px solid #7d4e59; background: #34232d; color: #e8b0bc; padding: 11px 13px; border-radius: 7px; font-size: 11px; line-height: 1.5; }
+.inspector-error svg { flex: 0 0 14px; margin-top: 2px; }
+.inspector-copy { display: inline-flex; align-items: center; gap: 6px; background: #1c2c3f; border: 1px solid #40516c; padding: 6px 8px; border-radius: 6px; font-size: 11px; color: #b9d7f5; }
 @media (max-width: 1020px) { .api-page { padding: 20px 16px; }.api-browser { grid-template-columns: minmax(0,1fr); }.api-list { max-height: 48vh; }.api-props { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 560px) { .api-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }.api-detail { padding: 18px 14px; }.api-title-line h1 { font-size: 21px; } }
+@media (max-width: 650px) { .api-install-status { grid-template-columns: minmax(0,1fr); }.tool-inspection-controls { flex-direction: column; align-items: stretch; }.tool-inspection-controls button { align-self: start; } }

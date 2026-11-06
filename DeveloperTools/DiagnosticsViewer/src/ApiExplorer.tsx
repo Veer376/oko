@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, CircleAlert, Code2, Copy, Search, ShieldCheck } from 'lucide-react';
-import { apiCatalog, apiGroups, type ApiEntry, type ApiGroup, type ApiStatus } from './api-catalog';
+import { apiCatalog, apiGroups, type ApiEntry, type ApiGroup, type ApiStatus, type InstalledRuntimeStatus } from './api-catalog';
 
 const label: Record<ApiStatus, string> = {
   available: 'Implemented', conditional: 'Guarded', refused: 'Refused', absent: 'Not installed',
@@ -31,6 +31,14 @@ function ApiDetail({ api }: { api: ApiEntry }) {
 }
 
 export function ApiExplorer() {
+  const [runtime, setRuntime] = useState<InstalledRuntimeStatus | null>(null);
+  useEffect(() => {
+    const abort = new AbortController();
+    void fetch('/api/runtime-status', { credentials:'same-origin', cache:'no-store', signal:abort.signal })
+      .then(response => { if (!response.ok) throw new Error('No runtime status'); return response.json() as Promise<InstalledRuntimeStatus>; })
+      .then(setRuntime).catch(() => {});
+    return () => abort.abort();
+  }, []);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<ApiGroup | 'All'>('All');
   const [status, setStatus] = useState<ApiStatus | 'All'>('All');
@@ -54,6 +62,12 @@ export function ApiExplorer() {
       <p>Browse method signatures, constraints, examples and source ownership for the current P5 native-only Computer Use implementation.</p>
     </div>
     <div className="api-provenance"><ShieldCheck size={17}/><div><strong>Source catalog, not a live installed-runtime probe.</strong><p>This documents the checked-out ComputerUse implementation. A signed app may still run an earlier release. “Implemented” does not guarantee that a driver, permission, or browser connection is ready.</p></div></div>
+    <div className="api-install-status" aria-label="Installed backend comparison">
+      <div><span>Installed runtime release</span><strong>{runtime?.installed ? runtime.release : runtime ? 'Not verified' : 'Checking…'}</strong></div>
+      <div><span>Installed ↔ compiled checkout</span><strong>{runtime?.sourceArtifactMatch === true ? 'Binary match' : runtime?.sourceArtifactMatch === false ? 'Different build' : 'Unverified'}</strong></div>
+      <div><span>Native driver origin</span><strong>{runtime?.nativeDriverFork === true ? 'Veer376/cua' : 'Unverified'}</strong></div>
+      {runtime && <p>{runtime.note}</p>}
+    </div>
     <div className="api-stats" aria-label="API counts">
       <div><strong>{counts.total}</strong><span>Catalog entries</span></div>
       <div><strong>{counts.implemented}</strong><span>Implemented</span></div>

@@ -631,7 +631,7 @@ private struct SidePanelToolRow: View {
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
-                SidePanelToolDetails(text: details)
+                SidePanelToolDetails(text: details, javascript: toolJavaScript)
                 ForEach(item.tool?.files ?? [], id: \.path) { file in
                     Button {
                         let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
@@ -656,13 +656,22 @@ private struct SidePanelToolRow: View {
         guard let tool = item.tool else { return item.text.isEmpty ? "No output yet" : item.text }
         var sections: [String] = []
         if let cwd = tool.cwd { sections.append("Directory\n" + cwd) }
-        if tool.arguments != .null { sections.append("Arguments\n" + tool.arguments.panelFormatted) }
+        // Source is rendered as a dedicated code block, not a JSON-escaped
+        // string buried among planning text. The inspector retains full args.
+        if tool.arguments != .null && toolJavaScript == nil {
+            sections.append("Arguments\n" + tool.arguments.panelFormatted)
+        }
         for file in tool.files { sections.append(file.kind + " · " + file.path + "\n" + (file.diff.isEmpty ? "Diff unavailable" : file.diff)) }
         let output = !item.text.isEmpty ? item.text : tool.result != .null ? tool.result.panelFormatted : item.status == "inProgress" ? "No output yet" : "No output"
         sections.append("Result\n" + output)
         if let code = tool.exitCode { sections.append("Exit \(code)") }
         if let duration = tool.durationMS { sections.append("\(duration) ms") }
         return sections.joined(separator: "\n\n")
+    }
+    private var toolJavaScript: String? {
+        guard let code = item.tool?.arguments["code"].string, !code.isEmpty else { return nil }
+        // A huge model tool argument must not make the side panel unusable.
+        return String(code.prefix(48_000))
     }
 
 }
@@ -671,10 +680,37 @@ private struct SidePanelToolRow: View {
 /// its scroll position and uses the same glass treatment as the panel toolbar.
 struct SidePanelToolDetails: View {
     let text: String
+    var javascript: String? = nil
     @State private var contentHeight = IslandDesignTokens.toolDetailMaximumHeight
     var body: some View {
         ScrollView([.horizontal, .vertical]) {
-            Text(text).font(SidePanelTokens.mono).textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 12) {
+                if let javascript {
+                    VStack(alignment: .leading, spacing: 7) {
+                        HStack(spacing: 8) {
+                            Text("JAVASCRIPT").font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                            Spacer(minLength: 12)
+                            Button {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(javascript, forType: .string)
+                            } label: { Label("Copy code", systemImage: "square.on.square") }
+                                .buttonStyle(.plain).font(SidePanelTokens.caption)
+                                .accessibilityLabel("Copy JavaScript tool code")
+                        }
+                        Text(javascript).font(SidePanelTokens.mono)
+                            .foregroundStyle(Color(nsColor: .systemTeal))
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: true, vertical: true)
+                    }
+                    .padding(12)
+                    .background(Color(nsColor: .textBackgroundColor).opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
+                    .accessibilityIdentifier("panel.tool-javascript")
+                }
+                Text(text).font(SidePanelTokens.mono).textSelection(.enabled)
+                    .fixedSize(horizontal: true, vertical: true)
+            }
                 .fixedSize(horizontal: true, vertical: true)
                 .padding(.top, IslandDesignTokens.scrollFadeHeight)
                 .padding(.bottom, IslandDesignTokens.floatingActionClearance)
@@ -692,7 +728,7 @@ struct SidePanelToolDetails: View {
             SidePanelGlassGroup {
                 Button {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(text, forType: .string)
+                    NSPasteboard.general.setString([javascript, text].compactMap { $0 }.joined(separator: "\n\n"), forType: .string)
                 } label: { Image(systemName: "square.on.square") }
                     .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
                     .help("Copy tool details").accessibilityLabel("Copy tool details")

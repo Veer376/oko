@@ -1,5 +1,61 @@
 import Foundation
 
+/// Bounded, explicitly captured tool payloads. These are never included in
+/// routine metadata journals. DiagnosticStore owns opt-in, redaction, and TTL.
+enum CodexToolDiagnosticPayload {
+    static func accepts(_ params: CodexJSON) -> Bool {
+        let name = params["tool"].string ?? "", namespace = params["namespace"].string ?? ""
+        return ["cua_repl_js", "cua_repl_js_reset", "companion_js", "companion_js_reset"].contains(name) ||
+            (["js", "js_reset"].contains(name) && ["cua_repl", "companion_cua"].contains(namespace))
+    }
+    static func request(_ params: CodexJSON) -> String? {
+        guard accepts(params) else { return nil }
+        let values = params["arguments"]
+        // Only the two known Computer Use tool parameters are admitted. Never
+        // capture an arbitrary provider argument envelope or binary attachment.
+        var input: [String: CodexJSON] = [:]
+        if let code = values["code"].string { input["code"] = .string(code) }
+        if case .integer(let timeout) = values["timeout_ms"] { input["timeout_ms"] = .integer(timeout) }
+        let fields: [String: CodexJSON] = [
+            "name": params["tool"], "namespace": params["namespace"],
+            "arguments": .object(input)
+        ]
+        return encode(.object(fields), fallback: "Tool arguments exceeded the diagnostic byte limit")
+    }
+    static func result(_ packet: CodexPacket) -> String {
+        let success = packet.result?["success"] ?? .null
+        let items = packet.result?["contentItems"].array ?? []
+        var preview: [CodexJSON] = []
+        var remaining = 36_000
+        for item in items.prefix(48) {
+            guard remaining > 0 else { break }
+            if item["type"].string == "text", let text = item["text"].string {
+                let safe = String(text.prefix(remaining))
+                remaining -= safe.count
+                preview.append(.object(["type": .string("text"), "text": .string(safe),
+                                        "truncated": .bool(safe.count < text.count)]))
+            } else {
+                // Do not persist screenshot pixels, base64 data, or file bytes.
+                preview.append(.object(["type": .string("nontext_omitted")]))
+            }
+        }
+        let fields: [String: CodexJSON] = [
+            "success": success,
+            "contentItems": .array(preview),
+            "itemsOmitted": .bool(items.count > preview.count),
+            "error": packet.error.map { .string($0["message"].string ?? "tool_error") } ?? .null
+        ]
+        return encode(.object(fields), fallback: "Tool output exceeded the diagnostic byte limit")
+    }
+    private static func encode(_ value: CodexJSON, fallback: String) -> String {
+        guard let bytes = try? JSONEncoder().encode(value), bytes.count <= 48_000,
+              let text = String(data: bytes, encoding: .utf8) else {
+            return "{\"omitted\":true,\"reason\":\"\(fallback)\"}"
+        }
+        return text
+    }
+}
+
 struct CodexToolContext: Sendable {
     let runID: UUID
     let threadID: String
@@ -1065,6 +1121,10 @@ actor CodexClient {
         let toolTrace = diagnostics.flatMap { store in diagnosticContext.map { ComputerUseTrace(store: store, context: $0) } }
         if method == "item/tool/call" { toolTrace?.emit("toolReceived", operation: .tool, outcome: .started) }
         serverTasks[id] = Task { [weak self, tools, diagnostics] in
+            if method == "item/tool/call", let context = capturedDiagnosticContext,
+               let payload = CodexToolDiagnosticPayload.request(params) {
+                diagnostics?.content(payload, kind: .toolCall, context: context)
+            }
             let response: CodexPacket
             if method == "item/tool/requestUserInput" {
                 do {
@@ -1125,6 +1185,10 @@ actor CodexClient {
                 if method == "item/tool/call" { toolTrace?.emit("toolRejected", operation: .tool, outcome: .rejected) }
                 // Unsupported requests never imply permission.
                 response = .init(id: id, error: .object(["code": .integer(-32601), "message": .string("This client does not implement this request.")]))
+            }
+            if method == "item/tool/call", CodexToolDiagnosticPayload.accepts(params),
+               let context = capturedDiagnosticContext {
+                diagnostics?.content(CodexToolDiagnosticPayload.result(response), kind: .toolResult, context: context)
             }
             await self?.finishServerRequest(response, epoch: token, turn: turn, runID: runID, trace: toolTrace)
         }

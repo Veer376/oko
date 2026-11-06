@@ -4,6 +4,14 @@
  */
 export type ApiGroup = 'MCP tools' | 'Discovery' | 'App observations' | 'App input' | 'Output' | 'Low-level native' | 'Browser';
 export type ApiStatus = 'available' | 'conditional' | 'refused' | 'absent';
+export interface InstalledRuntimeStatus {
+  installed: boolean;
+  release: string | null;
+  sourceArtifactMatch: boolean | null;
+  nativeDriverFork: boolean | null;
+  browserProfileEnabled: boolean | null;
+  note: string;
+}
 export interface ApiEntry {
   id: string;
   name: string;

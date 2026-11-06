@@ -46,6 +46,28 @@ method declarations; a mismatch fails `npm run check`. API documentation is
 **not a live installed-runtime probe**: an older signed Companion may have a
 different source release, and driver readiness or macOS permissions must be
 checked separately. Clicking a method never executes computer-use input.
+The API Explorer also shows the installed backend release and whether its
+recorded server digest matches the checkout's compiled `dist/server.js`.
+This comparison is not an active driver, permission, or deployed-source probe.
+
+**Tool Call Inspector (opt-in content).** In Companion Settings → Diagnostics,
+choose **Capture for 15 minutes** before reproducing an issue. The updated
+Companion records bounded and redacted `cua_repl_js`/`js_reset` arguments and
+text responses inside the existing private diagnostic capture, with exact
+`interactionID` and `toolCallID` correlation. It excludes screenshot/image
+bytes and arguments from unrelated providers. **Delete captured content**
+clears these records together with other captured content. The installed
+signed Companion must first be built from this new source to capture these
+extra fields; historical metadata-only interactions cannot supply them.
+
+Start the private viewer using `P4_TOOL_CONTENT=1 npm start`. Select a live
+interaction → **Tool calls** → **Load captured content**. No payload loads
+automatically. The viewer requires its existing private login session and
+refuses the endpoint without that flag, even for an authenticated client.
+It never treats nearby Codex timestamps as an exact correlation. JavaScript,
+arguments, bounded text responses, outcomes and metadata timing are shown in
+readable, copyable blocks. This mode may reveal private document/page text:
+enable it only for a needed reproduction and delete the capture afterward.
 
 **Trace explorer.** Search interaction IDs/task names; filter by verified
 effects, problems, evidence gaps, and live vs. P3 archives. Click a record

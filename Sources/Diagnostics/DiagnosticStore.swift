@@ -219,7 +219,30 @@ final class DiagnosticStore: @unchecked Sendable {
         if let expectedPermit, stderrPermit(context) != expectedPermit { return }
         let rawCount = text.utf8.count
         guard rawCount <= 65_536 else { omitContent(bytes: rawCount, expectedCaptureID: expectedID); return }
-        let safe = admission.1.redact(text)
+        // Tool payloads are structured JSON strings. Redacting the serialized
+        // envelope as a single string can consume closing quotes and produce
+        // malformed JSON (e.g. a code comment containing api_key=...). Redact
+        // individual string values, then re-encode; never bypass redaction.
+        let safe: String
+        if kind == .toolCall || kind == .toolResult {
+            func sanitized(_ value: Any, depth: Int = 0) -> Any {
+                if depth > 16 { return "[OMITTED deep content]" }
+                if let string = value as? String { return admission.1.redact(string) }
+                if let object = value as? [String: Any] {
+                    return object.mapValues { sanitized($0, depth: depth + 1) }
+                }
+                if let array = value as? [Any] { return array.map { sanitized($0, depth: depth + 1) } }
+                return value
+            }
+            guard let original = try? JSONSerialization.jsonObject(with: Data(text.utf8)),
+                  let encoded = try? JSONSerialization.data(withJSONObject: sanitized(original), options: [.sortedKeys]),
+                  let result = String(data: encoded, encoding: .utf8) else {
+                omitContent(bytes: rawCount, expectedCaptureID: expectedID); return
+            }
+            safe = result
+        } else {
+            safe = admission.1.redact(text)
+        }
         struct Row: Encodable { let timestamp: Date; let kind: DiagnosticContentKind; let context: DiagnosticContext; let text: String }
         guard let data = try? encoder().encode(Row(timestamp: now(), kind: kind, context: context, text: safe)) + Data([10]) else {
             lock.withLock { healthValue.encodingFailures += 1 }; return
