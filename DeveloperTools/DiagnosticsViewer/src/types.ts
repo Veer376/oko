@@ -11,7 +11,7 @@ export interface TraceListItem {
   outcome: Outcome;
   coverage: Coverage;
   durationMs: number | null;
-  durationKind: 'fixture effect' | 'app terminal' | 'app observed' | 'unknown';
+  durationKind: 'fixture effect' | 'app lifecycle' | 'app terminal' | 'app observed' | 'unknown';
   timestamp: string | null;
   toolCount: number;
   summary: string;
@@ -44,6 +44,63 @@ export interface TraceTool {
   events: TraceEvent[];
 }
 
+/** App-clock observations only. Unclassified time is not inferred model thinking. */
+export interface InteractionObservability {
+  totalMs: number | null;
+  inputToAckMs: number | null;
+  inputOrigin: 'shortcut' | 'submission' | 'unavailable';
+  releaseToSubmissionMs: number | null;
+  acknowledgeToFirstSignalMs: number | null;
+  agentWindowMs: number | null;
+  toolWallMs: number | null;
+  unclassifiedAgentMs: number | null;
+  tools: { id: string; startedAt: string | null; endedAt: string | null;
+    durationMs: number | null; executionMs: number | null;
+    outcome: 'completed' | 'failed' | 'pending' }[];
+  note: string;
+}
+
+export type LifecycleStageID = 'activation' | 'voice' | 'stt' | 'handoff' | 'agent' | 'output';
+export type LifecycleStatus = 'complete' | 'incomplete' | 'unavailable';
+/** Offsets in milliseconds, relative to the selected interaction's first observed event. */
+export interface LifecycleStep {
+  id: string;
+  label: string;
+  startMs: number | null;
+  endMs: number | null;
+  durationMs: number | null;
+  kind: 'step' | 'interval' | 'tool';
+  toolCallID?: string;
+  status: LifecycleStatus;
+  note?: string;
+}
+export interface LifecycleStage {
+  id: LifecycleStageID;
+  label: string;
+  status: LifecycleStatus;
+  startMs: number | null;
+  endMs: number | null;
+  durationMs: number | null;
+  children: LifecycleStep[];
+  note?: string;
+}
+export interface InteractionLifecycle {
+  clock: 'monotonic' | 'wall-clock' | 'unavailable';
+  originAt: string | null;
+  totalMs: number | null;
+  stages: LifecycleStage[];
+  warnings: string[];
+}
+
+/** Private detail-only request/response text, excluded from metadata overview. */
+export interface InteractionMessageDetail {
+  interactionID: string;
+  request: string | null;
+  response: string | null;
+  requestTruncated: boolean;
+  responseTruncated: boolean;
+}
+
 export interface TraceDetail {
   trace: TraceListItem;
   interpretation: string;
@@ -53,6 +110,8 @@ export interface TraceDetail {
   evidence: { label: string; value: string }[];
   independentEffect: boolean;
   clockNote: string;
+  observability?: InteractionObservability;
+  lifecycle?: InteractionLifecycle;
   liveActivity?: {
     phase: string;
     explanation: string;
@@ -87,7 +146,7 @@ export interface CapturedToolContent {
   responseAt: string | null;
 }
 export interface CapturedToolContentResult {
-  source: 'opt-in Companion diagnostic capture';
+  source: 'local Companion diagnostic capture';
   interactionID: string;
   calls: CapturedToolContent[];
   note: string;

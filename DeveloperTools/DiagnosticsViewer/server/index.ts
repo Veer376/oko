@@ -7,6 +7,7 @@ import { extname, resolve, sep } from 'node:path';
 import { overview, traceDetail } from './data.ts';
 import { installedRuntimeStatus } from './runtime-status.ts';
 import { capturedToolContent } from './tool-content.ts';
+import { interactionMessages } from './interaction-content.ts';
 
 const HOST = '127.0.0.1';
 const ROOT = resolve(import.meta.dirname, '../dist');
@@ -122,11 +123,22 @@ export async function serve(req: IncomingMessage, res: ServerResponse, port: num
     return;
   }
   if (url.pathname.startsWith('/api/traces/')) {
+    const messagesMatch = url.pathname.match(/^\/api\/traces\/(live-([a-f0-9-]{36}))\/messages$/);
+    if (messagesMatch) {
+      if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
+      activeQueries++;
+      try {
+        const detail = await traceDetail(messagesMatch[1]);
+        if (!detail || detail.trace.source !== 'live') { error(res, 404, 'not_found'); return; }
+        json(res, 200, await interactionMessages(messagesMatch[2]));
+      } catch { error(res, 503, 'messages_unavailable'); }
+      finally { activeQueries--; }
+      return;
+    }
     const contentMatch = url.pathname.match(/^\/api\/traces\/(live-([a-f0-9-]{36}))\/tool-content$/);
     if (contentMatch) {
-      // Sensitive content is never loaded by ordinary dashboard requests.
-      // Both the app capture and this viewer process must be explicitly enabled.
-      if (process.env.P4_TOOL_CONTENT !== '1') { error(res, 403, 'tool_content_disabled'); return; }
+      // Keep the existing authenticated, same-origin session boundary. The
+      // local Companion continuously records bounded, redacted tool evidence.
       if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
       activeQueries++;
       try {

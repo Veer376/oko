@@ -5,19 +5,13 @@ import SwiftUI
 struct MacVoiceCompanionApp: App {
     @StateObject private var coordinator = AppCoordinator()
     var body: some Scene {
-        MenuBarExtra(coordinator.diagnosticCapture?.state == .capturing ? "Companion · Diagnostic capture active" : "Companion",
-                     systemImage: coordinator.diagnosticCapture?.state == .capturing ? "record.circle" : "waveform") {
+        MenuBarExtra("Companion", systemImage: "waveform") {
             Button("Open conversation", systemImage: "text.bubble") { coordinator.showConversation() }
             Button("Settings…", systemImage: "gearshape") { coordinator.showSettings() }.keyboardShortcut(",")
             Divider()
             Button(coordinator.isRecordingHeld ? "Finish recording" : "Start recording", systemImage: coordinator.isRecordingHeld ? "stop.circle" : "mic") { coordinator.toggleManualRecording() }
             if coordinator.canStopCurrentInteraction {
                 Button(coordinator.agentDisplay.phase == .stopping ? "Force stop" : "Stop", systemImage: "stop.fill") { coordinator.stopAnswer() }
-            }
-            if coordinator.diagnosticCapture?.state == .capturing {
-                Divider()
-                Text("Diagnostic capture active")
-                Button("Stop diagnostic capture") { coordinator.stopDiagnosticCapture() }
             }
             Divider()
             if let warning = coordinator.audioDuckingWarning { Text(warning) }

@@ -241,6 +241,8 @@ final class AudioSampleWorker: @unchecked Sendable {
     }
 
     private func captureDiagnosticAudio(_ values: ArraySlice<Float>, offset: Int) {
+        // Always-on diagnostics must not silently archive users' microphone audio.
+        guard diagnosticStore?.recordsRawAudio == true else { return }
         guard let context = diagnosticContext, let capture = diagnosticStore?.captureSummary, capture.state == .capturing else { return }
         let pcm = Data(WAVEncoding.encode(values).wav.dropFirst(44))
         diagnosticStore?.pcm(pcm, offset: offset, context: context, expectedCaptureID: capture.id)

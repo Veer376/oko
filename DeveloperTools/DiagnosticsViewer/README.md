@@ -50,9 +50,8 @@ The API Explorer also shows the installed backend release and whether its
 recorded server digest matches the checkout's compiled `dist/server.js`.
 This comparison is not an active driver, permission, or deployed-source probe.
 
-**Tool Call Inspector (opt-in content).** In Companion Settings → Diagnostics,
-choose **Capture for 15 minutes** before reproducing an issue. The updated
-Companion records bounded and redacted `cua_repl_js`/`js_reset` arguments and
+**Tool Call Inspector (continuous local content).** Companion records
+bounded and redacted `cua_repl_js`/`js_reset` arguments and
 text responses inside the existing private diagnostic capture, with exact
 `interactionID` and `toolCallID` correlation. It excludes screenshot/image
 bytes and arguments from unrelated providers. **Delete captured content**
@@ -60,23 +59,34 @@ clears these records together with other captured content. The installed
 signed Companion must first be built from this new source to capture these
 extra fields; historical metadata-only interactions cannot supply them.
 
-Start the private viewer using `P4_TOOL_CONTENT=1 npm start`. Select a live
-interaction → **Tool calls** → **Load captured content**. No payload loads
-automatically. The viewer requires its existing private login session and
-refuses the endpoint without that flag, even for an authenticated client.
+Start the private viewer using `npm start`. Select a live interaction →
+**Tool calls**. Correlated JavaScript, arguments, results and errors load
+automatically inside that tab; there is no separate capture toggle, manual
+load button or `P4_TOOL_CONTENT` environment switch. The viewer still requires
+its private authenticated, same-origin login session; ordinary overview and
+timeline endpoints never load content.
 It never treats nearby Codex timestamps as an exact correlation. JavaScript,
 arguments, bounded text responses, outcomes and metadata timing are shown in
 readable, copyable blocks. This mode may reveal private document/page text:
-enable it only for a needed reproduction and delete the capture afterward.
+it is continuously collected locally, subject to private permissions,
+redaction, bounded retention and the **Delete captured content** action.
 
-**Trace explorer.** Search interaction IDs/task names; filter by verified
-effects, problems, evidence gaps, and live vs. P3 archives. Click a record
-to inspect five stages: input and queue, Codex, Computer Use, native driver,
-and independently verified desktop effect. Expand a stage to view its
-sanitized source events, process-local durations, outcome and phase. **Tool
-calls** shows Companion/backend evidence correlation with the original
-tool-call IDs and classified operation receipts. **Evidence** contains only
-identifiers and provenance labels, not raw captured content.
+**Agent Observability — compact lifecycle waterfall.** The selected live
+interaction opens with a six-stage, measured waterfall: Activation, Voice
+capture, Speech recognition, Agent handoff, Agent execution, and Output.
+Each stage expands into a file-tree-style list of actually recorded milestones,
+wall durations and context. Stages can overlap (recording and streaming STT,
+tools within agent execution); their durations are never summed. Microphone
+startup is separate from user-controlled speaking time. Missing begin/end
+timestamps remain unavailable, rather than rendered as fabricated zero-length
+bars. Tool leaves open the existing **Tool calls** inspector with actual code,
+arguments, results, errors and detailed timing. Source events and
+correlation/provenance remain available in **advanced** details; **Evidence**
+retains its separate source-completeness view.
+
+The interaction list now keeps search and filters compact; the ⌘K shortcut
+still focuses search without consuming space as a permanent label. Native
+viewing continues to depend on the signed Companion's installed version.
 
 **Interaction-first workspace (November 4 UX revision).** On desktop the
 navigation is an icon rail by default, with an accessible Expand navigation

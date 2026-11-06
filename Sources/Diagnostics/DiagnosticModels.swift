@@ -253,7 +253,8 @@ struct DiagnosticLimits: Sendable {
     var metadataBytes = 16 * 1_024 * 1_024
     var metadataAge: TimeInterval = 7 * 24 * 3_600
     var captureBytes = 64 * 1_024 * 1_024
-    var captureSeconds: TimeInterval = 15 * 60
+    // Automatic bounded rollover, not a user-facing capture window.
+    var captureSeconds: TimeInterval = 60 * 60
     var contentBytes = 256 * 1_024 * 1_024
     var contentAge: TimeInterval = 24 * 3_600
 }

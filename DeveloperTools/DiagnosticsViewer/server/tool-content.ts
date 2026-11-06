@@ -59,16 +59,16 @@ export function projectToolRows(rows: readonly unknown[], interactionID: string,
   return [...calls.values()];
 }
 
-/** Only expose exact local interaction/tool-call UUID matches from an
- * explicitly requested 15-minute Companion diagnostic capture.
+/** Only expose exact local interaction/tool-call UUID matches from the
+ * bounded, continuously captured Companion diagnostic sessions.
  * Historical Codex transcript timestamps are never treated as exact joins.
  */
 export async function capturedToolContent(interactionID: string, permittedIDs: readonly string[],
                                           paths: ViewerPaths = defaultPaths()): Promise<CapturedToolContentResult> {
   if (!UUID.test(interactionID)) throw new Error('invalid_interaction_id');
   const result: CapturedToolContentResult = {
-    source: 'opt-in Companion diagnostic capture', interactionID,
-    calls: [], note: 'No tool code/response was retained for this interaction. Enable a 15-minute diagnostic capture in Companion before the task.'
+    source: 'local Companion diagnostic capture', interactionID,
+    calls: [], note: 'No tool code/response is retained for this interaction. Historical tasks from before always-on capture cannot be reconstructed.'
   };
   if (!permittedIDs.length) return result;
   const root = join(paths.app, 'sessions');
@@ -88,7 +88,7 @@ export async function capturedToolContent(interactionID: string, permittedIDs: r
   const rows: unknown[] = [];
   for (const session of folders.slice(0, MAX_SESSIONS)) {
     let text: string;
-    try { text = await internal.boundedRead(root, [session.name, 'text.jsonl'], 3_000_000); }
+    try { text = await internal.boundedJSONLTail(root, [session.name, 'text.jsonl'], 3_000_000); }
     catch { continue; }
     for (const line of text.split('\n')) {
       if (rows.length >= MAX_ROWS || line.length > 70_000 || !line.trim()) continue;
@@ -103,6 +103,6 @@ export async function capturedToolContent(interactionID: string, permittedIDs: r
     if (rows.length >= MAX_ROWS) break;
   }
   result.calls = projectToolRows(rows, interactionID, permittedIDs);
-  if (result.calls.length) result.note = 'Captured with explicit Companion diagnostic consent. Redacted and bounded; screenshot/image bytes are omitted. A tool response does not prove the requested desktop effect.';
+  if (result.calls.length) result.note = 'Automatically captured and locally retained. Redacted and bounded; screenshot/image bytes are omitted. A tool response does not prove the requested desktop effect.';
   return result;
 }

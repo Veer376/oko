@@ -13,6 +13,8 @@ import type {
   CaptureHealth, CohortMetrics, Coverage, Outcome, Overview,
   TraceDetail, TraceEvent, TraceListItem, TraceStage, TraceTool,
 } from '../src/types.ts';
+import { observeInteraction } from './observability.ts';
+import { deriveLifecycle } from './lifecycle.ts';
 
 const execFileAsync = promisify(execFile);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,7 +29,7 @@ const MAX_ITEMS = 90;
 // tool results or terminal event appeared, leaving active work invisible.
 const LIVE_NOISE = new Set([
   'playbackBuffered', 'playbackBufferDrained', 'audioSent',
-  'conversationLayout', 'uiState', 'playbackStarted',
+  'conversationLayout', 'uiState',
 ]);
 const LIVE_RETAINED_PER_INTERACTION = 750;
 
@@ -91,6 +93,44 @@ async function boundedRead(root: string, segments: string[], max = MAX_JSON_BYTE
     const actual = await handle.stat();
     if (actual.size > max || !actual.isFile()) throw new Error('Evidence changed during inspection');
     return await handle.readFile({ encoding: 'utf8' });
+  } finally { await handle.close(); }
+}
+
+/** Read only recent complete JSONL rows; a growing capture must remain inspectable. */
+async function boundedJSONLTail(root: string, segments: string[], max = 3_000_000): Promise<string> {
+  if (segments.some(segment => !/^[A-Za-z0-9_.-]+$/.test(segment) || segment === '.' || segment === '..')) {
+    throw new Error('Invalid data path segment');
+  }
+  const base = await realpath(root);
+  let current = base;
+  for (const component of segments.slice(0, -1)) {
+    current = join(current, component);
+    const info = await lstat(current);
+    if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('Invalid capture directory');
+  }
+  const file = resolve(base, ...segments);
+  const parent = await realpath(dirname(file));
+  if (parent !== base && !parent.startsWith(base + sep)) throw new Error('Capture escaped private root');
+  const info = await lstat(file);
+  if (!info.isFile() || info.isSymbolicLink() || info.size > 64 * 1024 * 1024) {
+    throw new Error('Invalid or excessive capture file');
+  }
+  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const actual = await handle.stat();
+    if (!actual.isFile() || actual.size > 64 * 1024 * 1024) throw new Error('Capture changed during inspection');
+    const size = Math.min(max, actual.size);
+    const offset = Math.max(0, actual.size - size);
+    const buffer = Buffer.alloc(size);
+    let read = 0;
+    while (read < size) {
+      const next = await handle.read(buffer, read, size - read, offset + read);
+      if (next.bytesRead === 0) break;
+      read += next.bytesRead;
+    }
+    const result = buffer.subarray(0, read).toString('utf8');
+    // Do not parse the partial JSON row at the beginning of a tail window.
+    return offset > 0 ? result.slice(result.indexOf('\n') + 1) : result;
   } finally { await handle.close(); }
 }
 
@@ -539,18 +579,24 @@ export function liveDetail(entry: LiveEntry): TraceDetail {
       coverage: { appObserved: true, backendObserved: false }, appEvents, backendEvents: [] };
   });
   const start = activity.startedAt ? Date.parse(activity.startedAt) : NaN;
+  const observability = observeInteraction(entry.events);
+  const lifecycle = deriveLifecycle(entry.events);
   const terminalEvent = entry.events.find(row => row.event === 'runCompleted' ||
     row.event === 'runFailed' || row.event === 'interactionCompleted');
   const end = activity.terminal ? Date.parse(str(terminalEvent?.timestamp) || activity.lastEventAt || '') : Date.now();
-  const elapsed = Number.isFinite(start) && Number.isFinite(end) && end >= start ? Math.min(end - start, 3_600_000) : null;
+  const interimElapsed = !activity.terminal && Number.isFinite(start) && Number.isFinite(end) && end >= start
+    ? Math.min(end - start, 24 * 60 * 60_000) : null;
+  const elapsed = lifecycle.totalMs ?? observability.totalMs ?? interimElapsed;
   const trace: TraceListItem = { ...entry.trace,
     coverage: tools.length ? 'incomplete' : 'missing', durationMs: elapsed,
-    durationKind: elapsed === null ? 'unknown' : 'app observed' };
+    durationKind: elapsed === null ? 'unknown' : lifecycle.totalMs !== null ? 'app lifecycle' :
+      observability.totalMs !== null ? 'app terminal' : 'app observed' };
   const raw = { interactionEvents: entry.events, tools,
     incompleteReasons: [tools.length ? 'live_backend_not_certified' : 'live_app_only'],
     appCapture: { launchID: entry.events.map(row => uuid(obj(row.context).launchID)).find(Boolean) || null },
     evaluationProjection: 'live_app_only' };
-  return { ...normalizeDetail(trace, raw, false, 'Current Companion journal (bounded)'), liveActivity: activity };
+  return { ...normalizeDetail(trace, raw, false, 'Current Companion journal (bounded)'),
+    liveActivity: activity, observability, lifecycle };
 }
 
 export async function traceDetail(id: string, paths: ViewerPaths = defaultPaths()): Promise<TraceDetail | null> {
@@ -569,4 +615,4 @@ export async function traceDetail(id: string, paths: ViewerPaths = defaultPaths(
   return normalizeDetail(entry.trace, entry.timeline, independentEffect, provenance);
 }
 
-export const internal = { eventProjection, safeToken, uuid, boundedRead, loadArchive, loadLive };
+export const internal = { eventProjection, safeToken, uuid, boundedRead, boundedJSONLTail, loadArchive, loadLive };

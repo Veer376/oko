@@ -385,10 +385,6 @@ struct SidePanelView: View {
             .overlay(alignment: .bottom) {
                 if !commands.isEmpty { commandPicker(maximumHeight: commandHeight).offset(y: -outerHeight - 8) }
             }
-            if presentation.diagnosticCaptureActive {
-                Label("Diagnostic capture active", systemImage: "record.circle").font(SidePanelTokens.caption)
-                    .foregroundStyle(Color(nsColor: SidePanelTokens.warning))
-            }
         }
         .padding(.horizontal, availableWidth <= 420 ? 11 : availableWidth <= 580 ? 15 : 20)
         .padding(.top, IslandDesignTokens.space4).padding(.bottom, availableWidth <= 420 ? 13 : availableWidth <= 580 ? 16 : 20)
@@ -676,6 +672,29 @@ private struct SidePanelToolRow: View {
 
 }
 
+/// A lightweight lexical highlighter: no JavaScript execution or external
+/// dependency. The input is already bounded by SidePanelToolRow (48 KiB).
+enum SidePanelJavaScriptHighlight {
+    private static let tokens = try? NSRegularExpression(pattern:
+        #"/\*[\s\S]*?\*/|//[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|await|async|return|throw|new|if|else|try|catch|finally|function|class|import|export|from|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b"#)
+
+    static func render(_ code: String) -> AttributedString {
+        let result = NSMutableAttributedString(string: code,
+            attributes: [.foregroundColor: NSColor.labelColor])
+        let range = NSRange(code.startIndex..<code.endIndex, in: code)
+        for token in (tokens?.matches(in: code, range: range) ?? []).prefix(6_000) {
+            let text = (code as NSString).substring(with: token.range)
+            let color: NSColor
+            if text.hasPrefix("//") || text.hasPrefix("/*") { color = .secondaryLabelColor }
+            else if text.hasPrefix("\"") || text.hasPrefix("'") || text.hasPrefix("`") { color = .systemGreen }
+            else if text.first?.isNumber == true { color = .systemOrange }
+            else { color = .systemPurple }
+            result.addAttribute(.foregroundColor, value: color, range: token.range)
+        }
+        return AttributedString(result)
+    }
+}
+
 /// The payload stays selectable and scrollable; Copy floats independently of
 /// its scroll position and uses the same glass treatment as the panel toolbar.
 struct SidePanelToolDetails: View {
@@ -698,8 +717,7 @@ struct SidePanelToolDetails: View {
                                 .buttonStyle(.plain).font(SidePanelTokens.caption)
                                 .accessibilityLabel("Copy JavaScript tool code")
                         }
-                        Text(javascript).font(SidePanelTokens.mono)
-                            .foregroundStyle(Color(nsColor: .systemTeal))
+                        Text(SidePanelJavaScriptHighlight.render(javascript)).font(SidePanelTokens.mono)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: true, vertical: true)
                     }

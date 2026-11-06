@@ -691,6 +691,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             ? .shortcutPollingStarted : .shortcutPollingUnavailable)
         _ = workspaceEvents
         let diagnostics = DiagnosticStore.shared
+        diagnostics.registerSecrets([DevelopmentCredentials.geminiKey(), DevelopmentCredentials.groqKey(),
+                                     DevelopmentCredentials.elevenLabsKey()].compactMap { $0 })
         diagnostics.startHeartbeat()
         diagnosticHeartbeat = Task { [weak self] in
             while !Task.isCancelled {
@@ -853,20 +855,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         ])
     }
 
-    func startDiagnosticCapture() {
-        DiagnosticStore.shared.registerSecrets([DevelopmentCredentials.geminiKey(), DevelopmentCredentials.groqKey(),
-                                               DevelopmentCredentials.elevenLabsKey()].compactMap { $0 })
-        if DiagnosticStore.shared.startCapture() == nil { diagnosticMessage = "A diagnostic capture is already active." }
-        else { diagnosticMessage = "Capturing text, stderr and microphone audio for up to 15 minutes." }
-        diagnosticCapture = DiagnosticStore.shared.captureSummary
-    }
-    func stopDiagnosticCapture() {
-        DiagnosticStore.shared.stopCapture()
-        diagnosticCapture = DiagnosticStore.shared.captureSummary
-    }
     func deleteDiagnosticContent() {
         DiagnosticStore.shared.deleteContent(); diagnosticCapture = nil
-        diagnosticMessage = "Captured content deleted; metadata remains available."
+        diagnosticMessage = "Previous captured content deleted; ongoing diagnostics remain active."
     }
     func exportDiagnostics(includeContent: Bool) {
         let selected = includeContent ? DiagnosticStore.shared.captureSummary?.id : nil

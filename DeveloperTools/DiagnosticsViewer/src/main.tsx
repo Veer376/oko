@@ -9,8 +9,10 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { ApiExplorer } from './ApiExplorer';
+import { LifecycleExplorer } from './LifecycleExplorer';
+import { tokenizeJavaScript } from './highlight';
 import type {
-  CapturedToolContent, CapturedToolContentResult, CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail,
+  CapturedToolContent, CapturedToolContentResult, CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail, InteractionMessageDetail,
   TraceEvent, TraceListItem, TraceStage, View,
 } from './types';
 import './style.css';
@@ -33,6 +35,9 @@ const timeLabel = (value: string | null): string => {
 };
 const friendly = (value: string): string => value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ')
   .replace(/\b\w/g, c => c.toUpperCase());
+const toolStatus = (verdict: string): string => /failed|rejected/.test(verdict) ? 'Failed' :
+  /progress|pending/.test(verdict) ? 'Running' :
+  /completed/.test(verdict) ? 'Completed · effect unverified' : 'Outcome unknown';
 
 function statusName(outcome: Outcome): string {
   return ({ verified: 'Verified', unverified: 'Unverified', failed: 'Failed',
@@ -58,7 +63,7 @@ function Navigation({ active, onChange, compact, onCompact, collapsed, onCollaps
   collapsed: boolean; onCollapse: () => void;
 }) {
   const nav = [
-    { id: 'traces' as const, label: 'Trace explorer', icon: Layers3 },
+    { id: 'traces' as const, label: 'Agent observability', icon: Layers3 },
     { id: 'api' as const, label: 'API explorer', icon: BookOpen },
     { id: 'evaluations' as const, label: 'Evaluations', icon: BarChart3 },
     { id: 'capture' as const, label: 'Capture health', icon: Activity },
@@ -85,7 +90,7 @@ function Navigation({ active, onChange, compact, onCompact, collapsed, onCollaps
     <div className="side-env"><span className="pulse-dot"/>Local inspection<span className="side-env-tag">P4</span></div>
     <div className="sidebar-footer">
       <div className="sidebar-footer-icon"><ShieldCheck size={18}/></div>
-      <div><strong>Private & read-only</strong><p>Bound to this Mac. No desktop control or raw captured content.</p></div>
+      <div><strong>Private & read-only</strong><p>Local viewer; no desktop control. Recorded tool code and responses may contain private text.</p></div>
     </div>
     <button type="button" className="rail-toggle" onClick={onCollapse}
       aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
@@ -144,12 +149,13 @@ function TraceList({ items, selected, onSelect, filter, setFilter, source, setSo
   const { ref: listScrollRef, hasMore: listMore, down: listDown } = usePaneScrollMore([filtered.length, filter, source, query]);
   useEffect(() => { listScrollRef.current?.scrollTo({ top: 0 }); }, [filter, source, query]);
   return <section className="trace-list" aria-label="Interaction list">
-    <div className="trace-list-top"><div><strong>Interactions</strong><span>{filtered.length} / {items.length}</span></div>
-      <Filter size={14} aria-hidden="true" /></div>
     <div className="trace-search"><Search size={16} aria-hidden="true"/>
       <input ref={searchRef} type="search" aria-label="Search interaction IDs or task names"
         placeholder="Search interactions..." value={query} onChange={event => setQuery(event.target.value)}/>
-      <kbd>⌘ K</kbd></div>
+      <span className="trace-search-count" aria-label={`${filtered.length} matching interactions`}>{filtered.length}</span></div>
+    <details className="trace-filter-disclosure"><summary><Filter size={13} aria-hidden="true"/>Filters
+      {(filter !== 'all' || source !== 'all') && <span className="trace-filter-active">Active</span>}
+      <ChevronDown size={13} aria-hidden="true"/></summary>
     <div className="trace-filters">
       <label className="select-wrap"><span className="sr-only">Filter by status</span>
         <select value={filter} onChange={event => setFilter(event.target.value as StatusFilter)}>
@@ -160,7 +166,7 @@ function TraceList({ items, selected, onSelect, filter, setFilter, source, setSo
         <select value={source} onChange={event => setSource(event.target.value as SourceFilter)}>
           <option value="all">All sources</option><option value="live">Live app</option><option value="p3">P3 baseline</option>
         </select><ChevronDown size={14}/></label>
-    </div>
+    </div></details>
     <div className="trace-scroller" ref={listScrollRef} tabIndex={0} role="region" aria-label="Interactions, scroll for more">
       {filtered.length ? filtered.map(item => <button key={item.id} type="button"
         className={`trace-row ${selected === item.id ? 'trace-row-active' : ''}`}
@@ -257,14 +263,10 @@ function LiveActivityPanel({ activity }: { activity: NonNullable<TraceDetail['li
 }
 
 function CodePreview({ value, language = 'javascript' }: { value: string; language?: 'javascript' | 'json' | 'text' }) {
-  // Tokenize as React text nodes, never injected HTML or executed JavaScript.
-  const tokens = value.match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|await|async|return|throw|new|if|else|try|catch|function|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b|[^\/'\"`]+|./g) || [];
-  const classify = (token: string) => token.startsWith('//') || token.startsWith('/*') ? 'comment' :
-    /^[\"'`]/.test(token) ? 'string' :
-      /^(?:const|let|var|await|async|return|throw|new|if|else|try|catch|function|true|false|null|undefined)$/.test(token) ? 'keyword' :
-        /^\d/.test(token) ? 'number' : '';
-  return <pre className={`inspector-code inspector-${language}`}><code>{tokens.map((token, index) =>
-    <span key={index} className={classify(token) ? `code-${classify(token)}` : undefined}>{token}</span>)}</code></pre>;
+  // Plain React text nodes only; highlighted code is never injected or executed.
+  const tokens = tokenizeJavaScript(value);
+  return <pre className={`inspector-code inspector-${language}`}><code>{tokens.map(({token,kind}, index) =>
+    <span key={index} className={kind ? `code-${kind}` : undefined}>{token}</span>)}</code></pre>;
 }
 
 function CapturedCallDetails({ call }: { call: CapturedToolContent | undefined }) {
@@ -283,9 +285,10 @@ function CapturedCallDetails({ call }: { call: CapturedToolContent | undefined }
       <span className={`inspector-response-status ${call.response.success === false ? 'inspector-response-failed' : ''}`}>
         {call.response.success === true ? 'Tool reported success' : call.response.success === false ? 'Tool reported failure' : 'Outcome unavailable'}</span>
       {call.response.error && <div className="inspector-error"><CircleAlert size={14}/>{call.response.error}</div>}
-      {call.response.contentItems.map((item,i) => item.type === 'text' ?
-        <CodePreview key={i} language="text" value={item.text || ''}/> :
-        <p key={i} className="tool-content-notice">Non-text result omitted (image/file contents are not stored).</p>)}
+      {call.response.contentItems.filter(item=>item.type==='text').map((item,i) =>
+        <CodePreview key={i} language="text" value={item.text || ''}/>)}
+      {call.response.contentItems.some(item=>item.type!=='text') &&
+        <p className="tool-content-notice">{call.response.contentItems.filter(item=>item.type!=='text').length} non-text result(s) omitted; image/file bytes are not stored.</p>}
       {call.response.itemsOmitted && <p className="tool-content-notice">Some response items were omitted by the capture limit.</p>}
     </> : <p className="tool-content-notice">Response not captured. The task may still be running or capture may have ended.</p>}
   </div>;
@@ -300,10 +303,15 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
   const [captured, setCaptured] = useState<CapturedToolContentResult | null>(null);
   const [capturedStatus, setCapturedStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [capturedError, setCapturedError] = useState<string | null>(null);
+  const [captureRefresh, setCaptureRefresh] = useState(0);
+  const [messages, setMessages] = useState<InteractionMessageDetail | null>(null);
+  const [messagesError, setMessagesError] = useState<string | null>(null);
+  const [messageRefresh, setMessageRefresh] = useState(0);
   const captureAbort = useRef<AbortController | null>(null);
   const { ref: scrollRef, hasMore: detailMore, down: detailDown } = usePaneScrollMore([id, tab, stage, expandedTool, trace, loading]);
   useEffect(() => {
     captureAbort.current?.abort(); setCaptured(null); setCapturedError(null); setCapturedStatus('idle');
+    setMessages(null); setMessagesError(null); setMessageRefresh(0);
     setTab('timeline'); setStage('cua'); setShowMissing(false); setExpandedTool(null); setCopyState('idle');
     return () => captureAbort.current?.abort();
   }, [id]);
@@ -315,30 +323,40 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
     setStage(first?.id ?? '');
   }, [id, trace?.trace.id]);
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [id]);
+  useEffect(() => {
+    if (tab !== 'timeline' || !id?.startsWith('live-') || trace?.trace.id !== id) return;
+    const controller = new AbortController();
+    setMessagesError(null);
+    void fetchJson<InteractionMessageDetail>(`/api/traces/${id}/messages`,controller.signal)
+      .then(value=>{if(!controller.signal.aborted)setMessages(value);})
+      .catch(reason=>{if(!controller.signal.aborted)setMessagesError(reason instanceof Error?reason.message:'Message unavailable');});
+    return ()=>controller.abort();
+  },[id,tab,trace?.trace.id,messageRefresh]);
+  // Read the actual correlated values as soon as the user opens Tool calls.
+  // Requests remain authenticated, same-origin and scoped to this live trace.
+  useEffect(() => {
+    if (tab !== 'tools' || !id?.startsWith('live-') || trace?.trace.id !== id) return;
+    const controller = new AbortController();
+    captureAbort.current = controller;
+    setCaptured(null); setCapturedError(null); setCapturedStatus('loading');
+    setExpandedTool(previous => previous ?? trace.tools[0]?.id ?? null);
+    void (async () => {
+      try {
+        const result = await fetchJson<CapturedToolContentResult>(`/api/traces/${id}/tool-content`, controller.signal);
+        if (!controller.signal.aborted) { setCaptured(result); setCapturedStatus('loaded'); }
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          setCapturedError(cause instanceof Error ? cause.message : 'Tool details unavailable');
+          setCapturedStatus('error');
+        }
+      }
+    })();
+    return () => controller.abort();
+  }, [id, tab, trace?.trace.id, captureRefresh]);
   if (loading) return <div className="detail-body status-placeholder"><RefreshCw className="spin" size={24}/>Loading diagnostic trace…</div>;
   if (error) return <div className="detail-body status-placeholder"><CircleAlert size={25}/><strong>Unable to load trace</strong><p>{error}</p></div>;
   if (!trace) return <div className="detail-body status-placeholder"><AlignLeft size={26}/><strong>Select an interaction</strong><p>Choose a trace to inspect its execution path and evidence.</p></div>;
   const t = trace.trace;
-  const loadCaptured = async () => {
-    if (!id || !id.startsWith('live-')) return;
-    captureAbort.current?.abort();
-    const controller = new AbortController(); captureAbort.current = controller;
-    setCaptured(null); setCapturedError(null); setCapturedStatus('loading');
-    try {
-      const response = await fetch(`/api/traces/${id}/tool-content`, {
-        cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
-      });
-      if (!response.ok) {
-        throw new Error(response.status === 403 ?
-          'Content inspection is disabled in this viewer process. Restart it with P4_TOOL_CONTENT=1, and enable a 15-minute capture in Companion before running a task.' :
-          `Unable to inspect captured tool content (${response.status}).`);
-      }
-      const result = await response.json() as CapturedToolContentResult;
-      if (!controller.signal.aborted) { setCaptured(result); setCapturedStatus('loaded'); }
-    } catch (cause) {
-      if (!controller.signal.aborted) { setCapturedError(cause instanceof Error ? cause.message : 'Capture unavailable');setCapturedStatus('error'); }
-    }
-  };
   const copy = () => {
     void navigator.clipboard.writeText(t.interactionId)
       .then(() => { setCopyState('copied'); window.setTimeout(() => setCopyState('idle'), 1800); })
@@ -357,11 +375,11 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
         <span className="header-source">{timeLabel(t.timestamp)}</span></div>
     </div>
     <div className="tabs detail-tabs" role="tablist" aria-label="Trace detail sections">
-      {([['timeline','Timeline'],['tools','Tool calls'],['evidence','Evidence']] as const).map(([value,label]) =>
+      {([['timeline','Overview'],['tools','Tool calls'],['evidence','Evidence']] as const).map(([value,label]) =>
         <button key={value} type="button" role="tab" aria-selected={tab===value} className={tab===value?'tab-active':''} onClick={()=>setTab(value)}>{label}</button>)}
     </div>
     <div className="detail-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="Trace details, scroll for more">
-      {trace.liveActivity && <LiveActivityPanel activity={trace.liveActivity}/>}
+      {tab === 'timeline' && trace.liveActivity && !trace.observability && <LiveActivityPanel activity={trace.liveActivity}/>}
       {t.coverage === 'incomplete' && <div className="trace-warning"><CircleAlert size={15}/>
         <span>{t.source==='live' ? 'App lifecycle and Computer Use tool events are available. Native backend coverage is not certified for this interaction.' : 'Historical evidence incomplete; this does not establish an action failure.'}</span></div>}
       <details className="trace-explanation"><summary><Info size={14}/> Why this status?<ChevronDown size={14}/></summary>
@@ -370,39 +388,65 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
         <p className="explanation-clock">{trace.clockNote}</p>
       </details>
       {tab === 'timeline' && <div className="timeline-tab">
-        <div className="timeline-heading"><strong>Execution path</strong><span>{trace.stages.filter(x=>x.observed).length} / {trace.stages.length} stages observed</span>
-          {trace.stages.some(x=>!x.observed) && <button type="button" className="missing-toggle" onClick={()=>setShowMissing(v=>!v)}>
-            {showMissing ? 'Hide unavailable' : 'Show unavailable'}<ChevronDown size={13}/></button>}</div>
-        <div className="timeline-stages">{trace.stages.filter(x=>showMissing||x.observed).map((item,index) =>
-          <TraceStageCard key={item.id} stage={item} index={index} selected={stage===item.id}
-            onSelect={()=>setStage(stage===item.id?'':item.id)}/>)}</div>
+        <LifecycleExplorer key={trace.trace.id} lifecycle={trace.lifecycle} observability={trace.observability}
+          onInspectTool={toolID=>{setExpandedTool(toolID);setTab('tools');}}/>
+        {t.source==='live' && <section className="obs-section obs-messages">
+          <div className="obs-message-heading"><h4>Interaction messages</h4>
+            <button type="button" className="inspector-tool-button" onClick={()=>setMessageRefresh(n=>n+1)} title="Reload this interaction's request and response"><RefreshCw size={13}/> Refresh</button></div>
+          {messagesError && <p className="obs-note">{messagesError}</p>}
+          {messages?.request ? <div className="obs-message"><strong>Request</strong><pre>{messages.request}{messages.requestTruncated?'\n[TRUNCATED]':''}</pre></div>
+            : <p className="obs-note">Request text unavailable in retained records.</p>}
+          {messages?.response && <div className="obs-message"><strong>Agent response</strong><pre>{messages.response}{messages.responseTruncated?'\n[TRUNCATED]':''}</pre></div>}
+          <p className="obs-note">Local, best-effort redacted text. It may contain private information and is excluded from the interaction list.</p>
+        </section>}
+        <details className="obs-technical"><summary>Technical event log (advanced)</summary>
+          <div className="timeline-heading"><strong>Recorded stages</strong><span>{trace.stages.filter(x=>x.observed).length} / {trace.stages.length} observed</span>
+            {trace.stages.some(x=>!x.observed) && <button type="button" className="missing-toggle" onClick={()=>setShowMissing(v=>!v)}>
+              {showMissing ? 'Hide unavailable' : 'Show unavailable'}<ChevronDown size={13}/></button>}</div>
+          <div className="timeline-stages">{trace.stages.filter(x=>showMissing||x.observed).map((item,index) =>
+            <TraceStageCard key={item.id} stage={item} index={index} selected={stage===item.id}
+              onSelect={()=>setStage(stage===item.id?'':item.id)}/>)}</div>
+        </details>
       </div>}
       {tab === 'tools' && <div className="tools-tab"><div className="section-heading">
         <div><h3>Tool call inspection</h3><p>Companion → CUA correlation with source-specific outcomes</p></div><span className="section-badge">{trace.tools.length} calls</span></div>
         <div className="tool-inspection-controls">
           <div><strong>Formatted code, arguments and responses</strong>
-            <p>Load redacted content only from an explicitly enabled Companion diagnostic capture. Ordinary traces never contain it.</p></div>
-          <button type="button" className="inspector-tool-button" disabled={t.source !== 'live' || capturedStatus === 'loading'}
-            onClick={()=>void loadCaptured()}>{capturedStatus === 'loading'?<RefreshCw size={14} className="spin"/>:<LockKeyhole size={14}/>}{capturedStatus === 'loaded'?'Reload capture':'Load captured content'}</button>
+            <p>Actual tool inputs, code, outputs and errors from continuous local diagnostics, when available.</p></div>
+          {t.source === 'live' && <button type="button" className="inspector-tool-button" disabled={capturedStatus === 'loading'}
+            onClick={()=>setCaptureRefresh(value=>value+1)}>{capturedStatus === 'loading'?<RefreshCw size={14} className="spin"/>:<RefreshCw size={14}/>}{capturedStatus === 'loading'?'Loading details':'Refresh details'}</button>}
         </div>
         {t.source !== 'live' && <p className="tool-content-notice">Historical evaluation fixtures are metadata-only. No raw tool payloads are reconstructed or invented.</p>}
         {capturedError && <div className="inspector-error"><CircleAlert size={15}/>{capturedError}</div>}
-        {captured && <p className="tool-content-notice">{captured.note} Exact captured payloads: {captured.calls.length}/{trace.tools.length} calls.</p>}
+        {captured && <p className="tool-content-notice">{captured.note} Detailed payloads: {captured.calls.length}/{trace.tools.length} calls.</p>}
         {trace.tools.length ? trace.tools.map((tool,index) => <div key={tool.id} className="tool-card">
           <button type="button" className="tool-trigger" onClick={()=>setExpandedTool(expandedTool===tool.id?null:tool.id)} aria-expanded={expandedTool===tool.id}>
             <div className="tool-count"><TerminalSquare size={19}/></div>
-            <div><strong>Computer Use · call {index+1}</strong><span>{shortId(tool.id)} · {friendly(tool.category)}</span></div>
-            <span className="tool-verdict">{friendly(tool.verdict)}</span>
+            <div><strong>{captured?.calls.find(call=>call.toolCallID===tool.id)?.name || `Computer Use · call ${index+1}`}</strong>
+              <span>{shortId(tool.id)}{tool.category !== 'app_only' ? ` · ${friendly(tool.category)}` : ''}</span>
+              {typeof captured?.calls.find(call=>call.toolCallID===tool.id)?.arguments?.code === 'string' &&
+                <span className="tool-inline-preview">{String(captured?.calls.find(call=>call.toolCallID===tool.id)?.arguments?.code).slice(0,120)}</span>}
+            </div>
+            <span className="tool-latency">{formatDuration(trace.observability?.tools.find(timing=>timing.id===tool.id)?.durationMs ?? null,1)}</span>
+            <span className="tool-verdict">{toolStatus(tool.verdict)}</span>
             {expandedTool===tool.id?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</button>
-          <div className="tool-links"><span className={tool.appObserved?'linked':'unlinked'}>{tool.appObserved?<Check size={13}/>:<CircleAlert size={13}/>} App record</span>
-            <ArrowLeftRight size={13}/><span className={tool.backendObserved?'linked':'unlinked'}>{tool.backendObserved?<Check size={13}/>:<CircleAlert size={13}/>} Backend record</span></div>
-          {expandedTool===tool.id && <div className="tool-content"><p>{tool.explanation}</p>
+          {expandedTool===tool.id && <div className="tool-content">
+            {trace.observability?.tools.find(timing=>timing.id===tool.id)?.executionMs !== null &&
+             trace.observability?.tools.find(timing=>timing.id===tool.id)?.executionMs !== undefined &&
+              <p className="obs-tool-interval">Full tool-call wall time <strong>{formatDuration(trace.observability?.tools.find(timing=>timing.id===tool.id)?.durationMs ?? null,1)}</strong>
+                <span> · </span>Inner execution <strong>{formatDuration(trace.observability?.tools.find(timing=>timing.id===tool.id)?.executionMs ?? null,1)}</strong>
+                <span> (remaining time includes admission and bridge waiting)</span></p>}
+            {capturedStatus === 'loading' && <p className="tool-content-notice">Loading inputs and results…</p>}
             {captured && <CapturedCallDetails call={captured.calls.find(call=>call.toolCallID===tool.id)}/>}
-            <div className="tool-event-head">RECORDED EVENTS · {tool.events.length}</div>
-            {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
-              <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>
-              <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}{e.failureOrigin ? ` · ${friendly(e.failureOrigin.kind)} (${friendly(e.failureOrigin.stage)})` : ''}</span></div>)}
-            {tool.events.length>65 && <p className="subtle-note">Additional records omitted from view.</p>}</div>}
+            <details className="obs-technical"><summary>Technical events · {tool.events.length}</summary>
+              <p className="obs-note">{tool.explanation}</p>
+              <div className="tool-links"><span className={tool.appObserved?'linked':'unlinked'}>{tool.appObserved?<Check size={13}/>:<CircleAlert size={13}/>} App record</span>
+                <ArrowLeftRight size={13}/><span className={tool.backendObserved?'linked':'unlinked'}>{tool.backendObserved?<Check size={13}/>:<CircleAlert size={13}/>} Backend record</span></div>
+              {tool.events.slice(0,65).map((e,i)=><div className="tool-event" key={`${e.name}-${i}`}>
+                <span className="tool-event-source">{e.source}</span><strong>{friendly(e.name)}</strong>
+                <span>{formatDuration(e.durationMs,1)}</span><span>{e.outcome||'—'}{e.failureOrigin ? ` · ${friendly(e.failureOrigin.kind)} (${friendly(e.failureOrigin.stage)})` : ''}</span></div>)}
+              {tool.events.length>65 && <p className="subtle-note">Further internal events omitted from view.</p>}
+            </details></div>}
         </div>) : <div className="simple-empty">No linked Computer Use tool calls were available for this interaction.</div>}
       </div>}
       {tab === 'evidence' && <div className="evidence-tab">
@@ -442,7 +486,9 @@ function TraceExplorer({ data, onRefresh, refreshing, error }: { data: Overview;
     setLoading(detail?.trace.id !== selected); setDetailError(null);
     let pending = false;
     const update = async () => {
-      if (pending || control.signal.aborted || document.hidden) return;
+      // Initial selection must load even when a browser tab is backgrounded.
+      // Only periodic refreshes may be visibility-gated.
+      if (pending || control.signal.aborted) return;
       pending = true;
       try {
         const value = await fetchJson<TraceDetail>(`/api/traces/${encodeURIComponent(selected)}`, control.signal);
@@ -452,7 +498,7 @@ function TraceExplorer({ data, onRefresh, refreshing, error }: { data: Overview;
       } finally { pending = false; }
     };
     void update();
-    const timer = selected.startsWith('live-') ? window.setInterval(() => { void update(); }, 3000) : null;
+    const timer = selected.startsWith('live-') ? window.setInterval(() => { if (!document.hidden) void update(); }, 3000) : null;
     return () => { control.abort(); if (timer !== null) window.clearInterval(timer); };
   }, [selected, data.generatedAt]);
   useEffect(() => {

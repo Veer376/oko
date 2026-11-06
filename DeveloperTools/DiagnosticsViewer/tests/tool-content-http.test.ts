@@ -37,7 +37,7 @@ test('opt-in endpoint joins only authenticated matching interaction/tool content
 
   const child = spawn(process.execPath, ['--experimental-strip-types', resolve(import.meta.dirname,'../server/index.ts')], {
     cwd:resolve(import.meta.dirname,'..'), stdio:['ignore','pipe','pipe'],
-    env:{ ...process.env, P4_PORT:'0', P4_TOOL_CONTENT:'1', P4_APP_DIAGNOSTICS:directory,
+    env:{ ...process.env, P4_PORT:'0', P4_TOOL_CONTENT:'0', P4_APP_DIAGNOSTICS:directory,
       P4_EVIDENCE_ROOT:join(directory,'not-present-evidence'), P4_BACKEND_DIAGNOSTICS:join(directory,'not-present-backend') },
   });
   t.after(() => { if (!child.killed) child.kill('SIGTERM'); });

@@ -4,6 +4,63 @@ import XCTest
 @testable import MacVoiceCompanion
 
 final class DiagnosticStoreTests: XCTestCase {
+    func testContinuousToolDiagnosticsStartRotateAndResumeAfterDeletion() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("continuous-diagnostics-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let clock = Clock()
+        var limits = DiagnosticLimits()
+        limits.captureSeconds = 5
+        let store = DiagnosticStore(directory: root, limits: limits, now: { clock.now() }, continuousCapture: true)
+        var context = store.context(interaction: UUID()); context.toolCallID = UUID()
+        let firstID = try XCTUnwrap(store.captureSummary?.id)
+        XCTAssertEqual(store.captureSummary?.state, .capturing)
+
+        let first = "{\"name\":\"cua_repl_js\",\"arguments\":{\"code\":\"1+1\"}}"
+        store.content(first, kind: .toolCall, context: context)
+        clock.advance(6)
+        let second = "{\"success\":true,\"contentItems\":[{\"type\":\"text\",\"text\":\"2\"}]}"
+        store.content(second, kind: .toolResult, context: context)
+        let nextID = try XCTUnwrap(store.captureSummary?.id)
+        XCTAssertNotEqual(firstID, nextID, "Tool result must rotate expired content automatically")
+        await store.flush()
+        let nextText = try String(contentsOf: root.appendingPathComponent("sessions/\(nextID)/text.jsonl"), encoding: .utf8)
+        XCTAssertTrue(nextText.contains("toolResult"), "The tool response that triggered rollover must be retained")
+
+        store.deleteContent()
+        await store.flush()
+        let afterDelete = try XCTUnwrap(store.captureSummary?.id)
+        XCTAssertNotEqual(nextID, afterDelete)
+        store.content(first, kind: .toolCall, context: context)
+        await store.flush()
+        let restartedText = try String(contentsOf: root.appendingPathComponent("sessions/\(afterDelete)/text.jsonl"), encoding: .utf8)
+        XCTAssertTrue(restartedText.contains("toolCall"), "Delete clears history but must not turn diagnostics off")
+        XCTAssertFalse(store.recordsRawAudio, "Always-on diagnostics must never persist microphone samples")
+    }
+
+    func testContinuousToolDiagnosticsRotateAtByteLimitWithoutLosingValues() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("byte-rollover-diagnostics-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        var limits = DiagnosticLimits()
+        limits.captureBytes = 700
+        limits.contentBytes = 25_000
+        let store = DiagnosticStore(directory: root, limits: limits, continuousCapture: true)
+        var context = store.context(interaction: UUID()); context.toolCallID = UUID()
+        let originalID = try XCTUnwrap(store.captureSummary?.id)
+        for number in 0..<16 {
+            store.content("{\"name\":\"cua_repl_js\",\"arguments\":{\"code\":\"step-\(number)\"}}",
+                          kind: .toolCall, context: context)
+        }
+        await store.flush()
+        XCTAssertNotEqual(store.captureSummary?.id, originalID)
+        XCTAssertEqual(store.health.droppedContentBytes, 0)
+        let sessionRoot = root.appendingPathComponent("sessions")
+        let files = try FileManager.default.contentsOfDirectory(at: sessionRoot, includingPropertiesForKeys: nil)
+            .map { $0.appendingPathComponent("text.jsonl") }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+        let contents = try files.map { try String(contentsOf: $0, encoding: .utf8) }.joined()
+        for number in 0..<16 { XCTAssertTrue(contents.contains("step-\(number)")) }
+    }
+
     func testToolPayloadCaptureRequiresOptInAndRedactsCredentials() async throws {
         let (store, root) = make(); defer { try? FileManager.default.removeItem(at: root) }
         var context = store.context(interaction: UUID()); context.toolCallID = UUID()

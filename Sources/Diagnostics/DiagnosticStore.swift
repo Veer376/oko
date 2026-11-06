@@ -6,12 +6,13 @@ import Darwin
 /// Calls from owners enqueue bounded observations without waiting for disk or an actor.
 final class DiagnosticStore: @unchecked Sendable {
     static let shared = DiagnosticStore(directory: FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/MacVoiceCompanion/Diagnostics"))
+        .appendingPathComponent("Library/Application Support/MacVoiceCompanion/Diagnostics"), continuousCapture: true)
     let directory: URL
     let launchID = UUID()
     private let started = ProcessInfo.processInfo.systemUptime
     private let build = DiagnosticBuild.current()
     private let limits: DiagnosticLimits
+    private let continuousCapture: Bool
     private let now: @Sendable () -> Date
     private let lock = NSLock()
     private let queue = DispatchQueue(label: "companion.diagnostics", qos: .utility)
@@ -22,6 +23,7 @@ final class DiagnosticStore: @unchecked Sendable {
     private var healthValue = DiagnosticHealth()
     private var admittedCapture: DiagnosticCaptureSummary?
     private var latestCapture: DiagnosticCaptureSummary?
+    private var lastCaptureWriteFailure: Date?
     private var redactor = DiagnosticRedactor()
     private var components: [String: DiagnosticComponentSnapshot] = [:]
     private var mainHeartbeat: Date?
@@ -38,12 +40,16 @@ final class DiagnosticStore: @unchecked Sendable {
     private let spanLock = NSLock()
     private let signposter = OSSignposter(subsystem: "dev.macvoicecompanion.prototype", category: "lifecycle")
 
-    init(directory: URL, limits: DiagnosticLimits = .init(), now: @escaping @Sendable () -> Date = { Date() }) {
-        self.directory = directory; self.limits = limits; self.now = now
+    init(directory: URL, limits: DiagnosticLimits = .init(), now: @escaping @Sendable () -> Date = { Date() },
+         continuousCapture: Bool = false) {
+        self.directory = directory; self.limits = limits; self.now = now; self.continuousCapture = continuousCapture
         queue.async { [self] in
             do { try prepare(directory); try recoverSessions(); try prune(); writeStatus() }
             catch { failedWrite() }
         }
+        // Admit the first capture at launch, before any task can produce tool payloads.
+        // Tests may use explicit captures by leaving continuousCapture disabled.
+        if continuousCapture { _ = startCapture() }
     }
     deinit { timer?.cancel() }
 
@@ -52,6 +58,8 @@ final class DiagnosticStore: @unchecked Sendable {
     }
     var health: DiagnosticHealth { lock.withLock { healthValue } }
     var captureSummary: DiagnosticCaptureSummary? { lock.withLock { admittedCapture ?? latestCapture } }
+    // Continuous diagnostics retain text/tool evidence, not raw microphone samples.
+    var recordsRawAudio: Bool { !continuousCapture }
 
     func startHeartbeat() {
         queue.async { [self] in
@@ -164,6 +172,7 @@ final class DiagnosticStore: @unchecked Sendable {
         lock.lock()
         guard var summary = admittedCapture, expectedID == nil || expectedID == summary.id else { lock.unlock(); return }
         admittedCapture = nil; summary.state = .finalizing; summary.endedAt = now(); summary.reason = reason
+        if reason == "writeFailure" { lastCaptureWriteFailure = now() }
         latestCapture = summary
         let finalSummary = summary
         queue.async { [self] in
@@ -184,6 +193,11 @@ final class DiagnosticStore: @unchecked Sendable {
             writeStatus()
         }
         lock.unlock()
+        // Admit the next segment immediately after the previous finalizer is queued.
+        // A failed filesystem waits for heartbeat retry, avoiding a tight write-failure loop.
+        if continuousCapture && reason != "deleted" && reason != "manual" && reason != "writeFailure" {
+            _ = startCapture()
+        }
         emit("captureStopped", subsystem: .collection, details: .init(outcome: .completed))
     }
 
@@ -195,6 +209,8 @@ final class DiagnosticStore: @unchecked Sendable {
                 if FileManager.default.fileExists(atPath: root.path) { try FileManager.default.removeItem(at: root) }
                 manifests.removeAll(); lock.withLock { latestCapture = nil }; writeStatus()
             } catch { failedWrite() }
+            // Delete past evidence without disabling collection of future failures.
+            if continuousCapture { _ = startCapture() }
         }
     }
 
@@ -247,7 +263,9 @@ final class DiagnosticStore: @unchecked Sendable {
         guard let data = try? encoder().encode(Row(timestamp: now(), kind: kind, context: context, text: safe)) + Data([10]) else {
             lock.withLock { healthValue.encodingFailures += 1 }; return
         }
-        enqueueContent(bytes: data.count, expectedID: expectedID, processRevision: expectedPermit?.revision) { [self] id, _ in
+        enqueueContent(bytes: data.count, expectedID: expectedID, processRevision: expectedPermit?.revision,
+                       allowRollover: continuousCapture && expectedCaptureID == nil && expectedPermit == nil &&
+                           (kind == .toolCall || kind == .toolResult)) { [self] id, _ in
             guard var manifest = manifests[id] else { return }
             let file = sessionDirectory(id).appendingPathComponent("text.jsonl")
             try append(data, to: file)
@@ -317,13 +335,24 @@ final class DiagnosticStore: @unchecked Sendable {
     }
 
     private func enqueueContent(bytes: Int, expectedID: UUID? = nil, processRevision: UInt64? = nil,
+                                allowRollover: Bool = false,
                                 write: @escaping @Sendable (UUID, Date) throws -> Void) {
         lock.lock()
         guard var capture = admittedCapture, expectedID == nil || expectedID == capture.id else { lock.unlock(); return }
         guard processRevision == nil || processRevision == processContentRevision else { lock.unlock(); return }
         if now() >= capture.expiresAt || capture.bytes + bytes > limits.captureBytes {
-            healthValue.droppedContentBytes += bytes; capture.droppedBytes += bytes; admittedCapture = capture
-            lock.unlock(); stopCapture(reason: now() >= capture.expiresAt ? "expired" : "byteLimit", expectedID: capture.id); return
+            let reason = now() >= capture.expiresAt ? "expired" : "byteLimit"
+            if !allowRollover {
+                healthValue.droppedContentBytes += bytes; capture.droppedBytes += bytes; admittedCapture = capture
+            }
+            lock.unlock()
+            stopCapture(reason: reason, expectedID: capture.id)
+            if allowRollover {
+                // Preserve the boundary event in the new segment. Never move
+                // audio or process-stderr permits across capture generations.
+                enqueueContent(bytes: bytes, processRevision: processRevision, write: write)
+            }
+            return
         }
         guard queuedBytes + bytes <= limits.backlogBytes else {
             healthValue.droppedContentBytes += bytes; capture.droppedBytes += bytes
@@ -450,6 +479,9 @@ final class DiagnosticStore: @unchecked Sendable {
     private func tick() {
         let expired = lock.withLock { admittedCapture.flatMap { now() >= $0.expiresAt ? $0.id : nil } }
         if let expired { stopCapture(reason: "expired", expectedID: expired) }
+        if continuousCapture && lock.withLock({
+            admittedCapture == nil && (lastCaptureWriteFailure.map { now().timeIntervalSince($0) >= 60 } ?? true)
+        }) { _ = startCapture() }
         do { try prune() } catch { failedWrite() }
         writeStatus()
     }

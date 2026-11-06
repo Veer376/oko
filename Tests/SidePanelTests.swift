@@ -5,6 +5,13 @@ import XCTest
 
 @MainActor
 final class SidePanelTests: XCTestCase {
+    func testJavaScriptSyntaxHighlightPreservesExactSelectableSource() {
+        let code = "const app = await cua.getApp(\"ChatGPT\"); // inspect\nawait app.typeText('hello');"
+        let highlighted = SidePanelJavaScriptHighlight.render(code)
+        XCTAssertEqual(String(highlighted.characters), code)
+        XCTAssertGreaterThan(highlighted.runs.count, 2, "Keywords, strings and comments should have distinct styling")
+    }
+
     func testPermissionArrivalAndPanelHidingPreserveComposerFocusRequest() {
         let presentation = SidePanelPresentation(), requestID = UUID(), chat = UUID()
         let focus = presentation.focusRequest

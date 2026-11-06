@@ -52,3 +52,22 @@ test('exact capture reader uses bounded private session files and refuses symlin
   await symlink('/etc/passwd', fixture);
   assert.deepEqual((await capturedToolContent(a, [b], paths)).calls, []);
 });
+
+test('large captures keep the latest complete tool values visible without reading the whole file', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'companion-content-tail-'));
+  t.after(async () => { await rm(root, { recursive: true, force: true }); });
+  const folder = join(root, 'sessions', session);
+  await mkdir(folder, { recursive: true, mode: 0o700 });
+  // Simulate older verbose output exceeding the viewer's 3 MB read window.
+  const stale = JSON.stringify({kind:'transcript',text:'x'.repeat(3_100_000)}) + '\n';
+  const latest = [
+    record(a, b, 'toolCall', {name:'cua_repl_js',arguments:{code:'fresh-code()'}}),
+    record(a, b, 'toolResult', {success:false,contentItems:[{type:'text',text:'fresh-error'}]}),
+  ].map(line => JSON.stringify(line)).join('\n') + '\n';
+  await writeFile(join(folder, 'text.jsonl'), stale + latest, {mode:0o600});
+  const paths = { app: root, evidence: root, backend: root, timelineScript: '/none' };
+  const result = await capturedToolContent(a, [b], paths);
+  assert.equal(result.calls.length, 1);
+  assert.equal(result.calls[0].arguments?.code, 'fresh-code()');
+  assert.equal(result.calls[0].response?.contentItems[0].text, 'fresh-error');
+});

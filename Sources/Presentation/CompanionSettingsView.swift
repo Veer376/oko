@@ -384,16 +384,11 @@ struct CompanionSettingsView: View {
             settingsGroup("Interaction diagnostics") {
                 actionRow("Latest interaction trace", symbol: "square.on.square", action: coordinator.copyInteractionTrace)
                 actionRow("Diagnostic logs", symbol: "folder", action: coordinator.revealInteractionTrace)
-                if coordinator.diagnosticCapture?.state == .capturing {
-                    HStack(spacing: 6) {
-                        Image(systemName: "record.circle")
-                        Text("Diagnostic capture active")
-                    }.foregroundStyle(Color(nsColor: SidePanelTokens.warning)).padding(.top, 8)
-                    actionRow("Stop diagnostic capture", symbol: "stop.fill", action: coordinator.stopDiagnosticCapture)
-                } else {
-                    actionRow("Capture for 15 minutes", symbol: "record.circle", action: coordinator.startDiagnosticCapture)
-                }
-                note("For 15 minutes, content capture may record interaction text, microphone audio, and redacted Computer Use JavaScript, arguments and text responses. Sensitive app contents may appear; image bytes are omitted. Ordinary diagnostic metadata is separate. Use Delete captured content to remove saved captures.")
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.circle")
+                    Text("Diagnostics always on")
+                }.foregroundStyle(.secondary).padding(.top, 8)
+                note("Companion automatically retains bounded, redacted interaction text, Computer Use JavaScript, arguments, text responses, errors and timing evidence. Raw microphone audio and image bytes are not stored. Content may contain private app text; old records are automatically pruned. Delete captured content clears history without stopping future collection.")
                 actionRow("Export metadata", symbol: "square.and.arrow.down") { coordinator.exportDiagnostics(includeContent: false) }
                 actionRow("Export captured content", symbol: "square.and.arrow.down") { coordinator.exportDiagnostics(includeContent: true) }
                 HStack {
