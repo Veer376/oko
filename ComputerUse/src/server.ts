@@ -17,6 +17,10 @@ import { attachHostChannel, hostDescriptor } from './lifecycle/host-channel.js';
 import { createServer } from './mcp-session.js';
 import { UpstreamClient } from './native/client.js';
 import { UpstreamNativeProvider } from './native/provider.js';
+import {
+  NativeAndOfficialBrowserProvider,
+  OfficialPlaywrightProvider,
+} from './browser/official-playwright.js';
 
 export { createServer } from './mcp-session.js';
 export { retireConnectionMarker, verifyConfiguration } from './installation.js';
@@ -59,7 +63,22 @@ export async function main() {
     selectedApps,
     env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: homedir() },
   };
-  const provider = new UpstreamNativeProvider(options, new UpstreamClient(options));
+  const nativeProvider = new UpstreamNativeProvider(options, new UpstreamClient(options));
+  const playwrightCLI = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_CLI;
+  // The first official integration stage intentionally supports only an
+  // isolated, disposable Chrome profile. Do not attach to an everyday profile
+  // until released extension features and user pairing have been qualified.
+  if (
+    process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE &&
+    process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE !== 'isolated'
+  )
+    throw new Error('Only isolated official Playwright is currently qualified');
+  if (playwrightCLI && process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE !== 'isolated')
+    throw new Error('Official Playwright requires explicit isolated mode');
+  const provider = new NativeAndOfficialBrowserProvider(
+    nativeProvider,
+    playwrightCLI ? new OfficialPlaywrightProvider(playwrightCLI) : undefined,
+  );
   const diagnostics = new DiagnosticJournal(join(homeDir, 'diagnostics'), {
     runtimeBuild: await runtimeBuildHash(dirname(fileURLToPath(import.meta.url))),
     configuredNativeBuild: await fileHash(executable),
@@ -81,6 +100,7 @@ export async function main() {
     status: async () => ({
       release: process.env.COMPANION_CUA_RELEASE ?? 'development',
       nativeProvider: 'upstream',
+      browserProvider: playwrightCLI ? 'official_playwright_isolated' : 'disabled',
       nativeTransport: 'mcp',
       foregroundPolicy: 'background_only',
       coordinatePolicy,

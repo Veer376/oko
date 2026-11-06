@@ -14,6 +14,14 @@ export const methodNames = [
   'select_text',
   'set_value',
   'type_text',
+  // Explicitly selected, opt-in official Playwright MCP route. These names
+  // remain in this single RPC allowlist so they inherit the existing turn,
+  // generation, Stop and one-operation-at-a-time fences.
+  'browser_tabs',
+  'browser_snapshot',
+  'browser_navigate',
+  'browser_click',
+  'browser_type',
 ] as const;
 export type NativeMethod = (typeof methodNames)[number];
 const app = z.string().trim().min(1);
@@ -88,6 +96,42 @@ export const nativeSchemas = {
     .strict(),
   set_value: z.object({ app, element_index: index, value: z.string() }).strict(),
   type_text: z.object({ app, text: z.string() }).strict(),
+  browser_tabs: z.discriminatedUnion('action', [
+    z.object({ action: z.literal('list') }).strict(),
+    z
+      .object({ action: z.literal('select'), index: z.number().int().nonnegative().max(1000) })
+      .strict(),
+    z
+      .object({
+        action: z.literal('new'),
+        url: z
+          .string()
+          .url()
+          .max(4096)
+          .refine((v) => /^https?:\/\//.test(v), 'Only HTTP(S) URLs'),
+      })
+      .strict(),
+  ]),
+  browser_snapshot: z.object({}).strict(),
+  browser_navigate: z
+    .object({
+      url: z
+        .string()
+        .url()
+        .max(4096)
+        .refine((v) => /^https?:\/\//.test(v), 'Only HTTP(S) URLs'),
+    })
+    .strict(),
+  browser_click: z
+    .object({ target: z.string().min(1).max(512), element: z.string().max(160).optional() })
+    .strict(),
+  browser_type: z
+    .object({
+      target: z.string().min(1).max(512),
+      element: z.string().max(160).optional(),
+      text: z.string().max(32000),
+    })
+    .strict(),
 };
 export function validateNative(
   method: string,
@@ -147,4 +191,4 @@ export interface NativeProvider {
   revoke?(): Promise<void>;
   close?(): Promise<void>;
 }
-export const nativeDocumentation = `Native computer use: await cua.getState(), cua.listApps(), cua.getApp(name), cua.rewriteDocumentation(). Upstream provider additionally supports cua.listWindows() and cua.getApp({pid,windowId}); bindings pin one exact window and ambiguous multi-window names refuse. Upstream mode returns full snapshots; paste, drag, fractional scroll and held/modified clicks refuse explicitly. Upstream selectText requires a Driver advertising select_text; older Drivers refuse explicitly. selectText(elementIndex, text, {prefix?, suffix?, selectionType?: "text"|"cursor_before"|"cursor_after"}) changes the selection or caret without editing text; repeated matches require disambiguating prefix/suffix. It verifies AX range/text readback, not keyboard focus or rendered formatting. Read get_status for the selected provider. Bind an app first; inspect its AX tree or screenshot before acting. App methods: getAXState, getScreenshot, getAXStateAndScreenshot, click, drag, paste, pressKey, scroll, selectText, setValue, typeText, performSecondaryAction. Use nodeRepl.write(value) for text; await nodeRepl.emitImage(bytes) for images. Observations emit by default; pass {emit:false} to suppress output. Numeric indices refer to the latest native observation. Browser automation is not included in this native-only release; audio is unavailable. Hold/chord click and hold-key options currently reject explicitly. Scroll pages must be positive and at most50; fractional pages require screenshot coordinates. Stop/reset fences future dispatch but cannot prove cancellation of already-dispatched helper work; uncertain effects are not retried. MCP structuredContent.error reports code, phase, delivery, cleanup, recovery and correlationID. Follow recovery; policy expiry cannot be fixed by renaming the app. native_context_reset means that cell was not evaluated: create fresh bindings and observe again. MCP structuredContent.nativeCalls separates requested delivery from helper-reported actual delivery and effect; a completed call alone does not prove an application effect.`;
+export const nativeDocumentation = `Native computer use: await cua.getState(), cua.listApps(), cua.getApp(name), cua.rewriteDocumentation(). Upstream provider additionally supports cua.listWindows() and cua.getApp({pid,windowId}); bindings pin one exact window and ambiguous multi-window names refuse. Upstream mode returns full snapshots; paste, drag, fractional scroll and held/modified clicks refuse explicitly. Upstream selectText requires a Driver advertising select_text; older Drivers refuse explicitly. selectText(elementIndex, text, {prefix?, suffix?, selectionType?: "text"|"cursor_before"|"cursor_after"}) changes the selection or caret without editing text; repeated matches require disambiguating prefix/suffix. It verifies AX range/text readback, not keyboard focus or rendered formatting. Read get_status for the selected provider. Bind an app first; inspect its AX tree or screenshot before acting. App methods: getAXState, getScreenshot, getAXStateAndScreenshot, click, drag, paste, pressKey, scroll, selectText, setValue, typeText, performSecondaryAction. Use nodeRepl.write(value) for text; await nodeRepl.emitImage(bytes) for images. Observations emit by default; pass {emit:false} to suppress output. Numeric indices refer to the latest native observation. Browser automation is disabled by default and available only through an explicitly configured, pinned official Playwright MCP in an isolated Chrome profile. When enabled: cua.browser.tabs({action:"list"}), cua.browser.tabs({action:"select",index}), cua.browser.tabs({action:"new",url}), cua.browser.navigate(url), cua.browser.snapshot(), cua.browser.click(target,element?), cua.browser.type(target,text,element?). Never assume the Playwright selected tab is the user foreground tab. Inspect tabs and select an exact tab before action. Tool completion is not independent page-effect verification; observe again. Personal Chrome extension attachment, background mode and tab grouping are not qualified or enabled; audio is unavailable. Hold/chord click and hold-key options currently reject explicitly. Scroll pages must be positive and at most50; fractional pages require screenshot coordinates. Stop/reset fences future dispatch but cannot prove cancellation of already-dispatched helper work; uncertain effects are not retried. MCP structuredContent.error reports code, phase, delivery, cleanup, recovery and correlationID. Follow recovery; policy expiry cannot be fixed by renaming the app. native_context_reset means that cell was not evaluated: create fresh bindings and observe again. MCP structuredContent.nativeCalls separates requested delivery from helper-reported actual delivery and effect; a completed call alone does not prove an application effect.`;
