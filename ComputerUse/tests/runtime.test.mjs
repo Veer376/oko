@@ -316,18 +316,28 @@ test('disconnect fences pending native operation and future dispatch', async (t)
   assert.equal(calls.length, 1);
 });
 test('overlapping cells reject as busy and documentation replay deduplicates per cell', async (t) => {
-  const { runtime } = fixture(t);
+  const { runtime, calls } = fixture(t);
   const running = runtime.execute('await new Promise(resolve=>setTimeout(resolve,60))');
   await assert.rejects(runtime.execute('nodeRepl.write("overlap")'), /busy/);
   await running;
   const result = await runtime.execute(
-    'await cua.rewriteDocumentation();await cua.rewriteDocumentation();nodeRepl.write(undefined)',
+    'let marker = 42; await cua.rewriteDocumentation(); await cua.rewriteDocumentation(); nodeRepl.write(undefined)',
   );
   assert.equal(result.content.length, 2);
   assert.equal(result.content[1].text, 'undefined');
   assert.match(result.content[0].text, /cua\.getApp/);
-  assert.doesNotMatch(result.content[0].text, /browser provider/i);
-  assert.ok(!result.content[0].text.includes('extension-granted tabs'));
+  assert.match(
+    result.content[0].text,
+    /## API[\s\S]*## Native apps[\s\S]*## Workflow[\s\S]*## Output/,
+  );
+  assert.match(
+    result.content[0].text,
+    /type AppSelector = string \| \{ pid: number; windowId: number \}/,
+  );
+  assert.match(result.content[0].text, /## Optional browser controls/);
+  const replay = await runtime.execute('await cua.rewriteDocumentation(); nodeRepl.write(marker)');
+  assert.deepEqual(replay.content, [result.content[0], { type: 'text', text: '42' }]);
+  assert.deepEqual(calls, []);
 });
 
 test('unawaited facade validation failure reports failure and preserves kernel bindings', async (t) => {

@@ -1,4 +1,4 @@
-import { nativeDocumentation } from '../native/contract.js';
+import { nativeDocumentation } from '../native/documentation.js';
 import { MAX_IMAGE_BYTES, MAX_TEXT_ITEM_BYTES } from '../shared/resource-limits.js';
 /** Installed in the evaluator realm. Only JSON strings cross the host membrane. */
 export const facadeFactory = `

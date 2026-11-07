@@ -1,3 +1,4 @@
+import { nativeDocumentation } from '../native/documentation.js';
 import { ControlFailure, controlFailure, type ControlIssue } from '../shared/control-error.js';
 import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
 import { fork, type ChildProcess } from 'node:child_process';
@@ -22,7 +23,6 @@ import {
   type DiagnosticTrace,
 } from '../diagnostics/journal.js';
 import {
-  nativeDocumentation,
   validateNative,
   NoDispatchError,
   type Content,

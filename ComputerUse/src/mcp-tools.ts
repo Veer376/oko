@@ -1,4 +1,3 @@
-import { nativeDocumentation } from './native/contract.js';
 import { MAX_CODE_BYTES, MAX_EXECUTION_MS } from './shared/resource-limits.js';
 
 const tools = [
@@ -10,7 +9,7 @@ const tools = [
   },
   {
     name: 'js',
-    description: `Execute JavaScript with persistent bindings and top-level await. The first call acquires exclusive control across cells; standalone clients must call release_control when finished. Idle standalone control expires after 60 seconds without a pending call; expiry clears bindings. A busy refusal is not queued or replayed. ${nativeDocumentation}`,
+    description: `Execute JavaScript with persistent bindings and top-level await. The first call acquires exclusive control across cells; standalone clients must call release_control when finished. Idle standalone control expires after 60 seconds without a pending call; expiry clears bindings. A busy refusal is not queued or replayed. Run await cua.rewriteDocumentation() for the installed API. Observe before input and never replay uncertain effects.`,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
