@@ -2,6 +2,9 @@
 contract_version: 1
 run_id: RUN-ID
 lane: LANE
+task_id: TASK-ID
+task_contract: TASK-CONTRACT
+execution_outcome: EXECUTION-STATUS
 status: pending
 verifier: ChatGPT
 started_at: null

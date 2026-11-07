@@ -6,6 +6,7 @@ Only manages local Markdown records and claims; never sends CUA input.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -98,6 +99,45 @@ def all_runs() -> list[Path]:
     return sorted((p for p in RUNS.glob("RUN-*/execution.md") if p.is_file()), key=lambda p: p.parent.name)
 
 
+def eligible_tasks(lane: str) -> list[Path]:
+    """Return the real numbered bank in task-ID order, not a manual whitelist."""
+    if lane not in LANES:
+        raise ValueError("lane must be A or B")
+    tasks = []
+    for task in TASKS.glob("TASK-[0-9][0-9][0-9].md"):
+        if (read_field(task, "lane") in (lane, "both")
+                and read_field(task, "task_id") == task.stem):
+            tasks.append(task)
+    return sorted(tasks, key=lambda task: task.stem)
+
+
+def next_unattempted_task(lane: str) -> tuple[Path | None, int, int]:
+    """Globally once-only queue across BOTH lanes.
+
+    Even a blocked/unknown execution is an attempt. A later retry requires a
+    separately reviewed explicit requeue, not silent rotation by the scheduler.
+    """
+    tasks = eligible_tasks(lane)
+    attempted = {read_field(run, "task_id") for run in all_runs()}
+    next_task = next((task for task in tasks if task.stem not in attempted), None)
+    return next_task, len(tasks), sum(task.stem in attempted for task in tasks)
+
+
+def preview_execution(lane: str) -> None:
+    """Read-only selection preview; does not acquire CUA or create a run."""
+    task, eligible, attempted = next_unattempted_task(lane)
+    emit(
+        status="eligible" if task else "none",
+        lane=lane,
+        task_id=task.stem if task else None,
+        task=str(task) if task else None,
+        tasks_for_lane=eligible,
+        already_attempted=attempted,
+        unattempted_remaining=eligible - attempted,
+        note="Read-only preview; actual start-execution rechecks under exclusive claim",
+    )
+
+
 def start_execution(lane: str) -> None:
     if lane not in LANES:
         raise ValueError("lane must be A or B")
@@ -112,17 +152,15 @@ def start_execution(lane: str) -> None:
              reason="Desktop already claimed; never forcibly reap a possibly live session")
         return
     try:
-        tasks = [t for t in sorted(TASKS.glob("TASK-*.md"))
-                 if read_field(t, "lane") in (lane, "both") and read_field(t, "approved") == "true"]
-        if not tasks:
-            raise ValueError(f"No approved tasks for lane {lane}")
-        counts = {
-            read_field(task, "task_id"): sum(
-                read_field(run, "task_id") == read_field(task, "task_id") for run in all_runs()
+        task, eligible, attempted = next_unattempted_task(lane)
+        if task is None:
+            release_dir(claim_path, run_id)
+            emit(
+                status="none", lane=lane, tasks_for_lane=eligible,
+                already_attempted=attempted, unattempted_remaining=0,
+                reason="No new numbered task remains. Existing tasks are never rerun automatically; add a new task or explicitly requeue one.",
             )
-            for task in tasks
-        }
-        task = min(tasks, key=lambda t: (counts[read_field(t, "task_id")], t.name))
+            return
         task_id = read_field(task, "task_id")
         title = read_field(task, "title")
         if not task_id or not re.fullmatch(r"TASK-[A-Z0-9-]+", task_id) or not title:
@@ -130,10 +168,13 @@ def start_execution(lane: str) -> None:
         folder = RUNS / run_id
         folder.mkdir(parents=False, exist_ok=False)
         (folder / "artifacts").mkdir()
+        task_content = task.read_text(encoding="utf-8")
+        task_hash = hashlib.sha256(task_content.encode("utf-8")).hexdigest()
+        atomic_write(folder / "task.md", task_content)
         template = (ROOT / "templates/execution.md").read_text(encoding="utf-8")
         body = (template.replace("RUN-ID", run_id).replace("LANE", lane)
                 .replace("TASK-ID", task_id).replace("TASK-TITLE", title)
-                .replace("TIMESTAMP", now()))
+                .replace("TIMESTAMP", now()).replace("TASK-SHA256", task_hash))
         atomic_write(folder / "execution.md", body)
         replace_frontmatter(folder / "execution.md", {"status": "running", "started_at": now(), "repo_commit": git_head()})
         emit(status="claimed", lane=lane, run_id=run_id, task=str(task),
@@ -167,15 +208,48 @@ def finish_execution(run_id: str, status: str) -> None:
     emit(status="finalized", run_id=run_id, outcome=status, execution=str(record))
 
 
-def claim_verification(lane: str) -> None:
+def claim_verification(lane: str, preview: bool = False) -> None:
     if lane not in LANES:
         raise ValueError("lane must be A or B")
+    # Verification belongs to the 100-task bank, not the pre-bank native
+    # fixture-click experiments. Old fixture results remain in history but
+    # cannot consume verifier slots. Do NOT filter by a card's current
+    # approval state: revoking approval must not erase a legitimate run's
+    # chance of independent review.
+    candidates = []
     for execution in all_runs():
+        task_id = read_field(execution, "task_id") or ""
+        if not re.fullmatch(r"TASK-[0-9]{3}", task_id):
+            continue
+        task_card = TASKS / f"{task_id}.md"
+        task_snapshot = execution.parent / "task.md"
+        task_source = task_snapshot if task_snapshot.is_file() else task_card
+        if not task_source.is_file() or read_field(task_source, "task_id") != task_id:
+            continue
         run_id = execution.parent.name
         if read_field(execution, "lane") != lane or read_field(execution, "status") not in TERMINAL_EXECUTION:
             continue
         if (execution.parent / "verification.md").exists():
             continue
+        candidates.append(execution)
+    # A completed task with a substantive outcome is more informative than
+    # a historical preflight-only blocker. Still review blocked/cancelled
+    # task-bank runs when no substantive result is waiting.
+    candidates.sort(key=lambda execution: (
+        read_field(execution, "status") in {"blocked", "cancelled"},
+        execution.parent.name,
+    ))
+    if preview:
+        first = candidates[0] if candidates else None
+        emit(status="eligible" if first else "none", lane=lane,
+             run_id=first.parent.name if first else None,
+             task_id=read_field(first, "task_id") if first else None,
+             outcome=read_field(first, "status") if first else None,
+             pending_task_bank_reviews=len(candidates),
+             note="Read-only preview, not an acquired verification claim")
+        return
+    for execution in candidates:
+        run_id = execution.parent.name
         claim = execution.parent / "verification.claim"
         try:
             claim_dir(claim, {"run_id": run_id, "lane": lane, "acquired_at": now()})
@@ -183,7 +257,13 @@ def claim_verification(lane: str) -> None:
             continue
         try:
             template = (ROOT / "templates/verification.md").read_text(encoding="utf-8")
-            body = template.replace("RUN-ID", run_id).replace("LANE", lane)
+            selected_task = read_field(execution, "task_id")
+            selected_outcome = read_field(execution, "status")
+            task_source = ("task.md" if (execution.parent / "task.md").is_file()
+                           else f"task-bank/{selected_task}.md")
+            body = (template.replace("RUN-ID", run_id).replace("LANE", lane)
+                    .replace("TASK-ID", selected_task).replace("EXECUTION-STATUS", selected_outcome)
+                    .replace("TASK-CONTRACT", task_source))
             atomic_write(execution.parent / "verification.md", body)
             replace_frontmatter(execution.parent / "verification.md", {"status": "reviewing", "started_at": now()})
         except Exception:
@@ -192,7 +272,7 @@ def claim_verification(lane: str) -> None:
         emit(status="claimed", lane=lane, run_id=run_id,
              execution=str(execution), verification=str(execution.parent / "verification.md"))
         return
-    emit(status="none", lane=lane, reason="No completed unverified execution for this lane")
+    emit(status="none", lane=lane, reason="No completed unverified 100-task-bank execution for this lane")
 
 
 def finish_verification(run_id: str, verdict: str) -> None:
@@ -235,7 +315,7 @@ def status() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for sub in ("start-execution", "claim-verification"):
+    for sub in ("start-execution", "preview-execution", "claim-verification", "preview-verification"):
         p = commands.add_parser(sub)
         p.add_argument("--lane", required=True, choices=["A", "B"])
     for sub, arg, choices in (
@@ -250,10 +330,14 @@ def main() -> None:
     try:
         if args.command == "start-execution":
             start_execution(args.lane)
+        elif args.command == "preview-execution":
+            preview_execution(args.lane)
         elif args.command == "finish-execution":
             finish_execution(args.run_id, args.status)
         elif args.command == "claim-verification":
             claim_verification(args.lane)
+        elif args.command == "preview-verification":
+            claim_verification(args.lane, preview=True)
         elif args.command == "finish-verification":
             finish_verification(args.run_id, args.verdict)
         else:

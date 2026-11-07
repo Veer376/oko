@@ -21,3 +21,7 @@ __pycache__/
 
 # Generated native panel screenshots
 /.test-artifacts/
+
+# Per-interaction forensic case files can reference sensitive local metadata.
+# Keep the reusable skill in Git, not the individual review outputs.
+/evaluations/interaction-reviews/

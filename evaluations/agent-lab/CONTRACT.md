@@ -13,10 +13,11 @@ Each schedule runs at most once per hour. A long job may overrun the nominal slo
 
 ## Canonical files
 
-- `CATALOG.md`: 100-task catalog (14 user-inspired workflows, 84 original benchmark-inspired scenarios, 2 established native fixture tests).
-- `task-bank/TASK-*.md`: 100 scenario contracts. **Only cards with `approved: true` are eligible for unattended execution**. 95 are unapproved pending safe environment setup and independent-oracle provision; three public/sandbox user workflows are approved for an attempt only after runtime isolation checks. Account-facing actions require separate explicit authorization.
-- `scripts/build_100_task_bank.py`: source-of-truth generator for the 98 new scenario cards, and `scripts/test_100_task_bank.py` validates their structure and gating.
+- `CATALOG.md`: 100 numbered workflows (14 user-inspired and 86 other benchmark scenarios). Two obsolete fixture-click cards remain outside the numbered bank for historical evidence only.
+- `task-bank/TASK-NNN.md`: 100 real numbered benchmark contracts, TASK-001 through TASK-100. **All numbered cards are eligible for exactly one queue attempt**, regardless of the former approval gate. The 2 obsolete fixture-click cards are historical only. Task-specific external-action boundaries still apply.
+- `scripts/build_100_task_bank.py`: source-of-truth generator for 100 numbered task cards; `scripts/test_100_task_bank.py` validates IDs, scopes and complete contracts.
 - `runs/<run_id>/execution.md`: executor-owned observations, plan, timestamps, actions, errors, evidence and outcome claim.
+- `runs/<run_id>/task.md`: immutable snapshot of the exact selected task at claim time. Its SHA-256 is recorded in execution.md. Verifiers must prefer this source over a later-edited card in the task bank. Older runs without snapshots must disclose that contract-provenance limitation.
 - `runs/<run_id>/verification.md`: verifier-owned independent outcome, multi-dimensional analysis, causal hypotheses, confidence, regressions and suggested repairs.
 - `runs/<run_id>/artifacts/`: **local/private only**. Sanitized tool metadata, redacted AX summaries and approved fixture screenshots.
 - `regressions/`: reviewed deterministic test fixtures and test specifications. A proposed test is NOT an implemented test.
@@ -27,16 +28,19 @@ Each schedule runs at most once per hour. A long job may overrun the nominal slo
 
 ## Scenario approval and backlog readiness
 
-- Five eligible evaluation candidates: TASK-008 (Chrome public MDN), TASK-011 (local Cloudflare interactive artifact in Chrome), TASK-012 (public GitHub plus authorized nonsecret project docs), TASK-FIXTURE-CLICK-A and TASK-FIXTURE-CLICK-B. The other 95 tasks remain gated.
-- Public/sandbox execution is not authorized to browse personal Chrome profiles or use logged-in accounts. The executor must establish a dedicated isolated Chrome environment, confirmed desktop idle/unlocked status and CUA lease. If these cannot be established, report blocked and stop without touching the desktop.
-- The queue rotates across approved candidates by previous run counts, including blocked runs. Each scheduler must read the exact task card before beginning; its stale prompt summary is not a substitute.
+- All 100 numbered TASK-001 through TASK-100 cards are queue-eligible for ONE attempt each. Old `approved`/`readiness` flags are NOT a global scheduler whitelist. The two obsolete TASK-FIXTURE-CLICK-A/B cards are excluded from the numbered benchmark but preserved as historical data.
+- **Collaborative live Mac use is the normal mode.** The user can type, move the mouse or work in other applications during executor runs. Recent HID activity, an already-running Chrome process and use of the normal Chrome profile are not reasons to block. A separate isolated Chrome profile is optional, NOT mandatory.
+- Historical blocked preflight runs from before these rules changed must remain intact. Verifiers should identify the policy active at execution time and classify old idle-Mac / Chrome-isolation aborts as stale-policy nonattempts, not as a current CUA failure or a recommendation to restore those restrictions.
+- Prefer a newly created agent-owned Chrome tab or window in the existing profile, bound to an exact target. The runtime may use CUA's native Chrome window/AX API when its separate Playwright browser bridge is disabled. Never inspect or modify the user's existing tabs, login pages, personal data or drafts. Do not substitute a CLI proxy or unrelated cloud browser for direct CUA.
+- **Coordinate at each input, not at startup:** if CUA needs foreground focus, confirm the intended window and check for contention before input. If user focus moves, reobserve and pause/recover; do not fight for keyboard/mouse or repeatedly steal focus. Stop only on a real unresolvable target conflict, unknown delivery, authority problem or action risk.
+- **Once-only queue:** every executor invocation atomically selects the lowest-ID numbered TASK-NNN that has NEVER had an execution record in either lane. A blocked, failed, unknown or succeeded execution counts as an attempt. No automatic replay or fallback. When all 100 have been attempted, the queue returns NONE, releases its claim and does not control the Mac. Retries require a separate explicit requeue. The executor must read the frozen selected task card after its claim.
+- **Verifier selection is independently scoped:** each verifier claims exactly one completed record from its assigned lane whose task ID is a numbered TASK-NNN card in the 100-task bank. Historical TASK-FIXTURE-CLICK-A/B records must not consume verifier slots. Substantive completed outcomes (succeeded, failed, unknown) are prioritized ahead of blocked/cancelled preflight outcomes; preflight failures remain reviewable when no substantive task is waiting. Never claim a still-running task or a run that already has verification.md.
+- The verifier must read the selected task card and independently evaluate its specific final-state oracle. The executor's success claim, tool receipt, screenshots without context, or an explanation written without evidence are not themselves proof. If recorded evidence cannot independently establish actual UI effects, mark the limitation and do not invent a pass.
 
 
-- `approved: false` with `readiness: needs_fixture` means the task is **designed, not runnable**; it requires a dedicated disposable fixture with deterministic setup, reset and independent final-state oracle. The queue must ignore it.
-- `approved: false` with `readiness: approval_required` indicates user-facing workflows involving accounts, messages, checkout, job applications, copyrighted video or private ChatGPT data. A scenario card never constitutes authorization to perform these actions on a live account. Build a simulated equivalent first; live use requires explicit per-action approval and new boundaries.
-- `approved: true` applies to three strictly scoped public/sandbox tasks and the two pre-existing signed native fixture smoke tasks, which still require that the fixture, oracle and desktop be available at execution time.
-- Do not let a full benchmark catalog force a scheduler to do unsafe work. A truthful `blocked`/no-eligible-task run is preferable to pretending the 100 tasks have been automated.
-- Editing a scenario or generating a new task must never implicitly toggle `approved`; review a specific scenario, test its disposable fixture/oracle, then explicitly mark it ready.
+- Eligibility means the task can be selected and worked on—not that the full goal is guaranteed or every external effect is authorized. The executor explores the named app, sets up task-local test assets where feasible, and applies the individual task's missing-input and external-action boundaries.
+- For messages, applications, purchases, protected media and personal data, verify the intended recipient/target, permitted action and stopping rule rather than treating the entire task as forbidden. Don't silently send to an ambiguous contact or submit an unspecified application. Record verified draft/partial work and exact unresolved requirements when necessary.
+- Absent preinstalled fixtures are work to investigate or set up when safe, not a blanket preflight reason to reject all tasks. Genuine missing permissions, unsupported apps or unprovable oracle outcomes must be recorded accurately.
 
 ## State machines and ownership
 
@@ -48,11 +52,13 @@ Only the executor writes its `execution.md`. Only the verifier writes its `verif
 
 Every run must record the task ID, lane, model/runtime identity *if known*, start/end local timestamps with time zone, actual duration, tool calls (successful/failed), native action-delivery status, independent success-oracle evidence, screenshot/AX evidence references, and failure classification. Never fabricate absent timing/metadata.
 
+**Evidence provenance:** Each public-browser/sandbox run should persist narrowly scoped, redacted task-only observations in its own `artifacts/` directory, not just in executor prose. Include observation time, task-window/tab identity, exact public target URL/title, relevant public heading or interactive state, and available CUA tool receipt/correlation ID. The original HTML artifact, a permitted task-only screenshot or tool-originated observation can support verification; a model-transcribed JSON/Markdown observation is not independently authenticated merely because it is saved to a file. Record the source/provenance honestly. If the evidence is insufficient, the verifier should use `partial` or `inconclusive`, not manufacture a pass. Avoid collecting other Chrome tabs or private AX content.
+
 ## Safety and privacy (non-negotiable)
 
-- Use ONLY approved native fixtures, disposable local artifacts or read-only public websites in an isolated Chrome profile. Never touch private browser tabs, real WhatsApp or messaging, email, banking, job submissions, user accounts, credentials, private files, purchases or other external side effects.
-- Do not read sensitive AX content, private screenshots, clipboard or environment variables. Restrict screenshots/AX logs to approved fixtures, public pages and disposable local artifacts; redact before persisting, and never store secret tokens.
-- Never control a desktop being actively used. If active use, screen lock, authority or isolation cannot be established, finalize `blocked`.
+- Use the selected numbered scenario and its exact target, scope and permitted effects; do not roam unrelated tabs, conversations, accounts or files. Normal Chrome is allowed. Real external actions must be explicitly within the selected task's authorization and uniquely targeted; uncertain/high-impact actions stop at a reviewable boundary rather than being guessed.
+- Do not collect sensitive unrelated AX content, private screenshots, clipboard or environment variables. Use only task-scoped observations needed for the selected numbered workflow; redact secrets and private content before persisting, and never store secret tokens.
+- User-authorized collaborative testing may run while the user is active. Avoid accidental interference with their work; bind and recheck the exact task target, prefer background-capable browser commands if actually available, and coordinate foreground actions when necessary. Screen lock, uncertain CUA ownership or unrecoverable same-window conflict may block; a shared Chrome profile or short HID idle time alone cannot.
 - Native lease busy means skip. Do not delete locks, kill other clients, alter TCC/signing or force focus.
 - Never retry a mutation with `delivery=unknown`; observe or report uncertainty.
 - The executable has a **soft task budget of 15 minutes** plus cleanup; the verifier should finish within its 10–15-minute observation window. Timing does not guarantee non-overlap; ownership claims do.
@@ -71,8 +77,10 @@ From the repository root:
 
 ```sh
 python3 evaluations/agent-lab/scripts/lab_queue.py start-execution --lane A
+python3 evaluations/agent-lab/scripts/lab_queue.py preview-execution --lane A
 python3 evaluations/agent-lab/scripts/lab_queue.py finish-execution --run-id RUN-ID --status blocked
 python3 evaluations/agent-lab/scripts/lab_queue.py claim-verification --lane A
+python3 evaluations/agent-lab/scripts/lab_queue.py preview-verification --lane A
 python3 evaluations/agent-lab/scripts/lab_queue.py finish-verification --run-id RUN-ID --verdict inconclusive
 python3 evaluations/agent-lab/scripts/lab_queue.py status
 ```
