@@ -721,7 +721,7 @@ actor CodexClient {
         var params: [String: CodexJSON] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
             "model": .string(settings.selectedModel),
-            "developerInstructions": .string(CompanionInstructions.general),
+            "developerInstructions": .string(try CompanionInstructions.general),
             "modelProvider": .string(settings.providerID)]
         if settings.executionSandbox == .resources {
             guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }

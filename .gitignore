@@ -16,4 +16,8 @@ __pycache__/
 # Disposable browser sessions and machine-specific development resources.
 # These may contain private app state or depend on absolute local paths.
 /.playwright-cli/
-/Resources
+/Resources/*
+!/Resources/prompts/
+
+# Generated native panel screenshots
+/.test-artifacts/

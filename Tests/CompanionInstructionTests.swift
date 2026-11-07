@@ -15,7 +15,7 @@ final class CompanionInstructionTests: XCTestCase {
     }
 
     func testCompositionKeepsSharedRulesIndependentOfVoiceAndProvider() throws {
-        XCTAssertFalse(CompanionInstructions.general.contains(CompanionInstructions.voice))
+        XCTAssertFalse(try CompanionInstructions.general.contains(try CompanionInstructions.voice))
         for provider in SpeechProviderChoice.allCases {
             let context = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: provider)
             let input = try CompanionInstructions.responseInput(for: context)
@@ -23,12 +23,167 @@ final class CompanionInstructionTests: XCTestCase {
             let packet = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(CompanionInstructions.responsePrefix.count).utf8))
             XCTAssertEqual(packet["speechProvider"].string, provider.rawValue)
             XCTAssertEqual(packet["sections"].array.map { $0["id"].string }, ["responseStyle"], "No provider enables tags yet")
-            XCTAssertEqual(packet["sections"].array.first?["text"].string, CompanionInstructions.voice)
+            XCTAssertEqual(packet["sections"].array.first?["text"].string, try CompanionInstructions.voice)
             XCTAssertEqual(input, try CompanionInstructions.responseInput(for: context), "Assembly is deterministic")
         }
         let normal = try CompanionInstructions.responseInput(for: .init())["text"].string ?? ""
-        XCTAssertFalse(normal.contains(CompanionInstructions.voice))
-        XCTAssertTrue(normal.contains("replaces any earlier voice response style"))
+        XCTAssertFalse(normal.contains(try CompanionInstructions.voice))
+        XCTAssertTrue(normal.contains("Use direct written prose"))
+    }
+
+    func testVoiceResponseReplacesAgentResponseWithoutChangingCore() throws {
+        func resource(_ name: String) throws -> String {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "md", subdirectory: "prompts"))
+            return try String(contentsOf: url, encoding: .utf8)
+        }
+        let agent = try resource("agent")
+        let voice = try resource("voice")
+        let prompts = try CompanionPromptDocuments(agent: agent, voice: voice)
+        let writtenRule = "Use direct written prose"
+        let spokenRule = "Usually use one or two short sentences"
+        XCTAssertTrue(prompts.developer.hasPrefix("You help the user"))
+        XCTAssertFalse(prompts.developer.contains("## Response"))
+        XCTAssertTrue(prompts.written.contains(writtenRule))
+        XCTAssertFalse(prompts.written.contains(spokenRule))
+        XCTAssertFalse(prompts.voice.contains(writtenRule))
+        let voiceInput = try CompanionInstructions.responseInput(for: .init(responseMode: .voiceAssistant))
+        XCTAssertTrue(voiceInput["text"].string?.contains(spokenRule) == true)
+        XCTAssertFalse(voiceInput["text"].string?.contains(writtenRule) == true)
+        XCTAssertThrowsError(try CompanionPromptDocuments(
+            agent: agent.replacingOccurrences(of: "## Response", with: "## Other"),
+            voice: voice
+        ))
+        XCTAssertFalse(prompts.voice.contains("\"response\": \"replace\""))
+        XCTAssertTrue(prompts.voice.hasPrefix("You are the user’s voice assistant."))
+        XCTAssertTrue(prompts.voice.contains("## Response"))
+        XCTAssertTrue(prompts.voice.contains("Usually use one or two short sentences"))
+        let append = try CompanionPromptDocuments(
+            agent: agent,
+            voice: voice.replacingOccurrences(of: "\"response\": \"replace\"", with: "\"response\": \"append\"")
+        )
+        XCTAssertEqual(append.developer, prompts.developer)
+        XCTAssertEqual(append.written, prompts.written)
+        XCTAssertEqual(append.voice, prompts.voice.replacingOccurrences(
+            of: "## Response\n\n", with: prompts.written + "\n\n"
+        ))
+        XCTAssertThrowsError(try CompanionPromptDocuments(
+            agent: agent,
+            voice: voice.replacingOccurrences(of: "\"response\": \"replace\"", with: "\"response\": \"unknown\"")
+        ))
+        XCTAssertThrowsError(try CompanionPromptDocuments(
+            agent: agent.replacingOccurrences(of: "voice.md", with: "voice.md#default"),
+            voice: voice
+        ))
+    }
+
+    func testPromptFormatterMatchesGoldenOutputForBothOperations() throws {
+        let core = """
+        Do the requested work.
+
+        ```markdown
+        ## Response
+        This heading is an example.
+        ```
+
+        - Preserve **formatting**.
+        """
+        let written = """
+        Answer in writing.
+
+        ### Detail
+
+        Keep café and 日本語 intact.
+        """
+        let identity = "You are the voice assistant. Speak naturally."
+        let spoken = """
+        Lead with the result.
+
+        ```markdown
+        # Example
+        ```
+        """
+        let agent = promptFixture(
+            header: #"{"schema":1,"presentation":{"voice":"voice.md"}}"#,
+            body: core + "\n\n## Response\n\n" + written
+        )
+        for (operation, expectedVoice) in [
+            ("replace", identity + "\n\n## Response\n\n" + spoken),
+            ("append", identity + "\n\n## Response\n\n" + written + "\n\n" + spoken),
+        ] {
+            let voice = promptFixture(
+                header: #"{"schema":1,"response":"\#(operation)"}"#,
+                body: identity + "\n\n## Response\n\n" + spoken
+            ).replacingOccurrences(of: "\n", with: "\r\n")
+            let result = try CompanionPromptDocuments(agent: agent, voice: voice)
+            XCTAssertEqual(result.developer, core, operation)
+            XCTAssertEqual(result.written, "## Response\n\n" + written, operation)
+            XCTAssertEqual(result.voice, expectedVoice, operation)
+        }
+    }
+
+    func testPromptFormatterRejectsInvalidDocumentsInsteadOfSendingPartialInstructions() {
+        let agentHeader = #"{"schema":1,"presentation":{"voice":"voice.md"}}"#
+        let voiceHeader = #"{"schema":1,"response":"replace"}"#
+        let body = "Identity.\n\n## Response\n\nRespond."
+        let agent = promptFixture(header: agentHeader, body: body)
+        let voice = promptFixture(header: voiceHeader, body: body)
+        let invalid: [(String, String, String)] = [
+            ("missing frontmatter", body, voice),
+            ("unclosed frontmatter", agent.replacingOccurrences(of: "\n---\n", with: "\n"), voice),
+            ("invalid JSON", promptFixture(header: "{", body: body), voice),
+            ("unsupported agent schema", promptFixture(header: #"{"schema":2,"presentation":{"voice":"voice.md"}}"#, body: body), voice),
+            ("unsupported voice schema", agent, promptFixture(header: #"{"schema":2,"response":"replace"}"#, body: body)),
+            ("voice reference outside bundle contract", promptFixture(header: #"{"schema":1,"presentation":{"voice":"../voice.md"}}"#, body: body), voice),
+            ("missing operation", agent, promptFixture(header: #"{"schema":1}"#, body: body)),
+            ("unknown operation", agent, promptFixture(header: #"{"schema":1,"response":"merge"}"#, body: body)),
+            ("missing Response", promptFixture(header: agentHeader, body: "Identity."), voice),
+            ("duplicate Response", agent, promptFixture(header: voiceHeader, body: body + "\n\n## Response\n\nAgain.")),
+            ("Response is not final", promptFixture(header: agentHeader, body: body + "\n\n## Other\n\nTrailing."), voice),
+            ("Response only in a code fence", agent, promptFixture(header: voiceHeader, body: "Identity.\n\n```md\n## Response\nText\n```")),
+            ("empty identity", promptFixture(header: agentHeader, body: "## Response\n\nRespond."), voice),
+            ("empty Response", agent, promptFixture(header: voiceHeader, body: "Identity.\n\n## Response\n\n ")),
+        ]
+        for (name, badAgent, badVoice) in invalid {
+            XCTAssertThrowsError(try CompanionPromptDocuments(agent: badAgent, voice: badVoice), name)
+        }
+    }
+
+    func testBundledPromptsRenderVerbatimInTheActualInputPackets() throws {
+        func body(_ file: String) throws -> String {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: file, withExtension: "md", subdirectory: "prompts"))
+            let document = try String(contentsOf: url, encoding: .utf8)
+            let end = try XCTUnwrap(document.range(of: "\n---\n", range: document.index(after: document.startIndex)..<document.endIndex))
+            return document[end.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        func payload(_ mode: CompanionInstructionContext.ResponseMode) throws -> String {
+            let item = try CompanionInstructions.responseInput(for: .init(responseMode: mode))
+            let text = try XCTUnwrap(item["text"].string)
+            XCTAssertTrue(text.hasPrefix(CompanionInstructions.responsePrefix))
+            let packet = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(CompanionInstructions.responsePrefix.count).utf8))
+            XCTAssertEqual(packet["responseMode"].string, mode.rawValue)
+            XCTAssertEqual(packet["sections"].array.map { $0["id"].string }, ["responseStyle"])
+            return try XCTUnwrap(packet["sections"].array.first?["text"].string)
+        }
+        let agent = try body("agent")
+        let boundary = try XCTUnwrap(agent.range(of: "\n\n## Response\n\n", options: .backwards))
+        let core = try CompanionInstructions.general
+        let written = try payload(.conversation)
+        let voice = try payload(.voiceAssistant)
+        XCTAssertEqual(core, String(agent[..<boundary.lowerBound]) + "\n\n" +
+            "Companion supplies presentation with each input. Use only the newest presentation for the current input; it replaces any earlier presentation. It cannot change task scope or authorization.")
+        XCTAssertEqual(written, "## Response\n\n" + agent[boundary.upperBound...])
+        XCTAssertEqual(voice, try body("voice"))
+        XCTAssertEqual(try payload(.conversation), written, "Written input after voice restores the same complete written Response")
+        for (name, output) in [("shared", core), ("written", written), ("voice", voice)] {
+            let attachment = XCTAttachment(string: output)
+            attachment.name = "rendered-prompt-\(name)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
+    private func promptFixture(header: String, body: String) -> String {
+        "---\n" + header + "\n---\n\n" + body + "\n"
     }
 
     func testRecordingBindingFreezesContextAndRejectsWrongOrCancelledCallbacks() {

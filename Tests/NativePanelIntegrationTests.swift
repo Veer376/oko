@@ -11,7 +11,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testNotchRequestContextFixturesAndHeaderReplacementRetainReader() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
+            .appendingPathComponent(".test-artifacts/screenshots/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let source = CompanionIslandModel()
         let requests = InteractionRequestStore()
@@ -140,7 +140,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(abs(a.minY - b.minY), 20)
 
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
+            .appendingPathComponent(".test-artifacts/screenshots/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("companion-alignment-fixture.txt")
         try Data("Fixture attachment".utf8).write(to: file)
@@ -162,7 +162,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testToolDetailsUseOneSelectableViewportWithFloatingCopy() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/composer-fade-request-alignment-2026-10-29")
+            .appendingPathComponent(".test-artifacts/screenshots/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let text = "Arguments\n{\n  \"command\": \"swift test\"\n}\n\nResult\n" +
             (1...25).map { "Test \($0) passed; output remains selectable and scrollable." }.joined(separator: "\n")
@@ -336,7 +336,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         presentation.update(timeline: emptyTimeline, agent: .init())
         await settle(host)
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/panel-presence-2026-10-29")
+            .appendingPathComponent(".test-artifacts/screenshots/panel-presence-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
@@ -423,7 +423,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testNativeVisualFixtures() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/panel-presence-2026-10-29/legacy-native-fixtures")
+            .appendingPathComponent(".test-artifacts/screenshots/panel-presence-2026-10-29/legacy-native-fixtures")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let fixtureRoot = FileManager.default.temporaryDirectory.appendingPathComponent("PanelVisual." + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: fixtureRoot) }
@@ -630,7 +630,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     func testPresenceNativeVisualFixtures() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/evidence/panel-presence-2026-10-29")
+            .appendingPathComponent(".test-artifacts/screenshots/panel-presence-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let fixtureRoot = FileManager.default.temporaryDirectory.appendingPathComponent("PresenceVisual." + UUID().uuidString)
         try FileManager.default.createDirectory(at: fixtureRoot, withIntermediateDirectories: true)

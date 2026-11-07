@@ -32,6 +32,10 @@ targets:
         excludes:
           - "**/__pycache__/**"
           - "**/*.pyc"
+          - prompts
+      - path: Resources/prompts
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: AudioDucking
         product: AudioDucking

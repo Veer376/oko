@@ -243,7 +243,7 @@ final class CodexClientTests: XCTestCase {
         let requests = try await client.configuration()["requests"].array
         let starts = requests.filter { $0["method"].string == "thread/start" }
         XCTAssertEqual(starts.count, 1)
-        XCTAssertEqual(starts.first?["params"]["developerInstructions"].string, CompanionInstructions.general)
+        XCTAssertEqual(starts.first?["params"]["developerInstructions"].string, try CompanionInstructions.general)
         let turns = requests.filter { $0["method"].string == "turn/start" }
         XCTAssertEqual(turns.count, 2)
         XCTAssertEqual(turns[0]["params"]["input"].array[1], try CompanionInstructions.responseInput(for: voice))
@@ -263,7 +263,7 @@ final class CodexClientTests: XCTestCase {
         _ = try await running.value
         let requests = try await client.configuration()["requests"].array
         let resume = try XCTUnwrap(requests.first { $0["method"].string == "thread/resume" })
-        XCTAssertEqual(resume["params"]["developerInstructions"].string, CompanionInstructions.general)
+        XCTAssertEqual(resume["params"]["developerInstructions"].string, try CompanionInstructions.general)
         let steer = try XCTUnwrap(requests.first { $0["method"].string == "turn/steer" })
         XCTAssertEqual(steer["params"]["input"].array[1], try CompanionInstructions.responseInput(for: .init()))
         XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 1)
