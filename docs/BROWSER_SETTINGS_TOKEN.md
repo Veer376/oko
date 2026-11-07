@@ -1,4 +1,23 @@
-# Playwright Extension token — Browser Settings (worktree)
+# Playwright Extension — Browser tab approval
+
+## Tab approval (default)
+
+Companion → Settings → Browser now defaults to **Ask me to approve a tab in
+Chrome**. Click **Choose a tab in Chrome** to request a browser tab list.
+The official Playwright extension opens its own **Allow & select** tab picker;
+the user chooses an already-open tab. Companion does not click through
+authorization and does not launch a separate browser.
+
+No token is needed for this mode. Previously saved tokens remain in Keychain
+but are *not passed* to the Playwright child when manual approval is enabled.
+Users can optionally turn manual approval off to enable token-authenticated
+automatic reconnects, which bypass the connection approval dialog.
+
+The extension manages tab groups and revocation through its status page.
+Selecting a tab, authorizing a client, and independently proving a page effect
+are separate steps.
+
+## Historical token workflow
 
 ## User-facing workflow
 

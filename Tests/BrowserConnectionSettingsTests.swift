@@ -2,6 +2,34 @@ import XCTest
 @testable import MacVoiceCompanion
 
 final class BrowserConnectionSettingsTests: XCTestCase {
+    func testManualTabApprovalDefaultsOnAndCanBeChanged() {
+        let defaults = UserDefaults(suiteName: "BrowserConnectionSettingsTests.manualApproval")!
+        defaults.removePersistentDomain(forName: "BrowserConnectionSettingsTests.manualApproval")
+        defer { defaults.removePersistentDomain(forName: "BrowserConnectionSettingsTests.manualApproval") }
+        XCTAssertTrue(BrowserConnectionSecretStore.requiresTabApproval(defaults: defaults))
+        BrowserConnectionSecretStore.setRequiresTabApproval(false, defaults: defaults)
+        XCTAssertFalse(BrowserConnectionSecretStore.requiresTabApproval(defaults: defaults))
+        BrowserConnectionSecretStore.setRequiresTabApproval(true, defaults: defaults)
+        XCTAssertTrue(BrowserConnectionSecretStore.requiresTabApproval(defaults: defaults))
+    }
+
+    func testManualApprovalEnablesExtensionWithoutPassingSavedToken() {
+        let manual = BrowserConnectionSecretStore.connectionEnvironment(
+            runtimeReady: true, requiresApproval: true, token: "SYNTHETIC_ABC-123")
+        XCTAssertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"], "extension")
+        XCTAssertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME"], "Default")
+        XCTAssertNil(manual["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"])
+        let automatic = BrowserConnectionSecretStore.connectionEnvironment(
+            runtimeReady: true, requiresApproval: false, token: "SYNTHETIC_ABC-123")
+        XCTAssertEqual(automatic["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"], "SYNTHETIC_ABC-123")
+        let noToken = BrowserConnectionSecretStore.connectionEnvironment(
+            runtimeReady: true, requiresApproval: false, token: nil)
+        XCTAssertNil(noToken["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"])
+        XCTAssertEqual(noToken["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"], "extension")
+        XCTAssertTrue(BrowserConnectionSecretStore.connectionEnvironment(
+            runtimeReady: false, requiresApproval: true, token: "SYNTHETIC_ABC-123").isEmpty)
+    }
+
     func testTokenValidationIsStrictAndDoesNotRequireKeychainAccess() {
         XCTAssertTrue(BrowserConnectionSecretStore.valid("SYNTHETIC_ABC-123"))
         XCTAssertFalse(BrowserConnectionSecretStore.valid(""))

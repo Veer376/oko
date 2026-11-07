@@ -1212,6 +1212,31 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
+    /// User-initiated browser authorization. The extension, not Companion,
+    /// presents the approved-tab picker; this request never reads page content.
+    @discardableResult
+    func requestBrowserTabAccess() -> Bool {
+        guard computerUseEnabled, BrowserConnectionSecretStore.runtimeReady else { return false }
+        apiConfigurationChanged()
+        guard agent.canAcceptSubmission() else { return false }
+        let trace = InteractionTraceStore.shared.begin(
+            conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
+        activeTrace = trace
+        refreshOverlay()
+        let request = """
+        Connect to an existing tab in my currently running Chrome through the official Playwright extension.
+        Use cua_repl_js with await cua.browser.tabs({action:"list"}) to initiate the extension's
+        "Allow & select" tab-approval UI. Do not use native GUI automation to approve it.
+        Wait for me to select a tab. Report only the authorized tab's title and URL.
+        Do not navigate, click, type, inspect private page content, or create another Chrome instance.
+        If I do not approve the connection, report that and stop.
+        """
+        guard let id = agent.submit(request, trace: trace, origin: .composer,
+                                    controlPolicy: nextControlPolicy) else { return false }
+        panelPresentation.setFocus(.submission(id))
+        return true
+    }
+
     func newConversation() {
         guard canChangePanelConversation else { return }
         let old = agent.conversationID

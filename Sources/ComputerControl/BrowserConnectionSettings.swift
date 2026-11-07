@@ -18,6 +18,33 @@ enum BrowserConnectionSettingsError: LocalizedError {
 }
 
 struct BrowserConnectionSecretStore {
+    // An extension token authenticates a client; it does not select or approve
+    // a specific tab. Require the extension's interactive tab picker by default.
+    static let requireTabApprovalKey = "Browser.requireTabApproval"
+
+    static func requiresTabApproval(defaults: UserDefaults = .standard) -> Bool {
+        (defaults.object(forKey: requireTabApprovalKey) as? Bool) ?? true
+    }
+
+    static func setRequiresTabApproval(_ required: Bool, defaults: UserDefaults = .standard) {
+        defaults.set(required, forKey: requireTabApprovalKey)
+    }
+
+    static func connectionEnvironment(runtimeReady: Bool, requiresApproval: Bool,
+                                      token: String?) -> [String: String] {
+        guard runtimeReady else { return [:] }
+        var environment = [
+            "COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "extension",
+            "COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Default"
+        ]
+        // Never silently bypass the official "Allow & select" tab dialog.
+        // Users can explicitly opt into authenticated automatic reconnects.
+        if !requiresApproval, let token, valid(token) {
+            environment["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"] = token
+        }
+        return environment
+    }
+
     private let service = "dev.macvoicecompanion.browser.playwright"
     private let account = "extension-token"
 
@@ -98,14 +125,11 @@ struct BrowserConnectionSecretStore {
     /// Read at each accepted CUA turn, not once at app launch. This way a
     /// newly saved or removed key is respected by the next connection.
     func environmentForRun() -> [String: String] {
-        // Browser opt-in must never block unrelated native computer-use work
-        // when the installed runtime is old or Keychain is temporarily locked.
-        // Browser Settings reports Keychain errors directly in the UI.
-        guard Self.runtimeReady, let token = try? readToken() else { return [:] }
-        return [
-            "COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "extension",
-            "COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Default",
-            "COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN": token
-        ]
+        // Native CUA remains available if the pinned browser runtime is absent.
+        // Manual approval needs no token and does not depend on Keychain access.
+        let required = Self.requiresTabApproval()
+        let token = required ? nil : (try? readToken())
+        return Self.connectionEnvironment(runtimeReady: Self.runtimeReady,
+                                          requiresApproval: required, token: token)
     }
 }
