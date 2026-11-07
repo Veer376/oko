@@ -17,4 +17,4 @@ The table separates current behavior from proposed voice cues. The cues are desi
 
 Question and permission cues should take priority over queued progress when the user needs to act, and expire if the request is resolved, cancelled, or belongs to a previous turn. The card remains the source of truth for the question, scope, and decision.
 
-See [spoken response formatting](SPEECH_TEXT_FORMATTING.md) for formatter behavior and regression tests.
+See [spoken response formatting](docs/SPEECH_TEXT_FORMATTING.md) for formatter behavior and regression tests.
