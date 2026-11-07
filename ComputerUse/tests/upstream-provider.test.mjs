@@ -242,6 +242,72 @@ test('inconclusive ranking returns exact candidates without reading or acting on
   );
   assert.match(exact.text, /Pinned upstream window 11/);
 });
+test('a plain app name binds and pins the window when the driver reports a bidi mark', async () => {
+  const f = fixture();
+  f.setApps([{ pid: 9, bundle_id: 'fixture', name: '\u200eWhatsApp', running: true }]);
+  f.setWindows([{ pid: 9, window_id: 11, title: '\u200eWhatsApp', layer: 0 }]);
+  const state = await f.provider.call('get_app_state', { app: 'WhatsApp' }, context());
+  assert.match(state.text, /Pinned upstream window 11/);
+  assert.deepEqual(
+    f.calls.map(({ tool }) => tool),
+    ['list_apps', 'list_windows', 'get_window_state'],
+  );
+  assert.equal(f.calls.at(-1).args.pid, 9);
+  assert.equal(f.calls.at(-1).args.window_id, 11);
+});
+
+test('literal names, bundle IDs and paths win over a display-name fallback', async () => {
+  const f = fixture();
+  const bundleId = 'test.fixture';
+  const launchPath = '/Applications/Fixture.app';
+  f.setApps([
+    { pid: 9, bundle_id: bundleId, launch_path: launchPath, name: 'Fixture', running: true },
+    ...['Fixture', bundleId, launchPath].map((name, index) => ({
+      pid: 10 + index,
+      name: '\u200e' + name,
+      running: true,
+    })),
+  ]);
+  f.setWindows([{ pid: 9, window_id: 11, title: 'Fixture', layer: 0 }]);
+  for (const app of ['Fixture', bundleId, launchPath]) {
+    const state = await f.provider.call('get_app_state', { app }, context());
+    assert.match(state.text, /Pinned upstream window 11/);
+  }
+  assert.equal(f.calls.filter(({ tool }) => tool === 'list_windows').length, 3);
+  assert.ok(
+    f.calls.filter(({ tool }) => tool === 'list_windows').every(({ args }) => args.pid === 9),
+  );
+});
+
+test('ambiguous bidi display names refuse before selecting a process or window', async () => {
+  const f = fixture({ selectedApps: ['fixture'] });
+  f.setApps([
+    { pid: 9, bundle_id: 'fixture', name: '\u200eFixture', running: true },
+    { pid: 10, bundle_id: 'other', name: '\u200fFixture', running: false },
+  ]);
+  await assert.rejects(
+    f.provider.call('get_app_state', { app: 'Fixture' }, context()),
+    /App display name is ambiguous/,
+  );
+  assert.deepEqual(
+    f.calls.map(({ tool }) => tool),
+    ['list_apps'],
+  );
+});
+
+test('a bidi display-name match still requires an allowed bundle ID', async () => {
+  const f = fixture({ selectedApps: ['other'] });
+  f.setApps([{ pid: 9, bundle_id: 'fixture', name: '\u200eFixture', running: false }]);
+  await assert.rejects(
+    f.provider.call('get_app_state', { app: 'Fixture' }, context()),
+    /outside the configured upstream app scope/,
+  );
+  assert.deepEqual(
+    f.calls.map(({ tool }) => tool),
+    ['list_apps'],
+  );
+});
+
 test('a duplicate helper name resolves only the unique running window owner', async () => {
   const f = fixture();
   f.setApps([

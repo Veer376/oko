@@ -26,6 +26,7 @@ const positive = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) > 0;
 const unsupported = ['paste'] as const;
 const MAX_WINDOW_HINTS = 8;
+const withoutBidiControls = (name: string): string => name.replace(/\p{Bidi_Control}/gu, '');
 
 /** Pick once, only when the inventory establishes an unambiguous winner. */
 function initialWindow(windows: ObjectValue[]): ObjectValue | undefined {
@@ -195,9 +196,23 @@ export class UpstreamNativeProvider implements NativeProvider {
     } else {
       if (typeof selector !== 'string' || !selector.trim())
         throw new NoDispatchError('App selector unavailable');
-      const matches = apps.filter(
+      let matches = apps.filter(
         (a) => a.bundle_id === selector || a.name === selector || a.launch_path === selector,
       );
+      if (!matches.length) {
+        // macOS display names may contain direction marks (e.g. U+200E in WhatsApp).
+        // Ignore them only for display-name lookup, never for app identity or scope.
+        const name = withoutBidiControls(selector);
+        if (name) {
+          matches = apps.filter(
+            (a) => typeof a.name === 'string' && withoutBidiControls(a.name) === name,
+          );
+          if (matches.length > 1)
+            throw new NoDispatchError(
+              'App display name is ambiguous; use cua.listWindows() and cua.getApp({pid,windowId})',
+            );
+        }
+      }
       let candidates: ObjectValue[] | undefined;
       if (matches.length === 1) app = matches[0];
       else {
