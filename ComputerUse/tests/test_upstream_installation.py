@@ -128,6 +128,16 @@ class UpstreamInstallTests(unittest.TestCase):
                          str(Path(profile["runtime"]) / "node_modules/@playwright/mcp/cli.js"))
         self.assertNotIn(token, profile_path.read_text())
         self.assertNotIn(token, json.dumps(profile))
+        manual = BOOT.environment(profile, {
+            "HOME": str(self.root),
+            "COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "extension",
+            "COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Default",
+        }, "123e4567-e89b-12d3-a456-426614174000")
+        self.assertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"], "extension")
+        self.assertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME"], "Default")
+        self.assertNotIn("COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN", manual)
+        self.assertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_CLI"],
+                         str(Path(profile["runtime"]) / "node_modules/@playwright/mcp/cli.js"))
         for overrides in (
             {"COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "isolated"},
             {"COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Profile 3"},

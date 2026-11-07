@@ -233,10 +233,12 @@ def environment(profile, inherited, boot):
     profile_name = inherited.get("COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME")
     token = inherited.get("COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN")
     if mode is not None or profile_name is not None or token is not None:
-        if (mode != "extension" or profile_name != "Default"
-                or not isinstance(token, str) or not token
-                or len(token.encode("utf-8")) > 512
-                or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in token)):
+        invalid_token = token is not None and (
+            not isinstance(token, str) or not token
+            or len(token.encode("utf-8")) > 512
+            or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in token)
+        )
+        if mode != "extension" or profile_name != "Default" or invalid_token:
             raise BootstrapFailure("Invalid Playwright extension pairing configuration")
         relative = "node_modules/@playwright/mcp/cli.js"
         cli = Path(profile["runtime"]) / relative
@@ -245,7 +247,10 @@ def environment(profile, inherited, boot):
         env["COMPANION_OFFICIAL_PLAYWRIGHT_CLI"] = str(cli)
         env["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"] = "extension"
         env["COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME"] = profile_name
-        env["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"] = token
+        # No token means the official extension must show its user-controlled
+        # "Allow & select" tab-approval dialog. Never invent a token.
+        if token is not None:
+            env["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"] = token
     return env
 
 
