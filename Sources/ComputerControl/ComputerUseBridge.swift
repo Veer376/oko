@@ -102,6 +102,9 @@ actor ComputerUseBridge {
         guard session == nil, disconnecting == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         var configuration = configuration
         var env = configuration.environment
+        for (name, value) in BrowserConnectionSecretStore().environmentForRun() {
+            env[name] = value
+        }
         env["COMPANION_CUA_FOREGROUND"] = policy.foregroundAllowed ? "allow" : "deny"
         env["COMPANION_CUA_COORDINATES"] = policy.visualGroundingEnabled ? "allow" : "deny"
         configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env,

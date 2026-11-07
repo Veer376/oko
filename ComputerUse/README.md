@@ -2,7 +2,12 @@
 
 A native macOS computer-use MCP service built around the upstream **CuaDriver**, maintained inside the Mac Voice Companion repository under `ComputerUse/`. The service remains a **separate process** from the Swift application. It provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
 
-**Scope:** Native macOS only. Browser automation and the former OpenSky backend are not in this production module. The original standalone repository retains browser research and independent worktrees; its history is reachable from the monorepo's subtree import commit.
+**Installed production scope:** Native macOS unless the explicitly configured
+Playwright Extension token flow is installed. The browser integration is under
+qualification in the playwright-current-tab worktree; see
+../docs/BROWSER_SETTINGS_TOKEN.md. It uses the pinned official
+@playwright/mcp@0.0.84 provider with macOS Keychain, not OpenSky or a custom
+relay. An unconfigured installation continues using native CUA.
 
 ## Architecture
 

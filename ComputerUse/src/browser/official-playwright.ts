@@ -24,6 +24,7 @@ const METHODS = new Map<string, string>([
 type Connection = { client: Client; transport: StdioClientTransport };
 export type OfficialPlaywrightOptions =
   | { mode?: 'isolated' }
+  | { mode: 'extension'; profileDirName: string; token?: string }
   | {
       mode: 'paired_test';
       profilePath: string;
@@ -36,9 +37,9 @@ const PINNED_OFFICIAL_NO_GROUP_SHA = '404be8eb89abecff77a55152b6d843d140c78372';
 
 /**
  * One official Playwright MCP subprocess per authenticated ComputerUse
- * connection. It never attaches to the user's normal Chrome: v0.0.84 lacks
- * released --background and --no-tab-group support. Personal Chrome pairing
- * requires a separate reviewed, explicit opt-in after upstream qualification.
+ * connection. Normal Chrome extension mode is explicitly opt-in and bound
+ * to a validated named profile. Only the official extension's approved tab
+ * group is available; no direct Chrome CDP attachment is used.
  */
 export class OfficialPlaywrightProvider {
   private connected?: Connection;
@@ -68,6 +69,15 @@ export class OfficialPlaywrightProvider {
     };
     if (info.name !== '@playwright/mcp' || info.version !== '0.0.84')
       throw new Error('Official Playwright MCP must be the tested pinned 0.0.84 build');
+    if (options.mode === 'extension') {
+      if (!/^(?:Default|Profile [1-9][0-9]*)$/.test(options.profileDirName))
+        throw new Error('Chrome extension mode requires a validated profile directory name');
+      if (
+        options.token !== undefined &&
+        (!options.token || /\s/.test(options.token) || options.token.length > 512)
+      )
+        throw new Error('Invalid Playwright extension authorization token');
+    }
     if (options.mode === 'paired_test') {
       this.foreground = new ForegroundChromeResolver(options.helperPath, options.profilePath);
       if (options.profileDirName && !/^[A-Za-z0-9 _-]{1,50}$/.test(options.profileDirName))
@@ -91,17 +101,26 @@ export class OfficialPlaywrightProvider {
     const workspace = mkdtempSync(join(tmpdir(), 'mvc-playwright-private-'));
     this.workspace = workspace;
     const args =
-      this.options.mode === 'paired_test'
+      this.options.mode === 'extension'
         ? [
             this.cli,
             '--extension',
-            '--user-data-dir',
-            this.options.profilePath,
+            '--browser',
+            'chrome',
             '--profile-dir-name',
-            this.options.profileDirName ?? 'Default',
-            ...(this.options.noTabGroup ? ['--no-tab-group'] : []),
+            this.options.profileDirName,
           ]
-        : [this.cli, '--browser', 'chrome', '--headless', '--isolated'];
+        : this.options.mode === 'paired_test'
+          ? [
+              this.cli,
+              '--extension',
+              '--user-data-dir',
+              this.options.profilePath,
+              '--profile-dir-name',
+              this.options.profileDirName ?? 'Default',
+              ...(this.options.noTabGroup ? ['--no-tab-group'] : []),
+            ]
+          : [this.cli, '--browser', 'chrome', '--headless', '--isolated'];
     const transport = new StdioClientTransport({
       command: this.command,
       args,
@@ -110,6 +129,16 @@ export class OfficialPlaywrightProvider {
         PATH: process.env.PATH ?? '/usr/bin:/bin',
         TMPDIR: process.env.TMPDIR ?? '/tmp',
         LANG: process.env.LANG ?? 'en_US.UTF-8',
+        ...(this.options.mode === 'extension' && this.options.token
+          ? { PLAYWRIGHT_MCP_EXTENSION_TOKEN: this.options.token }
+          : {}),
+        // Playwright's extension relay listens on "localhost". On macOS,
+        // Node normally resolves that to ::1; Chromium's extension WebSocket
+        // connection can refuse that endpoint even when the profile is
+        // otherwise authorized. Bind only the child relay to IPv4 loopback.
+        ...(this.options.mode === 'extension'
+          ? { NODE_OPTIONS: '--dns-result-order=ipv4first' }
+          : {}),
       },
       stderr: 'pipe',
       cwd: workspace,
@@ -175,6 +204,20 @@ export class OfficialPlaywrightProvider {
     // The AX observation uses only the already-focused Chrome process. It
     // does not reveal or authorize any other tab in the user's browser.
     const listing = await readTool('browser_tabs', { action: 'list' });
+    if (this.options.mode === 'paired_test' && process.env.COMPANION_TEST_TAB_SHAPE === '1') {
+      const shape = listing
+        .split('\n')
+        .map((line) =>
+          line
+            .replace(/\[[^\]\r\n]*\]\(https?:\/\/[^)\r\n]*\)/g, '[TITLE](URL)')
+            .replace(/https?:\/\/\S+/g, 'URL')
+            .replace(/chrome-extension:\/\/\S+/g, 'EXTENSION_URL'),
+        )
+        .join(' | ');
+      process.stderr.write(
+        'QA_ONLY tab-list shape: ' + JSON.stringify(shape.slice(0, 1200)) + '\n',
+      );
+    }
     const matched = matchAuthorizedTab(first.url, listing);
     const second = shortcut
       ? await this.foreground.verifyInvocation(shortcut, context.signal)

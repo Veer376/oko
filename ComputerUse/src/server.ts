@@ -66,12 +66,25 @@ export async function main() {
   const nativeProvider = new UpstreamNativeProvider(options, new UpstreamClient(options));
   const playwrightCLI = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_CLI;
   const browserMode = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE;
-  if (browserMode && !['isolated', 'paired_test'].includes(browserMode))
+  if (browserMode && !['isolated', 'paired_test', 'extension'].includes(browserMode))
     throw new Error('Unsupported official Playwright mode');
   if (playwrightCLI && !browserMode)
     throw new Error('Official Playwright requires an explicit mode');
-  if (browserMode === 'paired_test' && !playwrightCLI)
-    throw new Error('Paired browser QA requires a pinned official Playwright CLI');
+  if ((browserMode === 'paired_test' || browserMode === 'extension') && !playwrightCLI)
+    throw new Error('Paired browser requires a pinned official Playwright CLI');
+  const personalProfileName = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME;
+  const personalExtensionToken = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN;
+  if (browserMode === 'extension') {
+    if (!personalProfileName)
+      throw new Error('Existing Chrome extension pairing needs an explicitly named profile');
+    if (
+      process.env.COMPANION_BROWSER_TEST_PROFILE ||
+      process.env.COMPANION_BROWSER_FOREGROUND_HELPER
+    )
+      throw new Error('Existing Chrome mode must not inherit isolated QA foreground settings');
+  } else if (personalProfileName || personalExtensionToken) {
+    throw new Error('Personal Chrome options require explicit extension mode');
+  }
   let browserOptions: ConstructorParameters<typeof OfficialPlaywrightProvider>[2] = {
     mode: 'isolated',
   };
@@ -94,6 +107,12 @@ export async function main() {
       noTabGroup: process.env.COMPANION_BROWSER_NO_TAB_GROUP === '1',
     };
   }
+  if (browserMode === 'extension')
+    browserOptions = {
+      mode: 'extension',
+      profileDirName: personalProfileName!,
+      token: personalExtensionToken,
+    };
   const provider = new NativeAndOfficialBrowserProvider(
     nativeProvider,
     playwrightCLI
@@ -124,7 +143,9 @@ export async function main() {
       browserProvider: playwrightCLI
         ? browserMode === 'paired_test'
           ? 'official_playwright_extension_qa'
-          : 'official_playwright_isolated'
+          : browserMode === 'extension'
+            ? 'official_playwright_extension'
+            : 'official_playwright_isolated'
         : 'disabled',
       nativeTransport: 'mcp',
       foregroundPolicy: 'background_only',
