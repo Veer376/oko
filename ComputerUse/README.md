@@ -149,6 +149,9 @@ and exact user approval using a released extension, prove background behavior,
 test Stop/Force Stop and reconnection in the signed GUI, then obtain explicit
 approval to enable Chrome pairing. `--no-tab-group` and `--background`
 remain unavailable in the published 0.0.84 CLI, so neither is silently assumed.
+See [the official extension QA report](../docs/OFFICIAL_PLAYWRIGHT_EXTENSION_QA_2026-11-07.md)
+for verified real-browser results, the official upstream no-tab-group trial,
+and the reproducible background-click limitation.
 
 - `npm run format` / `npm run format:check`: deterministic formatting of owned JavaScript, TypeScript, JSON, and Markdown.
 - `npm run lint`: TypeScript lint rules; `npm run typecheck`: static types.
