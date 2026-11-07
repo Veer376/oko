@@ -72,6 +72,7 @@ const cua={computer:Object.freeze(computer),
 // admission owner, generation and Stop fence. Browser support is explicitly
 // opt-in and fails closed when no official Playwright process is configured.
 const browserAPI={
+  currentTab:trackMethod(()=>rpc('browser_current_tab',{})),
   tabs:trackMethod(options=>{const o=strict(options,['action','index','url']);if(!['list','select','new'].includes(o.action))throw failure('Use tabs({action:"list"|"select"|"new"})');return rpc('browser_tabs',o);}),
   snapshot:trackMethod(()=>rpc('browser_snapshot',{})),
   navigate:trackMethod(url=>rpc('browser_navigate',{url})),

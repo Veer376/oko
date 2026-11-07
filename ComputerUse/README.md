@@ -110,9 +110,10 @@ await cua.browser.click('button[type=submit]');
 nodeRepl.write(await cua.browser.snapshot()); // independent observation
 ```
 
-**Safety boundary:** This is an isolated **Chrome profile owned by official
-Playwright MCP 0.0.84**, not the person's Chrome account or current tab. The
-browser API fails closed unless a tested CLI is explicitly configured. The
+**Default safety boundary:** In `isolated` mode this is a disposable **Chrome
+profile owned by official Playwright MCP 0.0.84**, not the person's Chrome
+account or current tab. The browser API fails closed unless a tested CLI is
+explicitly configured. The
 source-only development bootstrap accepts
 `COMPANION_OFFICIAL_PLAYWRIGHT_CLI=/absolute/path/to/@playwright/mcp/cli.js`
 and `COMPANION_OFFICIAL_PLAYWRIGHT_MODE=isolated`. It verifies that the
@@ -120,9 +121,21 @@ adjacent manifest is `@playwright/mcp@0.0.84`; it never invokes floating
 `npx@latest`. The installed signed runtime and
 `CompanionComputerUse/installed/upstream/connection.json` **do not enable
 this feature**. No native-driver identity or TCC permissions are modified.
-No everyday Chrome attachment, extension pairing, automatic foreground-tab
-selection, CDP port access, background extension flags or borrowed-tab closure
-is available through this experimental path.
+No everyday Chrome attachment, CDP access to a personal profile, background
+extension mode or borrowed-tab closure is available through this default path.
+
+The new `cua.browser.currentTab()` is also available in **source-only,
+test-profile-scoped `paired_test` mode**. It prefers the immutable Chrome
+document captured at Companion's voice shortcut, carried over the trusted
+host-control channel and revoked when the turn ends. Without that record it
+reads the presently focused Chrome document through a bounded native AX
+helper. The experimental extension must be approved separately in its
+dedicated local scratch profile. Native CUA remains the default. Tab selection
+and creation are disabled in paired mode; ordinary tab enumeration reveals
+only the invocation tab, not the extension's full browser tab catalogue.
+This does **not** imply that signed Companion or the user's normal Chrome
+profile have been paired or granted access.
+See [implementation, test evidence and open release gates](../docs/BROWSER_CURRENT_TAB_INTEGRATION.md).
 
 This adapter owns exactly one official MCP worker per CUA connection. The
 existing turn/lease/generation admission fence serializes browser and native

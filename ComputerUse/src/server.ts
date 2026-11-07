@@ -65,19 +65,40 @@ export async function main() {
   };
   const nativeProvider = new UpstreamNativeProvider(options, new UpstreamClient(options));
   const playwrightCLI = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_CLI;
-  // The first official integration stage intentionally supports only an
-  // isolated, disposable Chrome profile. Do not attach to an everyday profile
-  // until released extension features and user pairing have been qualified.
-  if (
-    process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE &&
-    process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE !== 'isolated'
-  )
-    throw new Error('Only isolated official Playwright is currently qualified');
-  if (playwrightCLI && process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE !== 'isolated')
-    throw new Error('Official Playwright requires explicit isolated mode');
+  const browserMode = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE;
+  if (browserMode && !['isolated', 'paired_test'].includes(browserMode))
+    throw new Error('Unsupported official Playwright mode');
+  if (playwrightCLI && !browserMode)
+    throw new Error('Official Playwright requires an explicit mode');
+  if (browserMode === 'paired_test' && !playwrightCLI)
+    throw new Error('Paired browser QA requires a pinned official Playwright CLI');
+  let browserOptions: ConstructorParameters<typeof OfficialPlaywrightProvider>[2] = {
+    mode: 'isolated',
+  };
+  if (browserMode === 'paired_test') {
+    const profilePath = process.env.COMPANION_BROWSER_TEST_PROFILE;
+    const helperPath = process.env.COMPANION_BROWSER_FOREGROUND_HELPER;
+    // The installed app must not silently acquire control of a normal Chrome
+    // profile. Only an isolated, explicitly approved QA profile is accepted.
+    const testRoot = realpathSync(join(homeDir, '.local-system', 'scratch')) + '/';
+    if (!profilePath || !helperPath)
+      throw new Error('Paired browser QA requires both profile and foreground helper');
+    const canonicalProfile = realpathSync(profilePath);
+    const canonicalHelper = realpathSync(helperPath);
+    if (!canonicalProfile.startsWith(testRoot) || !canonicalHelper.startsWith(testRoot))
+      throw new Error('Paired browser QA requires an isolated scratch profile and locator');
+    browserOptions = {
+      mode: 'paired_test',
+      profilePath: canonicalProfile,
+      helperPath: canonicalHelper,
+      noTabGroup: process.env.COMPANION_BROWSER_NO_TAB_GROUP === '1',
+    };
+  }
   const provider = new NativeAndOfficialBrowserProvider(
     nativeProvider,
-    playwrightCLI ? new OfficialPlaywrightProvider(playwrightCLI) : undefined,
+    playwrightCLI
+      ? new OfficialPlaywrightProvider(playwrightCLI, process.execPath, browserOptions)
+      : undefined,
   );
   const diagnostics = new DiagnosticJournal(join(homeDir, 'diagnostics'), {
     runtimeBuild: await runtimeBuildHash(dirname(fileURLToPath(import.meta.url))),
@@ -100,7 +121,11 @@ export async function main() {
     status: async () => ({
       release: process.env.COMPANION_CUA_RELEASE ?? 'development',
       nativeProvider: 'upstream',
-      browserProvider: playwrightCLI ? 'official_playwright_isolated' : 'disabled',
+      browserProvider: playwrightCLI
+        ? browserMode === 'paired_test'
+          ? 'official_playwright_extension_qa'
+          : 'official_playwright_isolated'
+        : 'disabled',
       nativeTransport: 'mcp',
       foregroundPolicy: 'background_only',
       coordinatePolicy,
@@ -118,6 +143,9 @@ export async function main() {
       permissions: { availability: 'not_probed', attribution: 'upstream_driver' },
     }),
   });
+  // Bind only the immutable observation authenticated by the host-owned
+  // control channel. It is absent after Stop or turn retirement.
+  provider.bindTrustedInvocation(() => authority?.currentBrowserInvocation());
 
   let hostChannel: ReturnType<typeof attachHostChannel> | undefined;
   let shutdownPromise: Promise<void> | undefined;

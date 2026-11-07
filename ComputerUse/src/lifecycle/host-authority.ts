@@ -1,9 +1,16 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { controlFailure, type ControlIssue } from '../shared/control-error.js';
 import { NoDispatchError } from '../native/contract.js';
+import type { TrustedBrowserInvocation } from '../browser/trusted-invocation.js';
 
 export type HostEndReason = 'stop' | 'turn_end' | 'expired' | 'disconnect';
-type Lease = { token: string; turnId: string; deadline: number; timer?: NodeJS.Timeout };
+type Lease = {
+  token: string;
+  turnId: string;
+  deadline: number;
+  timer?: NodeJS.Timeout;
+  browserInvocation?: TrustedBrowserInvocation;
+};
 export type HostReceipt = {
   error?: ControlIssue;
   phase: 'idle' | 'retiring' | 'failed' | 'closed';
@@ -43,7 +50,7 @@ export class HostAuthority {
     )
       throw new Error('Invalid host cleanup deadline');
   }
-  begin(turnId: string, ttlMs: number) {
+  begin(turnId: string, ttlMs: number, browserInvocation?: TrustedBrowserInvocation) {
     if (this.state.phase !== 'idle')
       throw new Error('Host authority unavailable until retirement is confirmed');
     if (
@@ -62,6 +69,7 @@ export class HostAuthority {
       token: randomBytes(32).toString('base64url'),
       turnId,
       deadline: performance.now() + ttlMs,
+      browserInvocation,
     };
     this.state = { phase: 'active', lease };
     ++this.epoch;
@@ -70,6 +78,12 @@ export class HostAuthority {
         void this.retire(lease, 'idle', 'expired');
     }, ttlMs);
     return { lease: lease.token, turnId, epoch: this.epoch, ttlMs };
+  }
+  /** Only the host-owned active turn may supply this historical observation. */
+  currentBrowserInvocation(): TrustedBrowserInvocation | undefined {
+    if (this.state.phase !== 'active' || performance.now() >= this.state.lease.deadline)
+      return undefined;
+    return this.state.lease.browserInvocation;
   }
   assert(token: unknown): void {
     const state = this.state;
