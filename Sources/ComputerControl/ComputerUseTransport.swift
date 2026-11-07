@@ -290,13 +290,26 @@ actor ComputerUseTransport {
     func call(_ name: String, arguments: CodexJSON, diagnosticEnvelope: CodexJSON? = nil, trace: ComputerUseTrace? = nil) async throws -> CodexJSON {
         var params: [String: CodexJSON] = ["name": .string(name), "arguments": arguments]
         if let diagnosticEnvelope { params["_meta"] = .object(["dev.macvoicecompanion/diagnostics": diagnosticEnvelope]) }
-        return try await request(channel: .mcp, method: "tools/call", params: .object(params), trace: trace)
+        // The agent may request up to 90 s of JavaScript evaluation, whereas
+        // startup, host admission and cleanup have independent deadlines.
+        // Do not let the default 40 s transport timer invalidate an otherwise
+        // valid 60–90 s cell. Only the JS call receives the extended budget.
+        let deadline = Self.evaluationTransportTimeout(name: name, arguments: arguments, base: timeout)
+        return try await request(channel: .mcp, method: "tools/call", params: .object(params),
+                                 trace: trace, deadlineOverride: deadline)
+    }
+    static func evaluationTransportTimeout(name: String, arguments: CodexJSON, base: Duration) -> Duration {
+        guard name == "js", case .integer(let milliseconds) = arguments["timeout_ms"],
+              (1...90_000).contains(milliseconds) else { return base }
+        let requested = Duration.milliseconds(milliseconds + 15_000)
+        return requested > base ? requested : base
     }
     private func notify(_ method: String) async throws {
         var data = try JSONEncoder().encode(CodexJSON.object(["jsonrpc": .string("2.0"), "method": .string(method)])); data.append(10)
         try await mcpWriter?.send(data)
     }
-    private func request(channel: ComputerUseChannel, method: String, params: CodexJSON, trace requestTrace: ComputerUseTrace? = nil) async throws -> CodexJSON {
+    private func request(channel: ComputerUseChannel, method: String, params: CodexJSON,
+                         trace requestTrace: ComputerUseTrace? = nil, deadlineOverride: Duration? = nil) async throws -> CodexJSON {
         try Task.checkCancellation()
         guard pid != nil, closing == nil, failure == nil else { throw failure ?? ComputerUseFailure.retired }
         let id = sequence + 1; sequence = id
@@ -322,9 +335,10 @@ actor ComputerUseTransport {
         pendingTrace?.emit("computerUseRequestStarted", operation: operation, channel: diagnosticChannel, outcome: .started)
         // The bridge owns cancellation/retirement. Cancelling an MCP waiter must
         // not destroy the independent host lane before its Stop acknowledgement.
+        let effectiveTimeout = deadlineOverride ?? timeout
         return try await withCheckedThrowingContinuation { continuation in
-            let deadline = Task { [weak self, timeout] in
-                do { try await Task.sleep(for: timeout) } catch { return }
+            let deadline = Task { [weak self, effectiveTimeout] in
+                do { try await Task.sleep(for: effectiveTimeout) } catch { return }
                 await self?.failed(ComputerUseFailure.timedOut)
             }
             let pending = Pending(continuation: continuation, deadline: deadline, trace: pendingTrace,

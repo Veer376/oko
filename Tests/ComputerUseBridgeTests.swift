@@ -632,6 +632,19 @@ final class ComputerUseBridgeTests: XCTestCase {
         catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
     }
 
+    func testJsExecutionDeadlineDoesNotInheritShortTransportTimeout() {
+        let baseline = Duration.seconds(40)
+        XCTAssertEqual(ComputerUseTransport.evaluationTransportTimeout(
+            name: "js", arguments: .object(["timeout_ms": .integer(60_000)]), base: baseline), .seconds(75))
+        XCTAssertEqual(ComputerUseTransport.evaluationTransportTimeout(
+            name: "js", arguments: .object(["timeout_ms": .integer(90_000)]), base: baseline), .seconds(105))
+        XCTAssertEqual(ComputerUseTransport.evaluationTransportTimeout(
+            name: "js", arguments: .object([:]), base: baseline), baseline)
+        XCTAssertEqual(ComputerUseTransport.evaluationTransportTimeout(
+            name: "js_reset", arguments: .object(["timeout_ms": .integer(90_000)]), base: baseline), baseline)
+        XCTAssertEqual(ComputerUseTransport.evaluationTransportTimeout(
+            name: "js", arguments: .object(["timeout_ms": .integer(90_001)]), base: baseline), baseline)
+    }
     func testTimeoutAndCrashDoNotReplayOrAllowReplacement() async throws {
         for code in ["pending", "crash"] {
             let root = root(); defer { try? FileManager.default.removeItem(at: root) }

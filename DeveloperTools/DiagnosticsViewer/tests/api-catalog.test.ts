@@ -21,11 +21,13 @@ test('catalog is unique, bounded, searchable metadata without embedded secrets',
   }
 });
 
-test('all native low-level methods are documented, with none invented', () => {
+test('all native and browser low-level methods are documented, with none invented', () => {
   const list = contract.match(/export const methodNames\s*=\s*\[([\s\S]*?)\]\s*as const/);
   assert.ok(list, 'native method source declaration missing');
   const nativeMethods = [...list[1].matchAll(/'([a-z_]+)'/g)].map(match => match[1]).sort();
   assert.deepEqual(ids('cua.computer.'), nativeMethods);
+  assert.deepEqual(ids('cua.computer.').filter(name => name.startsWith('browser_')),
+    ['browser_click', 'browser_navigate', 'browser_snapshot', 'browser_tabs', 'browser_type']);
   assert.match(facade, /for\(const method of \$\{JSON\.stringify\(/, 'runtime binds native contract methods');
 });
 
@@ -41,8 +43,9 @@ test('all top-level CUA functions and output helpers are documented', () => {
   const start = facade.indexOf('const cua={computer:Object.freeze(computer),');
   const end = facade.indexOf('cua.initialize=cua.getState;', start);
   assert.ok(start >= 0 && end > start);
-  assert.deepEqual(ids('cua.').filter(name => name !== 'getBrowser' && !name.startsWith('computer.')),
+  assert.deepEqual(ids('cua.').filter(name => name !== 'getBrowser' && !name.startsWith('computer.') && !name.startsWith('browser.')),
     [...methods(facade.slice(start, end)), 'initialize'].sort());
+  assert.deepEqual(ids('cua.browser.'), ['click', 'navigate', 'snapshot', 'tabs', 'type']);
   assert.match(facade, /globalThis\.nodeRepl=Object\.freeze\(\{write,emitImage:/);
   assert.deepEqual(ids('nodeRepl.'), ['emitImage', 'write']);
 });

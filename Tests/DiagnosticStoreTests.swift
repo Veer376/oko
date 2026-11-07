@@ -82,6 +82,7 @@ final class DiagnosticStoreTests: XCTestCase {
         let packet = CodexPacket(result: .object([
             "success": .bool(true), "contentItems": .array([
                 .object(["type": .string("text"), "text": .string("ok")]),
+                .object(["type": .string("inputText"), "text": .string("native-response-observed")]),
                 .object(["type": .string("image"), "data": .string("PRIVATE_SCREENSHOT_BYTES")])
             ])
         ]))
@@ -90,6 +91,8 @@ final class DiagnosticStoreTests: XCTestCase {
         let rows = try Data(contentsOf: root.appendingPathComponent("sessions/\(captureID)/text.jsonl"))
         let content = try XCTUnwrap(String(data: rows, encoding: .utf8))
         XCTAssertTrue(content.contains("toolCall")); XCTAssertTrue(content.contains("toolResult"))
+        XCTAssertTrue(content.contains("native-response-observed"),
+                      "Native inputText results must survive opt-in diagnostic projection")
         XCTAssertTrue(content.contains(context.toolCallID!.uuidString))
         XCTAssertFalse(content.contains("do-not-log"), "Diagnostic redaction must apply to tool code")
         XCTAssertFalse(content.contains("PRIVATE_SCREENSHOT_BYTES"), "Images must not enter the tool payload journal")

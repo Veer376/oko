@@ -14,6 +14,7 @@ groups = {
     'test_reliability_*.py': 29,
     'test_computer_use_timeline.py': 9,
     'test_p3_*.py': 23,
+    'test_wrapper_release_gate.py': 7,
 }
 for pattern, minimum in groups.items():
     suite = unittest.TestLoader().discover('Tests', pattern=pattern)

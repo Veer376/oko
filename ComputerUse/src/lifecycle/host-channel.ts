@@ -42,6 +42,22 @@ export function hostDescriptor(value: string | undefined): number | undefined {
   return fd;
 }
 
+/** Node accepts a write even when write() returns false (backpressure).
+ * Protect the connection with a bounded output buffer instead of treating
+ * an accepted frame as transport failure.
+ */
+export function writeHostFrame(
+  socket: Pick<Socket, 'destroyed' | 'writableLength' | 'write'>,
+  message: unknown,
+): 'written' | 'closed' | 'overflow' {
+  if (socket.destroyed) return 'closed';
+  const frame = JSON.stringify(message) + '\n';
+  const bytes = Buffer.byteLength(frame);
+  if (bytes > 8192 || socket.writableLength + bytes > 256 * 1024) return 'overflow';
+  socket.write(frame);
+  return 'written';
+}
+
 export function attachHostChannel(
   fd: number,
   authority: HostAuthority,
@@ -57,7 +73,7 @@ export function attachHostChannel(
   const send = (message: unknown) => {
     if (socket.destroyed) return;
     try {
-      if (!socket.write(JSON.stringify(message) + '\n')) lost('channel_error');
+      if (writeHostFrame(socket, message) === 'overflow') lost('channel_error');
     } catch {
       lost('channel_error');
     }

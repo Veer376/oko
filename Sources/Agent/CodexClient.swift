@@ -29,7 +29,11 @@ enum CodexToolDiagnosticPayload {
         var remaining = 36_000
         for item in items.prefix(48) {
             guard remaining > 0 else { break }
-            if item["type"].string == "text", let text = item["text"].string {
+            // Codex dynamic-tool content uses inputText while ordinary MCP
+            // content uses text. Both go through the opt-in DiagnosticStore's
+            // bounded redaction; image blocks remain excluded.
+            let kind = item["type"].string
+            if (kind == "text" || kind == "inputText"), let text = item["text"].string {
                 let safe = String(text.prefix(remaining))
                 remaining -= safe.count
                 preview.append(.object(["type": .string("text"), "text": .string(safe),

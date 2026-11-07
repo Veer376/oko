@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { LATEST_PROTOCOL_VERSION } from '@modelcontextprotocol/sdk/types.js';
-import { hostDescriptor } from '../dist/lifecycle/host-channel.js';
+import { hostDescriptor, writeHostFrame } from '../dist/lifecycle/host-channel.js';
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const wait = async (predicate) => {
   for (let n = 0; n < 400; n++) {
@@ -16,6 +16,24 @@ const wait = async (predicate) => {
   }
   throw Error('Process fixture condition timed out');
 };
+test('accepted host frame under socket backpressure is not mistaken for a lost channel', () => {
+  const frames = [];
+  const fakeSocket = {
+    destroyed: false,
+    writableLength: 0,
+    write(frame) {
+      frames.push(frame);
+      return false;
+    },
+  };
+  assert.equal(writeHostFrame(fakeSocket, { id: 1, result: { cleanup: 'confirmed' } }), 'written');
+  assert.equal(frames.length, 1, 'false return still means the frame was accepted');
+  fakeSocket.writableLength = 256 * 1024;
+  assert.equal(writeHostFrame(fakeSocket, { id: 2 }), 'overflow');
+  assert.equal(frames.length, 1, 'bounded queue refuses excessive buffered output');
+  fakeSocket.destroyed = true;
+  assert.equal(writeHostFrame(fakeSocket, { id: 3 }), 'closed');
+});
 function peer(stream) {
   let sequence = 0;
   const pending = new Map(),
