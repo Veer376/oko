@@ -34,13 +34,14 @@ struct CompanionSettingsView: View {
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
     enum Section: String, CaseIterable {
-        case account = "Account", general = "General", voice = "Voice", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
+        case account = "Account", general = "General", voice = "Voice", access = "Access", browser = "Browser", developer = "APIs", diagnostics = "Diagnostics"
         var symbol: String {
             switch self {
             case .account: "person.crop.circle"
             case .general: "slider.horizontal.3"
             case .voice: "waveform"
             case .access: "checkmark.shield"
+            case .browser: "globe"
             case .developer: "key.horizontal"
             case .diagnostics: "waveform.path.ecg"
             }
@@ -94,11 +95,14 @@ struct CompanionSettingsView: View {
     }
     @ViewBuilder private func navigation(horizontal: Bool, compactSidebar: Bool = false) -> some View {
         if horizontal {
-            HStack(spacing: 3) {
-                ForEach(Section.allCases, id: \.self) { item in
-                    sectionButton(item, horizontal: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 3) {
+                    ForEach(Section.allCases, id: \.self) { item in
+                        sectionButton(item, horizontal: true)
+                    }
                 }
-            }.accessibilityElement(children: .contain).accessibilityLabel("Settings sections")
+            }
+            .accessibilityElement(children: .contain).accessibilityLabel("Settings sections")
         } else {
             VStack(alignment: .leading, spacing: 5) {
                 Text("SETTINGS")
@@ -149,6 +153,7 @@ struct CompanionSettingsView: View {
                         }
                     )
                 case .access: access
+                case .browser: BrowserSettingsPanel(coordinator: coordinator)
                 case .developer:
                     VStack(alignment: .leading, spacing: 20) {
                         ElevenLabsAPISettings(account: coordinator.elevenLabsAccount,

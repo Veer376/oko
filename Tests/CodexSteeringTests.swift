@@ -175,6 +175,20 @@ final class CodexSteeringTests: XCTestCase {
         XCTAssertEqual(agent.timeline.items.last { $0.kind == .user }?.controlForegroundAllowed, false)
         await agent.shutdown()
     }
+    func testSteeringCannotSilentlyRetargetBrowserInvocation() async {
+        let worker = SteeringWorker(); worker.echo = true
+        let agent = session(worker)
+        agent.submit("First turn"); await wait { worker.started == 1 }
+        let requested = BrowserInvocationSnapshot(
+            invocationID: UUID(), capturedAt: Date(), bundleID: "com.google.Chrome",
+            processID: 1234, processLaunchedAt: Date(), windowTitle: nil,
+            windowIdentifier: nil, url: "https://example.test/second-tab")
+        let result = agent.submit("Switch to second tab", browserInvocation: requested)
+        XCTAssertNil(result)
+        XCTAssertTrue(worker.directions.isEmpty, "No steer can inherit the wrong tab authority")
+        XCTAssertEqual(agent.display.error, "Stop the current turn before targeting another Chrome tab.")
+        await agent.shutdown()
+    }
     func testSteeringDoesNotCreateAnotherTurnClock() async {
         var now: TimeInterval = 10
         let worker = SteeringWorker()
