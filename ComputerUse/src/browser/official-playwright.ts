@@ -20,11 +20,34 @@ const METHODS = new Map<string, string>([
 
 type Connection = { client: Client; transport: StdioClientTransport };
 
+export type OfficialPlaywrightConfig =
+  { mode: 'isolated' } | { mode: 'extension'; profileDirName: string; token?: string };
+
+/** Exact upstream CLI flags; token goes only to the child environment. */
+export function officialPlaywrightLaunch(config: OfficialPlaywrightConfig): {
+  args: string[];
+  extraEnv: Record<string, string>;
+} {
+  if (config.mode === 'isolated')
+    return { args: ['--browser', 'chrome', '--headless', '--isolated'], extraEnv: {} };
+  if (!/^(?:Default|Profile [1-9][0-9]*)$/.test(config.profileDirName))
+    throw new Error('Chrome profile must be explicitly identified by its directory name');
+  if (
+    config.token !== undefined &&
+    (!config.token || /\s/.test(config.token) || config.token.length > 512)
+  )
+    throw new Error('Invalid Playwright extension token');
+  return {
+    args: ['--extension', '--browser', 'chrome', '--profile-dir-name', config.profileDirName],
+    extraEnv: config.token ? { PLAYWRIGHT_MCP_EXTENSION_TOKEN: config.token } : {},
+  };
+}
+
 /**
  * One official Playwright MCP subprocess per authenticated ComputerUse
- * connection. It never attaches to the user's normal Chrome: v0.0.84 lacks
- * released --background and --no-tab-group support. Personal Chrome pairing
- * requires a separate reviewed, explicit opt-in after upstream qualification.
+ * connection. An existing Chrome profile is never accessed unless extension
+ * mode is explicitly configured. The official extension owns its pairing UI.
+ * No custom relay, current-tab selection, or modifications to Playwright.
  */
 export class OfficialPlaywrightProvider {
   private connected?: Connection;
@@ -36,6 +59,7 @@ export class OfficialPlaywrightProvider {
   constructor(
     private readonly cli: string,
     private readonly command = process.execPath,
+    private readonly config: OfficialPlaywrightConfig = { mode: 'isolated' },
   ) {
     if (!cli.startsWith('/') || !command.startsWith('/'))
       throw new Error('Official Playwright executable paths must be absolute');
@@ -47,6 +71,7 @@ export class OfficialPlaywrightProvider {
     };
     if (info.name !== '@playwright/mcp' || info.version !== '0.0.84')
       throw new Error('Official Playwright MCP must be the tested pinned 0.0.84 build');
+    officialPlaywrightLaunch(this.config);
   }
 
   private async connection(): Promise<Connection> {
@@ -56,14 +81,16 @@ export class OfficialPlaywrightProvider {
     const generation = this.generation;
     const workspace = mkdtempSync(join(tmpdir(), 'mvc-playwright-private-'));
     this.workspace = workspace;
+    const launch = officialPlaywrightLaunch(this.config);
     const transport = new StdioClientTransport({
       command: this.command,
-      args: [this.cli, '--browser', 'chrome', '--headless', '--isolated'],
+      args: [this.cli, ...launch.args],
       env: {
         HOME: process.env.HOME ?? '',
         PATH: process.env.PATH ?? '/usr/bin:/bin',
         TMPDIR: process.env.TMPDIR ?? '/tmp',
         LANG: process.env.LANG ?? 'en_US.UTF-8',
+        ...launch.extraEnv,
       },
       stderr: 'pipe',
       cwd: workspace,

@@ -6,6 +6,7 @@ import { Runtime } from '../dist/runtime/runtime.js';
 import {
   NativeAndOfficialBrowserProvider,
   OfficialPlaywrightProvider,
+  officialPlaywrightLaunch,
 } from '../dist/browser/official-playwright.js';
 import { validateNative } from '../dist/native/contract.js';
 
@@ -23,6 +24,41 @@ const text = (output) =>
     .filter((item) => item.type === 'text')
     .map((item) => item.text)
     .join('\n');
+
+test('upstream Playwright extension uses only published flags and the named profile', () => {
+  const manual = officialPlaywrightLaunch({ mode: 'extension', profileDirName: 'Profile 2' });
+  assert.deepEqual(manual.args, [
+    '--extension',
+    '--browser',
+    'chrome',
+    '--profile-dir-name',
+    'Profile 2',
+  ]);
+  assert.deepEqual(manual.extraEnv, {});
+  assert.equal(manual.args.includes('--no-tab-group'), false);
+  assert.equal(manual.args.includes('--background'), false);
+  assert.equal(manual.args.includes('--user-data-dir'), false);
+  const token = 'a'.repeat(43);
+  const paired = officialPlaywrightLaunch({ mode: 'extension', profileDirName: 'Default', token });
+  assert.deepEqual(paired.extraEnv, { PLAYWRIGHT_MCP_EXTENSION_TOKEN: token });
+  assert.ok(!paired.args.includes(token), 'Never expose the token in process arguments');
+  const isolated = officialPlaywrightLaunch({ mode: 'isolated' });
+  assert.deepEqual(isolated.extraEnv, {}, 'Token is never forwarded in isolated mode');
+  assert.deepEqual(isolated.args, ['--browser', 'chrome', '--headless', '--isolated']);
+});
+
+test('extension mode refuses ambiguous profiles and invalid token values', () => {
+  for (const name of ['', 'Guest', '../Default', 'Profile 1 --no-tab-group', 'Profile 0']) {
+    assert.throws(() => officialPlaywrightLaunch({ mode: 'extension', profileDirName: name }));
+  }
+  assert.throws(() =>
+    officialPlaywrightLaunch({
+      mode: 'extension',
+      profileDirName: 'Default',
+      token: 'token\nmalformed',
+    }),
+  );
+});
 
 test('browser methods are validated and never reach unconfigured native driver', async (t) => {
   const provider = new NativeAndOfficialBrowserProvider(native());

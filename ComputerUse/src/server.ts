@@ -65,19 +65,26 @@ export async function main() {
   };
   const nativeProvider = new UpstreamNativeProvider(options, new UpstreamClient(options));
   const playwrightCLI = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_CLI;
-  // The first official integration stage intentionally supports only an
-  // isolated, disposable Chrome profile. Do not attach to an everyday profile
-  // until released extension features and user pairing have been qualified.
-  if (
-    process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE &&
-    process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE !== 'isolated'
-  )
-    throw new Error('Only isolated official Playwright is currently qualified');
-  if (playwrightCLI && process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE !== 'isolated')
-    throw new Error('Official Playwright requires explicit isolated mode');
+  const browserMode = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE;
+  if (browserMode && !['isolated', 'extension'].includes(browserMode))
+    throw new Error('Unknown official Playwright mode');
+  if (Boolean(playwrightCLI) !== Boolean(browserMode))
+    throw new Error('Playwright mode and pinned CLI must both be configured');
+  const profileDirName = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME;
+  const extensionToken = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN;
+  if (browserMode !== 'extension' && (profileDirName || extensionToken))
+    throw new Error('Chrome extension settings require explicit extension mode');
+  if (browserMode === 'extension' && !profileDirName)
+    throw new Error('Chrome extension mode requires an explicit profile directory name');
+  const browserConfig =
+    browserMode === 'extension'
+      ? { mode: 'extension' as const, profileDirName: profileDirName!, token: extensionToken }
+      : { mode: 'isolated' as const };
   const provider = new NativeAndOfficialBrowserProvider(
     nativeProvider,
-    playwrightCLI ? new OfficialPlaywrightProvider(playwrightCLI) : undefined,
+    playwrightCLI
+      ? new OfficialPlaywrightProvider(playwrightCLI, process.execPath, browserConfig)
+      : undefined,
   );
   const diagnostics = new DiagnosticJournal(join(homeDir, 'diagnostics'), {
     runtimeBuild: await runtimeBuildHash(dirname(fileURLToPath(import.meta.url))),
@@ -100,7 +107,11 @@ export async function main() {
     status: async () => ({
       release: process.env.COMPANION_CUA_RELEASE ?? 'development',
       nativeProvider: 'upstream',
-      browserProvider: playwrightCLI ? 'official_playwright_isolated' : 'disabled',
+      browserProvider: playwrightCLI
+        ? browserMode === 'extension'
+          ? 'official_playwright_extension'
+          : 'official_playwright_isolated'
+        : 'disabled',
       nativeTransport: 'mcp',
       foregroundPolicy: 'background_only',
       coordinatePolicy,

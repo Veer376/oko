@@ -95,7 +95,7 @@ No raw text, credentials, screenshots or evaluated JavaScript are included in no
 
 ## Quality gates
 
-### Experimental official Playwright browser bridge (source-only, opt-in)
+### Official Playwright MCP through CUA (opt-in, upstream-only)
 
 The JS evaluator now has a **single agent-facing API** for native and browser
 operations. Native CUA remains the default: `await cua.getApp(name)`. Optional
@@ -110,19 +110,38 @@ await cua.browser.click('button[type=submit]');
 nodeRepl.write(await cua.browser.snapshot()); // independent observation
 ```
 
-**Safety boundary:** This is an isolated **Chrome profile owned by official
-Playwright MCP 0.0.84**, not the person's Chrome account or current tab. The
-browser API fails closed unless a tested CLI is explicitly configured. The
-source-only development bootstrap accepts
-`COMPANION_OFFICIAL_PLAYWRIGHT_CLI=/absolute/path/to/@playwright/mcp/cli.js`
-and `COMPANION_OFFICIAL_PLAYWRIGHT_MODE=isolated`. It verifies that the
-adjacent manifest is `@playwright/mcp@0.0.84`; it never invokes floating
-`npx@latest`. The installed signed runtime and
-`CompanionComputerUse/installed/upstream/connection.json` **do not enable
-this feature**. No native-driver identity or TCC permissions are modified.
-No everyday Chrome attachment, extension pairing, automatic foreground-tab
-selection, CDP port access, background extension flags or borrowed-tab closure
-is available through this experimental path.
+**Safety boundary:** The bridge is **disabled by default**, and the existing
+native driver is unchanged. Configure the exact installed CLI
+(`@playwright/mcp@0.0.84`); floating `npx@latest` and arbitrary binaries are
+not accepted. Choose one of two explicit, upstream-only modes:
+
+- **Disposable browser (no Chrome extension):**
+  `COMPANION_OFFICIAL_PLAYWRIGHT_MODE=isolated`.
+- **Existing Chrome using Microsoft's official Playwright extension:**
+  `COMPANION_OFFICIAL_PLAYWRIGHT_MODE=extension` plus
+  `COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME=Default` (or `Profile 1`,
+  etc.). The extension handles its own interactive approval. To reconnect using
+  its profile-specific token, optionally supply
+  `COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN` from a trusted launcher or
+  secret store. It is forwarded **only** as
+  `PLAYWRIGHT_MCP_EXTENSION_TOKEN` in the official MCP child's environment,
+  never on its command line, in the agent code, or in diagnostic output.
+
+Both modes also require
+`COMPANION_OFFICIAL_PLAYWRIGHT_CLI=/absolute/path/to/@playwright/mcp/cli.js`.
+The runtime verifies the package manifest. This is a **source-level CUA
+integration**; the installed signed Companion currently filters these
+environment variables and does not enable browser control. No native-driver
+identity, personal Chrome profile, extension permissions, or TCC settings are
+changed automatically.
+
+In extension mode, `cua.browser.tabs({action:'list'})` and
+`cua.browser.tabs({action:'select',index})` use the **official MCP's own tab
+selection**. Its selected tab is not guaranteed to be the macOS foreground tab
+when a Companion shortcut is invoked. The separate shortcut/tab-identity
+experiment is not a dependency of this upstream-only bridge. Tab grouping and
+foreground activation follow the published MCP's defaults; this adapter does
+not use unreleased `--no-tab-group` or `--background` switches.
 
 This adapter owns exactly one official MCP worker per CUA connection. The
 existing turn/lease/generation admission fence serializes browser and native
@@ -143,12 +162,11 @@ COMPANION_PLAYWRIGHT_TEST_CLI=/absolute/path/to/@playwright/mcp/cli.js \
   node --test --test-timeout=25000 tests/official-playwright.test.mjs
 ```
 
-Before signed release: vendor/verify a redistributable published Playwright
-release, update the frozen installer manifest, verify current-tab attachment
-and exact user approval using a released extension, prove background behavior,
-test Stop/Force Stop and reconnection in the signed GUI, then obtain explicit
-approval to enable Chrome pairing. `--no-tab-group` and `--background`
-remain unavailable in the published 0.0.84 CLI, so neither is silently assumed.
+Before public distribution: package the pinned official MCP release, provide
+explicit Chrome extension setup/consent and profile-specific secret storage,
+verify Stop/reconnection in the signed GUI, and separately qualify current-tab
+identity if that behavior is required. `--no-tab-group` and `--background`
+are unavailable in the published 0.0.84 CLI; neither is assumed.
 See [the official extension QA report](../docs/OFFICIAL_PLAYWRIGHT_EXTENSION_QA_2026-11-07.md)
 for verified real-browser results, the official upstream no-tab-group trial,
 and the reproducible background-click limitation.
