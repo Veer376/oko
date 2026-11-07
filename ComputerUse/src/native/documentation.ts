@@ -10,7 +10,7 @@ Start with \`await cua.rewriteDocumentation()\`. The call emits this reference o
 \`\`\`typescript
 type Vec2 = [x: number, y: number];
 type ObservationOptions = { emit?: boolean };
-type StateOptions = ObservationOptions & { disableDiffing?: boolean };
+type StateOptions = ObservationOptions & { disableDiffing?: boolean; max_elements?: number; query?: string };
 
 type AppInfo = {
   id?: string;
@@ -47,6 +47,10 @@ type PasteOptions = { format?: "text" | "md" | "html" };
 
 interface App {
   getAXState(options?: StateOptions): Promise<string>;
+  query(selector: { role?: string; name?: string; text?: string }, options?: ObservationOptions): Promise<{
+    matches: { elementIndex?: number; role?: string; label?: string; value?: string; enabled?: boolean; selected?: boolean }[];
+    completeness: "unknown";
+  }>;
   getScreenshot(options?: ObservationOptions): Promise<Uint8Array>;
   getAXStateAndScreenshot(options?: StateOptions): Promise<StateAndScreenshot>;
   click(target: number | Vec2, options?: ClickOptions): Promise<void>;
@@ -78,7 +82,7 @@ These are the supported calling conventions for the native facade. Use bound app
 let app = await cua.getApp("Example App");
 \`\`\`
 
-A string is an app name, bundle ID, or app path. It can launch an authorized closed app. Binding with a string needs one eligible titled window; if it fails, inspect \`cua.listWindows()\` before attempting another launch or selecting a target. If the process started but you cannot verify an eligible window, report that the window is unavailable. For an identified window, pass its exact positive integer IDs:
+A string is an app name, bundle ID, or app path. It can launch an authorized closed app. Companion binds the only eligible window, or the clear frontmost on-screen window if several exist. The binding stays on that exact window even if focus or stacking order changes. If the choice is unclear, use the candidates in the error or inspect \`cua.listWindows()\` to select an exact target. If the process started but you cannot verify an eligible window, report that the window is unavailable. For an identified window, pass its exact positive integer IDs:
 
 \`\`\`javascript
 // Replace both numbers with the observed PID and window ID.
@@ -89,7 +93,8 @@ Binding returns an app object and emits its initial AX text. It takes no observa
 
 ## Workflow
 
-- **Observe.** Read AX first. \`getAXState()\` returns text, not an element array. A combined read returns AX text in \`state\` and an optional image in \`screenshot\`. A screenshot-only read throws if no image is available. The native provider asks for a full row map even without \`disableDiffing: true\`; the underlying AX tree can still be partial. The facade does not accept Driver query, depth, or element-budget options. If a target is missing from a partial tree, try a different authorized observation that could reveal it, or report the gap.
+- **Observe.** Read AX first. \`getAXState()\` returns text, not an element array. A combined read returns AX text in \`state\` and an optional image in \`screenshot\`. A screenshot-only read throws if no image is available. The native provider asks for a full row map even without \`disableDiffing: true\`; the underlying AX tree can still be partial. AX reads accept an optional integer \`max_elements\` from 1 to 1000; omitting it uses the Driver default. If the node budget was reached and the target is missing, try \`app.getAXState({ max_elements: 1000 })\`. A larger read can still be partial. Use a fresh screenshot or report the observation gap if needed. The AX read also accepts a nonempty substring filter, \`query\` (up to 256 characters), and reports traversal completeness. The Driver can raise its walk budget to 2,000 for filtered reads even when the requested limit is lower. Depth and timeout options are not exposed.
+- **Search by selector.** Use \`app.query({ role, name, text })\` to reuse the Driver’s selector search on this pinned window. Supply at least one selector; each is at most 256 characters. Results are bounded to 50 matches; \`completeness: "unknown"\` means a miss does not prove absence. Use the returned \`elementIndex\` immediately for a unique, actionable match; display-only matches have no index. A search replaces previous row and screenshot targets for that window, even when no matches are returned. A fresh observation is needed for other indices or coordinates.
 - **Act.** Use a numeric index only for the relevant row from the latest AX observation of that binding. Index \`0\` has no special focus meaning. A screenshot-only read refreshes the snapshot without showing its AX rows; read AX again before using indices. Another binding's observation of the same window can invalidate your prior snapshot. Use screenshot coordinates only when the current visual grounding policy permits them, and only from a fresh capture of the bound window. For both AX and image grounding, use the combined read.
 - **Verify.** After input, observe the requested effect before choosing a next action. A call completing, a focus change, or a value write alone may not prove the intended UI outcome. You can place a deterministic action and its verification read in one cell, for example after observing that index 42 is the intended control:
 

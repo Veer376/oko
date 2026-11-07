@@ -453,7 +453,9 @@ export class Runtime {
       };
       const value = await this.provider.call(validated.method, validated.args, dispatchContext);
       if (
-        !['list_apps', 'list_windows', 'get_app_state'].includes(validated.method) &&
+        !['list_apps', 'list_windows', 'get_app_state', 'query_elements'].includes(
+          validated.method,
+        ) &&
         (!completedReceipt || unknownReceipt)
       )
         throw controlFailure(

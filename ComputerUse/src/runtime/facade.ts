@@ -1,3 +1,4 @@
+import { MAX_AX_ELEMENTS } from '../native/contract.js';
 import { nativeDocumentation } from '../native/documentation.js';
 import { MAX_IMAGE_BYTES, MAX_TEXT_ITEM_BYTES } from '../shared/resource-limits.js';
 /** Installed in the evaluator realm. Only JSON strings cross the host membrane. */
@@ -38,15 +39,16 @@ const emitImage = async value => {
   send({kind:'image',execution:active,bytes:Array.from(bytes)});
 };
 const strict = (options, allowed) => { if(options===undefined)return {};if(!options||typeof options!=='object'||Array.isArray(options))throw failure('Options must be an object');for(const key of Object.keys(options))if(!allowed.includes(key))throw failure('Unsupported option: '+key);return options; };
-const observeOptions=options=>{const o=strict(options,['emit','disableDiffing']);if(o.emit!==undefined&&typeof o.emit!=='boolean')throw failure('emit must be boolean');if(o.disableDiffing!==undefined&&typeof o.disableDiffing!=='boolean')throw failure('disableDiffing must be boolean');return o;};
+const observeOptions=options=>{const o=strict(options,['emit','disableDiffing','max_elements','query']);if(o.emit!==undefined&&typeof o.emit!=='boolean')throw failure('emit must be boolean');if(o.disableDiffing!==undefined&&typeof o.disableDiffing!=='boolean')throw failure('disableDiffing must be boolean');if(o.max_elements!==undefined&&(!Number.isInteger(o.max_elements)||o.max_elements<1||o.max_elements>${MAX_AX_ELEMENTS}))throw failure('max_elements must be an integer from 1 to ${MAX_AX_ELEMENTS}');return o;};
 const target=value=>typeof value==='number'?{element_index:value}:Array.isArray(value)&&value.length===2?{x:value[0],y:value[1]}:(()=>{throw failure('Target must be index or [x,y]')})();
 const duration=value=>{if(!Number.isSafeInteger(value)||value<0||value>30000)throw failure('durationMs must be integer 0..30000');return value/1000;};
-const observe=(app,options)=>rpc('get_app_state',{app,...(options.disableDiffing===undefined?{}:{disableDiff:options.disableDiffing}),...(options.includeScreenshot===undefined?{}:{includeScreenshot:options.includeScreenshot})});
+const observe=(app,options)=>rpc('get_app_state',{app,...(options.query===undefined?{}:{query:options.query}),...(options.max_elements===undefined?{}:{max_elements:options.max_elements}),...(options.disableDiffing===undefined?{}:{disableDiff:options.disableDiffing}),...(options.includeScreenshot===undefined?{}:{includeScreenshot:options.includeScreenshot})});
 const bound=initialApp=>{
 let app=initialApp;
 const observation=async options=>{const s=await observe(app,options);const next=s.targetHandle??s.app??app;if(next!==app){s.text='App window changed; use the indices in this state.\\n'+s.text;app=next;}return s;};
 return trackedAPI({
   async getAXState(options){const o=observeOptions(options),s=await observation({...o,includeScreenshot:false});if(o.emit!==false)write(s.text);return s.text;},
+  async query(selector,options){const q=strict(selector,['role','name','text']),o=strict(options,['emit']);observeOptions(o);const result=await rpc('query_elements',{app,...q});if(o.emit!==false)write(result);return result;},
   async getScreenshot(options){const o=strict(options,['emit']);observeOptions(o);const s=await observation({includeScreenshot:true});if(!s.screenshotBytes)throw new Error('Screenshot unavailable');const b=Uint8Array.from(s.screenshotBytes);if(o.emit!==false)await emitImage(b);return b;},
   async getAXStateAndScreenshot(options){const o=observeOptions(options),s=await observation({...o,includeScreenshot:true});if(o.emit!==false)write(s.text);const result={state:s.text};if(s.screenshotBytes){result.screenshot=Uint8Array.from(s.screenshotBytes);if(o.emit!==false)await emitImage(result.screenshot);}return result;},
   async click(value,options){const o=strict(options,['mouseButton','clickCount','key','durationMs']);await rpc('click',{app,...target(value),...(o.mouseButton===undefined?{}:{mouse_button:o.mouseButton}),...(o.clickCount===undefined?{}:{click_count:o.clickCount}),...(o.key===undefined?{}:{key:o.key}),...(o.durationMs===undefined?{}:{duration:duration(o.durationMs)})});},

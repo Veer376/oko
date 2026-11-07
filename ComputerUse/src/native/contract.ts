@@ -5,6 +5,7 @@ export const methodNames = [
   'list_apps',
   'list_windows',
   'get_app_state',
+  'query_elements',
   'click',
   'drag',
   'paste',
@@ -47,6 +48,9 @@ const targeted = (v: { element_index?: number; x?: number; y?: number }) =>
   v.element_index !== undefined
     ? v.x === undefined && v.y === undefined
     : v.x !== undefined && v.y !== undefined;
+export const MAX_AX_ELEMENTS = 1000;
+export const MAX_AX_QUERY_TEXT = 256;
+const searchText = z.string().trim().min(1).max(MAX_AX_QUERY_TEXT);
 export const nativeSchemas = {
   list_apps: z.object({}).strict(),
   list_windows: z.object({}).strict(),
@@ -55,8 +59,22 @@ export const nativeSchemas = {
       app: appSelector,
       disableDiff: z.boolean().optional(),
       includeScreenshot: z.boolean().optional(),
+      max_elements: z.number().int().min(1).max(MAX_AX_ELEMENTS).optional(),
+      query: searchText.optional(),
     })
     .strict(),
+  query_elements: z
+    .object({
+      app,
+      role: searchText.optional(),
+      name: searchText.optional(),
+      text: searchText.optional(),
+    })
+    .strict()
+    .refine(
+      (value) => Boolean(value.role || value.name || value.text),
+      'Provide a role, name, or text',
+    ),
   click: z
     .object({
       app,

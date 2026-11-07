@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  MAX_AX_ELEMENTS,
   NoDispatchError,
   type NativeMethod,
   type NativeProvider,
@@ -24,6 +25,33 @@ const object = (value: unknown): ObjectValue =>
 const positive = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) > 0;
 const unsupported = ['paste'] as const;
+const MAX_WINDOW_HINTS = 8;
+
+/** Pick once, only when the inventory establishes an unambiguous winner. */
+function initialWindow(windows: ObjectValue[]): ObjectValue | undefined {
+  if (windows.length === 1) return windows[0];
+  if (windows.some((window) => typeof window.is_on_screen !== 'boolean')) return;
+  const visible = windows.filter((window) => window.is_on_screen);
+  if (visible.length === 1) return visible[0];
+  if (!visible.length || visible.some((window) => !Number.isSafeInteger(window.z_index))) return;
+  const ranked = visible.sort((a, b) => b.z_index - a.z_index);
+  if (ranked[0].z_index > ranked[1].z_index) return ranked[0];
+}
+
+function windowChoiceRequired(windows: ObjectValue[]): NoDispatchError {
+  const choices = windows.slice(0, MAX_WINDOW_HINTS).map((window) => ({
+    pid: window.pid,
+    windowId: window.window_id,
+    title: typeof window.title === 'string' ? window.title.slice(0, 80) : '',
+  }));
+  const remaining = windows.length - choices.length;
+  return new NoDispatchError(
+    'App has no clear frontmost window; choose the intended window with cua.getApp({pid,windowId}). ' +
+      'Candidates: ' +
+      JSON.stringify(choices) +
+      (remaining ? ` (${remaining} more; use cua.listWindows() for the full inventory.)` : ''),
+  );
+}
 
 /** Adapts our persistent facade to the public Driver protocol. No fallback input. */
 export class UpstreamNativeProvider implements NativeProvider {
@@ -86,7 +114,8 @@ export class UpstreamNativeProvider implements NativeProvider {
       )
         throw new NoDispatchError('Upstream selection refused: ' + code);
       // An arbitrary Driver error may follow input. Never classify all errors as no-dispatch.
-      if (['list_apps', 'list_windows', 'get_window_state'].includes(tool))
+      // Our only run_script caller generates a fixed, read-only lookup.
+      if (['list_apps', 'list_windows', 'get_window_state', 'run_script'].includes(tool))
         throw new NoDispatchError('Upstream observation refused: ' + code);
       throw new Error(
         'Upstream operation failed: ' + code + '; effects may be unknown; observe before retrying',
@@ -199,14 +228,14 @@ export class UpstreamNativeProvider implements NativeProvider {
           throw new NoDispatchError('Launched app has no ready process; observe inventory again');
         app = { ...app, pid: launched.value.pid, running: true };
       }
-      const titled = (candidates ?? (await this.windows(app.pid, context, revision))).filter(
-        (w) => typeof w.title === 'string' && w.title.trim(),
-      );
-      if (titled.length !== 1)
+      const available = candidates ?? (await this.windows(app.pid, context, revision));
+      if (!available.length)
         throw new NoDispatchError(
-          'Multiple or no app windows; use cua.listWindows() and cua.getApp({pid,windowId})',
+          'App has no eligible window; observe cua.listWindows() before attempting another launch',
         );
-      window = titled[0];
+      const chosen = initialWindow(available);
+      if (!chosen) throw windowChoiceRequired(available);
+      window = chosen;
     }
     this.admit(context, revision);
     const binding: Binding = {
@@ -261,6 +290,84 @@ export class UpstreamNativeProvider implements NativeProvider {
     }
     return { pid: binding.pid, window_id: binding.windowId };
   }
+
+  private clearObservations(binding: Binding, includeSelf: boolean): void {
+    for (const other of this.bindings.values())
+      if (
+        (includeSelf || other !== binding) &&
+        other.pid === binding.pid &&
+        other.windowId === binding.windowId
+      ) {
+        other.snapshot = undefined;
+        other.capture = undefined;
+        other.rows.clear();
+      }
+  }
+
+  private async queryElements(
+    binding: Binding,
+    args: ObjectValue,
+    context: DispatchContext,
+    revision: number,
+  ): Promise<unknown> {
+    if (!this.client.hasTool('run_script'))
+      throw new NoDispatchError(
+        'Driver does not expose selector search; use app.getAXState({query})',
+      );
+    const { role, name, text } = args;
+    // Values are JSON data, never model-written driver script or target selectors.
+    const script =
+      `const app = await cua.getApp(${JSON.stringify({ pid: binding.pid, windowId: binding.windowId })});` +
+      `return {pid: app.pid, windowId: app.windowId, matches: await app.query(${JSON.stringify({ role, name, text })})};`;
+    // The driver's search takes a fresh snapshot, including on a zero-match read.
+    this.clearObservations(binding, true);
+    const { value } = await this.invoke(
+      'run_script',
+      { script, timeout_ms: 8000, max_calls: 8 },
+      context,
+      revision,
+    );
+    const result = object(value.value);
+    const invalid = () =>
+      new NoDispatchError('Driver returned an unverified selector search result');
+    if (
+      value.ok !== true ||
+      result.pid !== binding.pid ||
+      result.windowId !== binding.windowId ||
+      !Array.isArray(result.matches) ||
+      result.matches.length > 50
+    )
+      throw invalid();
+    let snapshot: string | undefined;
+    const rows = new Set<number>();
+    const matches = result.matches.map((row: unknown) => {
+      const item = object(row);
+      if (object(item.window).window_id !== binding.windowId) throw invalid();
+      const match: ObjectValue = {};
+      if (item.display_only !== true) {
+        const token =
+          typeof item.element_token === 'string' &&
+          /^(s[0-9a-f]{8}):(\d+)$/.exec(item.element_token);
+        if (
+          !token ||
+          !Number.isSafeInteger(Number(token[2])) ||
+          (snapshot && snapshot !== token[1])
+        )
+          throw invalid();
+        snapshot = token[1];
+        match.elementIndex = Number(token[2]);
+        rows.add(match.elementIndex);
+      }
+      for (const key of ['role', 'label', 'value'])
+        if (typeof item[key] === 'string') match[key] = item[key].slice(0, 512);
+      for (const key of ['enabled', 'selected'])
+        if (typeof item[key] === 'boolean') match[key] = item[key];
+      return match;
+    });
+    binding.snapshot = snapshot;
+    binding.rows = rows;
+    return { matches, completeness: 'unknown' };
+  }
   async call(method: NativeMethod, args: ObjectValue, context: DispatchContext): Promise<unknown> {
     const revision = this.revision;
     this.admit(context, revision);
@@ -297,6 +404,7 @@ export class UpstreamNativeProvider implements NativeProvider {
         .map((w) => ({ pid: w.pid, windowId: w.window_id, title: w.title, app: w.app_name }));
     }
     const binding = await this.resolve(args.app, context, revision);
+    if (method === 'query_elements') return this.queryElements(binding, args, context, revision);
     if (method === 'get_app_state') {
       // Request a full row map: a diff's elements omit unchanged rows, which
       // cannot replace the token map used by persistent numeric-index wrappers.
@@ -307,6 +415,8 @@ export class UpstreamNativeProvider implements NativeProvider {
           window_id: binding.windowId,
           include_screenshot: args.includeScreenshot === true,
           tree_format: 'both',
+          ...(args.max_elements === undefined ? {} : { max_elements: args.max_elements }),
+          ...(args.query === undefined ? {} : { query: args.query }),
         },
         context,
         revision,
@@ -321,12 +431,7 @@ export class UpstreamNativeProvider implements NativeProvider {
       binding.snapshot = state.snapshot_id;
       binding.capture = typeof state.capture_id === 'string' ? state.capture_id : undefined;
       // Sibling wrappers for the same window must not keep an obsolete numeric-index map.
-      for (const other of this.bindings.values())
-        if (other !== binding && other.pid === binding.pid && other.windowId === binding.windowId) {
-          other.snapshot = undefined;
-          other.capture = undefined;
-          other.rows.clear();
-        }
+      this.clearObservations(binding, false);
       if (Array.isArray(state.elements))
         binding.rows = new Set(
           state.elements
@@ -342,11 +447,31 @@ export class UpstreamNativeProvider implements NativeProvider {
           ['image/png', 'image/jpeg', 'image/webp'].includes(i.mimeType) &&
           typeof i.data === 'string',
       );
-      const text = String(state.tree_diff ?? state.tree_markdown ?? '');
+      const text = String(state.tree_diff ?? state.tree_markdown ?? '').replace(
+        /^(⚠️ PARTIAL TREE: [^\r\n]*?) If the element you need is absent, [^\r\n]*query \/ max_depth\.$/gm,
+        (_, prefix: string) =>
+          prefix +
+          (prefix.includes('max_elements node budget') && (args.max_elements ?? 0) < MAX_AX_ELEMENTS
+            ? ` If the target is missing, retry with app.getAXState({max_elements: ${MAX_AX_ELEMENTS}}) or use app.getScreenshot().`
+            : ' If the target is missing, use app.getScreenshot() or report the observation gap.'),
+      );
       return {
         app: binding.handle,
         targetHandle: binding.handle,
-        text: 'Pinned upstream window ' + binding.windowId + ' (' + binding.title + ').\n' + text,
+        text:
+          'Pinned upstream window ' +
+          binding.windowId +
+          ' (' +
+          binding.title +
+          ').\n' +
+          (args.query === undefined
+            ? ''
+            : state.truncated === true || state.elements_complete === false
+              ? 'AX text filter: partial traversal; missing rows are inconclusive.\n'
+              : state.elements_complete === true
+                ? 'AX text filter: complete traversal for this scope.\n'
+                : 'AX text filter: traversal completeness unknown.\n') +
+          text,
         ...(image ? { screenshotBytes: Array.from(Buffer.from(image.data, 'base64')) } : {}),
         snapshotId: binding.snapshot,
         capabilities: {

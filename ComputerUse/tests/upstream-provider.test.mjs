@@ -144,14 +144,103 @@ test('persistent evaluator holds an exact app across cells and maps indices to c
     await runtime.close();
   }
 });
-test('ambiguous names refuse instead of silently selecting the first window', async () => {
+test('a name bind pins the frontmost on-screen window across focus changes and refuses after close', async (t) => {
   const f = fixture();
-  await assert.rejects(
-    f.provider.call('get_app_state', { app: 'fixture' }, context()),
-    NoDispatchError,
+  const other = { pid: 9, window_id: 11, title: 'A', layer: 0, is_on_screen: true, z_index: 1 };
+  const chosen = { pid: 9, window_id: 12, title: 'B', layer: 0, is_on_screen: true, z_index: 2 };
+  const offscreen = {
+    pid: 9,
+    window_id: 13,
+    title: 'C',
+    layer: 0,
+    is_on_screen: false,
+    z_index: 9,
+  };
+  f.setWindows([offscreen, other, chosen]);
+  const runtime = new Runtime(f.provider);
+  t.after(() => runtime.close());
+
+  const first = await runtime.execute('let app = await cua.getApp("Fixture");');
+  assert.equal(first.isError, undefined);
+  assert.match(first.content[0].text, /Pinned upstream window 12/);
+  f.setWindows([{ ...other, z_index: 8 }, offscreen, { ...chosen, z_index: 1 }]);
+
+  const followup = await runtime.execute('await app.getAXState(); await app.typeText("draft");');
+  assert.equal(followup.isError, undefined);
+  assert.match(followup.content[0].text, /Pinned upstream window 12/);
+  assert.deepEqual(
+    f.calls
+      .filter(({ tool }) => tool === 'get_window_state')
+      .map(({ args }) => [args.pid, args.window_id]),
+    [
+      [9, 12],
+      [9, 12],
+    ],
   );
-  assert.equal(f.calls.filter((c) => c.tool === 'get_window_state').length, 0);
-  await f.provider.close();
+  assert.deepEqual(f.calls.find(({ tool }) => tool === 'type_text').args, {
+    pid: 9,
+    window_id: 12,
+    text: 'draft',
+    delivery_mode: 'background',
+  });
+
+  f.setWindows([other, offscreen]);
+  const afterClose = await runtime.execute('await app.typeText("do not reroute");');
+  assert.equal(afterClose.isError, true);
+  assert.equal(afterClose.structuredContent.error.delivery, 'not_dispatched');
+  assert.equal(f.calls.filter(({ tool }) => tool === 'type_text').length, 1);
+});
+test('a single on-screen window needs no stacking data even if its title is empty', async (t) => {
+  const f = fixture();
+  t.after(() => f.provider.close());
+  f.setWindows([
+    { pid: 9, window_id: 11, title: 'Hidden', layer: 0, is_on_screen: false },
+    { pid: 9, window_id: 12, title: '', layer: 0, is_on_screen: true },
+    { pid: 9, window_id: 13, title: 'Overlay', layer: 1, is_on_screen: true, z_index: 10 },
+  ]);
+  const observed = await f.provider.call('get_app_state', { app: 'Fixture' }, context());
+  assert.match(observed.text, /Pinned upstream window 12/);
+});
+test('inconclusive ranking returns exact candidates without reading or acting on a window', async (t) => {
+  const f = fixture();
+  t.after(() => f.provider.close());
+  const a = { pid: 9, window_id: 11, title: 'A', layer: 0 };
+  const b = { pid: 9, window_id: 12, title: 'B', layer: 0 };
+  for (const windows of [
+    [a, { ...b, is_on_screen: true, z_index: 4 }],
+    [
+      { ...a, is_on_screen: true, z_index: 4 },
+      { ...b, is_on_screen: true },
+    ],
+    [
+      { ...a, is_on_screen: true, z_index: 4 },
+      { ...b, is_on_screen: true, z_index: 4 },
+    ],
+    [
+      { ...a, is_on_screen: false, z_index: 1 },
+      { ...b, is_on_screen: false, z_index: 2 },
+    ],
+  ]) {
+    f.setWindows(windows);
+    await assert.rejects(
+      f.provider.call('get_app_state', { app: 'fixture' }, context()),
+      (error) => {
+        assert.ok(error instanceof NoDispatchError);
+        assert.match(error.message, /no clear frontmost window/);
+        assert.match(error.message, /"pid":9,"windowId":11,"title":"A"/);
+        assert.match(error.message, /"pid":9,"windowId":12,"title":"B"/);
+        return true;
+      },
+    );
+  }
+  assert.deepEqual([...new Set(f.calls.map(({ tool }) => tool))], ['list_apps', 'list_windows']);
+
+  const exact = await f.provider.call(
+    'get_app_state',
+    { app: { pid: 9, windowId: 11 } },
+    context(),
+  );
+  assert.match(exact.text, /Pinned upstream window 11/);
 });
 test('a duplicate helper name resolves only the unique running window owner', async () => {
   const f = fixture();
@@ -475,4 +564,155 @@ test('late selection completion after Stop is uncertain and is never replayed', 
   await assert.rejects(operation, /effects may be unknown/);
   assert.equal(f.calls.filter((c) => c.tool === 'select_text').length, 1);
   await f.provider.close();
+});
+
+test('a bounded AX retry reaches the driver and exposes a field past the default budget', async (t) => {
+  const f = fixture();
+  const call = f.client.call.bind(f.client);
+  f.client.call = async (tool, args) => {
+    const result = await call(tool, args);
+    if (tool !== 'get_window_state') return result;
+    if ((args.max_elements ?? 250) >= 251) {
+      result.structuredContent.tree_markdown = '- [251] AXTextArea "Note composer"';
+      result.structuredContent.elements = [{ element_index: 251 }];
+    } else {
+      result.structuredContent.tree_markdown =
+        '⚠️ PARTIAL TREE: the max_elements node budget ran out after 250 node(s) (1 discovered but not visited). Every element listed is real; elements after the cut are missing. If the element you need is absent, retry with a larger max_elements or narrow with query / max_depth.';
+    }
+    return result;
+  };
+  const runtime = new Runtime(f.provider);
+  t.after(() => runtime.close());
+  const initial = await runtime.execute('let app = await cua.getApp({pid:9,windowId:11})');
+  assert.match(initial.content[0].text, /app\.getAXState\(\{max_elements: 1000\}\)/);
+  assert.doesNotMatch(initial.content[0].text, /query \/ max_depth|Note composer/);
+  const retry = await runtime.execute('await app.getAXState({max_elements:1000})');
+  assert.match(retry.content[0].text, /\[251\] AXTextArea "Note composer"/);
+  const reads = f.calls.filter(({ tool }) => tool === 'get_window_state');
+  assert.deepEqual(
+    reads.map(({ args }) => args.max_elements),
+    [undefined, 1000],
+  );
+  assert.ok(reads.every(({ args }) => args.pid === 9 && args.window_id === 11));
+  for (const option of ['0', '1001', '2.5', '"1000"']) {
+    const rejected = await runtime.execute('await app.getAXState({max_elements:' + option + '})');
+    assert.equal(rejected.isError, true);
+  }
+  assert.equal(f.calls.filter(({ tool }) => tool === 'get_window_state').length, 2);
+});
+
+test('selector search uses the Driver matcher on the pinned window and refreshes action rows', async (t) => {
+  const f = fixture();
+  const original = f.client.call.bind(f.client);
+  const hasTool = f.client.hasTool.bind(f.client);
+  f.client.hasTool = (name) => name === 'run_script' || hasTool(name);
+  const needle = 'Note"); throw Error("not executable"); //';
+  let mode = 'match';
+  f.client.call = async (tool, args) => {
+    if (tool !== 'run_script') return original(tool, args);
+    f.calls.push({ tool, args });
+    assert.equal(args.timeout_ms, 8000);
+    assert.equal(args.max_calls, 8);
+    assert.equal(
+      args.script,
+      'const app = await cua.getApp({"pid":9,"windowId":11});' +
+        'return {pid: app.pid, windowId: app.windowId, matches: await app.query(' +
+        JSON.stringify({ role: 'text field', name: needle }) +
+        ')};',
+    );
+    return {
+      structuredContent: {
+        ok: true,
+        value: {
+          pid: 9,
+          windowId: 11,
+          matches:
+            mode === 'empty'
+              ? []
+              : [
+                  {
+                    window: { window_id: mode === 'wrong' ? 12 : 11 },
+                    element_token: 's00000100:251',
+                    role: 'text field',
+                    label: 'Note',
+                  },
+                  { window: { window_id: 11 }, display_only: true, value: 'Note instructions' },
+                ],
+        },
+      },
+    };
+  };
+  const runtime = new Runtime(f.provider);
+  t.after(() => runtime.close());
+  assert.equal(
+    (
+      await runtime.execute(
+        'let app = await cua.getApp({pid:9,windowId:11});let sibling = await cua.getApp({pid:9,windowId:11});',
+      )
+    ).isError,
+    undefined,
+  );
+  const query = 'await app.query(' + JSON.stringify({ role: 'text field', name: needle }) + ')';
+  const searched = await runtime.execute(query);
+  assert.equal(searched.isError, undefined);
+  assert.deepEqual(JSON.parse(searched.content[0].text), {
+    matches: [
+      { elementIndex: 251, role: 'text field', label: 'Note' },
+      { value: 'Note instructions' },
+    ],
+    completeness: 'unknown',
+  });
+  assert.equal((await runtime.execute('await sibling.click(2)')).isError, true);
+  assert.equal((await runtime.execute('await app.click(251)')).isError, undefined);
+  assert.equal(f.calls.find(({ tool }) => tool === 'click').args.element_token, 's00000100:251');
+  mode = 'wrong';
+  assert.equal((await runtime.execute(query)).isError, true);
+  assert.equal((await runtime.execute('await app.click(251)')).isError, true);
+  mode = 'empty';
+  const missed = await runtime.execute(query);
+  assert.deepEqual(JSON.parse(missed.content[0].text), { matches: [], completeness: 'unknown' });
+  assert.equal((await runtime.execute('await app.query({pid:123})')).isError, true);
+  assert.equal((await runtime.execute('await app.query({})')).isError, true);
+  assert.equal(f.calls.filter(({ tool }) => tool === 'run_script').length, 3);
+  assert.equal(f.calls.filter(({ tool }) => tool === 'click').length, 1);
+});
+
+test('AX substring filter forwards the query and reports a partial miss without claiming absence', async (t) => {
+  const f = fixture();
+  const original = f.client.call.bind(f.client);
+  f.client.call = async (tool, args) => {
+    const result = await original(tool, args);
+    if (tool === 'get_window_state' && args.query) {
+      Object.assign(result.structuredContent, {
+        elements: [],
+        tree_markdown: 'No matching rows',
+        truncated: true,
+        elements_complete: false,
+      });
+    }
+    return result;
+  };
+  const runtime = new Runtime(f.provider);
+  t.after(() => runtime.close());
+  await runtime.execute('let app = await cua.getApp({pid:9,windowId:11})');
+  const filtered = await runtime.execute(
+    'await app.getAXState({query:"Composer",max_elements:1000})',
+  );
+  assert.equal(filtered.isError, undefined);
+  assert.match(filtered.content[0].text, /partial traversal; missing rows are inconclusive/);
+  const last = f.calls.filter(({ tool }) => tool === 'get_window_state').at(-1);
+  assert.deepEqual(last.args, {
+    pid: 9,
+    window_id: 11,
+    include_screenshot: false,
+    tree_format: 'both',
+    query: 'Composer',
+    max_elements: 1000,
+  });
+  assert.equal((await runtime.execute('await app.click(2)')).isError, true);
+  assert.equal((await runtime.execute('await app.query({name:"Composer"})')).isError, true);
+  assert.equal(
+    f.calls.some(({ tool }) => ['click', 'run_script'].includes(tool)),
+    false,
+  );
 });
