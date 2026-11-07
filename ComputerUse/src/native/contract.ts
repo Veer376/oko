@@ -19,6 +19,7 @@ export const methodNames = [
   // remain in this single RPC allowlist so they inherit the existing turn,
   // generation, Stop and one-operation-at-a-time fences.
   'browser_tabs',
+  'browser_current_tab',
   'browser_snapshot',
   'browser_navigate',
   'browser_click',
@@ -130,6 +131,7 @@ export const nativeSchemas = {
       })
       .strict(),
   ]),
+  browser_current_tab: z.object({}).strict(),
   browser_snapshot: z.object({}).strict(),
   browser_navigate: z
     .object({

@@ -4,9 +4,12 @@ import Foundation
 /// The captured object belongs to one accepted run and is never renewed.
 final class ComputerUseRun: @unchecked Sendable {
     let id: UUID
+    let browserInvocation: BrowserInvocationSnapshot?
     private let lock = NSLock()
     private var revoked = false
-    init(id: UUID) { self.id = id }
+    init(id: UUID, browserInvocation: BrowserInvocationSnapshot? = nil) {
+        self.id = id; self.browserInvocation = browserInvocation
+    }
     func revoke() { lock.lock(); revoked = true; lock.unlock() }
     func check() throws {
         lock.lock(); defer { lock.unlock() }
@@ -99,6 +102,9 @@ actor ComputerUseBridge {
         guard session == nil, disconnecting == nil, !closed else { throw ComputerUseFailure.cleanupUnconfirmed }
         var configuration = configuration
         var env = configuration.environment
+        for (name, value) in BrowserConnectionSecretStore().environmentForRun() {
+            env[name] = value
+        }
         env["COMPANION_CUA_FOREGROUND"] = policy.foregroundAllowed ? "allow" : "deny"
         env["COMPANION_CUA_COORDINATES"] = policy.visualGroundingEnabled ? "allow" : "deny"
         configuration = .init(executable: configuration.executable, arguments: configuration.arguments, environment: env,
@@ -115,7 +121,25 @@ actor ComputerUseBridge {
             try run.check()
             guard session?.run === run, session?.retirement == nil else { throw ComputerUseFailure.retired }
             session?.beginAttempted = true
-            let response = try await transport.control("begin", fields: ["turnId": .string(run.id.uuidString), "ttlMs": .integer(600000)], trace: trace)
+            var beginFields: [String: CodexJSON] = ["turnId": .string(run.id.uuidString), "ttlMs": .integer(600000)]
+            if let browser = run.browserInvocation,
+               browser.bundleID == "com.google.Chrome",
+               browser.url.utf8.count <= 4096,
+               let document = URLComponents(string: browser.url),
+               ["http", "https"].contains(document.scheme?.lowercased() ?? ""),
+               let host = document.host, !host.isEmpty {
+                // Trusted host channel only. Never expose the original URL in
+                // the model's prompt, a tool argument, or diagnostic metadata.
+                beginFields["browserInvocation"] = .object([
+                    "invocationID": .string(browser.invocationID.uuidString),
+                    "processID": .integer(Int(browser.processID)),
+                    "capturedAt": .string(browser.capturedAt.ISO8601Format(.init(includingFractionalSeconds: true))),
+                    "processLaunchedAt": .string(browser.processLaunchedAt.ISO8601Format(.init(includingFractionalSeconds: true))),
+                    "bundleID": .string(browser.bundleID),
+                    "url": .string(browser.url),
+                ])
+            }
+            let response = try await transport.control("begin", fields: beginFields, trace: trace)
             guard session?.run === run, let lease = response["lease"].string,
                   lease.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil else { throw ComputerUseFailure.invalidResponse }
             // Record exact identity before checking revocation. It conveys no

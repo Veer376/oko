@@ -29,10 +29,12 @@ protocol CodexRunning: AnyObject {
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void)
     func setDiagnosticContext(_ context: DiagnosticContext?)
     func setComputerControlPolicy(_ policy: ComputerControlPolicy)
+    func bindTrustedBrowserInvocation(_ snapshot: BrowserInvocationSnapshot?)
     func revokeComputerControl()
 }
 
 extension CodexRunning {
+    func bindTrustedBrowserInvocation(_ snapshot: BrowserInvocationSnapshot?) {}
     func listModels(refresh: Bool) async throws -> [CodexModel] { throw CodexAgentError.unexpectedRequest("model/list") }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
                attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(),
@@ -89,6 +91,7 @@ final class CodexAppServer: CodexRunning {
     private var activeRun: UUID?
     private var preparedConversation: CodexConversation?
     private var diagnosticContext: DiagnosticContext?
+    private var pendingBrowserInvocation: BrowserInvocationSnapshot?
     init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared,
          computerUse: ComputerUseBridge? = nil,
          questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) },
@@ -98,6 +101,7 @@ final class CodexAppServer: CodexRunning {
                              permissionRequest: permissionRequest, questionRequest: questionRequest)
     }
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
+    func bindTrustedBrowserInvocation(_ snapshot: BrowserInvocationSnapshot?) { pendingBrowserInvocation = snapshot }
     func revokeComputerControl() {
         if let run = computerUseRun {
             run.revoke()
@@ -152,7 +156,9 @@ final class CodexAppServer: CodexRunning {
         let runID = diagnosticContext?.runID ?? UUID()
         guard activeRun == nil else { throw CodexAgentError.turnFailed("A Companion turn is already active.") }
         activeRun = runID
-        let hostRun = computerUse.map { _ in ComputerUseRun(id: runID) }
+        let capturedBrowser = pendingBrowserInvocation
+        pendingBrowserInvocation = nil
+        let hostRun = computerUse.map { _ in ComputerUseRun(id: runID, browserInvocation: capturedBrowser) }
         computerUseRun = hostRun
         defer {
             hostRun?.revoke()
@@ -249,6 +255,7 @@ final class CodexAgentCoordinator {
         let acceptedAt: TimeInterval
         let controlPolicy: ComputerControlPolicy
         let instructions: CompanionInstructionContext
+        let browserInvocation: BrowserInvocationSnapshot?
     }
     private var worker: (any CodexRunning)?
     private var task: Task<Void, Never>?
@@ -460,7 +467,8 @@ final class CodexAgentCoordinator {
                 attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
                 additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
                 origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init(),
-                instructions: CompanionInstructionContext = .init()) -> UUID? {
+                instructions: CompanionInstructionContext = .init(),
+                browserInvocation: BrowserInvocationSnapshot? = nil) -> UUID? {
         guard canAcceptSubmission() else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
         }
@@ -468,11 +476,20 @@ final class CodexAgentCoordinator {
         guard !text.isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
         }
+        // A steer is another input to the *existing* host-controlled turn.
+        // Until the host supports a separately authenticated retarget update,
+        // refuse a new Chrome context rather than silently acting on the
+        // previous invocation's tab.
+        if browserInvocation != nil && (task != nil || display.phase == .stopping || !queued.isEmpty) {
+            scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }
+            display.error = "Stop the current turn before targeting another Chrome tab."
+            return nil
+        }
         let submissionID = UUID()
         var ctx = trace?.diagnosticContext ?? diagnostics?.context(conversation: conversation.id)
         ctx?.submissionID = submissionID
         ctx?.sceneID = scene?.id
-        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin), acceptedAt: monotonicNow(), controlPolicy: controlPolicy, instructions: instructions)
+        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin), acceptedAt: monotonicNow(), controlPolicy: controlPolicy, instructions: instructions, browserInvocation: browserInvocation)
         let previewID: UUID?
         switch preview {
         case .captured(let snapshot): previewID = snapshot.id
@@ -592,6 +609,7 @@ final class CodexAgentCoordinator {
                     timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
                 }
                 connection.setComputerControlPolicy(submission.controlPolicy)
+                connection.bindTrustedBrowserInvocation(submission.browserInvocation)
                 let result = try await connection.run(prompt: submission.text, threadID: threadID,
                     scene: evidence, additionalScenes: extraEvidence, attachments: submission.attachments.map(\.attachment), skills: submission.skills,
                     workspace: URL(fileURLWithPath: submission.workspace), instructions: submission.instructions,

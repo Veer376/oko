@@ -66,24 +66,57 @@ export async function main() {
   const nativeProvider = new UpstreamNativeProvider(options, new UpstreamClient(options));
   const playwrightCLI = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_CLI;
   const browserMode = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_MODE;
-  if (browserMode && !['isolated', 'extension'].includes(browserMode))
-    throw new Error('Unknown official Playwright mode');
-  if (Boolean(playwrightCLI) !== Boolean(browserMode))
-    throw new Error('Playwright mode and pinned CLI must both be configured');
-  const profileDirName = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME;
-  const extensionToken = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN;
-  if (browserMode !== 'extension' && (profileDirName || extensionToken))
-    throw new Error('Chrome extension settings require explicit extension mode');
-  if (browserMode === 'extension' && !profileDirName)
-    throw new Error('Chrome extension mode requires an explicit profile directory name');
-  const browserConfig =
-    browserMode === 'extension'
-      ? { mode: 'extension' as const, profileDirName: profileDirName!, token: extensionToken }
-      : { mode: 'isolated' as const };
+  if (browserMode && !['isolated', 'paired_test', 'extension'].includes(browserMode))
+    throw new Error('Unsupported official Playwright mode');
+  if (playwrightCLI && !browserMode)
+    throw new Error('Official Playwright requires an explicit mode');
+  if ((browserMode === 'paired_test' || browserMode === 'extension') && !playwrightCLI)
+    throw new Error('Paired browser requires a pinned official Playwright CLI');
+  const personalProfileName = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME;
+  const personalExtensionToken = process.env.COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN;
+  if (browserMode === 'extension') {
+    if (!personalProfileName)
+      throw new Error('Existing Chrome extension pairing needs an explicitly named profile');
+    if (
+      process.env.COMPANION_BROWSER_TEST_PROFILE ||
+      process.env.COMPANION_BROWSER_FOREGROUND_HELPER
+    )
+      throw new Error('Existing Chrome mode must not inherit isolated QA foreground settings');
+  } else if (personalProfileName || personalExtensionToken) {
+    throw new Error('Personal Chrome options require explicit extension mode');
+  }
+  let browserOptions: ConstructorParameters<typeof OfficialPlaywrightProvider>[2] = {
+    mode: 'isolated',
+  };
+  if (browserMode === 'paired_test') {
+    const profilePath = process.env.COMPANION_BROWSER_TEST_PROFILE;
+    const helperPath = process.env.COMPANION_BROWSER_FOREGROUND_HELPER;
+    // The installed app must not silently acquire control of a normal Chrome
+    // profile. Only an isolated, explicitly approved QA profile is accepted.
+    const testRoot = realpathSync(join(homeDir, '.local-system', 'scratch')) + '/';
+    if (!profilePath || !helperPath)
+      throw new Error('Paired browser QA requires both profile and foreground helper');
+    const canonicalProfile = realpathSync(profilePath);
+    const canonicalHelper = realpathSync(helperPath);
+    if (!canonicalProfile.startsWith(testRoot) || !canonicalHelper.startsWith(testRoot))
+      throw new Error('Paired browser QA requires an isolated scratch profile and locator');
+    browserOptions = {
+      mode: 'paired_test',
+      profilePath: canonicalProfile,
+      helperPath: canonicalHelper,
+      noTabGroup: process.env.COMPANION_BROWSER_NO_TAB_GROUP === '1',
+    };
+  }
+  if (browserMode === 'extension')
+    browserOptions = {
+      mode: 'extension',
+      profileDirName: personalProfileName!,
+      token: personalExtensionToken,
+    };
   const provider = new NativeAndOfficialBrowserProvider(
     nativeProvider,
     playwrightCLI
-      ? new OfficialPlaywrightProvider(playwrightCLI, process.execPath, browserConfig)
+      ? new OfficialPlaywrightProvider(playwrightCLI, process.execPath, browserOptions)
       : undefined,
   );
   const diagnostics = new DiagnosticJournal(join(homeDir, 'diagnostics'), {
@@ -108,9 +141,11 @@ export async function main() {
       release: process.env.COMPANION_CUA_RELEASE ?? 'development',
       nativeProvider: 'upstream',
       browserProvider: playwrightCLI
-        ? browserMode === 'extension'
-          ? 'official_playwright_extension'
-          : 'official_playwright_isolated'
+        ? browserMode === 'paired_test'
+          ? 'official_playwright_extension_qa'
+          : browserMode === 'extension'
+            ? 'official_playwright_extension'
+            : 'official_playwright_isolated'
         : 'disabled',
       nativeTransport: 'mcp',
       foregroundPolicy: 'background_only',
@@ -129,6 +164,9 @@ export async function main() {
       permissions: { availability: 'not_probed', attribution: 'upstream_driver' },
     }),
   });
+  // Bind only the immutable observation authenticated by the host-owned
+  // control channel. It is absent after Stop or turn retirement.
+  provider.bindTrustedInvocation(() => authority?.currentBrowserInvocation());
 
   let hostChannel: ReturnType<typeof attachHostChannel> | undefined;
   let shutdownPromise: Promise<void> | undefined;
