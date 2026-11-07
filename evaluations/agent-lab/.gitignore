@@ -1,0 +1,7 @@
+# Private and potentially sensitive evaluation artifacts and run state
+/runs/*
+!/runs/.gitkeep
+/state/*
+!/state/.gitkeep
+/regressions/*/artifacts/
+__pycache__/
