@@ -56,6 +56,14 @@ struct ContextFocusedField: Codable, Equatable, Sendable {
     var selectionTextSettable: Bool?
 }
 
+/// A text selection outside the editable focused field (for example, a PDF or webpage).
+/// This is source evidence, not an inferred destination for typing.
+struct ContextOutsideSelection: Codable, Equatable, Sendable {
+    var text: String
+    var role: String
+    var partial = false
+}
+
 struct ContextAXNode: Codable, Equatable, Sendable {
     let snapshotLocalID: String
     let parentLocalID: String?
@@ -88,7 +96,11 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
     var windowTitle: String?
     var document: String?
     var windowBounds: [Double]?
+    /// Only used to display a compact context restored from conversation text.
+    /// Never use this as an actionable native target.
+    var restoredWindowID: UInt32?
     var focusedField: ContextFocusedField?
+    var outsideSelection: ContextOutsideSelection?
     var compactAX = ""
     var nodeCount = 0
     var truncated = false
@@ -117,11 +129,12 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
     static func timestamp(_ date: Date) -> String {
         date.ISO8601Format(.init(includingFractionalSeconds: true))
     }
-    /// Only this projection is sent, saved as snapshot.json and shown in preview.
-    /// Acquisition diagnostics remain local to diagnostics.json and the manifest.
+    /// Historical evidence remains decodable, but the model sees only the compact
+    /// screen contract. Acquisition diagnostics remain local to diagnostics.json.
     var evidence: WindowContextEvidence { .init(self) }
     var json: CodexJSON {
-        guard let data = try? JSONEncoder().encode(evidence), let value = try? JSONDecoder().decode(CodexJSON.self, from: data) else { return .null }
+        guard let data = try? JSONEncoder().encode(ScreenContextModel(self)),
+              let value = try? JSONDecoder().decode(CodexJSON.self, from: data) else { return .null }
         return value
     }
     var prettyJSON: String {
@@ -129,8 +142,123 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
         return (try? String(decoding: encoder.encode(json), as: UTF8.self)) ?? "{}"
     }
     var summary: String {
-        let focus = focusedField.map { $0.protectedContent ? "protected field" : $0.selection.status == "selected" ? "selection captured" : "focus captured" } ?? "focus unavailable"
+        let focus = outsideSelection != nil ? "external selection captured" :
+            focusedField.map { $0.protectedContent ? "protected field" : $0.selection.status == "selected" ? "selection captured" : "focus captured" } ?? "focus unavailable"
         return "Context: \(source?.application ?? "unavailable") · \(focus) · AX \(axStatus)"
+    }
+}
+
+/// Minimal prompt-facing shape. Never serialize snapshot-local indices, raw AX
+/// handles, capabilities, launch times or acquisition diagnostic paths.
+/// Those remain in the saved WindowContextPacket for the native safety checks.
+struct ScreenContextModel: Codable, Sendable {
+    struct App: Codable, Sendable {
+        let bundle: String
+        let pid: Int32
+        let windowId: UInt32?
+    }
+    struct Field: Codable, Sendable {
+        let role: String
+        let name: String?
+        let id: String?
+        let placeholder: String?
+        let within: String?
+        let text: String?
+        let partial: Bool?
+        let selected: String?
+        let caret: Int?
+    }
+    struct Selection: Codable, Sendable {
+        let text: String
+        let role: String
+        let partial: Bool?
+    }
+    struct Screenshot: Codable, Sendable {
+        let scope: String
+        let path: String
+        let pixels: [Int]
+    }
+
+    let app: App?
+    let focusedField: Field?
+    let selection: Selection?
+    let screenshot: Screenshot?
+
+    init(_ packet: WindowContextPacket) {
+        app = packet.source.map { source in
+            App(bundle: source.bundleID, pid: source.processID,
+                windowId: packet.invocationWindowStatus == "changed" ? nil :
+                    (source.screenshotTarget?.windowID ?? packet.restoredWindowID))
+        }
+        if let outside = packet.outsideSelection {
+            selection = Selection(text: outside.text, role: outside.role, partial: outside.partial ? true : nil)
+            focusedField = nil
+        } else if let field = packet.focusedField, !field.protectedContent {
+            selection = nil
+            let name = Self.nonblank(field.signature.label)
+            let identifier = Self.nonblank(field.signature.identifier)
+            let placeholder = name == nil ? Self.nonblank(field.signature.placeholder) : nil
+            let labels = field.ancestors.compactMap { Self.nonblank($0.label) }
+            let enclosing = labels.isEmpty ? nil : labels.prefix(2).reversed().joined(separator: " > ")
+            let selected = field.selection.status == "selected" ? field.selection.text : nil
+            let caret = field.selection.status == "caret" ? field.selection.startUTF16 : nil
+            let contextText = Self.contextText(field.text, selection: field.selection)
+            let text = contextText == selected ? nil : contextText
+            let isPartial = field.text.truncated || field.selection.truncated || field.text.afterText != nil
+            focusedField = Field(role: field.signature.role, name: name, id: identifier,
+                placeholder: identifier == nil ? placeholder : nil,
+                within: identifier == nil ? enclosing : nil,
+                text: text, partial: isPartial ? true : nil, selected: selected, caret: caret)
+        } else {
+            selection = nil
+            focusedField = nil
+        }
+        if packet.screenshotStatus == "captured", packet.screenshotPath != nil,
+           let width = packet.imageWidth, let height = packet.imageHeight, width > 0, height > 0 {
+            screenshot = Screenshot(scope: "window", path: packet.screenshotPath!, pixels: [width, height])
+        } else { screenshot = nil }
+    }
+
+    /// Restoring an agent message for the timeline is display-only. The live AX
+    /// identity and launch proof are intentionally not reconstructible here.
+    var displayPacket: WindowContextPacket {
+        let source = app.map { WindowContextSource(application: $0.bundle, bundleID: $0.bundle,
+            processID: $0.pid, launchedAt: Date(timeIntervalSince1970: 0)) }
+        var packet = WindowContextPacket(source: source, invokedAt: Date(timeIntervalSince1970: 0))
+        packet.restoredWindowID = app?.windowId
+        if let selection {
+            packet.outsideSelection = ContextOutsideSelection(text: selection.text, role: selection.role,
+                partial: selection.partial == true)
+        } else if let field = focusedField {
+            packet.focusedField = .init(
+                signature: .init(role: field.role, label: field.name, identifier: field.id,
+                                 placeholder: field.placeholder),
+                ancestors: field.within.map { [.init(role: "AXGroup", label: $0)] } ?? [],
+                text: .init(status: field.text == nil ? "unavailable" : "available", text: field.text,
+                            startUTF16: field.text == nil ? nil : 0, truncated: field.partial == true),
+                selection: .init(status: field.selected != nil ? "selected" : field.caret != nil ? "caret" : "unavailable",
+                                 startUTF16: field.caret, lengthUTF16: field.caret == nil ? nil : 0,
+                                 text: field.selected))
+        }
+        if let screenshot, screenshot.scope == "window", screenshot.pixels.count == 2,
+           screenshot.pixels.allSatisfy({ $0 > 0 }) {
+            packet.screenshotPath = screenshot.path
+            packet.screenshotStatus = "captured"
+            packet.imageWidth = screenshot.pixels[0]; packet.imageHeight = screenshot.pixels[1]
+        }
+        return packet
+    }
+
+    private static func nonblank(_ text: String?) -> String? {
+        text.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+    }
+
+    private static func contextText(_ context: ContextText, selection: ContextSelection) -> String? {
+        guard context.status == "available", let before = context.text else { return nil }
+        guard let after = context.afterText else { return before }
+        // Long fields provide bounded text on both sides of the selection.
+        // This is explicitly partial; never label a joined excerpt as complete.
+        return before + (selection.status == "selected" ? selection.text ?? "" : "") + after
     }
 }
 

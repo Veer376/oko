@@ -107,7 +107,8 @@ extension CodexAttachment {
         if !values.contains(.context) { context = nil }
         else if try values.decodeNil(forKey: .context) { context = nil }
         else if let legacy = try? values.decode(WindowContextPacket.self, forKey: .context) { context = legacy }
-        else { context = try values.decode(WindowContextEvidence.self, forKey: .context).packet }
+        else if let legacy = try? values.decode(WindowContextEvidence.self, forKey: .context) { context = legacy.packet }
+        else { context = try values.decode(ScreenContextModel.self, forKey: .context).displayPacket }
     }
 }
 

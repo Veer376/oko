@@ -203,7 +203,14 @@ struct ContextAXCaptureReader {
             if focusBelongs { packet.focusedField = field(focus, window: window) }
         } else { packet.windowMembershipStatus = "focusUnavailable" }
         let originalField = packet.focusedField
+        let searchOutsideSelection = focusBelongs && packet.focusedField?.protectedContent != true &&
+            !(packet.focusedField.map { isEditableTextField($0) && $0.selection.status == "selected" } ?? false)
         var pending: [(AXUIElement, Int, String?)] = [(window, 0, nil)], visited: [AXUIElement] = []
+        // Selection may belong to a read-only webpage/PDF node instead of the
+        // keyboard-focused text editor. Search only a bounded number of nodes;
+        // never infer a selection from a screenshot or clipboard contents.
+        var externalCandidates: [(node: AXUIElement, text: String, role: String)] = []
+        var selectionReads = 0
         var bytes = 0
         while !pending.isEmpty {
             try cancellation.check()
@@ -215,6 +222,20 @@ struct ContextAXCaptureReader {
             let raw = protected ? nil : text(node, kAXValueAttribute)
             let id = String(nodes.count)
             let signature = signature(node, protected: protected)
+            if searchOutsideSelection, !protected, selectionReads < 48, access.uptime < deadline,
+               ["AXWebArea", "AXStaticText", "AXText", "AXDocument", "AXPDFDocument", "AXTextArea", "AXTextField"].contains(signature.role),
+               !(focus.map { CFEqual($0, node) } ?? false) {
+                selectionReads += 1
+                if let selected = text(node, kAXSelectedTextAttribute), !selected.isEmpty {
+                    // A range, if available, must agree with the selected text.
+                    let range = selection(node)
+                    if range == nil || ContextTextFormatting.selection(
+                        value: text(node, kAXValueAttribute), selected: selected, range: range, protected: false
+                    ).status == "selected" {
+                        externalCandidates.append((node, selected, signature.role))
+                    }
+                }
+            }
             let value = ContextText(status: protected ? "protected" : raw == nil ? "unavailable" : "available",
                                     text: raw.map { String($0.prefix(2000)) }, startUTF16: raw == nil ? nil : 0,
                                     truncated: (raw?.count ?? 0) > 2000)
@@ -250,7 +271,34 @@ struct ContextAXCaptureReader {
             }
             current.snapshotLocalID = localID; packet.focusedField = current
         }
-        packet.axStatus = packet.truncated || packet.focusedField == nil ? "partial" : "captured"
+        if let field = packet.focusedField, !field.protectedContent,
+           !isEditableTextField(field), let focus,
+           ["selected", "unavailable"].contains(field.selection.status),
+           let selected = text(focus, kAXSelectedTextAttribute), !selected.isEmpty,
+           text(focus, kAXSelectedTextAttribute) == selected {
+            // Some read-only web/PDF views expose AXSelectedText but no range.
+            // Inconsistent or invalid ranges still refuse rather than falling back.
+            packet.outsideSelection = .init(text: String(selected.prefix(6000)), role: field.signature.role,
+                                            partial: selected.count > 6000)
+            packet.focusedField = nil
+        } else if let focus, focusBelongs, packet.focusedField?.protectedContent != true,
+                  packet.focusedField?.selection.status != "selected", externalCandidates.count == 1 {
+            let candidate = externalCandidates[0]
+            // Re-read on the original AX node after the entire traversal. If
+            // selection changed, fail closed rather than sending stale text.
+            if text(candidate.node, kAXSelectedTextAttribute) == candidate.text,
+               membership(candidate.node, window: window).belongs,
+               (isDescendant(candidate.node, of: focus) || isDescendant(focus, of: candidate.node)) {
+                packet.outsideSelection = .init(text: String(candidate.text.prefix(6000)),
+                                                role: candidate.role, partial: candidate.text.count > 6000)
+                packet.focusedField = nil
+            }
+        }
+        if let field = packet.focusedField, !isEditableTextField(field) { packet.focusedField = nil }
+        if externalCandidates.count > 1 {
+            packet.warnings.append("Multiple selection owners exposed by Accessibility; selection omitted.")
+        }
+        packet.axStatus = packet.truncated || (packet.focusedField == nil && packet.outsideSelection == nil) ? "partial" : "captured"
         if focus == nil { packet.warnings.append("Focused element unavailable (\(packet.focusQueryStatus)); selected text was not captured.") }
         else if !focusBelongs { packet.warnings.append("Focused element's AX window membership is unverified (\(packet.windowMembershipStatus)); selected text was not captured.") }
         if let field = packet.focusedField, !field.protectedContent, field.text.text == nil && field.selection.status == "unavailable" {
@@ -289,10 +337,47 @@ struct ContextAXCaptureReader {
         let selected = protected ? nil : text(node, kAXSelectedTextAttribute)
         var surrounding = ContextTextFormatting.surrounding(value, range: range, protected: protected)
         if value == nil && !protected { surrounding.status = valueRead.error == .success ? "nonTextValue" : status(valueRead.error) }
+        var capturedSelection = ContextTextFormatting.selection(value: value, selected: selected, range: range, protected: protected)
+        // Some editors publish AXSelectedText but no selected range. We can
+        // infer the range only if a complete AXValue contains one exact match;
+        // repeated text remains ambiguous rather than choosing the first hit.
+        if !protected, range == nil, capturedSelection.status == "unavailable",
+           let value, let selected, !selected.isEmpty,
+           let match = value.range(of: selected),
+           value.range(of: selected, range: match.upperBound..<value.endIndex) == nil {
+            capturedSelection = ContextTextFormatting.selection(
+                value: value, selected: selected, range: NSRange(match, in: value), protected: false)
+        }
         return .init(signature: signature(node, protected: protected), ancestors: ancestors, protectedContent: protected,
-                     text: surrounding, selection: ContextTextFormatting.selection(value: value, selected: selected, range: range, protected: protected),
+                     text: surrounding, selection: capturedSelection,
                      valueSettable: protected ? nil : settable(node, kAXValueAttribute),
                      selectionTextSettable: protected ? nil : settable(node, kAXSelectedTextAttribute))
+    }
+
+    private func isEditableTextField(_ field: ContextFocusedField) -> Bool {
+        guard !field.protectedContent else { return true }
+        let role = field.signature.role
+        if ["AXWebArea", "AXStaticText", "AXText", "AXDocument", "AXPDFDocument", "AXGroup", "AXWindow"].contains(role) {
+            return false
+        }
+        guard ["AXTextArea", "AXTextField", "AXSearchField", "AXComboBox", "AXTextView"].contains(role) else {
+            return field.valueSettable == true || field.selectionTextSettable == true
+        }
+        // An explicit read-only signal outweighs a role that looks editable.
+        return field.valueSettable != false || field.selectionTextSettable != false
+    }
+
+    private func isDescendant(_ node: AXUIElement, of ancestor: AXUIElement) -> Bool {
+        var current = node
+        var visited: [AXUIElement] = []
+        for _ in 0..<16 {
+            if CFEqual(current, ancestor) { return true }
+            if visited.contains(where: { CFEqual($0, current) }) { return false }
+            visited.append(current)
+            guard let parent = element(attribute(current, kAXParentAttribute).value) else { return false }
+            current = parent
+        }
+        return false
     }
     private func membership(_ node: AXUIElement, window: AXUIElement) -> (belongs: Bool, status: String) {
         let read = attribute(node, kAXWindowAttribute)

@@ -48,6 +48,7 @@ private final class FixtureContextAXAccess: ContextAXAccess {
     let window = AXUIElementCreateApplication(4201)
     let editor = AXUIElementCreateApplication(4202)
     let otherWindow = AXUIElementCreateApplication(4203)
+    let selectedDocumentText = AXUIElementCreateApplication(4204)
     var isTrusted = true
     var uptime: TimeInterval = 0
     var processAlive = true
@@ -64,6 +65,8 @@ private final class FixtureContextAXAccess: ContextAXAccess {
     var missingWindowRelationship = false
     var missingParentRelationship = false
     var protectedField = false
+    var editorRole = "AXTextArea"
+    var nestedReadOnlySelection = false
     var partialTree = false
     var changeSelection = false
     var selectionAvailable = true
@@ -124,20 +127,34 @@ private final class FixtureContextAXAccess: ContextAXAccess {
         }
         if CFEqual(node, editor) {
             switch name {
-            case kAXRoleAttribute: return available((protectedField ? "AXSecureTextField" : "AXTextArea") as CFString)
+            case kAXRoleAttribute: return available((protectedField ? "AXSecureTextField" : nestedReadOnlySelection ? "AXWebArea" : editorRole) as CFString)
             case kAXPlaceholderValueAttribute: return available("Ask Google" as CFString)
             case kAXWindowAttribute: return missingWindowRelationship ? (nil, .noValue) : available(foreignMembership ? otherWindow : window)
             case kAXParentAttribute: return missingParentRelationship ? (nil, .noValue) : available(window)
             case kAXValueAttribute: editorTextReads += 1; return available(value as CFString)
+            case kAXChildrenAttribute: return nestedReadOnlySelection ? available([selectedDocumentText] as CFArray) : (nil, .attributeUnsupported)
             case kAXSelectedTextAttribute:
                 editorTextReads += 1
+                if nestedReadOnlySelection { return (nil, .noValue) }
                 guard selectedTextAvailable else { return (nil, .noValue) }
                 return available((changeSelection && selectionReads > 1 ? "Context" : selectedText) as CFString)
             case kAXSelectedTextRangeAttribute:
                 selectionReads += 1
+                if nestedReadOnlySelection { return (nil, .noValue) }
                 guard selectionAvailable else { return (nil, .noValue) }
                 var selectedRange = changeSelection && selectionReads > 1 ? CFRange(location: 0, length: 7) : CFRange(location: range.location, length: range.length)
                 return available(AXValueCreate(.cfRange, &selectedRange)!)
+            default: return (nil, .attributeUnsupported)
+            }
+        }
+        if CFEqual(node, selectedDocumentText), nestedReadOnlySelection {
+            switch name {
+            case kAXRoleAttribute: return available("AXStaticText" as CFString)
+            case kAXValueAttribute: return available("Deep quote" as CFString)
+            case kAXSelectedTextAttribute: return available("Deep quote" as CFString)
+            case kAXWindowAttribute: return available(window)
+            case kAXParentAttribute: return available(editor)
+            case kAXChildrenAttribute: return available([] as CFArray)
             default: return (nil, .attributeUnsupported)
             }
         }
@@ -163,7 +180,7 @@ final class WindowContextTests: XCTestCase {
     private func contents(_ root: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
     }
-    func testCanonicalPacketAgreesWithWireSavedEvidenceAndPreviewWithoutImageUpload() async throws {
+    func testCanonicalPacketAgreesWithWireSavedEvidenceAndUsesWindowImagePath() async throws {
         let root = try directory(), store = AttachmentStore(root: root)
         let attachment = try await store.stageContext(invocationSource(), invokedAt: Date(timeIntervalSince1970: 20), capturer: FixedInvocationCapture())
         let packet = try XCTUnwrap(attachment.context)
@@ -175,8 +192,11 @@ final class WindowContextTests: XCTestCase {
         let text = try XCTUnwrap(wire[0]["text"].string)
         let metadata = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
         XCTAssertEqual(metadata.array[0]["context"], saved)
-        XCTAssertEqual(saved["live"], .bool(false)); XCTAssertEqual(saved["actionAuthority"], .bool(false))
-        XCTAssertEqual(saved["invokedAt"].string, "1970-01-01T00:00:20.000Z")
+        XCTAssertEqual(saved["app"]["bundle"].string, "fixture.app")
+        XCTAssertEqual(saved["app"]["pid"], .integer(42))
+        XCTAssertEqual(saved["app"]["windowId"], .null, "Fixture had no exact window target")
+        XCTAssertEqual(saved["live"], .null); XCTAssertEqual(saved["actionAuthority"], .null)
+        XCTAssertEqual(saved["invokedAt"], .null)
         let restored = try JSONDecoder().decode([CodexAttachment].self, from: Data(text.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
         XCTAssertEqual(restored.first?.id, attachment.id)
         XCTAssertEqual(restored.first?.context?.json, packet.json)
@@ -185,7 +205,13 @@ final class WindowContextTests: XCTestCase {
         XCTAssertEqual(diagnostics["focusQueryStatus"].string, "available")
         XCTAssertEqual(saved["focusQueryStatus"], .null)
         XCTAssertEqual(saved["durationMS"], .null)
-        XCTAssertEqual(saved["focusedField"]["field"]["selection"]["text"].string, "selection")
+        XCTAssertEqual(saved["focusedField"]["selected"].string, "selection")
+        XCTAssertEqual(saved["focusedField"]["id"].string, "fixture.editor")
+        XCTAssertEqual(saved["focusedField"]["text"].string, "Original selection")
+        XCTAssertEqual(saved["focusedField"]["partial"], .null)
+        XCTAssertEqual(saved["screenshot"]["scope"].string, "window")
+        XCTAssertEqual(saved["screenshot"]["path"].string, packet.screenshotPath)
+        XCTAssertEqual(saved["screenshot"]["pixels"].array, [.integer(800), .integer(600)])
         for path in [attachment.path, try XCTUnwrap(packet.screenshotPath), diagnosticsPath] {
             XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int, 0o600)
         }
@@ -201,29 +227,83 @@ final class WindowContextTests: XCTestCase {
             valueSettable: true, selectionTextSettable: true)
         packet.compactAX = "unrelated tabs and suggestions"; packet.screenshotWindowID = 370
         packet.invocationWindowTitle = "Quartz title"; packet.snapshotPath = "/snapshot.json"
-        let json = packet.json, field = json["focusedField"]["field"]
-        XCTAssertEqual(json["schemaVersion"], .integer(3))
+        let json = packet.json, field = json["focusedField"]
+        XCTAssertEqual(json["schemaVersion"], .null)
         for key in ["snapshotLocalID", "valueSettable", "selectionTextSettable"] { XCTAssertEqual(field[key], .null) }
-        XCTAssertEqual(field["signature"]["label"], .null)
-        XCTAssertEqual(field["ancestors"].array.count, 1)
-        XCTAssertEqual(field["ancestors"].array.first?["label"].string, "Reply composer")
-        XCTAssertEqual(field["selection"]["text"].string, "b")
-        XCTAssertEqual(field["text"]["text"].string, "abc")
-        XCTAssertEqual(json["ax"]["excerpt"], .null)
-        XCTAssertEqual(json["screenshot"]["windowID"], .null)
-        XCTAssertEqual(json["screenshot"]["window"], .null)
+        XCTAssertEqual(field["name"], .null)
+        XCTAssertEqual(field["id"].string, "editor")
+        XCTAssertEqual(field["within"], .null)
+        XCTAssertEqual(field["selected"].string, "b")
+        XCTAssertEqual(field["text"].string, "abc")
+        XCTAssertEqual(json["ax"], .null)
+        XCTAssertEqual(json["screenshot"], .null)
         XCTAssertEqual(json["snapshotPath"], .null)
         let raw = try JSONDecoder().decode(CodexJSON.self, from: JSONEncoder().encode(packet))
         XCTAssertEqual(raw["compactAX"].string, packet.compactAX)
         XCTAssertEqual(raw["focusedField"]["valueSettable"], .bool(true))
         packet.focusedField?.ancestors = [.init(role: "AXGroup")]
-        XCTAssertEqual(packet.json["focusedField"]["field"]["ancestors"], .null)
+        XCTAssertEqual(packet.json["focusedField"]["within"], .null)
+        packet.focusedField?.signature.identifier = nil
+        packet.focusedField?.ancestors = [.init(role: "AXGroup", label: "Reply"),
+                                          .init(role: "AXGroup", label: "Compose")]
+        XCTAssertEqual(packet.json["focusedField"]["within"].string, "Compose > Reply")
         // Version-2 model metadata remains readable and projects to the slim contract.
         var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(packet.evidence)) as? [String: Any])
         legacy["schemaVersion"] = 2; legacy["snapshotPath"] = "/old/snapshot.json"
         var ax = try XCTUnwrap(legacy["ax"] as? [String: Any]); ax["excerpt"] = "old tree"; legacy["ax"] = ax
         let restored = try JSONDecoder().decode(WindowContextEvidence.self, from: JSONSerialization.data(withJSONObject: legacy)).packet
         XCTAssertEqual(restored.json, packet.json)
+    }
+
+    func testCompactContextOmitsFalseAndUnavailableFieldsAndPreservesCaret() throws {
+        var packet = WindowContextPacket(source: invocationSource(), invokedAt: Date())
+        packet.focusedField = .init(signature: .init(role: "AXTextArea", label: "Note body"),
+            text: .init(status: "available", text: "Hello world", startUTF16: 0),
+            selection: .init(status: "caret", startUTF16: 6, lengthUTF16: 0, text: ""))
+        let json = packet.json, field = json["focusedField"]
+        XCTAssertEqual(field["name"].string, "Note body")
+        XCTAssertEqual(field["caret"], .integer(6))
+        XCTAssertEqual(field["selected"], .null)
+        XCTAssertEqual(field["partial"], .null)
+        XCTAssertEqual(json["selection"], .null)
+        let compact = try JSONDecoder().decode(ScreenContextModel.self, from: JSONEncoder().encode(json))
+        XCTAssertEqual(compact.displayPacket.json, json)
+        packet.focusedField?.text = .init(status: "available", text: "Hello", startUTF16: 0, truncated: true,
+                                         afterText: "world", afterStartUTF16: 8000)
+        XCTAssertEqual(packet.json["focusedField"]["partial"], .bool(true))
+        XCTAssertEqual(packet.json["focusedField"]["text"].string, "Helloworld")
+    }
+
+    func testOutsideSelectionExcludesFocusedFieldAndProtectedContent() throws {
+        var packet = WindowContextPacket(source: invocationSource(), invokedAt: Date())
+        packet.focusedField = .init(signature: .init(role: "AXTextArea", identifier: "other-editor"),
+            text: .init(status: "available", text: "Some draft"),
+            selection: .init(status: "caret", startUTF16: 2, lengthUTF16: 0))
+        packet.outsideSelection = .init(text: "Read-only PDF passage", role: "AXPDFDocument")
+        let json = packet.json
+        XCTAssertEqual(json["focusedField"], .null)
+        XCTAssertEqual(json["selection"]["text"].string, "Read-only PDF passage")
+        XCTAssertEqual(json["selection"]["role"].string, "AXPDFDocument")
+        XCTAssertEqual(json["selection"]["partial"], .null)
+        let compact = try JSONDecoder().decode(ScreenContextModel.self, from: JSONEncoder().encode(json))
+        XCTAssertEqual(compact.displayPacket.json, json)
+        packet.outsideSelection = nil
+        packet.focusedField?.protectedContent = true
+        XCTAssertEqual(packet.json["focusedField"], .null)
+        XCTAssertEqual(packet.json["selection"], .null)
+        XCTAssertEqual(packet.json["app"]["bundle"].string, "fixture.app")
+    }
+
+    func testExactWindowIdentityIsIncludedButInvalidatedOnWindowSwitch() {
+        let target = SceneTarget(processID: 42, processLaunchedAt: Date(timeIntervalSince1970: 10),
+            bundleID: "fixture.app", application: "Fixture", windowID: 370,
+            title: "Original", bounds: .init(x: 0, y: 0, width: 800, height: 600))
+        let source = WindowContextSource(application: "Fixture", bundleID: "fixture.app",
+            processID: 42, launchedAt: target.processLaunchedAt, screenshotTarget: target)
+        var packet = WindowContextPacket(source: source, invokedAt: Date())
+        XCTAssertEqual(packet.json["app"]["windowId"], .integer(370))
+        packet.invocationWindowStatus = "changed"
+        XCTAssertEqual(packet.json["app"]["windowId"], .null)
     }
 
     func testSelectionBeyondPrefixPreservesOffsetsAndBothContextSides() {
@@ -264,11 +344,11 @@ final class WindowContextTests: XCTestCase {
                                          launchedAt: Date(timeIntervalSince1970: 10), screenshotTarget: target)
         let denied = WindowContextPacket(source: source, invokedAt: Date())
         XCTAssertNil(denied.windowTitle); XCTAssertEqual(denied.screenshotWindowID, 1)
-        XCTAssertEqual(denied.json["window"]["status"].string, "unavailable")
-        XCTAssertEqual(denied.json["screenshot"]["window"], .null)
+        XCTAssertEqual(denied.json["app"]["windowId"], .integer(1))
+        XCTAssertEqual(denied.json["screenshot"], .null)
         XCTAssertEqual(denied.invocationWindowTitle, "Original")
         XCTAssertEqual(denied.screenshotWindowAssociation, "unverified")
-        XCTAssertEqual(denied.json["source"]["screenshotTarget"], .null, "Internal acquisition target is not a model action handle")
+        XCTAssertEqual(denied.json["source"], .null, "Internal acquisition source is not a model action handle")
     }
 
     private func readAX(_ fixture: FixtureContextAXAccess, cancellation: ContextCancellation = .init()) throws -> WindowContextCapture {
@@ -288,6 +368,31 @@ final class WindowContextTests: XCTestCase {
         XCTAssertEqual(packet.windowMembershipStatus, "windowAttribute")
         XCTAssertGreaterThan(fixture.focusReads, 1)
         XCTAssertFalse(capture.nodes.isEmpty)
+    }
+    func testAXReaderCapturesReadOnlyExternalSelectionWithoutFocusedField() throws {
+        let fixture = FixtureContextAXAccess()
+        fixture.editorRole = "AXWebArea"
+        let packet = try readAX(fixture).packet
+        XCTAssertEqual(packet.outsideSelection?.role, "AXWebArea")
+        XCTAssertEqual(packet.outsideSelection?.text, "replace these words.")
+        XCTAssertNil(packet.focusedField)
+        XCTAssertEqual(packet.json["focusedField"], .null)
+        XCTAssertEqual(packet.json["selection"]["text"].string, "replace these words.")
+        let denied = FixtureContextAXAccess()
+        denied.focusAvailable = false
+        denied.editorRole = "AXWebArea"
+        let missing = try readAX(denied).packet
+        XCTAssertNil(missing.outsideSelection, "A stale text selection without focus must not be attributed to the user")
+    }
+    func testAXReaderFindsSelectionInFocusedDocumentDescendant() throws {
+        let fixture = FixtureContextAXAccess()
+        fixture.nestedReadOnlySelection = true
+        let packet = try readAX(fixture).packet
+        XCTAssertEqual(packet.outsideSelection?.role, "AXStaticText")
+        XCTAssertEqual(packet.outsideSelection?.text, "Deep quote")
+        XCTAssertNil(packet.focusedField)
+        XCTAssertEqual(packet.json["selection"]["text"].string, "Deep quote")
+        XCTAssertEqual(packet.json["focusedField"], .null)
     }
     func testAXReaderRejectsActualInvocationWindowSwitchBeforeOrDuringAcquisition() throws {
         let before = FixtureContextAXAccess(); before.quartzStates = ["changed"]
@@ -320,10 +425,12 @@ final class WindowContextTests: XCTestCase {
         let packet = try readAX(fixture).packet
         XCTAssertEqual(packet.axStatus, "partial"); XCTAssertNil(packet.focusedField)
         XCTAssertTrue(packet.warnings.contains { $0.contains("selected text was not captured") })
-        XCTAssertEqual(packet.json["focusedField"]["status"].string, "unavailable")
-        XCTAssertTrue(packet.json["focusedField"]["reason"].string?.contains("noValue") == true)
+        XCTAssertEqual(packet.json["focusedField"], .null)
         let restored = try JSONDecoder().decode(WindowContextEvidence.self, from: JSONEncoder().encode(packet.evidence)).packet
-        XCTAssertEqual(restored.json, packet.json)
+        XCTAssertEqual(restored.json["app"]["bundle"], packet.json["app"]["bundle"])
+        XCTAssertEqual(restored.json["app"]["pid"], packet.json["app"]["pid"])
+        XCTAssertEqual(restored.json["app"]["windowId"], .null,
+                       "Historical evidence lacks an exact window binding and must not invent one")
         XCTAssertEqual(fixture.waits, 0, "Unsupported opt-in must not add a materialization delay")
     }
     func testAXReaderRequestsModernAccessibilityAndWaitsForLazyFocusWithinBudget() throws {
@@ -381,6 +488,21 @@ final class WindowContextTests: XCTestCase {
         let readable = try XCTUnwrap(readAX(unavailable).packet.focusedField)
         XCTAssertEqual(readable.text.text, unavailable.value); XCTAssertEqual(readable.selection.status, "unavailable")
         XCTAssertNil(readable.selection.text)
+    }
+    func testAXReaderRecoversUniqueSelectionWithoutRangeButRejectsAmbiguousText() throws {
+        let unique = FixtureContextAXAccess()
+        unique.selectionAvailable = false
+        let field = try XCTUnwrap(readAX(unique).packet.focusedField)
+        XCTAssertEqual(field.selection.status, "selected")
+        XCTAssertEqual(field.selection.text, "replace these words.")
+        XCTAssertEqual(field.selection.startUTF16, 15)
+        let repeated = FixtureContextAXAccess()
+        repeated.selectionAvailable = false
+        repeated.value = "abc abc"
+        repeated.selectedText = "abc"
+        let ambiguous = try XCTUnwrap(readAX(repeated).packet.focusedField)
+        XCTAssertEqual(ambiguous.selection.status, "unavailable")
+        XCTAssertNil(ambiguous.selection.text)
     }
     func testLegacyContextAttachmentStillDecodesAndNewMetadataRestoresTimelineContext() async throws {
         let root = try directory(), store = AttachmentStore(root: root)
