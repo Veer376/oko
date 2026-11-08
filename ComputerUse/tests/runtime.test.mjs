@@ -107,7 +107,7 @@ test('native facade methods, raw computer, images and emit suppression', async (
   assert.equal(
     text(
       await runtime.execute(
-        'nodeRepl.write(typeof cua.getBrowser);nodeRepl.write(cua.computer.target)',
+        'nodeRepl.write(typeof cua.browser);nodeRepl.write(cua.computer.target)',
       ),
     ),
     'undefined\nmac',
@@ -334,7 +334,10 @@ test('overlapping cells reject as busy and documentation replay deduplicates per
     result.content[0].text,
     /type AppSelector = string \| \{ pid: number; windowId: number \}/,
   );
-  assert.match(result.content[0].text, /## Optional browser controls/);
+  assert.doesNotMatch(
+    result.content[0].text,
+    /## Optional browser controls|cua\.browser|getBrowser\(/,
+  );
   const replay = await runtime.execute('await cua.rewriteDocumentation(); nodeRepl.write(marker)');
   assert.deepEqual(replay.content, [result.content[0], { type: 'text', text: '42' }]);
   assert.deepEqual(calls, []);

@@ -2,12 +2,7 @@
 
 A native macOS computer-use MCP service built around the upstream **CuaDriver**, maintained inside the Mac Voice Companion repository under `ComputerUse/`. The service remains a **separate process** from the Swift application. It provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
 
-**Installed production scope:** Native macOS unless the explicitly configured
-Playwright Extension token flow is installed. The browser integration is under
-qualification in the playwright-current-tab worktree; see
-../docs/BROWSER_SETTINGS_TOKEN.md. It uses the pinned official
-@playwright/mcp@0.0.84 provider with macOS Keychain, not OpenSky or a custom
-relay. An unconfigured installation continues using native CUA.
+**Installed production scope:** Native macOS computer use and screen context.
 
 ## Architecture
 
@@ -99,77 +94,6 @@ python3 scripts/diagnostics.py --directory "$HOME/Library/Application Support/Co
 No raw text, credentials, screenshots or evaluated JavaScript are included in normal metadata events. The diagnostic recorder must not change authorization, execution or cleanup outcomes.
 
 ## Quality gates
-
-### Experimental official Playwright browser bridge (source-only, opt-in)
-
-The JS evaluator now has a **single agent-facing API** for native and browser
-operations. Native CUA remains the default: `await cua.getApp(name)`. Optional
-browser actions use `cua.browser` through the same `cua_repl_js` tool:
-
-```js
-nodeRepl.write(await cua.browser.tabs({ action: 'list' }));
-await cua.browser.navigate('https://example.com');
-nodeRepl.write(await cua.browser.snapshot());
-await cua.browser.type('#search', 'example');
-await cua.browser.click('button[type=submit]');
-nodeRepl.write(await cua.browser.snapshot()); // independent observation
-```
-
-**Default safety boundary:** In `isolated` mode this is a disposable **Chrome
-profile owned by official Playwright MCP 0.0.84**, not the person's Chrome
-account or current tab. The browser API fails closed unless a tested CLI is
-explicitly configured. The
-source-only development bootstrap accepts
-`COMPANION_OFFICIAL_PLAYWRIGHT_CLI=/absolute/path/to/@playwright/mcp/cli.js`
-and `COMPANION_OFFICIAL_PLAYWRIGHT_MODE=isolated`. It verifies that the
-adjacent manifest is `@playwright/mcp@0.0.84`; it never invokes floating
-`npx@latest`. The installed signed runtime and
-`CompanionComputerUse/installed/upstream/connection.json` **do not enable
-this feature**. No native-driver identity or TCC permissions are modified.
-No everyday Chrome attachment, CDP access to a personal profile, background
-extension mode or borrowed-tab closure is available through this default path.
-
-The new `cua.browser.currentTab()` is also available in **source-only,
-test-profile-scoped `paired_test` mode**. It prefers the immutable Chrome
-document captured at Companion's voice shortcut, carried over the trusted
-host-control channel and revoked when the turn ends. Without that record it
-reads the presently focused Chrome document through a bounded native AX
-helper. The experimental extension must be approved separately in its
-dedicated local scratch profile. Native CUA remains the default. Tab selection
-and creation are disabled in paired mode; ordinary tab enumeration reveals
-only the invocation tab, not the extension's full browser tab catalogue.
-This does **not** imply that signed Companion or the user's normal Chrome
-profile have been paired or granted access.
-See [implementation, test evidence and open release gates](../docs/BROWSER_CURRENT_TAB_INTEGRATION.md).
-
-This adapter owns exactly one official MCP worker per CUA connection. The
-existing turn/lease/generation admission fence serializes browser and native
-operations. Stop/reset retires the worker and makes late responses unavailable;
-an already delivered effect must still be treated as potentially uncertain.
-Playwright diagnostic artifacts go to a private temporary directory removed
-when the worker retires. Input is limited to strict supported methods
-(`tabs:list/select/new`, `navigate`, `snapshot`, `click`, `type`);
-HTTP(S) URLs only. A returned success is an MCP **delivery receipt**, not
-independent proof that a requested page effect occurred.
-
-Run the real-browser source acceptance using a disposable local fixture and
-the pinned CLI:
-
-```sh
-npm run build
-COMPANION_PLAYWRIGHT_TEST_CLI=/absolute/path/to/@playwright/mcp/cli.js \
-  node --test --test-timeout=25000 tests/official-playwright.test.mjs
-```
-
-Before signed release: vendor/verify a redistributable published Playwright
-release, update the frozen installer manifest, verify current-tab attachment
-and exact user approval using a released extension, prove background behavior,
-test Stop/Force Stop and reconnection in the signed GUI, then obtain explicit
-approval to enable Chrome pairing. `--no-tab-group` and `--background`
-remain unavailable in the published 0.0.84 CLI, so neither is silently assumed.
-See [the official extension QA report](../docs/OFFICIAL_PLAYWRIGHT_EXTENSION_QA_2026-11-07.md)
-for verified real-browser results, the official upstream no-tab-group trial,
-and the reproducible background-click limitation.
 
 - `npm run format` / `npm run format:check`: deterministic formatting of owned JavaScript, TypeScript, JSON, and Markdown.
 - `npm run lint`: TypeScript lint rules; `npm run typecheck`: static types.

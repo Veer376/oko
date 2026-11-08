@@ -226,31 +226,6 @@ def environment(profile, inherited, boot):
         env["COMPANION_CUA_DIAGNOSTIC_CHECKPOINT"] = "1"
     if "upstreamSocket" in profile:
         env["COMPANION_CUA_UPSTREAM_SOCKET"] = profile["upstreamSocket"]
-    # Explicit in-app Browser settings are the only source of pairing
-    # authority. No browser token or executable path is accepted from a
-    # release profile, and nothing secret is written back to connection.json.
-    mode = inherited.get("COMPANION_OFFICIAL_PLAYWRIGHT_MODE")
-    profile_name = inherited.get("COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME")
-    token = inherited.get("COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN")
-    if mode is not None or profile_name is not None or token is not None:
-        invalid_token = token is not None and (
-            not isinstance(token, str) or not token
-            or len(token.encode("utf-8")) > 512
-            or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in token)
-        )
-        if mode != "extension" or profile_name != "Default" or invalid_token:
-            raise BootstrapFailure("Invalid Playwright extension pairing configuration")
-        relative = "node_modules/@playwright/mcp/cli.js"
-        cli = Path(profile["runtime"]) / relative
-        if relative not in profile["files"] or not cli.is_file():
-            raise BootstrapFailure("Pinned Playwright MCP is missing from this release")
-        env["COMPANION_OFFICIAL_PLAYWRIGHT_CLI"] = str(cli)
-        env["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"] = "extension"
-        env["COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME"] = profile_name
-        # No token means the official extension must show its user-controlled
-        # "Allow & select" tab-approval dialog. Never invent a token.
-        if token is not None:
-            env["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"] = token
     return env
 
 

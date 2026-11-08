@@ -70,18 +70,6 @@ const cua={computer:Object.freeze(computer),
   async getApp(app){if(typeof app!=='string'){strict(app,['pid','windowId']);if(!Number.isSafeInteger(app?.pid)||app.pid<1||!Number.isSafeInteger(app?.windowId)||app.windowId<1)throw new Error('Exact app target requires positive pid and windowId');}else if(!app.trim())throw new Error('App target must be a nonempty string');const s=await rpc('get_app_state',{app,disableDiff:true,includeScreenshot:false});write(s.text);return bound(s.targetHandle??s.app??app);},
   async rewriteDocumentation(){if(docsEmitted)return;docsEmitted=true;write(${JSON.stringify(nativeDocumentation)});}
 };
-// The native and official browser routes share the exact same REPL turn,
-// admission owner, generation and Stop fence. Browser support is explicitly
-// opt-in and fails closed when no official Playwright process is configured.
-const browserAPI={
-  currentTab:trackMethod(()=>rpc('browser_current_tab',{})),
-  tabs:trackMethod(options=>{const o=strict(options,['action','index','url']);if(!['list','select','new'].includes(o.action))throw failure('Use tabs({action:"list"|"select"|"new"})');return rpc('browser_tabs',o);}),
-  snapshot:trackMethod(()=>rpc('browser_snapshot',{})),
-  navigate:trackMethod(url=>rpc('browser_navigate',{url})),
-  click:trackMethod((target,element)=>rpc('browser_click',{target,...(element===undefined?{}:{element})})),
-  type:trackMethod((target,text,element)=>rpc('browser_type',{target,text,...(element===undefined?{}:{element})})),
-};
-cua.browser=Object.freeze(browserAPI);
 cua.initialize=cua.getState;
 globalThis.cua=trackedAPI(cua);
 globalThis.nodeRepl=Object.freeze({write,emitImage:trackMethod(emitImage)});

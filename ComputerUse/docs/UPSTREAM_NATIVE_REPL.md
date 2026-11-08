@@ -42,7 +42,7 @@ App selectors match names, bundle IDs, and paths literally first. If there is no
 
 Observations currently request full trees even when diffing is allowed. Upstream diffs omit unchanged rows, so full observations preserve a complete row map until incremental merging is implemented. No performance parity is claimed.
 
-Mapped: inventory, exact AX/image observations, clicks, setValue, typeText, shortcuts/keys, integer page scroll and supported secondary AX actions. Input requests background delivery with no implicit foreground retry. Paste, hold/chord click, drag and fractional page scroll refuse explicitly. Browser methods retain the existing separately configured Playwright provider.
+Mapped: inventory, exact AX/image observations, clicks, setValue, typeText, shortcuts/keys, integer page scroll and supported secondary AX actions. Input requests background delivery with no implicit foreground retry. Paste, hold/chord click, drag and fractional page scroll refuse explicitly. No browser-specific agent API is exposed in this release.
 
 ## Stop and recovery
 

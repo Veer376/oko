@@ -43,7 +43,7 @@ Cua owns its driver sessions, cancellation/deadlines and cleanup. Companion curr
 
 ## Agreed integration direction
 
-Retain the persistent `cua_repl_js` evaluator as one agent-facing JavaScript interface over supported services. Native application objects use CuaDriver operations. The initial proposal to use Driver browser operations is superseded by the user-approved paired extension/Playwright path after the existing-profile attachment refusals; see the [browser implementation checkpoint](PAIRED_BROWSER_IMPLEMENTATION_2026-10-27.md). Future Space discovery/lifecycle and Teleport remain planned integrations with the upstream Cua SDK and required Spaces runtime. This is an integration of supported surfaces, not a reconstruction of the platform or a persistence wrapper around fresh `run_script` calls. The services retain separate owners underneath the interface.
+Retain the persistent `cua_repl_js` evaluator as the agent-facing JavaScript interface for native CuaDriver operations. Browser-specific interfaces have been removed from this launch branch and preserved in separate archival branches. Future Space discovery/lifecycle and Teleport remain research rather than installed functionality.
 
 An automation session tracks task control, cursor and cleanup; it is distinct from a Space, which identifies a computer environment. A future session object may expose application/browser binding within an explicitly selected local or Space target. Exact JavaScript names are undecided. Ending a session does not imply deleting its Space. Bindings belong to their computer, connection generation and session; reconnects and Teleport destinations require fresh bindings. Application-following and explicitly pinned-window behavior remain distinct.
 
@@ -107,4 +107,4 @@ A separate source browser adapter shares the native session and exposes exact-wi
 
 Native-only backend checkpoint: `fdaa6f1b8f5a721e0266a29635e9c47651c984db` in `/Users/aryaveer/Projects/companion-computer-use`. Browser changes remain uncommitted.
 
-Later installed browser trial: the native executor remains official CuaDriver; the paired Companion Browser extension supplies existing/current-tab Playwright access. Runtime `a444f26409b3709fc2a1` is now selected. [Current browser implementation and qualification](PAIRED_BROWSER_IMPLEMENTATION_2026-10-27.md) supersedes the earlier browser-absent installation status above and records the remaining workflow/release gaps.
+The later browser trial and its evidence are preserved in the archival browser branches, not in this native-only launch branch.

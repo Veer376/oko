@@ -1,9 +1,7 @@
 import { Socket } from 'node:net';
-import { createHash } from 'node:crypto';
 import { fstatSync } from 'node:fs';
 import { StringDecoder } from 'node:string_decoder';
 import { z } from 'zod';
-import { trustedInvocationSchema } from '../browser/trusted-invocation.js';
 import type { HostAuthority } from './host-authority.js';
 
 const id = { id: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER) };
@@ -14,7 +12,6 @@ const requestSchema = z.discriminatedUnion('method', [
       method: z.literal('begin'),
       turnId: z.string().trim().min(1).max(128),
       ttlMs: z.number().int().min(1).max(3600000),
-      browserInvocation: trustedInvocationSchema.optional(),
     })
     .strict(),
   z
@@ -116,9 +113,7 @@ export function attachHostChannel(
         lost('protocol_error');
         break;
       }
-      // Idempotency requires exact request equality, but the host-only
-      // browser snapshot may contain a private URL. Retain only a digest.
-      const key = createHash('sha256').update(JSON.stringify(request)).digest('hex'),
+      const key = JSON.stringify(request),
         cached = receipts.get(request.id);
       let result: Promise<unknown>;
       if (cached) {
@@ -138,7 +133,7 @@ export function attachHostChannel(
         try {
           const value =
             request.method === 'begin'
-              ? authority.begin(request.turnId, request.ttlMs, request.browserInvocation)
+              ? authority.begin(request.turnId, request.ttlMs)
               : request.method === 'end'
                 ? authority.end(request.lease, request.reason)
                 : authority.status();

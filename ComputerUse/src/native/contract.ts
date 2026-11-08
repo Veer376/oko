@@ -15,15 +15,6 @@ export const methodNames = [
   'select_text',
   'set_value',
   'type_text',
-  // Explicitly selected, opt-in official Playwright MCP route. These names
-  // remain in this single RPC allowlist so they inherit the existing turn,
-  // generation, Stop and one-operation-at-a-time fences.
-  'browser_tabs',
-  'browser_current_tab',
-  'browser_snapshot',
-  'browser_navigate',
-  'browser_click',
-  'browser_type',
 ] as const;
 export type NativeMethod = (typeof methodNames)[number];
 const app = z.string().trim().min(1);
@@ -115,43 +106,6 @@ export const nativeSchemas = {
     .strict(),
   set_value: z.object({ app, element_index: index, value: z.string() }).strict(),
   type_text: z.object({ app, text: z.string() }).strict(),
-  browser_tabs: z.discriminatedUnion('action', [
-    z.object({ action: z.literal('list') }).strict(),
-    z
-      .object({ action: z.literal('select'), index: z.number().int().nonnegative().max(1000) })
-      .strict(),
-    z
-      .object({
-        action: z.literal('new'),
-        url: z
-          .string()
-          .url()
-          .max(4096)
-          .refine((v) => /^https?:\/\//.test(v), 'Only HTTP(S) URLs'),
-      })
-      .strict(),
-  ]),
-  browser_current_tab: z.object({}).strict(),
-  browser_snapshot: z.object({}).strict(),
-  browser_navigate: z
-    .object({
-      url: z
-        .string()
-        .url()
-        .max(4096)
-        .refine((v) => /^https?:\/\//.test(v), 'Only HTTP(S) URLs'),
-    })
-    .strict(),
-  browser_click: z
-    .object({ target: z.string().min(1).max(512), element: z.string().max(160).optional() })
-    .strict(),
-  browser_type: z
-    .object({
-      target: z.string().min(1).max(512),
-      element: z.string().max(160).optional(),
-      text: z.string().max(32000),
-    })
-    .strict(),
 };
 export function validateNative(
   method: string,

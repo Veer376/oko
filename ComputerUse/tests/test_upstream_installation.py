@@ -100,61 +100,6 @@ class UpstreamInstallTests(unittest.TestCase):
         self.assertNotIn("openclaw", fresh)
         self.assertEqual(fresh["selectedApps"], ["com.apple.TextEdit"])
 
-    def test_explicit_browser_token_reaches_only_pinned_installed_cli(self):
-        # Only this test's synthetic frozen release contains a Playwright CLI.
-        # Other tests deliberately retain their native-only fixtures.
-        mocked_cli = self.source / "node_modules/@playwright/mcp/cli.js"
-        mocked_cli.parent.mkdir(parents=True)
-        mocked_cli.write_text("/* test-only browser CLI fixture */\n")
-        base = self.root / "browser-opt-in"
-        result = INSTALL.install(base, self.node, self.driver, source=self.source)
-        profile_path = Path(result["profile"])
-        profile = json.loads(profile_path.read_text())
-        self.assertNotIn("browserMode", profile)
-        self.assertNotIn("chromeTokenFile", profile)
-        self.assertIn("node_modules/@playwright/mcp/cli.js", profile["files"])
-        token = "SYNTHETIC_ONLY_EXTENSION_TOKEN_0123456789"
-        forwarded = BOOT.environment(profile, {
-            "HOME": str(self.root),
-            "COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "extension",
-            "COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Default",
-            "COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN": token,
-            "COMPANION_OFFICIAL_PLAYWRIGHT_CLI": "/tmp/untrusted/cli.js",
-        }, "123e4567-e89b-12d3-a456-426614174000")
-        self.assertEqual(forwarded["COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN"], token)
-        self.assertEqual(forwarded["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"], "extension")
-        self.assertEqual(forwarded["COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME"], "Default")
-        self.assertEqual(forwarded["COMPANION_OFFICIAL_PLAYWRIGHT_CLI"],
-                         str(Path(profile["runtime"]) / "node_modules/@playwright/mcp/cli.js"))
-        self.assertNotIn(token, profile_path.read_text())
-        self.assertNotIn(token, json.dumps(profile))
-        manual = BOOT.environment(profile, {
-            "HOME": str(self.root),
-            "COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "extension",
-            "COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Default",
-        }, "123e4567-e89b-12d3-a456-426614174000")
-        self.assertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_MODE"], "extension")
-        self.assertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME"], "Default")
-        self.assertNotIn("COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN", manual)
-        self.assertEqual(manual["COMPANION_OFFICIAL_PLAYWRIGHT_CLI"],
-                         str(Path(profile["runtime"]) / "node_modules/@playwright/mcp/cli.js"))
-        for overrides in (
-            {"COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "isolated"},
-            {"COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Profile 3"},
-            {"COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN": "spaces invalid"},
-            {"COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN": ""},
-        ):
-            with self.subTest(overrides=list(overrides)):
-                inherited = {
-                    "HOME": str(self.root),
-                    "COMPANION_OFFICIAL_PLAYWRIGHT_MODE": "extension",
-                    "COMPANION_OFFICIAL_PLAYWRIGHT_PROFILE_DIR_NAME": "Default",
-                    "COMPANION_OFFICIAL_PLAYWRIGHT_EXTENSION_TOKEN": token,
-                }
-                inherited.update(overrides)
-                with self.assertRaises(BOOT.BootstrapFailure):
-                    BOOT.environment(profile, inherited, "123e4567-e89b-12d3-a456-426614174000")
-
     def test_bootstrap_rejects_injected_browser_profile(self):
         base = self.root / "private"
         result = INSTALL.install(

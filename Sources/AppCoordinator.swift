@@ -285,28 +285,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
     @Published var attachWindowContext = AppCoordinator.preferences.object(forKey: "attachWindowContext") as? Bool ?? true {
-        didSet {
-            AppCoordinator.preferences.set(attachWindowContext, forKey: "attachWindowContext")
-            if !attachWindowContext { browserInvocation.discard() }
-        }
+        didSet { AppCoordinator.preferences.set(attachWindowContext, forKey: "attachWindowContext") }
     }
     @Published private(set) var sceneContextMessage = "Focused-field context attaches to voice requests; screenshots are saved as paths."
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
-    private let browserInvocation = BrowserInvocationCapture()
     private let recordingContext = RecordingContextBinding()
-    /// For the trusted CUA turn handoff only. This is not a live tab handle,
-    /// and must not be included in diagnostics or conversation serialization.
-    func browserInvocationSnapshot(invocationID: UUID, trustedTurnID: UUID) -> BrowserInvocationSnapshot? {
-        browserInvocation.snapshot(invocationID: invocationID, forTurn: trustedTurnID)
-    }
-    private func acceptBrowserInvocation(_ invocationID: UUID, submittedID: UUID) {
-        // Steering retains the existing turn's identity; a new submission gets
-        // its own. Never infer ownership from prompt text or conversation ID.
-        let display = agent.display
-        let turnID = display.phase.isRunning ? (display.submissionIdentity?.id ?? submittedID) : submittedID
-        browserInvocation.accept(invocationID: invocationID, turnID: turnID)
-    }
     private let panelComposer = SidePanelComposerModel()
     private var panelDrafts: [UUID: SidePanelDraft] = [:]
     private var skillsTask: Task<Void, Never>?
@@ -592,12 +576,6 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     private func receiveAgentDisplay(_ next: CodexAgentDisplay) {
         agentDisplay = next
-        if let turnID = next.submissionIdentity?.id {
-            switch next.phase {
-            case .completed, .interrupted, .failed, .idle: browserInvocation.retire(turnID: turnID)
-            case .connecting, .working, .awaitingInput, .stopping: break
-            }
-        }
         if apiConfigurationPending, !next.phase.isRunning, next.phase != .stopping {
             Task { @MainActor [weak self] in await Task.yield(); self?.apiConfigurationChanged() }
         }
@@ -618,7 +596,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             }
             if next.phase == .failed || (next.phase == .idle && voiceSubmissionTask == nil) {
                 panelComposer.cancelVoiceAppend(); recordingContext.cancel(); panelPresentation.updateVoiceContext(nil)
-                if let invocationID = narrationPolicy.latestVoice { browserInvocation.discardIfUnsubmitted(invocationID: invocationID) }
             }
             refreshOverlay()
         }
@@ -758,9 +735,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
         let invocationID = UUID()
-        // Capture from the actual foreground Chrome window *now*, not when a
-        // later CUA tool call runs. This read does not activate any app.
-        if attachWindowContext { browserInvocation.capture(invocationID: invocationID) }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
         let instructions = CompanionInstructionContext.recording(shortcut: !manualRecording,
             panelVisible: sidePanel.isVisible, speechProvider: selectedSpeechProvider)
@@ -820,7 +794,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     func reset() {
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil; panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
-        browserInvocation.discard()
         panelPresentation.updateVoiceContext(nil)
         if isRecordingHeld {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
@@ -947,14 +920,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             let id = request.invocationID
             guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                browserInvocation.discardIfUnsubmitted(invocationID: id)
                 attachment?.discard(); panelComposer.cancelVoiceAppend(id)
                 if narrationPolicy.latestVoice == id { voiceSubmissionTask = nil }
                 return
             }
             var transferred = false
             defer {
-                browserInvocation.discardIfUnsubmitted(invocationID: id)
                 if !transferred, let attachment {
                     if Task.isCancelled || narrationPolicy.latestVoice != id ||
                        !panelComposer.recoverVoiceContext(attachment, invocationID: id) { attachment.discard() }
@@ -981,16 +952,12 @@ final class AppCoordinator: NSObject, ObservableObject {
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
                         attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
                         additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy,
-                        instructions: request.instructions,
-                        browserInvocation: self.browserInvocation.pending(invocationID: id)) {
-                        self.acceptBrowserInvocation(id, submittedID: submitted)
+                        instructions: request.instructions) {
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             } else if let submitted = agent.submit(text, trace: request.trace,
-                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy,
-                instructions: request.instructions, browserInvocation: browserInvocation.pending(invocationID: id)) {
-                acceptBrowserInvocation(id, submittedID: submitted)
+                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy, instructions: request.instructions) {
                 transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
         }
@@ -1046,7 +1013,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard canChangePanelConversation else { return }
         let old = agent.conversationID
         guard agent.selectChat(id) else { return }
-        browserInvocation.discard()
         conversationTraceID = UUID(); changePanelDraft(from: old)
     }
     private func cancelVoiceInput() {
@@ -1061,7 +1027,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop must fence that handoff as well as the active agent operation.
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
         recordingContext.cancel(); panelComposer.cancelVoiceAppend(); panelPresentation.updateVoiceContext(nil)
-        browserInvocation.discard()
         if case .voice = panelPresentation.contentFocus { panelPresentation.setFocus(.none) }
         refreshOverlay()
     }
@@ -1212,35 +1177,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    /// User-initiated browser authorization. The extension, not Companion,
-    /// presents the approved-tab picker; this request never reads page content.
-    @discardableResult
-    func requestBrowserTabAccess() -> Bool {
-        guard computerUseEnabled, BrowserConnectionSecretStore.runtimeReady else { return false }
-        apiConfigurationChanged()
-        guard agent.canAcceptSubmission() else { return false }
-        let trace = InteractionTraceStore.shared.begin(
-            conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
-        activeTrace = trace
-        refreshOverlay()
-        let request = """
-        Connect to an existing tab in my currently running Chrome through the official Playwright extension.
-        Use cua_repl_js with await cua.browser.tabs({action:"list"}) to initiate the extension's
-        "Allow & select" tab-approval UI. Do not use native GUI automation to approve it.
-        Wait for me to select a tab. Report only the authorized tab's title and URL.
-        Do not navigate, click, type, inspect private page content, or create another Chrome instance.
-        If I do not approve the connection, report that and stop.
-        """
-        guard let id = agent.submit(request, trace: trace, origin: .composer,
-                                    controlPolicy: nextControlPolicy) else { return false }
-        panelPresentation.setFocus(.submission(id))
-        return true
-    }
-
     func newConversation() {
         guard canChangePanelConversation else { return }
         let old = agent.conversationID
-        browserInvocation.discard()
         islandInteractionID = UUID().uuidString
         stopSpeech(); agent.newConversation()
         activeTrace?.event(.conversationRestarted)
