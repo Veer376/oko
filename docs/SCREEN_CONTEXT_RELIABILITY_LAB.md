@@ -134,6 +134,16 @@ writes in these corresponding cases before the selector change. The remaining
 AX identifier, name, ancestry and text. The **release gate remains red**
 (exit 3), and formatting and unknown-delivery risks remain unchanged.
 
+**Why adding more selectors cannot fix the remaining identity failure:** the
+`unique` and `reused-element-identity` fixtures expose exactly the same model
+context and native-query-visible fields while referring to different original
+objects. A selector-only algorithm receives identical inputs in both worlds,
+so cannot authorize the first and refuse the second. A dedicated regression
+test now enforces this indistinguishability. Releasing requires a private AX
+object identity anchor captured at invocation and verified at native mutation
+dispatch (or an explicit conservative refusal), not an altered oracle or an
+assumption that matching AX identifiers imply object continuity.
+
 Measured synthetic median/p95 durations were 33.3/38.0 ms; these are not
 signed-Driver or model latencies. The exact report is stored at
 `$HOME/.local-system/scratch/2026-11-08/screen-context-id-ancestor-report.json`.

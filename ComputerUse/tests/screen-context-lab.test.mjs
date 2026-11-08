@@ -37,6 +37,24 @@ for (const name of SCENARIOS) {
   });
 }
 
+test('an identity-recreated field and the original are observationally indistinguishable without a capture-time object anchor', () => {
+  const original = scenario('unique');
+  const recreated = scenario('reused-element-identity');
+  const exposed = (s) => ({
+    modelContext: s.context,
+    appInventory: s.apps,
+    windowInventory: s.windows.map(({ fields, ...window }) => ({
+      ...window,
+      fields: fields.map(({ oracle, ...visible }) => visible),
+    })),
+  });
+  assert.deepEqual(exposed(original), exposed(recreated));
+  assert.notEqual(original.windows[0].fields[0].oracle, recreated.windows[0].fields[0].oracle);
+  // A selector-only policy sees identical input in both cases. It cannot
+  // authorize the original while refusing its replacement without additional
+  // capture-time identity evidence; changing expected outcomes would hide that.
+});
+
 test('seeded field mutation fuzzing preserves independent oracle verdicts', async () => {
   for (let seed = 0; seed < 30; seed++) {
     const scene = fuzzScenario(seed);
