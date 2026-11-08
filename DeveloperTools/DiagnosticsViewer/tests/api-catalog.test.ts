@@ -21,13 +21,12 @@ test('catalog is unique, bounded, searchable metadata without embedded secrets',
   }
 });
 
-test('all native and browser low-level methods are documented, with none invented', () => {
+test('all native low-level methods are documented, with none invented', () => {
   const list = contract.match(/export const methodNames\s*=\s*\[([\s\S]*?)\]\s*as const/);
   assert.ok(list, 'native method source declaration missing');
   const nativeMethods = [...list[1].matchAll(/'([a-z_]+)'/g)].map(match => match[1]).sort();
   assert.deepEqual(ids('cua.computer.'), nativeMethods);
-  assert.deepEqual(ids('cua.computer.').filter(name => name.startsWith('browser_')),
-    ['browser_click', 'browser_navigate', 'browser_snapshot', 'browser_tabs', 'browser_type']);
+  assert.equal(ids('cua.computer.').some(name => name.startsWith('browser_')), false);
   assert.match(facade, /for\(const method of \$\{JSON\.stringify\(/, 'runtime binds native contract methods');
 });
 
@@ -43,19 +42,17 @@ test('all top-level CUA functions and output helpers are documented', () => {
   const start = facade.indexOf('const cua={computer:Object.freeze(computer),');
   const end = facade.indexOf('cua.initialize=cua.getState;', start);
   assert.ok(start >= 0 && end > start);
-  assert.deepEqual(ids('cua.').filter(name => name !== 'getBrowser' && !name.startsWith('computer.') && !name.startsWith('browser.')),
+  assert.deepEqual(ids('cua.').filter(name => !name.startsWith('computer.')),
     [...methods(facade.slice(start, end)), 'initialize'].sort());
-  assert.deepEqual(ids('cua.browser.'), ['click', 'navigate', 'snapshot', 'tabs', 'type']);
+  assert.equal(apiCatalog.some(api => api.id.startsWith('cua.browser.')), false);
   assert.match(facade, /globalThis\.nodeRepl=Object\.freeze\(\{write,emitImage:/);
   assert.deepEqual(ids('nodeRepl.'), ['emitImage', 'write']);
 });
 
-test('native-only refusals and missing browser API are explicitly visible', () => {
+test('native-only capability refusals are explicitly visible', () => {
   assert.match(provider, /const unsupported = \['paste'\]/);
   assert.match(provider, /unsupported_capability: drag capture binding is not mapped/);
   assert.equal(apiCatalog.find(api => api.id === 'app.paste')?.status, 'refused');
   assert.equal(apiCatalog.find(api => api.id === 'app.drag')?.status, 'refused');
-  assert.equal(apiCatalog.find(api => api.id === 'cua.getBrowser')?.status, 'absent');
-  assert.doesNotMatch(facade, /async getBrowser\(/);
   assert.match(server, /nativeCapabilities/);
 });

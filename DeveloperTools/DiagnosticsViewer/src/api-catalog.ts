@@ -2,14 +2,13 @@
  * Every callable name is checked against implementation by api-catalog.test.ts.
  * Availability reflects source capabilities, not permission/driver readiness.
  */
-export type ApiGroup = 'MCP tools' | 'Discovery' | 'App observations' | 'App input' | 'Output' | 'Low-level native' | 'Browser';
+export type ApiGroup = 'MCP tools' | 'Discovery' | 'App observations' | 'App input' | 'Output' | 'Low-level native';
 export type ApiStatus = 'available' | 'conditional' | 'refused' | 'absent';
 export interface InstalledRuntimeStatus {
   installed: boolean;
   release: string | null;
   sourceArtifactMatch: boolean | null;
   nativeDriverFork: boolean | null;
-  browserProfileEnabled: boolean | null;
   note: string;
 }
 export interface ApiEntry {
@@ -53,7 +52,7 @@ export const apiCatalog: readonly ApiEntry[] = [
   item('cua.getState', 'Discovery', 'available', 'await cua.getState({ emit?: boolean })',
     'Observe known running applications, returning an app inventory.', 'emit defaults to true.',
     '{ apps: [...] } (and errors if inventory fails).', 'nodeRepl.write(await cua.getState({emit:false}))',
-    'Does not guarantee a current browser tab or a stable process identity.'),
+    'Does not guarantee a stable process identity.'),
   item('cua.listApps', 'Discovery', 'available', 'await cua.listApps({ emit?: boolean })',
     'List applications reported by the signed native driver.', 'emit defaults to true.',
     'App records with bundle identifiers and running status.', 'const apps = await cua.listApps({emit:false}); nodeRepl.write(apps)',
@@ -61,7 +60,7 @@ export const apiCatalog: readonly ApiEntry[] = [
   item('cua.listWindows', 'Discovery', 'available', 'await cua.listWindows({ emit?: boolean })',
     'Enumerate permitted native windows for exact PID/window targeting.', 'emit defaults to true.',
     'Window records with pid, windowId, title and app.', 'nodeRepl.write(await cua.listWindows({emit:false}))',
-    'Window IDs can expire; not a live-Chrome-tab discovery API.'),
+    'Window IDs can expire; revalidate before actions.'),
   item('cua.getApp', 'Discovery', 'available', 'await cua.getApp(name | { pid, windowId })',
     'Bind a specific native window and return its persistent control facade.',
     'Use an unambiguous app name or exact positive pid and windowId.',
@@ -74,12 +73,18 @@ export const apiCatalog: readonly ApiEntry[] = [
   item('cua.rewriteDocumentation', 'Discovery', 'available', 'await cua.rewriteDocumentation()',
     'Emit the runtime’s native capability guidance once per execution context.',
     'No arguments.', 'Written documentation once; later calls in the same run emit nothing.',
-    'await cua.rewriteDocumentation()', 'May describe guarded capabilities; do not infer browser support.'),
+    'await cua.rewriteDocumentation()', 'Read the native capability and permission caveats before acting.'),
 
   item('app.getAXState', 'App observations', 'available', 'await app.getAXState({ emit?: boolean, disableDiffing?: boolean })',
     'Read the bound window’s current accessibility snapshot.', 'emit default true; disableDiffing boolean.',
     'AX tree as text with snapshot indices.', 'const tree = await app.getAXState({emit:false}); nodeRepl.write(tree)',
     'The native tree has a node budget. Indices refer only to the most recent observed snapshot.'),
+  item('app.query', 'App observations', 'available', 'await app.query({ role?, name?, text? }, { emit?: boolean })',
+    'Search elements in the bound native Accessibility tree.',
+    'At least one nonempty role, name, or text; optional emit flag.',
+    'Bounded matches and unknown completeness.',
+    'nodeRepl.write(await app.query({role:"button",name:"Save"},{emit:false}))',
+    'A zero-match search is not proof of absence; use fresh element indices after each search.'),
   item('app.getScreenshot', 'App observations', 'available', 'await app.getScreenshot({ emit?: boolean })',
     'Capture the bound window and optionally emit an image.', 'emit default true.',
     'Uint8Array of screenshot image data.', 'await nodeRepl.emitImage(await app.getScreenshot({emit:false}))',
@@ -143,6 +148,7 @@ export const apiCatalog: readonly ApiEntry[] = [
     ['list_apps', 'Enumerate signed-driver apps.', '{}', 'App inventory', 'available'],
     ['list_windows', 'Enumerate available native windows.', '{}', 'Window inventory', 'available'],
     ['get_app_state', 'Read exact-window native accessibility state.', '{app,disableDiff?,includeScreenshot?}', 'Snapshot and optional screenshot', 'available'],
+    ['query_elements', 'Search Accessibility elements by role, name or text.', '{app,role?,name?,text?}', 'Bounded match list', 'available'],
     ['click', 'Click a target in a bound window.', '{app,element_index? | x,y?,mouse_button?,click_count?,key?,duration?}', 'Helper receipt', 'conditional'],
     ['drag', 'Request an upstream drag (currently refused).', '{app,from_x,from_y,to_x,to_y}', 'No-dispatch refusal', 'refused'],
     ['paste', 'Request native paste (currently refused).', '{app,text,format}', 'No-dispatch refusal', 'refused'],
@@ -152,43 +158,16 @@ export const apiCatalog: readonly ApiEntry[] = [
     ['select_text', 'Native text selection/caret.', '{app,element_index,text,prefix?,suffix?,selection_type?}', 'AX readback', 'conditional'],
     ['set_value', 'Set accessible value.', '{app,element_index,value}', 'Helper receipt', 'available'],
     ['type_text', 'Type text into bound window.', '{app,text}', 'Helper receipt', 'available'],
-    ['browser_tabs', 'List, select or create tabs using official Playwright MCP.', '{action,index?,url?}', 'Browser tab result', 'conditional'],
-    ['browser_snapshot', 'Read accessibility snapshot of the selected browser tab.', '{}', 'Browser AX text', 'conditional'],
-    ['browser_navigate', 'Navigate the selected browser tab to HTTP(S).', '{url}', 'Navigation receipt', 'conditional'],
-    ['browser_click', 'Click a Playwright element in the selected browser tab.', '{target,element?}', 'Action receipt', 'conditional'],
-    ['browser_type', 'Type into a Playwright element in the selected browser tab.', '{target,text,element?}', 'Action receipt', 'conditional'],
   ] as const).map(([method, summary, args, returns, status]) => item(
-    `cua.computer.${method}`, method.startsWith('browser_') ? 'Browser' : 'Low-level native', status,
+    `cua.computer.${method}`, 'Low-level native', status,
     `await cua.computer.${method}(${args})`, summary,
     args, returns, `await cua.computer.${method}(${method === 'list_apps' || method === 'list_windows' ? '{}' : '{/* validated native arguments */}'})`,
-    method.startsWith('browser_')
-      ? 'Optional official Playwright MCP operation, not native UI input; inspect the tab and verify effects.'
-      : 'Low-level interface uses strict snake_case native schemas. Prefer the bound app facade for exact targeting; all dispatch remains subject to authorization.',
+    'Low-level interface uses strict snake_case native schemas. Prefer the bound app facade for exact targeting; all dispatch remains subject to authorization.',
     contract,
   )),
-  item('cua.browser.tabs', 'Browser', 'conditional', 'await cua.browser.tabs({action:"list"|"select"|"new",index?,url?})',
-    'Use the upstream Playwright MCP tab interface when enabled.', 'Action plus exact tab index or HTTP(S) URL.',
-    'Tab list or action receipt.', 'nodeRepl.write(await cua.browser.tabs({action:"list"}))',
-    'Playwright current tab may not be the macOS foreground tab.', facade),
-  item('cua.browser.snapshot', 'Browser', 'conditional', 'await cua.browser.snapshot()',
-    'Read the selected Playwright tab.', 'No arguments.', 'Accessibility snapshot.',
-    'nodeRepl.write(await cua.browser.snapshot())', 'Observation is not independent proof of an earlier effect.', facade),
-  item('cua.browser.navigate', 'Browser', 'conditional', 'await cua.browser.navigate(url)',
-    'Navigate a selected Playwright tab.', 'HTTP(S) URL.', 'Navigation receipt.',
-    'await cua.browser.navigate("https://example.com")', 'Explicit browser configuration required.', facade),
-  item('cua.browser.click', 'Browser', 'conditional', 'await cua.browser.click(target,element?)',
-    'Click a Playwright-observed element.', 'Target and optional element description.', 'Action receipt.',
-    'await cua.browser.click("button[type=submit]")', 'Read after clicking; effects can be unknown.', facade),
-  item('cua.browser.type', 'Browser', 'conditional', 'await cua.browser.type(target,text,element?)',
-    'Type into a Playwright-observed element.', 'Target, text, optional element description.', 'Action receipt.',
-    'await cua.browser.type("#query","example")', 'Ground target using a fresh snapshot.', facade),
-  item('cua.getBrowser', 'Browser', 'absent', 'cua.getBrowser({ id: "chrome" })',
-    'Legacy getBrowser is absent; optional official Playwright is accessed through cua.browser.',
-    'No accepted arguments in this release.', 'Not defined (TypeError if invoked).',
-    '/* Use await cua.browser.tabs({action:"list"}) after opt-in configuration. */',
-    'A configured upstream browser worker is optional; no automatic foreground-tab attachment exists.', facade),
+
 ];
 
 export const apiGroups: readonly ApiGroup[] = [
-  'MCP tools', 'Discovery', 'App observations', 'App input', 'Output', 'Low-level native', 'Browser',
+  'MCP tools', 'Discovery', 'App observations', 'App input', 'Output', 'Low-level native',
 ];
