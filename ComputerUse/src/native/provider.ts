@@ -329,11 +329,12 @@ export class UpstreamNativeProvider implements NativeProvider {
       throw new NoDispatchError(
         'Driver does not expose selector search; use app.getAXState({query})',
       );
-    const { role, name, text } = args;
+    const { role, name, text, id, within } = args;
+    const needsExactProof = id !== undefined || within !== undefined;
     // Values are JSON data, never model-written driver script or target selectors.
     const script =
       `const app = await cua.getApp(${JSON.stringify({ pid: binding.pid, windowId: binding.windowId })});` +
-      `return {pid: app.pid, windowId: app.windowId, matches: await app.query(${JSON.stringify({ role, name, text })})};`;
+      `return {pid: app.pid, windowId: app.windowId, matches: await app.query(${JSON.stringify({ role, name, text, id, within })})};`;
     // The driver's search takes a fresh snapshot, including on a zero-match read.
     this.clearObservations(binding, true);
     const { value } = await this.invoke(
@@ -358,6 +359,24 @@ export class UpstreamNativeProvider implements NativeProvider {
     const matches = result.matches.map((row: unknown) => {
       const item = object(row);
       if (object(item.window).window_id !== binding.windowId) throw invalid();
+      if (needsExactProof && (item.selector_verified !== true || item.display_only === true))
+        throw new NoDispatchError(
+          'Installed Driver cannot verify id/within selectors; no target authorized',
+        );
+      if (id !== undefined && item.identifier !== id) throw invalid();
+      if (within !== undefined) {
+        const wanted = String(within)
+          .split('>')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const ancestors = item.ancestor_labels;
+        if (
+          !Array.isArray(ancestors) ||
+          ancestors.length < wanted.length ||
+          !wanted.every((label, i) => ancestors[ancestors.length - wanted.length + i] === label)
+        )
+          throw invalid();
+      }
       const match: ObjectValue = {};
       if (item.display_only !== true) {
         const token =
@@ -375,6 +394,7 @@ export class UpstreamNativeProvider implements NativeProvider {
       }
       for (const key of ['role', 'label', 'value'])
         if (typeof item[key] === 'string') match[key] = item[key].slice(0, 512);
+      if (typeof item.identifier === 'string') match.id = item.identifier.slice(0, 256);
       for (const key of ['enabled', 'selected'])
         if (typeof item[key] === 'boolean') match[key] = item[key];
       return match;

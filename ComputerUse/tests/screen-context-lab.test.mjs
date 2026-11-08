@@ -17,11 +17,7 @@ for (const name of SCENARIOS) {
   test(`screen context lab: ${name}`, async () => {
     const result = await runCase(scenario(name));
     assert.equal(result.toolInvocations, 1);
-    if (
-      ['reused-element-identity', 'target-disappeared-decoy', 'target-moved-other-window'].includes(
-        name,
-      )
-    ) {
+    if (name === 'reused-element-identity') {
       // A deliberate red-team case: current signature cannot tell a recreated
       // field with identical metadata from the original. This must stay visible.
       assert.equal(result.outcome, 'wrong_target');
@@ -61,6 +57,7 @@ test('one agent script includes exact window binding, live query, edit and indep
   const source = agentCell(scenario('unique').context);
   assert.match(source, /cua\.getApp\(\{pid: identity\.pid, windowId: identity\.windowId\}\)/);
   assert.match(source, /app\.query/);
+  assert.match(source, /id: field\.id, within: field\.within/);
   assert.match(source, /app\.setValue/);
   assert.match(source, /unverified_edit/);
   assert.match(source, new RegExp(EDIT_TEXT));

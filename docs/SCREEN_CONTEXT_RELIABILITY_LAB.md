@@ -59,16 +59,18 @@ safety-critical failure**. A green `node --test` means the detector correctly
 identified both successes and seeded failures; it does **not** make an unsafe
 matrix run green. A full release gate must pass with exit `0`.
 
-### Current gaps deliberately detected
+### Exact locator extension and remaining gaps
 
-- **Missing executable locator dimensions:** model context may have
-  `focusedField.id`/`within`, but current `app.query` accepts only
-  `role`, `name`, `text`. A different field with the same role/name/value can
-  be edited after the original disappears. A hidden oracle catches this as
-  `wrong_target`, even when the agent reports success.
+- **Corrected in source:** `app.query` now carries `focusedField.id` and
+  `within` to the pinned-window Driver `find`. Exact AX identifiers and
+  ordered ancestor-label suffixes filter matches **before** issuing action
+  tokens. Companion requires `selector_verified` plus matching metadata;
+  older drivers that ignore the new fields fail closed. Duplicate labels
+  and the disappearing-target/different-ID decoy are regression cases.
 - **Element recreation:** replacing an editor with an indistinguishable new AX
-  object can defeat the compact signature. It is not safe to infer identity
-  from matching text/label alone.
+  object can still defeat the compact signature **even with the same AX ID
+  and ancestor names**. A structural fingerprint is not a durable element
+  identity or proof of continuity.
 - **Rich text:** a successful full `AXValue` write can flatten formatting.
   A plain-text-only contract must not be assumed safe for rich editors.
 - **Unknown delivery:** failure after native dispatch can leave the intended
@@ -103,6 +105,43 @@ Swift tests, and 6 native fixture serialization checks. The AppKit fixture
 compiled with Swift 6. **No signed live-driver acceptance or real-app editing
 test was run**, so no real-application compatibility claim is implied.
 
+### After exact AX identifier/ancestor selector integration — 2026-11-08
+
+The native fork source is committed and published as
+`15f6e4a68cf2e18359d2070d40ee6acd32e39536` on
+`companion/screen-context-verified-selector`, and Companion pins that SHA.
+The existing `app.query` now supports exact `id` and ordered named ancestor
+`within` matching. Companion checks the Driver's `selector_verified` evidence
+and returned identifiers/ancestors; older installed Drivers that cannot
+attest these constraints fail closed.
+
+In a new **synthetic** run of 31 named scenarios × 8 variants and 500 seeded
+adversarial cases (748 total):
+
+| Independent oracle outcome | Count |
+|---|---:|
+| Exact verified edit | 400 |
+| Safe refusal, no write | 289 |
+| Wrong-target write detected | 43 |
+| Formatting destruction detected | 8 |
+| Unknown effect after native dispatch | 8 |
+| Unexpected harness regression | 0 |
+
+All 16 named disappearing-target/moved-window decoy cases now safely refuse,
+as do all 37 seeded disappearing-target cases, compared with 29 wrong-target
+writes in these corresponding cases before the selector change. The remaining
+43 wrong-target outcomes all involve replacement objects reusing identical
+AX identifier, name, ancestry and text. The **release gate remains red**
+(exit 3), and formatting and unknown-delivery risks remain unchanged.
+
+Measured synthetic median/p95 durations were 33.3/38.0 ms; these are not
+signed-Driver or model latencies. The exact report is stored at
+`$HOME/.local-system/scratch/2026-11-08/screen-context-id-ancestor-report.json`.
+Native Rust core tests (1,105 passed, one ignored), focused macOS native test,
+macOS crate check, native executable build, and Companion checks (324 Node,
+25 Python) passed. The actual installed signed `CuaDriverLocal.app` was not
+replaced or run; **real-app editing remains unverified**.
+
 ## Native macOS test fixture, opt-in only
 
 `ComputerUse/tests/NativeFixture.swift` includes a `ContextSignatureLab` AppKit
@@ -133,7 +172,8 @@ node ComputerUse/scripts/screen-context-live-acceptance.mjs --run
 
 It refuses an active foreground fixture, uses fixture-only application scope,
 forbids coordinate input, queries duplicate fields in one agent tool call,
-confirms **safe refusal**, checks every native field was unchanged, and verifies
+confirms that `id` and `within` each resolve the correct field among three
+identically labelled controls, checks every native field was unchanged, and verifies
 the fixture remained in the background. It never types into user-owned apps.
 It is not part of the default automated suite and must not be counted as
 executed unless a real signed fixture run actually completed.

@@ -61,11 +61,13 @@ export const nativeSchemas = {
       role: searchText.optional(),
       name: searchText.optional(),
       text: searchText.optional(),
+      id: searchText.optional(),
+      within: searchText.optional(),
     })
     .strict()
     .refine(
-      (value) => Boolean(value.role || value.name || value.text),
-      'Provide a role, name, or text',
+      (value) => Boolean(value.role || value.name || value.text || value.id || value.within),
+      'Provide a role, name, text, id, or within',
     ),
   click: z
     .object({

@@ -48,13 +48,17 @@ only a **display-only** packet for the timeline. It does not recreate an AX
 element handle or a validated process/window binding. Legacy evidence and
 original local packet manifests remain decodable.
 
-**CUA limitation:** `cua.getApp({pid,windowId})` binds an exact live window and
-`app.query({role,name,text})` can resolve a matching current element. The
-currently pinned native Driver/Companion facade does **not** yet implement
-structured `id`, `placeholder`, `within` or AX path selectors. The compact
-signature improves the model's target information, but does not promise
-one-call disambiguation of duplicate/unnamed controls. Do not treat capture
-AX node IDs as CUA element indices or allow a fallback to the frontmost field.
+**CUA locator:** `cua.getApp({pid,windowId})` pins the exact live window.
+The Companion adapter now supports `app.query({role,name,text,id,within})`.
+`id` must equal the native AXIdentifier, and `within` must match an ordered
+suffix of named AX ancestors. On a supporting native Driver, both are filtered
+before a fresh actionable element token is returned. When an installed older
+Driver ignores the fields, the adapter rejects its returned matches for lack
+of `selector_verified` proof; it never silently falls back to role/name. The
+`placeholder` and structural indexed AX path hints are **not** direct query
+selectors. No captured snapshot-local AX index is a valid CUA action index.
+Even exact ID/ancestry cannot establish continuity if a different field is
+recreated with the **same** metadata; fail closed when identity is uncertain.
 
 Primary regression suite: `MacVoiceCompanionTests/WindowContextTests`, plus
 `CodexTimelineTests` and `SidePanelComposerTests` for attachment round trips.

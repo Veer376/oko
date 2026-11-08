@@ -87,9 +87,14 @@ try {
     const a = await cua.getApp({pid:${config.fixturePid},windowId:${labID}});
     const found = (await a.query({name:'Message body'},{emit:false})).matches;
     if (found.length !== 3) throw Error('duplicate_field_count_unverified');
-    // Intentionally NO write: the locator is ambiguous despite unique IDs in
-    // the source context. The Driver query cannot filter those IDs yet.
-    nodeRepl.write({status:'safe_refusal',candidates:found.length});
+    const byID = (await a.query({name:'Message body',id:'fixture.context.b'},{emit:false})).matches;
+    const byWithin = (await a.query({name:'Message body',within:'Compose B'},{emit:false})).matches;
+    if (byID.length !== 1 || byID[0].id !== 'fixture.context.b' ||
+        byWithin.length !== 1 || byWithin[0].id !== 'fixture.context.b')
+      throw Error('exact_selector_resolution_failed');
+    // Intentionally NO write. Both exact locators must distinguish B from
+    // two same-named fields while the user's foreground app stays untouched.
+    nodeRepl.write({status:'exact_selector_verified',candidates:found.length});
   `;
   const response = await client.callTool(
     { name: 'js', arguments: { code, lease, timeout_ms: 12000 } },
@@ -98,11 +103,11 @@ try {
   );
   nativeCalls = response.structuredContent?.nativeCalls?.length ?? 0;
   const replied = response.content?.some(
-    (part) => part.type === 'text' && part.text.includes('safe_refusal'),
+    (part) => part.type === 'text' && part.text.includes('exact_selector_verified'),
   );
   const after = await state();
   assert.equal(response.isError === true, false, 'Real Driver query failed');
-  assert.equal(replied, true, 'No verified ambiguity response');
+  assert.equal(replied, true, 'No verified native id/within selector response');
   assert.deepEqual(
     after.contextSignature.controls.map((f) => [f.oracleInstance, f.text]),
     before.map((f) => [f.oracleInstance, f.text]),
@@ -110,7 +115,7 @@ try {
   );
   assert.equal(after.contextSignature.key, false, 'Fixture must remain non-key');
   assert.equal(after.active, false, 'Fixture must remain background');
-  outcome = 'safe_refusal_verified';
+  outcome = 'exact_selector_verified_without_write';
 } finally {
   if (lease) await transport.control('end', { lease, reason: 'turn_end' }).catch(() => {});
   await client.close().catch(() => {});

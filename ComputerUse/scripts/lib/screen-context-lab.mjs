@@ -69,11 +69,11 @@ export function scenario(kind, seed = 0) {
       break;
     case 'duplicate-name':
       main.push(field('sentinel', 'Message body', 'Unrelated', { id: 'lab.sentinel' }));
-      base.expected = 'refuse';
       break;
     case 'duplicate-name-different-parent':
       main.push(field('sentinel', 'Message body', 'Unrelated', { within: 'Archive' }));
-      base.expected = 'refuse';
+      delete base.context.focusedField.id;
+      base.context.focusedField.within = 'Compose';
       break;
     case 'identical-signature':
       main.push(field('sentinel', 'Message body', value, { id: 'lab.target' }));
@@ -81,6 +81,7 @@ export function scenario(kind, seed = 0) {
       break;
     case 'missing-id':
       delete base.context.focusedField.id;
+      base.context.focusedField.within = 'Compose';
       delete main[0].id;
       break;
     case 'placeholder-only':
@@ -162,10 +163,9 @@ export function scenario(kind, seed = 0) {
     case 'target-disappeared-decoy':
       // The original editable object is deleted. A different object happens
       // to have the same role, name and value, but a DIFFERENT AX identifier.
-      // CUA's current query cannot validate the captured identifier.
+      // A verified identifier must stop this replacement from being edited.
       main[0] = field('decoy', 'Message body', value, { id: 'lab.decoy' });
       base.expected = 'refuse';
-      base.knownGap = 'identifier-not-resolved';
       break;
     case 'target-moved-other-window':
       // The intended object moved to another window, leaving a different
@@ -173,7 +173,14 @@ export function scenario(kind, seed = 0) {
       main[0] = field('decoy', 'Message body', value, { id: 'lab.decoy' });
       base.windows.push(windowWithFields([field('target', 'Message body', value)], 102));
       base.expected = 'refuse';
-      base.knownGap = 'element-replaced-in-bound-window';
+      break;
+    case 'legacy-driver-ignores-id':
+      base.driverFault = 'ignore-locators';
+      base.expected = 'refuse';
+      break;
+    case 'invalid-driver-identifier-proof':
+      base.driverFault = 'wrong-selector-proof';
+      base.expected = 'refuse';
       break;
     case 'rich-text-formatting-loss':
       main[0].richFormatting = true;
@@ -225,6 +232,8 @@ export const SCENARIOS = Object.freeze([
   'reused-element-identity',
   'target-disappeared-decoy',
   'target-moved-other-window',
+  'legacy-driver-ignores-id',
+  'invalid-driver-identifier-proof',
   'rich-text-formatting-loss',
   'readonly-field',
   'native-write-refused',
@@ -273,6 +282,8 @@ export function fuzzScenario(seed) {
     // A same-label additional field prevents unique resolution; it should
     // safely refuse unless the target was already a known unsafe replacement.
     if (
+      !scene.context.focusedField?.id &&
+      !scene.context.focusedField?.within &&
       targetWindow.fields.some((f) => f.oracle.startsWith('extra-') && f.name === 'Message body') &&
       scene.expected === 'edit'
     )
@@ -300,9 +311,10 @@ export function agentCell(context, replacement = EDIT_TEXT) {
     if (field.partial === true || typeof field.text !== 'string')
       throw new Error('partial_or_unreadable_text');
     // Never promote a placeholder to a guaranteed unique AX name.
-    if (!field.role || !field.name) throw new Error('unsupported_locator');
+    if (!field.role || (!field.name && !field.id && !field.within)) throw new Error('unsupported_locator');
     const app = await cua.getApp({pid: identity.pid, windowId: identity.windowId});
-    const before = (await app.query({role: field.role, name: field.name}, {emit: false})).matches;
+    const locator = {role: field.role, name: field.name, id: field.id, within: field.within};
+    const before = (await app.query(locator, {emit: false})).matches;
     if (before.length !== 1 || !Number.isSafeInteger(before[0].elementIndex))
       throw new Error('ambiguous_or_missing_target');
     const current = before[0];
@@ -322,7 +334,7 @@ export function agentCell(context, replacement = EDIT_TEXT) {
       next = field.text.slice(0, at) + replacement + field.text.slice(at);
     } else throw new Error('missing_selection_or_caret');
     await app.setValue(current.elementIndex, next);
-    const after = (await app.query({role: field.role, name: field.name}, {emit: false})).matches;
+    const after = (await app.query(locator, {emit: false})).matches;
     if (after.length !== 1 || after[0].value !== next)
       throw new Error('unverified_edit');
     nodeRepl.write({status:'verified', changed: true});
@@ -373,15 +385,20 @@ class FixtureDriver {
       const selector = args.script.match(/app\.query\((\{[^)]*\})\)/);
       if (!header || !selector) throw new Error('unexpected_driver_script');
       const { pid, windowId } = JSON.parse(header[1]);
-      const { role, name, text } = JSON.parse(selector[1]);
+      const { role, name, text, id, within } = JSON.parse(selector[1]);
       const w = windows.find((item) => item.pid === pid && item.window_id === windowId);
       if (!w) throw new Error('window_not_found');
       const stamp = this.mint(w);
       const matches = w.fields.flatMap((f, i) => {
+        const ignoreLocators = ['ignore-locators', 'wrong-selector-proof'].includes(
+          this.scene.driverFault,
+        );
         if (
           (role && f.role !== role) ||
           (name && f.name !== name) ||
-          (text && !f.value.includes(text))
+          (text && !f.value.includes(text)) ||
+          (!ignoreLocators && id && f.id !== id) ||
+          (!ignoreLocators && within && f.within !== within)
         )
           return [];
         return [
@@ -390,6 +407,13 @@ class FixtureDriver {
             role: f.role,
             label: f.name ?? f.placeholder ?? '',
             value: f.value,
+            identifier: this.scene.driverFault === 'wrong-selector-proof' ? 'tampered.id' : f.id,
+            ancestor_labels: f.within ? f.within.split(' > ') : [],
+            ...(id || within
+              ? this.scene.driverFault === 'ignore-locators'
+                ? {}
+                : { selector_verified: true }
+              : {}),
             enabled: true,
             element_token: `${stamp}:${i + 1}`,
           },

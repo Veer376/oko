@@ -3,11 +3,11 @@
   "sources": {
     "native_driver": {
       "repository": "https://github.com/Veer376/cua",
-      "commit": "dc65afd44fc35b7ae70c390aaedac2df04de5791",
+      "commit": "15f6e4a68cf2e18359d2070d40ee6acd32e39536",
       "path": "libs/cua-driver",
       "version": "0.38.0",
       "patch": null,
-      "ref": "refs/heads/companion/driver-baseline"
+      "ref": "refs/heads/companion/screen-context-verified-selector"
     }
   },
   "tooling": {
