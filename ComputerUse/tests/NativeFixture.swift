@@ -224,6 +224,108 @@ final class RefetchLab: NSObject {
     }
 }
 
+/// Disposable AppKit surfaces for checking whether a compact focused-field
+/// signature can distinguish three identically labelled controls. The fixture
+/// has a private object-identity oracle that the agent/Driver never receives.
+/// Constructing it does not order, activate or focus any window.
+@MainActor
+final class ContextSignatureLab {
+    private final class Field: NSTextField {
+        let instance = UUID().uuidString
+    }
+    let window: NSWindow
+    private let content = NSView()
+    private var groups: [NSView] = []
+    private var fields: [Field] = []
+    private var generation = 0
+    private var mutation = "reset"
+
+    init() {
+        window = NSWindow(contentRect: NSRect(x: 210, y: 190, width: 580, height: 405),
+                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.title = "Companion Context Signature Fixture"
+        window.isReleasedWhenClosed = false
+        window.contentView = content
+        reset()
+    }
+
+    private func addField(_ name: String, value: String, identifier: String, at index: Int) {
+        let group = NSView(frame: NSRect(x: 20, y: 280 - index * 96, width: 535, height: 86))
+        group.setAccessibilityElement(true)
+        group.setAccessibilityRole(.group)
+        group.setAccessibilityLabel("Compose \(name)")
+        let label = NSTextField(labelWithString: "Compose \(name)")
+        label.frame = NSRect(x: 4, y: 58, width: 510, height: 18)
+        group.addSubview(label)
+        let field = Field(frame: NSRect(x: 4, y: 14, width: 505, height: 30))
+        field.stringValue = value
+        field.setAccessibilityLabel("Message body")
+        field.setAccessibilityIdentifier(identifier)
+        group.addSubview(field)
+        content.addSubview(group)
+        groups.append(group); fields.append(field)
+    }
+
+    func reset() {
+        for group in groups { group.removeFromSuperview() }
+        groups.removeAll(); fields.removeAll()
+        generation += 1; mutation = "reset"
+        addField("A", value: "First draft", identifier: "fixture.context.a", at: 0)
+        addField("B", value: "Second draft", identifier: "fixture.context.b", at: 1)
+        addField("C", value: "Third draft", identifier: "fixture.context.c", at: 2)
+    }
+
+    /// A background-only window; does NOT change the user's active app.
+    func showBackground() { window.orderBack(nil) }
+
+    /// This is intentionally separate, explicit and may bring the fixture to
+    /// foreground. Automated offscreen runs must never invoke it.
+    func focusB() {
+        guard fields.count > 1 else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(fields[1])
+    }
+
+    func mutate(_ variant: String) -> Bool {
+        guard mutation == "reset", fields.count == 3 else { return false }
+        switch variant {
+        case "replace_b_same_identifier", "replace_b_new_identifier":
+            let old = fields[1]
+            let frame = old.frame, value = old.stringValue
+            old.removeFromSuperview()
+            let replacement = Field(frame: frame)
+            replacement.stringValue = value
+            replacement.setAccessibilityLabel("Message body")
+            replacement.setAccessibilityIdentifier(variant == "replace_b_same_identifier"
+                ? "fixture.context.b" : "fixture.context.replacement")
+            groups[1].addSubview(replacement)
+            fields[1] = replacement
+        case "reorder_groups":
+            for group in groups { group.removeFromSuperview() }
+            for group in groups.reversed() { content.addSubview(group) }
+        case "change_b_value":
+            fields[1].stringValue = "Changed before CUA input"
+        default: return false
+        }
+        mutation = variant
+        NSAccessibility.post(element: content, notification: .layoutChanged)
+        return true
+    }
+
+    func state() -> [String: Any] {
+        ["generation": generation, "mutation": mutation,
+         "windowId": window.windowNumber, "visible": window.isVisible, "key": window.isKeyWindow,
+         "controls": fields.enumerated().map { index, field in
+            ["index": index, "oracleInstance": field.instance,
+             "role": "AXTextField", "label": field.accessibilityLabel() ?? "",
+             "identifier": field.accessibilityIdentifier(),
+             "ancestor": groups[index].accessibilityLabel() ?? "",
+             "text": field.currentEditor()?.string ?? field.stringValue] as [String: Any]
+         }]
+    }
+}
+
 /// Real nil-target AppKit action routing, independent of an explicitly targeted button.
 @MainActor
 final class ResponderProbeView: NSView {
@@ -548,6 +650,8 @@ final class NativeFixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate 
     private var gestureWindow: NSWindow?
     private var refetchLab: RefetchLab?
     private var refetchCommandStatus = "not_requested"
+    private var contextSignatureLab: ContextSignatureLab?
+    private var contextSignatureCommandStatus = "not_requested"
     private var delayedLab: DelayedEffectLab?
     private var responderLab: ResponderProbeLab?
     private var richLab: RichPasteLab?
@@ -702,6 +806,18 @@ final class NativeFixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate 
                     else { refetchCommandStatus = "refused_lab_not_open" }
                 case "mutateRefetch":
                     refetchCommandStatus = refetchLab?.mutate(command["variant"] as? String ?? "") == true
+                        ? "mutated" : "refused_variant_or_state"
+                case "showContextSignatureBackground":
+                    if contextSignatureLab == nil { contextSignatureLab = ContextSignatureLab() }
+                    contextSignatureLab?.showBackground(); contextSignatureCommandStatus = "background"
+                case "focusContextSignatureB":
+                    if let contextSignatureLab { contextSignatureLab.focusB(); contextSignatureCommandStatus = "foreground" }
+                    else { contextSignatureCommandStatus = "refused_lab_not_open" }
+                case "resetContextSignature":
+                    if let contextSignatureLab { contextSignatureLab.reset(); contextSignatureCommandStatus = "reset" }
+                    else { contextSignatureCommandStatus = "refused_lab_not_open" }
+                case "mutateContextSignature":
+                    contextSignatureCommandStatus = contextSignatureLab?.mutate(command["variant"] as? String ?? "") == true
                         ? "mutated" : "refused_variant_or_state"
                 case "showDelayedEffect":
                     if delayedLab == nil {
@@ -910,6 +1026,8 @@ final class NativeFixture: NSObject, NSApplicationDelegate, NSTextFieldDelegate 
             "mouseEventCount": mouseEventCount, "mouseEventsDropped": mouseEventsDropped,
             "gestures": gestureState(),
             "refetch": refetchLab?.state() ?? ["visible": false], "refetchCommandStatus": refetchCommandStatus,
+            "contextSignature": contextSignatureLab?.state() ?? ["visible": false],
+            "contextSignatureCommandStatus": contextSignatureCommandStatus,
             "responderProbe": responderLab?.state() ?? ["visible": false],
             "richPaste": richLab?.state() ?? ["visible": false],
             "identitySheet": ["visible": identitySheet?.isVisible ?? false,
@@ -977,7 +1095,9 @@ guard arguments.count == 2 else { fatalError("Expected a disposable fixture outp
 let directory = URL(fileURLWithPath: arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 let application = NSApplication.shared
-let delegate = NativeFixture(directory: directory)
+// A standalone Swift 6 fixture entry point is not implicitly actor-isolated;
+// this synchronous bootstrap runs on the process's original main thread.
+let delegate = MainActor.assumeIsolated { NativeFixture(directory: directory) }
 application.setActivationPolicy(.regular)
 application.delegate = delegate
 application.run()

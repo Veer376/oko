@@ -58,3 +58,6 @@ AX node IDs as CUA element indices or allow a fallback to the frontmost field.
 
 Primary regression suite: `MacVoiceCompanionTests/WindowContextTests`, plus
 `CodexTimelineTests` and `SidePanelComposerTests` for attachment round trips.
+
+For signature sufficiency, background edits, independent oracles and
+adversarial testing, see [Screen Context Reliability Lab](SCREEN_CONTEXT_RELIABILITY_LAB.md).
