@@ -60,7 +60,7 @@ The adapter is implemented in `/Users/aryaveer/Projects/companion-computer-use`;
 - [ComputerUseBridge.swift](../Sources/ComputerControl/ComputerUseBridge.swift): registers Companion's agent-facing tools and retains host authority.
 - [ComputerUseUpstreamRuntimeSmokeTests.swift](../Tests/ComputerUseUpstreamRuntimeSmokeTests.swift) and [test-upstream-native.sh](../scripts/test-upstream-native.sh): exercise the production Swift bridge against a signed Driver and disposable fixture.
 
-"Opt-in source" described the initial implementation before the installed rollout recorded below. Browser integration belongs in this adapter first. Capabilities absent from Driver, such as the previous rich-paste/text-selection operations, may require additions in the Cua fork rather than facade-only wrappers; that implementation choice remains pending investigation.
+"Opt-in source" described the initial implementation before the installed rollout recorded below. Capabilities absent from Driver, such as the previous rich-paste/text-selection operations, may require additions in the Cua fork rather than facade-only wrappers; that implementation choice remains pending investigation.
 
 Companion exposes the worker as `cua_repl_js` and reset as `cua_repl_js_reset` on newly created threads. Older conversations retain their stored names; dispatch-only legacy aliases preserve those conversations. The underlying MCP wire methods remain `js` and `js_reset`.
 

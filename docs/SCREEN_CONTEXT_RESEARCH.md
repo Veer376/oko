@@ -169,15 +169,11 @@ Proposed flow: bind the destination scene; locate and read the intended source; 
 
 This is what makes the semantics reliable: explicit source identity, destination identity, operation semantics and outcome evidence. It does not require a new agent or thread for every app. Longer-lived personal context and recent-document retrieval can be introduced separately once current-scene behavior is sound.
 
-## 9. Browser integration and text input
+## 9. Native focused-text interaction
 
-For connected web pages, prefer DOM/ARIA actions for ordinary fields and buttons; use screenshot vision for canvas/chart/video meaning and when DOM structure is insufficient. [Playwright locators](https://playwright.dev/docs/locators) offer fresh element resolution and action checks; [Playwright MCP](https://github.com/microsoft/playwright-mcp) supplies structured agent-facing observation/action patterns.
+The first release uses current-screen and Accessibility context. Before changing a text field, distinguish insertion at caret, replacement of the selection and replacement of the complete value. Revalidate application, exact window, focused element and source selection immediately before acting; do not apply a stale snapshot to whatever is focused later. Keep editing reversible where the application's Undo contract is reliable, and verify the resulting text.
 
-External Chrome needs its own connection strategy. From Chrome 136, remote-debugging switches do not apply to the default data directory without a nonstandard user-data directory. Therefore, simply starting a debugging port is not a design for adopting the user's currently authenticated Chrome profile. A user-connected extension/bridge or an explicitly separate automation browser are options to evaluate. [Chrome's official change](https://developer.chrome.com/blog/remote-debugging-port)
-
-OpenClicky's examined [browser agent](https://github.com/jasonkneen/openclicky/blob/e9eb06a29ff5cd82033d032238f51a936168b05a/Packages/OCBrowser/Sources/OCBrowser/OpenClickyBrowserAgent.swift) observes and controls its own WKWebView workspace. It is a useful structured-snapshot reference, not proof of existing Chrome control.
-
-Text input must distinguish insert-at-caret, replace-selection, set-entire-value and simulated key input. AX/DOM value writes can avoid global paste but may have app-specific event/formatting behavior. Rich editors, Unicode/IME composition, multiline text and selection ranges need dedicated checks. Global clipboard + Cmd-V is a shared-state fallback, not a reliable default for background insertion.
+Rich browser-tab attachment is outside this launch's runtime. Historical browser experiments remain preserved on dedicated Git branches, rather than exposed as a companion agent API.
 
 ## 10. Codex integration and compaction
 

@@ -9,7 +9,6 @@ export interface InstalledRuntimeStatus {
   release: string | null;
   sourceArtifactMatch: boolean | null;
   nativeDriverFork: boolean | null;
-  browserProfileEnabled: boolean | null;
   note: string;
 }
 
@@ -51,13 +50,12 @@ export async function installedRuntimeStatus(profilePath = PROFILE, compiledPath
       installed: true, release,
       sourceArtifactMatch,
       nativeDriverFork: profile.driverRepository === 'https://github.com/Veer376/cua',
-      browserProfileEnabled: 'browserMode' in profile,
       note: sourceArtifactMatch === true ?
         'The installed server binary matches the compiled checkout artifact. This does not prove permissions or all unbuilt source files match.' :
         'The installed runtime has not been verified equivalent to this source catalog. Check the installed release before using an API.'
     };
   } catch {
     return { installed: false, release: null, sourceArtifactMatch: null, nativeDriverFork: null,
-      browserProfileEnabled: null, note: 'Installed backend profile is unavailable or not a verified private file.' };
+      note: 'Installed backend profile is unavailable or not a verified private file.' };
   }
 }

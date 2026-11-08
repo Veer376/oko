@@ -54,7 +54,7 @@ M1 implementation is complete as a **buildable prototype; physical microphone an
 - Public installable alpha only after signed/notarized distribution, mic/screen onboarding, privacy disclosure, account/auth model, usage quotas, crash reporting and updates are addressed.
 
 ## Earn future features from evidence
-If user needs real action → introduce scoped Playwright/native tools with target authority. If work takes minutes → background task handoff. If user asks about previous app/task → separate surface/task threads and global continuity. If PTT feels limiting → evaluate LiveKit/full-duplex. If model performance differs materially → route models and define delegation handoffs.
+If users need more reliable actions → improve existing scoped native CUA tools and exact target authority. If work takes minutes → background task handoff. If user asks about previous app/task → separate surface/task threads and global continuity. If PTT feels limiting → evaluate LiveKit/full-duplex. If model performance differs materially → route models and define delegation handoffs.
 
 ## Engineering practice
 For each milestone: write scenario and failure invariant → design narrow ownership/interface → implement vertical slice → write unit/component/E2E tests → observe results → update decision log. Do not pre-build a generic orchestrator.

@@ -1,7 +1,7 @@
 # Computer Use wrapper reliability — 7 November 2026
 
 Scope: Swift Companion bridge, Codex dynamic tool, persistent JavaScript
-evaluator, native CUA driver, and optional official Playwright MCP adapter.
+evaluator, and native CUA driver.
 
 ## Confirmed evidence
 
@@ -11,7 +11,7 @@ evaluator, native CUA driver, and optional official Playwright MCP adapter.
 | JS wrapper | P5.2 reproduced and fixed five parser/binding bugs; P5.3 reproduced and fixed worker timer, rejected-promise and authorization races. | These were real runtime defects, but are not conclusively linked to the reported WhatsApp incident. |
 | WhatsApp (historical Oct 30) | Agent attempted search but typed into the open composer. A click receipt was insufficient to prove a UI change; delivery was uncertain; screenshot showed a Stage Manager thumbnail. | Semantic selection, observation provenance and delivery verification were mixed. This is not proven to be a JS crash. Never blindly retry uncertain input. |
 | WhatsApp (Nov 7, 00:58–01:01 IST) | Existing review at docs/reviews/CUA_RECENT_RUN_2026-11-07.md plus app diagnostic events identified four failures: ambiguous window, rejected keyboard modifiers, window_not_key during typing, and an AX string treated as an array. The app later showed an outgoing bubble and empty composer, but a separate provider HTTP 429 ended the interaction unsuccessfully. | Semantic/API mistakes and a focus-related refusal are confirmed; IPC loss is not. An unsuccessful final agent result does not authorize sending a message again. The outgoing bubble is not proof of service-side delivery. |
-| API catalog | Full regression initially failed: Diagnostics Viewer omitted five browser operations from the canonical CUA method list. | Confirmed cross-component contract drift. Catalog and tests corrected. |
+| API catalog | Runtime and Diagnostics Viewer method lists can drift when the native wrapper changes. | Source-coupled native catalog tests guard the public API list. |
 | Swift JS transport deadline | ComputerUseBridge accepts timeout_ms up to 90 seconds, but the transport default was 40 seconds. | Fixed by per-JS-call deadline = max(base, JS budget + 15 seconds), keeping host cleanup deadlines independent. Added Swift regression. |
 | Diagnostic text projection | CodexToolDiagnosticPayload.result accepted only text, while the tool bridge emits inputText. | Fixed: both text kinds now enter only the bounded, opt-in, redacted capture path; images remain excluded. |
 | Host socket backpressure | Host-channel treated socket.write() returning false as lost connection, though the bytes are accepted into Node's writable buffer. | Fixed by a bounded 256 KiB queue admission check and no false disconnection on normal backpressure. Added deterministic regression. |
@@ -36,9 +36,6 @@ Useful independently maintained references:
 - Codex unified exec: centralized process lifecycle, cancellation, sandbox
   and approval handling:
   https://github.com/openai/codex/blob/main/codex-rs/core/src/unified_exec/mod.rs
-- Microsoft Playwright MCP: browser-specific session ownership and explicit
-  cleanup without replacing native UI automation:
-  https://github.com/microsoft/playwright-mcp
 
 These are reference patterns, not a reason to assume Codex internals are
 drop-in-compatible with the Companion native driver.
@@ -97,8 +94,6 @@ Open structural follow-ups not disguised as fixed:
   channel, with lost-reply fault injection and no model-visible authority.
 - **P2:** map malformed local tool arguments to not_dispatched rather than
   generic unknown transport failure when no call could have been sent.
-- **P2:** when the optional Playwright MCP subprocess exits unexpectedly,
-  invalidate its cached client and classify in-flight effects without replay.
 - **G2/G3:** synthetic cross-window messaging task plus a signed Companion
   candidate with matching backend build and independent oracle remain pending.
 
