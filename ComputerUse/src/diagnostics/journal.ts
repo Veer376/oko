@@ -17,7 +17,6 @@ import { methodNames, type NativeMethod } from '../native/contract.js';
 import { normalizeFailureOrigin, type FailureOrigin } from '../shared/failure-origin.js';
 
 const events = [
-  'browser_dispatch',
   'span_start',
   'span_end',
   'tool_start',
@@ -52,13 +51,6 @@ const tools = [
   'invoke_menu',
   'end_session',
   'close_window',
-  'browser_prepare',
-  'get_browser_state',
-  'browser_click',
-  'browser_key',
-  'browser_navigate',
-  'browser_pointer',
-  'browser_type',
 ] as const;
 const reasons = [
   'provider_error',
@@ -109,105 +101,28 @@ const phases = [
   'tool_call',
   'admission',
   'evaluator_startup',
-  'extension_worker_startup',
-  'browser_preflight',
-  'browser_credentials',
-  'browser_factory',
-  'cdp_readiness',
-  'browser_operation',
-  'browser_readiness',
-  'browser_permission',
   'target_resolution',
   'document_validation',
   'snapshot',
-  'locator_resolution',
-  'locator_action',
-  'navigation',
-  'pointer_preparation',
-  'browser_cleanup',
   'response',
 ] as const;
-const browserOperations = [
-  'openclaw',
-  'list',
-  'select',
-  'tabs',
-  'new',
-  'bind',
-  'claim',
-  'snapshot',
-  'screenshot',
-  'url',
-  'title',
-  'close',
-  'goto',
-  'back',
-  'forward',
-  'reload',
-  'locator',
-  'upstream',
-  'acquire',
-  'frames',
-  'frame_snapshot',
-  'dialog',
-  'dialog_handle',
-  'downloads',
-  'popups',
-] as const;
-const browserActions = [
-  'screenshot',
-  'hover',
-  'drag',
-  'scroll',
-  'scrollIntoView',
-  'snapshot',
-  'type',
-  'select',
-  'dialogs',
-  'dialog',
-  'download',
-  'upload',
-  'click',
-  'fill',
-  'press',
-  'count',
-  'innerText',
-  'textContent',
-  'allTextContents',
-  'getAttribute',
-  'isVisible',
-  'isEnabled',
-  'check',
-  'uncheck',
-  'setInputFiles',
-] as const;
 const enums = {
-  browserBackend: ['paired', 'openclaw-api'],
   code: errorCodes,
   failurePhase: failurePhases,
   cleanup: cleanupStates,
   event: events,
-  method: [...methodNames, 'browser'],
+  method: methodNames,
   tool: tools,
   reason: reasons,
   decision: decisions,
   outcome: ['completed', 'refused', 'unknown', 'failed'],
   requestedDelivery: ['background', 'foreground', 'unspecified'],
   actualDelivery: ['background', 'foreground', 'not_applicable', 'unknown'],
-  route: [
-    'accessibility',
-    'synthetic_events',
-    'global_input',
-    'system_api',
-    'dom',
-    'trusted_input',
-  ],
+  route: ['accessibility', 'synthetic_events', 'global_input', 'system_api'],
   effect: ['confirmed', 'partial', 'unverifiable', 'suspected_noop', 'refused'],
   phase: phases,
-  browserOperation: browserOperations,
-  browserAction: browserActions,
   connectionState: ['cold', 'warm', 'reused', 'not_required'],
-  processRole: ['server', 'extension_worker'],
+  processRole: ['server'],
   delivery: ['not_dispatched', 'dispatched', 'unknown'],
   mcpTool: ['js', 'js_reset', 'release_control', 'get_status'],
 } as const;
@@ -223,12 +138,8 @@ export interface DiagnosticTrace extends Partial<DiagnosticCorrelation> {
 }
 export interface DiagnosticEvent extends DiagnosticTrace {
   failureOrigin?: FailureOrigin;
-  browserBackend?: 'paired' | 'openclaw-api';
-  browserRelease?: string;
   serviceEpoch?: string;
   phase?: (typeof phases)[number];
-  browserOperation?: (typeof browserOperations)[number];
-  browserAction?: (typeof browserActions)[number];
   connectionState?: (typeof enums.connectionState)[number];
   processRole?: (typeof enums.processRole)[number];
   mcpTool?: (typeof enums.mcpTool)[number];
@@ -247,7 +158,7 @@ export interface DiagnosticEvent extends DiagnosticTrace {
   execution?: number;
   generation?: number;
   operationId?: string;
-  method?: NativeMethod | 'browser';
+  method?: NativeMethod;
   tool?: (typeof tools)[number];
   outcome?: 'completed' | 'refused' | 'unknown' | 'failed';
   reason?: (typeof reasons)[number];
@@ -314,9 +225,6 @@ export function sanitizeDiagnosticEvent(input: unknown): Record<string, unknown>
     /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(sourceTimestamp)
   )
     result.sourceTimestamp = sourceTimestamp;
-  const release = get('browserRelease');
-  if (typeof release === 'string' && /^[a-f0-9]{64}$/.test(release))
-    result.browserRelease = release;
   const changed = get('changedFields');
   if (Array.isArray(changed)) {
     const safe: string[] = [];

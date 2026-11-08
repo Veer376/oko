@@ -5,7 +5,27 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { DiagnosticJournal } from '../dist/diagnostics/journal.js';
+import { DiagnosticJournal, sanitizeDiagnosticEvent } from '../dist/diagnostics/journal.js';
+
+test('native-only journal refuses archived browser events and strips browser-only metadata', () => {
+  assert.equal(
+    sanitizeDiagnosticEvent({ event: 'browser_dispatch', browserBackend: 'paired' }),
+    undefined,
+  );
+  const result = sanitizeDiagnosticEvent({
+    event: 'native_end',
+    method: 'browser',
+    tool: 'get_browser_state',
+    browserBackend: 'openclaw-api',
+    browserRelease: 'a'.repeat(64),
+    browserOperation: 'tabs',
+    browserAction: 'click',
+    processRole: 'extension_worker',
+    phase: 'browser_operation',
+    route: 'dom',
+  });
+  assert.deepEqual(result, { event: 'native_end' });
+});
 const identity = { runtimeBuild: 'a'.repeat(64), configuredNativeBuild: 'b'.repeat(64) };
 async function base(t) {
   const dir = await mkdtemp(join(tmpdir(), 'cua-diagnostics-'));

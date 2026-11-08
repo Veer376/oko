@@ -21,7 +21,7 @@ Initial product hypothesis: **a push-to-talk Mac assistant that understands the 
 | Reported speech/RAM problems | User reports unnatural transcription and more than 1 GB RAM. Existing TTS experiments separately documented substantial model footprint. | Diagnose transcript accuracy, response wording and voice pronunciation separately. Measure app plus child workers; the report does not establish an STT leak. |
 | Agent | Persistent Codex client, app-owned login/home, conversations, queue and Stop exist. Runtime defaults to full access and approval policy `never`. | Another login service is not automatically needed. Safe project access and interactive approvals remain work. |
 | Computer use | Separate signed helper/MCP integration, saved app scope, expiry renewal, retryable cleanup and structured failures are implemented. | Extend the existing system. Current installed GUI Force Stop/Reconnect and broader native acceptance still need evidence. |
-| Browser | Existing-Chrome extension adapter exists; intended-profile acceptance was deferred after a wrong-profile connection. | Resolve and verify actual authorized tabs before advertising browser control. Do not replace it with an isolated browser. |
+| Chrome through native computer use | The launch runtime retains native macOS Accessibility and screenshot-based window targeting; extension-based browser providers are excluded from `main` and preserved on archive branches. | Qualify authorized, exact-window actions on real Chrome pages before advertising browser control. No DOM/tab-specific agent API is available in this launch. |
 | Context | Fresh bounded AX invocation context includes focused-field/selection evidence and a saved screenshot path; `/screenshot` supplies explicit image input. Signed slash captures passed on a native text-view fixture and Chrome New Tab. | Electron, broader editor/shortcut and editing compatibility remain unverified. This is historical evidence, not continuous observation or a live action reference. |
 | UI | Shared conversation/composer and compact/expanded surfaces exist. | Redesign presentation without recreating conversation, speech or task ownership. |
 | Notch | `/Users/aryaveer/Projects/mvc-island` is a standalone presentation package. Its chat/approval preview is simulated; host integration and native acceptance remain pending. | Integrate its actual presentation boundary, not its fake agent or approval logic. |
@@ -99,9 +99,9 @@ The rank is the recommended allocation of effort, not a requirement to finish ev
 - Resolve the unrestricted-shell boundary: arbitrary automation scripts currently bypass the managed CUA app list and Stop accounting. A prompt alone cannot enforce this. Choose an execution restriction or an explicit broad-trust product mode; do not advertise per-app isolation in a mode where other tools bypass it.
 - Test revocation mid-task, changed app scope, two clients, permission loss, stale targets and recovery. Do not request Full Disk Access or Automation access without a demonstrated feature need.
 
-**Acceptance:** allowed work succeeds; denied/out-of-scope work refuses at the enforcing boundary; revocation stops new authorized dispatch. UI labels accurately describe residual shell/process access. Wrong-profile browser attachment cannot silently proceed as the intended profile.
+**Acceptance:** allowed work succeeds; denied/out-of-scope work refuses at the enforcing boundary; revocation stops new authorized dispatch. UI labels accurately describe residual shell/process access. Native Chrome actions cannot silently fall back to a different window or process.
 
-**Owners:** Companion owns consent UI and Codex policy; the separate helper/runtime owns managed native sessions; the browser transport owns tab claims. Permissions do not transfer between these components.
+**Owners:** Companion owns consent UI and Codex policy; the separate helper/runtime owns managed native sessions and exact-window targeting. Permissions do not transfer between these components. Extension tab claims are outside this launch.
 
 ### L05 — First run, Codex sign-in and user preferences
 

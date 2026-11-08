@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import MacVoiceCompanion
 
-/// Retains the project file entry while browser support is suspended.
+/// Verifies native launch configuration and rejects obsolete extension profiles.
 @MainActor
 final class ComputerUseNativeConfigurationTests: XCTestCase {
     private func setupProfile(_ fields: [String: Any] = [:]) throws -> (URL, ComputerUseConfiguration) {

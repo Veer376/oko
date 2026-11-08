@@ -285,7 +285,7 @@ actor ComputerUseBridge {
                 if let blocker { throw blocker }
                 throw ComputerUseFailure.cleanupUnconfirmed
             }
-            // Host retirement reset the evaluator and its native/browser
+            // Host retirement reset the evaluator and its native
             // generation. Only the idle MCP transport survives for another run.
         }
         session?.retirement = task
