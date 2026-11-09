@@ -16,7 +16,7 @@ enum TraceEvent: String, Codable, Sendable {
     case microphoneFirstFrames, microphoneFirstSignal, microphoneInterrupted
     case transcriptionConnecting, transcriptionConnected, transcriptionFirstInterim
     case transcriptionFirstFinal, transcriptionFinalizing, transcriptionCompleted
-    case transcriptionNoSpeech
+    case transcriptionNoAudio, transcriptionTooShort, transcriptionNoSpeech
     case transcriptionFirstAudioSent, transcriptionBufferedAudioFlushed
     case transcriptionFallbackStarted, transcriptionFallbackSucceeded, transcriptionFallbackFailed
     case transcriptionPreviewRequested, transcriptionPreviewCompleted, transcriptionPreviewFailed
@@ -208,7 +208,8 @@ final class InteractionTraceSession {
         owner.diagnostics?.content(text, kind: kind, context: diagnosticContext)
     }
 
-    func event(_ name: TraceEvent, failure: TraceFailure? = nil, audio: AudioCaptureDiagnostic? = nil) {
+    func event(_ name: TraceEvent, failure: TraceFailure? = nil, audio: AudioCaptureDiagnostic? = nil,
+               frameCount: Int? = nil) {
         sequence += 1
         let elapsed = max(0, Int((ProcessInfo.processInfo.systemUptime - startUptime) * 1000))
         owner.append(InteractionTraceRecord(
@@ -221,14 +222,19 @@ final class InteractionTraceSession {
         let subsystem: DiagnosticSubsystem = value.hasPrefix("microphone") ? .microphone :
             value.hasPrefix("transcription") ? .transcription : value.hasPrefix("codex") ? .codex :
             value.hasPrefix("shortcut") ? .shortcut : .app
+        let discardedVoice = name == .transcriptionNoAudio || name == .transcriptionTooShort || name == .transcriptionNoSpeech
+        let outcome: DiagnosticOutcome? = if name == .interactionCancelled || failure == .userCancelled { .cancelled }
+        else if failure != nil { .failed }
+        else if discardedVoice { .discarded }
+        else { nil }
         owner.diagnostics?.emit(value, subsystem: subsystem, context: diagnosticContext,
-                                details: .init(outcome: name == .interactionCancelled || failure == .userCancelled ? .cancelled : failure == nil ? nil : .failed, audio: audio), failure: failure)
+                                details: .init(outcome: outcome, frameCount: frameCount, audio: audio), failure: failure)
         if name == .voicePreparing { owner.diagnostics?.span("MicrophoneReadiness", context: diagnosticContext, begin: true) }
-        if name == .microphoneFirstFrames || name == .interactionFailed || name == .interactionCancelled {
+        if name == .microphoneFirstFrames || name == .interactionFailed || name == .interactionCancelled || discardedVoice {
             owner.diagnostics?.span("MicrophoneReadiness", context: diagnosticContext, begin: false)
         }
         if name == .transcriptionFinalizing { owner.diagnostics?.span("TranscriptionFinalization", context: diagnosticContext, begin: true) }
-        if name == .transcriptionCompleted || name == .transcriptionNoSpeech || name == .interactionFailed || name == .interactionCancelled {
+        if name == .transcriptionCompleted || name == .interactionFailed || name == .interactionCancelled || discardedVoice {
             owner.diagnostics?.span("TranscriptionFinalization", context: diagnosticContext, begin: false)
         }
     }

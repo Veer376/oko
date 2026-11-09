@@ -32,6 +32,9 @@ final class LocalASRProviderTests: XCTestCase {
         XCTAssertTrue(LocalASRProvider(model: .parakeet, vocabulary: "", live: true).presentation.streaming)
         XCTAssertEqual(LocalASRProvider(model: .parakeet, vocabulary: "").presentation.name, "Parakeet Ultra")
         XCTAssertEqual(LocalASRProvider(model: .qwen06, vocabulary: "").presentation.name, "Qwen3-ASR")
+        XCTAssertEqual(LocalASRProvider(model: .parakeet, vocabulary: "").minimumFinalAudioFrames, 4_800)
+        XCTAssertNil(LocalASRProvider(model: .qwen06, vocabulary: "").minimumFinalAudioFrames)
+        XCTAssertNil(LocalASRProvider(model: .qwen17, vocabulary: "").minimumFinalAudioFrames)
     }
 
     func testLivePreviewAndThirtySecondStyleRetirement() async throws {

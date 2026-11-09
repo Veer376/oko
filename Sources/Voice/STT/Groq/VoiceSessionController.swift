@@ -79,7 +79,7 @@ final class VoiceSessionController: VoiceInteractionHandling {
         previewTask?.cancel()
         previewInFlight = false
         if !capture.release(id: id) {
-            cancelEmptyCapture()
+            endWithoutTranscript(.transcriptionNoAudio, frameCount: 0)
             return
         }
         display.microphoneActive = false
@@ -91,21 +91,27 @@ final class VoiceSessionController: VoiceInteractionHandling {
             let clip = await recorder.stop(sessionID: id)
             guard currentSession == id, !Task.isCancelled else { return }
             guard let clip, clip.frameCount > 0 else {
-                cancelEmptyCapture()
+                endWithoutTranscript(.transcriptionNoAudio, frameCount: 0)
                 return
             }
-            guard clip.isUsable else {
-                fail(id: id, message: clip.rms <= 0.00002
-                     ? MicrophoneError.noSignal.message
-                     : "Recording was too short. Hold the shortcut longer.",
-                     reason: clip.rms <= 0.00002 ? .microphoneNoSignal : .microphoneNoSamples)
+            if let minimum = provider.minimumFinalAudioFrames, clip.frameCount < minimum {
+                endWithoutTranscript(.transcriptionTooShort, frameCount: clip.frameCount)
+                return
+            }
+            guard clip.hasSignal else {
+                endWithoutTranscript(.transcriptionNoSpeech, frameCount: clip.frameCount)
                 return
             }
             do {
                 trace?.diagnosticStore?.emit("transcriptionClipSubmitted", subsystem: .transcription, context: trace?.diagnosticContext,
                                             details: .init(byteCount: clip.wav.count, frameCount: clip.frameCount))
                 let text = try await provider.transcribe(clip, purpose: .final, language: nil)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
                 guard currentSession == id, !Task.isCancelled else { return }
+                guard !text.isEmpty else {
+                    endWithoutTranscript(.transcriptionNoSpeech, frameCount: clip.frameCount)
+                    return
+                }
                 assembler.acceptFinal(text)
                 trace?.captureText(text, kind: .transcript)
                 display.transcript = assembler.previewText
@@ -117,6 +123,9 @@ final class VoiceSessionController: VoiceInteractionHandling {
                 scheduleDismissal(id: id, after: 8)
             } catch is CancellationError {
                 // Re-press or explicit cancel.
+            } catch TranscriptionError.empty {
+                guard currentSession == id, !Task.isCancelled else { return }
+                endWithoutTranscript(.transcriptionNoSpeech, frameCount: clip.frameCount)
             } catch let error as TranscriptionError {
                 guard currentSession == id, !Task.isCancelled else { return }
                 fail(id: id, message: error.userMessage, reason: error.traceFailure)
@@ -134,9 +143,10 @@ final class VoiceSessionController: VoiceInteractionHandling {
         display = VoiceDisplay()
     }
 
-    private func cancelEmptyCapture() {
-        trace?.event(.interactionCancelled, failure: .userCancelled)
-        cancel()
+    private func endWithoutTranscript(_ event: TraceEvent, frameCount: Int) {
+        trace?.event(event, frameCount: frameCount)
+        cancelCurrent()
+        display = VoiceDisplay()
     }
 
     private func handle(_ event: MicrophoneEvent, for id: UUID) {

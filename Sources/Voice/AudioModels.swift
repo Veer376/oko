@@ -7,7 +7,9 @@ struct AudioClip: Sendable {
     let rms: Float
     let frameCount: Int
 
-    var isUsable: Bool { frameCount >= 3_200 && rms > 0.00002 }
+    static let minimumUsableFrames = WAVEncoding.rate / 5
+    var hasSignal: Bool { rms > 0.00002 }
+    var isUsable: Bool { frameCount >= Self.minimumUsableFrames && hasSignal }
 }
 
 enum MicrophoneError: Error, Equatable, Sendable {

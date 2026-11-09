@@ -8,6 +8,11 @@ struct LocalASRProvider: LiveTranscriptionProvider {
     var live = false
     var warmRuntime: LocalASRWarmRuntime?
 
+    var minimumFinalAudioFrames: Int? {
+        // The pinned FluidAudio Parakeet path rejects less than 300 ms.
+        model == .parakeet ? WAVEncoding.rate * 3 / 10 : nil
+    }
+
     var presentation: LiveTranscriptionPresentation {
         .init(name: model == .parakeet ? "Parakeet Ultra" : "Qwen3-ASR",
               local: true, streaming: live)

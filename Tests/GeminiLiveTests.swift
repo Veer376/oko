@@ -194,7 +194,7 @@ final class StreamingVoiceControllerTests: XCTestCase {
         XCTAssertEqual(finishes, 0)
     }
 
-    func testShortCaptureWithSignalDoesNotSuggestMutedMicrophone() async {
+    func testGeminiShortCaptureWithSignalEndsQuietly() async {
         let microphone = FakeGeminiMicrophone()
         microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 800))
         let channel = FakeLiveChannel()
@@ -205,11 +205,50 @@ final class StreamingVoiceControllerTests: XCTestCase {
         voice.press()
         await wait { microphone.didStart }
         voice.release()
-        await wait { voice.display.phase == .failed }
-        XCTAssertEqual(voice.display.warning, "Recording was too short. Hold the shortcut longer.")
+        await wait { voice.display.phase == .idle }
+        XCTAssertEqual(voice.display, VoiceDisplay())
         XCTAssertTrue(delivered.isEmpty)
         let finishes = await channel.finishCount()
         XCTAssertEqual(finishes, 0)
+        voice.cancel()
+    }
+
+    func testParakeetShortClipsAreDiscardedAndExactMinimumCanSubmit() async throws {
+        let minimum = try XCTUnwrap(LocalASRProvider(model: .parakeet, vocabulary: "").minimumFinalAudioFrames)
+        XCTAssertEqual(minimum, 4_800)
+        let microphone = FakeGeminiMicrophone()
+        let channel = FakeLiveChannel(finalText: "Parakeet fixture")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = InteractionTraceStore(writer: TraceFileWriter(directory: directory), persistLegacy: false)
+        var delivered = [String]()
+        let voice = StreamingVoiceController(recorder: microphone, provider: FakeGeminiProvider(
+            channel: channel, presentation: .parakeet, minimumFinalAudioFrames: minimum
+        )) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        for (index, count) in [11, 1_611, minimum - 1, minimum].enumerated() {
+            microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: count))
+            let trace = store.begin(conversationID: UUID(), provider: "parakeet", trigger: .shortcut)
+            voice.setTrace(trace)
+            voice.press()
+            await wait { microphone.starts == index + 1 }
+            voice.release()
+            if count < minimum {
+                await wait { voice.display.phase == .idle }
+                XCTAssertEqual(voice.display, VoiceDisplay())
+                XCTAssertNil(voice.sessionID)
+                XCTAssertEqual(store.records(for: trace.id).last?.event, .transcriptionTooShort)
+                XCTAssertTrue(delivered.isEmpty)
+                let finishes = await channel.finishCount()
+                let bytes = await channel.totalAudioBytes()
+                XCTAssertEqual(finishes, 0)
+                XCTAssertEqual(bytes, 0)
+            } else {
+                await wait { voice.display.phase == .ready }
+                XCTAssertEqual(delivered, ["Parakeet fixture"])
+                let bytes = await channel.totalAudioBytes()
+                XCTAssertEqual(bytes, minimum * 2)
+            }
+        }
         voice.cancel()
     }
 
@@ -247,7 +286,7 @@ final class StreamingVoiceControllerTests: XCTestCase {
 
     func testFinalFailuresForShortAndLongRecordingsRemainGeminiFailures() async {
         for frames in [16_000, 48_000] {
-            for failure in [TranscriptionError.timeout, .empty, .network,
+            for failure in [TranscriptionError.timeout, .network,
                             .serviceUnavailable, .invalidResponse] {
                 let microphone = FakeGeminiMicrophone()
                 microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: frames))
@@ -311,20 +350,18 @@ final class StreamingVoiceControllerTests: XCTestCase {
         voice.cancel()
     }
 
-    func testWhitespaceFinalDoesNotSubmit() async {
-        let microphone = FakeGeminiMicrophone()
-        var delivered = [String]()
-        let voice = StreamingVoiceController(
-            recorder: microphone,
-            provider: FakeGeminiProvider(channel: FakeLiveChannel(finalText: " \n"))
-        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
-        voice.press()
-        await wait { microphone.didStart }
-        voice.release()
-        await wait { voice.display.phase == .failed }
-        XCTAssertEqual(voice.display.warning, TranscriptionError.empty.userMessage)
-        XCTAssertTrue(delivered.isEmpty)
-        voice.cancel()
+    func testEmptyFinalEndsQuietly() async {
+        for failure in [nil, TranscriptionError.empty] {
+            let microphone = FakeGeminiMicrophone()
+            let voice = StreamingVoiceController(recorder: microphone, provider: FakeGeminiProvider(
+                channel: FakeLiveChannel(finishFailure: failure, finalText: " \n")
+            )) { _ in } onFinalTranscript: { _, _ in XCTFail("Empty final must not submit") }
+            voice.press()
+            await wait { microphone.didStart }
+            voice.release()
+            await wait { voice.display.phase == .idle }
+            XCTAssertEqual(voice.display, VoiceDisplay())
+        }
     }
 
     func testReleaseStopsMicrophoneAndFinalizesLive() async {
@@ -491,6 +528,8 @@ private struct FakeGeminiProvider: LiveTranscriptionProvider {
     var failing = false
     var connectionDelayMillis = 0
     var events: FakeGeminiEvents?
+    var presentation: LiveTranscriptionPresentation = .gemini
+    var minimumFinalAudioFrames: Int? = AudioClip.minimumUsableFrames
     var configurationIssue: TranscriptionError? { nil }
     func connect(sessionID: UUID, onEvent: @escaping @Sendable (LiveTranscriptEvent) -> Void) async throws -> any LiveTranscriptionChannel {
         if connectionDelayMillis > 0 {

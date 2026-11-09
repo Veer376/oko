@@ -597,6 +597,8 @@ def run(args):
             if row['event'] == 'interactionCancelled' or row['details'].get('outcome') == 'cancelled':
                 if row['event'] == 'interactionCancelled': item['outcome'] = 'cancelled'
             elif row['event'] == 'interactionCompleted': item['outcome'] = 'completed'
+            elif row['event'] in {'transcriptionNoAudio', 'transcriptionTooShort', 'transcriptionNoSpeech'}:
+                item['outcome'] = 'discarded'
             elif row.get('failure') or row['details'].get('outcome') in {'failed', 'rejected', 'timedOut'}:
                 item['outcome'] = 'failed'
         summaries = sorted(grouped.values(), key=lambda r: r['lastAt'] or '', reverse=True)

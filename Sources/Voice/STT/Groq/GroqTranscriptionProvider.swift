@@ -29,6 +29,8 @@ struct GroqWhisperProvider: TranscriptionProvider {
     let budget: GroqRequestBudget
     var previewTimeout: TimeInterval = 10
     var model = "whisper-large-v3-turbo"
+    // Match the existing client-side clip check before making a request.
+    var minimumFinalAudioFrames: Int? { AudioClip.minimumUsableFrames }
     var configurationIssue: TranscriptionError? {
         apiKey == nil || apiKey?.isEmpty == true ? .notConfigured : nil
     }

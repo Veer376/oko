@@ -57,6 +57,8 @@ protocol LiveTranscriptionChannel: Sendable {
 protocol LiveTranscriptionProvider: Sendable {
     var configurationIssue: TranscriptionError? { get }
     var presentation: LiveTranscriptionPresentation { get }
+    /// Optional final clip floor, in the recorder's 16 kHz mono PCM frames.
+    var minimumFinalAudioFrames: Int? { get }
     func connect(
         sessionID: UUID,
         onEvent: @escaping @Sendable (LiveTranscriptEvent) -> Void
@@ -76,4 +78,5 @@ struct LiveTranscriptionPresentation: Sendable {
 
 extension LiveTranscriptionProvider {
     var presentation: LiveTranscriptionPresentation { .gemini }
+    var minimumFinalAudioFrames: Int? { nil }
 }

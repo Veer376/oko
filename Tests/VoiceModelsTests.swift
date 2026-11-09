@@ -286,7 +286,7 @@ final class VoiceSessionTests: XCTestCase {
         XCTAssertTrue(recorder.halted)
     }
 
-    func testMutedMicrophoneNeverShowsListening() async {
+    func testMutedMicrophoneWarnsDuringRecordingButEndsQuietly() async {
         let recorder = FakeVoiceRecorder()
         recorder.fixture = WAVEncoding.encode(ArraySlice(repeating: 0, count: 16_000))
         let controller = VoiceSessionController(
@@ -298,8 +298,8 @@ final class VoiceSessionTests: XCTestCase {
         XCTAssertEqual(controller.display.phase, .preparing)
         XCTAssertNotNil(controller.display.warning)
         controller.release()
-        await wait { controller.display.phase == .failed }
-        XCTAssertTrue(controller.display.warning?.contains("signal") == true)
+        await wait { controller.display.phase == .idle }
+        XCTAssertEqual(controller.display, VoiceDisplay())
     }
 
     func testMissingProviderConfigFailsBeforeMicrophoneStart() async {

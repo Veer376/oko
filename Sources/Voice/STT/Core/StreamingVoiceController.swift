@@ -114,7 +114,7 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         guard held, let id = sessionID else { return }
         trace?.event(.transcriptionFinalizing)
         guard capture.release(id: id) else {
-            cancelEmptyCapture()
+            endWithoutTranscript(.transcriptionNoAudio, frameCount: 0)
             return
         }
         display.microphoneActive = false
@@ -125,14 +125,15 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             let recording = await recorder.stop(sessionID: id)
             guard sessionID == id, !Task.isCancelled else { return }
             guard let recording, recording.frameCount > 0 else {
-                cancelEmptyCapture()
+                endWithoutTranscript(.transcriptionNoAudio, frameCount: 0)
                 return
             }
-            guard provider.presentation.local || recording.isUsable else {
-                let hasNoSignal = recording.rms <= 0.00002
-                fail(id, hasNoSignal ? MicrophoneError.noSignal.message
-                     : "Recording was too short. Hold the shortcut longer.",
-                     reason: hasNoSignal ? .microphoneNoSignal : .microphoneNoSamples)
+            if let minimum = provider.minimumFinalAudioFrames, recording.frameCount < minimum {
+                endWithoutTranscript(.transcriptionTooShort, frameCount: recording.frameCount)
+                return
+            }
+            guard provider.presentation.local || recording.hasSignal else {
+                endWithoutTranscript(.transcriptionNoSpeech, frameCount: recording.frameCount)
                 return
             }
             // Include resampler tail and any callbacks delivered after key-up.
@@ -155,18 +156,21 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             do {
                 let result = try await open.finish()
                 guard sessionID == id, !Task.isCancelled else { return }
-                guard case .transcript(let finalText) = result else {
-                    trace?.event(.transcriptionNoSpeech)
-                    cancelCurrent()
-                    display = VoiceDisplay()
+                let text = switch result {
+                case .transcript(let finalText): finalText.trimmingCharacters(in: .whitespacesAndNewlines)
+                case .noSpeech: ""
+                }
+                guard !text.isEmpty else {
+                    endWithoutTranscript(.transcriptionNoSpeech, frameCount: recording.frameCount)
                     return
                 }
-                let text = finalText.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !text.isEmpty else { throw TranscriptionError.empty }
                 publishFinal(text, id: id)
                 await open.cancel()
             } catch is CancellationError {
                 return
+            } catch TranscriptionError.empty {
+                guard sessionID == id, !Task.isCancelled else { return }
+                endWithoutTranscript(.transcriptionNoSpeech, frameCount: recording.frameCount)
             } catch {
                 guard sessionID == id, !Task.isCancelled else { return }
                 let failure = (error as? TranscriptionError ?? provider.presentation.unexpectedFailure)
@@ -181,9 +185,10 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         display = VoiceDisplay()
     }
 
-    private func cancelEmptyCapture() {
-        trace?.event(.interactionCancelled, failure: .userCancelled)
-        cancel()
+    private func endWithoutTranscript(_ event: TraceEvent, frameCount: Int) {
+        trace?.event(event, frameCount: frameCount)
+        cancelCurrent()
+        display = VoiceDisplay()
     }
 
     private func publishFinal(_ text: String, id: UUID) {

@@ -4,6 +4,8 @@
 
 Companion supports Parakeet Ultra (Core ML), Qwen3-ASR 0.6B and 1.7B (MLX), Gemini Live, and Groq Whisper. Moonshine has been retired. Gemini Live continues to stream audio to Gemini; neither local mode uploads audio to an STT service.
 
+Parakeet requires at least 4,800 captured frames (300 ms at 16 kHz). Companion discards shorter Parakeet clips before final inference and records `transcriptionTooShort` with the final frame count. Qwen does not inherit this minimum. Discarding a short clip ends the capture quietly.
+
 Settings > Voice > Live transcription is available only for a local provider and defaults OFF. The choice is stored under localLiveTranscription in app preferences.
 
 - OFF: record PCM and transcribe the entire utterance after the user releases the shortcut. The local model runs in a dedicated process that exits immediately afterward. No idle model memory is deliberately retained.

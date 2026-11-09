@@ -10,6 +10,8 @@
 
 Either side of the keyboard works. Starting Command–Option always silences local speech while leaving agent/tool work running. A final transcript steers the active turn or starts a new turn in the same conversation if it has ended. Stop does not undo completed actions.
 
+Ending a recording with no audio, less audio than the selected provider accepts, or no recognized speech closes the voice activity quietly without submitting to Codex. The app checks the retained clip after stopping and draining the microphone. The minimum clip length does not delay Listening. Microphone startup and transcription failures still report errors.
+
 ## Gesture recognition and ownership
 
 `ModifierHotkeyMonitor` owns one 25 ms polling task sampling `CGEventSource.flagsState(.combinedSessionState)`. It observes only aggregate modifiers: no keycodes, typed text, Accessibility/Input Monitoring prompt or event tap. This existing backend replaced event monitors that did not receive events on the development login session. Apple's [state documentation](https://developer.apple.com/documentation/coregraphics/cgeventsourcestateid) describes the API; it does not guarantee delivery in every environment.

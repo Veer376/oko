@@ -19,6 +19,16 @@ spec.loader.exec_module(diagnostics)
 
 
 class DiagnosticsCLI(unittest.TestCase):
+    def testQuietVoiceEndIsDiscardedEvenAfterLaterUIUpdates(self):
+        for event in ('transcriptionNoAudio', 'transcriptionTooShort', 'transcriptionNoSpeech'):
+            self.rows(1)
+            raw = json.loads(self.file.read_text())
+            raw.update(event=event, subsystem='transcription', details={'outcome': 'discarded', 'frameCount': 11})
+            later = dict(raw, event='uiState', subsystem='ui', sequence=1, details={})
+            self.file.write_bytes(diagnostics.encode(raw) + b'\n' + diagnostics.encode(later) + b'\n')
+            self.assertEqual(self.invoke('interactions')['records'][0]['outcome'], 'discarded')
+            self.assertEqual(self.invoke('timeline')['records'][0]['details']['frameCount'], 11)
+
     def testToolCorrelationAndFailureMetadataSurviveInspectionAndBundle(self):
         self.rows(1)
         tool, span, parent, run, failure = [str(uuid.uuid4()).upper() for _ in range(5)]

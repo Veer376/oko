@@ -58,11 +58,14 @@ enum TranscriptPurpose: Sendable {
 
 protocol TranscriptionProvider: Sendable {
     var configurationIssue: TranscriptionError? { get }
+    /// Optional final clip floor, in the recorder's 16 kHz mono PCM frames.
+    var minimumFinalAudioFrames: Int? { get }
     func transcribe(_ clip: AudioClip, purpose: TranscriptPurpose, language: String?) async throws -> String
 }
 
 extension TranscriptionProvider {
     var configurationIssue: TranscriptionError? { nil }
+    var minimumFinalAudioFrames: Int? { nil }
 }
 
 protocol TranscriptionHTTPTransport: Sendable {
