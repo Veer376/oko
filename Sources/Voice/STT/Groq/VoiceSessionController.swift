@@ -176,10 +176,6 @@ final class VoiceSessionController: VoiceInteractionHandling {
             // SwiftUI root replacements for every elapsed/rms/status field.
             display = next
             if hasSignal { requestPreviewIfNeeded(id: id, duration: duration) }
-            if duration >= PreviewPolicy.maximumDuration {
-                fail(id: id, message: MicrophoneError.tooLong.message,
-                     reason: .recordingLimit)
-            }
         }
     }
 
@@ -230,12 +226,6 @@ final class VoiceSessionController: VoiceInteractionHandling {
             }
             if currentSession == id { previewInFlight = false }
         }
-    }
-
-    func interruptForLimit() {
-        guard held, let id = currentSession else { return }
-        fail(id: id, message: MicrophoneError.tooLong.message,
-             reason: .recordingLimit)
     }
 
     private func fail(id: UUID, message: String, reason: TraceFailure = .unknown) {

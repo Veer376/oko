@@ -22,7 +22,7 @@ The tap that finishes a latched recording preserves that invocation's automatic 
 
 After a partial release, both Command and Option must be observed released before another talk press is accepted. Dropping/repressing just one modifier cannot turn a latched session off or restart a completed hold. A Shift/Control modifier invalidates a talk gesture and discards its capture rather than accidentally submitting it. Exact Control–Option is recognized by a separate one-shot press latch in the same polling owner and preempts any talk release. Both Stop modifiers must be released before it can fire again. Held-at-launch chords are ignored until neutral.
 
-Manual recording ignores Command–Option and can be finished from its existing menu/settings action. Control–Option also stops manual recording. Stop uses the existing interruption path, without shutting down/rebuilding the agent runtime. Reset/sleep/session deactivation, monitor restart, terminal voice failure/idle/ready/finalization and the existing 120-second capture limit clear the recording gesture. The recording-ID/context binding still rejects late or cancelled transcripts. Quit prevents late callbacks from reopening capture.
+Manual recording ignores Command–Option and can be finished from its existing menu/settings action. Control–Option also stops manual recording. Stop uses the existing interruption path, without shutting down/rebuilding the agent runtime. Reset/sleep/session deactivation, monitor restart, terminal voice failure/idle/ready/finalization clear the recording gesture. The recording-ID/context binding still rejects late or cancelled transcripts. Quit prevents late callbacks from reopening capture.
 
 ## Delivery boundaries and diagnostics
 

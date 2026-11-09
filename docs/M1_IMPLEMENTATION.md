@@ -58,7 +58,7 @@ Every preview and finalized sample uploads recorded audio to Groq. There is no l
 5. Preview error does not stop healthy microphone capture. Rate limit, server error, malformed response or timeout are shown in the transcript panel. No infinite preview queue: only one in flight; obsolete updates are skipped.
 6. Provider error on **final** transitions to failed, with hardware already off. A new shortcut press supersedes older work.
 7. `AVAudioConverter` is explicitly flushed after stop to preserve its resampling tail; tested across native sample rates and many small buffers.
-8. The recorder has a maximum duration of 120 seconds and bounded pending buffers. Old M0's 20-second timeout is no longer an arbitrary hard limit on healthy speaking.
+8. Recording has no app-enforced duration limit. Release, explicit Stop/cancellation, or a genuine capture/transcription failure ends the session; pending audio buffers remain bounded.
 9. The HUD is **entirely click-through**, and text/errors are also accessible in the menu bar. No screen, agent, tool or mouse permission is requested.
 10. Silence detection is conservative. A nonzero amplitude may still be background noise; **do not use provisional text as executable agent instructions** once M2 is added.
 

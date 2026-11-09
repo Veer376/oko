@@ -319,5 +319,4 @@ private final class StopVoiceFixture: VoiceInteractionHandling {
     func press() {}
     func release() {}
     func cancel() { cancellations += 1; recordingID = nil }
-    func interruptForLimit() {}
 }

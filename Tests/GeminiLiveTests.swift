@@ -111,6 +111,37 @@ private actor ScriptedGeminiSocket: GeminiSocket {
 
 @MainActor
 final class StreamingVoiceControllerTests: XCTestCase {
+    func testLongRecordingContinuesUntilReleaseOrCancel() async {
+        for cancel in [false, true] {
+            var delivered = [String]()
+            let recorder = FakeGeminiMicrophone()
+            let controller = StreamingVoiceController(
+                recorder: recorder, provider: FakeGeminiProvider(channel: FakeLiveChannel()),
+                publish: { _ in }, onFinalTranscript: { text, _ in delivered.append(text) })
+            controller.press()
+            await wait { recorder.didStart }
+            for duration in [119.0, 120.0, 121.0, 3_600.0] {
+                recorder.emit(.frames(duration: duration, rms: 0.3, hasSignal: true))
+                XCTAssertEqual(controller.display.phase, .listening)
+                XCTAssertEqual(controller.display.elapsed, duration)
+                XCTAssertTrue(controller.display.microphoneActive)
+                XCTAssertTrue(recorder.isActive)
+                XCTAssertTrue(delivered.isEmpty)
+            }
+            if cancel {
+                controller.cancel()
+                XCTAssertEqual(controller.display.phase, .idle)
+                XCTAssertTrue(delivered.isEmpty)
+            } else {
+                controller.release()
+                await wait { controller.display.phase == .ready }
+                XCTAssertEqual(delivered, ["Final Gemini speech"])
+                controller.cancel()
+            }
+            XCTAssertTrue(recorder.halted)
+        }
+    }
+
     func testNoFrameReleaseCancelsWithoutFinalizationOrSubmissionAndCanRepress() async {
         let microphone = FakeGeminiMicrophone()
         microphone.fixture = WAVEncoding.encode([])

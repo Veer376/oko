@@ -185,10 +185,6 @@ final class AudioSampleWorker: @unchecked Sendable {
 
     private func process(_ buffer: AVAudioPCMBuffer) {
         guard !failed else { return }
-        if samples.count >= WAVEncoding.rate * WAVEncoding.maxSeconds {
-            fail(.tooLong)
-            return
-        }
         let estimate = Int(ceil(Double(buffer.frameLength) * outputFormat.sampleRate / buffer.format.sampleRate)) + 128
         guard let converted = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: AVAudioFrameCount(estimate)) else {
             fail(.overloaded)

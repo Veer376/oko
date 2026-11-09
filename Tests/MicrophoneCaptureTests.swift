@@ -17,6 +17,37 @@ final class MicrophoneCaptureTests: XCTestCase {
         _ = await recorder.stop(sessionID: id)
         XCTAssertEqual(events.filter(\.1).count, 1)
     }
+    func testCaptureRetainsAudioBeyondTwoMinutesUntilExplicitStop() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var failures = [MicrophoneError]()
+        try await recorder.start(sessionID: id) { event in
+            if case .failure(let error) = event { failures.append(error) }
+        }
+        let worker = try XCTUnwrap(engine.worker)
+        // Feed production conversion/accumulation without opening real hardware
+        // or waiting two minutes. Drain each batch to avoid testing backpressure.
+        for second in 1...125 {
+            engine.feed(frames: 16_000)
+            let frames = await worker.capturedFrameCount()
+            XCTAssertEqual(frames, second * 16_000)
+        }
+        XCTAssertTrue(engine.isRunning)
+        XCTAssertTrue(failures.isEmpty)
+        recorder.halt(sessionID: id)
+        XCTAssertFalse(engine.isOpen)
+        let result = await recorder.stop(sessionID: id)
+        let clip = try XCTUnwrap(result)
+        XCTAssertEqual(clip.duration, 125, accuracy: 0.01)
+        XCTAssertEqual(clip.frameCount, 125 * 16_000)
+        XCTAssertTrue(clip.isUsable)
+        let next = UUID()
+        try await recorder.start(sessionID: next) { _ in }
+        recorder.abort(sessionID: next)
+        XCTAssertFalse(engine.isOpen)
+    }
+
     func testStartupFailureReleasesDuckingIdentity() async {
         let engine = CaptureTestEngine()
         engine.startFailure = .startFailed

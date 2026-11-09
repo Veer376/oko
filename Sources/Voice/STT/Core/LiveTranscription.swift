@@ -9,7 +9,6 @@ protocol VoiceInteractionHandling: AnyObject {
     func press()
     func release()
     func cancel()
-    func interruptForLimit()
 }
 
 enum VoiceProviderChoice: String, CaseIterable, Identifiable {

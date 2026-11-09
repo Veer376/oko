@@ -333,7 +333,6 @@ private final class InstructionVoice: VoiceInteractionHandling {
     func press() { presses += 1; recordingID = UUID() }
     func release() { releases += 1 }
     func cancel() { recordingID = nil }
-    func interruptForLimit() {}
 }
 
 @MainActor

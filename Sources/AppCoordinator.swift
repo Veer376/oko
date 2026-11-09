@@ -424,7 +424,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         onReset: { [weak self] in self?.reset() },
         onWake: { [weak self] in self?.shortcut.start() }
     )
-    private var captureLimitTask: Task<Void, Never>?
     private var manualRecording: Bool { recordingGesture == .manual || recordingGesture == .composer }
     private lazy var shortcut: ModifierHotkeyMonitor = ModifierHotkeyMonitor(
         onDown: { [weak self] in
@@ -715,7 +714,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func receiveVoiceDisplay(_ display: VoiceDisplay) {
         voiceDisplay = display
         if [.idle, .ready, .failed, .finalizing].contains(display.phase), recordingGesture != nil {
-            captureLimitTask?.cancel(); captureLimitTask = nil
             recordingGesture = nil
             shortcut.resetHeldState()
         }
@@ -765,28 +763,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
         } else { context?.discard() }
-        guard recordingGesture != nil else { return }
-        captureLimitTask?.cancel()
-        captureLimitTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(WAVEncoding.maxSeconds))
-            guard !Task.isCancelled, let self, narrationPolicy.latestVoice == invocationID,
-                  recordingGesture != nil else { return }
-            captureLimitTask = nil
-            if voiceDisplay.phase == .listening || voiceDisplay.phase == .preparing {
-                voice.interruptForLimit()
-            }
-            // Bound both held and latched microphone sessions.
-            recordingGesture = nil
-            shortcut.resetHeldState()
-            refreshOverlay()
-        }
     }
 
     func keyUp() {
         guard recordingGesture != nil else { return }
         activeTrace?.event(manualRecording ? .manualStop : .shortcutReleased)
         recordingGesture = nil
-        captureLimitTask?.cancel(); captureLimitTask = nil
         voice.release()
         refreshOverlay()
     }
@@ -798,7 +780,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         if isRecordingHeld {
             activeTrace?.event(.interactionCancelled, failure: .shortcutReset)
         }
-        captureLimitTask?.cancel(); captureLimitTask = nil
         recordingGesture = nil
         shortcut.resetHeldState()
         voice.cancel()
@@ -1019,7 +1000,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop includes capture/finalization, without resetting the runtime or
         // taking the base draft. Late provider callbacks remain generation fenced.
         if isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening, .finalizing].contains(voiceDisplay.phase) {
-            captureLimitTask?.cancel(); captureLimitTask = nil
             recordingGesture = nil
             shortcut.resetHeldState(); voice.cancel()
         }

@@ -198,11 +198,6 @@ final class StreamingVoiceController: VoiceInteractionHandling {
         scheduleDismissal(id, seconds: 9)
     }
 
-    func interruptForLimit() {
-        guard held, let id = sessionID else { return }
-        fail(id, MicrophoneError.tooLong.message, reason: .recordingLimit)
-    }
-
     private func receiveAudio(_ event: MicrophoneEvent, id: UUID) {
         guard capture.acceptsInput(id) else { return }
         switch event {
@@ -236,9 +231,6 @@ final class StreamingVoiceController: VoiceInteractionHandling {
                 display.warning = nil
             }
             enqueue(pcm, id: id)
-            if duration >= 120 {
-                fail(id, MicrophoneError.tooLong.message, reason: .recordingLimit)
-            }
         }
     }
 

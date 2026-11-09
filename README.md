@@ -47,7 +47,7 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 ## Native M0 foundation (implemented)
 
-The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
+The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Provider request limits and transport/inference failures are handled separately. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
 
 ### Notch and one conversation panel
 

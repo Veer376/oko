@@ -18,7 +18,6 @@ enum MicrophoneError: Error, Equatable, Sendable {
     case interrupted
     case converterFailed
     case overloaded
-    case tooLong
     case startFailed
 
     var message: String {
@@ -30,7 +29,6 @@ enum MicrophoneError: Error, Equatable, Sendable {
         case .interrupted: "Microphone recording was interrupted. Please repeat."
         case .converterFailed: "Microphone audio conversion failed. Please retry."
         case .overloaded: "Audio buffers could not be processed fast enough."
-        case .tooLong: "Maximum recording length reached. Please speak again."
         case .startFailed: "The microphone could not start. Please retry."
         }
     }
@@ -59,7 +57,6 @@ extension VoiceCapturing {
 
 enum WAVEncoding {
     static let rate = 16_000
-    static let maxSeconds = 120
 
     /// All samples have already been converted to 16-kHz, mono, Float32.
     static func encode(_ samples: ArraySlice<Float>) -> AudioClip {

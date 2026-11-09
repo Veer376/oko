@@ -27,7 +27,7 @@ enum VoiceFailureCategory: Equatable, Sendable {
         case .microphoneDenied: .microphonePermission
         case .microphoneUnavailable, .microphoneNoSamples, .microphoneNoSignal,
              .microphoneInterrupted, .microphoneOverloaded, .microphoneTimeout,
-             .microphoneStartupFailed, .recordingLimit: .microphoneInput
+             .microphoneStartupFailed: .microphoneInput
         default: .transcription
         }
     }

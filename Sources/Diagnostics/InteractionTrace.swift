@@ -29,7 +29,7 @@ enum TraceEvent: String, Codable, Sendable {
 enum TraceFailure: String, Codable, Sendable {
     case microphoneDenied, microphoneUnavailable, microphoneNoSamples
     case microphoneNoSignal, microphoneInterrupted, microphoneOverloaded
-    case microphoneTimeout, microphoneStartupFailed, recordingLimit
+    case microphoneTimeout, microphoneStartupFailed
     case providerNotConfigured, providerUnauthorized, providerRateLimited
     case providerUnsupportedAudio, providerUnavailable, providerNetwork
     case providerTimeout, providerInvalidResponse, providerEmpty
@@ -243,7 +243,6 @@ extension MicrophoneError {
         case .noSignal: .microphoneNoSignal
         case .interrupted, .converterFailed: .microphoneInterrupted
         case .overloaded: .microphoneOverloaded
-        case .tooLong: .recordingLimit
         case .startFailed: .microphoneStartupFailed
         }
     }

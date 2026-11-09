@@ -906,7 +906,6 @@ private final class ShortcutStopVoice: VoiceInteractionHandling {
     func press() { presses += 1; recordingID = UUID(); onPress?() }
     func release() { releases += 1 }
     func cancel() { cancellations += 1; recordingID = nil }
-    func interruptForLimit() {}
 }
 
 @MainActor

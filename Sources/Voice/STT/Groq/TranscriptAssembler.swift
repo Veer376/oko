@@ -54,7 +54,6 @@ struct PreviewPolicy {
     static let interval: TimeInterval = 4
     static let window: TimeInterval = 4.8
     static let minimumClip: TimeInterval = 1.2
-    static let maximumDuration: TimeInterval = 120
     private(set) var lastSentAt: TimeInterval = 0
     private(set) var blockedUntil: TimeInterval = 0
 

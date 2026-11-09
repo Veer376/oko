@@ -72,7 +72,6 @@ import XCTest
     func press() {}
     func release() {}
     func cancel() {}
-    func interruptForLimit() {}
 }
 @MainActor private final class APIAppWorker: CodexRunning {
     var pending: CheckedContinuation<(text: String, threadID: String), Error>?
