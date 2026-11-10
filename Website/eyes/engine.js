@@ -342,12 +342,12 @@ const STATES = {
     pose: pose({ tilt: 0.25, brow: 0, slant: 0, h: 1.12, w: 1.06, fy: -0.035 }),
     via: 'direct',
     blink: [6500, 11000],
-    enter(e) { e.voice.reset(); e.lean = 0; },
+    enter(e) { e.voice.reset(); e.lean = 0; e._chooseListening(); },
     tick(e, dt) {
       const v = e.voice.step(dt);
       e.lean += ((e.voice.speaking ? 1 : 0) - e.lean) * (1 - Math.exp(-dt / 0.45)); // slow: follows phrases, not syllables
       if (v.phraseEnd) { e.G.fy.v += 0.9; if (e.chance(0.6)) e.at(120, () => e.blink()); } // nod on your pause
-      if (e.variant.listening === 'ear') {
+      if (e.listening === 'ear') {
         // The head turns left and tips, offering an ear; it leans further in
         // while you talk and eases back when you pause.
         const [left, right] = e.add.eye;
@@ -420,7 +420,8 @@ export const STATE_NAMES = Object.keys(STATES);
 export class Eyes {
   constructor({ seed = 7, geometry = {}, variant = {}, onState, onGesture } = {}) {
     this.geo = { ...DEFAULT_GEOMETRY, ...geometry };
-    this.variant = { listening: 'still', ...variant };
+    this.variant = { listening: 'auto', ...variant };
+    this.listening = 'still'; // the variant in use; 'auto' resolves to one each time listening begins
     this.rand = seeded(seed);
     this.onState = onState;
     this.onGesture = onGesture;
@@ -466,7 +467,8 @@ export class Eyes {
   setPointer(x, y) { this.pointer = { x: clamp(x, -1, 1), y: clamp(y, -1, 1), at: this.t, active: true }; }
   clearPointer() { this.pointer.active = false; }
   poke() { this.blink({ hold: 70, depth: 0.22 }); this.G.fs.v -= 1.5; }
-  setVariant(state, value) { this.variant[state] = value; }
+  setVariant(state, value) { this.variant[state] = value; if (state === 'listening') this._chooseListening(); }
+  _chooseListening() { const v = this.variant.listening; this.listening = v === 'auto' ? (this.chance(0.5) ? 'still' : 'ear') : v; }
   /// Play one working gesture now (entering Working if needed).
   play(name) {
     if (!GESTURES[name]) return;

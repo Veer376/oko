@@ -4,6 +4,7 @@ const NOTES = {
   idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',
   loading: 'Getting ready. The eyes trade places, once per beat.',
   working: 'Locked in. Reads, then breaks into a short gesture every few seconds.',
+  'listening.auto': 'Still or One ear, chosen at random each time. Your voice never moves these eyes. Simulated voice.',
   'listening.still': 'Wide and motionless. Your voice does not move it; your pauses get a nod. Simulated voice.',
   'listening.ear': 'Turns an ear to you, leans in while you talk, eases back when you pause. Simulated voice.',
   speaking: 'The eyes carry the voice. Every syllable is a stretch. Simulated voice.',
@@ -12,7 +13,7 @@ const NOTES = {
 const GESTURE_LABELS = { read: 'Read', turn: 'Turn', sweep: 'Sweep', think: 'Think', doubleTake: 'Double-take', type: 'Type', compare: 'Compare', dive: 'Dive', crunch: 'Crunch' };
 // Variations a state offers: a persistent choice, or gestures to play on demand.
 const OPTIONS = {
-  listening: { choice: true, items: [['still', 'Still'], ['ear', 'One ear']] },
+  listening: { choice: true, items: [['auto', 'Either'], ['still', 'Still'], ['ear', 'One ear']] },
   working: { choice: false, items: GESTURE_NAMES.map((name) => [name, GESTURE_LABELS[name] ?? name]) },
 };
 const CONTROLS = [
@@ -23,7 +24,7 @@ const CONTROLS = [
   ['slant', 'Brow slant', 0, 30, 0.5, (v) => `${v.toFixed(1)}°`],
   ['round', 'Corner', 0.25, 1, 0.01, (v) => v.toFixed(2)],
 ];
-const STORE = 'signature.geometry.v1', VARIANTS = 'signature.variants.v1';
+const STORE = 'signature.geometry.v1', VARIANTS = 'signature.variants.v2';
 const $ = (id) => document.getElementById(id);
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 
