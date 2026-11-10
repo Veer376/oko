@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Signature — Eyes</title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <p class="bar__title"><span>Signature</span><span class="bar__step">01 Eyes · 02 Motion</span></p>
+    <button class="icon-button" id="tune-toggle" type="button" aria-label="Tune geometry" aria-expanded="false" aria-controls="tune" title="Tune geometry (T)">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6.5h6.5M14 6.5h3M3 13.5h3M10.5 13.5H17" /><circle cx="11.75" cy="6.5" r="2.25" /><circle cx="8.25" cy="13.5" r="2.25" /></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Eyes">
+      <svg id="hero" class="eyes eyes--hero" viewBox="-125 -92 250 184" role="img" aria-label="The eyes, animated"></svg>
+      <p class="caption" id="caption" aria-live="polite"><span class="caption__name" id="state-name">Idle</span><span class="caption__note" id="state-note"></span></p>
+    </section>
+
+    <nav class="states" id="states" aria-label="State">
+      <span class="states__thumb" id="thumb" aria-hidden="true"></span>
+    </nav>
+    <div class="options" id="options" role="group" aria-label="Variations"></div>
+
+    <section class="proof" aria-label="The same eyes at product scale">
+      <figure>
+        <div class="screen"><div class="notch"><svg id="notch-eyes" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg><i class="camera"></i></div></div>
+        <figcaption>Notch · true size</figcaption>
+      </figure>
+      <figure>
+        <div class="tab"><span class="tab__icon"><svg id="tab-eyes" class="eyes" viewBox="-85 -85 170 170" aria-hidden="true"></svg></span><span>Companion</span><span class="tab__close">×</span></div>
+        <figcaption>Tab · 16 px</figcaption>
+      </figure>
+      <figure>
+        <div class="app-icon"><svg id="icon-eyes" class="eyes" viewBox="-105 -105 210 210" aria-hidden="true"></svg></div>
+        <figcaption>Icon · 64 px</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <aside class="tune" id="tune" aria-label="Geometry" inert>
+    <div class="tune__rows" id="tune-rows"></div>
+    <div class="tune__actions">
+      <button type="button" id="slow" aria-pressed="false">Slow motion</button>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="copy">Copy values</button>
+    </div>
+    <p class="tune__hint">Keys 1–6 change state · S slows time · click the eyes</p>
+  </aside>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
