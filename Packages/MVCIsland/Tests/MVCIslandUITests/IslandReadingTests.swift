@@ -56,6 +56,24 @@ final class IslandDetailProjectionTests: XCTestCase {
 
 @MainActor
 final class IslandNativeReadingTests: XCTestCase {
+    func testReturnToBottomSurvivesZeroDeltaWheelTail() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: .init(x: 0, y: 0, width: 360, height: 160))
+        scroll.documentView = scroll.document
+        defer { scroll.retire() }
+        let text = String(repeating: "Reader line\n", count: 50)
+        scroll.update(identity: "chat", key: .init(content: .init(.init(phase: .completed, responseText: text))),
+                      width: 360, content: AnyView(Text(text)))
+        scroll.contentView.scroll(to: .init(x: 0, y: 40)); scroll.reflectScrolledClipView(scroll.contentView)
+        scroll.requestBottom(UUID(), animated: true)
+        try await Task.sleep(for: .milliseconds(40))
+        let tail = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+            wheel1: 0, wheel2: 0, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+        scroll.scrollWheel(with: tail)
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertFalse(scroll.metrics.hasMoreBelow, "A gesture-end event is not a new manual scroll")
+    }
+
     func testActiveGlyphFixturesRetainFixedGeometryAndInactiveFallback() async throws {
         _ = NSApplication.shared
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }

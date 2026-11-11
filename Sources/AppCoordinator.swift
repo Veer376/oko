@@ -540,7 +540,16 @@ final class AppCoordinator: NSObject, ObservableObject {
             AppCoordinator.preferences.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
         }
     }
-    let elevenLabsAccount = ElevenLabsAccount()
+    // Native UI fixtures must never enter Keychain authorization during launch.
+    // Live provider tests construct their explicitly authorized account separately.
+    private struct TestHostSpeechSecrets: ElevenLabsSecretStorage {
+        func readKey() throws -> String? { nil }
+        func saveKey(_ key: String) throws { throw ElevenLabsAccountError.keychain }
+        func deleteKey() throws { throw ElevenLabsAccountError.keychain }
+    }
+    let elevenLabsAccount: ElevenLabsAccount = AppCoordinator.isTestHost
+        ? ElevenLabsAccount(storage: TestHostSpeechSecrets(), preferences: AppCoordinator.preferences, developmentKey: { nil })
+        : ElevenLabsAccount()
     private lazy var speech = SpeechCoordinator(
         makeProvider: { [unowned self] in
             switch selectedSpeechProvider {

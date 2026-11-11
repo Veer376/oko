@@ -27,6 +27,7 @@ struct IslandReader: NSViewRepresentable {
     let content: AnyView
     var scrollRequest: UUID?
     var reduceMotion = false
+    var viewportRange: ClosedRange<CGFloat>?
     var onLayout: @MainActor (IslandReaderLayoutObservation) -> Void = { _ in }
     var onBeginSelection: @MainActor () -> Void = {}
     let onMetrics: @MainActor (IslandReaderMetrics) -> Void
@@ -53,6 +54,7 @@ struct IslandReader: NSViewRepresentable {
         scroll.onBeginSelection = onBeginSelection
         scroll.onLayout = onLayout
         scroll.reduceMotion = reduceMotion
+        scroll.viewportRange = viewportRange
         scroll.update(identity: identity, key: contentKey, width: width, content: content)
         scroll.requestBottom(scrollRequest, animated: !reduceMotion)
     }
@@ -70,6 +72,9 @@ final class IslandReaderScrollView: NSScrollView {
     var onBeginSelection: (@MainActor () -> Void)?
     var onLayout: (@MainActor (IslandReaderLayoutObservation) -> Void)?
     var reduceMotion = false
+    /// The host's retained height and cap. Scroll against the destination size,
+    /// not the smaller intermediate frame of an expanding reader.
+    var viewportRange: ClosedRange<CGFloat>?
     override func hitTest(_ point: NSPoint) -> NSView? {
         let hit = super.hitTest(point)
         if hit != nil, NSApp.currentEvent?.type == .leftMouseDown { onBeginSelection?() }
@@ -126,6 +131,10 @@ final class IslandReaderScrollView: NSScrollView {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        // Phase-end and horizontal events contain no new vertical intent. A
+        // return-to-bottom also supersedes momentum from the previous gesture.
+        guard event.scrollingDeltaY != 0 else { super.scrollWheel(with: event); return }
+        if following && !event.momentumPhase.isEmpty { return }
         scrolling?.cancel(); scrolling = nil
         if event.scrollingDeltaY > 0 { following = false }
         if event.scrollingDeltaY != 0 { noteScrollActivity() }
@@ -146,6 +155,9 @@ final class IslandReaderScrollView: NSScrollView {
     func update(identity nextID: String, key nextKey: IslandReaderContentKey, width: CGFloat, content: AnyView) {
         let reset = identity != nextID
         let changed = key != nextKey || contentWidth != width
+        let previousUser = key?.content.messages.last(where: { $0.kind == .user })?.id
+        let nextUser = nextKey.content.messages.last(where: { $0.kind == .user })?.id
+        let submitted = !reset && nextUser != nil && nextUser != previousUser
         identity = nextID
         guard changed || reset else { publishMetrics(); return }
         key = nextKey; contentWidth = width
@@ -163,7 +175,7 @@ final class IslandReaderScrollView: NSScrollView {
                 durationMS: Int((ProcessInfo.processInfo.systemUptime - began) * 1000)))
         }
         let oldOffset = contentView.bounds.origin
-        let follow = reset || following
+        let follow = reset || submitted || following
         updating = true
         host.rootView = AnyView(content.frame(width: width, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -201,9 +213,12 @@ final class IslandReaderScrollView: NSScrollView {
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
         guard !updating else { return }
+        // AppKit constrains the clip origin before layout() sees a resize.
+        // That movement is geometry, not a user's request to stop following.
+        guard viewportSize == contentView.bounds.size else { return }
         let offset = contentView.bounds.minY
-        if offset < lastOffset - 0.1 { following = false; scrolling?.cancel(); scrolling = nil }
-        else if offset >= bottomOrigin.y - 1 { following = true }
+        if offset >= bottomOrigin.y - 1 { following = true }
+        else if offset < lastOffset - 0.1 { following = false; scrolling?.cancel(); scrolling = nil }
         lastOffset = offset
         publishMetrics()
     }
@@ -312,7 +327,10 @@ final class IslandReaderScrollView: NSScrollView {
         publishMetrics()
     }
 
-    private var bottomOrigin: CGPoint { .init(x: 0, y: max(0, measuredHeight - contentView.bounds.height)) }
+    private var bottomOrigin: CGPoint {
+        let destinationHeight = viewportRange.map { max($0.lowerBound, min($0.upperBound, ceil(measuredHeight))) } ?? 0
+        return .init(x: 0, y: max(0, measuredHeight - max(contentView.bounds.height, destinationHeight)))
+    }
     private func placeDocument() {
         viewportSize = contentView.bounds.size
         let frame = CGRect(x: 0, y: 0, width: contentWidth, height: measuredHeight)

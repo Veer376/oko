@@ -66,6 +66,7 @@ struct IslandDetailCard: View {
             IslandReader(identity: snapshot.conversationID, contentKey: .init(content: content),
                          width: IslandLayout.readerWidth, content: AnyView(readerContent),
                          scrollRequest: scrollRequest, reduceMotion: reduceMotion,
+                         viewportRange: min(controller.readerViewportHeight, controller.readingHeight)...controller.readingHeight,
                          onLayout: controller.onReaderLayout,
                          onBeginSelection: controller.focusComposerEditor, onMetrics: { next in
                              metrics = next; controller.measureReader(next.contentHeight)

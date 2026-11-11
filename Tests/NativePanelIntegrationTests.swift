@@ -8,6 +8,120 @@ import MVCIslandCore
 
 @MainActor
 final class NativePanelIntegrationTests: XCTestCase {
+    func testNotchSubmissionAndBottomButtonInMountedReader() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".test-artifacts/screenshots/notch-scroll-2026-11-11")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for scenario in ["short", "short-retained", "long-bottom", "long-reading", "long-composer"] {
+            let long = scenario.hasPrefix("long")
+            let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+            let source = CompanionIslandModel()
+            var messages: [IslandMessage] = [
+                .init(id: "u1", kind: .user, text: "Existing question"),
+                .init(id: "a1", kind: .assistant, text: long ? (1...40).map { "Response line \($0)." }.joined(separator: "\n\n") : "Existing answer.")]
+            var island: MVCIslandController!
+            let actions = SidePanelActions(onSend: {
+                guard let submission = composer.takeSubmission() else { return }
+                messages.append(.init(id: "u2", kind: .user, text: submission.text))
+                island.dispatch(.agent(.snapshotChanged(.init(id: "turn2", revision: 2, phase: .working,
+                    conversationID: "chat", messages: messages))))
+            })
+            island = MVCIslandController(eventSource: source,
+                responseContent: { AnyView(CompanionNotchResponse(text: $0)) },
+                composerContent: { controller in AnyView(CompanionNotchComposer(composer: composer,
+                    presentation: presentation, controller: controller, actions: actions)) }) { _ in }
+            island.start(observeDesktop: false)
+            island.dispatch(.interaction(.displayChanged(.physicalNotch)))
+            island.dispatch(.agent(.snapshotChanged(.init(id: "turn1", revision: 1, phase: .completed,
+                conversationID: "chat", messages: messages))))
+            island.dispatch(.interaction(.pointerEntered))
+            island.dispatch(.interaction(.hoverDwellDeadlineReached(token: try XCTUnwrap(island.state.dwellToken))))
+            if scenario == "short-retained" { island.measureReader(island.readingHeight) }
+            let host = NSHostingView(rootView: IslandDetailCard(controller: island).frame(maxHeight: .infinity, alignment: .top).background(.black))
+            host.sizingOptions = []
+            let panel = NSPanel(contentRect: .init(x: 0, y: 0, width: 448, height: 540),
+                styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            panel.isReleasedWhenClosed = false; panel.appearance = NSAppearance(named: .darkAqua)
+            let container = NSView(frame: .init(x: 0, y: 0, width: 448, height: 540))
+            host.frame = container.bounds; container.addSubview(host); panel.contentView = container
+            panel.orderFrontRegardless()
+            defer { panel.orderOut(nil); panel.contentView = nil; island.stop() }
+            try await Task.sleep(for: .milliseconds(700)); host.layoutSubtreeIfNeeded()
+            let reader = try XCTUnwrap(descendants(of: IslandReaderScrollView.self, in: host).first)
+            let editor = try XCTUnwrap(descendants(of: ComposerTextView.self, in: host).first)
+            if scenario == "long-reading" {
+                reader.contentView.scroll(to: .init(x: 0, y: 60)); reader.reflectScrolledClipView(reader.contentView)
+                let wheel = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                    wheel1: 2, wheel2: 0, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+                reader.scrollWheel(with: wheel)
+                try await Task.sleep(for: .milliseconds(100))
+                let buttonImage = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: buttonImage)
+                try buttonImage.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("button-before.png"))
+                let readerRect = reader.convert(reader.bounds, to: host)
+                let buttonPoint = NSPoint(x: readerRect.midX, y: host.isFlipped ? readerRect.maxY - 21 : readerRect.minY + 21)
+                let location = host.convert(buttonPoint, to: nil)
+                let down = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseDown, location: location, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+                let up = try XCTUnwrap(NSEvent.mouseEvent(with: .leftMouseUp, location: location, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime + 0.05, windowNumber: panel.windowNumber,
+                    context: nil, eventNumber: 2, clickCount: 1, pressure: 0))
+                panel.sendEvent(down); panel.sendEvent(up)
+                // A trackpad may deliver a final phase event after the click.
+                let tail = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1,
+                    wheel1: 0, wheel2: 0, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+                reader.scrollWheel(with: tail)
+                try await Task.sleep(for: .milliseconds(700))
+                XCTAssertFalse(reader.metrics.hasMoreBelow, "The mounted button must reach the bottom")
+                reader.contentView.scroll(to: .init(x: 0, y: 60)); reader.reflectScrolledClipView(reader.contentView)
+            }
+            composer.text = scenario == "long-composer" ? String(repeating: "A multiline follow-up question.\n", count: 8) : "Next question"
+            try await Task.sleep(for: .milliseconds(500)); host.layoutSubtreeIfNeeded()
+            var frames: [[String: Double]] = []
+            var existingPixels: [UInt32]?
+            func capture(_ index: Int) throws {
+                host.layoutSubtreeIfNeeded()
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                if !long {
+                    // Compare every pixel occupied by the two existing messages,
+                    // excluding the animated eyes, new row and composer.
+                    let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+                    var pixels: [UInt32] = []
+                    for y in Int(40 * scale)..<Int(112.5 * scale) {
+                        for x in Int(16 * scale)..<Int(432.5 * scale) {
+                            let c = try XCTUnwrap(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                            pixels.append(UInt32((c.redComponent * 255).rounded()) << 16 |
+                                UInt32((c.greenComponent * 255).rounded()) << 8 | UInt32((c.blueComponent * 255).rounded()))
+                        }
+                    }
+                    if let existingPixels { XCTAssertEqual(pixels, existingPixels, "Existing message pixels changed in \(scenario) frame \(index)") }
+                    else { existingPixels = pixels }
+                }
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to:
+                    directory.appendingPathComponent("\(scenario)-\(String(format: "%02d", index)).png"))
+                frames.append(["offset": reader.metrics.offset, "content": reader.metrics.contentHeight,
+                    "hostHeight": reader.host.frame.height, "viewport": reader.metrics.viewportHeight,
+                    "generation": Double(reader.contentGeneration)])
+            }
+            try capture(0)
+            let enter = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: panel.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
+            editor.keyDown(with: enter)
+            for index in 1...40 { try capture(index); try await Task.sleep(for: .milliseconds(16)) }
+            try JSONSerialization.data(withJSONObject: frames, options: [.prettyPrinted, .sortedKeys]).write(to:
+                directory.appendingPathComponent("\(scenario)-frames.json"))
+            XCTAssertEqual(messages.count, 3)
+            XCTAssertFalse(reader.metrics.hasMoreBelow, "An accepted submission must resume bottom following")
+            let offsets = frames.compactMap { $0["offset"] }
+            for pair in zip(offsets, offsets.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(pair.1 + 0.5, pair.0, "Submission scrolling must not reverse direction")
+            }
+        }
+    }
+
     func testNotchCommandResultsSitAboveComposerAndKeyboardScrollStaysClipped() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = SidePanelComposerModel(), presentation = SidePanelPresentation(), menu = CompanionCommandMenu()
