@@ -18,7 +18,7 @@ private extension EnvironmentValues {
 /// Shared vector artwork and motion keep the reference page and native controls in step.
 public struct SignatureIcon: View {
     public enum Name: String, CaseIterable {
-        case terminal, search, pointer, file, tool, skill, scrollDown, mic, speak, mute, pause, stop
+        case thinking, terminal, search, pointer, file, tool, skill, scrollDown, mic, speak, mute, pause, stop
         case copy, compose, send, plus, history, lock, question, folder, window, image, settings, hide, check, chevron, close
         public init(toolSymbol: String) {
             switch toolSymbol {
@@ -120,7 +120,7 @@ public struct SignatureIcon: View {
         case .image: p.y = -1.2
         case .hide: p.x = 1.5
         case .settings: p.x = index == 1 ? -3.2 : 3.2
-        case .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close: break
+        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close: break
         }
         return p
     }

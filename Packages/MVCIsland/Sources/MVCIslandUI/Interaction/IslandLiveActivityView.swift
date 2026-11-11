@@ -64,7 +64,7 @@ struct IslandLiveActivityView: View {
         case .listening, .speaking:
             IslandSignal(snapshot: snapshot)
         case .working where snapshot.phase == .working:
-            SignatureIcon(.tool, live: active)
+            SignatureIcon(.thinking, live: active)
         case .working, .preparingMicrophone, .stopping:
             TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !active || reduceMotion)) { context in
                 let angle = !active || reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.8) * 450

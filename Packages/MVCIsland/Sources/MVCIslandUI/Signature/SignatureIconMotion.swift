@@ -4,6 +4,39 @@ import Foundation
 extension SignatureIcon {
     static func motion(_ name: Name, part: Int) -> Motion? {
         switch (name, part) {
+        case (.thinking, 0):
+            return Motion(duration: 2.05, hover: .init(), frames: [
+                .init(time: 0, pose: .init(sx: 1, sy: 1, angle: 0)),
+                .init(time: 0.06, pose: .init(sx: 1, sy: 1, angle: 0)),
+                .init(time: 0.26, pose: .init(sx: 0.72, sy: 0.72, angle: -7)),
+                .init(time: 0.59, pose: .init(sx: 0.72, sy: 0.72, angle: 127)),
+                .init(time: 0.69, pose: .init(sx: 0.76, sy: 0.76, angle: 120)),
+                .init(time: 0.85, pose: .init(sx: 1.04, sy: 1.04, angle: 120)),
+                .init(time: 0.96, pose: .init(sx: 1, sy: 1, angle: 120)),
+                .init(time: 1, pose: .init(sx: 1, sy: 1, angle: 120)),
+            ])
+        case (.thinking, 1):
+            return Motion(duration: 2.05, hover: .init(), frames: [
+                .init(time: 0, pose: .init(sx: 1, sy: 1, angle: 0)),
+                .init(time: 0.06, pose: .init(sx: 1, sy: 1, angle: 0)),
+                .init(time: 0.26, pose: .init(sx: 0.72, sy: 0.72, angle: -7)),
+                .init(time: 0.59, pose: .init(sx: 0.72, sy: 0.72, angle: 127)),
+                .init(time: 0.69, pose: .init(sx: 0.76, sy: 0.76, angle: 120)),
+                .init(time: 0.85, pose: .init(sx: 1.04, sy: 1.04, angle: 120)),
+                .init(time: 0.96, pose: .init(sx: 1, sy: 1, angle: 120)),
+                .init(time: 1, pose: .init(sx: 1, sy: 1, angle: 120)),
+            ])
+        case (.thinking, 2):
+            return Motion(duration: 2.05, hover: .init(), frames: [
+                .init(time: 0, pose: .init(sx: 1, sy: 1, angle: 0)),
+                .init(time: 0.06, pose: .init(sx: 1, sy: 1, angle: 0)),
+                .init(time: 0.26, pose: .init(sx: 0.72, sy: 0.72, angle: -7)),
+                .init(time: 0.59, pose: .init(sx: 0.72, sy: 0.72, angle: 127)),
+                .init(time: 0.69, pose: .init(sx: 0.76, sy: 0.76, angle: 120)),
+                .init(time: 0.85, pose: .init(sx: 1.04, sy: 1.04, angle: 120)),
+                .init(time: 0.96, pose: .init(sx: 1, sy: 1, angle: 120)),
+                .init(time: 1, pose: .init(sx: 1, sy: 1, angle: 120)),
+            ])
         case (.search, 1):
             return Motion(duration: 4.8, hover: .init(angle: -20), frames: [
                 .init(time: 0, pose: .init()),

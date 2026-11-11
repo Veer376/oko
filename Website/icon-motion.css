@@ -1,4 +1,40 @@
 /* Generated from island/icons.js and island/icon-motion.json. */
+.i[data-i="thinking"] > :nth-child(1) { transform-box: view-box; transform-origin: 8px 8.3px; }
+.i.is-live[data-i="thinking"] > :nth-child(1) { animation: signature-thinking-0 2.05s var(--out) infinite; }
+@keyframes signature-thinking-0 {
+  0% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  6% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  26% { translate: 0px 0px; rotate: -7deg; scale: 0.72 0.72; opacity: 1; }
+  59% { translate: 0px 0px; rotate: 127deg; scale: 0.72 0.72; opacity: 1; }
+  69% { translate: 0px 0px; rotate: 120deg; scale: 0.76 0.76; opacity: 1; }
+  85% { translate: 0px 0px; rotate: 120deg; scale: 1.04 1.04; opacity: 1; }
+  96% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
+  100% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
+}
+.i[data-i="thinking"] > :nth-child(2) { transform-box: view-box; transform-origin: 8px 8.3px; }
+.i.is-live[data-i="thinking"] > :nth-child(2) { animation: signature-thinking-1 2.05s var(--out) infinite; }
+@keyframes signature-thinking-1 {
+  0% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  6% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  26% { translate: 0px 0px; rotate: -7deg; scale: 0.72 0.72; opacity: 1; }
+  59% { translate: 0px 0px; rotate: 127deg; scale: 0.72 0.72; opacity: 1; }
+  69% { translate: 0px 0px; rotate: 120deg; scale: 0.76 0.76; opacity: 1; }
+  85% { translate: 0px 0px; rotate: 120deg; scale: 1.04 1.04; opacity: 1; }
+  96% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
+  100% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
+}
+.i[data-i="thinking"] > :nth-child(3) { transform-box: view-box; transform-origin: 8px 8.3px; }
+.i.is-live[data-i="thinking"] > :nth-child(3) { animation: signature-thinking-2 2.05s var(--out) infinite; }
+@keyframes signature-thinking-2 {
+  0% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  6% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  26% { translate: 0px 0px; rotate: -7deg; scale: 0.72 0.72; opacity: 1; }
+  59% { translate: 0px 0px; rotate: 127deg; scale: 0.72 0.72; opacity: 1; }
+  69% { translate: 0px 0px; rotate: 120deg; scale: 0.76 0.76; opacity: 1; }
+  85% { translate: 0px 0px; rotate: 120deg; scale: 1.04 1.04; opacity: 1; }
+  96% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
+  100% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
+}
 .i[data-i="search"] > :nth-child(2) { transform-box: view-box; transform-origin: 9.65px 9.65px; }
 button:hover .i[data-i="search"] > :nth-child(2) { translate: 0px 0px; rotate: -20deg; scale: 1 1; opacity: 1; }
 .i.is-live[data-i="search"] > :nth-child(2) { animation: signature-search-1 4.8s var(--out) infinite; }

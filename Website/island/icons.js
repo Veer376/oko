@@ -4,6 +4,7 @@
 // Anchors are in view-box coordinates. icon-motion.json owns the revised
 // hover poses and live sequences; the generator emits their native and CSS forms.
 const PATHS = {
+  thinking: '<circle class="a" data-anchor="8 8.3" cx="8" cy="3.7" r="1.4"/><circle class="a" data-anchor="8 8.3" cx="4.0163" cy="10.6" r="1.4"/><circle class="a" data-anchor="8 8.3" cx="11.9837" cy="10.6" r="1.4"/>',
   // tools
   terminal: '<path d="M3.25 5.25 6.5 8l-3.25 2.75"/><rect class="a" x="8.25" y="9.9" width="4.75" height="1.8" rx=".9"/>',
   search: '<circle cx="6.7" cy="6.7" r="4.15"/><path class="a l" data-anchor="9.65 9.65" d="m9.65 9.65 3.6 3.6"/><path class="a l" d="m5.8 5.35 1.4 2.7" opacity=".55"/>',

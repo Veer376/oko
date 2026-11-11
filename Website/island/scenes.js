@@ -79,7 +79,7 @@ export const SCENES = {
   working: {
     group: 'turn', label: 'Working', eyes: 'working',
     note: 'Thinking with no tool in hand. The eyes read; the notch stays small.',
-    island: { primary: 'stop', mode: 'live', glyph: 'tool', blocks: turn },
+    island: { primary: 'stop', mode: 'live', glyph: 'thinking', blocks: turn },
     panel: { blocks: [...turn, ['activity', { state: 'working', time: '3s', rows: [] }]], composer: { primary: 'stop' } },
   },
   tool: {

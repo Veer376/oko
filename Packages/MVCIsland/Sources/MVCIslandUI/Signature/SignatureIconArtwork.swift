@@ -4,6 +4,18 @@ import SwiftUI
 extension SignatureIcon {
     static func artwork(_ name: Name) -> [Part] {
         switch name {
+        case .thinking:
+            return [
+                Part(path: Path { p in
+                    p.addEllipse(in: CGRect(x: 6.6, y: 2.3, width: 2.8, height: 2.8))
+                }, active: true, filled: true, stroke: 0, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.51875)),
+                Part(path: Path { p in
+                    p.addEllipse(in: CGRect(x: 2.6163, y: 9.2, width: 2.8, height: 2.8))
+                }, active: true, filled: true, stroke: 0, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.51875)),
+                Part(path: Path { p in
+                    p.addEllipse(in: CGRect(x: 10.5837, y: 9.2, width: 2.8, height: 2.8))
+                }, active: true, filled: true, stroke: 0, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.51875)),
+            ]
         case .terminal:
             return [
                 Part(path: Path { p in
