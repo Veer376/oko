@@ -63,7 +63,7 @@ final class SlashMenuNativeTests: XCTestCase {
         window.contentView = host; defer { window.orderOut(nil) }
         await settle(host)
         let input = try XCTUnwrap(editor(in: host))
-        input.insertText("/", replacementRange: NSRange(location: NSNotFound, length: 0))
+        input.insertText("/context", replacementRange: NSRange(location: NSNotFound, length: 0))
         await settle(host)
         input.keyDown(with: try command(125, in: window)) // move to image
         input.keyDown(with: try command(126, in: window)) // return to context

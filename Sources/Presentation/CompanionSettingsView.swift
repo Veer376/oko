@@ -70,7 +70,7 @@ struct CompanionSettingsView: View {
         }
         .font(.system(size: 12))
         .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
-        .tint(Color(nsColor: SidePanelTokens.accent))
+        .tint(Color(nsColor: SidePanelTokens.controlTint))
         .onAppear {
             if permissionSnapshot == nil { permissions = .read() }
         }

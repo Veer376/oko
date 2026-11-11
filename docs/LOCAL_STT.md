@@ -6,6 +6,8 @@ Companion supports Parakeet Ultra (Core ML), Qwen3-ASR 0.6B and 1.7B (MLX), Gemi
 
 Parakeet requires at least 4,800 captured frames (300 ms at 16 kHz). Companion discards shorter Parakeet clips before final inference and records `transcriptionTooShort` with the final frame count. Qwen does not inherit this minimum. Discarding a short clip ends the capture quietly.
 
+Local live and batch transcription accept recordings past two minutes. The local channels validate PCM alignment; the controller bounds queued audio separately. The inference watchdog limits how long an inference request can run, not how long the microphone records.
+
 Settings > Voice > Live transcription is available only for a local provider and defaults OFF. The choice is stored under localLiveTranscription in app preferences.
 
 - OFF: record PCM and transcribe the entire utterance after the user releases the shortcut. The local model runs in a dedicated process that exits immediately afterward. No idle model memory is deliberately retained.

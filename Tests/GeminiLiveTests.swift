@@ -252,6 +252,33 @@ final class StreamingVoiceControllerTests: XCTestCase {
         voice.cancel()
     }
 
+    func testCaptureReadyWhileTranscriptionConnectionIsStillLoading() async {
+        let microphone = FakeGeminiMicrophone()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel(), connectionDelayMillis: 60_000)) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        microphone.emit(.captureStarted(frameCount: 160))
+        XCTAssertTrue(voice.display.microphoneActive)
+        XCTAssertEqual(voice.display.phase, .preparing, "Provider is still connecting; capture readiness is independent")
+        voice.cancel()
+    }
+
+    func testCaptureReadyDoesNotRequireSpeechOrHealthBatchAndCannotReviveCancelledSession() async {
+        let microphone = FakeGeminiMicrophone()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: FakeGeminiProvider(channel: FakeLiveChannel())) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        XCTAssertFalse(voice.display.microphoneActive)
+        microphone.emit(.captureStarted(frameCount: 160))
+        XCTAssertTrue(voice.display.microphoneActive)
+        XCTAssertEqual(voice.display.elapsed, 0)
+        voice.cancel()
+        microphone.emit(.captureStarted(frameCount: 160))
+        XCTAssertFalse(voice.display.microphoneActive)
+    }
+
     func testMicrophoneActivityRequiresActualFramesAfterEngineStart() async {
         let microphone = FakeGeminiMicrophone()
         let voice = StreamingVoiceController(recorder: microphone,

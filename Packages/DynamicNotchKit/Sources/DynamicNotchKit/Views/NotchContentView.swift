@@ -61,7 +61,7 @@ struct NotchContentView<Expanded, CompactLeading, CompactTrailing>: View where E
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .coordinateSpace(name: "notchWindow")
         .environment(\.notchStyle, style)
-        .animation(reduceMotion ? nil : .snappy(duration: 0.4), value: dynamicNotch.isHovering)
+        .animation(reduceMotion ? nil : dynamicNotch.transitionConfiguration.scaledAnimation(.snappy(duration: 0.4)), value: dynamicNotch.isHovering)
         .onAppear {
             if dynamicNotch.namespace == nil {
                 dynamicNotch.namespace = namespace

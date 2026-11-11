@@ -7,20 +7,48 @@ import MVCIslandCore
 @MainActor
 public final class MVCIslandController: ObservableObject {
     @Published public private(set) var state: IslandViewState
-    @Published private(set) var readingExpanded = false
     let requestContent: @MainActor (String) -> AnyView
     let responseContent: @MainActor (String) -> AnyView
-    var readingHeight: CGFloat {
-        // DynamicNotchKit keeps a fixed half-screen backing view. Reserve the
-        // camera/header, margins and shell inset inside that stable envelope.
-        max(80, min(340, ((selectedScreen ?? NSScreen.main)?.frame.height ?? 832) / 2 - 88))
+    let composerContent: @MainActor (MVCIslandController) -> AnyView
+    let commandContent: (@MainActor (MVCIslandController, CGFloat) -> AnyView)?
+    let onReaderLayout: @MainActor (IslandReaderLayoutObservation) -> Void
+    @Published public private(set) var commandQuery: String?
+    @Published public private(set) var commandIndex = 0
+    @Published private(set) var readerViewportHeight: CGFloat = IslandLayout.minimumReaderHeight
+    private var readerLayout = IslandReadingLayout()
+    private enum EditorFocus { case composer, request(String) }
+    private var editorFocus: EditorFocus?
+    public var commands: [IslandCommand] { commandQuery.map(IslandCommand.matching) ?? [] }
+    public var selectedCommand: IslandCommand? { commands.indices.contains(commandIndex) ? commands[commandIndex] : nil }
+    public func setCommandText(_ text: String) {
+        let query = text.hasPrefix("/") ? String(text.dropFirst()) : nil
+        guard commandQuery != query else { return }
+        commandQuery = query; commandIndex = 0
+        if query == nil { measureReader(readerLayout.natural) }
     }
-    func setReadingExpanded(_ expanded: Bool) {
-        guard readingExpanded != expanded else { return }
-        let motion: Animation? = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-            ? nil : .smooth(duration: 0.32, extraBounce: 0)
-        withAnimation(motion) { readingExpanded = expanded }
-        if state.displayKind == .notchless { requestRender() }
+    public func selectCommand(_ index: Int) { commandIndex = min(max(0, index), max(0, commands.count - 1)) }
+    public func moveCommand(_ delta: Int) { selectCommand(commandIndex + delta) }
+    public func runSelectedCommand() { if let selectedCommand { runCommand(selectedCommand) } }
+    func runCommand(_ command: IslandCommand) {
+        guard let action = command.action(for: state.snapshot) else { return }
+        dispatch(.interaction(.actionSelected(.clearNotchCommand)))
+        setCommandText("")
+        dispatch(.interaction(.actionSelected(action)))
+    }
+    func measureReader(_ height: CGFloat) {
+        readerLayout.measure(height, cap: readingHeight,
+            preserve: state.presentation == .details || state.snapshot.phase.isActive,
+            commanding: commandQuery != nil)
+        if readerViewportHeight != readerLayout.held {
+            readerViewportHeight = readerLayout.held; readerContentHeightChanged()
+        }
+    }
+    var readingHeight: CGFloat {
+        // The backing window stays fixed through morphs. Budget for a full-height
+        // editor so typing cannot squeeze the conversation out of the surface.
+        max(IslandLayout.minimumReaderHeight, min(IslandLayout.maximumReaderHeight,
+            ((selectedScreen ?? NSScreen.main)?.frame.height ?? 832) * IslandLayout.backingHeightFraction
+                - IslandLayout.composerMaximumHeight - 96))
     }
     func readerContentHeightChanged() {
         // Physical-notch geometry is measured inside the fixed native host.
@@ -47,8 +75,15 @@ public final class MVCIslandController: ObservableObject {
 
     public init(eventSource: any IslandAgentEventSource, timing: IslandTiming = .init(),
                 requestContent: @escaping @MainActor (String) -> AnyView = { _ in AnyView(EmptyView()) },
-                responseContent: @escaping @MainActor (String) -> AnyView = { AnyView(Text($0).font(.system(size: 13))) }, action: @escaping @MainActor (IslandHostAction) -> Void) {
+                responseContent: @escaping @MainActor (String) -> AnyView = { AnyView(Text($0).font(.system(size: 13)).textSelection(.enabled)) },
+                composerContent: @escaping @MainActor (MVCIslandController) -> AnyView = { _ in AnyView(EmptyView()) },
+                commandContent: (@MainActor (MVCIslandController, CGFloat) -> AnyView)? = nil,
+                onReaderLayout: @escaping @MainActor (IslandReaderLayoutObservation) -> Void = { _ in },
+                action: @escaping @MainActor (IslandHostAction) -> Void) {
         self.requestContent = requestContent
+        self.composerContent = composerContent
+        self.commandContent = commandContent
+        self.onReaderLayout = onReaderLayout
         source = eventSource; self.timing = timing; self.action = action; self.responseContent = responseContent
         state = .init(displayKind: IslandDisplayClassifier.kind(on: IslandDisplayClassifier.preferredScreen()))
     }
@@ -82,7 +117,7 @@ public final class MVCIslandController: ObservableObject {
         requestRender()
     }
     public func stop() {
-        running = false; lifecycle &+= 1; approachFrame = nil; readingExpanded = false
+        running = false; lifecycle &+= 1; approachFrame = nil
         sourceTask?.cancel(); sourceTask = nil; renderTask?.cancel(); renderTask = nil
         timers.values.forEach { $0.cancel() }; timers.removeAll()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }; screenObserver = nil
@@ -90,6 +125,7 @@ public final class MVCIslandController: ObservableObject {
         if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }; globalMonitor = nil
         notch?.stop(); notch = nil; floating?.dismiss(); floating = nil; selectedScreen = nil
         state = .init(displayKind: state.displayKind)
+        editorFocus = nil; commandQuery = nil; readerLayout = .init(); readerViewportHeight = IslandLayout.minimumReaderHeight
     }
     public func dispatch(_ input: IslandInput) {
         guard running else { return }
@@ -97,10 +133,22 @@ public final class MVCIslandController: ObservableObject {
         if case .interaction(.pointerEntered) = input, state.presentation != .details { approachFrame = visibleFrame }
         let transition = reduce(state: state, input: input, timing: timing)
         if transition.state != state { state = transition.state }
-        if before.snapshot.id != state.snapshot.id || (before.presentation == .details && state.presentation != .details) { readingExpanded = false }
-        if before.snapshot.requestPrompt?.id != state.snapshot.requestPrompt?.id ||
-            (before.presentation == .details && state.presentation != .details) {
+        let leftReader = before.presentation == .details && state.presentation != .details
+        let changedConversation = before.snapshot.conversationID != state.snapshot.conversationID
+        let retiredRequest: Bool
+        if case .request(let id) = editorFocus { retiredRequest = id != state.snapshot.requestPrompt?.id }
+        else { retiredRequest = false }
+        if retiredRequest || leftReader || changedConversation {
             notch?.setRequestKeyboardFocus(false); floating?.setRequestKeyboardFocus(false)
+            editorFocus = nil
+        }
+        if changedConversation {
+            // Explicit navigation resets scroll identity, but a hovered notch
+            // still keeps its composer under the pointer until the user leaves.
+            commandQuery = nil
+            measureReader(IslandLayout.minimumReaderHeight)
+        } else if state.presentation != .details && !state.snapshot.phase.isActive {
+            readerLayout.settle(cap: readingHeight); readerViewportHeight = readerLayout.held
         }
         notch?.update(state)
         if !state.hovered && state.presentation != .details { approachFrame = nil }
@@ -167,8 +215,14 @@ public final class MVCIslandController: ObservableObject {
     }
     public func focusRequestEditor(requestID: String) {
         guard state.presentation == .details, state.snapshot.requestPrompt?.id == requestID else { return }
+        editorFocus = .request(requestID)
         notch?.setRequestKeyboardFocus(true)
         floating?.setRequestKeyboardFocus(true)
+    }
+    public func focusComposerEditor() {
+        guard state.presentation == .details else { return }
+        editorFocus = .composer
+        notch?.setRequestKeyboardFocus(true); floating?.setRequestKeyboardFocus(true)
     }
     public var visibleFrame: CGRect? { state.displayKind == .physicalNotch ? notch?.visibleFrame : floating?.visibleFrame }
     public var pendingTimerCount: Int { timers.count }

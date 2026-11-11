@@ -1,0 +1,166 @@
+import SwiftUI
+
+/// The two easing curves used by the signature page (Website/styles.css).
+public enum SignatureMotion {
+    public static func arrive(_ seconds: Double) -> Animation { .timingCurve(0.2, 0.8, 0.2, 1, duration: seconds) }
+    public static func spring(_ seconds: Double) -> Animation { .timingCurve(0.3, 1.36, 0.45, 1, duration: seconds) }
+    static let out = UnitCurve.bezier(startControlPoint: .init(x: 0.2, y: 0.8), endControlPoint: .init(x: 0.2, y: 1))
+}
+
+private struct SignatureControlEngaged: EnvironmentKey { static let defaultValue = false }
+private extension EnvironmentValues {
+    var signatureControlEngaged: Bool {
+        get { self[SignatureControlEngaged.self] }
+        set { self[SignatureControlEngaged.self] = newValue }
+    }
+}
+
+/// Shared vector artwork and motion keep the reference page and native controls in step.
+public struct SignatureIcon: View {
+    public enum Name: String, CaseIterable {
+        case terminal, search, pointer, file, tool, skill, scrollDown, mic, speak, mute, pause, stop
+        case copy, compose, send, plus, history, lock, question, folder, window, image, settings, hide, check, chevron, close
+        public init(toolSymbol: String) {
+            switch toolSymbol {
+            case "terminal": self = .terminal; case "magnifyingglass": self = .search
+            case "cursorarrow": self = .pointer; case "doc.text": self = .file
+            case "photo": self = .image; case "lock.shield": self = .lock
+            default: self = .tool
+            }
+        }
+    }
+    struct Part {
+        let path: Path
+        let active: Bool
+        let filled: Bool
+        let stroke: CGFloat
+        let opacity: Double
+        var anchor: UnitPoint? = nil
+    }
+    let name: Name
+    let live: Bool
+    @State private var start = Date()
+    @Environment(\.signatureControlEngaged) private var engaged
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    public init(_ name: Name, live: Bool = false) { self.name = name; self.live = live }
+    public var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
+            let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
+            Self.frame(name, time: time, live: live, engaged: engaged, reduced: reduced)
+        }.frame(width: 16, height: 16)
+            .offset(y: name == .send && engaged && !reduced ? -1.6 : 0)
+            .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: engaged)
+            .onChange(of: live) { _, playing in if playing { start = Date() } }
+            .accessibilityHidden(true)
+    }
+    static func frame(_ name: Name, time: Double, live: Bool, engaged: Bool, reduced: Bool) -> some View {
+        ZStack {
+            ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
+                let pose = pose(name, part: part, index: index, time: time, live: live, engaged: engaged, reduced: reduced)
+                part.path.fill(.primary).opacity(part.filled ? 1 : 0)
+                    .overlay(part.path.stroke(.primary, style: StrokeStyle(lineWidth: part.stroke, lineCap: .round, lineJoin: .round)))
+                    .scaleEffect(x: pose.sx, y: pose.sy, anchor: anchor(part))
+                    .rotationEffect(.degrees(pose.angle), anchor: name == .history ? .center : anchor(part))
+                    .offset(x: pose.x, y: pose.y).opacity(part.opacity * pose.opacity)
+            }
+        }.frame(width: 16, height: 16)
+    }
+    private static func anchor(_ part: Part) -> UnitPoint {
+        if let anchor = part.anchor { return anchor }
+        let rect = part.path.boundingRect
+        return .init(x: rect.midX / 16, y: rect.midY / 16)
+    }
+    struct Pose: Equatable { var x = 0.0, y = 0.0, sx = 1.0, sy = 1.0, angle = 0.0, opacity = 1.0 }
+    struct Motion {
+        struct Frame { let time: Double; let pose: Pose }
+        let duration: Double
+        let hover: Pose
+        let frames: [Frame]
+        func sample(_ time: Double) -> Pose {
+            let t = max(0, time).truncatingRemainder(dividingBy: duration) / duration
+            guard let end = frames.firstIndex(where: { $0.time > t }), end > 0 else { return frames.last?.pose ?? .init() }
+            let a = frames[end - 1], b = frames[end]
+            let progress = SignatureMotion.out.value(at: (t - a.time) / (b.time - a.time))
+            func mix(_ x: Double, _ y: Double) -> Double { x + (y - x) * progress }
+            return Pose(x: mix(a.pose.x, b.pose.x), y: mix(a.pose.y, b.pose.y),
+                        sx: mix(a.pose.sx, b.pose.sx), sy: mix(a.pose.sy, b.pose.sy),
+                        angle: mix(a.pose.angle, b.pose.angle), opacity: mix(a.pose.opacity, b.pose.opacity))
+        }
+    }
+    static func pose(_ name: Name, part: Part, index: Int, time: Double, live: Bool, engaged: Bool, reduced: Bool) -> Pose {
+        guard part.active, !reduced else { return .init() }
+        if let motion = motion(name, part: index) {
+            return live ? motion.sample(time) : engaged ? motion.hover : .init()
+        }
+        var p = Pose()
+        if live {
+            switch name {
+            case .terminal: p.opacity = time.truncatingRemainder(dividingBy: 1.1) < 0.55 ? 1 : 0
+            case .speak:
+                let t = time.truncatingRemainder(dividingBy: 0.9) / 0.45
+                p.sy = 1 + 0.28 * SignatureMotion.out.value(at: t < 1 ? t : 2 - t)
+            default: break
+            }
+            return p
+        }
+        guard engaged else { return p }
+        switch name {
+        case .terminal: p.x = 1.6
+        case .lock: p.angle = 90
+        case .mic: p.sy = 1.12
+        case .speak, .mute: p.sy = 1.22
+        case .pause: p.sy = 0.62
+        case .stop: p.sx = 0.84; p.sy = 0.84
+        case .copy: p.x = -1.7; p.y = -1.7
+        case .compose: p.x = -1.3; p.y = 1.3
+        case .plus: p.sy = 1.16
+        case .history: p.angle = -55
+        case .question: p.y = -1
+        case .folder, .window: p.sx = 1.4
+        case .image: p.y = -1.2
+        case .hide: p.x = 1.5
+        case .settings: p.x = index == 1 ? -3.2 : 3.2
+        case .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close: break
+        }
+        return p
+    }
+}
+
+public struct SignatureButtonStyle: ButtonStyle {
+    public enum Treatment { case quiet, secondary, solid, danger }
+    var treatment: Treatment
+    var selected: Bool
+    public init(_ treatment: Treatment = .quiet, selected: Bool = false) { self.treatment = treatment; self.selected = selected }
+    public func makeBody(configuration: Configuration) -> some View {
+        Label(configuration: configuration, treatment: treatment, selected: selected)
+    }
+    private struct Label: View {
+        let configuration: ButtonStyleConfiguration
+        let treatment: Treatment
+        let selected: Bool
+        @State private var hovered = false
+        @Environment(\.isEnabled) private var enabled
+        @Environment(\.accessibilityReduceMotion) private var reduced
+        private var ink: Color { Color(nsColor: IslandDesignTokens.signatureInk) }
+        var body: some View {
+            configuration.label
+                .foregroundStyle(treatment == .solid ? .black : treatment == .danger ? Color(nsColor: IslandDesignTokens.signatureFailure) : ink)
+                .background(background, in: RoundedRectangle(cornerRadius: 9))
+                .overlay(RoundedRectangle(cornerRadius: 9).stroke(ink.opacity(hovered && enabled && treatment == .solid ? 0.16 : 0), lineWidth: 3).padding(-1.5))
+                .opacity(enabled ? 1 : 0.32)
+                .scaleEffect(configuration.isPressed && !reduced ? 0.94 : 1)
+                .environment(\.signatureControlEngaged, enabled && (hovered || configuration.isPressed))
+                .onHover { hovered = $0 }
+                .animation(reduced ? nil : SignatureMotion.spring(0.3), value: configuration.isPressed)
+                .animation(reduced ? nil : SignatureMotion.arrive(0.18), value: hovered)
+        }
+        private var background: Color {
+            switch treatment {
+            case .solid: ink
+            case .secondary: ink.opacity(hovered && enabled ? 0.15 : 0.08)
+            case .danger: Color(nsColor: IslandDesignTokens.signatureFailure).opacity(hovered && enabled ? 0.2 : 0.16)
+            case .quiet: ink.opacity(selected || (hovered && enabled) ? 0.08 : 0)
+            }
+        }
+    }
+}

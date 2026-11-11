@@ -3,22 +3,12 @@ import SwiftUI
 import MVCIslandUI
 
 /// The response identity occupies its own line, never a gutter beside Markdown.
+/// It is the same mark as the notch: the eyes, in the panel's ink.
 struct SidePanelSignalMark: View {
     var large = false
     var body: some View {
-        ZStack(alignment: .leading) {
-            Capsule().fill(LinearGradient(colors: [Color(nsColor: SidePanelTokens.ink), Color(nsColor: SidePanelTokens.ink).opacity(large ? 0.72 : 1)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: large ? 33 : 11, height: large ? 9 : 2)
-                .rotationEffect(.degrees(-27)).offset(x: 0, y: large ? 2 : 1)
-            Capsule().fill(LinearGradient(colors: [Color(nsColor: SidePanelTokens.accent), Color(nsColor: SidePanelTokens.accent).opacity(large ? 0.75 : 1)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: large ? 23 : 8, height: large ? 9 : 2)
-                .rotationEffect(.degrees(28)).offset(x: large ? 38 : 14)
-        }
-        .frame(width: large ? 62 : 23, height: large ? 40 : 16, alignment: .leading)
-        .background {
-            if large { RadialGradient(colors: [Color(nsColor: SidePanelTokens.accent).opacity(0.07), .clear], center: .center, startRadius: 0, endRadius: 40).blur(radius: 5) }
-        }
-        .accessibilityHidden(true)
+        SignatureEyes(color: Color(nsColor: SidePanelTokens.ink))
+            .frame(width: large ? 62 : 23, height: large ? 40 : 16, alignment: .leading)
     }
 }
 
@@ -57,7 +47,7 @@ struct SidePanelToolbarButtonStyle: ButtonStyle {
                 .opacity(enabled ? 1 : 0.35)
                 .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
                 .onHover { hovered = $0 }
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: hovered)
+                .animation(reduceMotion ? nil : .easeOut(duration: SidePanelTokens.entranceDuration), value: hovered)
         }
     }
 }

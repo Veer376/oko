@@ -61,7 +61,7 @@ private struct FloatingEventView: View {
             } else if let activity = controller.state.liveActivity {
                 Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
                     HStack(spacing: 16) {
-                        IslandBrandMark()
+                        IslandBrandMark(controller.state.snapshot, activity: activity)
                         IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot)
                     }.frame(width: 96, height: 36).contentShape(Rectangle())
                 }.help(activity.title).accessibilityLabel(activity.title)

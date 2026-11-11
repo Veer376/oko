@@ -319,14 +319,14 @@ final class ResourcePermissionStore: ObservableObject {
         guard let waiter = waiters[id], interactions.latest?.id == id else { return }
         guard waiter.request.lease.isValid else { finish(id, response: .denied(.cancelled)); return }
         guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); return }
-        guard decision != .notNow else { finish(id, response: .denied(.userDeclined)); return }
+        guard decision != .notNow else { finish(id, response: .denied(.userDeclined), receipt: "Access declined"); return }
         do {
             let committed = try waiter.request.lease.whileValid {
                 try commit(waiter.request.resources, scope: decision == .always ? .always : .chat(waiter.request.context.conversationID), notify: false)
                 return true
             } ?? false
             guard committed else { finish(id, response: .denied(.cancelled)); return }
-            finish(id, response: waiter.request.grantedResponse())
+            finish(id, response: waiter.request.grantedResponse(), receipt: decision == .always ? "Always allowed" : "Allowed for this chat")
             resolveCoveredWaiters()
         } catch {
             self.error = error.localizedDescription
@@ -398,8 +398,9 @@ final class ResourcePermissionStore: ObservableObject {
         if notify { onChange?() }
     }
 
-    private func finish(_ id: UUID, response: ResourcePermissionResult) {
+    private func finish(_ id: UUID, response: ResourcePermissionResult, receipt: String? = nil) {
         guard let waiter = waiters.removeValue(forKey: id) else { return }
+        if let receipt { interactions.recordReceipt(id, title: receipt) }
         waiter.request.lease.invalidate()
         waiter.timeout.cancel(); pending.removeAll { $0.id == id }
         waiter.continuation.resume(returning: response); onChange?()

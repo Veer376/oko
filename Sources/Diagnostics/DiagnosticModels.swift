@@ -49,6 +49,16 @@ struct ComposerLayoutDiagnostic: Codable, Sendable, Equatable {
     var markedText: Bool?
 }
 
+struct NotchLayoutDiagnostic: Codable, Sendable, Equatable {
+    let width: Double
+    let contentHeight: Double
+}
+struct NotchStateDiagnostic: Codable, Sendable, Equatable {
+    let expanded: Bool
+    let hovered: Bool
+    let exitScheduled: Bool
+}
+
 /// Numeric/enum observations are allowlisted at their source, not scrubbed after logging.
 struct DiagnosticDetails: Codable, Sendable, Equatable {
     var phase: DiagnosticPhase?
@@ -68,6 +78,8 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var audio: AudioCaptureDiagnostic?
     var composer: ComposerLayoutDiagnostic?
     var panelLayout: PanelLayoutDiagnostic?
+    var notchLayout: NotchLayoutDiagnostic?
+    var notchState: NotchStateDiagnostic?
     var observedElapsedMS: Int?
     var codex: CodexLatencyDiagnostic?
     var control: ControlExecutionDiagnostic?

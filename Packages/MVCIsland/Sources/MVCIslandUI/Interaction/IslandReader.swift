@@ -1,24 +1,34 @@
 import AppKit
 import SwiftUI
 
+/// Bounded layout evidence; never includes message text or conversation IDs.
+public struct IslandReaderLayoutObservation: Sendable {
+    public let generation: UInt64
+    public let width: Double
+    public let height: Double
+    public let durationMS: Int?
+}
+
 struct IslandReaderMetrics: Equatable {
     var contentHeight: CGFloat = 0
     var viewportHeight: CGFloat = 0
     var offset: CGFloat = 0
+    var userScrolling = false
     var hasMoreBelow: Bool { contentHeight - viewportHeight - offset > 2 }
     var overflows: Bool { contentHeight - viewportHeight > 2 }
 }
 
 /// A single native scroll/document pair survives header replacement, stream
-/// updates and height growth. Only interaction identity resets its offset.
+/// updates and height growth. Only conversation identity resets its offset.
 struct IslandReader: NSViewRepresentable {
     let identity: String
     let contentKey: IslandReaderContentKey
     let width: CGFloat
     let content: AnyView
-    let allowExpansion: Bool
-    let expanded: Bool
-    let onExpand: @MainActor () -> Void
+    var scrollRequest: UUID?
+    var reduceMotion = false
+    var onLayout: @MainActor (IslandReaderLayoutObservation) -> Void = { _ in }
+    var onBeginSelection: @MainActor () -> Void = {}
     let onMetrics: @MainActor (IslandReaderMetrics) -> Void
 
     func makeNSView(context: Context) -> IslandReaderScrollView {
@@ -39,10 +49,12 @@ struct IslandReader: NSViewRepresentable {
     }
 
     func updateNSView(_ scroll: IslandReaderScrollView, context: Context) {
-        scroll.onExpand = onExpand
         scroll.onMetrics = onMetrics
-        scroll.allowExpansion = allowExpansion && !expanded
+        scroll.onBeginSelection = onBeginSelection
+        scroll.onLayout = onLayout
+        scroll.reduceMotion = reduceMotion
         scroll.update(identity: identity, key: contentKey, width: width, content: content)
+        scroll.requestBottom(scrollRequest, animated: !reduceMotion)
     }
 
     static func dismantleNSView(_ scroll: IslandReaderScrollView, coordinator: ()) {
@@ -54,9 +66,15 @@ struct IslandReader: NSViewRepresentable {
 final class IslandReaderScrollView: NSScrollView {
     let host = NSHostingView(rootView: AnyView(EmptyView()))
     let document = IslandReaderDocumentView()
-    var onExpand: (@MainActor () -> Void)?
     var onMetrics: (@MainActor (IslandReaderMetrics) -> Void)?
-    var allowExpansion = false
+    var onBeginSelection: (@MainActor () -> Void)?
+    var onLayout: (@MainActor (IslandReaderLayoutObservation) -> Void)?
+    var reduceMotion = false
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        if hit != nil, NSApp.currentEvent?.type == .leftMouseDown { onBeginSelection?() }
+        return hit
+    }
     private var identity: String?
     private var key: IslandReaderContentKey?
     private var contentWidth: CGFloat = 360
@@ -67,6 +85,63 @@ final class IslandReaderScrollView: NSScrollView {
     private var generation: UInt64 = 0
     private(set) var contentGeneration: UInt64 = 0
     private var lastMetrics: IslandReaderMetrics?
+    private var following = true
+    private var lastOffset: CGFloat = 0
+    private var viewportSize = CGSize.zero
+    private var scrollRequest: UUID?
+    private var scrolling: Task<Void, Never>?
+    private var wheelMonitor: Any?
+    private var verticalGesture = false
+    private var scrollStillness: Task<Void, Never>?
+    private var userScrolling = false
+    private var lastAnimationTick: TimeInterval = 0
+    private let responseTime: TimeInterval = 0.07
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let wheelMonitor { NSEvent.removeMonitor(wheelMonitor); self.wheelMonitor = nil }
+        guard window != nil else { return }
+        wheelMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            let handled = MainActor.assumeIsolated {
+                guard let self, event.window === self.window, let root = self.window?.contentView else { return false }
+                let point = root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
+                return self.routeScrollWheel(event, hit: root.hitTest(point))
+            }
+            return handled ? nil : event
+        }
+    }
+
+    /// This reader owns the vertical axis even over horizontal Markdown blocks.
+    /// A sibling command overlay is deliberately outside this event boundary.
+    func routeScrollWheel(_ event: NSEvent, hit: NSView?) -> Bool {
+        guard let hit, hit === self || hit.isDescendant(of: self) else { verticalGesture = false; return false }
+        let x = abs(event.scrollingDeltaX), y = abs(event.scrollingDeltaY)
+        if x > 0 || y > 0 { verticalGesture = y > x }
+        guard verticalGesture else { return false }
+        scrollWheel(with: event)
+        if event.phase.contains(.ended) || event.phase.contains(.cancelled) || event.momentumPhase.contains(.ended) {
+            verticalGesture = false
+        }
+        return true
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        scrolling?.cancel(); scrolling = nil
+        if event.scrollingDeltaY > 0 { following = false }
+        if event.scrollingDeltaY != 0 { noteScrollActivity() }
+        super.scrollWheel(with: event)
+    }
+
+    private func noteScrollActivity() {
+        userScrolling = true
+        scrollStillness?.cancel()
+        scrollStillness = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
+            guard let self, !Task.isCancelled else { return }
+            self.userScrolling = false; self.scrollStillness = nil; self.publishMetrics()
+        }
+        publishMetrics()
+    }
 
     func update(identity nextID: String, key nextKey: IslandReaderContentKey, width: CGFloat, content: AnyView) {
         let reset = identity != nextID
@@ -74,10 +149,21 @@ final class IslandReaderScrollView: NSScrollView {
         identity = nextID
         guard changed || reset else { publishMetrics(); return }
         key = nextKey; contentWidth = width
+        if reset {
+            scrolling?.cancel(); scrolling = nil
+            scrollStillness?.cancel(); scrollStillness = nil; userScrolling = false
+        }
         if host.superview !== document { document.addSubview(host) }
         contentGeneration &+= 1
         let currentContent = contentGeneration
+        let began = ProcessInfo.processInfo.systemUptime
+        onLayout?(.init(generation: currentContent, width: width, height: measuredHeight, durationMS: nil))
+        defer {
+            onLayout?(.init(generation: currentContent, width: width, height: measuredHeight,
+                durationMS: Int((ProcessInfo.processInfo.systemUptime - began) * 1000)))
+        }
         let oldOffset = contentView.bounds.origin
+        let follow = reset || following
         updating = true
         host.rootView = AnyView(content.frame(width: width, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -87,10 +173,11 @@ final class IslandReaderScrollView: NSScrollView {
         host.frame.size.width = width
         host.layoutSubtreeIfNeeded()
         measuredHeight = max(1, host.fittingSize.height)
-        host.setFrameSize(CGSize(width: width, height: measuredHeight))
-        document.setFrameSize(CGSize(width: width, height: max(measuredHeight, contentView.bounds.height)))
-        contentView.scroll(to: reset ? .zero : clamped(oldOffset))
+        placeDocument()
+        following = follow
+        maintainPosition(oldOffset, immediate: reset || reduceMotion)
         reflectScrolledClipView(contentView)
+        lastOffset = contentView.bounds.minY
         updating = false
         needsLayout = true
         publishMetrics()
@@ -99,32 +186,31 @@ final class IslandReaderScrollView: NSScrollView {
     override func layout() {
         super.layout()
         guard !updating else { return }
+        // Scrolling itself can invalidate layout. Never rewrite the clip origin
+        // unless its geometry changed; doing so defeats native wheel/elasticity.
+        guard viewportSize != contentView.bounds.size else { return }
         updating = true
         let offset = contentView.bounds.origin
-        host.setFrameSize(CGSize(width: contentWidth, height: measuredHeight))
-        document.setFrameSize(CGSize(width: contentWidth, height: max(measuredHeight, contentView.bounds.height)))
-        contentView.scroll(to: clamped(offset))
+        placeDocument()
+        maintainPosition(offset, immediate: reduceMotion)
+        lastOffset = contentView.bounds.minY
         updating = false
         publishMetrics()
     }
 
     override func reflectScrolledClipView(_ clipView: NSClipView) {
         super.reflectScrolledClipView(clipView)
-        if !updating { publishMetrics() }
-    }
-
-    override func scrollWheel(with event: NSEvent) {
-        if allowExpansion && event.scrollingDeltaY < 0 && metrics.overflows {
-            allowExpansion = false
-            onExpand?()
-        }
-        // The same wheel event still scrolls; expansion never swallows input.
-        super.scrollWheel(with: event)
+        guard !updating else { return }
+        let offset = contentView.bounds.minY
+        if offset < lastOffset - 0.1 { following = false; scrolling?.cancel(); scrolling = nil }
+        else if offset >= bottomOrigin.y - 1 { following = true }
+        lastOffset = offset
+        publishMetrics()
     }
 
     var metrics: IslandReaderMetrics {
         .init(contentHeight: measuredHeight, viewportHeight: contentView.bounds.height,
-              offset: max(0, contentView.bounds.minY))
+              offset: max(0, contentView.bounds.minY), userScrolling: userScrolling)
     }
 
     private func clamped(_ origin: CGPoint) -> CGPoint {
@@ -161,9 +247,9 @@ final class IslandReaderScrollView: NSScrollView {
             let offset = self.contentView.bounds.origin
             self.measuredHeight = height
             self.updating = true
-            self.host.setFrameSize(CGSize(width: self.contentWidth, height: height))
-            self.document.setFrameSize(CGSize(width: self.contentWidth, height: max(height, self.contentView.bounds.height)))
-            self.contentView.scroll(to: self.clamped(offset))
+            self.placeDocument()
+            self.maintainPosition(offset, immediate: self.reduceMotion)
+            self.lastOffset = self.contentView.bounds.minY
             self.updating = false
             self.reflectScrolledClipView(self.contentView)
             self.needsLayout = true
@@ -174,7 +260,65 @@ final class IslandReaderScrollView: NSScrollView {
     func retire() {
         generation &+= 1; contentGeneration &+= 1
         delivery?.cancel(); delivery = nil; sizing?.cancel(); sizing = nil
-        onExpand = nil; onMetrics = nil
+        onMetrics = nil
+        onBeginSelection = nil
+        onLayout = nil
+        scrolling?.cancel(); scrolling = nil
+        scrollStillness?.cancel(); scrollStillness = nil
+        if let wheelMonitor { NSEvent.removeMonitor(wheelMonitor); self.wheelMonitor = nil }
+    }
+
+    func requestBottom(_ request: UUID?, animated: Bool) {
+        guard let request, request != scrollRequest else { return }
+        scrollRequest = request
+        scrolling?.cancel()
+        scrolling = nil; following = true
+        if !animated { setOffset(bottomOrigin); return }
+        followBottom()
+    }
+
+    private func maintainPosition(_ old: CGPoint, immediate: Bool) {
+        contentView.scroll(to: immediate && following ? bottomOrigin : clamped(old))
+        if following && !immediate { followBottom() }
+    }
+
+    /// One animation follows a moving target. Stream deltas update geometry,
+    /// not the animation's starting point, so a busy stream cannot reset easing.
+    private func followBottom() {
+        guard scrolling == nil, abs(contentView.bounds.minY - bottomOrigin.y) > 0.5 else { return }
+        lastAnimationTick = ProcessInfo.processInfo.systemUptime
+        scrolling = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let now = ProcessInfo.processInfo.systemUptime
+                let dt = min(0.05, max(0, now - self.lastAnimationTick))
+                self.lastAnimationTick = now
+                let offset = self.contentView.bounds.minY, target = self.bottomOrigin.y
+                if self.reduceMotion || abs(target - offset) < 0.5 {
+                    self.setOffset(self.bottomOrigin); self.scrolling = nil; return
+                }
+                self.setOffset(.init(x: 0, y: offset + (target - offset) * (1 - exp(-dt / self.responseTime))))
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+            }
+        }
+    }
+
+    private func setOffset(_ point: CGPoint) {
+        let wasUpdating = updating
+        updating = true
+        contentView.scroll(to: point); lastOffset = contentView.bounds.minY
+        reflectScrolledClipView(contentView)
+        updating = wasUpdating
+        publishMetrics()
+    }
+
+    private var bottomOrigin: CGPoint { .init(x: 0, y: max(0, measuredHeight - contentView.bounds.height)) }
+    private func placeDocument() {
+        viewportSize = contentView.bounds.size
+        let frame = CGRect(x: 0, y: 0, width: contentWidth, height: measuredHeight)
+        if host.frame != frame { host.frame = frame }
+        let size = CGSize(width: contentWidth, height: max(measuredHeight, viewportSize.height))
+        if document.frame.size != size { document.setFrameSize(size) }
     }
 }
 

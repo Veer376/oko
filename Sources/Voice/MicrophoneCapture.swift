@@ -214,6 +214,11 @@ final class AudioSampleWorker: @unchecked Sendable {
         let offset = samples.count
         samples.append(contentsOf: chunk)
         captureDiagnosticAudio(samples[offset...], offset: offset)
+        if offset == 0 {
+            let epoch = generation
+            let retained = samples.count
+            Task { @MainActor in onEvent(.captureStarted(frameCount: retained), epoch) }
+        }
         if samples.count - lastHealthFrames >= WAVEncoding.rate / 5 {
             lastHealthFrames = samples.count
             let pcm = Data(WAVEncoding.encode(samples[lastStreamFrames..<samples.count]).wav.dropFirst(44))
@@ -266,6 +271,7 @@ final class MicrophoneCapture: VoiceCapturing {
     private var workerEpoch = 0
     private var engineEpoch = 0
     private var capturedFrames = 0
+    private var reportedHealthFrames = false
     private var recoveryAttempts = 0
     private var recoveryTask: Task<Void, Never>?
     private var waitingForRecoveredFrames = false
@@ -306,6 +312,7 @@ final class MicrophoneCapture: VoiceCapturing {
         acceptingInput = true
         workerEpoch = 0
         capturedFrames = 0
+        reportedHealthFrames = false
         recoveryAttempts = 0
         waitingForRecoveredFrames = false
         do {
@@ -463,9 +470,19 @@ final class MicrophoneCapture: VoiceCapturing {
         case .failure(.interrupted), .failure(.converterFailed):
             activeTrace?.event(.microphoneConverterFailed, audio: diagnostics())
             requestRecovery(.converterFailed, sessionID: sessionID)
+        case .captureStarted(let count):
+            guard count > 0 else { return }
+            capturedFrames = max(capturedFrames, count)
+            activeTrace?.event(.microphoneCaptureReady, audio: diagnostics())
+            if waitingForRecoveredFrames {
+                waitingForRecoveredFrames = false
+                activeTrace?.event(.microphoneRecoverySucceeded, audio: diagnostics())
+            }
+            eventHandler?(event)
         case .frames(let duration, _, _, _):
-            let firstFrames = capturedFrames == 0
-            capturedFrames = Int(duration * Double(WAVEncoding.rate))
+            let firstFrames = !reportedHealthFrames
+            reportedHealthFrames = true
+            capturedFrames = max(capturedFrames, Int(duration * Double(WAVEncoding.rate)))
             if firstFrames { activeTrace?.event(.microphoneFramesReceived, audio: diagnostics()) }
             if waitingForRecoveredFrames {
                 waitingForRecoveredFrames = false

@@ -24,17 +24,36 @@ final class IslandHoverRegionTests: XCTestCase {
 
 @MainActor
 final class IslandNativeLifecycleTests: XCTestCase {
-    func testReadingExpansionSurvivesStreamingAndResetsForNewInteraction() {
+    func testReadingHeightSurvivesNewTurnUntilInactiveExit() {
         let controller = MVCIslandController(eventSource: IdleIslandSource()) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }
-        controller.dispatch(.agent(.snapshotChanged(.init(id: "first", revision: 1, phase: .working, responseText: "Initial"))))
-        controller.setReadingExpanded(true)
-        controller.dispatch(.agent(.snapshotChanged(.init(id: "first", revision: 2, phase: .working, responseText: "Initial response grows"))))
-        XCTAssertTrue(controller.readingExpanded)
-        controller.dispatch(.agent(.snapshotChanged(.init(id: "second", revision: 3))))
-        XCTAssertFalse(controller.readingExpanded)
-        XCTAssertGreaterThanOrEqual(controller.readingHeight, 82)
+        controller.dispatch(.agent(.snapshotChanged(.init(id: "first", revision: 1, phase: .working, conversationID: "chat"))))
+        controller.measureReader(210)
+        controller.dispatch(.agent(.snapshotChanged(.init(id: "second", revision: 2, phase: .listening, conversationID: "chat"))))
+        controller.measureReader(80)
+        XCTAssertEqual(controller.readerViewportHeight, 210)
+        controller.dispatch(.agent(.snapshotChanged(.init(id: "second", revision: 3, phase: .completed, conversationID: "chat"))))
+        XCTAssertEqual(controller.readerViewportHeight, IslandLayout.minimumReaderHeight)
     }
+    func testCapturePreparationStagesColdHostAndKeepsGeometryWhenReady() async throws {
+        let motion = CompactWingAnimationState()
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = .init(id: "capture", revision: 1, phase: .preparingMicrophone)
+        motion.update(from: state, deferInitialReveal: true)
+        XCTAssertFalse(motion.expanded)
+        try await Task.sleep(for: .milliseconds(90))
+        XCTAssertTrue(motion.expanded)
+        XCTAssertEqual(motion.activity?.kind, .preparingMicrophone)
+        let width = motion.shoulderWidth
+        state.snapshot = .init(id: "capture", revision: 2, phase: .listening, microphoneActive: true)
+        motion.update(from: state)
+        XCTAssertTrue(motion.expanded)
+        XCTAssertEqual(motion.shoulderWidth, width)
+        XCTAssertEqual(motion.activity?.kind, .listening)
+        motion.stop()
+        XCTAssertFalse(motion.expanded)
+    }
+
     func testBurstRetainsItsOwnMeaningAcrossLiveUpdatesAndPreemption() async throws {
         let motion = CompactWingAnimationState()
         var state = IslandViewState(displayKind: .physicalNotch)
@@ -64,7 +83,7 @@ final class IslandNativeLifecycleTests: XCTestCase {
         let motion = CompactWingAnimationState()
         var state = IslandViewState(displayKind: .physicalNotch)
         state.presentation = .compact
-        state.snapshot = .init(id: "capture", revision: 1, phase: .listening, microphoneActive: true)
+        state.snapshot = .init(id: "capture", revision: 1, phase: .working)
         motion.update(from: state)
         state.presentation = .details
         motion.update(from: state)

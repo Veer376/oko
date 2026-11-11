@@ -121,6 +121,50 @@ final class LocalASRProviderTests: XCTestCase {
         }
     }
 
+    func testLiveParakeetFinalizesSpeechAfterTwoMinutes() async throws {
+        try await assertParakeetFinalizesSpeechAfterTwoMinutes(live: true)
+    }
+
+    func testBatchParakeetFinalizesSpeechAfterTwoMinutes() async throws {
+        try await assertParakeetFinalizesSpeechAfterTwoMinutes(live: false)
+    }
+
+    private func assertParakeetFinalizesSpeechAfterTwoMinutes(live: Bool) async throws {
+        guard LocalASRPaths.installed(.parakeet, live: live) else {
+            throw XCTSkip("Parakeet \(live ? "worker" : "CLI") not installed")
+        }
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/LocalASR.wav")
+        let speech = Data(try Data(contentsOf: fixture).dropFirst(44))
+        let runtime = live ? LocalASRWarmRuntime() : nil
+        let provider = LocalASRProvider(model: .parakeet, vocabulary: "", live: live, warmRuntime: runtime)
+        let channel = try await provider.connect(sessionID: UUID(), onEvent: { _ in })
+        do {
+            // Match the failing session: 600 batches of 200 ms, then more input.
+            // The only speech is after the former cap; its transcript proves
+            // the tail was retained through finalization rather than truncated.
+            let silence = Data(count: WAVEncoding.rate * 2 / 5)
+            for _ in 0..<600 { try await channel.sendPCM(silence) }
+            try await channel.sendPCM(speech)
+            do {
+                try await channel.sendPCM(Data([0]))
+                XCTFail("An incomplete PCM16 sample must still be rejected")
+            } catch TranscriptionError.unsupportedAudio {}
+            let result = try await channel.finish()
+            if case .transcript(let text) = result {
+                XCTAssertTrue(text.localizedCaseInsensitiveContains("heat pump"), text)
+            } else {
+                XCTFail("Expected speech after the old two-minute boundary")
+            }
+        } catch {
+            await channel.cancel()
+            await runtime?.shutdown()
+            throw error
+        }
+        await channel.cancel()
+        await runtime?.shutdown()
+    }
+
     func testRealLocalEnginesWithKnownSpeech() async throws {
         guard [VoiceProviderChoice.parakeet, .qwen06, .qwen17].allSatisfy({ LocalASRPaths.installed($0) }) else {
             throw XCTSkip("Optional local ASR models not installed on this machine")

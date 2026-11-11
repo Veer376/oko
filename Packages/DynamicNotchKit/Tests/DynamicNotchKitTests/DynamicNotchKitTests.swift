@@ -130,17 +130,20 @@ final class DynamicNotchKitTests: XCTestCase {
     func testLateClosingAnimationCannotRetireReopenedWindow() async throws {
         _ = NSApplication.shared
         guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
-        let notch = DynamicNotch(style: .notch) { Text("Fixture") }
-            compactLeading: { Text("L") } compactTrailing: { Text("R") }
-        await notch.expand(on: screen)
-        let closing = Task { await notch.hide() }
-        try await Task.sleep(for: .milliseconds(30))
-        await notch.compact(on: screen)
-        await closing.value
-        XCTAssertEqual(notch.state, .compact)
-        XCTAssertTrue(try XCTUnwrap(notch.windowController?.window).isVisible)
-        XCTAssertNotNil(notch.visibleFrame)
-        notch.dismiss()
+        for durationScale in [1.0, 0.4] {
+            let notch = DynamicNotch(style: .notch) { Text("Fixture") }
+                compactLeading: { Text("L") } compactTrailing: { Text("R") }
+            defer { notch.dismiss() }
+            notch.transitionConfiguration.animationDurationScale = durationScale
+            await notch.expand(on: screen)
+            let closing = Task { await notch.hide() }
+            try await Task.sleep(for: .milliseconds(30))
+            await notch.compact(on: screen)
+            await closing.value
+            XCTAssertEqual(notch.state, .compact)
+            XCTAssertTrue(try XCTUnwrap(notch.windowController?.window).isVisible)
+            XCTAssertNotNil(notch.visibleFrame)
+        }
     }
     func testHoverAndConversionKeepNativeCoordinatesStable() async throws {
         _ = NSApplication.shared

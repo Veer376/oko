@@ -27,6 +27,8 @@ struct SidePanelActions {
     var onAddPermission: () -> Void = {}
     var onManagePermissions: () -> Void = {}
     var onClose: () -> Void = {}
+    var onOpenPanel: () -> Void = {}
+    var onPrepareCommands: () -> Void = {}
 }
 
 @MainActor
@@ -57,13 +59,30 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var permissionError: String?
     @Published var activity = IslandActivitySnapshot()
     @Published var settingsPresented = false
+    @Published var historyPresented = false
     @Published var canStop = false
     @Published var diagnosticCaptureActive = false
     @Published var visible = false
     @Published var focusRequest = UUID()
     private var parsed: [String: (source: String, value: MarkdownContent)] = [:]
+    private(set) var deliveryStatuses: [String: IslandMessageStatus] = [:]
+    private var deliveries: [String: CodexTimelineItem.Delivery] = [:]
+    private var deliveryConversation: UUID?
+
+    func updateDelivery(_ snapshot: CodexTimelineSnapshot, now: Date = .now) {
+        let switched = deliveryConversation != snapshot.conversationID
+        if switched { deliveries.removeAll(); deliveryStatuses.removeAll(); deliveryConversation = snapshot.conversationID }
+        let current = Dictionary(uniqueKeysWithValues: snapshot.items.compactMap { item in item.delivery.map { (item.id, $0) } })
+        deliveryStatuses = deliveryStatuses.filter { current[$0.key] != nil }
+        for (id, delivery) in current where deliveries[id] != delivery {
+            let expiry: Date? = delivery == .sending ? nil : switched ? .distantPast : now.addingTimeInterval(3)
+            deliveryStatuses[id] = .init(text: delivery.rawValue, expiresAt: expiry)
+        }
+        deliveries = current
+    }
 
     func update(timeline: CodexTimelineSnapshot, agent: CodexAgentDisplay) {
+        updateDelivery(timeline)
         // Cache all unchanged rows, including terminal messages. Updating a
         // tool or the active answer must not parse the whole conversation.
         let IDs = Set(timeline.items.map(\.id))

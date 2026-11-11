@@ -95,6 +95,7 @@
 		810C16A016630CDAE3B8D05E /* PCM16LittleEndianTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7A1E1A2ACFD99737A9E4F0 /* PCM16LittleEndianTests.swift */; };
 		8553E9AD5FDC326934B7E1A8 /* TranscriptAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A8C9B29C4A536239165F934 /* TranscriptAssembler.swift */; };
 		87310A213C9ADEF5DB548619 /* SpeechCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D818572BBC0B5614777D9A /* SpeechCoordinator.swift */; };
+		8908E87DF8AAC6F1C811E5AC /* CompanionNotchComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7518904842D3B1B35FCFE3C1 /* CompanionNotchComposer.swift */; };
 		8AEE874C8598458AD8CED597 /* CodexAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA68F321D9480053AC318ACF /* CodexAccountTests.swift */; };
 		8C5AB9966EC6CDA60AFDD1D8 /* ComputerUseNativeConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6363D96E69E2CB9204F1E50D /* ComputerUseNativeConfigurationTests.swift */; };
 		8E2D4A399374ABA6F4218C97 /* ResourcePermissionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 468FC6EB8ED46724C777851F /* ResourcePermissionCoordinatorTests.swift */; };
@@ -133,6 +134,7 @@
 		BB5342380E755B63DEEED7FD /* CodexTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55EAAF9ED6BF9D98A84C48CD /* CodexTransport.swift */; };
 		BD3CB48F3671970F5856BD52 /* AudioDuckingCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AD55F1721170BC2B470596 /* AudioDuckingCoordinatorTests.swift */; };
 		BDE32229F0E765521EEA94E4 /* ResponseHotkeyMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F2BE4D397AB90EAD422274 /* ResponseHotkeyMonitor.swift */; };
+		BDEB4745C94438635EB0DE5F /* CompanionCommandMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 494EB3BD85DC21B6C0B30B89 /* CompanionCommandMenu.swift */; };
 		C02AC28E72EC99AEFAD25E89 /* LocalASR.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1AD68771CE8F1A8274E4C52B /* LocalASR.wav */; };
 		C32AC21DCBDE48FE35AD76F7 /* CompanionNotchContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C833CE33BAF86E1824BC39 /* CompanionNotchContent.swift */; };
 		C37A88AA4D9B626A7676A945 /* AudioDuckingCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08BF9774F5BB9D4036AED35 /* AudioDuckingCoordinator.swift */; };
@@ -235,6 +237,7 @@
 		47583348910CDB1E7740FDC1 /* VoiceCaptureLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycle.swift; sourceTree = "<group>"; };
 		47B875F33F2E3143F1459F19 /* SidePanelCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelCapsule.swift; sourceTree = "<group>"; };
 		49357B2B1B852FE862E5E3E2 /* MVCIsland */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MVCIsland; path = Packages/MVCIsland; sourceTree = SOURCE_ROOT; };
+		494EB3BD85DC21B6C0B30B89 /* CompanionCommandMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionCommandMenu.swift; sourceTree = "<group>"; };
 		4B858C2B7E0AC7FA027A1E62 /* SidePanelActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelActivity.swift; sourceTree = "<group>"; };
 		4CF15F894CD1A18F01C82C23 /* SidePanelChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelChrome.swift; sourceTree = "<group>"; };
 		4DD5FD63DAC6119B1DE0A8AD /* CodexAgentCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAgentCoordinatorTests.swift; sourceTree = "<group>"; };
@@ -258,6 +261,7 @@
 		711302B6A15C249F5A74C671 /* DiagnosticStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticStore.swift; sourceTree = "<group>"; };
 		71278C552CFA78919B2B8DA3 /* ElevenLabsSpeechProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevenLabsSpeechProviderTests.swift; sourceTree = "<group>"; };
 		727DF17F43F651E85022ED91 /* ModifierShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierShortcutTests.swift; sourceTree = "<group>"; };
+		7518904842D3B1B35FCFE3C1 /* CompanionNotchComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionNotchComposer.swift; sourceTree = "<group>"; };
 		764E65E0532C4EA7CFF7D5EE /* BoundedSpeechPhrasePlannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoundedSpeechPhrasePlannerTests.swift; sourceTree = "<group>"; };
 		77EA441045C7957264CB119D /* StreamingPCMPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingPCMPlayer.swift; sourceTree = "<group>"; };
 		77F4B996B383776658DCFD80 /* SpeechLatencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechLatencyTests.swift; sourceTree = "<group>"; };
@@ -582,6 +586,7 @@
 				074786976CB88C2CADAEEF0E /* CodexAccountStore.swift */,
 				7C5A3DC884CC354E28ED00E7 /* CompanionIconButtonStyle.swift */,
 				336B4F7C5EA1A9AFE3DEF640 /* CompanionIslandModel.swift */,
+				7518904842D3B1B35FCFE3C1 /* CompanionNotchComposer.swift */,
 				23C833CE33BAF86E1824BC39 /* CompanionNotchContent.swift */,
 				B06F2DB55E6CC440369479A0 /* CompanionSettingsView.swift */,
 				C03DE3D537DF8B007D14F469 /* ElevenLabsSettings.swift */,
@@ -648,6 +653,7 @@
 		B72602EC8D645666A0D952F2 /* SidePanel */ = {
 			isa = PBXGroup;
 			children = (
+				494EB3BD85DC21B6C0B30B89 /* CompanionCommandMenu.swift */,
 				F29BBC8FD7D514CA68B16451 /* ConversationPresentation.swift */,
 				4B858C2B7E0AC7FA027A1E62 /* SidePanelActivity.swift */,
 				47B875F33F2E3143F1459F19 /* SidePanelCapsule.swift */,
@@ -983,9 +989,11 @@
 				71EF848798CD7DC77F8DF599 /* CodexRuntime.swift in Sources */,
 				644BFC0D317AF27811DC0B8B /* CodexTimelineReducer.swift in Sources */,
 				BB5342380E755B63DEEED7FD /* CodexTransport.swift in Sources */,
+				BDEB4745C94438635EB0DE5F /* CompanionCommandMenu.swift in Sources */,
 				E0ED565F282FA50218535669 /* CompanionIconButtonStyle.swift in Sources */,
 				5FE8C315BCCFCD8CEDE17E72 /* CompanionInstructions.swift in Sources */,
 				ED2BF59E8F295E3619056BEE /* CompanionIslandModel.swift in Sources */,
+				8908E87DF8AAC6F1C811E5AC /* CompanionNotchComposer.swift in Sources */,
 				C32AC21DCBDE48FE35AD76F7 /* CompanionNotchContent.swift in Sources */,
 				2D9B47297CCFE4AF2D30ACCB /* CompanionPromptDocuments.swift in Sources */,
 				E61D13B125B7483841400AE6 /* CompanionSettingsView.swift in Sources */,

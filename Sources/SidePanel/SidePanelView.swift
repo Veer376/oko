@@ -23,7 +23,7 @@ struct SidePanelView: View {
     @State private var sendHovered = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.token(in: composer.text, selection: composerSelection).map { SidePanelCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices) } ?? [] }
+    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.token(in: composer.text, selection: composerSelection).map { SidePanelCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices, chats: presentation.timeline.chats) } ?? [] }
     private var transientVoice: Bool {
         if composer.voiceAppend != nil { return true }
         guard case .voice = presentation.contentFocus else { return false }
@@ -83,9 +83,10 @@ struct SidePanelView: View {
         .sheet(item: $preview) { item in SidePanelPreviewView(preview: item) { preview = nil } }
         .onChange(of: presentation.settingsPresented) { _, open in
             preview = nil
+            if open { presentation.historyPresented = false }
             if !open { presentation.focusRequest = UUID() }
         }
-        .onChange(of: presentation.visible) { _, visible in if !visible { preview = nil } }
+        .onChange(of: presentation.visible) { _, visible in if !visible { preview = nil; presentation.historyPresented = false } }
         .onChange(of: presentation.timeline.conversationID) { _, _ in
             visibleHistory = SidePanelTokens.historyBatch; following = true; preview = nil
         }
@@ -116,17 +117,30 @@ struct SidePanelView: View {
             Spacer(minLength: 0)
             if !presentation.settingsPresented {
                 SidePanelGlassGroup {
-                    Menu {
-                        ForEach(presentation.timeline.chats) { chat in
-                            Button { actions.onSelectChat(chat.id) } label: {
-                                Text("\(chat.preview.isEmpty ? "New conversation" : String(chat.preview.prefix(60))) · \(URL(fileURLWithPath: chat.workspace).lastPathComponent) · \(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))")
-                            }
-                        }
-                    } label: { Image(systemName: "clock.arrow.circlepath").frame(width: 30, height: 30) }
-                        .menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
-                        .frame(width: 30, height: 30)
-                        .disabled(!presentation.timeline.canNavigate || presentation.timeline.chats.isEmpty)
-                        .help("Conversation history").accessibilityLabel("Conversation history")
+                    Button { presentation.historyPresented.toggle() } label: {
+                        Image(systemName: "clock.arrow.circlepath").frame(width: 30, height: 30)
+                    }
+                    .buttonStyle(SidePanelToolbarButtonStyle())
+                    .disabled(!presentation.timeline.canNavigate || presentation.timeline.chats.isEmpty)
+                    .help("Conversation history").accessibilityLabel("Conversation history")
+                    .popover(isPresented: $presentation.historyPresented) {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 4) {
+                                if presentation.timeline.chats.isEmpty { Text("No conversations yet").padding(12) }
+                                ForEach(presentation.timeline.chats) { chat in
+                                    Button {
+                                        presentation.historyPresented = false; actions.onSelectChat(chat.id)
+                                    } label: {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(chat.preview.isEmpty ? "New conversation" : String(chat.preview.prefix(60)))
+                                            Text(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                                    }.buttonStyle(.plain).disabled(!presentation.timeline.canNavigate)
+                                }
+                            }.padding(8)
+                        }.frame(width: 320, height: min(360, max(80, CGFloat(presentation.timeline.chats.count) * 60)))
+                    }
                     Button { preview = nil; actions.onNewConversation() } label: { Image(systemName: "square.and.pencil") }
                         .buttonStyle(SidePanelToolbarButtonStyle())
                         .help("New conversation").accessibilityLabel("New conversation").disabled(!presentation.timeline.canNavigate)
@@ -429,7 +443,7 @@ struct SidePanelView: View {
             .frame(height: SidePanelTokens.commandRowHeight)
             .background(selected ? Color(nsColor: SidePanelTokens.tint) : Color.clear)
         }.buttonStyle(.plain)
-            .disabled(!command.isEnabled(canSelectModel: presentation.canSelectModel))
+            .disabled(!command.isEnabled(in: presentation))
             .help(command.isEnabled(canSelectModel: presentation.canSelectModel) ? command.title : "Stop the active turn before changing models or thinking.")
             .accessibilityLabel(command.title + (source.map { " · " + $0 } ?? "") + (command.isSelected ? " · Selected" : ""))
     }
@@ -438,29 +452,10 @@ struct SidePanelView: View {
     }
     private func chooseCommand() { if !commands.isEmpty { run(commands[min(commandIndex, commands.count - 1)]) } }
     private func run(_ command: SidePanelCommand) {
-        guard composer.canEdit, command.isEnabled(canSelectModel: presentation.canSelectModel) else { return }
-        guard let token = SidePanelCommand.token(in: composer.text, selection: composerSelection) else { return }
-        if command == .model || command == .thinking {
-            let replacement = command.title + " "
-            composer.text = (composer.text as NSString).replacingCharacters(in: token.range, with: replacement)
-            composerSelection = NSRange(location: token.range.location + (replacement as NSString).length, length: 0)
-            presentation.focusRequest = UUID(); return
+        if let selection = CompanionCommandMenu.perform(command, selection: composerSelection,
+            composer: composer, presentation: presentation, actions: actions) {
+            composerSelection = selection
         }
-        if case .modelChoice(let choice) = command, !actions.onSelectModel(choice.selection) { return }
-        if case .thinkingChoice(let choice) = command, !actions.onSelectThinking(choice.selection) { return }
-        composerSelection = NSRange(location: token.range.location, length: 0)
-        composer.text = (composer.text as NSString).replacingCharacters(in: token.range, with: "")
-        switch command {
-        case .context: actions.onAddContext()
-        case .screenshot: actions.onAddScreenshot()
-        case .image: pickFiles(imagesOnly: true)
-        case .file: pickFiles(imagesOnly: false)
-        case .refreshSkills: actions.onLoadSkills()
-        case .refreshModels: actions.onRefreshModels()
-        case .model, .thinking, .modelChoice, .thinkingChoice, .notice: break
-        case .skill(let skill): composer.selectSkill(skill)
-        }
-        presentation.focusRequest = UUID()
     }
     private func send() {
         guard composer.canSend else { return }
@@ -468,22 +463,7 @@ struct SidePanelView: View {
         presentation.focusRequest = UUID()
     }
     private func pickFiles(imagesOnly: Bool) {
-        let draftID = composer.draftID
-        let picker = NSOpenPanel()
-        picker.canChooseDirectories = false
-        picker.canChooseFiles = true
-        picker.allowsMultipleSelection = true
-        if imagesOnly { picker.allowedContentTypes = [.image] }
-        Task { @MainActor in
-            await composer.stageResolvedFiles(draftID: draftID, emptyIsCancellation: true) {
-                await withCheckedContinuation { continuation in
-                    picker.begin { response in
-                        continuation.resume(returning: response == .OK ? picker.urls : [])
-                    }
-                }
-            }
-            if composer.draftID == draftID && presentation.visible { presentation.focusRequest = UUID() }
-        }
+        CompanionCommandMenu.pickFiles(imagesOnly: imagesOnly, composer: composer, presentation: presentation)
     }
 
     private func stageFiles(_ urls: [URL]) {
@@ -797,8 +777,8 @@ struct SidePanelMessageRow: View {
                     }
                 }
             }
-            if user, let delivery = item.delivery {
-                Text(delivery.rawValue).font(SidePanelTokens.caption)
+            if user, let delivery = item.delivery, let status = presentation.deliveryStatuses[item.id] {
+                IslandMessageStatusLabel(status: status).font(SidePanelTokens.caption)
                     .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     .help(delivery.help)
                     .accessibilityLabel("Message status: " + delivery.rawValue)

@@ -11,6 +11,25 @@ import XCTest
 /// AppKit backing view; it never records desktop content or opens a microphone.
 @MainActor
 final class IslandBurstMotionTests: XCTestCase {
+    func testPreparationHostRetainsOpeningFade() async throws {
+        _ = NSApplication.shared
+        guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+        let existing = Set(NSApplication.shared.windows.map(\.windowNumber))
+        let controller = MVCIslandController(eventSource: BurstFixtureSource()) { _ in }
+        controller.start(observeDesktop: false)
+        controller.dispatch(.interaction(.displayChanged(.physicalNotch)))
+        controller.dispatch(.agent(.snapshotChanged(.init(id: "startup", revision: 1, phase: .preparingMicrophone))))
+        let surface = NotchSurface(controller: controller)
+        defer { surface.stop(); controller.stop() }
+        await surface.display(controller.state, on: screen)
+        let window = try XCTUnwrap(NSApplication.shared.windows.first { !existing.contains($0.windowNumber) && $0.isVisible })
+        XCTAssertLessThan(window.alphaValue, 1)
+        try await Task.sleep(for: .milliseconds(250))
+        XCTAssertEqual(window.alphaValue, 1, accuracy: 0.01)
+        XCTAssertFalse(window.isKeyWindow)
+        XCTAssertEqual(controller.state.liveActivity?.kind, .preparingMicrophone)
+    }
+
     func testCaptureProductionBurstSequence() async throws {
         guard let path = ProcessInfo.processInfo.environment["ISLAND_BURST_CAPTURE"] else {
             throw XCTSkip("Set ISLAND_BURST_CAPTURE to retain native burst frames")
@@ -136,6 +155,13 @@ final class IslandBurstMotionTests: XCTestCase {
 
         do {
             try await capture("idle", count: 6)
+            await activity(.preparingMicrophone)
+            try await capture("shortcut-preparing-opening", count: 6)
+            await activity(.listening, microphone: true)
+            try await capture("shortcut-ready-during-opening")
+            try assertSettledLiveWidth("shortcut-ready")
+            await activity(.transcribing)
+            try await capture("shortcut-stopped")
             await activity(.working)
             try await capture("working-enter")
             try assertSettledLiveWidth("working")
@@ -197,6 +223,9 @@ final class IslandBurstMotionTests: XCTestCase {
                 "Expiry restores the latest activity, not the icon retained at burst entry")
             try assertSettledLiveWidth("error-exit")
 
+            await activity(.preparingMicrophone)
+            try await capture("microphone-preparing")
+            try assertSettledLiveWidth("microphone-preparing")
             await activity(.listening, microphone: true, level: 0.5)
             try await capture("listening-enter")
             try assertSettledLiveWidth("listening-enter")

@@ -1,0 +1,21 @@
+/* Generated from Design/tokens.json by scripts/generate-design-tokens.py. Edit that file, not this one. */
+:root {
+  --ground: #000000;
+  --ink: #F4F3EE;
+  --ink-rgb: 244 243 238;
+  --bad: #FF6A6A;
+  --warn: #F2B25C;
+  --mute: rgb(var(--ink-rgb) / 0.56);
+  --faint: rgb(var(--ink-rgb) / 0.3);
+  --hair: rgb(var(--ink-rgb) / 0.1);
+  --wash: rgb(var(--ink-rgb) / 0.08);
+  --eye-ratio: 0.38;
+  --eye-gap: 0.9;
+  --eye-tilt: 8;
+  --eye-brow: 0.1;
+  --eye-slant: 14;
+  --eye-round: 0.8;
+  --radius: 22px;
+  --radius-card: 12px;
+  --radius-control: 9px;
+}

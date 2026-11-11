@@ -11,44 +11,24 @@ struct IslandTopBand: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Group {
+            HStack(spacing: 6) {
+                IslandBrandMark(controller.state.snapshot, activity: controller.state.liveActivity, cue: controller.state.headerCue)
                 if let cue = controller.state.headerCue {
-                    IslandCueLeading(cue: cue, snapshot: controller.state.snapshot)
-                } else {
-                    Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
-                        IslandBrandMark().frame(width: 32, height: 32)
-                    }
-                    .buttonStyle(IslandIconButtonStyle())
-                    .help("Open conversation").accessibilityLabel("Open conversation")
+                    Text(cue.title).font(SignatureTypography.font(size: 12, weight: .medium)).lineLimit(1).help(cue.title)
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: cameraWidth)
             Group {
-                if let cue = controller.state.headerCue {
-                    IslandCueTrailing(cue: cue)
-                } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 2) { newButton; settingsButton }
-                        settingsButton
-                        Color.clear.frame(width: 0)
-                    }
+                if let cue = controller.state.headerCue { IslandCueTrailing(cue: cue) }
+                else if let activity = controller.state.liveActivity {
+                    IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
+                                           active: controller.state.presentation == .details)
                 }
             }.frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 16)
-        .frame(width: 400, height: max(32, height))
+        .frame(width: IslandLayout.width, height: max(32, height))
         .accessibilityIdentifier("island.header")
-    }
-
-    private var newButton: some View {
-        IslandIconButton(symbol: "square.and.pencil", title: "New conversation") {
-            controller.dispatch(.interaction(.actionSelected(.newConversation)))
-        }.disabled(!controller.state.snapshot.canNavigate)
-    }
-    private var settingsButton: some View {
-        IslandIconButton(symbol: "slider.horizontal.3", title: "Settings") {
-            controller.dispatch(.interaction(.actionSelected(.settings)))
-        }
     }
 }
 
@@ -58,16 +38,11 @@ struct IslandCueLeading: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Group {
-                switch cue.indicator {
-                case .symbol(let symbol): Image(systemName: symbol)
-                case .microphone, .playback: IslandSignal(snapshot: snapshot)
-                }
-            }.frame(width: 16, height: 18).accessibilityHidden(true)
+            IslandBrandMark(snapshot, cue: cue).accessibilityHidden(true)
             Text(cue.title).lineLimit(1).truncationMode(.tail)
         }
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(cue.severity == .failure ? IslandNotchStyle.error : cue.requiresAttention ? IslandNotchStyle.attention : IslandNotchStyle.text)
+        .font(SignatureTypography.font(size: 12, weight: .medium))
+        .foregroundStyle(IslandNotchStyle.text)
         .frame(maxWidth: .infinity, alignment: .leading)
         .help(cue.title)
         .accessibilityElement(children: .ignore).accessibilityLabel(cue.title)
@@ -78,28 +53,42 @@ struct IslandCueLeading: View {
 struct IslandCueTrailing: View {
     let cue: IslandHeaderCue
     var body: some View {
-        Text(cue.detail).font(.system(size: 12)).foregroundStyle(IslandNotchStyle.secondary)
+        Text(cue.detail).font(SignatureTypography.font(size: 12)).foregroundStyle(IslandNotchStyle.secondary)
             .lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .trailing)
             .help(cue.detail).accessibilityIdentifier("island.cue.trailing")
     }
 }
 
+/// The notch is the product's body: black, with one warm-white ink on it.
+/// The only hues are the two signals. Values come from Design/tokens.json.
 enum IslandNotchStyle {
-    static let text = Color.white.opacity(0.94)
-    static let secondary = Color.white.opacity(0.66)
-    static let accent = Color(red: 0.45, green: 0.58, blue: 1)
-    static let error = Color(red: 1, green: 0.41, blue: 0.45)
-    static let attention = Color(red: 1, green: 0.66, blue: 0.28)
+    static let text = Color(nsColor: IslandDesignTokens.signatureInk)
+    static let secondary = text.opacity(0.56)
+    static let accent = text
+    static let error = Color(nsColor: IslandDesignTokens.signatureFailure)
+    static let attention = Color(nsColor: IslandDesignTokens.signatureAttention)
 }
 
+/// The mark is the eyes, and the eyes report what is actually happening.
 struct IslandBrandMark: View {
+    var state = SignatureEyeState.idle
+    var level: Double?
+    var gesture: SignatureEyeGesture?
+    var color = IslandNotchStyle.text
+    var active = true
+
+    init() {}
+    init(_ snapshot: IslandActivitySnapshot, activity: IslandLiveActivity? = nil, cue: IslandHeaderCue? = nil, active: Bool = true) {
+        self.active = active
+        state = cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? .asking : SignatureEyeState(snapshot)
+        color = cue?.severity == .failure ? IslandNotchStyle.error : (cue?.requiresAttention == true || snapshot.requestPrompt != nil) ? IslandNotchStyle.attention : IslandNotchStyle.text
+        level = snapshot.microphoneActive ? Double(snapshot.inputLevel) : nil
+        gesture = activity.flatMap { $0.kind == .tool ? SignatureEyeGesture(toolSymbol: $0.symbol) : nil }
+    }
+
     var body: some View {
-        ZStack(alignment: .leading) {
-            Capsule().fill(IslandNotchStyle.text).frame(width: 11, height: 2)
-                .rotationEffect(.degrees(-27)).offset(y: 1)
-            Capsule().fill(IslandNotchStyle.accent).frame(width: 8, height: 2)
-                .rotationEffect(.degrees(28)).offset(x: 14)
-        }.frame(width: 23, height: 16, alignment: .leading).accessibilityHidden(true)
+        SignatureEyes(state: state, level: level, gesture: gesture, color: color, active: active)
+            .frame(width: 23, height: 16)
     }
 }
 
@@ -129,7 +118,7 @@ private struct IslandIconButtonStyle: ButtonStyle {
                 .foregroundStyle(IslandNotchStyle.text.opacity(enabled ? hovered ? 1 : 0.74 : 0.35))
                 .background(Color.white.opacity(enabled && (hovered || configuration.isPressed) ? 0.09 : 0),
                             in: RoundedRectangle(cornerRadius: 8))
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: hovered)
+                .animation(reduceMotion ? nil : .easeOut(duration: IslandDesignTokens.feedback), value: hovered)
                 .onHover { hovered = $0 }
         }
     }
@@ -170,7 +159,7 @@ struct IslandActivityIndicator: View {
     var body: some View {
         Group {
             if snapshot.microphoneActive || snapshot.playbackActive { IslandSignal(snapshot: snapshot) }
-            else { IslandBrandMark() }
+            else { IslandBrandMark(snapshot) }
         }
     }
 }

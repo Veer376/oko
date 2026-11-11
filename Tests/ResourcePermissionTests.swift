@@ -77,6 +77,8 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertFalse(contains(store.snapshot(conversationID: UUID()), path: file.path, access: "read"))
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.storageURL.path))
         XCTAssertTrue(self.store(root).grants.isEmpty)
+        XCTAssertEqual(store.interactions.currentReceipt?.title, "Allowed for this chat")
+        XCTAssertEqual(store.interactions.currentReceipt?.context, ctx)
     }
 
     func testAlwaysGrantPersistsAndAppliesInEveryChat() throws {
@@ -97,6 +99,7 @@ final class ResourcePermissionTests: XCTestCase {
         store.resolve(req.id, decision: .notNow)
         let refusal = await pending.value
         XCTAssertEqual(refusal.denial, .userDeclined)
+        XCTAssertEqual(store.interactions.currentReceipt?.title, "Access declined")
         XCTAssertEqual(refusal.nativeResponse, ResourcePermissionRequest.deniedResponse)
         let item = try XCTUnwrap(refusal.feedbackItem(context: ctx, resources: req.resources))
         XCTAssertEqual(item["role"].string, "developer")
@@ -107,11 +110,13 @@ final class ResourcePermissionTests: XCTestCase {
         let expiring = self.store(root, timeout: 0.01)
         let expired = await expiring.request(try request(file, context: ctx))
         XCTAssertEqual(expired.denial, .timedOut)
+        XCTAssertNil(expiring.interactions.currentReceipt)
         let cancelRequest = try request(file, context: ctx)
         let cancelled = Task { await store.request(cancelRequest) }
         await awaitPending(store); cancelled.cancel()
         let cancelledResult = await cancelled.value
         XCTAssertEqual(cancelledResult.denial, .cancelled)
+        XCTAssertNil(store.interactions.currentReceipt)
         store.isContextCurrent = { _ in false }
         let stale = await store.request(try request(file, context: ctx))
         XCTAssertEqual(stale.denial, .staleRequest)
@@ -129,6 +134,7 @@ final class ResourcePermissionTests: XCTestCase {
         let failed = await save.value
         XCTAssertEqual(failed.denial, .storageFailure)
         XCTAssertTrue(broken.grants.isEmpty)
+        XCTAssertNil(broken.interactions.currentReceipt, "A failed save must not confirm a grant")
         XCTAssertTrue(ResourcePermissionDenial.storageFailure.message.contains("not a user refusal"))
     }
 

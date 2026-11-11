@@ -3,11 +3,11 @@ import Foundation
 public enum IslandDisplayKind: Equatable, Sendable { case physicalNotch, notchless }
 public enum IslandPresentation: Equatable, Sendable { case hidden, compact, attention, details }
 public enum AgentActivityPhase: String, Equatable, Sendable, CaseIterable {
-    case idle, preparing, listening, transcribing, connecting, working, awaitingInput, preparingSpeech, speaking, stopping, waiting, completed, interrupted, failed
+    case idle, preparing, preparingMicrophone, listening, transcribing, connecting, working, awaitingInput, preparingSpeech, speaking, stopping, waiting, completed, interrupted, failed
 
     public var isActive: Bool {
         switch self {
-        case .preparing, .listening, .transcribing, .connecting, .working, .awaitingInput, .preparingSpeech, .speaking, .stopping, .waiting: true
+        case .preparing, .preparingMicrophone, .listening, .transcribing, .connecting, .working, .awaitingInput, .preparingSpeech, .speaking, .stopping, .waiting: true
         default: false
         }
     }
@@ -41,6 +41,29 @@ public struct IslandResponse: Equatable, Sendable, Identifiable {
     }
 }
 
+/// Read-only conversation rows. IDs come from the host's timeline; voice input
+/// uses its invocation ID both while recognizing and after submission.
+public struct IslandMessage: Equatable, Sendable, Identifiable {
+    public enum Kind: Equatable, Sendable { case user, assistant, notice }
+    public let id: String
+    public let kind: Kind
+    public let text: String
+    public var detail: String?
+    public var canSpeak: Bool
+    public var status: IslandMessageStatus?
+    public init(id: String, kind: Kind, text: String, detail: String? = nil, canSpeak: Bool = false, status: IslandMessageStatus? = nil) {
+        self.id = id; self.kind = kind; self.text = text; self.detail = detail; self.canSpeak = canSpeak; self.status = status
+    }
+}
+
+/// A presentation deadline, independent of the canonical transport state.
+public struct IslandMessageStatus: Equatable, Sendable {
+    public let text: String
+    public let expiresAt: Date?
+    public init(text: String, expiresAt: Date? = nil) { self.text = text; self.expiresAt = expiresAt }
+    public func isVisible(at date: Date) -> Bool { expiresAt.map { date < $0 } ?? true }
+}
+
 public struct IslandActivitySnapshot: Equatable, Sendable {
     public let id: String
     public let revision: UInt64
@@ -67,6 +90,9 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
     public let queuedCount: Int
     public let diagnosticCaptureActive: Bool
     public let requestPrompt: IslandInteractionRequest?
+    public let requestReceipt: IslandMessage?
+    public let conversationID: String
+    public let messages: [IslandMessage]
 
     public init(id: String = "idle", revision: UInt64 = 0, phase: AgentActivityPhase = .idle,
                 title: String = "Ready", detail: String = "", responsePreview: String = "",
@@ -76,7 +102,8 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
                 worked: String? = nil, canNavigate: Bool = true,
                 greeting: String = "Hi, how can I help you?", speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
                 requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
-                response: IslandResponse? = nil, playbackActive: Bool? = nil, elapsed: TimeInterval = 0) {
+                response: IslandResponse? = nil, playbackActive: Bool? = nil, elapsed: TimeInterval = 0,
+                conversationID: String? = nil, messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil) {
         self.id = id; self.revision = revision; self.phase = phase
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(240))
         self.responsePreview = String(responsePreview.prefix(240))
@@ -93,11 +120,19 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
         self.canStop = canStop
         self.queuedCount = max(0, queuedCount); self.diagnosticCaptureActive = diagnosticCaptureActive
         self.requestPrompt = requestPrompt
+        self.requestReceipt = requestReceipt
+        self.conversationID = conversationID ?? id
+        self.messages = messages
     }
 
     /// Internal finalization retains the draft presentation but has no visible
     /// "Transcribing" cue. Capture indication follows microphoneActive instead.
-    public var isVoiceDraft: Bool { [.preparing, .listening, .transcribing].contains(phase) }
+    public var isVoiceDraft: Bool { [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase) }
+
+    public var lastAnswer: IslandMessage? {
+        messages.last { $0.kind == .assistant && !$0.text.isEmpty }
+            ?? response.map { .init(id: $0.id, kind: .assistant, text: $0.text, canSpeak: $0.canSpeak) }
+    }
 }
 
 public enum IslandNotificationSeverity: Int, Equatable, Sendable {
@@ -111,10 +146,12 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
     public let severity: IslandNotificationSeverity
     public let symbol: String
     public let requiresAttention: Bool
-    public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity, symbol: String? = nil, requiresAttention: Bool = false) {
+    public let requestID: String?
+    public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity, symbol: String? = nil, requiresAttention: Bool = false, requestID: String? = nil) {
         self.id = id; self.interactionID = interactionID
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(160)); self.severity = severity
         self.requiresAttention = requiresAttention
+        self.requestID = requestID
         self.symbol = symbol ?? {
             switch severity {
             case .progress: "info.circle"
@@ -148,7 +185,7 @@ public struct IslandHeaderCue: Equatable, Sendable, Identifiable {
 /// Ongoing activity has the canonical interaction's lifetime, independent of
 /// notification expiry. Views may animate its symbol without owning work state.
 public enum IslandLiveActivityKind: Hashable, Sendable {
-    case working, tool, attention, listening, speaking, stopping
+    case preparingMicrophone, working, tool, attention, listening, speaking, stopping
 }
 public struct IslandLiveActivity: Equatable, Identifiable, Sendable {
     public let id: String
@@ -176,6 +213,7 @@ public struct IslandInteractionRequest: Equatable, Sendable, Identifiable {
 }
 public enum IslandHostAction: Equatable, Sendable {
     case openConversation, stop, newConversation, settings, permissionDetails
+    case addContext, history, clearNotchCommand
     case permissionDecision(requestID: String, choice: IslandPermissionChoice)
     case copyResponse(messageID: String), speakResponse(messageID: String)
 }
@@ -229,6 +267,8 @@ public struct IslandViewState: Equatable, Sendable {
             return .init(id: "\(snapshot.id):speaking", title: "Speaking", symbol: "speaker.wave.2", kind: .speaking)
         }
         switch snapshot.phase {
+        case .preparingMicrophone:
+            return .init(id: "\(snapshot.id):microphone-preparing", title: "Preparing microphone", symbol: "circle.dotted", kind: .preparingMicrophone)
         case .working, .connecting:
             if let work = snapshot.work.last {
                 return .init(id: work.id, title: work.title, symbol: work.symbol, kind: .tool)

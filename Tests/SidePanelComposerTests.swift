@@ -35,6 +35,60 @@ private final class DeferredComposerFileResolver {
 
 @MainActor
 final class SidePanelComposerTests: XCTestCase {
+    func testSharedCommandsAtCaretKeepSurroundingDraftAndNestedHistory() throws {
+        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let chat = CodexChatSummary(id: UUID(), workspace: "/fixture", preview: "Release notes", updatedAt: .now)
+        presentation.update(timeline: .init(chats: [chat]), agent: .init())
+        composer.text = "Explain 👋 /his after this"
+        let caret = ("Explain 👋 /his" as NSString).length
+        let token = try XCTUnwrap(SidePanelCommand.token(in: composer.text, selection: .init(location: caret, length: 0)))
+        XCTAssertEqual(token.query, "/his")
+        XCTAssertEqual(SidePanelCommand.matching(token.query), [.history])
+        let selection = try XCTUnwrap(CompanionCommandMenu.perform(.history, selection: .init(location: caret, length: 0),
+            composer: composer, presentation: presentation, actions: .init()))
+        XCTAssertEqual(composer.text, "Explain 👋 /history  after this")
+        let nested = try XCTUnwrap(SidePanelCommand.token(in: composer.text, selection: selection))
+        XCTAssertEqual(SidePanelCommand.matching(nested.query, chats: [chat]), [.conversation(chat)])
+        var chosen: UUID?
+        _ = CompanionCommandMenu.perform(.conversation(chat), selection: selection, composer: composer,
+            presentation: presentation, actions: .init(onSelectChat: { chosen = $0 }))
+        XCTAssertEqual(chosen, chat.id)
+        XCTAssertEqual(composer.text, "Explain 👋  after this")
+        XCTAssertNil(SidePanelCommand.token(in: "https://example.com/model"))
+        XCTAssertNil(SidePanelCommand.token(in: "/tmp/file"))
+        XCTAssertEqual(SidePanelCommand.matching("/co").first, .copy)
+        XCTAssertTrue(SidePanelCommand.matching("/").contains(.model))
+        XCTAssertTrue(SidePanelCommand.matching("/").contains(.thinking))
+    }
+
+    func testDeliveryPresentationExpiresWithoutChangingTransportOrRestartingOnRedraw() throws {
+        let presentation = SidePanelPresentation(), conversation = UUID()
+        let now = Date(timeIntervalSince1970: 1000)
+        var snapshot = CodexTimelineSnapshot(conversationID: conversation)
+        presentation.updateDelivery(snapshot, now: now)
+        snapshot.items = [.init(id: "follow-up", itemID: "follow-up", kind: .user, text: "One more thing", delivery: .sending)]
+        presentation.updateDelivery(snapshot, now: now)
+        XCTAssertNil(presentation.deliveryStatuses["follow-up"]?.expiresAt)
+        snapshot.items[0].delivery = .delivered
+        presentation.updateDelivery(snapshot, now: now)
+        let status = try XCTUnwrap(presentation.deliveryStatuses["follow-up"])
+        XCTAssertTrue(status.isVisible(at: now.addingTimeInterval(2)))
+        XCTAssertFalse(status.isVisible(at: now.addingTimeInterval(4)))
+        presentation.updateDelivery(snapshot, now: now.addingTimeInterval(10))
+        XCTAssertEqual(presentation.deliveryStatuses["follow-up"], status)
+        XCTAssertEqual(snapshot.items[0].delivery, .delivered)
+        snapshot.items[0].delivery = .ingested
+        presentation.updateDelivery(snapshot, now: now.addingTimeInterval(11))
+        XCTAssertEqual(presentation.deliveryStatuses["follow-up"]?.expiresAt, now.addingTimeInterval(14))
+    }
+
+    func testHistoryDatesUseShortRelativeTimesAndOlderDates() {
+        let now = Date(timeIntervalSince1970: 1800000000)
+        XCTAssertEqual(SidePanelCommand.historyTimestamp(now.addingTimeInterval(-80), now: now), "1 min ago")
+        XCTAssertEqual(SidePanelCommand.historyTimestamp(now.addingTimeInterval(-3700), now: now), "1 hour ago")
+        XCTAssertFalse(SidePanelCommand.historyTimestamp(now.addingTimeInterval(-90000), now: now).contains("ago"))
+    }
+
     private func directory() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("composer-tests-\(UUID())")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

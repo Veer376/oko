@@ -17,7 +17,7 @@ enum TranscriptionError: Error, Equatable, Sendable {
         case .notConfigured: "Transcription API key not configured."
         case .unauthorized: "Transcription authorization failed. Check your provider API key."
         case .rateLimited: "Live transcription paused — Groq rate limit."
-        case .unsupportedAudio: "The audio was rejected by Groq."
+        case .unsupportedAudio: "The transcription provider rejected the audio."
         case .serviceUnavailable: "Transcription service is temporarily unavailable."
         case .network: "Transcription network error. Please retry."
         case .timeout: "Final transcription timed out. Please try again."

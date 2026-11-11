@@ -92,7 +92,7 @@ private actor LocalASRLiveChannel: LiveTranscriptionChannel {
 
     func sendPCM(_ bytes: Data) throws {
         guard !cancelled, !finished else { throw CancellationError() }
-        guard bytes.count.isMultiple(of: 2), audio.count + bytes.count <= 3_840_000 else {
+        guard bytes.count.isMultiple(of: 2) else {
             throw TranscriptionError.unsupportedAudio
         }
         audio.append(bytes)
@@ -173,7 +173,7 @@ private actor LocalASRChannel: LiveTranscriptionChannel {
 
     func sendPCM(_ bytes: Data) throws {
         guard !cancelled, !finished else { throw CancellationError() }
-        guard bytes.count.isMultiple(of: 2), audio.count + bytes.count <= 3_840_000 else {
+        guard bytes.count.isMultiple(of: 2) else {
             throw TranscriptionError.unsupportedAudio
         }
         audio.append(bytes)

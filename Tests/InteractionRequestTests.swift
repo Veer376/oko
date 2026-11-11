@@ -27,7 +27,11 @@ final class InteractionRequestTests: XCTestCase {
         let reply = await task.value
         XCTAssertEqual(reply["answers"]["choice"]["answers"], .array([.string("Custom folder")]))
         XCTAssertTrue(store.pending.isEmpty)
+        XCTAssertEqual(store.currentReceipt?.title, "Answer submitted")
+        XCTAssertEqual(store.currentReceipt?.context, context)
         store.finish(prompt.id) // duplicate completion is harmless
+        store.isCurrent = { _ in false }
+        XCTAssertNil(store.currentReceipt, "A receipt must not survive its execution context")
     }
     func testLatestRequestRetainsOlderDraftAndBlockingState() async throws {
         let store = InteractionRequestStore()
@@ -59,6 +63,7 @@ final class InteractionRequestTests: XCTestCase {
         XCTAssertTrue(store.pending.isEmpty)
         store.update(id, question: "choice", answer: "late")
         XCTAssertTrue(store.pending.isEmpty)
+        XCTAssertNil(store.currentReceipt)
     }
     func testDefaultModeAndLegacyDeadlineStillWaitForExplicitSubmission() async throws {
         let store = InteractionRequestStore()
@@ -88,6 +93,7 @@ final class InteractionRequestTests: XCTestCase {
         let reply = await task.value
         XCTAssertEqual(reply, .object(["answers": .object([:])]))
         XCTAssertTrue(store.pending.isEmpty)
+        XCTAssertEqual(store.currentReceipt?.title, "Skipped")
     }
     func testInvalidAndStaleRequestsDoNotCreatePrompts() async {
         let store = InteractionRequestStore()

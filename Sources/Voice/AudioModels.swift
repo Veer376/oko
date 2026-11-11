@@ -37,6 +37,8 @@ enum MicrophoneError: Error, Equatable, Sendable {
 }
 
 enum MicrophoneEvent: Sendable {
+    /// First live converted samples are retained; silence also establishes readiness.
+    case captureStarted(frameCount: Int)
     case frames(duration: TimeInterval, rms: Float, hasSignal: Bool, pcm: Data = Data())
     case recovering
     case failure(MicrophoneError)

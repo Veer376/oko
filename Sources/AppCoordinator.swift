@@ -292,6 +292,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let sceneStore = SceneArtifactStore()
     private let recordingContext = RecordingContextBinding()
     private let panelComposer = SidePanelComposerModel()
+    private let notchCommands = CompanionCommandMenu()
     private var panelDrafts: [UUID: SidePanelDraft] = [:]
     private var skillsTask: Task<Void, Never>?
     private var skillsToken = UUID()
@@ -314,12 +315,32 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var island = MVCIslandController(eventSource: islandModel, requestContent: { [weak self] id in
         guard let self, let id = UUID(uuidString: id) else { return AnyView(EmptyView()) }
         return AnyView(self.interactionCard(id, inNotch: true))
-    }, responseContent: { [weak self] text in AnyView(CompanionNotchResponse(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) }) { [weak self] action in
+    }, responseContent: { [weak self] text in AnyView(CompanionNotchResponse(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) },
+    composerContent: { [weak self] controller in
+        guard let self else { return AnyView(EmptyView()) }
+        return AnyView(CompanionNotchComposer(composer: panelComposer, presentation: panelPresentation,
+            controller: controller, menu: notchCommands, actions: panelActions))
+    }, commandContent: { [weak self] _, height in
+        guard let self else { return AnyView(EmptyView()) }
+        return AnyView(CompanionNotchCommandList(menu: notchCommands, composer: panelComposer,
+            presentation: panelPresentation, actions: panelActions, height: height))
+    }, onReaderLayout: { [weak self] observation in
+        DiagnosticStore.shared.emit(observation.durationMS == nil ? "notchReaderLayoutStarted" : "notchReaderLayoutEnded",
+            subsystem: .ui, context: self?.activeTrace?.diagnosticContext,
+            details: .init(durationMS: observation.durationMS, generation: Int(clamping: observation.generation),
+                notchLayout: .init(width: observation.width, contentHeight: observation.height)))
+    }) { [weak self] action in
         switch action {
         case .openConversation: self?.expandConversation()
         case .stop: self?.stopAnswer()
         case .newConversation: self?.newConversation()
         case .settings: self?.showSettings()
+        case .clearNotchCommand:
+            if self?.panelComposer.text.hasPrefix("/") == true { self?.panelComposer.text = "" }
+        case .addContext:
+            self?.addPanelContext(); self?.expandConversation()
+        case .history:
+            self?.expandConversation(); self?.panelPresentation.historyPresented = true
         case .copyResponse(let messageID):
             guard let item = self?.notchResponse(messageID) else { return }
             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string)
@@ -339,7 +360,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private var greeting: String {
         let name = preferredName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "Hi, how can I help you?" : "Hi \(String(name.prefix(40))), how can I help you?"
+        return name.isEmpty ? "Hi 👋, how can I help you?" : "Hi 👋 \(String(name.prefix(40))), how can I help you?"
     }
     @Published var appearanceChoice = CompanionAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
         didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); sidePanel.setAppearance(appearanceChoice.native) }
@@ -361,7 +382,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         case nil: return nil
         }
     }
-    private var panelTimeline = CodexTimelineSnapshot()
+    private var panelTimeline = CodexTimelineSnapshot() {
+        didSet {
+            panelPresentation.updateDelivery(panelTimeline)
+            notchMessages = CompanionNotchContent.conversation(panelTimeline.items, statuses: panelPresentation.deliveryStatuses)
+        }
+    }
+    // Reuse the immutable timeline projection when only the input meter changes.
+    private var notchMessages: [IslandMessage] = []
     private lazy var panelActions = SidePanelActions(
         onSend: { [weak self] in self?.submitPanelDraft() },
         onToggleComposerVoice: { [weak self] in self?.toggleComposerVoiceInput() },
@@ -384,7 +412,12 @@ final class AppCoordinator: NSObject, ObservableObject {
         onRevokePermission: { [weak self] in self?.revokePermission($0) },
         onAddPermission: { [weak self] in self?.addPermission() },
         onManagePermissions: { [weak self] in self?.showPermissionSettings() },
-        onClose: { [weak self] in self?.hideConversation() }
+        onClose: { [weak self] in self?.hideConversation() },
+        onOpenPanel: { [weak self] in self?.expandConversation() },
+        onPrepareCommands: { [weak self] in
+            guard let self else { return }
+            agent.prepare(); agent.loadHistory(); loadPanelSkills()
+        }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation, defaults: AppCoordinator.preferences,
         settingsContent: { [unowned self] in AnyView(CompanionSettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
@@ -737,14 +770,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         let instructions = CompanionInstructionContext.recording(shortcut: !manualRecording,
             panelVisible: sidePanel.isVisible, speechProvider: selectedSpeechProvider)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
-        let context = attachWindowContext ? InvocationContextLease(source: source, store: panelComposer.contextStore) { [weak self] attachment, error in
-            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID,
-                  panelPresentation.contentFocus == .voice(invocationID) else { return }
-            panelPresentation.updateVoiceContext(attachment)
-            sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
-        } : nil
         sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
-        agent.prepare(); agent.dismiss()
+        agent.dismiss()
         narrationPolicy.voiceInvoked(invocationID)
         panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
         islandInteractionID = invocationID.uuidString
@@ -760,6 +787,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         trace.event(manualRecording ? .manualStart : .shortcutPressed)
         voice.setTrace(trace)
         voice.press()
+        agent.prepare()
+        let context = attachWindowContext ? InvocationContextLease(source: source, store: panelComposer.contextStore) { [weak self] attachment, error in
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID,
+                  panelPresentation.contentFocus == .voice(invocationID) else { return }
+            panelPresentation.updateVoiceContext(attachment)
+            sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
+        } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
         } else { context?.discard() }
@@ -960,8 +994,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         refreshOverlay()
     }
     private func notchResponse(_ messageID: String) -> CodexTimelineItem? {
-        guard let shown = panelPresentation.activity.response, shown.id == messageID,
-              !panelPresentation.activity.isVoiceDraft else { return nil }
+        guard let shown = panelPresentation.activity.lastAnswer, shown.id == messageID else { return nil }
         return panelTimeline.items.first { $0.kind == .assistant && $0.id == messageID && $0.text == shown.text }
     }
     private func loadPanelSkills() {
@@ -1225,9 +1258,15 @@ final class AppCoordinator: NSObject, ObservableObject {
                 title: $0.permission == nil ? "Input needed" : "Access requested",
                 detail: $0.permission?.title ?? $0.questions.first?.title ?? "",
                 count: permissionStore.interactions.pending.count, blocking: $0.blocking) },
-            requestID: manualResponse?.requestID ?? content.requestID, response: readableResponse)
+            requestID: manualResponse?.requestID ?? content.requestID, response: readableResponse,
+            conversationID: agent.conversationID.uuidString, messages: notchMessages,
+            requestReceipt: permissionStore.interactions.currentReceipt.map {
+                .init(id: $0.id.uuidString, kind: .notice, text: $0.title)
+            })
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
-            running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible)
+            running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible,
+            notchState: .init(expanded: island.state.presentation == .details, hovered: island.state.hovered,
+                              exitScheduled: island.state.exitToken != nil))
         if details != lastUIDiagnostic {
             lastUIDiagnostic = details
             DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: activeTrace?.diagnosticContext, details: details)

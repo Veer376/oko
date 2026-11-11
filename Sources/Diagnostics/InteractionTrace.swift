@@ -13,6 +13,7 @@ enum TraceEvent: String, Codable, Sendable {
     case microphoneEngineStopping, microphoneRecoveryStartFailed
     case microphoneConfigurationIgnored, microphoneRecordingGap
     case microphoneRecoveryStarted, microphoneRecoverySucceeded, microphoneRecoveryExhausted
+    case microphoneCaptureReady
     case microphoneFirstFrames, microphoneFirstSignal, microphoneInterrupted
     case transcriptionConnecting, transcriptionConnected, transcriptionFirstInterim
     case transcriptionFirstFinal, transcriptionFinalizing, transcriptionCompleted

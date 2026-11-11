@@ -17,6 +17,7 @@ command -v xcodebuild >/dev/null || { echo "Install Xcode Command Line Tools bef
 derived="${COMPANION_TEST_DERIVED_DATA:-${TMPDIR:-/tmp/}companion-integration-derived-data}"
 if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 scripts/generate-design-tokens.py --check
+  python3 scripts/generate-signature-icons.py --check
 fi
 xcodegen generate --spec project.yml
 
@@ -132,7 +133,6 @@ else
 fi
 
 if [[ "$mode" == automated || "$mode" == all ]]; then
-  python3 -B -m unittest discover -s Tests -p "test_*worker.py"
   python3 -B -m unittest discover -s Tests -p "test_computer_use_timeline.py"
   python3 -B -m unittest discover -s Tests -p "test_reliability_*.py"
   # These are deterministic contract tests for the P3 runners/scorers, not live

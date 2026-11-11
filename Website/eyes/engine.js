@@ -387,6 +387,22 @@ const STATES = {
     },
   },
 
+  // It needs you. Upright and open, head tipped like a question, watching you.
+  // Now and then it glances at the thing it is asking about, then back.
+  asking: {
+    pose: pose({ tilt: 0.45, brow: 0.35, slant: 0.5, h: 1.05, w: 1.02, fy: -0.02 }),
+    blink: [4200, 7600],
+    enter(e) { e.nextNudge = e.t + e.range(900, 1400); e.glanceUntil = 0; e.look(0, 0, false); },
+    tick(e) {
+      e.add.fr += 4 + 0.8 * Math.sin((e.t / 1000) * ((2 * Math.PI) / 5.2));
+      if (e.t >= e.nextNudge) {
+        e.look(0.72, 0.04, false); e.G.fy.v -= 0.4;                     // look at it
+        e.at(560, () => { e.look(0, 0, false); e.G.fs.v += 0.3; });     // then straight back at you
+        e.glanceUntil = e.t + 560; e.nextNudge = e.t + e.range(3400, 5200);
+      } else if (e.t >= e.glanceUntil && e.pointerFresh()) e.look(e.pointer.x * 0.7, e.pointer.y * 0.6, false);
+    },
+  },
+
   // Flinch, shake, drop. Then one look back up at you.
   failing: {
     pose: pose({ tilt: -0.75, brow: 0, lid: 0.3, slant: -0.9, h: 0.88, fy: 0.09, dim: 0.62 }),
@@ -482,6 +498,7 @@ export class Eyes {
   }
   start() {
     let last = performance.now(), acc = 0;
+    this._render(STEP); // the first paint already has eyes, before any frame callback
     const loop = (now) => {
       this.raf = requestAnimationFrame(loop);
       if (document.hidden || this.paused) { last = now; return; }

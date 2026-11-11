@@ -1,23 +1,40 @@
-/* Generated from Design/tokens.json; no website is included. */
+/* Generated from Design/tokens.json. Edit that file, not this one. */
 :root {
   color-scheme: light dark;
-  --companion-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --companion-canvas: light-dark(#FEFEFE, #101113);
-  --companion-surface: light-dark(#FFFFFF, #1B1C20);
-  --companion-text: light-dark(#17181B, #F6F6F7);
-  --companion-secondary: light-dark(#63666D, #B0B2B8);
-  --companion-border: light-dark(#DDDFE5, #35363C);
-  --companion-accent: light-dark(#244AEE, #6385FF);
-  --companion-tint: light-dark(#F3F4F6, #202125);
-  --companion-warning: light-dark(#A3630C, #EBA74D);
-  --companion-line: light-dark(#E9EAEE, #292A30);
-  --companion-error: light-dark(#BE3441, #FF7785);
+  --companion-font: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --companion-font-width: 100%;
+  --companion-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --companion-canvas: light-dark(#FBFAF7, #000000);
+  --companion-surface: light-dark(#FFFFFF, #0D0D0E);
+  --companion-text: light-dark(#0B0B0C, #F4F3EE);
+  --companion-secondary: light-dark(#5E5D59, #ABAAA7);
+  --companion-border: light-dark(#DDDCD6, #272726);
+  --companion-accent: light-dark(#0B0B0C, #F4F3EE);
+  --companion-tint: light-dark(#F2F1EC, #141413);
+  --companion-warning: light-dark(#A3630C, #F2B25C);
+  --companion-line: light-dark(#E9E8E2, #1A1A19);
+  --companion-error: light-dark(#BE3441, #FF6A6A);
   --companion-success: light-dark(#247246, #71D69A);
-  --companion-faint: light-dark(#777B84, #90949F);
-  --companion-controlFill: light-dark(#E9EBF0, #303239);
-  --companion-composerTop: light-dark(#FFFFFF, #25262C);
-  --companion-composerBottom: light-dark(#F3F4F8, #1B1C21);
-  --companion-glassTop: light-dark(#F6F7FB, #383C45);
+  --companion-faint: light-dark(#7A7974, #898885);
+  --companion-controlFill: light-dark(#E8E7E1, #222221);
+  --companion-controlTint: light-dark(#6E6D68, #8F8E89);
+  --companion-composerTop: light-dark(#FFFFFF, #161616);
+  --companion-composerBottom: light-dark(#F4F3EE, #0A0A0A);
+  --companion-glassTop: light-dark(#F8F7F3, #2C2C2D);
+  --companion-signature-ground: #000000;
+  --companion-signature-ink: #F4F3EE;
+  --companion-signature-failure: #FF6A6A;
+  --companion-signature-attention: #F2B25C;
+  --companion-signature-mute: 0.56;
+  --companion-signature-faint: 0.3;
+  --companion-signature-hair: 0.1;
+  --companion-signature-wash: 0.08;
+  --companion-eye-ratio: 0.38;
+  --companion-eye-gap: 0.9;
+  --companion-eye-tilt: 8;
+  --companion-eye-brow: 0.1;
+  --companion-eye-slant: 14;
+  --companion-eye-round: 0.8;
   --companion-body: 14px;
   --companion-caption: 12px;
   --companion-label: 12px;
@@ -43,17 +60,19 @@
   --companion-space-32: 32px;
   --companion-scrollFadePlateau: 0.3;
   --companion-scrollFadeShoulderOpacity: 0.75;
-  --companion-motion-feedback: 160ms;
-  --companion-motion-expansion: 320ms;
+  --companion-motion-feedback: 64ms;
+  --companion-motion-expansion: 350ms;
+  --companion-motion-notchShape: 400ms;
+  --companion-motion-shellTransition: 400ms;
 }
 [data-companion-theme="light"] { color-scheme: light; }
 [data-companion-theme="dark"] { color-scheme: dark; }
 @media (prefers-contrast: more) {
   :root {
-    --companion-secondary: light-dark(#454951, #D1D4DD);
-    --companion-border: light-dark(#8B929F, #7C8496);
-    --companion-line: light-dark(#B6BAC3, #535968);
-    --companion-faint: light-dark(#555B67, #BCC2CE);
+    --companion-secondary: light-dark(#3F3E3B, #D4D3CE);
+    --companion-border: light-dark(#8B8A84, #7E7D79);
+    --companion-line: light-dark(#B7B6AF, #55544F);
+    --companion-faint: light-dark(#585752, #BDBCB7);
   }
 }
 @media (prefers-reduced-motion: reduce) {

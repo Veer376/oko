@@ -18,6 +18,13 @@ struct InteractionPrompt: Identifiable, Equatable, Sendable {
     let questions: [InteractionQuestion]
     var permission: PendingResourcePermission?
     var answers: [String: String] = [:]
+    var context: ResourcePermissionContext?
+}
+
+struct InteractionReceipt: Equatable, Sendable {
+    let id: UUID
+    let context: ResourcePermissionContext
+    let title: String
 }
 
 /// Owns presentation order and drafts. Permission authority stays in the grant
@@ -25,6 +32,7 @@ struct InteractionPrompt: Identifiable, Equatable, Sendable {
 @MainActor
 final class InteractionRequestStore: ObservableObject {
     @Published private(set) var pending: [InteractionPrompt] = []
+    private(set) var receipt: InteractionReceipt?
     var onChange: (() -> Void)?
     var isCurrent: ((ResourcePermissionContext) -> Bool)?
     private var waiters: [UUID: CheckedContinuation<CodexJSON, Never>] = [:]
@@ -36,6 +44,7 @@ final class InteractionRequestStore: ObservableObject {
         let old = pending
         pending.removeAll { $0.permission != nil && !ids.contains($0.id) }
         for permission in permissions where !pending.contains(where: { $0.id == permission.id }) {
+            receipt = nil
             pending.append(.init(id: permission.id, conversationID: permission.context.conversationID,
                 blocking: true, title: "Access needed", questions: [], permission: permission))
         }
@@ -73,8 +82,9 @@ final class InteractionRequestStore: ObservableObject {
             await withCheckedContinuation { continuation in
                 guard !Task.isCancelled else { continuation.resume(returning: empty); return }
                 waiters[id] = continuation
+                receipt = nil
                 pending.append(.init(id: id, conversationID: context.conversationID, blocking: true,
-                    title: "Answer needed", questions: questions))
+                    title: "Answer needed", questions: questions, context: context))
                 onChange?()
             }
         } onCancel: { Task { @MainActor [weak self] in self?.finish(id, response: empty) } }
@@ -92,13 +102,25 @@ final class InteractionRequestStore: ObservableObject {
         guard latest?.id == id, let prompt = pending.first(where: { $0.id == id }),
               waiters[id] != nil, canSubmit(prompt) else { return }
         let answers = prompt.answers.mapValues { CodexJSON.object(["answers": .array([.string($0)])]) }
-        finish(id, response: .object(["answers": .object(answers)]))
+        finish(id, response: .object(["answers": .object(answers)]), receipt: "Answer submitted")
     }
     func skipDisplayed(_ id: UUID) {
         guard latest?.id == id else { return }
-        finish(id)
+        finish(id, receipt: "Skipped")
     }
-    func finish(_ id: UUID, response: CodexJSON = .object(["answers": .object([:])])) {
+    /// Receipts confirm explicit decisions only. Cancellation and expiry never
+    /// look like consent; answer contents (especially secrets) are not retained.
+    func recordReceipt(_ id: UUID, title: String) {
+        guard let prompt = pending.first(where: { $0.id == id }),
+              let context = prompt.permission?.context ?? prompt.context else { return }
+        receipt = .init(id: id, context: context, title: title)
+    }
+    var currentReceipt: InteractionReceipt? {
+        guard pending.isEmpty, let receipt, isCurrent?(receipt.context) != false else { return nil }
+        return receipt
+    }
+    func finish(_ id: UUID, response: CodexJSON = .object(["answers": .object([:])]), receipt: String? = nil) {
+        if let receipt { recordReceipt(id, title: receipt) }
         pending.removeAll { $0.id == id }
         waiters.removeValue(forKey: id)?.resume(returning: response)
         onChange?()

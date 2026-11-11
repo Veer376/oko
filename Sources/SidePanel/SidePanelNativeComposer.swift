@@ -1,19 +1,22 @@
 import AppKit
 import SwiftUI
+import MVCIslandUI
 
 enum SidePanelCommand: Equatable, Identifiable, Sendable {
+    case new, copy, speak, stop, history, panel, settings
     case context, screenshot, image, file, model, thinking, refreshSkills, refreshModels
     case modelChoice(SidePanelModelChoice), thinkingChoice(SidePanelThinkingChoice), notice(String)
+    case conversation(CodexChatSummary)
     case skill(CodexSkill)
-    static let allCases: [Self] = [.context, .screenshot, .image, .file, .model, .thinking, .refreshSkills, .refreshModels]
+    static let allCases: [Self] = [.new, .history, .copy, .speak, .stop, .context, .screenshot, .image, .file, .model, .thinking, .refreshSkills, .refreshModels, .panel, .settings]
     var rawValue: String {
-        switch self { case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .model: "model"; case .thinking: "thinking"; case .refreshSkills: "refresh-skills"; case .refreshModels: "refresh-models"; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; case .skill(let skill): skill.name }
+        switch self { case .new: "new"; case .copy: "copy"; case .speak: "speak"; case .stop: "stop"; case .history: "history"; case .panel: "panel"; case .settings: "settings"; case .conversation(let chat): chat.id.uuidString; case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .model: "model"; case .thinking: "thinking"; case .refreshSkills: "refresh-skills"; case .refreshModels: "refresh-models"; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; case .skill(let skill): skill.name }
     }
     var id: String {
         switch self { case .skill(let skill): "skill:" + skill.path; case .modelChoice(let choice): choice.id; case .thinkingChoice(let choice): "thinking:" + choice.id; default: rawValue }
     }
     var title: String {
-        switch self { case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; default: "/" + rawValue }
+        switch self { case .conversation(let chat): chat.preview.isEmpty ? "New conversation" : chat.preview; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; default: "/" + rawValue }
     }
     var source: String? { if case .modelChoice(let choice) = self { choice.source } else { nil } }
     var isSelected: Bool {
@@ -24,6 +27,10 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
     }
     var detail: String {
         switch self {
+        case .new: "New conversation"; case .copy: "Copy last answer"; case .speak: "Speak last answer"
+        case .stop: "Stop the current turn"; case .history: "Search conversations"
+        case .panel: "Open the conversation panel"; case .settings: "Settings"
+        case .conversation(let chat): Self.historyTimestamp(chat.updatedAt)
         case .context: "Attach focused-field context and screenshot path"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
         case .model: "Choose the model for the next turn"
         case .thinking: "Choose a supported reasoning level"
@@ -35,7 +42,7 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
         }
     }
     var icon: String {
-        switch self { case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .notice: "info.circle"; case .model, .modelChoice: "cpu"; case .thinking, .thinkingChoice: "brain"; case .refreshSkills, .refreshModels: "arrow.clockwise"; case .skill: "sparkles" }
+        switch self { case .new: "square.and.pencil"; case .copy: "doc.on.doc"; case .speak: "speaker.wave.2"; case .stop: "stop"; case .history, .conversation: "clock"; case .panel: "sidebar.right"; case .settings: "gearshape"; case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .notice: "info.circle"; case .model, .modelChoice: "cpu"; case .thinking, .thinkingChoice: "brain"; case .refreshSkills, .refreshModels: "arrow.clockwise"; case .skill: "sparkles" }
     }
     struct Token: Equatable {
         let range: NSRange
@@ -45,10 +52,10 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
     static func token(in text: String, selection: NSRange? = nil) -> Token? {
         let source = text as NSString
         let caret = selection ?? NSRange(location: source.length, length: 0)
-        guard caret.length == 0, caret.location <= source.length else { return nil }
+        guard caret.length == 0, caret.location >= 0, caret.location <= source.length else { return nil }
         let prefix = source.substring(to: caret.location)
         // Selection commands own their argument text, while ordinary action tokens stay word-bound.
-        if let expression = try? NSRegularExpression(pattern: #"(?:^|[\s])(/(?:model|thinking)(?:[ \t]+[^\n/]*)?)$"#),
+        if let expression = try? NSRegularExpression(pattern: #"(?:^|[\s])(/(?:model|thinking|history)(?:[ \t]+[^\n/]*)?)$"#),
            let match = expression.firstMatch(in: prefix, range: NSRange(location: 0, length: (prefix as NSString).length)) {
             let range = match.range(at: 1)
             let suffix = source.substring(from: caret.location).prefix { !$0.isWhitespace }
@@ -63,9 +70,14 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
         let tail = suffix.prefix { !$0.isWhitespace }
         return Token(range: NSRange(location: location, length: caret.location - location + (String(tail) as NSString).length), query: query)
     }
-    static func matching(_ text: String, skills: [CodexSkill] = [], models: [SidePanelModelChoice] = [], thinking: [SidePanelThinkingChoice] = []) -> [Self] {
+    static func matching(_ text: String, skills: [CodexSkill] = [], models: [SidePanelModelChoice] = [], thinking: [SidePanelThinkingChoice] = [], chats: [CodexChatSummary] = []) -> [Self] {
         let parts = text.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
         let filter = parts.count > 1 ? String(parts[1]).lowercased() : ""
+        if parts.first == "/history" {
+            let choices = chats.filter { filter.isEmpty || $0.preview.localizedCaseInsensitiveContains(filter) }
+                .sorted { $0.updatedAt > $1.updatedAt }.map(Self.conversation)
+            return choices.isEmpty ? [.notice("No matching conversations")] : choices
+        }
         if parts.first == "/model" {
             let choices = models.filter { filter.isEmpty || ($0.name + " " + $0.source).lowercased().contains(filter) }.map(Self.modelChoice)
             return choices.isEmpty ? [.notice("No matching models. Refresh models in Settings.")] : choices
@@ -80,6 +92,15 @@ enum SidePanelCommand: Equatable, Identifiable, Sendable {
         return allCases.filter { $0.rawValue.hasPrefix(query) } + skills.filter {
             $0.enabled && ($0.name.lowercased().contains(query) || $0.description.lowercased().contains(query))
         }.map(Self.skill).filter { identities.insert($0.id).inserted }
+    }
+
+    static func historyTimestamp(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let seconds = max(0, now.timeIntervalSince(date))
+        if seconds < 60 { return "Just now" }
+        if seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
+        if seconds < 6 * 3600 { let hours = Int(seconds / 3600); return "\(hours) hour\(hours == 1 ? "" : "s") ago" }
+        if calendar.isDate(date, inSameDayAs: now) { return date.formatted(date: .omitted, time: .shortened) }
+        return date.formatted(date: .abbreviated, time: .omitted)
     }
 }
 
@@ -101,14 +122,18 @@ struct SidePanelNativeComposer: NSViewRepresentable {
     var onFocusChanged: (Bool) -> Void = { _ in }
     var selection: NSRange?
     var onSelectionChanged: (NSRange) -> Void = { _ in }
+    var inNotch = false
+    var onBeginEditing: () -> Void = {}
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSScrollView()
         scroll.drawsBackground = false
         scroll.focusRingType = .none
-        scroll.hasVerticalScroller = true
+        scroll.hasVerticalScroller = false
         scroll.autohidesScrollers = true
+        scroll.scrollerStyle = .overlay
+        scroll.horizontalScrollElasticity = .none
         let view = ComposerTextView()
         view.focusRingType = .none
         view.isRichText = false
@@ -117,10 +142,10 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticDashSubstitutionEnabled = false
         view.drawsBackground = false
-        view.font = .systemFont(ofSize: SidePanelTokens.composerSize)
+        view.font = inNotch ? SignatureTypography.native(size: 13) : .systemFont(ofSize: SidePanelTokens.composerSize)
         view.textColor = SidePanelTokens.ink
         view.insertionPointColor = SidePanelTokens.accent
-        view.textContainerInset = NSSize(width: 0, height: 7)
+        view.textContainerInset = NSSize(width: 0, height: inNotch ? 5 : 7)
         view.textContainer?.lineFragmentPadding = 0
         view.isVerticallyResizable = true
         view.isHorizontallyResizable = false
@@ -139,10 +164,12 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         view.isEditable = isEditable && acceptsFocus
         view.isSelectable = acceptsFocus
         view.onFocusChanged = onFocusChanged
+        view.onBeginEditing = onBeginEditing
         if !acceptsFocus, view.window?.firstResponder === view { view.window?.makeFirstResponder(nil) }
         context.coordinator.synchronizeText(view)
-        view.textColor = SidePanelTokens.ink
-        if acceptsFocus && context.coordinator.lastFocus != focusRequest {
+        view.textColor = inNotch ? IslandDesignTokens.signatureInk : SidePanelTokens.ink
+        view.insertionPointColor = view.textColor
+        if acceptsFocus && (!inNotch || scroll.window?.isKeyWindow == true) && context.coordinator.lastFocus != focusRequest {
             context.coordinator.lastFocus = focusRequest
             // Hosting may update before the panel is ordered/key. Recheck its
             // actual visibility; hiding must not steal another window's input.
@@ -162,6 +189,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         private var heightRevision = 0
         private var measurements = 0
         private var lastObservation = -Double.infinity
+        private var synchronizing = false
         private let diagnostics: DiagnosticStore
         private let now: () -> TimeInterval
         init(_ parent: SidePanelNativeComposer, diagnostics: DiagnosticStore = .shared,
@@ -171,11 +199,17 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         func synchronizeText(_ view: ComposerTextView) {
             // The input method owns its marked range until it commits. A SwiftUI
             // redraw must not replace that range or move its candidate selection.
-            guard !view.hasMarkedText(), view.string != parent.text else { return }
-            let location = min(parent.selection?.location ?? view.selectedRange().location, (parent.text as NSString).length)
-            view.string = parent.text
-            view.setSelectedRange(NSRange(location: location, length: 0))
-            measure(view)
+            guard !view.hasMarkedText() else { return }
+            synchronizing = true
+            defer { synchronizing = false }
+            let changed = view.string != parent.text
+            let length = (parent.text as NSString).length
+            let requested = parent.selection ?? view.selectedRange()
+            let location = min(max(0, requested.location), length)
+            let selection = NSRange(location: location, length: min(requested.length, length - location))
+            if changed { view.string = parent.text }
+            if view.selectedRange() != selection { view.setSelectedRange(selection) }
+            if changed { measure(view) }
         }
         func configure(_ view: ComposerTextView) {
             view.onWidthChanged = { [weak self] view in self?.measure(view) }
@@ -195,17 +229,17 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             }
         }
         func textDidChange(_ notification: Notification) {
-            guard let view = notification.object as? ComposerTextView else { return }
+            guard !synchronizing, let view = notification.object as? ComposerTextView else { return }
             parent.text = view.string
             parent.onSelectionChanged(view.selectedRange())
             measure(view)
         }
         func textViewDidChangeSelection(_ notification: Notification) {
-            guard let view = notification.object as? ComposerTextView else { return }
-            DispatchQueue.main.async { [weak self, weak view] in
-                guard let self, let view, view.string == self.parent.text, !view.hasMarkedText() else { return }
-                self.parent.onSelectionChanged(view.selectedRange())
-            }
+            guard !synchronizing, let view = notification.object as? ComposerTextView,
+                  view.string == parent.text, !view.hasMarkedText() else { return }
+            // Native caret movement is authoritative before the next render.
+            // Deferring this allows an older SwiftUI selection to overwrite it.
+            parent.onSelectionChanged(view.selectedRange())
         }
         func measure(_ view: NSTextView) {
             guard let manager = view.layoutManager, let container = view.textContainer else { return }
@@ -219,8 +253,15 @@ struct SidePanelNativeComposer: NSViewRepresentable {
                         measurements: measurements, editorWidth: Double(view.bounds.width), markedText: view.hasMarkedText())))
             }
             manager.ensureLayout(for: container)
-            let height = min(SidePanelTokens.composerMaximumHeight,
-                max(SidePanelTokens.composerMinimumHeight, ceil(manager.usedRect(for: container).height + view.textContainerInset.height * 2)))
+            let natural = ceil(manager.usedRect(for: container).height + view.textContainerInset.height * 2)
+            let maximum = parent.inNotch ? IslandLayout.composerMaximumHeight : SidePanelTokens.composerMaximumHeight
+            let minimum = parent.inNotch ? IslandLayout.composerMinimumHeight : SidePanelTokens.composerMinimumHeight
+            let height = min(maximum, max(minimum, natural))
+            // Viewport growth is delivered next turn. Do not flash a scrollbar
+            // against yesterday's one-line frame while that resize is pending.
+            if let scroll = view.enclosingScrollView, scroll.hasVerticalScroller != (natural > maximum + 1) {
+                scroll.hasVerticalScroller = natural > maximum + 1
+            }
             guard height.isFinite else { return }
             let changed = lastScheduledHeight != height
             if observe {
@@ -245,6 +286,11 @@ struct SidePanelNativeComposer: NSViewRepresentable {
 
 @MainActor
 final class ComposerTextView: NSTextView {
+    var onBeginEditing: () -> Void = {}
+    override func mouseDown(with event: NSEvent) {
+        onBeginEditing()
+        super.mouseDown(with: event)
+    }
     var onFocusChanged: (Bool) -> Void = { _ in }
     var onWidthChanged: (ComposerTextView) -> Void = { _ in }
     var allowsEditorFocus = true

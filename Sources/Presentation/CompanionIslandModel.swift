@@ -11,13 +11,14 @@ enum CompanionActivityProjection {
                          canNavigate: Bool = true, greeting: String = "Hi, how can I help you?",
                          speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
                          requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
-                         response: IslandResponse? = nil) -> IslandActivitySnapshot {
+                         response: IslandResponse? = nil, conversationID: String? = nil,
+                         messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil) -> IslandActivitySnapshot {
         let phase: AgentActivityPhase
         let title: String
         let detail: String
         var usesInvocationIdentity = false
         if [.preparing, .listening, .finalizing].contains(voice.phase) {
-            phase = voice.phase == .preparing ? .preparing : voice.phase == .listening ? .listening : .transcribing
+            phase = voice.phase == .finalizing ? .transcribing : voice.microphoneActive ? .listening : .preparingMicrophone
             usesInvocationIdentity = true
             title = voice.phase == .finalizing ? "" : voice.title
             detail = ""
@@ -58,19 +59,20 @@ enum CompanionActivityProjection {
             case .voice(let invocation): activityID = invocation.uuidString
             }
         } else { activityID = id }
-        let voiceDraft = [.preparing, .listening, .transcribing].contains(phase)
+        let voiceDraft = [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase)
         return .init(id: activityID, revision: revision, phase: phase, title: title, detail: detail,
-                     responsePreview: [.preparing, .listening, .transcribing].contains(phase) ? "" : preview,
+                     responsePreview: [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase) ? "" : preview,
                      inputLevel: voice.signalLevel, microphoneActive: voice.microphoneActive,
                      canStop: (phase.isActive && phase != .waiting) || agent.phase.isRunning || agent.phase == .stopping || speechBusy,
                      queuedCount: agent.queuedQuestions.count,
-                     diagnosticCaptureActive: captureActive, responseText: [.preparing, .listening, .transcribing].contains(phase) ? "" : preview,
+                     diagnosticCaptureActive: captureActive, responseText: [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase) ? "" : preview,
                      request: usesInvocationIdentity ? voice.transcript : request, work: usesInvocationIdentity ? [] : work, worked: usesInvocationIdentity ? nil : worked, canNavigate: canNavigate, greeting: greeting,
                      speechFailure: usesInvocationIdentity ? nil : speechFailure, speechNote: usesInvocationIdentity ? nil : speechNote, inputStatus: inputStatus,
                      requestPrompt: usesInvocationIdentity ? nil : requestPrompt,
                      requestID: usesInvocationIdentity ? activityID : requestID,
                      response: voiceDraft ? nil : response,
-                     playbackActive: speechPlaying && !voiceDraft, elapsed: voice.elapsed)
+                     playbackActive: speechPlaying && !voiceDraft, elapsed: voice.elapsed,
+                     conversationID: conversationID, messages: messages, requestReceipt: voiceDraft ? nil : requestReceipt)
     }
 }
 
@@ -95,20 +97,22 @@ final class CompanionIslandModel: IslandAgentEventSource {
                  panelVisible: Bool = false, request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
                  canNavigate: Bool = true, greeting: String = "Hi, how can I help you?", inputStatus: String? = nil, automaticSpeech: Bool = false,
                  requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
-                 response: IslandResponse? = nil) -> IslandActivitySnapshot {
+                 response: IslandResponse? = nil, conversationID: String? = nil,
+                 messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil) -> IslandActivitySnapshot {
         revision &+= 1
         let next = CompanionActivityProjection.snapshot(id: id, revision: revision, voice: voice, voiceRelevant: voiceRelevant,
             agent: agent, speechPlaying: speechPlaying, speechBusy: speechBusy, preparingSubmission: preparingSubmission,
             preview: preview, captureActive: captureActive, request: request, work: work, worked: worked,
             canNavigate: canNavigate, greeting: greeting, speechFailure: speechFailure, speechNote: speechFailure == nil ? speechWarning : nil, inputStatus: inputStatus,
-            requestPrompt: requestPrompt, requestID: requestID, response: response)
+            requestPrompt: requestPrompt, requestID: requestID, response: response,
+            conversationID: conversationID, messages: messages, requestReceipt: requestReceipt)
         let activityID = next.id
         if last?.id != activityID { sawWork = false; lastWarning = nil }
         if next.phase == .working || next.phase == .connecting { sawWork = true }
         continuation?.yield(.snapshotChanged(next))
         if let permission = next.requestPrompt, last?.requestPrompt?.id != permission.id {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):permission:\(permission.id)", interactionID: activityID,
-                title: permission.title, detail: permission.detail, severity: .progress, symbol: "lock.shield", requiresAttention: true)))
+                title: permission.title, detail: permission.detail, severity: .progress, symbol: "lock.shield", requiresAttention: true, requestID: permission.id)))
         } else if next.phase == .failed, last?.phase != .failed || last?.id != activityID {
             post(next, suffix: "failed", severity: .failure)
         } else if next.phase == .interrupted, last?.phase != .interrupted, last?.id == activityID {

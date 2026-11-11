@@ -33,9 +33,13 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             if state.presentation != .details { state.presentation = .compact }
         }
         state.snapshot = snapshot
-        if snapshot.microphoneActive {
+        // A prompt owns its amber cue. A resolved or superseded prompt cannot
+        // keep asking over its receipt or reappear from the notification queue.
+        state.queuedNotifications.removeAll { $0.requestID != nil && $0.requestID != snapshot.requestPrompt?.id }
+        if let request = state.attention?.requestID, request != snapshot.requestPrompt?.id { advance() }
+        if snapshot.microphoneActive || snapshot.phase == .preparingMicrophone {
             // A delayed tool announcement from an overlapping prior operation
-            // must not obscure real capture. Meaningful failure/input notices
+            // must not obscure capture preparation or recording. Meaningful failure/input notices
             // retain their explicit priority and producer identity fencing.
             state.queuedNotifications.removeAll { $0.severity == .progress && !$0.requiresAttention }
             if let attention = state.attention, attention.severity == .progress, !attention.requiresAttention {
@@ -49,12 +53,13 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         }
     case .agent(.notificationReceived(let event)):
         guard event.interactionID == state.snapshot.id,
+              event.requestID == nil || event.requestID == state.snapshot.requestPrompt?.id,
               state.attention?.id != event.id,
               !state.queuedNotifications.contains(where: { $0.id == event.id }),
               !state.seenNotificationIDs.contains(event.id) else { break }
         state.seenNotificationIDs.append(event.id)
         if state.seenNotificationIDs.count > 128 { state.seenNotificationIDs.removeFirst() }
-        if state.snapshot.microphoneActive, event.severity == .progress, !event.requiresAttention { break }
+        if state.snapshot.microphoneActive || state.snapshot.phase == .preparingMicrophone, event.severity == .progress, !event.requiresAttention { break }
         if event.severity != .progress { state.queuedNotifications.removeAll { $0.severity == .progress } }
         if let current = state.attention {
             if current.severity.rawValue >= event.severity.rawValue {
@@ -104,18 +109,17 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             switch action {
             case .stop: if state.snapshot.canStop { effects.append(.hostAction(action)) }
             case .newConversation:
-                if state.headerCue == nil, state.snapshot.canNavigate { effects.append(.hostAction(action)) }
+                if state.snapshot.canNavigate { effects.append(.hostAction(action)) }
             case .settings:
-                if state.headerCue == nil { effects.append(.hostAction(action)) }
+                effects.append(.hostAction(action))
+            case .addContext, .history, .clearNotchCommand: effects.append(.hostAction(action))
             case .openConversation: effects.append(.hostAction(action))
             case .copyResponse(let messageID):
-                if !state.snapshot.isVoiceDraft, state.snapshot.response?.id == messageID,
-                   state.snapshot.response?.text.isEmpty == false { effects.append(.hostAction(action)) }
+                if state.snapshot.lastAnswer?.id == messageID { effects.append(.hostAction(action)) }
             case .speakResponse(let messageID):
                 if !state.snapshot.isVoiceDraft, !state.snapshot.playbackActive,
-                   state.snapshot.response?.id == messageID,
-                   state.snapshot.response?.canSpeak == true,
-                   state.snapshot.response?.text.isEmpty == false { effects.append(.hostAction(action)) }
+                   state.snapshot.lastAnswer?.id == messageID,
+                   state.snapshot.lastAnswer?.canSpeak == true { effects.append(.hostAction(action)) }
             case .permissionDetails:
                 if state.snapshot.requestPrompt != nil { effects.append(.hostAction(action)) }
             case .permissionDecision(let id, _):

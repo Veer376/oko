@@ -11,6 +11,8 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     public let hoverBehavior: DynamicNotchHoverBehavior
     @Published public internal(set) var namespace: Namespace.ID?
     public var transitionConfiguration = DynamicNotchTransitionConfiguration()
+    /// Set before presentation. The native backing remains fixed during morphs.
+    public var backingHeightFraction: CGFloat = 0.5
     /// Optional host controls in the existing camera band. The center remains excluded.
     public var expandedHeader: ((CGSize) -> AnyView)?
     let expandedContent: Expanded
@@ -88,18 +90,18 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         generation &+= 1
         let token = generation
         let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        withAnimation(reduced ? nil : (transitionConfiguration.closingAnimation ?? style.closingAnimation)) {
+        withAnimation(reduced ? nil : transitionConfiguration.scaledAnimation(transitionConfiguration.closingAnimation ?? style.closingAnimation)) {
             state = .hidden; isHovering = false
         }
         if !reduced {
-            try? await Task.sleep(for: .milliseconds(250))
+            try? await Task.sleep(for: .seconds(transitionConfiguration.scaledDuration(0.25)))
             guard generation == token, !Task.isCancelled else { return }
             NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.15
+                context.duration = transitionConfiguration.scaledDuration(0.15)
                 context.timingFunction = CAMediaTimingFunction(name: .easeIn)
                 windowController?.window?.animator().alphaValue = 0
             } completionHandler: {}
-            try? await Task.sleep(for: .milliseconds(150))
+            try? await Task.sleep(for: .seconds(transitionConfiguration.scaledDuration(0.15)))
         }
         guard generation == token, !Task.isCancelled else { return }
         dismiss()
@@ -118,7 +120,7 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         generation &+= 1
         let opening = windowController == nil
         let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        let animation: Animation? = reduced ? nil : (opening
+        let animation: Animation? = reduced ? nil : transitionConfiguration.scaledAnimation(opening
             ? (transitionConfiguration.openingAnimation ?? style.openingAnimation)
             : (transitionConfiguration.conversionAnimation ?? style.conversionAnimation))
         if opening {
@@ -142,7 +144,8 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
             windowController = NSWindowController(window: panel)
             // Match the tested upstream top-centered backing window. Only
             // display migration recreates it; hover/morph never moves its origin.
-            let size = CGSize(width: screen.frame.width / 2, height: screen.frame.height / 2)
+            let size = CGSize(width: screen.frame.width / 2,
+                              height: screen.frame.height * min(0.9, max(0.5, backingHeightFraction)))
             panel.setFrame(CGRect(x: screen.frame.midX - size.width / 2,
                                   y: screen.frame.maxY - size.height,
                                   width: size.width, height: size.height), display: false)
@@ -153,7 +156,7 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
         windowController?.window?.orderFrontRegardless()
         if opening, !reduced {
             NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.15
+                context.duration = transitionConfiguration.scaledDuration(0.15)
                 context.timingFunction = CAMediaTimingFunction(name: .easeOut)
                 windowController?.window?.animator().alphaValue = 1
             }

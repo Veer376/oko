@@ -2,208 +2,262 @@ import AppKit
 import SwiftUI
 import MVCIslandCore
 
-/// A pure reading projection. Runtime failures remain header cues; a previous
-/// answer keeps its own request identity instead of answering the newest input.
+/// Conversation identity is independent of turn/capture identity. Projection
+/// never owns a second history and never interprets an old answer as a new one.
 struct IslandDetailContent: Equatable {
-    let requestID: String
-    let request: String
-    let voiceDraft: Bool
+    var messages: [IslandMessage]
+    let liveRequestID: String?
     let promptID: String?
-    let response: IslandResponse?
+    let receipt: IslandMessage?
     let work: IslandWorkActivity?
     let greeting: String?
+    let status: String?
+    let failure: String?
 
     init(_ snapshot: IslandActivitySnapshot) {
-        requestID = snapshot.requestID
-        request = snapshot.request
-        voiceDraft = snapshot.isVoiceDraft
-        promptID = voiceDraft ? nil : snapshot.requestPrompt?.id
-        if voiceDraft || promptID != nil {
-            response = nil; work = nil; greeting = nil
-        } else {
-            let running = [.connecting, .working, .stopping].contains(snapshot.phase)
-            response = snapshot.response.flatMap { value in
-                value.text.isEmpty || (running && value.requestID != snapshot.requestID) ? nil : value
+        messages = snapshot.messages
+        liveRequestID = snapshot.isVoiceDraft ? snapshot.requestID : nil
+        // Snapshot-only fixtures and small package clients can still supply a
+        // single request/answer. The application always supplies its timeline.
+        if messages.isEmpty, let response = snapshot.response, !snapshot.isVoiceDraft {
+            if !response.request.isEmpty { messages.append(.init(id: response.requestID, kind: .user, text: response.request)) }
+            messages.append(.init(id: response.id, kind: .assistant, text: response.text, canSpeak: response.canSpeak))
+        }
+        if snapshot.isVoiceDraft || (snapshot.messages.isEmpty && !snapshot.request.isEmpty && !messages.contains { $0.id == snapshot.requestID }) {
+            if !messages.contains(where: { $0.id == snapshot.requestID }) {
+                messages.append(.init(id: snapshot.requestID, kind: .user, text: snapshot.request))
             }
-            work = snapshot.phase.isActive ? snapshot.work.first : nil
-            greeting = response == nil && request.isEmpty && work == nil && !snapshot.phase.isActive ? snapshot.greeting : nil
+        }
+        promptID = snapshot.isVoiceDraft ? nil : snapshot.requestPrompt?.id
+        receipt = snapshot.isVoiceDraft || promptID != nil ? nil : snapshot.requestReceipt
+        work = !snapshot.isVoiceDraft && promptID == nil && snapshot.phase.isActive ? snapshot.work.last : nil
+        greeting = messages.isEmpty && promptID == nil && !snapshot.phase.isActive ? snapshot.greeting : nil
+        status = snapshot.phase == .stopping ? "Stopping…" : snapshot.inputStatus
+        let cause = snapshot.phase == .failed ? snapshot.detail : snapshot.speechFailure ?? snapshot.speechNote
+        let rows = messages
+        failure = cause.flatMap { value in
+            value.isEmpty || rows.contains(where: { $0.kind == .notice && $0.text == value }) ? nil : value
         }
     }
-
-    var showsNewRequest: Bool {
-        !request.isEmpty && (response == nil || response?.requestID != requestID)
-    }
-    var responseIsPrevious: Bool { response != nil && response?.requestID != requestID }
 }
 
 struct IslandReaderContentKey: Equatable {
     let content: IslandDetailContent
-    let expandedRequests: Set<String>
-    var hasActions = false
 }
 
-/// One mounted native reader owns its scroll position, even while a cue replaces
-/// both header shoulders. This view owns only which request excerpts are folded.
+/// One mounted reader survives phase changes and command browsing. The command
+/// list is an overlay in its exact viewport, so neither menu length nor filtering
+/// feeds back into window height. The composer is the host's existing draft.
 struct IslandDetailCard: View {
     @ObservedObject var controller: MVCIslandController
     var includesTopBand = true
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
-    @State private var expandedRequests: Set<String> = []
     @State private var metrics = IslandReaderMetrics()
-
+    @State private var scrollRequest: UUID?
+    @State private var scrollButtonHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var snapshot: IslandActivitySnapshot { controller.state.snapshot }
     private var content: IslandDetailContent { .init(snapshot) }
-    private var hasActions: Bool { content.response != nil || snapshot.canStop }
-    private var viewportHeight: CGFloat {
-        let cap = controller.readingHeight
-        if content.voiceDraft { return min(160, cap) }
-        if content.promptID != nil { return min(260, cap, max(80, ceil(metrics.contentHeight))) }
-        if content.response != nil { return controller.readingExpanded ? cap : min(210, cap) }
-        return min(content.work == nil ? 80 : 104, cap)
-    }
+    private var commanding: Bool { controller.commandQuery != nil }
+    private var showScrollButton: Bool { metrics.hasMoreBelow && !commanding && (metrics.userScrolling || scrollButtonHovered) }
 
     var body: some View {
         VStack(spacing: 0) {
             if includesTopBand { IslandTopBand(controller: controller, cameraWidth: 0, height: 32) }
-            IslandReader(identity: snapshot.id,
-                         contentKey: IslandReaderContentKey(content: content, expandedRequests: expandedRequests, hasActions: hasActions),
-                         width: 380, content: AnyView(readerContent
-                            .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)),
-                         allowExpansion: !content.voiceDraft && content.promptID == nil,
-                         expanded: controller.readingExpanded,
-                         onExpand: { controller.setReadingExpanded(true) }, onMetrics: { next in
-                             let contentChanged = ceil(metrics.contentHeight) != ceil(next.contentHeight)
-                             metrics = next
-                             if contentChanged && content.promptID != nil { controller.readerContentHeightChanged() }
+            IslandReader(identity: snapshot.conversationID, contentKey: .init(content: content),
+                         width: IslandLayout.readerWidth, content: AnyView(readerContent),
+                         scrollRequest: scrollRequest, reduceMotion: reduceMotion,
+                         onLayout: controller.onReaderLayout,
+                         onBeginSelection: controller.focusComposerEditor, onMetrics: { next in
+                             metrics = next; controller.measureReader(next.contentHeight)
                          })
-                .frame(width: 380, height: viewportHeight)
-                .accessibilityAction(named: "Expand reading area") { controller.setReadingExpanded(true) }
-                .scrollEdgeFades(surface: .black, top: metrics.offset > 2, bottom: metrics.hasMoreBelow,
-                                 bottomHeight: hasActions ? IslandDesignTokens.scrollActionFadeHeight : IslandDesignTokens.scrollFadeHeight)
-                .overlay(alignment: .bottomLeading) {
-                    if hasActions { actionRow }
+                .frame(width: IslandLayout.readerWidth, height: controller.readerViewportHeight)
+                .animation(reduceMotion ? nil : SignatureMotion.arrive(0.32), value: controller.readerViewportHeight)
+                .overlay(alignment: .top) {
+                    ScrollEdgeFade(edge: .top, surface: .black, height: 14).opacity(metrics.offset > 2 ? 1 : 0)
                 }
-                .padding(.horizontal, 10).padding(.top, 12).padding(.bottom, 6)
+                .overlay(alignment: .bottom) {
+                    ScrollEdgeFade(edge: .bottom, surface: .black, height: 18).opacity(metrics.hasMoreBelow ? 1 : 0)
+                }
+                .overlay(alignment: .bottom) {
+                    Button { scrollRequest = UUID() } label: {
+                        SignatureIcon(.scrollDown).frame(width: 30, height: 30)
+                            .background(.black, in: Circle())
+                            .overlay(Circle().strokeBorder(IslandNotchStyle.text.opacity(0.18)))
+                    }.buttonStyle(SignatureButtonStyle())
+                        .help("Scroll to latest message").accessibilityLabel("Scroll to latest message")
+                        .accessibilityIdentifier("island.scroll-to-bottom")
+                        .padding(.bottom, 6)
+                        .onHover { scrollButtonHovered = $0 }
+                        .opacity(showScrollButton ? 1 : 0)
+                        .allowsHitTesting(showScrollButton)
+                        .accessibilityHidden(!showScrollButton)
+                        .animation(reduceMotion ? nil : SignatureMotion.arrive(0.18), value: showScrollButton)
+                }
+                .opacity(commanding ? 0 : 1)
+                .animation(nil, value: commanding)
+                .allowsHitTesting(!commanding).accessibilityHidden(commanding)
+                .overlay {
+                    ZStack {
+                    if commanding {
+                        Group {
+                            if let commands = controller.commandContent { commands(controller, controller.readerViewportHeight) }
+                            else { IslandCommandList(controller: controller, height: controller.readerViewportHeight) }
+                        }.frame(width: IslandLayout.width - 16)
+                            .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 6)))
+                    }
+                    }.frame(width: IslandLayout.width - 16, height: controller.readerViewportHeight)
+                        .clipped()
+                        .animation(reduceMotion ? nil : SignatureMotion.arrive(0.28), value: commanding)
+                }
+                .padding(.horizontal, 16)
+            controller.composerContent(controller)
+                .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 10)
         }
-        .foregroundStyle(IslandNotchStyle.text)
-        .frame(width: 400, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            if snapshot.microphoneActive {
-                LinearGradient(colors: [.clear, IslandNotchStyle.accent.opacity(reduceTransparency ? 0.32 : 0.14)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: 14).allowsHitTesting(false).accessibilityHidden(true)
-            }
-        }
+        .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
+        .font(SignatureTypography.font(size: 13))
+        .frame(width: IslandLayout.width, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityIdentifier("island.details")
-        .onChange(of: snapshot.requestID) { _, id in expandedRequests.remove(id) }
-        .onChange(of: snapshot.isVoiceDraft) { wasDraft, isDraft in
-            if wasDraft && !isDraft { expandedRequests.remove(snapshot.requestID) }
-        }
     }
 
     private var readerContent: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if content.voiceDraft {
-                IslandRequestText(text: content.request, isExpanded: true, isDraft: true, availableWidth: 380, onToggle: {})
-            } else if let promptID = content.promptID {
-                if !content.request.isEmpty { request(content.request, id: content.requestID) }
-                controller.requestContent(promptID).frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                if let response = content.response {
-                    if !response.request.isEmpty { request(response.request, id: response.requestID) }
-                    controller.responseContent(response.text)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("island.response." + response.id)
-                }
-                if content.showsNewRequest {
-                    request(content.request, id: content.requestID)
-                        .padding(.top, content.response == nil ? 0 : 12)
-                }
-                if let work = content.work {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: work.symbol).frame(width: 16, height: 18).accessibilityHidden(true)
-                        Text(work.title).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(content.messages.enumerated()), id: \.element.id) { index, message in
+                Group {
+                    switch message.kind {
+                    case .user:
+                        VStack(alignment: .trailing, spacing: 4) {
+                            IslandRequestText(text: message.text, availableWidth: IslandLayout.readerWidth, live: message.id == content.liveRequestID)
+                            if let detail = message.detail {
+                                Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
+                                    .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
+                            }
+                            if let status = message.status {
+                                IslandMessageStatusLabel(status: status).font(SignatureTypography.font(size: 10.5, mono: true))
+                                    .foregroundStyle(IslandNotchStyle.secondary)
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .trailing)
+                    case .assistant:
+                        controller.responseContent(message.text).padding(.horizontal, 4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    case .notice:
+                        Text(message.text).foregroundStyle(IslandNotchStyle.secondary)
+                            .textSelection(.enabled).padding(.horizontal, 4)
                     }
-                    .font(.system(size: 13)).foregroundStyle(IslandNotchStyle.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("island.current-action")
-                }
-                if let greeting = content.greeting { Text(greeting).font(.system(size: 14)) }
+                }.padding(.top, index == 0 ? 0 : message.kind == .user ? 26 : 14)
+                    .id(message.id).accessibilityIdentifier("island.message." + message.id)
+                    .modifier(IslandMessageEntrance())
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, hasActions ? IslandDesignTokens.floatingActionClearance : 4)
-    }
-
-    private func request(_ text: String, id: String) -> some View {
-        IslandRequestText(text: text, isExpanded: expandedRequests.contains(id), isDraft: false, availableWidth: 380) {
-            if !expandedRequests.insert(id).inserted { expandedRequests.remove(id) }
-        }
-    }
-
-    private var actionRow: some View {
-        HStack(spacing: 0) {
-            FloatingActionPill(highlight: .white.opacity(0.12)) {
-                if let response = content.response {
-                    IslandIconButton(symbol: "square.on.square", title: content.responseIsPrevious ? "Copy previous answer" : "Copy response") {
-                        controller.dispatch(.interaction(.actionSelected(.copyResponse(messageID: response.id))))
-                    }
-                    if response.canSpeak && !snapshot.playbackActive {
-                        IslandIconButton(symbol: "speaker.wave.2", title: content.responseIsPrevious ? "Speak previous answer" : "Speak response") {
-                            controller.dispatch(.interaction(.actionSelected(.speakResponse(messageID: response.id))))
-                        }
-                    }
-                }
-                if snapshot.canStop {
-                    IslandIconButton(symbol: snapshot.phase == .stopping ? "stop.circle.fill" : "stop.fill",
-                                     title: snapshot.phase == .stopping ? "Force stop" : "Stop") {
-                        controller.dispatch(.interaction(.actionSelected(.stop)))
-                    }
-                }
+            if let promptID = content.promptID { controller.requestContent(promptID).padding(.horizontal, 4).padding(.top, 20) }
+            if let receipt = content.receipt {
+                HStack(spacing: 8) {
+                    SignatureIcon(.check)
+                    Text(receipt.text).textSelection(.enabled)
+                }.font(SignatureTypography.font(size: 13)).foregroundStyle(IslandNotchStyle.secondary)
+                    .padding(.horizontal, 4).padding(.top, 16).id(receipt.id).modifier(IslandMessageEntrance())
+                    .accessibilityIdentifier("island.request-receipt")
             }
-            .environment(\.colorScheme, .dark)
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, 3)
-        .accessibilityIdentifier("island.response-actions")
+            if let work = content.work {
+                HStack(spacing: 8) {
+                    SignatureIcon(.init(toolSymbol: work.symbol), live: controller.state.presentation == .details)
+                    Text(work.title).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }.font(SignatureTypography.font(size: 12)).foregroundStyle(IslandNotchStyle.secondary)
+                    .padding(.horizontal, 4).padding(.top, 16).accessibilityIdentifier("island.current-action")
+            }
+            if let status = content.status { Text(status).foregroundStyle(IslandNotchStyle.secondary).padding(.horizontal, 4).padding(.top, 12) }
+            if let failure = content.failure { Text(failure).foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled).padding(.horizontal, 4).padding(.top, 12) }
+            if let greeting = content.greeting {
+                Text(greeting).font(SignatureTypography.font(size: 19, weight: .medium)).padding(.horizontal, 6).padding(.top, 24).padding(.bottom, 16)
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 10).padding(.bottom, 24)
+            .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
     }
 }
 
-/// Live drafts and submitted requests share a right-positioned 80-percent
-/// maximum width. Short text hugs the right edge and grows leftward; wrapped
-/// paragraph lines share a leading edge. Only submission folds it to two lines.
+/// One cancellable deadline per mounted label, anchored by the host's status
+/// transition time. Closing/reopening a surface cannot restart the badge.
+public struct IslandMessageStatusLabel: View {
+    public let status: IslandMessageStatus
+    @State private var date = Date.now
+    public init(status: IslandMessageStatus) { self.status = status }
+    public var body: some View {
+        Group { if status.isVisible(at: date) { Text(status.text) } }
+            .task(id: status) {
+                date = .now
+                guard let deadline = status.expiresAt else { return }
+                let remaining = deadline.timeIntervalSinceNow
+                if remaining > 0 { do { try await Task.sleep(for: .seconds(remaining)) } catch { return } }
+                guard !Task.isCancelled else { return }
+                date = .now
+            }
+    }
+}
+
+private struct IslandMessageEntrance: ViewModifier {
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    func body(content: Content) -> some View {
+        content.opacity(appeared || reduced ? 1 : 0).offset(y: appeared || reduced ? 0 : 6)
+            .onAppear { withAnimation(reduced ? nil : SignatureMotion.arrive(0.4)) { appeared = true } }
+    }
+}
+
+/// The exact same bubble is retained through recognition, submission and reply.
+/// It never folds or becomes a button; native text selection owns the gesture.
 struct IslandRequestText: View {
     let text: String
-    let isExpanded: Bool
-    let isDraft: Bool
-    var availableWidth: CGFloat = 360
-    let onToggle: () -> Void
+    var availableWidth: CGFloat = 376
+    var live = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var previous = ""
+    @State private var stableCount = 0
+    @State private var reveal: Double = 1
     var body: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            Group {
-                if isDraft { label }
-                else {
-                    Button(action: onToggle) { label.contentShape(Rectangle()) }
-                        .buttonStyle(.plain)
-                        .help(isExpanded ? "Collapse request" : text)
-                        .accessibilityLabel(text)
-                        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-                        .accessibilityHint(isExpanded ? "Collapse request" : "Expand request")
-                }
+            IslandTranscriptInk(text: text, live: live, stableCount: stableCount, reveal: reduced || !live ? 1 : reveal)
+                .font(SignatureTypography.font(size: 13))
+                .foregroundStyle(IslandNotchStyle.text)
+                .lineSpacing(3).textSelection(.enabled)
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 11).padding(.vertical, 7)
+                .frame(minWidth: 46, minHeight: 32, alignment: .trailing)
+                .background(IslandNotchStyle.text.opacity(0.1), in: UnevenRoundedRectangle(
+                    topLeadingRadius: 15, bottomLeadingRadius: 15, bottomTrailingRadius: 5, topTrailingRadius: 15))
+                .frame(maxWidth: availableWidth * 0.8, alignment: .trailing)
+        }.frame(width: availableWidth, alignment: .trailing)
+            .accessibilityIdentifier("island.request")
+            .task(id: text) {
+                let prefix = previous.commonPrefix(with: text)
+                previous = text
+                guard live, !reduced, prefix != text else { reveal = 1; return }
+                stableCount = prefix.count; reveal = 0
+                await Task.yield()
+                guard !Task.isCancelled else { return }
+                withAnimation(SignatureMotion.arrive(0.34)) { reveal = 1 }
             }
-            .frame(width: availableWidth * 0.8, alignment: .trailing)
-        }
-        .frame(width: availableWidth, alignment: .trailing)
-        .accessibilityIdentifier(isDraft ? "island.request.draft" : "island.request.submitted")
     }
-    private var label: some View {
-        Text(text).font(.system(size: 13)).foregroundStyle(IslandNotchStyle.secondary)
-            .lineLimit(isExpanded ? nil : 2).truncationMode(.tail)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+}
+
+/// Colour only the incoming recognition suffix. This is still one selectable
+/// text layout, including when the recognizer corrects a partial word in place.
+private struct IslandTranscriptInk: View, Animatable {
+    let text: String
+    let live: Bool
+    let stableCount: Int
+    nonisolated var reveal: Double
+    nonisolated var animatableData: Double { get { reveal } set { reveal = newValue } }
+    var body: some View {
+        var ink = AttributedString(text.isEmpty ? " " : text)
+        if live && !text.isEmpty {
+            let split = ink.characters.index(ink.startIndex, offsetBy: min(stableCount, ink.characters.count))
+            let word = ink.characters.lastIndex(where: { $0.isWhitespace }).map { ink.characters.index(after: $0) } ?? ink.startIndex
+            ink[split...].foregroundColor = IslandNotchStyle.text.opacity(reveal)
+            ink[word...].foregroundColor = IslandNotchStyle.text.opacity(0.56)
+            ink[max(split, word)...].foregroundColor = IslandNotchStyle.text.opacity(0.56 * reveal)
+        }
+        return Text(ink)
     }
 }

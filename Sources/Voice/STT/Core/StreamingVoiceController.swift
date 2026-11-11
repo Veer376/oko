@@ -206,6 +206,9 @@ final class StreamingVoiceController: VoiceInteractionHandling {
     private func receiveAudio(_ event: MicrophoneEvent, id: UUID) {
         guard capture.acceptsInput(id) else { return }
         switch event {
+        case .captureStarted(let count):
+            guard count > 0, capture.markFrames(id: id) else { return }
+            display.microphoneActive = true
         case .recovering:
             capture.recoverStarted(id: id) { [weak self] error in
                 self?.fail(id, error.message, reason: error.traceFailure)

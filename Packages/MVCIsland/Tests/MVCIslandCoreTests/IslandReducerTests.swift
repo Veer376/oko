@@ -16,6 +16,16 @@ final class IslandReducerTests: XCTestCase {
         state.snapshot = .init(revision: 2, canNavigate: true)
         XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(.newConversation))).effects, [.hostAction(.newConversation)])
     }
+    func testPreparationSuppressesProgressAndStreamReplayCannotReplaceNewerReadiness() {
+        var state = reduce(state: .init(displayKind: .physicalNotch), input: snapshot(1, phase: .preparingMicrophone)).state
+        state = reduce(state: state, input: event("background progress")).state
+        XCTAssertNil(state.headerCue)
+        XCTAssertEqual(state.liveActivity?.kind, .preparingMicrophone)
+        state = reduce(state: state, input: .agent(.snapshotChanged(.init(id: "a", revision: 2, phase: .listening, microphoneActive: true)))).state
+        state = reduce(state: state, input: snapshot(1, phase: .preparingMicrophone)).state
+        XCTAssertEqual(state.liveActivity?.kind, .listening)
+    }
+
     func testIdleAndNotchlessCuePolicy() {
         XCTAssertEqual(IslandViewState(displayKind: .physicalNotch).presentation, .compact)
         let state = IslandViewState(displayKind: .notchless)
@@ -232,11 +242,11 @@ final class IslandReducerTests: XCTestCase {
         XCTAssertTrue(state.queuedNotifications.isEmpty)
     }
 
-    func testHiddenHeaderControlsRejectStaleActionsButStopRemainsAvailable() {
+    func testCommandsRemainAvailableWhileCueOwnsHeader() {
         var state = reduce(state: .init(displayKind: .physicalNotch), input: snapshot()).state
         state = reduce(state: state, input: event("notice")).state
         for action in [IslandHostAction.settings, .newConversation] {
-            XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(action))).effects.isEmpty)
+            XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(action))).effects, [.hostAction(action)])
         }
         XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(.stop))).effects, [.hostAction(.stop)])
         state = reduce(state: state, input: .interaction(.attentionDeadlineReached(token: state.attentionToken!))).state
@@ -253,7 +263,7 @@ final class IslandReducerTests: XCTestCase {
         XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(speak))).effects, [.hostAction(speak)])
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(.copyResponse(messageID: "stale")))).effects.isEmpty)
         state.snapshot = .init(id: "c", revision: 2, phase: .listening, microphoneActive: true, response: response)
-        XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(copy))).effects.isEmpty)
+        XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(copy))).effects, [.hostAction(copy)])
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(speak))).effects.isEmpty)
         state.snapshot = .init(id: "b", revision: 3, phase: .speaking, response: response)
         XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(speak))).effects.isEmpty)

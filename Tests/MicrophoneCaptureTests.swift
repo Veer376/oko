@@ -4,6 +4,25 @@ import XCTest
 
 @MainActor
 final class MicrophoneCaptureTests: XCTestCase {
+    func testFirstSubBatchAudioConfirmsCaptureOnceWithoutPublishingHealthBatch() async throws {
+        let engine = CaptureTestEngine()
+        let recorder = MicrophoneCapture(engine: engine, permission: { _ in true })
+        let id = UUID()
+        var ready = 0, batches = 0
+        try await recorder.start(sessionID: id) { event in
+            if case .captureStarted(let count) = event { XCTAssertGreaterThan(count, 0); ready += 1 }
+            if case .frames = event { batches += 1 }
+        }
+        engine.feed(frames: 320, amplitude: 0)
+        await wait { ready == 1 }
+        XCTAssertEqual(batches, 0)
+        engine.feed(frames: 320, amplitude: 0)
+        _ = await engine.worker?.capturedFrameCount()
+        await Task.yield()
+        XCTAssertEqual(ready, 1)
+        recorder.abort(sessionID: id)
+    }
+
     func testNativeDuckingOwnershipEndsBeforeTranscriptionFinalization() async throws {
         let engine = CaptureTestEngine()
         var events: [(UUID, Bool)] = []
@@ -547,12 +566,12 @@ private final class CaptureTestEngine: MicrophoneAudioEngine {
                               inputTap: isOpen ? clientFormat.map(AudioFormatDiagnostic.init) : nil,
                               defaultInput: defaultInput, defaultOutput: nil)
     }
-    func feed(frames: Int, worker: AudioSampleWorker? = nil) {
+    func feed(frames: Int, worker: AudioSampleWorker? = nil, amplitude: Float = 0.3) {
         let inputFormat = inputFormat!
         let buffer = AVAudioPCMBuffer(pcmFormat: inputFormat, frameCapacity: AVAudioFrameCount(frames))!
         buffer.frameLength = AVAudioFrameCount(frames)
         for channel in 0..<Int(inputFormat.channelCount) {
-            for index in 0..<frames { buffer.floatChannelData![channel][index] = 0.3 }
+            for index in 0..<frames { buffer.floatChannelData![channel][index] = amplitude }
         }
         (worker ?? self.worker)?.enqueue(buffer)
     }

@@ -3,22 +3,41 @@ import AppKit
 import SwiftUI
 
 public enum IslandDesignTokens {
-    public static let canvas = adaptive("canvas", 0xFEFEFE, 0x101113, 0xFEFEFE, 0x101113)
-    public static let surface = adaptive("surface", 0xFFFFFF, 0x1B1C20, 0xFFFFFF, 0x1B1C20)
-    public static let text = adaptive("text", 0x17181B, 0xF6F6F7, 0x17181B, 0xF6F6F7)
-    public static let secondary = adaptive("secondary", 0x63666D, 0xB0B2B8, 0x454951, 0xD1D4DD)
-    public static let border = adaptive("border", 0xDDDFE5, 0x35363C, 0x8B929F, 0x7C8496)
-    public static let accent = adaptive("accent", 0x244AEE, 0x6385FF, 0x244AEE, 0x6385FF)
-    public static let tint = adaptive("tint", 0xF3F4F6, 0x202125, 0xF3F4F6, 0x202125)
-    public static let warning = adaptive("warning", 0xA3630C, 0xEBA74D, 0xA3630C, 0xEBA74D)
-    public static let line = adaptive("line", 0xE9EAEE, 0x292A30, 0xB6BAC3, 0x535968)
-    public static let error = adaptive("error", 0xBE3441, 0xFF7785, 0xBE3441, 0xFF7785)
+    public static let canvas = adaptive("canvas", 0xFBFAF7, 0x000000, 0xFBFAF7, 0x000000)
+    public static let surface = adaptive("surface", 0xFFFFFF, 0x0D0D0E, 0xFFFFFF, 0x0D0D0E)
+    public static let text = adaptive("text", 0x0B0B0C, 0xF4F3EE, 0x0B0B0C, 0xF4F3EE)
+    public static let secondary = adaptive("secondary", 0x5E5D59, 0xABAAA7, 0x3F3E3B, 0xD4D3CE)
+    public static let border = adaptive("border", 0xDDDCD6, 0x272726, 0x8B8A84, 0x7E7D79)
+    public static let accent = adaptive("accent", 0x0B0B0C, 0xF4F3EE, 0x0B0B0C, 0xF4F3EE)
+    public static let tint = adaptive("tint", 0xF2F1EC, 0x141413, 0xF2F1EC, 0x141413)
+    public static let warning = adaptive("warning", 0xA3630C, 0xF2B25C, 0xA3630C, 0xF2B25C)
+    public static let line = adaptive("line", 0xE9E8E2, 0x1A1A19, 0xB7B6AF, 0x55544F)
+    public static let error = adaptive("error", 0xBE3441, 0xFF6A6A, 0xBE3441, 0xFF6A6A)
     public static let success = adaptive("success", 0x247246, 0x71D69A, 0x247246, 0x71D69A)
-    public static let faint = adaptive("faint", 0x777B84, 0x90949F, 0x555B67, 0xBCC2CE)
-    public static let controlFill = adaptive("controlFill", 0xE9EBF0, 0x303239, 0xE9EBF0, 0x303239)
-    public static let composerTop = adaptive("composerTop", 0xFFFFFF, 0x25262C, 0xFFFFFF, 0x25262C)
-    public static let composerBottom = adaptive("composerBottom", 0xF3F4F8, 0x1B1C21, 0xF3F4F8, 0x1B1C21)
-    public static let glassTop = adaptive("glassTop", 0xF6F7FB, 0x383C45, 0xF6F7FB, 0x383C45)
+    public static let faint = adaptive("faint", 0x7A7974, 0x898885, 0x585752, 0xBDBCB7)
+    public static let controlFill = adaptive("controlFill", 0xE8E7E1, 0x222221, 0xE8E7E1, 0x222221)
+    public static let controlTint = adaptive("controlTint", 0x6E6D68, 0x8F8E89, 0x6E6D68, 0x8F8E89)
+    public static let composerTop = adaptive("composerTop", 0xFFFFFF, 0x161616, 0xFFFFFF, 0x161616)
+    public static let composerBottom = adaptive("composerBottom", 0xF4F3EE, 0x0A0A0A, 0xF4F3EE, 0x0A0A0A)
+    public static let glassTop = adaptive("glassTop", 0xF8F7F3, 0x2C2C2D, 0xF8F7F3, 0x2C2C2D)
+    // Signature: the notch is the face. These never follow the system appearance.
+    public static let signatureGround = NSColor(srgbRed: 0 / 255, green: 0 / 255, blue: 0 / 255, alpha: 1)
+    public static let signatureInk = NSColor(srgbRed: 244 / 255, green: 243 / 255, blue: 238 / 255, alpha: 1)
+    public static let signatureFailure = NSColor(srgbRed: 255 / 255, green: 106 / 255, blue: 106 / 255, alpha: 1)
+    public static let signatureAttention = NSColor(srgbRed: 242 / 255, green: 178 / 255, blue: 92 / 255, alpha: 1)
+    public static let signatureMute: Double = 0.56
+    public static let signatureFaint: Double = 0.3
+    public static let signatureHair: Double = 0.1
+    public static let signatureWash: Double = 0.08
+    public static let eyeRatio: Double = 0.38
+    public static let eyeGap: Double = 0.9
+    public static let eyeTilt: Double = 8
+    public static let eyeBrow: Double = 0.1
+    public static let eyeSlant: Double = 14
+    public static let eyeRound: Double = 0.8
+    public static let typeFamily = "Geist"
+    public static let typeWidth: CGFloat = 100
+    public static let monoFamily = "Geist Mono"
     public static let space4: CGFloat = 4
     public static let space8: CGFloat = 8
     public static let space12: CGFloat = 12
@@ -44,8 +63,13 @@ public enum IslandDesignTokens {
     public static let panelComposerFadeHeight: CGFloat = 12
     public static let scrollFadePlateau: CGFloat = 0.3
     public static let scrollFadeShoulderOpacity: CGFloat = 0.75
-    public static let feedback: TimeInterval = 0.16
-    public static let expansion: TimeInterval = 0.32
+    public static let animationDurationScale: Double = 0.4
+    /// Scale visual transitions only; interaction and service deadlines retain their own timing.
+    public static func animationDuration(_ seconds: TimeInterval) -> TimeInterval { seconds * animationDurationScale }
+    public static let feedback: TimeInterval = animationDuration(0.16)
+    public static let expansion: TimeInterval = animationDuration(0.875)
+    public static let notchShape: TimeInterval = animationDuration(1.0)
+    public static let shellTransition: TimeInterval = animationDuration(1.0)
     private static func adaptive(_ name: String, _ light: UInt32, _ dark: UInt32, _ highLight: UInt32, _ highDark: UInt32) -> NSColor {
         NSColor(name: NSColor.Name("Companion." + name)) { appearance in
             // AppKit can normalize named accessibility appearances to Aqua.

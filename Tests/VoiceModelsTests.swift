@@ -270,6 +270,20 @@ final class VoiceSessionTests: XCTestCase {
         XCTAssertEqual(controller.display.phase, .failed)
     }
 
+    func testCaptureReadyBeforeHealthBatchAndCancelRejectsLateReadiness() async {
+        let recorder = FakeVoiceRecorder()
+        let controller = VoiceSessionController(recorder: recorder,
+            provider: FixedTranscriber(result: .success("unused"))) { _ in }
+        controller.press()
+        await wait { recorder.startCount == 1 }
+        recorder.emit(.captureStarted(frameCount: 160))
+        XCTAssertTrue(controller.display.microphoneActive)
+        XCTAssertEqual(controller.display.elapsed, 0)
+        controller.cancel()
+        recorder.emit(.captureStarted(frameCount: 160))
+        XCTAssertFalse(controller.display.microphoneActive)
+    }
+
     func testEngineStartedButNoPCMFramesFailsClosed() async {
         let recorder = FakeVoiceRecorder()
         let controller = VoiceSessionController(

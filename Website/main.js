@@ -1,4 +1,8 @@
 import { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } from './eyes/engine.js';
+import { mountIsland } from './island/island.js';
+import { mountPanel } from './island/panel.js';
+import { SCENES, GROUPS, EYE_SCENE } from './island/scenes.js';
+import { icon, ICON_NAMES } from './island/icons.js';
 
 const NOTES = {
   idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',
@@ -8,6 +12,7 @@ const NOTES = {
   'listening.still': 'Wide and motionless. Your voice does not move it; your pauses get a nod. Simulated voice.',
   'listening.ear': 'Turns an ear to you, leans in while you talk, eases back when you pause. Simulated voice.',
   speaking: 'The eyes carry the voice. Every syllable is a stretch. Simulated voice.',
+  asking: 'It needs you. Head tipped like a question; it glances at what it is asking about, then back at you.',
   failing: 'Flinch, shake, drop. Then one look back up at you.',
 };
 const GESTURE_LABELS = { read: 'Read', turn: 'Turn', sweep: 'Sweep', think: 'Think', doubleTake: 'Double-take', type: 'Type', compare: 'Compare', dive: 'Dive', crunch: 'Crunch' };
@@ -32,19 +37,33 @@ const title = (name) => name[0].toUpperCase() + name.slice(1);
 function saved(key = STORE) { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } }
 function save(value, key = STORE) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ephemeral */ } }
 
-const eyes = new Eyes({ geometry: saved(), variant: saved(VARIANTS), onState: showState, onGesture: markOption });
+// Eye geometry is a token: Design/tokens.json -> signature.css -> here.
+const style = getComputedStyle(document.documentElement);
+const TOKEN_GEOMETRY = Object.fromEntries(Object.keys(DEFAULT_GEOMETRY).map((key) => [key, Number(style.getPropertyValue(`--eye-${key}`)) || DEFAULT_GEOMETRY[key]]));
+let island, pane, scene = null;
+const eyes = new Eyes({ geometry: { ...TOKEN_GEOMETRY, ...saved() }, variant: saved(VARIANTS), onState: showState,
+  onGesture(name) { markOption(name); if (name && scene?.follows) { island?.setTool(name); pane?.setTool(name); } } });
 const hero = $('hero');
 eyes.addView(hero);
 eyes.addView($('icon-eyes'));
 eyes.addView($('notch-eyes'), { optical: 'micro' });
 eyes.addView($('tab-eyes'), { optical: 'micro' });
+eyes.addView($('mark-eyes'), { optical: 'micro' });
+eyes.addView($('island-eyes'), { optical: 'micro' });
+// The panel's empty state carries the mark too; one element, moved in and out.
+const paneMark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+paneMark.setAttribute('class', 'eyes'); paneMark.setAttribute('viewBox', '-125 -92 250 184'); paneMark.setAttribute('aria-hidden', 'true');
+eyes.addView(paneMark);
+const host = { go: (key) => setScene(key), mark: paneMark };
+island = mountIsland(eyes, $('island'), host);
+pane = mountPanel($('pane'), host);
 
 // --- states -----------------------------------------------------------------
 const nav = $('states'), thumb = $('thumb'), caption = $('caption');
 const buttons = Object.fromEntries(STATE_NAMES.map((name, index) => {
   const button = document.createElement('button');
   button.type = 'button'; button.textContent = title(name); button.title = `${title(name)} (${index + 1})`;
-  button.addEventListener('click', () => eyes.setState(name));
+  button.addEventListener('click', () => setScene(EYE_SCENE[name]));
   nav.append(button);
   return [name, button];
 }));
@@ -64,7 +83,71 @@ function showState(name) {
   moveThumb(name);
   showCaption(name);
   showOptions(name);
+  // The eyes changed on their own (a gesture chip, a key): bring the product
+  // with them. A failure that has settled back to idle keeps its scene.
+  if (scene && name !== scene.eyes && !(scene.eyes === 'failing' && name === 'idle')) setScene(EYE_SCENE[name]);
 }
+
+// --- every product state: one map drives the eyes, the notch and the panel ---
+const map = $('map'), sceneButtons = {};
+let live = [], lastWord = 0, tour = 0;
+const TOUR = [['rest', 900], ['preparing', 600], ['listening', 3600], ['sending', 1000], ['working', 2000], ['tool', 5200], ['speaking', 4600], ['done', 0]];
+function setScene(key, touring = false) {
+  if (!SCENES[key]) return;
+  if (!touring) clearTimeout(tour);
+  scene = SCENES[key];
+  island.render(scene.island, { touring }); pane.render(scene.panel);
+  for (const [k, b] of Object.entries(sceneButtons)) b.setAttribute('aria-pressed', String(k === key));
+  $('scene-name').textContent = scene.label; $('scene-note').textContent = scene.note;
+  // A message already half-said keeps its place; progress lives on the element.
+  live = [...document.querySelectorAll('[data-live]')];
+  lastWord = performance.now() + 250;
+  eyes.setState(scene.eyes);
+}
+function playTour(step = 0) {
+  clearTimeout(tour);
+  const [key, hold] = TOUR[step];
+  setScene(key, true);
+  if (step === 0) island.open(true);
+  if (hold) tour = setTimeout(() => playTour(step + 1), hold);
+}
+const play = document.createElement('button');
+play.type = 'button'; play.className = 'map__play'; play.innerHTML = `${icon('send')}Play a turn`;
+play.addEventListener('click', () => playTour());
+map.append(play);
+for (const [id, label] of GROUPS) {
+  const group = document.createElement('div'); group.className = 'map__group';
+  const heading = document.createElement('p'); heading.className = 'label'; heading.textContent = label;
+  group.append(heading);
+  for (const [key, spec] of Object.entries(SCENES)) {
+    if (spec.group !== id) continue;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = spec.label; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => setScene(key));
+    group.append(sceneButtons[key] = b);
+  }
+  map.append(group);
+}
+// Live facts: level bars everywhere, and the words arriving while you talk.
+const HEIGHTS = [7, 12, 9, 5, 11, 6, 12, 8, 5];
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const level = eyes.reduced ? 0.4 : eyes.voice.env;
+  for (const bars of document.querySelectorAll('.bars')) {
+    for (let i = 0; i < bars.children.length; i++) bars.children[i].style.height = `${(3 + level * HEIGHTS[i] * (0.8 + 0.2 * Math.sin(now / 90 + i * 1.7))).toFixed(1)}px`;
+  }
+  if (eyes.voice.speaking && now - lastWord > 210) {
+    for (const node of live) {
+      const words = (node.dataset.live ?? '').split(' ').filter(Boolean), said = node.childElementCount;
+      if (said >= words.length) continue;
+      const word = document.createElement('span'); word.className = 'w'; word.textContent = `${words[said]} `;
+      node.append(word);
+    }
+    lastWord = now;
+  }
+}
+requestAnimationFrame(frame);
 function showOptions(name) {
   const spec = OPTIONS[name];
   options.replaceChildren(...(spec?.items ?? []).map(([key, label], index) => {
@@ -92,6 +175,7 @@ $('state-note').textContent = NOTES.idle;
 buttons.idle.setAttribute('aria-pressed', 'true');
 moveThumb();
 addEventListener('resize', () => moveThumb());
+document.fonts?.ready.then(() => moveThumb()); // widths settle once the face has loaded
 
 // --- pointer: the eyes notice you -------------------------------------------
 addEventListener('pointermove', (event) => {
@@ -120,20 +204,32 @@ function setTune(open) {
   toggle.setAttribute('aria-expanded', String(open));
 }
 toggle.addEventListener('click', () => setTune(!panel.hasAttribute('data-open')));
-$('reset').addEventListener('click', () => { Object.assign(eyes.geo, DEFAULT_GEOMETRY); save(eyes.geo); Object.values(inputs).forEach((sync) => sync()); });
+$('reset').addEventListener('click', () => { Object.assign(eyes.geo, TOKEN_GEOMETRY); save(eyes.geo); Object.values(inputs).forEach((sync) => sync()); });
 $('copy').addEventListener('click', async (event) => {
   const text = JSON.stringify(eyes.geo);
   try { await navigator.clipboard.writeText(text); event.target.textContent = 'Copied'; }
   catch { event.target.textContent = text; }
   setTimeout(() => { event.target.textContent = 'Copy values'; }, 1600);
 });
+// --- the icon set -----------------------------------------------------------
+$('icons').append(...ICON_NAMES.map((name) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.title = name; b.setAttribute('aria-label', name); b.innerHTML = icon(name);
+  return b;
+}));
+$('live-icons').append(...['search', 'pointer', 'file', 'tool'].map((name) => {
+  const sample = document.createElement('span');
+  sample.style.padding = '10px'; sample.title = name; sample.innerHTML = icon(name, true);
+  return sample;
+}));
+
 function setSlow(on) { eyes.rate = on ? 0.25 : 1; $('slow').setAttribute('aria-pressed', String(on)); }
 $('slow').addEventListener('click', () => setSlow(eyes.rate === 1));
 
 addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input')) return;
   const index = Number(event.key) - 1;
-  if (STATE_NAMES[index]) eyes.setState(STATE_NAMES[index]);
+  if (STATE_NAMES[index]) setScene(EYE_SCENE[STATE_NAMES[index]]);
   else if (event.key.toLowerCase() === 't') setTune(!panel.hasAttribute('data-open'));
   else if (event.key.toLowerCase() === 's') setSlow(eyes.rate === 1);
   else if (event.key === 'Escape') setTune(false);
@@ -152,5 +248,7 @@ setInterval(() => {
   favicon.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-85 -85 170 170"><rect x="-85" y="-85" width="170" height="170" rx="40"/>${marks}</svg>`);
 }, 180);
 
+setScene('rest');
+window.island = island; window.setScene = setScene; // review handles: island.open(); setScene('access')
 window.eyes = eyes; // review handle: eyes.paused = true; eyes.setState('failing'); eyes.advance(0.3)
 eyes.start();

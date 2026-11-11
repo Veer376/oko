@@ -12,7 +12,7 @@ final class NotchSurface {
     init(controller: MVCIslandController) {
         let motion = CompactWingAnimationState()
         wingMotion = motion
-        notch = DynamicNotch(hoverBehavior: .all, style: .notch) {
+        notch = DynamicNotch(hoverBehavior: .all, style: .notch(topCornerRadius: 15, bottomCornerRadius: 22)) {
             IslandDetailCard(controller: controller, includesTopBand: false)
         } compactLeading: {
             CompactLeadingWing(controller: controller, motion: motion)
@@ -23,6 +23,9 @@ final class NotchSurface {
         // compact. A direct morph keeps the hover target stable on re-entry.
         notch.expandedHeader = { size in AnyView(IslandTopBand(controller: controller, cameraWidth: size.width, height: size.height)) }
         notch.transitionConfiguration.skipIntermediateHides = true
+        notch.backingHeightFraction = IslandLayout.backingHeightFraction
+        // The library's base transitions are 400 ms; shell and reader have independent tokens.
+        notch.transitionConfiguration.animationDurationScale = IslandDesignTokens.shellTransition / 0.4
         notch.compactContentVisible = false
         motion.expansionChanged = { [weak notch] visible in
             notch?.compactContentVisible = visible
@@ -71,24 +74,26 @@ enum CompactWingMotion {
     static func shoulderWidth(for cue: IslandHeaderCue?) -> CGFloat {
         guard let cue else { return 84 }
         let title = (cue.title as NSString).size(withAttributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .semibold)
-        ]).width + 16 + 6 + 4
+            .font: SignatureTypography.native(size: 12, weight: .medium)
+        ]).width + 24 + 6 + 4
         let detail = (cue.detail as NSString).size(withAttributes: [
-            .font: NSFont.systemFont(ofSize: 12)
+            .font: SignatureTypography.native(size: 12)
         ]).width + 4
         // The physical camera remains fixed: both shoulders share one bounded
         // width, including short audio cues and longer event summaries.
         return min(148, max(84, ceil(max(title, detail))))
     }
 
-    static func shape(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .smooth(duration: 0.48, extraBounce: 0)
+    static func shape(reduceMotion: Bool, opening: Bool = false) -> Animation? {
+        guard !reduceMotion else { return nil }
+        let duration = IslandDesignTokens.notchShape
+        return opening ? .bouncy(duration: duration) : .smooth(duration: duration, extraBounce: 0)
     }
 
     static func text(isAttention: Bool, reduceMotion: Bool) -> Animation? {
         guard !reduceMotion else { return nil }
-        return .easeOut(duration: isAttention ? 0.22 : 0.13)
-            .delay(isAttention ? 0.11 : 0)
+        return .easeOut(duration: IslandDesignTokens.animationDuration(isAttention ? 0.22 : 0.13))
+            .delay(isAttention ? IslandDesignTokens.animationDuration(0.11) : 0)
     }
 }
 
@@ -100,16 +105,14 @@ struct CompactLeadingWing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            switch motion.content {
-            case .cue(let cue):
-                IslandCueLeading(cue: cue, snapshot: controller.state.snapshot)
-                    .id(cue.id).transition(.identity)
-                    .padding(.leading, 4)
-            case .activity(let activity):
-                IslandBrandMark().frame(width: CompactWingMotion.liveWidth, height: 20)
-                    .id(activity.kind).transition(.identity)
-            case nil: EmptyView()
+        HStack(spacing: 6) {
+            if motion.content != nil {
+                IslandBrandMark(controller.state.snapshot, activity: motion.activity, cue: motion.cue, active: motion.expanded)
+                    .frame(width: CompactWingMotion.liveWidth, height: 20)
+            }
+            if let cue = motion.cue {
+                Text(cue.title).font(SignatureTypography.font(size: 12, weight: .medium))
+                    .lineLimit(1).truncationMode(.tail)
             }
         }
         // Live glyphs reveal through the shell's width clip. Applying another

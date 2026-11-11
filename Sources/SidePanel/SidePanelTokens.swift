@@ -19,6 +19,9 @@ enum SidePanelTokens {
     static let composerBottom = IslandDesignTokens.composerBottom
     static let glassTop = IslandDesignTokens.glassTop
     static let accent = IslandDesignTokens.accent
+    /// Accent is the ink itself, so system controls (switches, pickers) get a
+    /// graphite tint that keeps their own knobs and marks visible.
+    static let controlTint = IslandDesignTokens.controlTint
     static let tint = IslandDesignTokens.tint
     static let warning = IslandDesignTokens.warning
     static let onInk = canvas

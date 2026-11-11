@@ -21,6 +21,7 @@ final class NativeMicrophoneSmokeTests: XCTestCase {
         defer { recorder.abort(sessionID: session) }
         try await recorder.start(sessionID: session) { event in
             switch event {
+            case .captureStarted: break
             case .frames: frameCount += 1
             case .recovering: break // bounded recovery is nonterminal
             case .failure(let error): failures.append(error)

@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import MarkdownUI
 import MVCIslandCore
+import MVCIslandUI
 
 /// Project only selected-turn activity; stdout and full tool history stay in the panel.
 struct CompanionNotchContent {
@@ -10,6 +11,27 @@ struct CompanionNotchContent {
     let requestID: String?
     let response: IslandResponse?
     let previousResponse: IslandResponse?
+
+    static func conversation(_ items: [CodexTimelineItem], statuses: [String: IslandMessageStatus] = [:]) -> [IslandMessage] {
+        items.compactMap { item in
+            switch item.kind {
+            case .user:
+                let id: String
+                if case .voice(let invocation) = item.origin { id = invocation.uuidString } else { id = item.id }
+                let attachments = item.attachments.map(\.name)
+                let detail = attachments.joined(separator: " · ")
+                return .init(id: id, kind: .user, text: item.text,
+                             detail: detail.isEmpty ? nil : detail, status: statuses[item.id])
+            case .assistant:
+                guard !item.text.isEmpty else { return nil }
+                return .init(id: item.id, kind: .assistant, text: item.text, canSpeak: item.status == "completed")
+            case .notice:
+                guard !item.text.isEmpty else { return nil }
+                return .init(id: item.id, kind: .notice, text: item.text)
+            case .commentary, .tool: return nil
+            }
+        }
+    }
 
     /// IDs and timeline order belong to the agent. This is a read-only slice,
     /// never a retained second conversation or a string-matched turn binding.
@@ -97,9 +119,9 @@ private struct NotchImageProvider: ImageProvider {
 private extension Theme {
     static var notch: Theme {
         Theme.basic
-            .text { FontSize(13); ForegroundColor(.white.opacity(0.9)) }
-            .link { ForegroundColor(Color(red: 0.65, green: 0.66, blue: 1)) }
-            .code { FontFamilyVariant(.monospaced); FontSize(12); BackgroundColor(.white.opacity(0.08)) }
+            .text { FontFamily(.custom(SignatureTypography.native(size: 13.5).familyName ?? "Geist")); FontSize(13.5); ForegroundColor(Color(nsColor: IslandDesignTokens.signatureInk)) }
+            .link { ForegroundColor(Color(nsColor: IslandDesignTokens.signatureInk)); UnderlineStyle(.single) }
+            .code { FontFamily(.custom(SignatureTypography.native(size: 12, mono: true).familyName ?? "Geist Mono")); FontSize(12); BackgroundColor(.white.opacity(0.08)) }
             .heading1 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle { FontSize(16); FontWeight(.medium) }.markdownMargin(top: 8, bottom: 8) } }
             .heading2 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle { FontSize(14); FontWeight(.medium) }.markdownMargin(top: 8, bottom: 8) } }
             .heading3 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle { FontSize(13); FontWeight(.medium) } } }
@@ -110,7 +132,7 @@ private extension Theme {
                 return SidePanelMarkdownBlock {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(language).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
-                        ScrollView(.horizontal) { label.content.markdownTextStyle { FontFamilyVariant(.monospaced); FontSize(12) }.fixedSize(horizontal: true, vertical: false) }
+                        ScrollView(.horizontal) { label.content.markdownTextStyle { FontFamily(.custom(SignatureTypography.native(size: 12, mono: true).familyName ?? "Geist Mono")); FontSize(12) }.fixedSize(horizontal: true, vertical: false) }
                     }.padding(8).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                 }
             }

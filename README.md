@@ -1,6 +1,6 @@
 # Mac Voice Companion
 
-Status: this worktree replaces the cursor pill and compact chat with a native notch activity surface and **one resizable conversation panel**. The panel includes General, Voice, Access and Diagnostics settings. The panel uses crisp neutral/cobalt tokens, floating glass action groups, shared attachment capsules and inline Settings. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
+Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes General, Voice, Access and Diagnostics settings. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
 
 ## Purpose
 
@@ -51,15 +51,15 @@ The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen.
 
 ### Notch and one conversation panel
 
-- The built-in notched display is preferred. A tiny static marker is visible while idle; active shoulders carry a signal/status and queue count. Brief events extend horizontally for two seconds.
-- Hover uses a 150 ms dwell and 220 ms exit grace. Its status card contains a concise summary, at most three preview lines, Stop and Open Conversation. Conversation/history/composition/settings exist only in the panel.
+- The built-in notched display is preferred. Idle leaves the physical notch bare; active shoulders carry animated eyes and one real activity. Brief events extend horizontally, with the eyes carrying the signal colour.
+- Hover uses a 150 ms dwell and 220 ms exit grace. The expansion retains the conversation, selectable answers, request cards and a one-line composer. The reader grows to 296 points and keeps its height while hovered or active. Typing `/` replaces the thread with commands in the same viewport; `/copy` and `/speak` target the last answer. Stop, Steer and Force Stop share the composer's primary button.
 - Clicking opens/focuses the panel; Control–Space toggles it. Voice never opens or focuses it. Hiding presentation preserves work, playback and the draft.
 - The panel starts at 440 × 620 points, resizes from 360–640 points wide and remembers size/position per display. Only its header drags the window. The gear opens settings over the same editor and reading position.
 - Notchless Macs use a stationary top-center activity surface while active and for event notifications; it hides while idle. There is no cursor-follow fallback.
 
 The composer microphone dictates into the existing draft; clicking its waveform finishes capture without submitting. The global talk shortcut retains its existing send-on-completion behavior. See [the panel presence contract](docs/PANEL_PRESENCE.md).
 
-System appearance is the default, with explicit Light/Dark choices. Portable values live in [Design/tokens.json](Design/tokens.json); the deterministic generator produces native values and matching [CSS variables](Design/companion.css). Website work and character animation assets are deferred.
+System appearance is the default, with explicit Light/Dark choices; the notch stays black. Portable values live in [Design/tokens.json](Design/tokens.json); deterministic generators produce native tokens, matching [CSS variables](Design/companion.css) and the signature icon paths. The eye engine has a web/native frame parity fixture.
 
 ### Voice and reasoning
 

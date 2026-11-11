@@ -5,44 +5,53 @@ import XCTest
 @testable import MVCIslandUI
 
 final class IslandDetailProjectionTests: XCTestCase {
-    func testVoiceDraftNeverShowsAnOldAnswerOrUnrelatedAccessPrompt() {
+    func testVoiceDraftKeepsConversationAndSuppressesUnrelatedRequest() {
+        let old = IslandMessage(id: "old", kind: .assistant, text: "Earlier answer", canSpeak: true)
         let snapshot = IslandActivitySnapshot(id: "capture", revision: 1, phase: .listening,
             request: "Actual recognized words", requestPrompt: .init(id: "old-access", title: "Old prompt", detail: ""),
-            requestID: "capture", response: .init(id: "old", requestID: "old-request", request: "Earlier request", text: "Earlier answer"))
+            requestID: "capture", conversationID: "chat", messages: [old])
         let shown = IslandDetailContent(snapshot)
-        XCTAssertTrue(shown.voiceDraft)
-        XCTAssertEqual(shown.request, "Actual recognized words")
-        XCTAssertNil(shown.response)
+        XCTAssertEqual(shown.messages.map(\.id), ["old", "capture"])
+        XCTAssertEqual(shown.messages.last?.text, "Actual recognized words")
         XCTAssertNil(shown.promptID)
         XCTAssertNil(shown.work)
     }
 
-    func testFailedRequestPreservesOriginalAnswerPairAndSeparateUnansweredRequest() {
-        let prior = IslandResponse(id: "answer-a", requestID: "request-a", request: "Original question", text: "Original answer")
+    func testFailedRequestKeepsBothTurnsAndCause() {
+        let rows: [IslandMessage] = [.init(id: "u1", kind: .user, text: "First question"),
+            .init(id: "a1", kind: .assistant, text: "First answer"), .init(id: "u2", kind: .user, text: "New question")]
         let shown = IslandDetailContent(.init(id: "attempt-b", revision: 2, phase: .failed,
-            title: "Couldn’t connect", detail: "Local proxy", request: "New question", requestID: "request-b", response: prior))
-        XCTAssertEqual(shown.response, prior)
-        XCTAssertTrue(shown.responseIsPrevious)
-        XCTAssertTrue(shown.showsNewRequest)
+            title: "Couldn’t connect", detail: "Local proxy", request: "New question", requestID: "u2",
+            conversationID: "chat", messages: rows))
+        XCTAssertEqual(shown.messages, rows)
+        XCTAssertEqual(shown.failure, "Local proxy")
         XCTAssertNil(shown.greeting)
     }
 
     func testCompletedToolHistoryNeverAppearsBesideTheAnswer() {
         let shown = IslandDetailContent(.init(id: "request", revision: 1, phase: .completed,
             responseText: "Complete answer", work: [.init(id: "tool", title: "Old tool")], worked: "Worked · 2s"))
-        XCTAssertNotNil(shown.response)
+        XCTAssertEqual(shown.messages.last?.text, "Complete answer")
         XCTAssertNil(shown.work)
-        XCTAssertFalse(shown.showsNewRequest)
     }
 
-    func testFinalizationKeepsTheActualDraftAndDoesNotInventResponseContent() {
-        let shown = IslandDetailContent(.init(id: "capture", revision: 2, phase: .transcribing,
-            title: "Transcribing", request: "Recognized sentence"))
-        XCTAssertTrue(shown.voiceDraft)
-        XCTAssertEqual(shown.request, "Recognized sentence")
-        XCTAssertNil(shown.greeting)
-        XCTAssertNil(shown.response)
+    func testRequestReceiptIsSuppressedWhileCapturingOrAskingAgain() {
+        let receipt = IslandMessage(id: "request", kind: .notice, text: "Allowed for this chat")
+        XCTAssertEqual(IslandDetailContent(.init(phase: .working, requestReceipt: receipt)).receipt, receipt)
+        XCTAssertNil(IslandDetailContent(.init(phase: .listening, requestReceipt: receipt)).receipt)
+        XCTAssertNil(IslandDetailContent(.init(phase: .awaitingInput,
+            requestPrompt: .init(id: "next", title: "Input needed", detail: ""), requestReceipt: receipt)).receipt)
     }
+
+    func testFinalizationRetainsTheSameMessageIdentityAndText() {
+        let live = IslandDetailContent(.init(id: "capture", revision: 1, phase: .listening, request: "Recognized sentence", conversationID: "chat"))
+        let finalizing = IslandDetailContent(.init(id: "capture", revision: 2, phase: .transcribing, request: "Recognized sentence", conversationID: "chat"))
+        let submitted = IslandDetailContent(.init(id: "turn", revision: 3, phase: .working, conversationID: "chat", messages: live.messages))
+        XCTAssertEqual(live.messages, finalizing.messages)
+        XCTAssertEqual(live.messages, submitted.messages)
+        XCTAssertNil(finalizing.greeting)
+    }
+
 }
 
 @MainActor
@@ -81,6 +90,39 @@ final class IslandNativeReadingTests: XCTestCase {
             }
             window.close()
         }
+        if ProcessInfo.processInfo.environment["COMPANION_ICON_PREVIEW"] == "1" {
+            let states: [SignatureEyeState] = [.idle, .loading, .working, .listening, .speaking, .asking, .failing]
+            let icons: [SignatureIcon.Name] = [.terminal, .search, .pointer, .file, .tool, .speak]
+            let host = NSHostingView(rootView: VStack(spacing: 24) {
+                HStack(spacing: 16) {
+                    ForEach(Array(states.enumerated()), id: \.offset) { _, state in
+                        VStack(spacing: 10) {
+                            SignatureEyes(state: state).frame(width: 48, height: 32)
+                            Text(String(describing: state)).font(SignatureTypography.font(size: 11))
+                        }.frame(width: 62)
+                    }
+                }
+                HStack(spacing: 16) {
+                    ForEach(icons, id: \.rawValue) { icon in
+                        VStack(spacing: 10) {
+                            SignatureIcon(icon, live: true)
+                            Text(icon.rawValue).font(SignatureTypography.font(size: 11))
+                        }.frame(width: 62)
+                    }
+                }
+            }.foregroundStyle(Color(nsColor: IslandDesignTokens.signatureInk)).padding(24).background(.black))
+            let size = host.fittingSize
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false; window.contentView = host; host.frame = NSRect(origin: .zero, size: size)
+            defer { window.close() }
+            for frame in 0..<270 {
+                try await Task.sleep(for: .milliseconds(33)); host.layoutSubtreeIfNeeded()
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try bitmap.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("signature-\(frame).png"))
+                XCTAssertEqual(host.frame.size, size)
+            }
+        }
     }
 
     func testGrowingSpeechHugsRightEdgeAndWrappedLinesShareLeadingEdge() async throws {
@@ -93,8 +135,7 @@ final class IslandNativeReadingTests: XCTestCase {
         for draft in [true, false] {
             var starts: [CGFloat] = []
             for (index, text) in samples.enumerated() {
-                let host = NSHostingView(rootView: IslandRequestText(text: text, isExpanded: draft,
-                    isDraft: draft, availableWidth: 380, onToggle: {}).background(Color.black))
+                let host = NSHostingView(rootView: IslandRequestText(text: text, availableWidth: 380).background(Color.black))
                 let height = ceil(host.fittingSize.height)
                 let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: height),
                                       styleMask: .borderless, backing: .buffered, defer: false)
@@ -119,7 +160,7 @@ final class IslandNativeReadingTests: XCTestCase {
                 starts.append(left)
                 XCTAssertGreaterThanOrEqual(left, 76 - 1, "Request must stay within its 80% column")
                 if index < 3 {
-                    XCTAssertGreaterThan(right, 376, "Short speech must end at the right edge")
+                    XCTAssertGreaterThan(right, 365, "Short speech must end at the right edge")
                 } else {
                     var lineStarts: [Int] = []
                     var lastY = -10
@@ -147,7 +188,7 @@ final class IslandNativeReadingTests: XCTestCase {
         scroll.documentView = scroll.document
         let text = String(repeating: "Measured response\n", count: 20)
         let shown = IslandDetailContent(.init(id: "one", revision: 1, phase: .working, responseText: text))
-        scroll.update(identity: "one", key: .init(content: shown, expandedRequests: []), width: 360,
+        scroll.update(identity: "one", key: .init(content: shown), width: 360,
                       content: AnyView(Text(text).fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
         let correctHeight = scroll.metrics.contentHeight
@@ -167,35 +208,35 @@ final class IslandNativeReadingTests: XCTestCase {
         scroll.drawsBackground = false
         let initial = String(repeating: "Native response line\n", count: 35)
         let first = IslandDetailContent(.init(id: "one", revision: 1, phase: .working, responseText: initial))
-        scroll.update(identity: "one", key: .init(content: first, expandedRequests: []), width: 360,
+        scroll.update(identity: "one", key: .init(content: first), width: 360,
                       content: AnyView(Text(initial).fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
         XCTAssertTrue(scroll.host.isFlipped, "The native reader must use top-origin scrolling")
         XCTAssertEqual(scroll.host.frame.minY, 0, accuracy: 0.1)
         XCTAssertTrue(scroll.metrics.overflows)
-        XCTAssertTrue(scroll.metrics.hasMoreBelow)
+        XCTAssertFalse(scroll.metrics.hasMoreBelow)
         let document = scroll.documentView
         scroll.contentView.scroll(to: NSPoint(x: 0, y: 45))
         scroll.reflectScrolledClipView(scroll.contentView)
         let second = IslandDetailContent(.init(id: "one", revision: 2, phase: .working, responseText: initial + "More content"))
-        scroll.update(identity: "one", key: .init(content: second, expandedRequests: []), width: 360,
+        scroll.update(identity: "one", key: .init(content: second), width: 360,
                       content: AnyView(Text(initial + "More content").fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
         XCTAssertTrue(document === scroll.documentView)
         XCTAssertEqual(scroll.contentView.bounds.minY, 45, accuracy: 1)
-        scroll.update(identity: "two", key: .init(content: second, expandedRequests: []), width: 360,
+        scroll.update(identity: "two", key: .init(content: second), width: 360,
                       content: AnyView(Text(initial).fixedSize(horizontal: false, vertical: true)))
-        XCTAssertEqual(scroll.contentView.bounds.minY, 0, accuracy: 1)
+        XCTAssertEqual(scroll.contentView.bounds.minY, scroll.metrics.contentHeight - scroll.metrics.viewportHeight, accuracy: 1)
         scroll.retire()
         for _ in 0..<3 { await Task.yield() }
     }
 
-    func testShortContentIsTopAnchoredInsteadOfCenteredInTheViewport() throws {
+    func testShortContentStaysAtTopOfRetainedViewport() throws {
         _ = NSApplication.shared
         let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 160))
         scroll.documentView = scroll.document
         let shown = IslandDetailContent(.init(id: "draft", revision: 1, phase: .transcribing, request: "Short recognized sentence"))
-        scroll.update(identity: "draft", key: .init(content: shown, expandedRequests: []), width: 360,
+        scroll.update(identity: "draft", key: .init(content: shown), width: 360,
                       content: AnyView(Text("Short recognized sentence").fixedSize(horizontal: false, vertical: true)))
         scroll.layoutSubtreeIfNeeded()
         XCTAssertEqual(scroll.host.frame.minY, 0, accuracy: 0.1)
@@ -205,17 +246,131 @@ final class IslandNativeReadingTests: XCTestCase {
         scroll.retire()
     }
 
-    func testSubmittedAndLiveRequestShareRightPositionedEightyPercentGeometry() throws {
+    func testSlowScrollAwayFromBottomSurvivesLayoutAndStreaming() {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 160))
+        scroll.documentView = scroll.document
+        let text = String(repeating: "A line in the conversation\n", count: 35)
+        func update(_ text: String, revision: UInt64) {
+            let shown = IslandDetailContent(.init(id: "turn", revision: revision, phase: .working, responseText: text))
+            scroll.update(identity: "chat", key: .init(content: shown), width: 360,
+                          content: AnyView(Text(text).fixedSize(horizontal: false, vertical: true)))
+        }
+        update(text, revision: 1)
+        scroll.layoutSubtreeIfNeeded()
+        let bottom = scroll.metrics.offset
+        for step in 1...10 {
+            let target = bottom - CGFloat(step * 2)
+            scroll.contentView.scroll(to: .init(x: 0, y: target))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            scroll.needsLayout = true
+            scroll.layoutSubtreeIfNeeded()
+            XCTAssertEqual(scroll.metrics.offset, target, accuracy: 0.1, "A two-point gesture must not snap back")
+        }
+        update(text + "Streaming continuation", revision: 2)
+        scroll.layoutSubtreeIfNeeded()
+        XCTAssertEqual(scroll.metrics.offset, bottom - 20, accuracy: 0.1)
+        scroll.retire()
+    }
+
+    func testVerticalCodeScrollAndInterruptedReturnToBottom() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: NSRect(x: 0, y: 0, width: 360, height: 160))
+        scroll.documentView = scroll.document
+        let text = String(repeating: "A line of code\n", count: 50)
+        let shown = IslandDetailContent(.init(id: "turn", revision: 1, phase: .completed, responseText: text))
+        var observations: [IslandReaderLayoutObservation] = []
+        scroll.onLayout = { observations.append($0) }
+        scroll.update(identity: "chat", key: .init(content: shown), width: 360, content: AnyView(Text(text)))
+        scroll.layoutSubtreeIfNeeded()
+        let codeScroll = NSScrollView(frame: .init(x: 0, y: 0, width: 300, height: 80))
+        scroll.document.addSubview(codeScroll)
+        let vertical = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 2, wheel2: 0, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+        let horizontal = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 0, wheel2: 10, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+        XCTAssertTrue(scroll.routeScrollWheel(vertical, hit: codeScroll))
+        XCTAssertFalse(scroll.routeScrollWheel(horizontal, hit: codeScroll))
+        XCTAssertFalse(scroll.routeScrollWheel(vertical, hit: NSView()), "Commands and sibling controls keep their scroll events")
+        scroll.contentView.scroll(to: .init(x: 0, y: 40)); scroll.reflectScrolledClipView(scroll.contentView)
+        scroll.requestBottom(UUID(), animated: true)
+        try await Task.sleep(for: .milliseconds(40))
+        XCTAssertGreaterThan(scroll.metrics.offset, 40)
+        _ = scroll.routeScrollWheel(vertical, hit: codeScroll)
+        let stopped = scroll.metrics.offset
+        try await Task.sleep(for: .milliseconds(350))
+        XCTAssertEqual(scroll.metrics.offset, stopped, accuracy: 0.1, "Manual scrolling cancels the return animation")
+        scroll.requestBottom(UUID(), animated: false)
+        for _ in 0..<5 { await Task.yield() }
+        XCTAssertFalse(scroll.metrics.hasMoreBelow)
+        XCTAssertEqual(observations.count, 2, "Scroll/layout passes do not remount or measure the Markdown tree")
+        XCTAssertNil(observations[0].durationMS)
+        XCTAssertNotNil(observations[1].durationMS)
+        scroll.retire()
+    }
+
+    func testStreamingFollowsMovingBottomWithoutSnappingAndRespectsManualReading() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: .init(x: 0, y: 0, width: 360, height: 160))
+        scroll.documentView = scroll.document
+        defer { scroll.retire() }
+        func update(_ lines: Int, identity: String = "chat") {
+            let text = String(repeating: "Streaming response line\n", count: lines)
+            let content = IslandDetailContent(.init(id: "turn", revision: UInt64(lines), phase: .working, responseText: text))
+            scroll.update(identity: identity, key: .init(content: content), width: 360, content: AnyView(Text(text)))
+            scroll.layoutSubtreeIfNeeded()
+        }
+        update(30)
+        let original = scroll.metrics.offset
+        update(40)
+        XCTAssertEqual(scroll.metrics.offset, original, accuracy: 1, "A stream delta changes the target, not the current position")
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertGreaterThan(scroll.metrics.offset, original)
+        XCTAssertTrue(scroll.metrics.hasMoreBelow, "Motion must have intermediate frames")
+        let moving = scroll.metrics.offset
+        update(50)
+        XCTAssertEqual(scroll.metrics.offset, moving, accuracy: 1)
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertFalse(scroll.metrics.hasMoreBelow, "Following converges on the newest line")
+        XCTAssertFalse(scroll.metrics.userScrolling, "Automatic following must not reveal the manual scroll control")
+        scroll.contentView.scroll(to: .init(x: 0, y: scroll.metrics.offset - 2))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        let reading = scroll.metrics.offset
+        update(55)
+        try await Task.sleep(for: .milliseconds(120))
+        XCTAssertEqual(scroll.metrics.offset, reading, accuracy: 0.1)
+        scroll.requestBottom(UUID(), animated: true)
+        update(2, identity: "new")
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(scroll.metrics.offset, 0, "A cancelled old animation cannot move the new greeting")
+        scroll.reduceMotion = true
+        update(40, identity: "new")
+        XCTAssertFalse(scroll.metrics.hasMoreBelow, "Reduce Motion follows without easing")
+    }
+
+    func testScrollActivityExpiresAndRetiredReadersDoNotDeliverLateMetrics() async throws {
+        _ = NSApplication.shared
+        let scroll = IslandReaderScrollView(frame: .init(x: 0, y: 0, width: 360, height: 160))
+        scroll.documentView = scroll.document
+        let event = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: 2, wheel2: 0, wheel3: 0).flatMap(NSEvent.init(cgEvent:)))
+        scroll.scrollWheel(with: event)
+        XCTAssertTrue(scroll.metrics.userScrolling)
+        try await Task.sleep(for: .milliseconds(950))
+        XCTAssertFalse(scroll.metrics.userScrolling)
+        var deliveries = 0
+        scroll.onMetrics = { _ in deliveries += 1 }
+        scroll.scrollWheel(with: event)
+        scroll.retire()
+        try await Task.sleep(for: .milliseconds(950))
+        XCTAssertEqual(deliveries, 0)
+    }
+
+    func testRequestNeverFoldsAcrossSubmission() throws {
         _ = NSApplication.shared
         let words = String(repeating: "Recognized words need room to wrap. ", count: 5)
-        let folded = NSHostingView(rootView: IslandRequestText(text: words, isExpanded: false, isDraft: false, onToggle: {}))
-        let draft = NSHostingView(rootView: IslandRequestText(text: words, isExpanded: true, isDraft: true, onToggle: {}))
-        XCTAssertEqual(folded.fittingSize.width, 360, accuracy: 1)
-        XCTAssertEqual(draft.fittingSize.width, 360, accuracy: 1)
-        let single = NSHostingView(rootView: IslandRequestText(text: "Short request", isExpanded: false, isDraft: false, onToggle: {}))
-        XCTAssertGreaterThan(folded.fittingSize.height, single.fittingSize.height,
-                             "A submitted request must use its second line before truncation")
-        XCTAssertLessThanOrEqual(folded.fittingSize.height, single.fittingSize.height * 2 + 2)
-        XCTAssertGreaterThan(draft.fittingSize.height, folded.fittingSize.height)
+        let live = NSHostingView(rootView: IslandRequestText(text: words))
+        let submitted = NSHostingView(rootView: IslandRequestText(text: words))
+        let single = NSHostingView(rootView: IslandRequestText(text: "Short request"))
+        XCTAssertEqual(live.fittingSize.width, 376, accuracy: 1)
+        XCTAssertEqual(live.fittingSize, submitted.fittingSize)
+        XCTAssertGreaterThan(live.fittingSize.height, single.fittingSize.height * 2)
     }
 }

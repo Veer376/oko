@@ -152,6 +152,9 @@ final class VoiceSessionController: VoiceInteractionHandling {
     private func handle(_ event: MicrophoneEvent, for id: UUID) {
         guard capture.acceptsInput(id) else { return }
         switch event {
+        case .captureStarted(let count):
+            guard count > 0, capture.markFrames(id: id) else { return }
+            display.microphoneActive = true
         case .recovering:
             capture.recoverStarted(id: id) { [weak self] error in
                 self?.fail(id: id, message: error.message, reason: error.traceFailure)

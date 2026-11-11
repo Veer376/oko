@@ -31,7 +31,7 @@ struct AccountSettingsView: View {
             }
         }
         .foregroundStyle(ink)
-        .tint(Color(nsColor: SidePanelTokens.accent))
+        .tint(Color(nsColor: SidePanelTokens.controlTint))
         .frame(maxWidth: 560, alignment: .leading)
         .onAppear { account.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: .companionCodexAccountChanged)) { _ in account.refresh() }
@@ -308,7 +308,7 @@ private struct AccountActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(primary ? Color.white : Color(nsColor: SidePanelTokens.ink))
+            .foregroundStyle(Color(nsColor: primary ? SidePanelTokens.onInk : SidePanelTokens.ink))
             .padding(.horizontal, 12)
             .frame(minHeight: 30)
             .background(primary ? Color(nsColor: SidePanelTokens.accent) :

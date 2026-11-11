@@ -11,6 +11,33 @@ func activityFixture(voice: VoiceDisplay, agent: CodexAgentDisplay) -> IslandAct
 
 @MainActor
 final class CompanionIntegrationTests: XCTestCase {
+    func testNotchConversationRetainsAllMessagesAndVoiceInvocationIdentity() {
+        let invocation = UUID()
+        let rows: [CodexTimelineItem] = [
+            .init(id: "u1", itemID: "u1", kind: .user, text: "First question"),
+            .init(id: "a1", itemID: "a1", kind: .assistant, text: "First answer"),
+            .init(id: "submission", itemID: "submission", kind: .user, text: "Follow-up", origin: .voice(invocation)),
+            .init(id: "tool", itemID: "tool", kind: .tool, text: "Internal output"),
+            .init(id: "a2", itemID: "a2", kind: .assistant, text: "Partial answer", status: "inProgress"),
+            .init(id: "notice", itemID: "notice", kind: .notice, text: "Connection interrupted", status: "failed")]
+        let messages = CompanionNotchContent.conversation(rows)
+        XCTAssertEqual(messages.map(\.id), ["u1", "a1", invocation.uuidString, "a2", "notice"])
+        XCTAssertEqual(messages[1].text, "First answer")
+        XCTAssertTrue(messages[1].canSpeak)
+        XCTAssertFalse(messages[3].canSpeak)
+    }
+    func testOnlyMicrophonePreparationShowsCaptureLoader() {
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = activityFixture(voice: .init(phase: .preparing), agent: .init())
+        XCTAssertEqual(state.liveActivity?.kind, .preparingMicrophone)
+        state.snapshot = activityFixture(voice: .init(phase: .preparing, microphoneActive: true), agent: .init())
+        XCTAssertEqual(state.liveActivity?.kind, .listening)
+        state.snapshot = CompanionActivityProjection.snapshot(id: "capture", revision: 3,
+            voice: .init(phase: .ready), voiceRelevant: true, agent: .init(),
+            speechPlaying: false, speechBusy: false, preparingSubmission: true, preview: "")
+        XCTAssertNil(state.liveActivity)
+    }
+
     func testLiveRequestIsCompleteAndFinalizationHasNoVisibleCueOrOldForm() {
         let words = String(repeating: "A long spoken request. ", count: 40)
         let form = IslandInteractionRequest(id: "old-form", title: "Access requested", detail: "Files")

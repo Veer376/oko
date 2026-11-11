@@ -65,8 +65,8 @@ final class CompactWingAnimationState: ObservableObject {
 
     private func setExpanded(_ next: Bool) {
         guard expanded != next else { return }
-        let animation: Animation? = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-            ? nil : .smooth(duration: 0.48, extraBounce: 0)
+        let animation = CompactWingMotion.shape(
+            reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, opening: next)
         withAnimation(animation) {
             expanded = next
             expansionChanged?(next)
