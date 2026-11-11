@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The two easing curves used by the signature page (Website/styles.css).
+/// The two easing curves used by the signature page (Website/signature/styles.css).
 public enum SignatureMotion {
     public static func arrive(_ seconds: Double) -> Animation { .timingCurve(0.2, 0.8, 0.2, 1, duration: seconds) }
     public static func spring(_ seconds: Double) -> Animation { .timingCurve(0.3, 1.36, 0.45, 1, duration: seconds) }

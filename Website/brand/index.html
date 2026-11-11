@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Brand — Oko</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="brand.css">
+</head>
+<body>
+  <header class="bar"><b>Oko</b><span>Brand · Agent and name · Wordmark · Icon · Hello · Small marks · Voice</span></header>
+  <main>
+    <section class="system" id="system">
+      <header class="plate__head">
+        <span class="plate__letter">01</span>
+        <h2>The agent and the name</h2>
+        <p class="plate__idea">Two eyes are Oko itself. When the eyes part and a k rises between them, the same eyes are spelling the name. One never sits beside the other.</p>
+      </header>
+      <div class="system__stage" id="stage"></div>
+      <div class="system__foot">
+        <p class="system__say" aria-live="polite"><strong id="stage-title"></strong><span id="stage-note"></span></p>
+        <div class="switch" role="group" aria-label="Show">
+          <button type="button" data-mode="agent" aria-pressed="true">Agent</button>
+          <button type="button" data-mode="name" aria-pressed="false">Name</button>
+        </div>
+      </div>
+      <div class="rules">
+        <div class="rule">
+          <h3>The eyes are the agent</h3>
+          <ul>
+            <li>The notch and the floating capsule</li>
+            <li>The app icon and the tab icon</li>
+            <li>Any demo where Oko shows or does something</li>
+            <li>Onboarding and permission questions</li>
+          </ul>
+          <p>Never with letters.</p>
+        </div>
+        <div class="rule">
+          <h3>The word is the name</h3>
+          <ul>
+            <li>The site header and footer</li>
+            <li>Page titles and share cards</li>
+            <li>The installer, the About window, legal pages</li>
+            <li>Anywhere a sentence would say “Oko”</li>
+          </ul>
+          <p>Never inside the notch. Never beside the eyes.</p>
+        </div>
+        <div class="rule">
+          <h3>Between them</h3>
+          <ul>
+            <li>The eyes part and widen into letters</li>
+            <li>The k rises last and leaves first</li>
+            <li>One blink marks the change</li>
+          </ul>
+          <p>Once per place: first launch, the top of the site.</p>
+        </div>
+      </div>
+      <div class="knobs" id="knobs">
+        <p class="knobs__note"><b>Lids</b> At rest the eyes are whole. Lids only visit: both lower to focus, one lowers in doubt, both dip on a glance. Then the eyes open fully again. Try other values here; nothing is saved.</p>
+        <div class="knobs__rows" id="knob-rows"></div>
+        <div class="knobs__actions">
+          <button type="button" id="knob-focus">Focus now</button>
+          <button type="button" id="knob-doubt">Doubt now</button>
+          <button type="button" id="knob-reset">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="plate" id="name">
+      <header class="plate__head">
+        <span class="plate__letter">02</span>
+        <h2>The wordmark</h2>
+        <p class="plate__idea">The two o’s are the eyes themselves, running on the product’s own rig, so the name blinks, glances and lowers a lid. Hover to wake it; click to make it blink.</p>
+      </header>
+      <div class="plate__hero" id="wordmark"></div>
+      <div class="plate__row" id="wordmark-uses"></div>
+    </section>
+
+    <section class="plate" id="icon">
+      <header class="plate__head">
+        <span class="plate__letter">03</span>
+        <h2>App icon</h2>
+        <p class="plate__idea">Five options on the macOS grid. Pick one to see it in a Dock, beside other apps, and at real sizes.</p>
+      </header>
+      <div class="icons" id="icon-options" role="group" aria-label="Icon options"></div>
+      <p class="system__say icon-say" aria-live="polite"><strong id="icon-name"></strong><span id="icon-idea"></span></p>
+      <div class="plate__row icon-proof">
+        <figure class="dock dock--light" id="dock-light"><figcaption>Light desktop</figcaption></figure>
+        <figure class="dock dock--dark" id="dock-dark"><figcaption>Dark desktop</figcaption></figure>
+        <figure><div class="sizes__strip sizes__strip--icons" id="icon-sizes"></div><figcaption>128 · 64 · 32 · 16 px</figcaption></figure>
+      </div>
+      <p class="plate__watch"><b>Watch for</b> <span id="icon-watch"></span></p>
+    </section>
+
+    <section class="plate" id="hello">
+      <header class="plate__head">
+        <span class="plate__letter">04</span>
+        <h2>The hello moment</h2>
+        <p class="plate__idea">The one time Oko introduces itself. It wakes, looks around, finds you, and says its name. Click the stage to play it again.</p>
+      </header>
+      <div class="plate__hero hello" id="hello-stage" data-dark><p class="hello__line" id="hello-line" data-hidden>Your Mac, awake.</p></div>
+      <ol class="hello__track" id="hello-track" aria-label="Beats"></ol>
+      <div class="system__foot hello__foot">
+        <p class="system__say"><strong>Where it plays</strong><span>The full cut at the top of the site and on first launch. The short cut at the start of onboarding steps and after an update. Never each time the notch opens.</span></p>
+        <div class="switch" role="group" aria-label="Play">
+          <button type="button" data-hello="full" aria-pressed="true">Full · 3.9 s</button>
+          <button type="button" data-hello="short" aria-pressed="false">Short · 1.4 s</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="plate" id="small">
+      <header class="plate__head">
+        <span class="plate__letter">05</span>
+        <h2>Small marks</h2>
+        <p class="plate__idea">The places where Oko is only a few pixels: the notch, the capsule on Macs without one, a browser tab, a pasted link, the installer.</p>
+      </header>
+      <div class="marks" id="marks"></div>
+      <p class="plate__watch"><b>Notes</b> The tab icon and the installer use icon option A until an icon is chosen. In a pasted link and in the installer title the product is being named, so they carry the wordmark or the word, never the eyes beside it.</p>
+    </section>
+
+    <section class="plate" id="voice">
+      <header class="plate__head">
+        <span class="plate__letter">06</span>
+        <h2>Voice</h2>
+        <p class="plate__idea">How Oko writes and speaks. It has eyes, not a mouth: it says little, and what it says is exact.</p>
+      </header>
+      <div class="voice">
+        <div class="voice__line">
+          <span class="voice__label">The line</span>
+          <p class="voice__tag">Your Mac, awake.</p>
+          <p class="voice__alts"><span>Also considered</span>Say it. See it done. · It sees what you see. · The eyes in your notch.</p>
+        </div>
+        <ol class="voice__rules">
+          <li><b>Say what happened.</b> Lead with the result, in the fewest words that still make a sentence.</li>
+          <li><b>Name the thing.</b> The app, the file, the permission, by the name the person sees on screen.</li>
+          <li><b>Speak as “I” only for something Oko did.</b> Status in the notch has no pronoun: “Working”, “Couldn’t speak”.</li>
+          <li><b>One question at a time.</b> The answers are the buttons.</li>
+          <li><b>When it fails, say what failed and what is still safe.</b></li>
+          <li><b>No hype.</b> No exclamation marks, no emoji, no “magic”, no “AI-powered”.</li>
+        </ol>
+        <table class="voice__pairs">
+          <thead><tr><th scope="col">Where</th><th scope="col">Not this</th><th scope="col">This</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Finished</th><td>Task completed successfully!</td><td>Done. The email is in your drafts.</td></tr>
+            <tr><th scope="row">Failed</th><td>Oops! Something went wrong.</td><td>Couldn’t reach ChatGPT. Your request is kept; try again.</td></tr>
+            <tr><th scope="row">Asking for access</th><td>Are you sure you want to allow this action?</td><td>Let Oko control Mail?</td></tr>
+            <tr><th scope="row">A permission</th><td>Oko would like to access your screen to provide contextual assistance.</td><td>Oko needs Screen Recording to see the window you ask about.</td></tr>
+            <tr><th scope="row">First screen</th><td>Welcome to the future of computing.</td><td>Hold the shortcut and talk.</td></tr>
+          </tbody>
+        </table>
+        <div class="voice__cols">
+          <div><span class="voice__label">Out loud</span><ul><li>One or two sentences.</li><li>The result, not the steps it took.</li><li>Lists, code and links go to the notch; they are never read aloud.</li></ul></div>
+          <div><span class="voice__label">The name</span><ul><li>“Oko” in a sentence, with a capital O.</li><li>Lowercase only as the drawn wordmark.</li><li>Said “OH-ko”. Oko is “it”.</li></ul></div>
+          <div><span class="voice__label">Words</span><ul><li>Use: look, write, do, ask, done, couldn’t, needs.</li><li>Avoid: seamless, powerful, simply, just, leverage, assistant.</li></ul></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="identity.js"></script>
+  <script type="module" src="wordmark.js"></script>
+  <script type="module" src="icon.js"></script>
+  <script type="module" src="hello.js"></script>
+  <script type="module" src="marks.js"></script>
+</body>
+</html>

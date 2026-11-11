@@ -16,7 +16,7 @@ final class SignatureEyesParityTests: XCTestCase {
 
     func testSwiftRigMatchesJavaScriptRigFrameForFrame() throws {
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(signatureEyesParityFixture.utf8))
-        let eyes = SignatureEyesEngine(seed: 7, geometry: SignatureEyeGeometry(ratio: 0.38, gap: 0.9, tilt: 8, brow: 0.1, slant: 14, round: 0.8))
+        let eyes = SignatureEyesEngine(seed: 7, geometry: SignatureEyeGeometry(ratio: 0.43, gap: 0.92, tilt: 3, brow: 0, slant: 30, round: 1))
         var compared = 0, worst = 0.0
         for (index, step) in fixture.steps.enumerated() {
             if let name = step.set { eyes.setState(try XCTUnwrap(SignatureEyeState(rawValue: name))); continue }

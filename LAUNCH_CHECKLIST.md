@@ -1,0 +1,198 @@
+# Launch checklist
+
+Written 11 November 2026. This is the single ordered list from today's build to a public download. It is a plan, not a record of work done: nothing below is implemented unless ticked. Facts under "today" were read from the source on branch `website-signature` at `8e502af`.
+
+Detail and reasoning live in the older documents and are not repeated here: [launch scope](docs/LAUNCH_SCOPE_2026-10-31.md), [launch readiness](docs/LAUNCH_READINESS.md), [signature contract](Design/SIGNATURE.md).
+
+The rule for every item: **the less the better.** Remove or hide before polishing. Nothing new is added for launch unless a step here needs it.
+
+## Decided
+
+- Free first release. Each user signs in with their own ChatGPT account. No account with us.
+- Apple Silicon only.
+- Speech is local only. Qwen is removed; Parakeet listens, Phonon speaks.
+- Codex is the only agent runtime.
+- Small private beta before public.
+- Distribution is outside the Mac App Store.
+- Name: **Oko**, on `okoagent.com` (decided 11 Nov; domain was unregistered that day).
+- The two speech models download on first run. Measured on the development Mac: about 600 MB for Parakeet and 165 MB for Phonon. Too large to put in the installer.
+- No Ollama and no API connections.
+- macOS only. Windows is a later, separate build.
+
+## 0. Decisions still open
+
+These block later steps. Each is one answer.
+
+- [ ] **Register `okoagent.com`.** The bundle ID follows the domain, for example `com.okoagent.app`. Once set it never changes, even if the display name does.
+- [ ] **Trademark check on Oko** before public launch. An iOS AI navigation app called Oko exists.
+- [ ] **The three things we promise.** Proposed 11 Nov, not yet confirmed:
+  1. *Explain this.* Ask about what is on screen. Reads only.
+  2. *Write this.* Rewrite the selection or draft into the field with the cursor. Ends with Refine and Undo.
+  3. *Do this.* One small action in one app, with approval.
+  The website, the onboarding task and the beta test all use these three.
+- [ ] **Languages.** Phonon speaks English only. Which languages Parakeet hears is not checked. Proposed: launch as English only and say so.
+- [ ] **Personal memory: in or out.** Recommended: out. Nothing is built today beyond "preferred name", so leaving it out costs nothing and removes a settings screen, a privacy section and a class of bugs. It is the first thing to add after launch.
+- [ ] **Minimum RAM.** Recommended: say "16 GB recommended" until measured, then lower to 8 GB only if a measurement passes. Not measured yet: at rest the app used 71 MB on 11 Nov, but no speech worker was loaded. Measure one full voice turn (app, Parakeet worker, Phonon worker, Codex, computer-use service together). Proposed pass mark: under 1.5 GB in total, and back to rest within a minute.
+- [ ] **Which ChatGPT plans work.** With other providers removed, a user whose plan cannot run Codex through our path cannot use the app at all. Test each plan before naming it.
+
+## 1. Cut
+
+Remove from what a user can see. Hide behind a developer flag where our own testing still needs it. "Today" is what the build shows now.
+
+**Speech**
+- [ ] Make Parakeet the default listener. Today the default is Gemini Live, a cloud service.
+- [ ] Remove Qwen 0.6B and 1.7B, their Python worker (`Workers/Qwen`) and the "Vocabulary hints" setting.
+- [ ] Remove Gemini Live and Groq Whisper from the listener choices.
+- [ ] Remove ElevenLabs and its settings.
+- [ ] Remove the voice picker. Ship one voice.
+- [ ] Decide whether "Live transcription" stays a setting or is simply on.
+
+**Agent**
+- [ ] Remove the Ollama section.
+- [ ] Remove API Connections (custom providers, keys, headers, model lists).
+- [ ] Decide whether the model and thinking pickers stay. Proposed: one default, no picker.
+
+**Settings**
+- [ ] Remove the "Companion account · Coming soon" row.
+- [ ] Remove "Diagnostics always on" and captured voice or content. Replace with one opt-in "Send diagnostics" action (step 9).
+- [ ] What remains: preferred name, shortcut, Codex sign-in and usage, window context, computer use and allowed apps, updates, about.
+
+**Code and repo**
+- [ ] Delete or archive what the cuts leave unused: provider code, tests, benchmark and evaluation scripts, development credentials.
+- [ ] Reconcile the README and setup docs with the cut product.
+- [ ] Decide `evaluations/latency-reviews/` (17 MB, untracked): commit or ignore.
+- [ ] Merge `website-signature` into `main`.
+
+Done when: a fresh user sees no setting that names a provider, a model or a key.
+
+## 2. Fix what blocks a stranger
+
+- [ ] Explain the expanded-notch freeze reported on 11 Nov at 17:14 IST. A hang is a blocker until understood.
+- [ ] Hands-on pass on the signed app: hover, selection and copy, capture and send, interruption, second display, Light and Dark.
+- [ ] Stop always works, and the app stays usable after any failure.
+- [ ] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Today the model gets a file path to the screenshot, not the image; only `/screenshot` sends the image. Change the default so the image is sent each time, with the focused field and any selected text from Accessibility alongside when they are available. The request never waits on, or fails because of, Accessibility. Show a small chip for what was attached. No clipboard tricks, browser extension or Services.
+  - Screen Recording becomes a required permission, so it moves into onboarding.
+  - Every request now sends a picture of the window to OpenAI. The privacy page says so, and the "Window context" switch turns it off.
+  - Keep the Accessibility text: a long selection that runs off the visible window is not in the picture.
+  - Measure the added delay per request before and after.
+  - This changes what the agent reads, not how it acts. Actions stay on the current driver for launch.
+- [ ] **Ask before controlling an app.** Today computer use has an on/off switch and an "Allowed apps" list in Settings. There is no in-the-moment question when the agent wants an app that is not on the list. Add the same card used for files and commands: Not now, Always, This chat. First trace what happens today when the agent reaches for an unlisted app.
+- [ ] **Say only what is enforced.** The permission records state that app limits are not proven against other routes, such as scripts that drive another app. Either close that or do not claim it.
+- [ ] **Refine and Undo after a write.** Not in the app today. The one new piece of interface proposed for launch.
+- [ ] The three promised tasks pass ten times in a row each.
+
+## 3. Package
+
+Today the app only runs on a developer Mac. It expects:
+
+| Piece | Where the app looks today | What a release needs |
+| --- | --- | --- |
+| Codex | `~/.npm-global`, `~/.local`, Homebrew paths | A pinned version shipped with the app |
+| Computer-use service | `~/Library/Application Support/CompanionComputerUse`, started with `/usr/bin/python3`, needs Node.js 24 | Shipped with the app, no system Python or Node |
+| Computer-use driver | `/Applications/CuaDriverLocal.app`, a separate app with its own permissions | Decide: inside the app or installed beside it; either way signed by us |
+| Parakeet worker | `~/Library/Application Support/Companion/Transcription/LocalASR` | Shipped with the app |
+| Phonon worker | `~/Library/Application Support/Companion/Speech/phonon` | Shipped with the app |
+| Phonon model | `~/.cache/fluidaudio` | Bundled or downloaded on first run |
+
+- [ ] **Spike first.** One notarized build that installs on a clean Mac and completes one voice task and one computer-use task. Do this before onboarding; it decides the onboarding steps.
+- [ ] New bundle ID, display name and version numbering.
+- [ ] Developer ID certificate, hardened runtime on, entitlements audited. Today: development signing, hardened runtime off. Needs Aryaveer's explicit go-ahead; it resets permissions on his Mac.
+- [ ] Ship Codex at a pinned version. Confirm a ChatGPT account signs in and completes a task through our path, on each plan we name.
+- [ ] Ship the computer-use service without system Python or Node. On a clean Mac `/usr/bin/python3` only offers to install developer tools.
+- [ ] Ship the driver from the pinned `Veer376/cua` fork, signed by us. Work out exactly which app name asks for Accessibility and Screen Recording.
+- [ ] Ship the two speech workers and pin the model revisions. Check each model's licence allows redistribution.
+- [ ] If models download on first run: size and disk check, progress, cancel, retry, integrity check, works offline afterwards.
+- [ ] One release script: build, sign every executable, notarize, staple, make the disk image.
+- [ ] Updates with Sparkle: signed feed, "Check for Updates", and a tested update from build 1 to build 2 that keeps permissions and history.
+- [ ] Start at login: decide, and add the setting if yes.
+- [ ] Uninstall: what to delete, and a way to remove models and history.
+- [ ] One manifest listing the tested app, Codex, driver and model versions.
+
+Done when: a clean Apple Silicon Mac installs from the disk image, with no developer tools, and completes the three promised tasks.
+
+## 4. Onboarding
+
+None exists today. Build it after the packaging spike. It shows readiness that other parts own; it does not install things itself.
+
+- [ ] Welcome: the eyes, one sentence, one button.
+- [ ] Unsupported Mac: a clear message, not a crash.
+- [ ] Sign in to ChatGPT. Handle signed out, expired, limit reached.
+- [ ] Speech: download or verify the models, with progress.
+- [ ] Microphone permission, then a short "say something" test that shows the words.
+- [ ] Accessibility and Screen Recording (both required): asked one at a time, each with the exact app name the user will see in System Settings, a button that opens the right pane, and a re-check on return.
+- [ ] The shortcut: show it, let the user try it.
+- [ ] One real first task from the three promised.
+- [ ] Skippable optional steps, resumable after quit, typed-only setup possible.
+- [ ] A way back in from Settings ("Set up again").
+- [ ] Write the permission wording: microphone, screen recording, accessibility. Today only the microphone and audio strings exist and they say "Companion".
+
+Done when: a tester reaches a first result alone, including after one denied permission and one interrupted download.
+
+## 5. Macs without a notch
+
+This already works in code. The app does not use DynamicNotchKit's floating mode; it has its own surface (`FloatingEventSurface`): a black rounded shape at the top centre, just under the menu bar. It shows the eyes in a small capsule while something is happening, a wider bar for a cue, and the same conversation card as the notch when opened. A screen with a notch gets the notch; otherwise it appears on the screen under the pointer.
+
+- [ ] Give it a resting state. Today it is hidden when nothing is happening, so there is nothing to hover or click.
+- [ ] Check the signature design on it: eyes, cue colours, card, composer.
+- [ ] Check: external display, lid closed, full-screen apps, menu bar hidden, multiple displays.
+- [ ] Choose which display it lives on.
+- [ ] Add these cases to the signature page.
+
+Done when: the three promised tasks pass on a Mac mini or an external display.
+
+## 6. Brand
+
+- [ ] Wordmark with the eyes, once the name is final.
+- [ ] App icon in every required size.
+- [ ] Disk image background.
+- [ ] Replace "Companion" everywhere: app name, lockup, settings, permission wording, prompts, website.
+- [ ] Decide parked items: voice light (in `git stash`), speaking eyes following real playback level.
+- [ ] Panel and Settings in the signature design. Proposed: only as far as the cut settings need.
+
+## 7. Website
+
+A first version exists at `Website/` (12 Nov): one page plus placeholder legal pages. The ticks below mean "on the page", not "true and final": every claim still has to be checked against the build.
+
+- [x] What it is, in one line.
+- [ ] One real recording of the three promised tasks. Today the page shows three simulations, labelled as such.
+- [x] Requirements: Apple Silicon, macOS version, a ChatGPT account.
+- [ ] Download button and install steps.
+- [x] What stays on the Mac and what is sent to OpenAI. Wording is a draft.
+- [ ] Known limits, stated plainly. No "it can only touch what you allow" claim until that is proven.
+- [ ] Feedback and support contact.
+- [ ] Host it, connect the domain, host the update feed and the disk image.
+- [ ] Decide analytics: none, or privacy-respecting download counts only.
+
+## 8. Legal
+
+Drafted from the real data flows, then reviewed by a lawyer before public launch.
+
+- [ ] Privacy policy: speech stays local; prompts, selected text and screenshots go to OpenAI under the user's own account; what we collect (proposed: nothing by default).
+- [ ] Terms of use.
+- [ ] Third-party licences page: Codex, the driver fork, Parakeet, Phonon, FluidAudio, Geist, DynamicNotchKit, MarkdownUI, cmark, SwiftMath.
+- [ ] Confirm OpenAI's terms allow shipping Codex inside another app and signing in this way.
+- [ ] Trademark check on the final name.
+
+## 9. Private beta
+
+- [ ] Freeze one build. Record its versions.
+- [ ] A feedback channel: one email address and one "Send diagnostics" action that shows what it sends.
+- [ ] Five to ten people. First few assisted, the rest alone. Include one 8 GB Mac and one Mac without a notch.
+- [ ] Track: installed, reached first result, used again, why they stopped.
+- [ ] One list of failures, each tied to a build.
+- [ ] Ship at least one update to the testers through the updater.
+
+Blocks going public: acting on the wrong window, repeating an action silently, losing data, a hang, or a permission claim that is not true.
+
+## 10. Publish
+
+- [ ] Fix what the beta found.
+- [ ] Lawyer review done; pages live.
+- [ ] Final build signed, notarized, uploaded; update feed live.
+- [ ] Known issues and a support guide on the site.
+- [ ] A way to pause downloads and roll back if something serious appears.
+- [ ] Announce.
+
+## Not in this launch
+
+Windows, drawing and pointing on the screen (the HeyClicky-style layer), scheduling and unattended work, multiple agents, browser-extension automation, cloud speech, other model providers, our own accounts or billing, continuous screen capture, automatic memory, an isolated second desktop, Intel Macs.

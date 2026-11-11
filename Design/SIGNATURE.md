@@ -32,15 +32,20 @@ Two tall rounded eyes, tilted outward at the top, each with a slanted upper lid.
 
 | Parameter | Value | Meaning |
 | --- | --- | --- |
-| `ratio` | 0.38 | eye width ÷ height |
-| `gap` | 0.9 | centre-to-centre distance, in eye heights |
-| `tilt` | 8° | each eye leans outward at the top |
-| `brow` | 0.10 | resting lid cut, share of eye height |
-| `slant` | 14° | the lid descends toward the centre |
-| `round` | 0.8 | 1 is a pill, lower is a rounded rectangle |
+| `ratio` | 0.43 | eye width ÷ height |
+| `gap` | 0.92 | centre-to-centre distance, in eye heights |
+| `tilt` | 3° | each eye leans outward at the top |
+| `brow` | 0 | resting lid cut, share of eye height. Zero since 11 November 2026: at rest the eyes are whole |
+| `slant` | 30° | the lid descends toward the centre |
+| `round` | 1 | 1 is a pill, lower is a rounded rectangle |
 
 - **Small sizes.** Under about 20 pt per eye the mark is drawn 20% heavier, with calmer lids, a smaller gaze range and no motion smear. The view picks this on its own.
-- **Lockup.** Eyes, then the name, on one baseline; the gap is half the eye height. The eyes stay live in the lockup.
+- **Lids are gestures, not a resting feature.** The slanted lid no longer sits on the eyes by default; it blurred at small sizes and read as a permanent frown. Working keeps its narrowed look as a state. To try other values: the Lids controls on the brand page, or the tuning panel on the signature page (key T).
+- **Agent and name.** Decided 11 November 2026; the name is Oko. The eyes alone are the agent: the notch, the floating capsule, the app icon, the tab icon, onboarding, and any demo where Oko shows or does something. They never carry letters. The wordmark is the name: the same two eyes, parted and widened into the letter o, with a k between them (shown on the brand page). It goes where the product is named: site header and footer, titles, share cards, the installer, the About window, legal pages. It never appears inside the notch, and the wordmark and the eyes never sit side by side. This replaces the earlier "eyes, then the name" lockup.
+- **Between them.** The eyes part and widen, the k rises last and leaves first, and one blink marks the change. Use it once per place: first launch, the top of the site. Wordmark geometry: `ratio` 0.74, `gap` 1.9, `tilt` 3°, `round` 1; the k is drawn in `Website/brand/shapes.js`.
+- **Hello moment.** The one time Oko introduces itself: dark, closed eyes appear, they open slowly, look left and right, find you, then spell the name, and the line settles under it. Full cut 3.9 s for the top of the site and first launch; short cut 1.4 s (wake, name, settle) for onboarding steps and after an update. Never each time the notch opens. Built on the brand page only (`Website/brand/hello.js` directs the web rig); the app has no hello yet.
+- **Small marks.** Notch and no-notch capsule use the small drawing at about 15 pt. The tab icon is the app icon at 16 px. A pasted link (1200 × 630) carries the wordmark, the line and the address on black. The installer window shows the icon, an arrow and the Applications folder, nothing else. Mock-ups on the brand page; no exported files yet.
+- **Voice.** The line is "Your Mac, awake." Say what happened; name the thing as the person sees it; "I" only for something Oko did, no pronoun in notch status; one question at a time with the answers as buttons; a failure says what failed and what is still safe; no exclamation marks, emoji or hype. Out loud: one or two sentences, the result and not the steps. "Oko" with a capital in sentences, lowercase only as the drawn wordmark, said "OH-ko", referred to as "it". Examples on the brand page.
 - **Never** freeze it as a static logo where it can be alive, recolour it, give it a face or body, or use it as decoration. It is an instrument: it shows state.
 
 ## 4. Motion
@@ -49,7 +54,7 @@ The eyes are the state interface. They say what is actually happening, taken fro
 
 | State | App phases | What the eyes do |
 | --- | --- | --- |
-| Idle | idle, completed, interrupted, waiting | Fierce resting tilt, slow breath, uneven blinks (2.6–6.2 s), small glances, follows the pointer. |
+| Idle | idle, completed, interrupted, waiting | Fierce resting tilt, whole eyes with no lid, slow breath, uneven blinks (2.6–6.2 s), small glances, follows the pointer. Lids only visit, then the eyes open fully again: both lower to focus or one lowers in doubt (0.8–1.5 s, every 4–8 s), and both dip during a glance. |
 | Loading | preparing, preparing microphone, transcribing, connecting, preparing speech, stopping | Shrink to dots and trade places once per beat, standing back up into eyes between swaps. |
 | Working | working | Narrowed, reading. Every 3.4–5.4 s one short gesture: turn, sweep, think, double-take, type, compare, dive, crunch. The running tool picks it: terminal → type, search → sweep, pointer → dive. |
 | Listening | microphone capturing | The voice never stretches these eyes. Either wide and still, or turned to offer an ear, chosen at random each time. Leans in while you talk, nods on your pauses. |
@@ -169,7 +174,7 @@ Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% 
 | Eye rig, web (where motion is designed) | `Website/eyes/engine.js` |
 | Eye rig, app (a line-for-line port) | `Packages/MVCIsland/Sources/MVCIslandUI/Signature/` |
 | Parity guard | `node Website/eyes/export-parity.mjs` regenerates the fixture; `SignatureEyesParityTests` replays it |
-| State map, island, panel, requests, icons | `Website/island/` (`scenes.js`, `island.js`, `panel.js`, `blocks.js`, `icons.js`), `Website/styles.css` |
+| State map, island, panel, requests, icons | `Website/island/` (`scenes.js`, `island.js`, `panel.js`, `blocks.js`, `icons.js`), `Website/signature/styles.css` |
 | Native notch thread, commands and height | `Packages/MVCIsland/Sources/MVCIslandUI/Interaction/`, `MVCIslandController.swift` |
 | Native shared draft and requests | `Sources/Presentation/CompanionNotchComposer.swift`, `InteractionRequestCard.swift`, `InteractionRequestStore.swift` |
 | Native icon artwork guard | `python3 scripts/generate-signature-icons.py --check` (also runs in automated integration) |
@@ -178,7 +183,10 @@ Change eye behaviour in `engine.js` first, re-export the fixture, then port. The
 
 ## 10. Open
 
-- **Name.** "Companion" is a placeholder in the lockup and tab.
+- **Name in the product.** The name is Oko, but "Companion" is still what the app, the signature page and the permission wording say.
+- **App icon.** Five options on the brand page (Eyes, Name, Paper, Notch, Glance); none chosen, no icon file in the project.
+- **The site.** `Website/index.html` with `Website/site/`. The page is a light desktop and the notch is the only black thing on it: it opens the page as a full black curtain playing the hello moment, shrinks into a notch that stays at the top, acts out three demonstrations on the page's windows, takes the visitor where they ask, and lowers the curtain again at the end, where the eyes spell the name. The demonstrations are simulations and are labelled so. The lab is `Website/signature/`.
+- **Brand in the app.** The brand page (`Website/brand/`) is a design page. The wordmark, the hello moment, the small marks and the voice wording are not in the app, and no assets are exported.
 - **Type beyond the notch.** Apply the bundled typefaces when porting the panel and Settings.
 - **Voice light.** Parked; restore from the stash when colour is taken up again.
 - **Speaking level.** The app does not expose a playback level, so speaking eyes use the simulated voice. Listening uses the real input level.

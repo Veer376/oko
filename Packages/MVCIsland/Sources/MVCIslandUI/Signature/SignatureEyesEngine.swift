@@ -224,6 +224,8 @@ public final class SignatureEyesEngine {
     public private(set) var reduced = false
     /// The listening variant in use; `auto` resolves each time listening begins.
     public private(set) var listening = SignatureListening.still
+    /// How far idle lids lower, and how often. 1 is the designed amount.
+    public var idleLid = (depth: 1.0, pace: 1.0)
     /// Simulated milliseconds.
     public private(set) var t = 0.0
 
@@ -247,7 +249,7 @@ public final class SignatureEyesEngine {
     private var shakeAt: Double?
     private var last: [Pt?] = [nil, nil]
     private var vel = [Pt(x: 0, y: 0), Pt(x: 0, y: 0)]
-    private var nextBlink = 0.0, nextGaze = 0.0, nextSquint = 0.0, squintUntil = 0.0, nextNudge = 0.0, glanceUntil = 0.0
+    private var nextBlink = 0.0, nextGaze = 0.0, nextLid = 0.0, lidUntil = 0.0, lidSide = 0.0, glanceLid = 0.0, nextNudge = 0.0, glanceUntil = 0.0
     private var orb = (moving: false, u: 0.0, until: 0.0)
     private var work: Work?
     private var request: SignatureEyeGesture?
@@ -280,6 +282,12 @@ public final class SignatureEyesEngine {
     public func setPointer(x: Double, y: Double) { pointer = (clamp(x, -1, 1), clamp(y, -1, 1), t, true) }
     public func clearPointer() { pointer.active = false }
     public func poke() { blink(hold: 70, depth: 0.22); fs.v -= 1.5 }
+    /// One idle lid gesture now: both lids (focus) or one (doubt). It leaves by itself and the eyes open whole again.
+    public func idleGesture() {
+        lidSide = chance(0.55) ? 0 : sign()
+        lidUntil = t + range(800, 1500)
+        nextLid = lidUntil + range(4200, 8200) / idleLid.pace
+    }
 
     /// Play one working gesture now (entering Working if needed).
     public func play(_ gesture: SignatureEyeGesture) {
@@ -488,9 +496,9 @@ public final class SignatureEyesEngine {
 
     private func pose(_ name: SignatureEyeState) -> Pose {
         switch name {
-        case .idle: Pose() // Resting is still fierce. Life comes from uneven timing, not from motion.
+        case .idle: Pose() // Resting is still fierce, and whole: no lid sits on the eyes by default.
         case .loading: Pose(tilt: 0, brow: 0, slant: 0, h: 0.34, round: 1, dot: true)
-        case .working: Pose(tilt: 1.15, lid: 0.17, slant: 1.2, h: 0.94)
+        case .working: Pose(tilt: 1.15, lid: 0.27, slant: 1.2, h: 0.94)
         case .listening: Pose(tilt: 0.25, brow: 0, slant: 0, h: 1.12, w: 1.06, fy: -0.035)
         case .speaking: Pose(tilt: 0.6, brow: 0.35, slant: 0.6)
         case .asking: Pose(tilt: 0.45, brow: 0.35, slant: 0.5, h: 1.05, w: 1.02, fy: -0.02)
@@ -512,7 +520,7 @@ public final class SignatureEyesEngine {
     private func enterBehavior(_ name: SignatureEyeState) {
         switch name {
         case .idle:
-            nextGaze = t + range(900, 2200); nextSquint = t + range(7000, 12000); squintUntil = 0
+            nextGaze = t + range(900, 2200); nextLid = t + range(3200, 5600) / idleLid.pace; lidUntil = 0; lidSide = 0; glanceLid = 0
         case .loading:
             orb = (false, 0, t + 180); theta = 0; look(0, 0, false)
         case .working:
@@ -525,7 +533,7 @@ public final class SignatureEyesEngine {
             nextNudge = t + range(900, 1400); glanceUntil = 0; look(0, 0, false)
         case .failing: // Flinch, shake, drop. Then one look back up at you.
             let flinch = Pose(tilt: 0.4, brow: 0, slant: 0, h: 1.15, w: 1.04, fy: -0.04)
-            let brace = Pose(tilt: 0.8, lid: 0.12, h: 0.78, w: 1.06)
+            let brace = Pose(tilt: 0.8, lid: 0.22, h: 0.78, w: 1.06)
             at(4000) { if $0.autoRecover { $0.setState(.idle) } }
             if reduced { return }
             override = [flinch, flinch]
@@ -547,9 +555,11 @@ public final class SignatureEyesEngine {
                 nextGaze = t + range(1200, 2400)
             } else if t >= nextGaze {
                 if chance(0.24) { // a real glance, then back
+                    let hold = range(520, 950)
                     let side = sign(), x = side * range(0.45, 0.8), y = range(-0.3, 0.15)
                     look(x, y)
-                    at(range(520, 950)) { $0.look(0, 0) }
+                    at(hold) { $0.look(0, 0) }
+                    glanceLid = t + hold
                     nextGaze = t + range(2600, 5200)
                 } else { // fixation drift
                     let x = range(-0.16, 0.16), y = range(-0.1, 0.08)
@@ -557,8 +567,18 @@ public final class SignatureEyesEngine {
                     nextGaze = t + range(1400, 3600)
                 }
             }
-            if t >= nextSquint { squintUntil = t + range(700, 1200); nextSquint = t + range(9000, 16000) }
-            if t < squintUntil { add.lid += 0.14; add.h -= 0.03 }
+            // At rest the eyes are whole. Lids only visit: both lower to focus,
+            // one lowers in doubt, both dip while glancing away.
+            if t >= nextLid { idleGesture() }
+            let depth = idleLid.depth
+            if t < glanceLid { add.lid += 0.1 * depth }
+            if t < lidUntil {
+                if lidSide == 0 { add.lid += 0.2 * depth; add.h -= 0.03 } // focus
+                else { // doubt
+                    let i = lidSide < 0 ? 0 : 1
+                    add.eye[i].lid += 0.26 * depth; add.eye[1 - i].h += 0.05; add.fr += 1.2 * lidSide
+                }
+            }
 
         case .loading: // The eyes shed their shape and trade places once per beat.
             if reduced {

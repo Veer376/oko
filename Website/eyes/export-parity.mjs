@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { Eyes } from './engine.js';
 
 const stub = { setAttribute() {} };
-const eyes = new Eyes({ seed: 7, geometry: { ratio: 0.38, gap: 0.9, tilt: 8, brow: 0.1, slant: 14, round: 0.8 } });
+const eyes = new Eyes({ seed: 7, geometry: { ratio: 0.43, gap: 0.92, tilt: 3, brow: 0, slant: 30, round: 1 } });
 eyes.views.push({ paths: [stub, stub], optical: 'display' }, { paths: [stub, stub], optical: 'micro' });
 
 const round = (v) => Math.round(v * 1000) / 1000;
@@ -26,6 +26,8 @@ const play = (gesture) => { eyes.play(gesture); steps.push({ play: gesture }); }
 run(3); set('listening'); run(2.5); set('speaking'); run(3); set('working'); run(14);
 for (const g of ['turn', 'dive', 'crunch']) { play(g); run(3); }
 set('asking'); run(7); set('loading'); run(2.25); set('idle'); run(1.5); set('listening'); run(1.5); set('failing'); run(4.5); run(1);
+// Long enough at rest for the idle lid gestures (focus, doubt, glance) to play.
+set('idle'); run(16);
 
 const json = JSON.stringify({ steps });
 writeFileSync(new URL('../../Packages/MVCIsland/Tests/MVCIslandUITests/SignatureEyesParityFixture.swift', import.meta.url),

@@ -1,8 +1,8 @@
-import { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } from './eyes/engine.js';
-import { mountIsland } from './island/island.js';
-import { mountPanel } from './island/panel.js';
-import { SCENES, GROUPS, EYE_SCENE } from './island/scenes.js';
-import { icon, ICON_NAMES } from './island/icons.js';
+import { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } from '../eyes/engine.js';
+import { mountIsland } from '../island/island.js';
+import { mountPanel } from '../island/panel.js';
+import { SCENES, GROUPS, EYE_SCENE } from '../island/scenes.js';
+import { icon, ICON_NAMES } from '../island/icons.js';
 
 const NOTES = {
   idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',
@@ -25,11 +25,16 @@ const CONTROLS = [
   ['ratio', 'Proportion', 0.24, 0.62, 0.01, (v) => v.toFixed(2)],
   ['gap', 'Spacing', 0.6, 1.5, 0.01, (v) => v.toFixed(2)],
   ['tilt', 'Tilt', 0, 22, 0.5, (v) => `${v.toFixed(1)}°`],
-  ['brow', 'Brow', 0, 0.32, 0.01, (v) => v.toFixed(2)],
-  ['slant', 'Brow slant', 0, 30, 0.5, (v) => `${v.toFixed(1)}°`],
+  ['brow', 'Resting lid', 0, 0.32, 0.01, (v) => v.toFixed(2)],
+  ['slant', 'Lid slant', 0, 30, 0.5, (v) => `${v.toFixed(1)}°`],
   ['round', 'Corner', 0.25, 1, 0.01, (v) => v.toFixed(2)],
 ];
-const STORE = 'signature.geometry.v1', VARIANTS = 'signature.variants.v2';
+// v2: the resting lid became 0, so geometry saved under v1 is not carried over.
+const STORE = 'signature.geometry.v2', VARIANTS = 'signature.variants.v2', IDLE_LID = 'signature.idlelid.v1';
+const IDLE_CONTROLS = [
+  ['depth', 'Idle lids: how far', 0, 2, 0.05, (v) => `${v.toFixed(2)}×`],
+  ['pace', 'Idle lids: how often', 0.4, 3, 0.1, (v) => `${v.toFixed(1)}×`],
+];
 const $ = (id) => document.getElementById(id);
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 
@@ -38,11 +43,14 @@ function saved(key = STORE) { try { return JSON.parse(localStorage.getItem(key))
 function save(value, key = STORE) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ephemeral */ } }
 
 // Eye geometry is a token: Design/tokens.json -> signature.css -> here.
+// A token of 0 is a real value, so only a missing one falls back.
+const tokenNumber = (text, fallback) => (text.trim() === '' || !Number.isFinite(Number(text)) ? fallback : Number(text));
 const style = getComputedStyle(document.documentElement);
-const TOKEN_GEOMETRY = Object.fromEntries(Object.keys(DEFAULT_GEOMETRY).map((key) => [key, Number(style.getPropertyValue(`--eye-${key}`)) || DEFAULT_GEOMETRY[key]]));
+const TOKEN_GEOMETRY = Object.fromEntries(Object.keys(DEFAULT_GEOMETRY).map((key) => [key, tokenNumber(style.getPropertyValue(`--eye-${key}`), DEFAULT_GEOMETRY[key])]));
 let island, pane, scene = null;
 const eyes = new Eyes({ geometry: { ...TOKEN_GEOMETRY, ...saved() }, variant: saved(VARIANTS), onState: showState,
   onGesture(name) { markOption(name); if (name && scene?.follows) { island?.setTool(name); pane?.setTool(name); } } });
+Object.assign(eyes.idleLid, saved(IDLE_LID));
 const hero = $('hero');
 eyes.addView(hero);
 eyes.addView($('icon-eyes'));
@@ -189,22 +197,25 @@ hero.addEventListener('pointerdown', () => eyes.poke());
 // --- tuning -----------------------------------------------------------------
 const panel = $('tune'), toggle = $('tune-toggle'), rows = $('tune-rows');
 const inputs = {};
-for (const [key, label, min, max, step, format] of CONTROLS) {
+function tuneRow(target, key, label, min, max, step, format, persist) {
   const row = document.createElement('label');
   const name = document.createElement('span'); name.textContent = label;
   const value = document.createElement('output');
   const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step });
-  const sync = () => { input.value = eyes.geo[key]; value.textContent = format(eyes.geo[key]); };
-  input.addEventListener('input', () => { eyes.geo[key] = Number(input.value); value.textContent = format(eyes.geo[key]); save(eyes.geo); });
+  const sync = () => { input.value = target[key]; value.textContent = format(target[key]); };
+  input.addEventListener('input', () => { target[key] = Number(input.value); value.textContent = format(target[key]); persist(); });
   row.append(name, value, input); rows.append(row);
-  inputs[key] = sync; sync();
+  inputs[label] = sync; sync();
 }
+for (const control of CONTROLS) tuneRow(eyes.geo, ...control, () => save(eyes.geo));
+for (const control of IDLE_CONTROLS) tuneRow(eyes.idleLid, ...control, () => save(eyes.idleLid, IDLE_LID));
 function setTune(open) {
   panel.toggleAttribute('data-open', open); panel.inert = !open;
   toggle.setAttribute('aria-expanded', String(open));
 }
 toggle.addEventListener('click', () => setTune(!panel.hasAttribute('data-open')));
-$('reset').addEventListener('click', () => { Object.assign(eyes.geo, TOKEN_GEOMETRY); save(eyes.geo); Object.values(inputs).forEach((sync) => sync()); });
+$('reset').addEventListener('click', () => { Object.assign(eyes.geo, TOKEN_GEOMETRY); Object.assign(eyes.idleLid, { depth: 1, pace: 1 }); save(eyes.geo); save(eyes.idleLid, IDLE_LID); Object.values(inputs).forEach((sync) => sync()); });
+$('lid').addEventListener('click', () => eyes.idleGesture()); // shows while the eyes are idle
 $('copy').addEventListener('click', async (event) => {
   const text = JSON.stringify(eyes.geo);
   try { await navigator.clipboard.writeText(text); event.target.textContent = 'Copied'; }

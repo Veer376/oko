@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Signature — Companion</title>
+  <link rel="icon" id="favicon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../icon-motion.css">
+</head>
+<body>
+  <header class="bar">
+    <p class="bar__title">
+      <!-- "Companion" is a placeholder; the name plugs in here later. -->
+      <span class="lockup" title="Placeholder name"><svg id="mark-eyes" class="eyes" viewBox="-82 -66 164 132" aria-hidden="true"></svg><span>Companion</span></span>
+      <span class="bar__step">Signature · 01 Eyes · 02 Motion · 03 States · 04 Icons</span>
+    </p>
+    <button class="icon-button" id="tune-toggle" type="button" aria-label="Tune geometry" aria-expanded="false" aria-controls="tune" title="Tune geometry (T)">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6.5h6.5M14 6.5h3M3 13.5h3M10.5 13.5H17" /><circle cx="11.75" cy="6.5" r="2.25" /><circle cx="8.25" cy="13.5" r="2.25" /></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Eyes">
+      <svg id="hero" class="eyes eyes--hero" viewBox="-125 -92 250 184" role="img" aria-label="The eyes, animated"></svg>
+      <p class="caption" id="caption" aria-live="polite"><span class="caption__name" id="state-name">Idle</span><span class="caption__note" id="state-note"></span></p>
+    </section>
+
+    <section class="proof" aria-label="The same eyes at product scale">
+      <figure>
+        <div class="screen"><div class="notch"><svg id="notch-eyes" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg><i class="camera"></i></div></div>
+        <figcaption>Notch · true size</figcaption>
+      </figure>
+      <figure>
+        <div class="tab"><span class="tab__icon"><svg id="tab-eyes" class="eyes" viewBox="-85 -85 170 170" aria-hidden="true"></svg></span><span>Companion</span><span class="tab__close">×</span></div>
+        <figcaption>Tab · 16 px</figcaption>
+      </figure>
+      <figure>
+        <div class="app-icon"><svg id="icon-eyes" class="eyes" viewBox="-105 -105 210 210" aria-hidden="true"></svg></div>
+        <figcaption>Icon · 64 px</figcaption>
+      </figure>
+    </section>
+
+    <section class="product" aria-label="Every state">
+      <nav class="map" id="map" aria-label="Product states"></nav>
+      <div class="desk">
+        <div class="menubar" aria-hidden="true"><span><b>Finder</b> File Edit View Go</span><span>Tue 9:41</span></div>
+        <div class="island" id="island" data-mode="rest">
+          <div class="island__shell">
+            <div class="island__band">
+              <div class="island__wing island__wing--left">
+                <button class="island__mark" type="button" aria-label="Open conversation" title="Open conversation"><svg id="island-eyes" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></button>
+                <span class="island__title"></span>
+              </div>
+              <button class="island__camera" type="button" aria-label="Expand the island"><i class="camera"></i></button>
+              <div class="island__wing island__wing--right">
+                <span class="island__glyph"></span>
+                <span class="island__detail"></span>
+              </div>
+            </div>
+            <div class="island__body"><div class="island__content" aria-live="polite"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pane" id="pane" aria-label="Conversation panel"></div>
+      <p class="scene" aria-live="polite"><strong id="scene-name"></strong><span id="scene-note"></span></p>
+    </section>
+
+    <section class="pieces" aria-label="Icons">
+      <div class="icons" id="icons" aria-label="Icon set"></div>
+      <p class="label">Icons · hover to try each control</p>
+      <div class="icons" id="live-icons" aria-label="Active tool animations"></div>
+      <p class="label">In use · search, cursor, file, tool</p>
+    </section>
+
+    <div class="dock">
+      <div class="options" id="options" role="group" aria-label="Variations"></div>
+      <nav class="states" id="states" aria-label="State">
+        <span class="states__thumb" id="thumb" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </main>
+
+  <aside class="tune" id="tune" aria-label="Geometry" inert>
+    <div class="tune__rows" id="tune-rows"></div>
+    <div class="tune__actions">
+      <button type="button" id="slow" aria-pressed="false">Slow motion</button>
+      <button type="button" id="lid">Lid gesture</button>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="copy">Copy values</button>
+    </div>
+    <p class="tune__hint">Keys 1–7 change state · S slows time · click the eyes</p>
+  </aside>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

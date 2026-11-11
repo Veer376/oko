@@ -14,12 +14,12 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
 export const DEFAULT_GEOMETRY = {
-  ratio: 0.38, // eye width / height
-  gap: 0.9,    // centre-to-centre distance in eye heights
-  tilt: 8,     // degrees each eye leans outward at the top: \ /
-  brow: 0.1,   // resting upper-lid cut, share of eye height
-  slant: 14,   // degrees the lid descends toward the centre
-  round: 0.8,  // 1 = pill, lower = rounded rectangle
+  ratio: 0.43, // eye width / height
+  gap: 0.92,   // centre-to-centre distance in eye heights
+  tilt: 3,     // degrees each eye leans outward at the top: \ /
+  brow: 0,     // resting upper-lid cut, share of eye height. At rest the eyes are whole; lids are gestures.
+  slant: 30,   // degrees a lid descends toward the centre when it visits
+  round: 1,    // 1 = pill, lower = rounded rectangle
 };
 
 function seeded(seed) {
@@ -271,11 +271,13 @@ const GESTURES = {
 export const GESTURE_NAMES = Object.keys(GESTURES);
 
 const STATES = {
-  // Resting is still fierce. Life comes from uneven timing, not from motion.
+  // Resting is still fierce, and whole: no lid sits on the eyes by default.
+  // Life comes from uneven timing and from lids that visit and leave: both
+  // lower to focus, one lowers in doubt, both dip while glancing away.
   idle: {
     pose: pose({}),
     blink: [2600, 6200],
-    enter(e) { e.nextGaze = e.t + e.range(900, 2200); e.nextSquint = e.t + e.range(7000, 12000); e.squintUntil = 0; },
+    enter(e) { e.nextGaze = e.t + e.range(900, 2200); e.nextLid = e.t + e.range(3200, 5600) / e.idleLid.pace; e.lidUntil = 0; e.lidSide = 0; e.glanceLid = 0; },
     tick(e) {
       const breath = Math.sin((e.t / 1000) * ((2 * Math.PI) / 4.8));
       e.add.h += 0.014 * breath; e.add.fy -= 0.006 * breath;
@@ -284,16 +286,23 @@ const STATES = {
         e.nextGaze = e.t + e.range(1200, 2400);
       } else if (e.t >= e.nextGaze) {
         if (e.chance(0.24)) { // a real glance, then back
+          const hold = e.range(520, 950);
           e.look(e.sign() * e.range(0.45, 0.8), e.range(-0.3, 0.15));
-          e.at(e.range(520, 950), () => e.look(0, 0));
+          e.at(hold, () => e.look(0, 0));
+          e.glanceLid = e.t + hold;
           e.nextGaze = e.t + e.range(2600, 5200);
         } else {             // fixation drift
           e.look(e.range(-0.16, 0.16), e.range(-0.1, 0.08), false);
           e.nextGaze = e.t + e.range(1400, 3600);
         }
       }
-      if (e.t >= e.nextSquint) { e.squintUntil = e.t + e.range(700, 1200); e.nextSquint = e.t + e.range(9000, 16000); }
-      if (e.t < e.squintUntil) { e.add.lid += 0.14; e.add.h -= 0.03; }
+      if (e.t >= e.nextLid) e.idleGesture();
+      const depth = e.idleLid.depth;
+      if (e.t < e.glanceLid) e.add.lid += 0.1 * depth;
+      if (e.t < e.lidUntil) {
+        if (e.lidSide === 0) { e.add.lid += 0.2 * depth; e.add.h -= 0.03; }                          // focus
+        else { const i = e.lidSide < 0 ? 0 : 1; e.add.eye[i].lid += 0.26 * depth; e.add.eye[1 - i].h += 0.05; e.add.fr += 1.2 * e.lidSide; } // doubt
+      }
     },
   },
 
@@ -325,7 +334,7 @@ const STATES = {
   // Locked in. Reading is home; every few seconds it breaks into one short
   // gesture so a long task never looks like a loop.
   working: {
-    pose: pose({ tilt: 1.15, lid: 0.17, slant: 1.2, h: 0.94 }),
+    pose: pose({ tilt: 1.15, lid: 0.27, slant: 1.2, h: 0.94 }),
     blink: [5200, 9500],
     enter(e) { e._gesture('read'); },
     tick(e) {
@@ -410,7 +419,7 @@ const STATES = {
     oneShot: true,
     enter(e) {
       const flinch = pose({ tilt: 0.4, brow: 0, slant: 0, h: 1.15, w: 1.04, fy: -0.04 });
-      const brace = pose({ tilt: 0.8, lid: 0.12, h: 0.78, w: 1.06 });
+      const brace = pose({ tilt: 0.8, lid: 0.22, h: 0.78, w: 1.06 });
       e.at(4000, () => { if (e.autoRecover) e.setState('idle'); });
       if (e.reduced) return;
       e.override = [flinch, flinch];
@@ -437,6 +446,7 @@ export class Eyes {
   constructor({ seed = 7, geometry = {}, variant = {}, onState, onGesture } = {}) {
     this.geo = { ...DEFAULT_GEOMETRY, ...geometry };
     this.variant = { listening: 'auto', ...variant };
+    this.idleLid = { depth: 1, pace: 1 }; // how far idle lids lower, and how often
     this.listening = 'still'; // the variant in use; 'auto' resolves to one each time listening begins
     this.rand = seeded(seed);
     this.onState = onState;
@@ -483,6 +493,12 @@ export class Eyes {
   setPointer(x, y) { this.pointer = { x: clamp(x, -1, 1), y: clamp(y, -1, 1), at: this.t, active: true }; }
   clearPointer() { this.pointer.active = false; }
   poke() { this.blink({ hold: 70, depth: 0.22 }); this.G.fs.v -= 1.5; }
+  /// One idle lid gesture now: both lids (focus) or one (doubt). It leaves by itself and the eyes open whole again.
+  idleGesture() {
+    this.lidSide = this.chance(0.55) ? 0 : this.sign();
+    this.lidUntil = this.t + this.range(800, 1500);
+    this.nextLid = this.lidUntil + this.range(4200, 8200) / this.idleLid.pace;
+  }
   setVariant(state, value) { this.variant[state] = value; if (state === 'listening') this._chooseListening(); }
   _chooseListening() { const v = this.variant.listening; this.listening = v === 'auto' ? (this.chance(0.5) ? 'still' : 'ear') : v; }
   /// Play one working gesture now (entering Working if needed).
