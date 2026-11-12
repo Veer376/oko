@@ -28,6 +28,8 @@ struct IslandTopBand: View {
         }
         .padding(.horizontal, 16)
         .frame(width: IslandLayout.width, height: max(32, height))
+        .opacity(controller.onboardingCard != nil && controller.state.snapshot.requestPrompt == nil ? 0 : 1)
+        .accessibilityHidden(controller.onboardingCard != nil && controller.state.snapshot.requestPrompt == nil)
         .accessibilityIdentifier("island.header")
     }
 }

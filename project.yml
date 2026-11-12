@@ -58,7 +58,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleDisplayName: Companion
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Companion records audio only while you hold the push-to-talk shortcut to display speech transcription."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Companion uses the microphone when you start dictation or test your voice during setup."
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "Apple Development"
         SWIFT_STRICT_CONCURRENCY: complete

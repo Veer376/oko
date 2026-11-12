@@ -7,6 +7,7 @@ struct MacVoiceCompanionApp: App {
     var body: some Scene {
         MenuBarExtra("Companion", systemImage: "waveform") {
             Button("Open conversation", systemImage: "text.bubble") { coordinator.showConversation() }
+            Button("Oko setup…", systemImage: "eye") { coordinator.showOnboarding() }
             Button("Settings…", systemImage: "gearshape") { coordinator.showSettings() }.keyboardShortcut(",")
             Divider()
             Button(coordinator.isRecordingHeld ? "Finish recording" : "Start recording", systemImage: coordinator.isRecordingHeld ? "stop.circle" : "mic") { coordinator.toggleManualRecording() }

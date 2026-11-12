@@ -14,6 +14,22 @@ enum CodexAccountReader {
         try await withClient(settings: settings) { try await $0.accountIdentity() }
     }
 
+    static func setupIdentity(settings: CodexRuntimeSettings = .standard) async throws -> CodexAccountSnapshot {
+        try await withClient(settings: settings) { client in
+            let account = try await client.accountSnapshot()
+            guard account.authType == "chatgpt" else { throw CodexAgentError.turnFailed("Connect a ChatGPT account to continue.") }
+            if let balance = account.credits.flatMap(Double.init), balance <= 0,
+               let exhausted = [account.primary, account.secondary].compactMap({ $0 }).first(where: {
+                   $0.usedPercent >= 100 && ($0.resetsAt.map { $0 > Date() } ?? true)
+               }) {
+                let reset = exhausted.resetsAt.map { " Try again " + $0.formatted(date: .abbreviated, time: .shortened) + "." } ?? " Try again after it resets."
+                throw CodexAgentError.turnFailed("Your Codex usage limit has been reached." + reset)
+            }
+            guard !(try await client.listModels()).isEmpty else { throw CodexAgentError.turnFailed("No Codex models are available for this account.") }
+            return account
+        }
+    }
+
     static func snapshot(settings: CodexRuntimeSettings = .standard) async throws -> CodexAccountSnapshot {
         try await withClient(settings: settings) { try await $0.accountSnapshot() }
     }

@@ -181,6 +181,7 @@ struct CompanionSettingsView: View {
                     }
                 }
             }
+            actionRow("Set up Oko…", symbol: "eye", action: coordinator.showOnboarding)
             reasoning
             settingsGroup("Shortcuts") {
                 row("Hold to talk") { keycaps(["⌘", "⌥"]) }

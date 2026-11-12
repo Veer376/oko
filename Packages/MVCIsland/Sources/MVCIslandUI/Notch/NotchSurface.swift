@@ -24,6 +24,7 @@ final class NotchSurface {
         notch.expandedHeader = { size in AnyView(IslandTopBand(controller: controller, cameraWidth: size.width, height: size.height)) }
         notch.transitionConfiguration.skipIntermediateHides = true
         notch.backingHeightFraction = IslandLayout.backingHeightFraction
+        notch.glassDepth = IslandDesignTokens.notchGlassDepth
         // The library's base transitions are 400 ms; shell and reader have independent tokens.
         notch.transitionConfiguration.animationDurationScale = IslandDesignTokens.shellTransition / 0.4
         notch.compactContentVisible = false
@@ -32,12 +33,12 @@ final class NotchSurface {
         }
     }
 
-    func display(_ state: IslandViewState, on screen: NSScreen) async {
+    func display(_ state: IslandViewState, on screen: NSScreen, pinned: Bool = false) async {
         // All agent events update one motion source, keeping both wings in sync.
         // Repeated events during attention replace content without restarting the shape.
         // The controller snapshot is read before the library's async transition.
         update(state)
-        switch state.presentation {
+        switch pinned ? .details : state.presentation {
         case .hidden: await notch.hide()
         case .compact, .attention: await notch.compact(on: screen)
         case .details: await notch.expand(on: screen)

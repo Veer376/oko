@@ -47,7 +47,7 @@ private struct FloatingEventView: View {
     @ObservedObject var controller: MVCIslandController
     var body: some View {
         Group {
-            if controller.state.presentation == .details { IslandDetailCard(controller: controller) }
+            if controller.onboardingCard != nil || controller.state.presentation == .details { IslandDetailCard(controller: controller) }
             else if let cue = controller.state.headerCue {
                 Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
                     HStack(spacing: 16) {

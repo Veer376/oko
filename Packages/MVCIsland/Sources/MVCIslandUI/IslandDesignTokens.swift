@@ -35,6 +35,7 @@ public enum IslandDesignTokens {
     public static let eyeBrow: Double = 0
     public static let eyeSlant: Double = 30
     public static let eyeRound: Double = 1
+    public static let notchGlassDepth: Double = 0.55
     public static let typeFamily = "Geist"
     public static let typeWidth: CGFloat = 100
     public static let monoFamily = "Geist Mono"

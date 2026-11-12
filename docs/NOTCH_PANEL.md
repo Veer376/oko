@@ -37,6 +37,10 @@ Both response readers apply the same [local math projection](MARKDOWN_MATH.md) b
 
 Native content is hosted inside an AppKit content container. A directly installed `NSHostingView` was observed resetting window limits on later layout passes; disabling hosting sizing alone did not preserve them. The container keeps native size limits independent of content. Native tests assert frame/limits after layout, real Settings presentation and eight hide/show cycles. The transcript remains mounted when hidden, preserving the actual scroll view and reading position.
 
+## Notch body material
+
+The body is drawn by `NotchBody` in the kit's `NotchView`. `DynamicNotch.glassDepth` is nil by default (solid black); `NotchSurface` sets it from `IslandDesignTokens.notchGlassDepth`. With a depth, the expanded notch keeps a solid camera band and draws one behind-window `NSVisualEffectView` (HUD material, dark, always active) under a black gradient that eases to that opacity at the bottom edge. A solid cover lifts and returns in the same animation as the shape, so compact, resting and hidden states are always solid. The blur view is mounted only while expanded and for a short settle time after collapse. Reduce Transparency and Increase Contrast keep the body solid. The reader's top and bottom scroll fades are a mask on the reader, not black overlays, so they do not assume a surface colour. Compiled and unit-tested only: the material has not been observed on a physical notch.
+
 ## Shared visual signature
 
 The eyes use the same seven-state rig as the website. The native notch uses local Geist and Geist Mono, an ink foreground (`#F4F3EE`) on black, amber (`#F2B25C`) for user input and red (`#FF6A6A`) for failure. The panel's light canvas is paper (`#FBFAF7`), its dark canvas black. Appearance and Increase Contrast preferences keep their existing owners.
@@ -210,3 +214,5 @@ fences; stopped or superseded recordings cannot restore Listening.
 
 `microphoneCaptureReady` is a new capture-readiness timing marker. Existing first
 health-batch markers retain their earlier meaning. Source/model state updates are not measurements of physical display-frame timing or hardware startup.
+
+First-run setup shares both surfaces; see [Native Oko setup](NOTCH_ONBOARDING.md) for the steps, permission checks, and resume behavior.

@@ -13,6 +13,11 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     public var transitionConfiguration = DynamicNotchTransitionConfiguration()
     /// Set before presentation. The native backing remains fixed during morphs.
     public var backingHeightFraction: CGFloat = 0.5
+    /// Set before presentation. Nil keeps the notch solid black. A value makes
+    /// the expanded notch smoked glass below the camera band: one behind-window
+    /// blur under a black tint that eases to this opacity at the bottom edge.
+    /// Compact and hidden states, and Reduce Transparency, are always solid.
+    public var glassDepth: CGFloat?
     /// Optional host controls in the existing camera band. The center remains excluded.
     public var expandedHeader: ((CGSize) -> AnyView)?
     let expandedContent: Expanded

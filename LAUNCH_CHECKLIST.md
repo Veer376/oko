@@ -112,7 +112,7 @@ Done when: a clean Apple Silicon Mac installs from the disk image, with no devel
 
 ## 4. Onboarding
 
-None exists today. Build it after the packaging spike. It shows readiness that other parts own; it does not install things itself.
+Native setup is implemented in the notch and the floating capsule. See [the native flow and acceptance cases](docs/NOTCH_ONBOARDING.md). The boxes below track release acceptance on the packaged app. The original study remains at `Website/signature/onboarding.html`.
 
 - [ ] Welcome: the eyes, one sentence, one button.
 - [ ] Unsupported Mac: a clear message, not a crash.

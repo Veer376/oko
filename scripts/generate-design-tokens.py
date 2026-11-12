@@ -23,6 +23,8 @@ for name, value in signature['opacity'].items():
     native.append(f'    public static let signature{cap(name)}: Double = {value}')
 for name, value in signature['eye'].items():
     native.append(f'    public static let eye{cap(name)}: Double = {value}')
+# The open notch is smoked glass below its band. Blur is the web value; AppKit supplies its own.
+native.append(f'    public static let notchGlassDepth: Double = {signature["notch"]["depth"]}')
 native.append(f'    public static let typeFamily = "{signature["type"]["family"]}"')
 native.append(f'    public static let typeWidth: CGFloat = {signature["type"]["width"]}')
 native.append(f'    public static let monoFamily = "{signature["type"]["mono"]}"')
@@ -82,6 +84,7 @@ for name, value in signature['opacity'].items():
     site.append(f'  --{name}: rgb(var(--ink-rgb) / {value});')
 for name, value in signature['eye'].items():
     site.append(f'  --eye-{name}: {value};')
+site += [f'  --notch-blur: {signature["notch"]["blur"]}px;', f'  --notch-depth: {signature["notch"]["depth"]};']
 site += [f'  --radius: {data["sizes"]["radius"]}px;', f'  --radius-card: {data["sizes"]["cardRadius"]}px;', f'  --radius-control: {data["sizes"]["controlRadius"]}px;', '}']
 outputs = {'Packages/MVCIsland/Sources/MVCIslandUI/IslandDesignTokens.swift': '\n'.join(native) + '\n',
            'Design/companion.css': '\n'.join(css) + '\n',

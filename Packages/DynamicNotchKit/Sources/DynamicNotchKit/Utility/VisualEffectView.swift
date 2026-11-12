@@ -10,9 +10,12 @@ import SwiftUI
 struct VisualEffectView: NSViewRepresentable {
     let material: NSVisualEffectView.Material
     let blendingMode: NSVisualEffectView.BlendingMode
+    /// Nil follows the system. The notch is always dark, so its glass names one.
+    var appearance: NSAppearance.Name?
 
     func makeNSView(context _: Context) -> NSVisualEffectView {
         let visualEffectView = NSVisualEffectView()
+        if let appearance { visualEffectView.appearance = NSAppearance(named: appearance) }
         visualEffectView.material = material
         visualEffectView.blendingMode = blendingMode
         visualEffectView.state = .active

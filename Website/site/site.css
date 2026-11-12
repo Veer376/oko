@@ -18,15 +18,33 @@ a { color: inherit; }
 .i .a { fill: currentColor; stroke: none; }
 
 /* --- the notch ------------------------------------------------------------- */
+/* --glass is how black the bottom of the notch is: 1 is solid. Registered so it can ease. */
+@property --glass { syntax: "<number>"; inherits: true; initial-value: 1; }
 .notch {
-  --band: 34px; --w: 190px; --h: var(--band); --r: 13px; --face: var(--band); --eyes: 25px; --t: 0.5s;
+  --band: 34px; --w: 190px; --h: var(--band); --r: 13px; --face: var(--band); --eyes: 25px; --t: 0.5s; --glass: 1;
   position: fixed; top: 0; left: 50%; z-index: 50; width: var(--w); height: var(--h); translate: -50% 0; color: var(--ink);
-  transition: width var(--t) var(--ease), height var(--t) var(--ease);
+  transition: width var(--t) var(--ease), height var(--t) var(--ease), --glass var(--t) var(--ease);
 }
 .notch[data-state="rest"]:hover { --w: 204px; }
-.notch[data-state="open"] { --w: min(430px, 100vw - 20px); --h: var(--open-h, 120px); --r: 24px; }
+.notch[data-state="open"] { --w: min(430px, 100vw - 20px); --h: var(--open-h, 120px); --r: 24px; --glass: var(--notch-depth); --mute: rgb(var(--ink-rgb) / 0.74); }
 .notch[data-state="curtain"] { --w: 100vw; --h: 100dvh; --r: 0px; --face: 84dvh; --eyes: clamp(108px, 17vw, 196px); }
-.notch__clip { position: absolute; inset: 0; overflow: hidden; background: #000; border-radius: 0 0 var(--r) var(--r); transition: border-radius var(--t) var(--ease), box-shadow 0.4s var(--ease); }
+.notch__clip { position: absolute; inset: 0; overflow: hidden; border-radius: 0 0 var(--r) var(--r); transition: border-radius var(--t) var(--ease), box-shadow 0.4s var(--ease); }
+/* The body. Solid black through the band, where it joins the hardware; when the
+   notch opens over the page the rest eases to smoked glass. One blur for the whole
+   shell (tokens --notch-blur, --notch-depth); surfaces inside are tints, never a
+   second blur. The blur is dropped only after the notch has closed. */
+.notch__clip::before { content: ""; position: absolute; inset: 0; border-radius: inherit; --below: calc(100% - var(--band));
+  background: linear-gradient(to bottom, #000 0, #000 calc(var(--band) + 4px),
+    rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.66)) calc(var(--band) + var(--below) * 0.16),
+    rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.3)) calc(var(--band) + var(--below) * 0.42),
+    rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.09)) calc(var(--band) + var(--below) * 0.71),
+    rgb(0 0 0 / var(--glass)) 100%);
+  transition: -webkit-backdrop-filter 0s var(--t), backdrop-filter 0s var(--t); }
+.notch[data-state="open"] .notch__clip::before { -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); transition-delay: 0s; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .notch[data-state="open"] { --glass: 1; --mute: rgb(var(--ink-rgb) / 0.56); }
+  .notch[data-state="open"] .notch__clip::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .notch[data-state="open"] .notch__clip { box-shadow: 0 26px 60px -12px rgb(0 0 0 / 0.34); }
 /* The shoulders curve out of the screen edge, as the hardware notch does. */
 .notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 8px; height: 8px; background: radial-gradient(circle at 0 100%, transparent 7.4px, #000 8px); transition: opacity 0.3s var(--ease); }

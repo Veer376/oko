@@ -26,6 +26,7 @@
 		1BB06BFFB8414E2F756EEEC9 /* SidePanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B6FC93A057777FED8A0722 /* SidePanelController.swift */; };
 		1DB42FC74528DC0687A04B77 /* GroqTranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F2857206EC9D07090A5834 /* GroqTranscriptionProvider.swift */; };
 		1DE7E4BA9271E405121386F7 /* DiagnosticStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711302B6A15C249F5A74C671 /* DiagnosticStore.swift */; };
+		1F1AB740DB4DA9407B628C9C /* NotchOnboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7389B1344DF3524441789E4 /* NotchOnboarding.swift */; };
 		21F2BEC8E8DC2609DDFDF879 /* 2026-11-03-signed-fixture.json in Resources */ = {isa = PBXBuildFile; fileRef = D98752C4BC9030EDA1B2B3F2 /* 2026-11-03-signed-fixture.json */; };
 		22CB242B27060BED7872B7B0 /* VoiceSettingsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2156CDF3E90FB59561A93A /* VoiceSettingsPanel.swift */; };
 		250640ED4E77338D5E19E263 /* CompanionInstructionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13AAE9B5DAF708A24220DFC /* CompanionInstructionTests.swift */; };
@@ -166,6 +167,7 @@
 		EF2F5FB058076E5B544D09AD /* ComputerUseSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAEF011D652E9EA78C47476E /* ComputerUseSettings.swift */; };
 		EFE74621ECE473990C178763 /* ResourcePermissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0264B0B362438E0E2453C2CC /* ResourcePermissions.swift */; };
 		F0F2FACA81117E8D64A0A8E7 /* ConversationPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29BBC8FD7D514CA68B16451 /* ConversationPresentation.swift */; };
+		F10D6E64E9554E940949ACDD /* NotchOnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33865F0683C1E5B97CB8123C /* NotchOnboardingTests.swift */; };
 		F3E57465A41D8C1A3E65847D /* GeminiTranscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C0CD3D455D1D3A8C6CE7FE1 /* GeminiTranscript.swift */; };
 		F4B6401923BA33D4B15E7F99 /* LocalASRProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2037F78C9F7EE393C376A93 /* LocalASRProviderTests.swift */; };
 		F82FA02039302823F60B12D7 /* ElevenLabsAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB4D298AFFF99C94D9B7698 /* ElevenLabsAccount.swift */; };
@@ -223,6 +225,7 @@
 		2CD9CA1D4ED84C27542B9B1B /* InteractionRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionRequestTests.swift; sourceTree = "<group>"; };
 		30441CA46182E1BD0530A690 /* DevelopmentCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevelopmentCredentials.swift; sourceTree = "<group>"; };
 		336B4F7C5EA1A9AFE3DEF640 /* CompanionIslandModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionIslandModel.swift; sourceTree = "<group>"; };
+		33865F0683C1E5B97CB8123C /* NotchOnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchOnboardingTests.swift; sourceTree = "<group>"; };
 		3692BCD57DACD6C5C72ADCB4 /* WindowContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowContextTests.swift; sourceTree = "<group>"; };
 		37086781CC5ED178854CE81E /* computer_use_server.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = computer_use_server.py; sourceTree = "<group>"; };
 		3853D77FBC1374C48C0451D7 /* P5SignedDesktopAcceptanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P5SignedDesktopAcceptanceTests.swift; sourceTree = "<group>"; };
@@ -294,6 +297,7 @@
 		9FF0B1407A3380562DDF9D37 /* ComputerUseBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseBridgeTests.swift; sourceTree = "<group>"; };
 		A1CAD1429D40DCB61D877C59 /* APIConnectionsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConnectionsSettings.swift; sourceTree = "<group>"; };
 		A38A76DC5810444CB9F255D0 /* CompanionPromptDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionPromptDocuments.swift; sourceTree = "<group>"; };
+		A7389B1344DF3524441789E4 /* NotchOnboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchOnboarding.swift; sourceTree = "<group>"; };
 		A7823F6F848955927680B872 /* StreamingVoiceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingVoiceController.swift; sourceTree = "<group>"; };
 		AB5687402595E71435D8A3B1 /* direct_tool_inventory.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = direct_tool_inventory.py; sourceTree = "<group>"; };
 		AC2156CDF3E90FB59561A93A /* VoiceSettingsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSettingsPanel.swift; sourceTree = "<group>"; };
@@ -532,6 +536,7 @@
 				7F98CDE6AC9E2BFFD6F90447 /* NativeMicrophoneSmokeTests.swift */,
 				1ACAF2661A8999DE851B04C2 /* NativePanelIntegrationTests.swift */,
 				1E26212F04BF67D49F381A49 /* NativeSpeechSmokeTests.swift */,
+				33865F0683C1E5B97CB8123C /* NotchOnboardingTests.swift */,
 				3853D77FBC1374C48C0451D7 /* P5SignedDesktopAcceptanceTests.swift */,
 				9B7A1E1A2ACFD99737A9E4F0 /* PCM16LittleEndianTests.swift */,
 				9D5F218C893FBDB955E4AD04 /* PhononSpeechProviderTests.swift */,
@@ -592,6 +597,7 @@
 				C03DE3D537DF8B007D14F469 /* ElevenLabsSettings.swift */,
 				DF675A10EE2E5F7A3EABCB55 /* InteractionRequestCard.swift */,
 				8DA97AB2D73C75E46C42552C /* InteractionRequestStore.swift */,
+				A7389B1344DF3524441789E4 /* NotchOnboarding.swift */,
 				B45AE3682398D0CCA614C2C9 /* PhononVoiceSelectionView.swift */,
 				AC2156CDF3E90FB59561A93A /* VoiceSettingsPanel.swift */,
 			);
@@ -941,6 +947,7 @@
 				B6CC943F36C053BA024B8C98 /* NativeMicrophoneSmokeTests.swift in Sources */,
 				8FA84B78FCF0EE67826EB0FA /* NativePanelIntegrationTests.swift in Sources */,
 				A7E6462FD37AC3CD7D2BAB31 /* NativeSpeechSmokeTests.swift in Sources */,
+				F10D6E64E9554E940949ACDD /* NotchOnboardingTests.swift in Sources */,
 				EE81057BC1BA10C7C960420C /* P5SignedDesktopAcceptanceTests.swift in Sources */,
 				810C16A016630CDAE3B8D05E /* PCM16LittleEndianTests.swift in Sources */,
 				EE70267ADB82FD29BE98AF48 /* PhononSpeechProviderTests.swift in Sources */,
@@ -1029,6 +1036,7 @@
 				A9A7697374F6E42454AD6E51 /* ModifierShortcut.swift in Sources */,
 				11BC18EE77976871B48B461B /* NativeWindowCapture.swift in Sources */,
 				1A14AD5FF5705F71B355B9FB /* NativeWindowContext.swift in Sources */,
+				1F1AB740DB4DA9407B628C9C /* NotchOnboarding.swift in Sources */,
 				7F42B1C596DAE6E7A6187BB5 /* PhononSpeechProvider.swift in Sources */,
 				97A3F7DB85A3E5E799524F8A /* PhononVoiceSelectionView.swift in Sources */,
 				EFE74621ECE473990C178763 /* ResourcePermissions.swift in Sources */,
@@ -1167,7 +1175,7 @@
 				INFOPLIST_FILE = Configuration/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Companion;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Companion records audio only while you hold the push-to-talk shortcut to display speech transcription.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Companion uses the microphone when you start dictation or test your voice during setup.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1266,7 +1274,7 @@
 				INFOPLIST_FILE = Configuration/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Companion;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Companion records audio only while you hold the push-to-talk shortcut to display speech transcription.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Companion uses the microphone when you start dictation or test your voice during setup.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

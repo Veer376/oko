@@ -56,6 +56,15 @@ public final class MVCIslandController: ObservableObject {
         // after a shared request form settles its asynchronous content height.
         if state.displayKind == .notchless && state.presentation == .details { requestRender() }
     }
+    // A setup card must stay visible while the person works in another app.
+    @Published var onboardingCard: AnyView?
+    public func presentOnboarding(_ card: AnyView?) {
+        if card == nil {
+            notch?.setRequestKeyboardFocus(false); floating?.setRequestKeyboardFocus(false)
+        }
+        onboardingCard = card
+        requestRender()
+    }
     private let source: any IslandAgentEventSource
     private let action: @MainActor (IslandHostAction) -> Void
     private let timing: IslandTiming
@@ -117,7 +126,7 @@ public final class MVCIslandController: ObservableObject {
         requestRender()
     }
     public func stop() {
-        running = false; lifecycle &+= 1; approachFrame = nil
+        running = false; onboardingCard = nil; lifecycle &+= 1; approachFrame = nil
         sourceTask?.cancel(); sourceTask = nil; renderTask?.cancel(); renderTask = nil
         timers.values.forEach { $0.cancel() }; timers.removeAll()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }; screenObserver = nil
@@ -185,11 +194,11 @@ public final class MVCIslandController: ObservableObject {
             if self.state.displayKind == .physicalNotch {
                 self.floating?.hide()
                 if self.notch == nil { self.notch = NotchSurface(controller: self) }
-                await self.notch?.display(self.state, on: screen)
+                await self.notch?.display(self.state, on: screen, pinned: self.onboardingCard != nil)
             } else {
                 self.notch?.stop(); self.notch = nil
                 if self.floating == nil { self.floating = FloatingEventSurface(controller: self) }
-                self.floating?.display(self.state.presentation, on: screen)
+                self.floating?.display(self.onboardingCard == nil ? self.state.presentation : .details, on: screen)
             }
             guard self.running, self.lifecycle == generation, !Task.isCancelled else { return }
             self.reconcilePointer()
@@ -207,6 +216,7 @@ public final class MVCIslandController: ObservableObject {
         let frame = state.displayKind == .physicalNotch ? notch?.visibleFrame : floating?.visibleFrame
         let point = NSEvent.mouseLocation, expanded = state.presentation == .details
         notch?.updatePointerLocation(point)
+        guard onboardingCard == nil else { return }
         // A burst can be wider than the expanded card. Retain its measured
         // entry area until the pointer reaches the card, avoiding hover loops.
         if expanded && IslandHoverRegion.contains(point, visibleFrame: frame, expanded: true) { approachFrame = nil }
@@ -214,10 +224,14 @@ public final class MVCIslandController: ObservableObject {
         if inside != state.hovered { dispatch(.interaction(inside ? .pointerEntered : .pointerExited)) }
     }
     public func focusRequestEditor(requestID: String) {
-        guard state.presentation == .details, state.snapshot.requestPrompt?.id == requestID else { return }
+        guard (state.presentation == .details || onboardingCard != nil), state.snapshot.requestPrompt?.id == requestID else { return }
         editorFocus = .request(requestID)
         notch?.setRequestKeyboardFocus(true)
         floating?.setRequestKeyboardFocus(true)
+    }
+    public func focusOnboardingEditor() {
+        guard onboardingCard != nil else { return }
+        notch?.setRequestKeyboardFocus(true); floating?.setRequestKeyboardFocus(true)
     }
     public func focusComposerEditor() {
         guard state.presentation == .details else { return }

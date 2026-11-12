@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Notch material — Oko</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="glass.css">
+</head>
+<body>
+  <header class="bar"><b>Oko</b><span>Lab · Notch material</span></header>
+  <main>
+    <p class="lede">The band that joins the hardware stays black. Below it, where the notch hangs over your work, it becomes smoked glass: one deep blur and a dark tint. The page opens on the chosen values (25 px, 55% at the bottom, no rim, no grain).</p>
+
+    <div class="screen" id="screen" data-scene="colour" data-material="glass" data-drift>
+      <div class="scene" aria-hidden="true">
+        <div class="plane">
+          <div class="scene__colour"></div>
+          <div class="scene__light">
+            <div class="sheet">
+              <small>Field notes · 08</small>
+              <h2>Light on the ridge.</h2>
+              <p>At the edge of the trail the light arrived as a narrow band. Within minutes the river below had taken the colour of the sky, and the stone underfoot was still cold.</p>
+              <p>Looking back from the saddle we could trace our route by the change in the grass. From there the valley opens west, and the lower slopes keep their blue long after the high ground has caught the sun.</p>
+              <p>We ate standing up. Nobody wanted to be the first to say it was time to go down.</p>
+            </div>
+          </div>
+          <div class="scene__dark" id="code"></div>
+        </div>
+        <div class="menubar"><span><b>Finder</b> File Edit View</span><span>9:41</span></div>
+      </div>
+
+      <div class="isle">
+        <div class="shell">
+          <i class="m m-back"></i><i class="m m-tint"></i><i class="m m-grain"></i><i class="m m-sheen"></i><i class="m m-rim"></i><i class="m-lip"></i>
+          <div class="band"><svg id="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+          <div class="read" tabindex="0" aria-label="Conversation">
+            <p class="human">Summarise this page for me.</p>
+            <p>It is a short piece about a morning walk to a mountain saddle. The writer watches the light arrive, first as a thin band, then across the river and the valley.</p>
+            <p>Most of it is observation: cold stone, the colour of the grass, the lower slopes staying blue. It ends with the group reluctant to head back down.</p>
+            <p class="human">Give me that in three points.</p>
+            <p>1. A dawn walk to a ridge, told through what the light does.</p>
+            <p>2. Small physical details carry it: the stone, the grass, the river.</p>
+            <p>3. It closes on a quiet moment. Nobody wants to leave.</p>
+            <p class="human">Which line would you quote?</p>
+            <p>“Nobody wanted to be the first to say it was time to go down.” It is the only line about the people, and it says the most.</p>
+          </div>
+          <div class="foot"><div class="field"><span>Ask, or type / for commands</span><i class="send" id="send"></i></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools">
+      <div class="group" role="group" aria-label="Material">
+        <span class="label">Material</span>
+        <div class="switch" id="materials">
+          <button type="button" data-material="solid" aria-pressed="false">Solid, today</button>
+          <button type="button" data-material="blur" aria-pressed="false">Blur, the study</button>
+          <button type="button" data-material="glass" aria-pressed="true">Smoked glass</button>
+        </div>
+      </div>
+      <div class="group" role="group" aria-label="Behind it">
+        <span class="label">Behind it</span>
+        <div class="switch" id="scenes">
+          <button type="button" data-scene="colour" aria-pressed="true">Colour</button>
+          <button type="button" data-scene="light" aria-pressed="false">Light page</button>
+          <button type="button" data-scene="dark" aria-pressed="false">Dark editor</button>
+        </div>
+      </div>
+      <div class="group"><span class="label">Movement</span><div class="switch"><button type="button" id="drift" aria-pressed="true">Drift</button></div></div>
+    </div>
+    <div class="knobs" id="knobs"></div>
+
+    <div class="why">
+      <div><h3>One blur, not three</h3><p>Only the shell blurs what is behind it. The message bubbles and the composer are plain tints on top. Blur stacked on blur is what made the study look smeared.</p></div>
+      <div><h3>Deeper, so it is calm</h3><p>At 25 px the background becomes soft colour. At 14 px you can still half-read it, which fights the text in front.</p></div>
+      <div><h3>Black first, glass after</h3><p>The top band is solid, so it still joins the hardware notch. The glass starts only where the notch hangs over content.</p></div>
+      <div><h3>Edges and light, set aside</h3><p>A rim, a sheen and a grain were tried and turned off: the chosen glass is only the blur and the tint. The sliders are still here if you want to see them.</p></div>
+    </div>
+  </main>
+  <script type="module" src="glass.js"></script>
+</body>
+</html>

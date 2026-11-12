@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>First run — Oko</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <header class="bar"><b>Oko</b><span>Lab · First run</span></header>
+  <main>
+    <p class="lede">Oko wakes up one sense at a time. Each thing it needs from you is a sense, and the moment you give it, the eyes do something they could not do before. All of it happens in the notch. Play it as a new person would: every button here works.</p>
+
+    <div class="screen" id="screen">
+      <div class="desk" aria-hidden="true"></div>
+      <div class="menubar" aria-hidden="true"><span><b>Preview</b> File Edit View</span><span>9:41</span></div>
+
+      <figure class="win" id="win">
+        <div class="win__bar" aria-hidden="true"><i></i><i></i><i></i><span>Lease agreement.pdf</span></div>
+        <div class="win__body" id="doc">
+          <p>7.2 The landlord shall keep the structure and exterior of the premises in good repair throughout the term.</p>
+          <p>7.3 The tenant shall indemnify the landlord against all claims arising from the tenant’s use of the premises, save where such claims result from the landlord’s negligence.</p>
+          <p>7.4 Either party may end this agreement by giving two months’ notice in writing.</p>
+        </div>
+      </figure>
+
+      <!-- Stand-ins for what macOS and the browser show. They sit under the notch, as on a real Mac. -->
+      <div class="sys" id="sys" hidden></div>
+
+      <div class="isle" id="isle" data-state="bare">
+        <div class="shell">
+          <div class="stage" id="stage"></div>
+          <div class="inner" id="inner">
+            <div class="card" id="card" aria-live="polite"></div>
+            <div class="foot">
+              <span class="label" id="caption"></span>
+              <div class="senses" id="senses" role="list" aria-label="Senses"></div>
+              <button class="status" id="status" type="button" hidden></button>
+            </div>
+          </div>
+          <i class="lip" id="lip"></i>
+        </div>
+      </div>
+      <p class="whisper" id="whisper" data-hidden></p>
+    </div>
+
+    <div class="tools">
+      <div class="group" role="group" aria-label="Jump to a step">
+        <span class="label">Jump to</span>
+        <div class="switch" id="steps"></div>
+      </div>
+      <div class="group" role="group" aria-label="What if">
+        <span class="label">What if</span>
+        <div class="switch" id="cases"></div>
+      </div>
+      <div class="group" role="group" aria-label="Now">
+        <span class="label">Now</span>
+        <div class="switch"><button type="button" id="quit">Quit and reopen</button><button type="button" id="again">Start over</button></div>
+      </div>
+    </div>
+
+    <div class="why">
+      <div><h3>In the notch, not the panel</h3><p>Two of the three permissions are granted in System Settings. A setup window gets buried behind it. The notch floats above everything, so Oko can watch you flip the switch and answer the instant you do.</p></div>
+      <div><h3>One sense at a time</h3><p>Think, speak, hear, see, touch. Five lids at the bottom open as it gains each one. A skipped sense stays a hollow ring, so nothing is hidden and nothing nags.</p></div>
+      <div><h3>Proof, not promises</h3><p>Every grant is followed by a small true thing: your words on screen, the name of the window in front, the text you selected. Oko says “I” only after it has done something.</p></div>
+      <div><h3>No dead ends</h3><p>Denied, skipped, closed, interrupted, quit halfway, wrong Mac: each has a designed answer that says what happened and what still works. Try them with the “What if” switches.</p></div>
+    </div>
+  </main>
+  <script type="module" src="onboarding.js"></script>
+</body>
+</html>

@@ -60,7 +60,13 @@ struct IslandDetailCard: View {
     private var commanding: Bool { controller.commandQuery != nil }
     private var showScrollButton: Bool { metrics.hasMoreBelow && !commanding && (metrics.userScrolling || scrollButtonHovered) }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if let onboarding = controller.onboardingCard, controller.state.snapshot.requestPrompt == nil {
+            onboarding
+        } else { conversationBody }
+    }
+
+    private var conversationBody: some View {
         VStack(spacing: 0) {
             if includesTopBand { IslandTopBand(controller: controller, cameraWidth: 0, height: 32) }
             IslandReader(identity: snapshot.conversationID, contentKey: .init(content: content),
@@ -73,11 +79,19 @@ struct IslandDetailCard: View {
                          })
                 .frame(width: IslandLayout.readerWidth, height: controller.readerViewportHeight)
                 .animation(reduceMotion ? nil : SignatureMotion.arrive(0.32), value: controller.readerViewportHeight)
-                .overlay(alignment: .top) {
-                    ScrollEdgeFade(edge: .top, surface: .black, height: 14).opacity(metrics.offset > 2 ? 1 : 0)
-                }
-                .overlay(alignment: .bottom) {
-                    ScrollEdgeFade(edge: .bottom, surface: .black, height: 18).opacity(metrics.hasMoreBelow ? 1 : 0)
+                // The fades are cut out of the reader, not painted over it:
+                // the notch body may be glass, so there is no surface colour to match.
+                .mask {
+                    Rectangle()
+                        .overlay(alignment: .top) {
+                            ScrollEdgeFade(edge: .top, surface: .black, height: 14).opacity(metrics.offset > 2 ? 1 : 0)
+                                .blendMode(.destinationOut)
+                        }
+                        .overlay(alignment: .bottom) {
+                            ScrollEdgeFade(edge: .bottom, surface: .black, height: 18).opacity(metrics.hasMoreBelow ? 1 : 0)
+                                .blendMode(.destinationOut)
+                        }
+                        .compositingGroup()
                 }
                 .overlay(alignment: .bottom) {
                     Button { scrollRequest = UUID() } label: {
