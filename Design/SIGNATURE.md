@@ -178,8 +178,9 @@ Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% 
 | Native notch thread, commands and height | `Packages/MVCIsland/Sources/MVCIslandUI/Interaction/`, `MVCIslandController.swift` |
 | Native shared draft and requests | `Sources/Presentation/CompanionNotchComposer.swift`, `InteractionRequestCard.swift`, `InteractionRequestStore.swift` |
 | Native icon artwork guard | `python3 scripts/generate-signature-icons.py --check` (also runs in automated integration) |
+| Kit for other platforms | `Design/kit/` (porting guide, neutral fixture, marks, icons); `node scripts/export-signature-kit.mjs --check` guards it, `--bundle <dir>` hands it over |
 
-Change eye behaviour in `engine.js` first, re-export the fixture, then port. The parity test fails if the two drift.
+Change eye behaviour in `engine.js` first, re-export the fixture, then port. The parity test fails if the two drift. To bring the signature to another app or platform, start at [kit/README.md](kit/README.md).
 
 ## 10. Open
 

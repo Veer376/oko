@@ -18,6 +18,7 @@ derived="${COMPANION_TEST_DERIVED_DATA:-${TMPDIR:-/tmp/}companion-integration-de
 if [[ "$mode" == automated || "$mode" == all ]]; then
   python3 scripts/generate-design-tokens.py --check
   python3 scripts/generate-signature-icons.py --check
+  node scripts/export-signature-kit.mjs --check
 fi
 xcodegen generate --spec project.yml
 
