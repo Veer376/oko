@@ -87,6 +87,11 @@ for line in sys.stdin:
         if 'notify-account-on-initialize' in sys.argv:
             send({'method': 'account/updated', 'params': {}})
     elif method == 'account/read':
+        if 'revoked-account' in sys.argv or 'account-read-unavailable' in sys.argv:
+            message = ('Your access token could not be refreshed because your refresh token was revoked. Please log out and sign in again.'
+                       if 'revoked-account' in sys.argv else 'Your access token could not be refreshed. Network unavailable.')
+            send({'id': request['id'], 'error': {'code': -32603, 'message': message}})
+            continue
         if ('notify-account-during-read-once' in sys.argv and
                 sum(r['method'] == 'account/read' for r in request_log) == 1):
             send({'method': 'account/updated', 'params': {}})

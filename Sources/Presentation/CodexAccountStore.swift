@@ -9,6 +9,7 @@ final class CodexAccountStore: ObservableObject {
     @Published private(set) var isRefreshing = false
     @Published private(set) var isChangingAccount = false
     @Published private(set) var isAwaitingLogin = false
+    @Published private(set) var requiresSignIn = false
     @Published private(set) var error: String?
     @Published private(set) var message: String?
 
@@ -16,6 +17,7 @@ final class CodexAccountStore: ObservableObject {
     private let readIdentity: (@MainActor () async throws -> CodexAccountSnapshot)?
     private let login: @MainActor () async throws -> URL
     private let logout: @MainActor () async throws -> Void
+    private let openLoginURL: @MainActor (URL) -> Bool
     private var authWatch: Task<Void, Never>?
     private var revision = UUID()
     private var refreshQueued = false
@@ -23,8 +25,10 @@ final class CodexAccountStore: ObservableObject {
     init(readIdentity: (@MainActor () async throws -> CodexAccountSnapshot)? = nil,
          read: @escaping @MainActor () async throws -> CodexAccountSnapshot,
          login: @escaping @MainActor () async throws -> URL,
-         logout: @escaping @MainActor () async throws -> Void) {
+         logout: @escaping @MainActor () async throws -> Void,
+         openLoginURL: @escaping @MainActor (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         self.readIdentity = readIdentity; self.read = read; self.login = login; self.logout = logout
+        self.openLoginURL = openLoginURL
     }
 
     func refresh() {
@@ -52,7 +56,7 @@ final class CodexAccountStore: ObservableObject {
                         snapshot?.connected != identity.connected {
                         snapshot = identity
                     }
-                    error = nil
+                    requiresSignIn = false; error = nil
                     shouldLoadDetails = identity.connected
                     if isAwaitingLogin && identity.connected {
                         isAwaitingLogin = false
@@ -64,7 +68,7 @@ final class CodexAccountStore: ObservableObject {
                     let updated = try await read()
                     guard token == revision else { return }
                     snapshot = updated
-                    error = nil
+                    requiresSignIn = false; error = nil
                     if isAwaitingLogin && updated.connected {
                         isAwaitingLogin = false
                         authWatch?.cancel(); authWatch = nil
@@ -73,7 +77,9 @@ final class CodexAccountStore: ObservableObject {
                 }
             } catch {
                 guard token == revision else { return }
-                // Preserve the last valid snapshot, but make its staleness explicit.
+                // Preserve the snapshot for transient errors. A rejected sign-in
+                // remains actionable even if a subsequent request fails for another reason.
+                if (error as? CodexAgentError) == .signInRequired { requiresSignIn = true }
                 self.error = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription
             }
             if token == revision {
@@ -102,7 +108,7 @@ final class CodexAccountStore: ObservableObject {
                     snapshot = nil
                 }
                 let url = try await login()
-                guard NSWorkspace.shared.open(url) else {
+                guard openLoginURL(url) else {
                     throw CodexAgentError.turnFailed("Could not open the Codex sign-in URL.")
                 }
                 isAwaitingLogin = true
@@ -132,6 +138,7 @@ final class CodexAccountStore: ObservableObject {
             do {
                 try await logout()
                 snapshot = nil
+                requiresSignIn = false
                 message = "Signed out of Companion's Codex integration."
             } catch {
                 self.error = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription

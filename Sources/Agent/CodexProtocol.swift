@@ -7,6 +7,7 @@ enum CodexAgentError: Error, Equatable {
     case invalidResponse
     case responseTooLarge
     case timedOut
+    case signInRequired
     case turnFailed(String)
     case interrupted
     case unexpectedRequest(String)
@@ -19,6 +20,7 @@ enum CodexAgentError: Error, Equatable {
         case .invalidResponse: "Codex returned an invalid response."
         case .responseTooLarge: "Codex returned a response larger than Companion’s 64 MiB message limit."
         case .timedOut: "Codex did not respond in time. Try again."
+        case .signInRequired: "Your Codex session needs a fresh sign-in. Reconnect to ChatGPT in Settings."
         case .turnFailed(let detail): "Codex failed: \(String(detail.prefix(240)))"
         case .interrupted: "Codex response interrupted."
         case .unexpectedRequest: "Codex requested an operation this client does not implement."

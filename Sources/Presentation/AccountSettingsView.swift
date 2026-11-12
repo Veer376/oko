@@ -83,7 +83,9 @@ struct AccountSettingsView: View {
                     Spacer(minLength: 5)
                     statusLabel
                 }
-                if let snapshot = account.snapshot, snapshot.connected {
+                if account.requiresSignIn {
+                    reconnectControls
+                } else if let snapshot = account.snapshot, snapshot.connected {
                     Divider()
                     Text(snapshot.email ?? "Account email unavailable")
                         .font(.system(size: 12)).textSelection(.enabled)
@@ -97,13 +99,15 @@ struct AccountSettingsView: View {
                 } else {
                     description(account.isRefreshing ? "Checking Codex connection…" : "Codex account status has not been loaded.")
                 }
-                HStack {
-                    Button(account.snapshot?.connected == true ? "Manage integration" : "View integration") {
-                        page = .codex
-                        account.refresh()
-                    }.buttonStyle(AccountActionStyle(primary: true))
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(secondary)
+                if !account.requiresSignIn {
+                    HStack {
+                        Button(account.snapshot?.connected == true ? "Manage integration" : "View integration") {
+                            page = .codex
+                            account.refresh()
+                        }.buttonStyle(AccountActionStyle(primary: true))
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(secondary)
+                    }
                 }
             }
             description("API keys and model providers are managed in APIs, not under the Companion account.")
@@ -124,7 +128,9 @@ struct AccountSettingsView: View {
                 Spacer(minLength: 5)
                 statusLabel
             }
-            if let snapshot = account.snapshot, snapshot.connected {
+            if account.requiresSignIn {
+                pane { reconnectControls }
+            } else if let snapshot = account.snapshot, snapshot.connected {
                 heading("ACCOUNT DETAILS")
                 pane {
                     detailRow("Email", snapshot.email ?? "Unavailable")
@@ -191,21 +197,33 @@ struct AccountSettingsView: View {
                         .disabled(account.isRefreshing || account.isChangingAccount)
                 }
             }
-            if account.isRefreshing && account.snapshot == nil {
+            if !account.requiresSignIn && account.isRefreshing && account.snapshot == nil {
                 ProgressView("Reading Codex account…").controlSize(.small)
             }
-            if account.isAwaitingLogin {
+            if !account.requiresSignIn && account.isAwaitingLogin {
                 Label("Waiting for browser sign-in", systemImage: "network")
                     .font(.system(size: 11)).foregroundStyle(secondary)
             }
-            if let error = account.error {
+            if !account.requiresSignIn, let error = account.error {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.error))
                 if account.snapshot != nil {
                     description("Last successful account information is retained above and may be outdated.")
                 }
             }
-            if let message = account.message { description(message) }
+            if !account.requiresSignIn, let message = account.message { description(message) }
+        }
+    }
+
+    @ViewBuilder private var reconnectControls: some View {
+        if account.isChangingAccount {
+            ProgressView("Opening sign-in…").controlSize(.small)
+        } else if account.isAwaitingLogin {
+            description("Finish signing in to ChatGPT in your browser. This page will update automatically.")
+        } else {
+            description(account.error ?? account.message ?? "Sign in to ChatGPT again to restore Codex access.")
+            Button("Reconnect to ChatGPT") { account.signIn() }
+                .buttonStyle(AccountActionStyle(primary: true))
         }
     }
 
@@ -240,14 +258,16 @@ struct AccountSettingsView: View {
         }
     }
     private var statusLabel: some View {
-        let connected = account.snapshot?.connected == true
+        let connected = !account.requiresSignIn && account.snapshot?.connected == true
         let unknown = account.snapshot == nil
+        let signingIn = account.isChangingAccount || account.isAwaitingLogin
+        let tint = account.requiresSignIn && !signingIn ? Color(nsColor: SidePanelTokens.error) : connected ? .green : secondary
         return HStack(spacing: 5) {
-            Circle().fill(connected ? Color.green : secondary).frame(width: 6, height: 6)
-            Text(unknown ? (account.isRefreshing ? "Checking" : "Unknown") :
-                connected ? "Connected" : "Not connected")
+            Circle().fill(tint).frame(width: 6, height: 6)
+            Text(account.requiresSignIn ? (signingIn ? "Signing in…" : "Sign-in required") :
+                 unknown ? (account.isRefreshing ? "Checking" : "Unknown") : connected ? "Connected" : "Not connected")
         }.font(.system(size: 10, weight: .medium))
-            .foregroundStyle(connected ? Color.green : secondary)
+            .foregroundStyle(tint)
     }
     private func quotaBar(_ window: CodexAccountSnapshot.Window) -> some View {
         VStack(alignment: .leading, spacing: 6) {

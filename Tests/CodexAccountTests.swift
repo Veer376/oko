@@ -193,6 +193,48 @@ final class CodexAccountTests: XCTestCase {
     }
 
     @MainActor
+    func testRevokedSignInOffersRecoveryUntilIdentityIsConfirmed() async {
+        let identity = CodexAccountSnapshot(account: .object(["account": .object([
+            "type": .string("chatgpt"), "email": .string("fixture@example.test")
+        ])]), limits: nil, usage: nil)
+        var failure: CodexAgentError? = .signInRequired
+        var browserURL: URL?
+        let url = URL(string: "https://example.test/reconnect")!
+        let store = CodexAccountStore(readIdentity: {
+            if let failure { throw failure }
+            return identity
+        }, read: { identity }, login: { url }, logout: {
+            XCTFail("Reconnecting must not sign out first")
+        }, openLoginURL: { browserURL = $0; return true })
+
+        store.refresh()
+        for _ in 0..<500 where store.isRefreshing { await Task.yield() }
+        XCTAssertNil(store.snapshot)
+        XCTAssertTrue(store.requiresSignIn)
+        failure = .timedOut
+        store.refresh()
+        for _ in 0..<500 where store.isRefreshing { await Task.yield() }
+        XCTAssertTrue(store.requiresSignIn, "A transient failure does not repair the login")
+        store.signIn()
+        for _ in 0..<500 where store.isChangingAccount { await Task.yield() }
+        XCTAssertEqual(browserURL, url)
+        XCTAssertTrue(store.isAwaitingLogin)
+        XCTAssertTrue(store.requiresSignIn, "Opening the browser is not proof of login")
+        failure = nil
+        store.refresh()
+        for _ in 0..<500 where store.isRefreshing { await Task.yield() }
+        XCTAssertEqual(store.snapshot, identity)
+        XCTAssertFalse(store.isAwaitingLogin)
+        XCTAssertFalse(store.requiresSignIn)
+
+        failure = .signInRequired
+        store.refresh()
+        for _ in 0..<500 where store.isRefreshing { await Task.yield() }
+        XCTAssertEqual(store.snapshot, identity, "Keep the last identity while the UI offers recovery")
+        XCTAssertTrue(store.requiresSignIn)
+    }
+
+    @MainActor
     func testAccountStoreKeepsPreviousSnapshotVisibleOnTransientReadError() async {
         var shouldFail = false
         let store = CodexAccountStore(
@@ -214,6 +256,7 @@ final class CodexAccountTests: XCTestCase {
         for _ in 0..<100 where store.isRefreshing { await Task.yield() }
         XCTAssertEqual(store.snapshot?.email, "fixture@example.test")
         XCTAssertNotNil(store.error)
+        XCTAssertFalse(store.requiresSignIn)
     }
 
     func testFreeAccountPreservesThirtyDayWindowWithoutInventingWeeklyLimit() {

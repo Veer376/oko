@@ -970,7 +970,19 @@ actor CodexClient {
                 diagnostics?.content(redactAPI(text), kind: .rpcError, context: context)
             }
             if code == 401 || code == 403 || Self.isAuthenticationFailure(packet.error ?? .null) { invalidatePreparation() }
-            if packet.error != nil { request.waiter.resume(throwing: CodexAgentError.turnFailed(redactAPI(packet.error?["message"].string ?? "Codex rejected a request. Check configuration, account access and conversation history."))) }
+            if let error = packet.error {
+                let message = error["message"].string ?? "Codex rejected a request. Check configuration, account access and conversation history."
+                // Codex wraps a rejected refresh in a generic RPC error. Match its
+                // explicit sign-in guidance rather than treating every RPC failure as auth loss.
+                let detail = message.lowercased()
+                if request.method == .accountRead &&
+                    (detail.contains("refresh_token_invalidated") ||
+                     (detail.contains("access token could not be refreshed") && detail.contains("sign in again"))) {
+                    request.waiter.resume(throwing: CodexAgentError.signInRequired)
+                } else {
+                    request.waiter.resume(throwing: CodexAgentError.turnFailed(redactAPI(message)))
+                }
+            }
             else if let result = packet.result { request.waiter.resume(returning: result) }
             else { request.waiter.resume(throwing: CodexAgentError.invalidResponse) }
             return

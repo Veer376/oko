@@ -127,6 +127,8 @@ Configuration belongs to three places: application-wide defaults in our `config.
 
 Login belongs to Codex's account flow. Companion displays signed-out/signing-in/signed-in states and opens the supported login URL following the user's action. A separate home needs separate authentication; we do not copy the Desktop application's token file. Credentials remain in the selected runtime credential store, outside our conversation metadata. Login persistence and expiry need actual acceptance testing. [Authentication](https://learn.chatgpt.com/docs/auth#credential-storage)
 
+If Codex rejects an account read and explicitly requires a fresh sign-in, Account Settings shows **Sign-in required** and **Reconnect to ChatGPT**. Reconnect opens the existing browser flow and waits for an account read to confirm success. Transient account errors retain the normal refresh path.
+
 Codex owns full persisted thread history. Companion now stores a versioned Codable metadata index in UserDefaults (`companionCodexConversations.v2`): selected record, local/Codex identities, runtime home, workspace and preview/timestamp. Old extra relationship fields are ignored; all indexed chats remain ordinary history. It does not duplicate full transcripts or credentials. The single-record `companionCodexConversation.v1` data migrates without changing its thread/home. Pending submissions and per-chat drafts remain memory-only and are not automatically executed after relaunch.
 
 The existing `companionCodexThread` pointer belongs to the previous home. Switching homes starts a visibly new conversation rather than claiming the old thread migrated. Import/export of old history is separate work. New conversation changes selection; it does not delete history.

@@ -27,6 +27,24 @@ private actor CodexToolGate {
 }
 
 final class CodexClientTests: XCTestCase {
+    func testAccountReadDistinguishesRevokedSignInFromTransientFailure() async throws {
+        for (mode, expected) in [
+            ("revoked-account", CodexAgentError.signInRequired),
+            ("account-read-unavailable", .turnFailed("Your access token could not be refreshed. Network unavailable."))
+        ] {
+            var config = settings()
+            config.arguments.append(mode)
+            let client = CodexClient(settings: config)
+            do {
+                _ = try await client.accountIdentity()
+                XCTFail("Expected account/read to fail")
+            } catch {
+                XCTAssertEqual(error as? CodexAgentError, expected)
+            }
+            await client.close()
+        }
+    }
+
     @MainActor
     func testCodexAccountReadsQuotaUsageAndSignsOutOnlyItsOwnRuntime() async throws {
         let client = CodexClient(settings: settings())

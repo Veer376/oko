@@ -284,7 +284,7 @@ extension CodexAgentError {
         case .serverClosed: .codexClosed
         case .invalidResponse, .responseTooLarge: .codexInvalidResponse
         case .timedOut: .codexTimeout
-        case .turnFailed: .codexFailed
+        case .signInRequired, .turnFailed: .codexFailed
         case .interrupted: .codexInterrupted
         case .unexpectedRequest: .codexForbiddenRequest
         }
