@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Attachment icons — Oko</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="action-icon.css">
+  <link rel="stylesheet" href="attachment-icons.css">
+  <link rel="stylesheet" href="../notch/attachments.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 64px 28px; background: var(--ground); color: var(--ink); font: 14px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { width: min(680px, 100%); margin: auto; }
+    .eyebrow { margin: 0 0 22px; color: var(--mute); font: 10.5px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 0 0 10px; font-size: 27px; letter-spacing: -.035em; font-weight: 500; }
+    .intro { max-width: 410px; margin: 0; color: var(--mute); }
+    .state-table { display: grid; grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: center; margin: 42px 0 26px; }
+    .column { margin: 0 0 12px; color: var(--mute); font-size: 11px; }
+    .kind { color: var(--mute); font-size: 12px; }
+    .sample { min-height: 58px; display: flex; align-items: center; min-width: 0; }
+    .removed { color: var(--mute); font-size: 11.5px; }
+    footer { border-top: 1px solid var(--hair); padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    footer a, footer button { color: var(--mute); font: inherit; font-size: 12px; background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: none; }
+    footer a:hover, footer button:hover { color: var(--ink); }
+    :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+    @media (max-width: 480px) { body { padding: 38px 20px; } .state-table { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); column-gap: 9px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Oko · Signature icons</p>
+    <h1>Attachments, with clear actions.</h1>
+    <p class="intro">Click the icon or name to preview.<br>The × is always there when you want to remove it.</p>
+    <section class="state-table" aria-label="Attachment icon states" id="states"></section>
+    <footer>
+      <a href="../notch/?scene=context#product">See it in the notch →</a>
+      <button type="button" id="reset">Reset examples</button>
+    </footer>
+  </main>
+  <script type="module">
+    import { attachmentPill, createAttachmentPreview } from '../notch/attachments.js';
+    import { EXAMPLE_ATTACHMENTS } from '../notch/scenes.js';
+    const table = document.getElementById('states');
+    const preview = createAttachmentPreview();
+    function render() {
+      table.replaceChildren();
+      for (const label of ['Type', 'Rest · try hovering', 'Preview hover / focus']) {
+        const heading = document.createElement('p'); heading.className = 'column'; heading.textContent = label; table.append(heading);
+      }
+      for (const kind of ['file', 'image', 'screenshot']) {
+        const item = EXAMPLE_ATTACHMENTS.find(item => item.kind === kind);
+        const label = document.createElement('span'); label.className = 'kind'; label.textContent = kind[0].toUpperCase() + kind.slice(1); table.append(label);
+        const cells = [];
+        const remove = () => cells.forEach(cell => { const note = document.createElement('span'); note.className = 'removed'; note.textContent = 'Removed'; cell.replaceChildren(note); });
+        for (const state of ['rest', 'hover']) {
+          const cell = document.createElement('div'); cell.className = 'sample';
+          const pill = attachmentPill(item, { onPreview: () => preview.open(item), onRemove: remove });
+          if (state === 'hover') pill.querySelector('[data-attachment-preview]').dataset.iconPose = 'hover';
+          cell.append(pill); cells.push(cell); table.append(cell);
+        }
+      }
+    }
+    document.getElementById('reset').addEventListener('click', render);
+    render();
+  </script>
+</body>
+</html>

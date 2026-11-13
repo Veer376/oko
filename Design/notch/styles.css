@@ -231,10 +231,13 @@ button:hover .i[data-i="settings"] .a:last-of-type { translate: 3.2px 0; }
 .island__commands .command small { font: 11.5px var(--mono); }
 .command[aria-selected="true"] { background: var(--wash); color: var(--ink); }
 .command--none { color: var(--faint); }
-.island__composer { display: flex; align-items: center; gap: 2px; height: 38px; margin: 0 8px 8px; padding: 0 5px 0 8px; border-radius: 13px; background: rgb(var(--ink-rgb) / 0.08); }
+.island__composer { margin: 0 8px 8px; border-radius: 13px; background: var(--wash); display: flex; flex-direction: column; }
+.island__compose-row { display: flex; align-items: center; gap: 2px; height: 38px; padding: 0 5px 0 8px; }
 .island__composer input { flex: 1; min-width: 0; height: 100%; padding: 0 6px; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-stretch: inherit; font-size: 13px; }
 .island__composer input::placeholder { color: var(--faint); }
 .island__composer .composer__primary { width: 26px; height: 26px; margin-left: 2px; border-radius: 9px; }
+
+.island__composer .attachments { margin: 6px 12px 0; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .hello { padding: 10px 4px 8px; font-size: 19px; font-weight: 500; letter-spacing: -0.015em; }
@@ -375,13 +378,7 @@ button:hover .i[data-i="settings"] .a:last-of-type { translate: 3.2px 0; }
 .composer__primary--stop { background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); }
 .composer__primary--force { background: rgb(255 106 106 / 0.16); color: var(--bad); }
 @keyframes pop { from { scale: 0; } }
-.composer__caps { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 2px 4px; }
-.cap { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 4px 0 10px; border: 1px solid var(--hair); border-radius: 15px; font-size: 12.5px; }
-.cap b { font-weight: 550; }
-.cap small { font-size: 11.5px; color: var(--faint); }
-.cap__remove { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: var(--faint); transition: background 0.18s var(--out), color 0.18s var(--out); }
-.cap__remove:hover { background: var(--wash); color: var(--ink); }
-.cap__remove .i { width: 10px; height: 10px; }
+.composer > .attachments { padding: 2px 2px 4px; }
 /* Commands float over the conversation, so they are glass. */
 .pane__menu { position: absolute; inset: auto 10px 98px; z-index: 3; display: grid; gap: 1px; padding: 5px; border: 1px solid var(--hair); border-radius: 14px; background: rgb(44 44 48 / 0.6); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 16px 40px rgb(0 0 0 / 0.5); animation: rise 0.3s var(--out); }
 .pane__menu[hidden] { display: none; }

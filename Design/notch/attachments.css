@@ -1,0 +1,25 @@
+.attachments { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+.attachments[hidden] { display: none; }
+.attachment-pill { display: inline-flex; align-items: center; gap: 1px; max-width: 100%; min-width: 0; color: var(--mute, #aaa9a6); font-size: 11.5px; line-height: 1.4; }
+.attachment-pill__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-pill button { height: 24px; color: inherit; font: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; transition: color 160ms ease-out, background 160ms ease-out; }
+.attachment-pill__preview { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 0 4px; }
+.attachment-pill__remove { flex: none; display: grid; place-items: center; width: 24px; padding: 0; }
+.attachment-pill__remove svg, .attachment-preview header button svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms ease-out; }
+.attachment-pill button:hover, .attachment-pill button:focus-visible { background: var(--wash, rgb(244 243 238 / 0.08)); color: var(--ink, #f4f3ee); }
+.attachment-pill button:focus-visible { outline: 1.5px solid var(--ink, #f4f3ee); outline-offset: 1px; }
+.attachment-pill button:active { background: rgb(244 243 238 / 0.12); }
+.attachment-pill__remove:hover svg { transform: scale(1.08); }
+.attachment-pill__remove:active svg { transform: scale(0.92); }
+
+.attachment-preview { width: min(560px, calc(100vw - 36px)); max-height: calc(100dvh - 48px); padding: 14px; overflow: auto; color: var(--ink, #f4f3ee); background: #171719; border: 1px solid var(--hair, #333); border-radius: 16px; box-shadow: 0 20px 70px rgb(0 0 0 / .5); }
+.attachment-preview::backdrop { background: rgb(0 0 0 / .46); }
+.attachment-preview header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.attachment-preview h2 { flex: 1; min-width: 0; margin: 0; font: 500 13px Geist, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-preview header button { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 0; border-radius: 7px; color: var(--ink, #f4f3ee); background: var(--wash, #29292b); cursor: pointer; }
+.attachment-preview header button:focus-visible { outline: 1.5px solid var(--ink, #f4f3ee); outline-offset: 2px; }
+.attachment-preview img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 142px); object-fit: contain; border-radius: 7px; }
+.attachment-preview pre { margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink, #f4f3ee); font: 12px/1.7 "Geist Mono", ui-monospace, monospace; }
+@media (prefers-reduced-motion: reduce) {
+  .attachment-pill button, .attachment-pill__remove svg { transition: none !important; transform: none !important; }
+}

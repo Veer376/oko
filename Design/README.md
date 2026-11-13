@@ -8,7 +8,7 @@ Start with the [signature contract](SIGNATURE.md). This directory owns the inter
 | [notch/](notch/README.md) | Notch and panel states, control motion, and the glass study. |
 | [brand/](brand/README.md) | Eyes and wordmark, hello animation, app-icon studies, and static web marks. |
 | [eyes/](eyes/README.md) | Eye animation engine and parity fixture generator. |
-| [icons/](icons/README.md) | Icon artwork, motion definitions, and generated CSS. |
+| [icons/](icons/README.md) | Icon artwork, motion definitions, generated CSS, and the attachment action-icon study. |
 | [kit/](kit/README.md) | Portable exports and replay fixtures for other platforms. |
 
 Run the `design` configuration in `.claude/launch.json` or run this from the repository root:

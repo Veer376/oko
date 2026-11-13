@@ -3,6 +3,7 @@ import { mountIsland } from './island.js';
 import { mountPanel } from './panel.js';
 import { SCENES, GROUPS, EYE_SCENE } from './scenes.js';
 import { icon, ICON_NAMES } from '../icons/icons.js';
+import { createAttachmentPreview } from './attachments.js';
 
 const NOTES = {
   idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',
@@ -47,7 +48,7 @@ function save(value, key = STORE) { try { localStorage.setItem(key, JSON.stringi
 const tokenNumber = (text, fallback) => (text.trim() === '' || !Number.isFinite(Number(text)) ? fallback : Number(text));
 const style = getComputedStyle(document.documentElement);
 const TOKEN_GEOMETRY = Object.fromEntries(Object.keys(DEFAULT_GEOMETRY).map((key) => [key, tokenNumber(style.getPropertyValue(`--eye-${key}`), DEFAULT_GEOMETRY[key])]));
-let island, pane, scene = null;
+let island, pane, scene = null, draftAttachments = [];
 const eyes = new Eyes({ geometry: { ...TOKEN_GEOMETRY, ...saved() }, variant: saved(VARIANTS), onState: showState,
   onGesture(name) { markOption(name); if (name && scene?.follows) { island?.setTool(name); pane?.setTool(name); } } });
 Object.assign(eyes.idleLid, saved(IDLE_LID));
@@ -62,7 +63,18 @@ eyes.addView($('island-eyes'), { optical: 'micro' });
 const paneMark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 paneMark.setAttribute('class', 'eyes'); paneMark.setAttribute('viewBox', '-125 -92 250 184'); paneMark.setAttribute('aria-hidden', 'true');
 eyes.addView(paneMark);
-const host = { go: (key) => setScene(key), mark: paneMark };
+const attachmentPreview = createAttachmentPreview();
+function setAttachments(items) {
+  draftAttachments = items;
+  island?.setAttachments(items); pane?.setAttachments(items);
+}
+const host = {
+  go: (key) => setScene(key), mark: paneMark,
+  removeAttachment: id => setAttachments(draftAttachments.filter(item => item.id !== id)),
+  addAttachment: item => { if (!draftAttachments.some(existing => existing.id === item.id)) setAttachments([...draftAttachments, item]); },
+  clearAttachments: () => setAttachments([]),
+  previewAttachment: id => { const item = draftAttachments.find(item => item.id === id); if (item) attachmentPreview.open(item); },
+};
 island = mountIsland(eyes, $('island'), host);
 pane = mountPanel($('pane'), host);
 
@@ -101,16 +113,19 @@ const map = $('map'), sceneButtons = {};
 let live = [], lastWord = 0, tour = 0;
 const TOUR = [['rest', 900], ['preparing', 600], ['listening', 3600], ['sending', 1000], ['working', 2000], ['tool', 5200], ['speaking', 4600], ['done', 0]];
 function setScene(key, touring = false) {
-  if (!SCENES[key]) return;
+  if (!Object.hasOwn(SCENES, key)) return;
   if (!touring) clearTimeout(tour);
+  attachmentPreview.close();
   scene = SCENES[key];
   island.render(scene.island, { touring }); pane.render(scene.panel);
+  setAttachments(scene.attachments ?? []);
   for (const [k, b] of Object.entries(sceneButtons)) b.setAttribute('aria-pressed', String(k === key));
   $('scene-name').textContent = scene.label; $('scene-note').textContent = scene.note;
   // A message already half-said keeps its place; progress lives on the element.
   live = [...document.querySelectorAll('[data-live]')];
   lastWord = performance.now() + 250;
   eyes.setState(scene.eyes);
+  if (key === 'context') island.open();
 }
 function playTour(step = 0) {
   clearTimeout(tour);
@@ -259,7 +274,8 @@ setInterval(() => {
   favicon.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-85 -85 170 170"><rect x="-85" y="-85" width="170" height="170" rx="40"/>${marks}</svg>`);
 }, 180);
 
-setScene('rest');
+const initialScene = new URLSearchParams(location.search).get('scene');
+setScene(Object.hasOwn(SCENES, initialScene) ? initialScene : 'rest');
 window.island = island; window.setScene = setScene; // review handles: island.open(); setScene('access')
 window.eyes = eyes; // review handle: eyes.paused = true; eyes.setState('failing'); eyes.advance(0.3)
 eyes.start();

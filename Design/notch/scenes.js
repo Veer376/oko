@@ -17,6 +17,13 @@ export const FOLLOW_UP = 'Leave the screenshots where they are.';
 export const ANSWER = '<p>Done. I moved <strong>14 files</strong> into three folders:</p><ul><li>Images: 6</li><li>Invoices: 5</li><li>Installers: 3</li></ul><p>Two looked unfinished, so I left them where they were: <code>draft-v3.key</code> and <code>notes.txt</code>. Nothing was deleted.</p>';
 export const PARTIAL = '<p>I moved <strong>6 images</strong> into Images and was starting on the invoices when you stopped me. Nothing else has been touched.</p>';
 
+// Explicit user attachments. Context captured for the agent is not a row item.
+export const EXAMPLE_ATTACHMENTS = [
+  { id: 'screenshot', kind: 'screenshot', name: 'Screenshot.png', previewImage: new URL('./fixtures/screenshot.svg', import.meta.url).href, previewDescription: 'Sample Xcode window showing a build error.' },
+  { id: 'image', kind: 'image', name: 'reference.png', previewImage: new URL('./fixtures/reference.svg', import.meta.url).href, previewDescription: 'Sample interface reference showing two window layouts.' },
+  { id: 'file', kind: 'file', name: 'build.log', previewText: "Build target OkoDemo\nCompile StatusView.swift\n\nStatusView.swift:5:14\nerror: Cannot find 'status' in scope\n\n    Text(status)\n         ^~~~~~\n\nBuild failed — 1 error" },
+];
+
 // In the app the running tool picks the gesture; on the page the gesture picks a tool.
 export const TOOLS = {
   read: ['file', 'Reading', 'Downloads · 214 items'],
@@ -172,9 +179,10 @@ export const SCENES = {
   },
   context: {
     group: 'type', label: 'Attachments', eyes: 'idle',
-    note: 'Everything attached is one kind of capsule: window context, images, files, skills. Send waits, disabled, while context is still being prepared.',
-    island: { mode: 'rest', blocks: [['hello']] },
-    panel: { blocks: [['empty']], composer: { text: 'What is this error about?', primary: 'wait', capsules: [['window', 'Xcode', 'Window context'], ['image', 'Screenshot.png', 'Image'], ['file', 'build.log', 'Preparing…']] } },
+    note: 'Click the icon or filename to preview. The visible × removes the attachment and keeps the draft. /screenshot adds a sample screenshot. Background context stays out of this row.',
+    attachments: EXAMPLE_ATTACHMENTS,
+    island: { mode: 'rest', blocks: [['say', 'My build failed.'], ['answer', '<p>Can you show me the error?</p>']], draft: 'What is this error about?' },
+    panel: { blocks: [['say', 'My build failed.'], ['answer', '<p>Can you show me the error?</p>']], composer: { text: 'What is this error about?' } },
   },
   commands: {
     group: 'type', label: 'Commands', eyes: 'idle',

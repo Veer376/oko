@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340">
+  <rect width="760" height="340" fill="#1f2026"/>
+  <path d="M0 0h760v44H0z" fill="#303137"/>
+  <circle cx="18" cy="22" r="5" fill="#ff605c"/><circle cx="34" cy="22" r="5" fill="#ffbd44"/><circle cx="50" cy="22" r="5" fill="#00ca4e"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="83" y="28" font-size="15" fill="#e5e5e9">OkoDemo</text>
+    <rect x="307" y="8" width="146" height="28" rx="6" fill="#232428"/>
+    <text x="330" y="27" font-size="14" fill="#ffaeb5">Build failed</text>
+    <path d="M0 44h160v296H0z" fill="#282930"/>
+    <rect x="8" y="97" width="144" height="29" rx="5" fill="#363c4e"/>
+    <text x="17" y="75" font-size="13" fill="#a2a5b1">OkoDemo</text>
+    <text x="22" y="117" font-size="14" fill="#ececf1">StatusView.swift</text>
+    <text x="22" y="151" font-size="14" fill="#a2a5b1">Assets</text>
+    <text x="181" y="70" font-size="14" fill="#a2a5b1">OkoDemo  ›  StatusView.swift</text>
+  </g>
+  <path d="M160 44v296M160 85h600" stroke="#3b3c44"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17">
+    <g fill="#818591" text-anchor="end"><text x="193" y="118">1</text><text x="193" y="166">3</text><text x="193" y="198">4</text><text x="193" y="230">5</text><text x="193" y="293">6</text><text x="193" y="325">7</text></g>
+    <g fill="#e5e6ef">
+      <text x="214" y="118"><tspan fill="#e99ec5">import</tspan> SwiftUI</text>
+      <text x="214" y="166"><tspan fill="#e99ec5">struct</tspan> <tspan fill="#97d6df">StatusView</tspan>: View {</text>
+      <text x="254" y="198"><tspan fill="#e99ec5">var</tspan> body: <tspan fill="#e99ec5">some</tspan> View {</text>
+      <rect x="284" y="211" width="151" height="26" rx="4" fill="#493039"/>
+      <text x="294" y="230"><tspan fill="#97d6df">Text</tspan>(status)</text>
+      <text x="254" y="293">}</text><text x="214" y="325">}</text>
+    </g>
+    <text x="294" y="260" font-size="15" fill="#ffabb8">Cannot find 'status' in scope</text>
+  </g>
+</svg>

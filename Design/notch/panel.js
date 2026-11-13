@@ -4,6 +4,7 @@
 // the editor above one action row whose primary button changes meaning.
 import { icon } from '../icons/icons.js';
 import { reconcile, h, button, toolRow } from './blocks.js';
+import { mountAttachments } from './attachments.js';
 
 const PRIMARY = {
   send: ['send', 'Send message', 'composer__primary'],
@@ -25,14 +26,13 @@ export function mountPanel(root, host) {
   root.append(bar, scroll, menu, composer, veil);
 
   const ctx = { surface: 'panel', go: host.go, tool: null, mark: host.mark };
+  let refreshPrimary = () => {};
+  const attachments = mountAttachments({
+    onPreview: host.previewAttachment,
+    onRemove: id => { host.removeAttachment(id); composer.querySelector('input')?.focus({ preventScroll: true }); },
+  });
 
-  function compose({ mode, text = '', live = false, pending = false, primary, capsules = [], menu: commands } = {}) {
-    const caps = h('div', 'composer__caps');
-    for (const [name, label, meta] of capsules) {
-      const cap = h('span', 'cap', `${icon(name)}<b>${label}</b><small>${meta}</small>`);
-      cap.append(button('cap__remove', `Remove ${label}`, icon('close')));
-      caps.append(cap);
-    }
+  function compose({ mode, text = '', live = false, pending = false, primary, menu: commands } = {}) {
     const dictating = mode === 'dictate';
     const field = dictating ? h('p', 'composer__field composer__field--voice') : h('input', 'composer__field');
     if (dictating) { if (live) field.dataset.live = text; else field.textContent = text; }
@@ -53,13 +53,14 @@ export function mountPanel(root, host) {
       slot.append(b);
     };
     const settle = () => {
-      const has = !dictating && field.value.trim() !== '';
+      const has = !dictating && (field.value.trim() !== '' || attachments.count > 0);
       setPrimary(primary === 'stop' ? (has ? 'steer' : 'stop') : primary === 'force' || primary === 'wait' ? primary : has ? 'send' : null);
     };
     if (!dictating) field.addEventListener('input', settle);
+    refreshPrimary = settle;
     settle();
     row.append(attach, h('span', 'pane__gap'), voice, slot);
-    composer.replaceChildren(...(capsules.length ? [caps] : []), field, row);
+    composer.replaceChildren(attachments.element, field, row);
     composer.toggleAttribute('data-voice', dictating);
 
     menu.hidden = !commands;
@@ -67,6 +68,7 @@ export function mountPanel(root, host) {
   }
 
   return {
+    setAttachments(items) { attachments.render(items); refreshPrimary(); },
     render(scene) {
       ctx.tool = null;
       root.toggleAttribute('data-hidden', Boolean(scene.hidden));

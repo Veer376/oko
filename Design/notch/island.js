@@ -12,7 +12,9 @@
 //     Copy and Speak are commands, not buttons under each answer.
 import { icon } from '../icons/icons.js';
 import { reconcile, h, button, toolRow } from './blocks.js';
-import { TOOLS } from './scenes.js';
+import { TOOLS, EXAMPLE_ATTACHMENTS } from './scenes.js';
+import { mountAttachments } from './attachments.js';
+import { screenshotIcon } from '../icons/attachment-icons.js';
 
 const DWELL = 150, GRACE = 220; // hover intent and exit grace, as in the app
 const PRIMARY = { send: ['send', 'Send'], steer: ['send', 'Steer current request'], stop: ['stop', 'Stop'], force: ['stop', 'Force stop'] };
@@ -24,6 +26,7 @@ const COMMANDS = [
   ['speak', 'Speak last answer', 'speak', 'speaking'],
   ['stop', 'Stop', 'stop', 'interrupted'],
   ['window', 'Add window context', 'context'],
+  ['screenshot', 'Attach a screenshot', 'screenshot'],
   ['history', 'History', 'history'],
   ['hide', 'Open the panel', 'panel'],
   ['settings', 'Settings', 'settings'],
@@ -38,9 +41,16 @@ export function mountIsland(eyes, root, host) {
   const thread = h('div', 'island__thread'), turns = h('div', 'island__turns');
   const commands = h('div', 'island__commands'); commands.hidden = true; commands.setAttribute('role', 'listbox');
   const composer = h('div', 'island__composer');
+  const row = h('div', 'island__compose-row');
   const field = h('input'); field.type = 'text'; field.placeholder = 'Ask, or type / for commands'; field.setAttribute('aria-label', 'Message'); field.autocomplete = 'off'; field.spellcheck = false;
   const slot = h('span', 'composer__slot');
-  thread.append(turns); composer.append(field, slot); content.append(thread, commands, composer);
+
+  const attachments = mountAttachments({
+    onPreview: host.previewAttachment,
+    onRemove: id => { host.removeAttachment(id); field.focus({ preventScroll: true }); },
+  });
+  thread.append(turns); row.append(field, slot); composer.append(attachments.element, row); content.append(thread, commands, composer);
+  body.inert = true;
 
   let open = false, pinned = false, inside = false, hold = false, timer = 0, scene = null;
   let held = 0, atBottom = true, commanding = false, selected = 0;
@@ -57,9 +67,15 @@ export function mountIsland(eyes, root, host) {
     content.style.marginTop = `${held - natural}px`;
     body.style.height = `${held}px`;
   }
-  function setOpen(next) { if (open !== next) { open = next; layout(); if (open) stick(true); } }
-  function stick(force = false) { if (force || atBottom) { thread.scrollTop = thread.scrollHeight; atBottom = true; } }
-  thread.addEventListener('scroll', () => { atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24; });
+  function setOpen(next) {
+    if (open === next) return;
+    open = next;
+    body.inert = !open;
+    layout();
+    if (open) stick(true);
+  }
+  function stick(force = false) { if (!thread.hidden && (force || atBottom)) { thread.scrollTop = thread.scrollHeight; atBottom = true; } }
+  thread.addEventListener('scroll', () => { if (!thread.hidden) atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 24; });
 
   // The right shoulder carries one fact: real level, a wait, or the current tool.
   function setGlyph(name) {
@@ -72,7 +88,16 @@ export function mountIsland(eyes, root, host) {
     glyph.append(next);
   }
 
-  // --- composer: one line, one primary action --------------------------------
+  // --- composer: explicit attachments share the panel's row and owner --------
+  function showReader() {
+    thread.hidden = commanding;
+    commands.hidden = !commanding;
+  }
+  function submitDraft() {
+    field.value = ''; host.clearAttachments(); settle(); layout();
+    field.focus({ preventScroll: true });
+  }
+
   function setPrimary(kind) {
     if (slot.firstElementChild?.dataset.kind === (kind ?? '')) return;
     slot.replaceChildren();
@@ -81,12 +106,12 @@ export function mountIsland(eyes, root, host) {
     const b = button(`composer__primary${kind === 'stop' ? ' composer__primary--stop' : kind === 'force' ? ' composer__primary--force' : ''}`, label, icon(name));
     b.dataset.kind = kind;
     b.addEventListener('click', () => {
-      if (kind === 'stop') host.go('stopping'); else if (kind === 'force') host.go('interrupted'); else { field.value = ''; settle(); }
+      if (kind === 'stop') host.go('stopping'); else if (kind === 'force') host.go('interrupted'); else submitDraft();
     });
     slot.append(b);
   }
   function settle() {
-    const has = !commanding && field.value.trim() !== '', base = scene?.primary;
+    const has = !commanding && (field.value.trim() !== '' || attachments.count > 0), base = scene?.primary;
     setPrimary(base === 'force' ? 'force' : base === 'stop' ? (has ? 'steer' : 'stop') : has ? 'send' : null);
   }
 
@@ -102,7 +127,7 @@ export function mountIsland(eyes, root, host) {
     selected = Math.max(0, Math.min(selected, list.length - 1));
     commands.replaceChildren(...(list.length ? list.map((command, index) => {
       const [name, label, word] = command;
-      const row = h('button', 'command', `${icon(name)}<span>${label}</span><small>/${word}</small>`);
+      const row = h('button', 'command', `${name === 'screenshot' ? screenshotIcon() : icon(name)}<span>${label}</span><small>/${word}</small>`);
       row.type = 'button'; row.setAttribute('role', 'option'); row.setAttribute('aria-selected', String(index === selected));
       row.addEventListener('pointerenter', () => { selected = index; for (const [i, r] of [...commands.children].entries()) r.setAttribute('aria-selected', String(i === index)); });
       row.addEventListener('click', () => run(command));
@@ -114,7 +139,7 @@ export function mountIsland(eyes, root, host) {
     if (on !== commanding) {
       // The list takes exactly the room the thread had, and scrolls inside it.
       if (on) commands.style.height = `${thread.offsetHeight}px`;
-      commanding = on; selected = 0; commands.hidden = !on; thread.hidden = on;
+      commanding = on; selected = 0; showReader();
     }
     if (on) drawCommands(); else stick(true);
     settle(); layout();
@@ -123,13 +148,18 @@ export function mountIsland(eyes, root, host) {
   function run([, label, word, next]) {
     field.value = ''; setCommands(false);
     if (word === 'copy') { const last = [...turns.querySelectorAll('.response .answer')].at(-1); if (last) navigator.clipboard?.writeText(last.innerText.trim()).catch(() => {}); say(last ? 'Copied the last answer' : 'Nothing to copy yet'); }
+    else if (word === 'context') { field.focus({ preventScroll: true }); } // Background context has no attachment entry.
+    else if (word === 'screenshot') { host.addAttachment(EXAMPLE_ATTACHMENTS[0]); field.focus({ preventScroll: true }); }
     else if (next) host.go(next);
     else say(`${label}: opens in the panel`);
   }
   field.addEventListener('input', () => setCommands(field.value.startsWith('/')));
   field.addEventListener('keydown', (event) => {
     if (commanding && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) { selected += event.key === 'ArrowDown' ? 1 : -1; drawCommands(); event.preventDefault(); }
-    else if (event.key === 'Enter') { const list = matches(); if (commanding) { if (list[selected]) run(list[selected]); } else { field.value = ''; settle(); } }
+    else if (event.key === 'Enter') {
+      if (commanding) { const command = matches()[selected]; if (command) run(command); }
+      else if (['send', 'steer'].includes(slot.firstElementChild?.dataset.kind)) submitDraft();
+    }
     else if (event.key === 'Escape' && (commanding || field.value)) { field.value = ''; setCommands(false); event.stopPropagation(); }
   });
 
@@ -163,11 +193,15 @@ export function mountIsland(eyes, root, host) {
   const toggle = () => { pinned = !open || !pinned; setOpen(pinned); };
   root.querySelector('.island__camera').addEventListener('click', toggle);
   mark.addEventListener('click', () => { eyes.poke(); toggle(); });
-  root.addEventListener('keydown', (event) => { if (event.key === 'Escape') { pinned = false; setOpen(false); } });
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    pinned = false; setOpen(false);
+  });
   new ResizeObserver(() => { if (open) { stick(); layout(); } }).observe(turns);
 
   return {
     render,
+    setAttachments(items) { attachments.render(items); settle(); layout(); },
     /// The tool in use changed (scenes that follow the eyes' working gestures).
     setTool(key) {
       const current = turns.querySelector('.tool');

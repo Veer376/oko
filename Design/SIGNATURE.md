@@ -162,6 +162,8 @@ Hover poses acknowledge the control; live sequences run while the action is happ
 
 Radios and signals use the eye's own shape: a small tilted pill, outlined until chosen, amber when it needs you, red when it failed.
 
+Attachment study (not yet native): [the reusable pills](icons/attachments.html) keep a file, image, or screenshot glyph beside the filename, with an always-visible ×. Hover moves the glyph's acting parts without changing its meaning. Icon + name previews; × removes. The separate `ActionIcon` identity/action class remains available, but is not used to hide removal in an attachment's type icon.
+
 ## 8. Feedback
 
 Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% scale on press, a 1.5 px ink focus ring. Solid buttons are ink on black with a soft ring on hover. Controls appear when they are needed (the send button springs in when there is text; variation chips arrive with their state).

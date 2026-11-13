@@ -1,0 +1,25 @@
+.attachment-icon { display: inline-flex; flex: none; width: 16px; height: 16px; }
+.attachment-icon svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.attachment-icon .a { fill: currentColor; stroke: none; }
+.attachment-icon .a.l { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.attachment-icon .i > * { transform-box: view-box; transform-origin: 8px 8px; transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-attachment-preview] { --attachment-hover: 0; }
+@media (hover: hover) {
+  [data-attachment-preview]:hover { --attachment-hover: 1; }
+}
+[data-attachment-preview]:focus-visible, [data-icon-pose="hover"] { --attachment-hover: 1; }
+
+/* Read the page: the first line draws in while the second reaches outward. */
+.attachment-icon[data-kind="file"] .a:nth-child(2) { transform-origin: 5.4px 8.4px; transform: scaleX(calc(1 - var(--attachment-hover, 0) * 0.2)); }
+.attachment-icon[data-kind="file"] .a:nth-child(3) { transform-origin: 5.4px 10.8px; transform: scaleX(calc(1 + var(--attachment-hover, 0) * 0.25)); }
+/* The image stays framed while its point of light lifts. */
+.attachment-icon[data-kind="image"] .a { transform: translateY(calc(var(--attachment-hover, 0) * -1.2px)); }
+/* The capture frame focuses inward; its solid mark closes slightly. */
+.attachment-icon .capture-corner--tl { transform: translate(calc(var(--attachment-hover, 0) * 0.65px), calc(var(--attachment-hover, 0) * 0.65px)); }
+.attachment-icon .capture-corner--tr { transform: translate(calc(var(--attachment-hover, 0) * -0.65px), calc(var(--attachment-hover, 0) * 0.65px)); }
+.attachment-icon .capture-corner--br { transform: translate(calc(var(--attachment-hover, 0) * -0.65px), calc(var(--attachment-hover, 0) * -0.65px)); }
+.attachment-icon .capture-corner--bl { transform: translate(calc(var(--attachment-hover, 0) * 0.65px), calc(var(--attachment-hover, 0) * -0.65px)); }
+.attachment-icon .capture-mark { transform: scaleY(calc(1 - var(--attachment-hover, 0) * 0.22)); }
+@media (prefers-reduced-motion: reduce) {
+  .attachment-icon .i > * { transition: none !important; transform: none !important; }
+}
