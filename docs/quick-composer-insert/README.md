@@ -36,7 +36,8 @@ Thanks for the notes…
   1. The composer still exists.
   2. It still matches the captured description and is editable.
   3. The selection or text is unchanged since capture.
-- **Refuses safely.** If a check fails, nothing is inserted. The host shows the draft with a Copy button.
+- **Refuses safely.** If a check fails, nothing is inserted. The host shows the draft with a Copy button and records the reason.
+- **Picks the method by app.** Native fields are written through the kept handle. Web composers are pasted into, with the paste sent to that app's process and the clipboard restored. A web composer must still be in front and focused.
 - **Runs a block once.** A block runs live, when it closes, from the final message of the current turn. It never runs from history. Only the first `insert_here` in a turn runs.
 - **Hides the block** from the timeline and from speech as soon as the fence opens.
 - **Reports the outcome itself** ("Inserted in Gmail" or "Couldn't insert").
@@ -105,7 +106,10 @@ HeyClicky's drawing program is for marks on the user's screen timed to speech. B
 
 - **`target_id`.** The host issues a short id per captured field and the agent passes it back. Try it when a turn can have more than one possible field, or if logs show the wrong-composer case happening.
 - **In-app controls.** Float the same buttons beside the composer instead of in the notch. The work is following window moves, scrolling, spaces and focus without taking focus.
-- **Walk-away insertion in web composers.** Insert after the user has moved to another window.
+- **Background insertion in web composers.** V1 needs a web composer in front and focused. Test whether a paste sent to the browser's process lands while the browser is in the background, and what Chrome does with it.
+- **Retry and queued insert.** When an insert fails because the composer is not focused, the host keeps the text. A host-run Retry button brings the app forward and inserts the same text, or the insert is queued and runs as soon as the user returns to that composer. No model turn is needed.
+- **Send to the page, not just the browser.** Once a browser extension exists, insert into the exact page and field through it.
+- **Move to a tool call if failures grow.** If the V1 failure log shows inserts failing often, give the agent the result so it can react. This does not make the insert itself more reliable.
 
 ## Open, not decided
 
