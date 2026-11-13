@@ -1,0 +1,45 @@
+[
+  {
+    "inputPhase" : "preparing",
+    "microphoneActive" : false,
+    "presentation" : "compact"
+  },
+  {
+    "inputPhase" : "preparing",
+    "liveKind" : "listening",
+    "liveTitle" : "Listening",
+    "microphoneActive" : true,
+    "presentation" : "compact"
+  },
+  {
+    "inputPhase" : "listening",
+    "liveKind" : "listening",
+    "liveTitle" : "Listening",
+    "microphoneActive" : true,
+    "presentation" : "compact"
+  },
+  {
+    "inputPhase" : "transcribing",
+    "microphoneActive" : false,
+    "presentation" : "compact"
+  },
+  {
+    "inputPhase" : "idle",
+    "microphoneActive" : false,
+    "presentation" : "compact"
+  },
+  {
+    "inputPhase" : "connecting",
+    "liveKind" : "working",
+    "liveTitle" : "Connecting",
+    "microphoneActive" : false,
+    "presentation" : "compact"
+  },
+  {
+    "inputPhase" : "preparingSpeech",
+    "liveKind" : "working",
+    "liveTitle" : "Preparing speech",
+    "microphoneActive" : false,
+    "presentation" : "compact"
+  }
+]

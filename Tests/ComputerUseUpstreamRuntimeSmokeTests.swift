@@ -1,10 +1,10 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Opt-in signed Driver observation through the production Swift host lane.
 /// The caller owns a running disposable fixture; this test never launches or
-/// changes it and does not replace the installed Companion configuration.
+/// changes it and does not replace the installed Oko configuration.
 @MainActor
 final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
     /// Production Swift host lane + real evaluator only. No native or browser
@@ -75,7 +75,7 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
             throw XCTSkip("Set COMPANION_UPSTREAM_NATIVE_E2E=1 after authorizing the signed native fixture trial")
         }
         let node = try XCTUnwrap(env["COMPANION_CUA_TEST_NODE"], "Supply the explicit Node executable")
-        let server = try XCTUnwrap(env["COMPANION_CUA_TEST_SERVER"], "Supply the built Companion MCP server")
+        let server = try XCTUnwrap(env["COMPANION_CUA_TEST_SERVER"], "Supply the built Oko MCP server")
         let socket = try XCTUnwrap(env["COMPANION_CUA_UPSTREAM_SOCKET"], "Supply the dedicated envelope-enabled Driver socket")
         guard socket.hasPrefix("/") else { throw ComputerUseFailure.invalidResponse }
         let pid = try XCTUnwrap(env["COMPANION_UPSTREAM_FIXTURE_PID"].flatMap(Int.init))

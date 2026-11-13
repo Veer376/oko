@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only qualification check for a Companion Computer Use runtime profile.
+"""Read-only qualification check for a Oko Computer Use runtime profile.
 
 This checks *provenance*, not whether a GUI action succeeded. A successful
 release gate is meaningful only when --expected-release comes from a separately

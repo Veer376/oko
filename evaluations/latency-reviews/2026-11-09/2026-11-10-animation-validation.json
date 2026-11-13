@@ -1,0 +1,44 @@
+{
+  "baseCommit": "12b9d68",
+  "animationDurationScale": 0.4,
+  "configuredMilliseconds": {
+    "notchShape": 192,
+    "notchShell": 160,
+    "readerExpansion": 128,
+    "feedback": 64,
+    "toolGlyph": 136,
+    "nativeFade": 60
+  },
+  "measuredSignedApplicationLatency": false,
+  "signedApplicationRelaunched": false,
+  "preparingIndicatorAdded": false,
+  "checks": {
+    "MVCIsland": {
+      "executed": 51,
+      "skipped": 1,
+      "failures": 0
+    },
+    "DynamicNotchKit": {
+      "executed": 8,
+      "skipped": 0,
+      "failures": 0
+    },
+    "SwiftIntegration": {
+      "executed": 651,
+      "skipped": 3,
+      "failures": 0
+    },
+    "automatedScript": {
+      "exitCode": 5,
+      "reason": "Swift phase passed; Python post-step test_*worker.py matches no tests"
+    },
+    "PythonDiscovery": {
+      "executedIncludingImportError": 108,
+      "passed": 107,
+      "errors": 1,
+      "reason": "Existing test_tts_benchmark imports missing scripts/benchmark-tts-mlx.py"
+    },
+    "generatedTokens": "passed",
+    "diffWhitespace": "passed"
+  }
+}

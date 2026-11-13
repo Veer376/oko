@@ -7,7 +7,7 @@ destination="$HOME/Library/Application Support/Companion/Speech/phonon/bin"
 model="$HOME/.cache/fluidaudio/Models/pocket-tts/phonon/phonon-31m-en"
 
 if [[ ! -d "$model" ]]; then
-  echo "Phonon model cache is missing. Provision its Core ML model before using Companion." >&2
+  echo "Phonon model cache is missing. Provision its Core ML model before using Oko." >&2
   exit 1
 fi
 

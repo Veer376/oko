@@ -81,7 +81,7 @@ enum GeminiWire {
 
 struct GeminiLiveProvider: LiveTranscriptionProvider {
     let key: String?
-    // Preserve Companion's existing 200 ms admission floor for this provider.
+    // Preserve Oko's existing 200 ms admission floor for this provider.
     var minimumFinalAudioFrames: Int? { AudioClip.minimumUsableFrames }
     var configurationIssue: TranscriptionError? {
         key == nil || key?.isEmpty == true ? .notConfigured : nil

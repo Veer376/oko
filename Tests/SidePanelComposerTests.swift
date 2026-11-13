@@ -2,7 +2,7 @@ import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 actor DeferredAttachmentStore: AttachmentStoring {
     private var waiter: CheckedContinuation<CodexAttachment, Error>?
@@ -36,29 +36,29 @@ private final class DeferredComposerFileResolver {
 @MainActor
 final class SidePanelComposerTests: XCTestCase {
     func testSharedCommandsAtCaretKeepSurroundingDraftAndNestedHistory() throws {
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
         let chat = CodexChatSummary(id: UUID(), workspace: "/fixture", preview: "Release notes", updatedAt: .now)
         presentation.update(timeline: .init(chats: [chat]), agent: .init())
         composer.text = "Explain 👋 /his after this"
         let caret = ("Explain 👋 /his" as NSString).length
-        let token = try XCTUnwrap(SidePanelCommand.token(in: composer.text, selection: .init(location: caret, length: 0)))
+        let token = try XCTUnwrap(SlashCommand.token(in: composer.text, selection: .init(location: caret, length: 0)))
         XCTAssertEqual(token.query, "/his")
-        XCTAssertEqual(SidePanelCommand.matching(token.query), [.history])
-        let selection = try XCTUnwrap(CompanionCommandMenu.perform(.history, selection: .init(location: caret, length: 0),
+        XCTAssertEqual(SlashCommand.matching(token.query), [.history])
+        let selection = try XCTUnwrap(SlashCommandMenu.perform(.history, selection: .init(location: caret, length: 0),
             composer: composer, presentation: presentation, actions: .init()))
         XCTAssertEqual(composer.text, "Explain 👋 /history  after this")
-        let nested = try XCTUnwrap(SidePanelCommand.token(in: composer.text, selection: selection))
-        XCTAssertEqual(SidePanelCommand.matching(nested.query, chats: [chat]), [.conversation(chat)])
+        let nested = try XCTUnwrap(SlashCommand.token(in: composer.text, selection: selection))
+        XCTAssertEqual(SlashCommand.matching(nested.query, chats: [chat]), [.conversation(chat)])
         var chosen: UUID?
-        _ = CompanionCommandMenu.perform(.conversation(chat), selection: selection, composer: composer,
+        _ = SlashCommandMenu.perform(.conversation(chat), selection: selection, composer: composer,
             presentation: presentation, actions: .init(onSelectChat: { chosen = $0 }))
         XCTAssertEqual(chosen, chat.id)
         XCTAssertEqual(composer.text, "Explain 👋  after this")
-        XCTAssertNil(SidePanelCommand.token(in: "https://example.com/model"))
-        XCTAssertNil(SidePanelCommand.token(in: "/tmp/file"))
-        XCTAssertEqual(SidePanelCommand.matching("/co").first, .copy)
-        XCTAssertTrue(SidePanelCommand.matching("/").contains(.model))
-        XCTAssertTrue(SidePanelCommand.matching("/").contains(.thinking))
+        XCTAssertNil(SlashCommand.token(in: "https://example.com/model"))
+        XCTAssertNil(SlashCommand.token(in: "/tmp/file"))
+        XCTAssertEqual(SlashCommand.matching("/co").first, .copy)
+        XCTAssertTrue(SlashCommand.matching("/").contains(.model))
+        XCTAssertTrue(SlashCommand.matching("/").contains(.thinking))
     }
 
     func testDeliveryPresentationExpiresWithoutChangingTransportOrRestartingOnRedraw() throws {
@@ -84,9 +84,9 @@ final class SidePanelComposerTests: XCTestCase {
 
     func testHistoryDatesUseShortRelativeTimesAndOlderDates() {
         let now = Date(timeIntervalSince1970: 1800000000)
-        XCTAssertEqual(SidePanelCommand.historyTimestamp(now.addingTimeInterval(-80), now: now), "1 min ago")
-        XCTAssertEqual(SidePanelCommand.historyTimestamp(now.addingTimeInterval(-3700), now: now), "1 hour ago")
-        XCTAssertFalse(SidePanelCommand.historyTimestamp(now.addingTimeInterval(-90000), now: now).contains("ago"))
+        XCTAssertEqual(SlashCommand.historyTimestamp(now.addingTimeInterval(-80), now: now), "1 min ago")
+        XCTAssertEqual(SlashCommand.historyTimestamp(now.addingTimeInterval(-3700), now: now), "1 hour ago")
+        XCTAssertFalse(SlashCommand.historyTimestamp(now.addingTimeInterval(-90000), now: now).contains("ago"))
     }
 
     private func directory() throws -> URL {
@@ -141,7 +141,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testPastedImagePreviewAndWireUseSameStagedPNG() async throws {
-        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root))
+        let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root))
         await model.stagePastedImage(try png())
         XCTAssertTrue(model.canSend, "An image-only submission is valid")
         let preview = try XCTUnwrap(model.attachments.first)
@@ -186,7 +186,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testDirectoryMissingAndInvalidImageHaveTruthfulFailure() async throws {
-        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
         await model.stageFiles([root])
         XCTAssertTrue(model.error?.contains("folder") == true)
         await model.stageFiles([root.appendingPathComponent("missing.txt")])
@@ -199,7 +199,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testResetRejectsLateImportAndDiscardsProducedArtifact() async {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store)
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store)
         let task = Task { await model.stageFiles([URL(fileURLWithPath: "/old-file")]) }
         await wait { await store.started }
         XCTAssertTrue(model.isPreparing)
@@ -214,7 +214,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testCancelledImportRejectsLateCompletionAndDoesNotLeak() async {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store)
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store)
         let task = Task { await model.stagePastedImage(Data()) }
         await wait { await store.started }; task.cancel()
         let old = CodexAttachment(id: UUID(), name: "old", path: "/fixture", kind: .image, createdAt: Date())
@@ -229,7 +229,7 @@ final class SidePanelComposerTests: XCTestCase {
         let root = try directory(), source = root.appendingPathComponent("old.txt")
         try Data("old".utf8).write(to: source)
         let stagedRoot = root.appendingPathComponent("Attachments")
-        let model = SidePanelComposerModel(store: AttachmentStore(root: stagedRoot))
+        let model = ComposerModel(store: AttachmentStore(root: stagedRoot))
         let resolver = DeferredComposerFileResolver(), token = model.draftID
         model.text = "first conversation"
         let task = Task { await model.stageResolvedFiles(draftID: token) { await resolver.resolve() } }
@@ -246,7 +246,7 @@ final class SidePanelComposerTests: XCTestCase {
 
     func testCancelledProviderDoesNotStageLateURLsOrLeavePreparingState() async throws {
         let root = try directory(), stagedRoot = root.appendingPathComponent("Attachments")
-        let model = SidePanelComposerModel(store: AttachmentStore(root: stagedRoot))
+        let model = ComposerModel(store: AttachmentStore(root: stagedRoot))
         let resolver = DeferredComposerFileResolver(), token = model.draftID
         let task = Task { await model.stageResolvedFiles(draftID: token) { await resolver.resolve() } }
         await wait { resolver.started }; task.cancel()
@@ -258,7 +258,7 @@ final class SidePanelComposerTests: XCTestCase {
 
     func testSentDraftRejectsLatePickerAndPasteTokensBeforeStaging() async throws {
         let root = try directory(), stagedRoot = root.appendingPathComponent("Attachments")
-        let model = SidePanelComposerModel(store: AttachmentStore(root: stagedRoot)), token = model.draftID
+        let model = ComposerModel(store: AttachmentStore(root: stagedRoot)), token = model.draftID
         model.text = "first message"
         XCTAssertNotNil(model.takeSubmission())
         XCTAssertNotEqual(model.draftID, token)
@@ -292,7 +292,7 @@ final class SidePanelComposerTests: XCTestCase {
 
     func testReplacementSceneRejectsOldCompletionAndTransfersExactPreview() async throws {
         let root = try directory(), store = SceneArtifactStore(root: root)
-        let model = SidePanelComposerModel(), oldCapturer = DeferredWindowCapturer(), newCapturer = DeferredWindowCapturer()
+        let model = ComposerModel(), oldCapturer = DeferredWindowCapturer(), newCapturer = DeferredWindowCapturer()
         let old = SceneCaptureLease(target: .success(target()), capturer: oldCapturer, store: store)
         model.setScene(old)
         await wait { await oldCapturer.targets.count == 1 }
@@ -315,7 +315,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testUnavailableContextRequiresRemovalAndEmptyTextIsRejected() async throws {
-        let root = try directory(), model = SidePanelComposerModel()
+        let root = try directory(), model = ComposerModel()
         model.text = "question"
         model.setScene(.init(target: .failure(.permissionDenied), capturer: DeferredWindowCapturer(), store: .init(root: root)))
         await wait { !model.isPreparing }
@@ -327,7 +327,7 @@ final class SidePanelComposerTests: XCTestCase {
         XCTAssertNil(model.takeSubmission())
     }
     func testSkillSelectionIsNextMessageOnlyAndDoesNotMakeAnEmptySubmission() {
-        let model = SidePanelComposerModel()
+        let model = ComposerModel()
         let skill = CodexSkill(name: "review", path: "/skills/review/SKILL.md")
         model.selectSkill(skill); model.selectSkill(skill)
         XCTAssertEqual(model.skills, [skill])
@@ -345,15 +345,15 @@ final class SidePanelComposerTests: XCTestCase {
         let a = CodexSkill(name: "review", path: "/a/SKILL.md", description: "Source review")
         let b = CodexSkill(name: "review", path: "/b/SKILL.md", description: "Source review")
         let disabled = CodexSkill(name: "review", path: "/disabled/SKILL.md", enabled: false)
-        let matches = SidePanelCommand.matching("/review", skills: [a, b, disabled])
+        let matches = SlashCommand.matching("/review", skills: [a, b, disabled])
         XCTAssertEqual(matches, [.skill(a), .skill(b)])
         XCTAssertNotEqual(matches[0].id, matches[1].id)
-        XCTAssertEqual(SidePanelCommand.matching("/source", skills: [a]), [.skill(a)])
-        XCTAssertTrue(SidePanelCommand.matching("/review me", skills: [a]).isEmpty)
+        XCTAssertEqual(SlashCommand.matching("/source", skills: [a]), [.skill(a)])
+        XCTAssertTrue(SlashCommand.matching("/review me", skills: [a]).isEmpty)
     }
 
     func testDraftTransferPreservesInputsAndRejectsOldProvider() async throws {
-        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root))
+        let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root))
         await model.stagePastedImage(try png())
         let original = try XCTUnwrap(model.attachments.first)
         let skill = CodexSkill(name: "review", path: "/skills/SKILL.md")
@@ -417,7 +417,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testComposerDictationDisplaysPartialInEditorAndCommitsWithoutConsumingDraft() async throws {
-        let model = SidePanelComposerModel(), id = UUID()
+        let model = ComposerModel(), id = UUID()
         let skill = CodexSkill(name: "review", path: "/fixture/SKILL.md")
         model.text = "Existing draft "; model.selectSkill(skill)
         let draftID = model.draftID
@@ -437,7 +437,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testComposerDictationRetainsPendingImportsAndCapturedContextUntilExplicitSend() async throws {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store), id = UUID()
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store), id = UUID()
         model.text = "Read this"
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
         await wait { await store.started }
@@ -456,7 +456,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testComposerDictationRejectsSilenceAndCancelledOrReplacedDrafts() {
-        let model = SidePanelComposerModel(), id = UUID()
+        let model = ComposerModel(), id = UUID()
         model.text = "Original\n"
         _ = model.beginVoiceAppend(id)
         model.updateVoiceAppend(id, display: "Partial")
@@ -471,7 +471,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testDraftInputDistinguishesBlockedIntentFromEmptyWhitespace() async {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store)
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store)
         model.text = " \n "
         XCTAssertFalse(model.hasDraftInput); XCTAssertFalse(model.canSend)
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
@@ -482,7 +482,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testVoiceAppendPreservesOriginalDraftUntilAuthoritativeCompletion() async throws {
-        let model = SidePanelComposerModel(), id = UUID()
+        let model = ComposerModel(), id = UUID()
         let skill = CodexSkill(name: "review", path: "/fixture/SKILL.md")
         model.text = "Existing question"; model.selectSkill(skill)
         XCTAssertTrue(model.beginVoiceAppend(id))
@@ -499,7 +499,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testSilenceCancellationAndStaleVoiceUpdatesPreserveOriginalDraft() async {
-        let model = SidePanelComposerModel(), id = UUID(), stale = UUID()
+        let model = ComposerModel(), id = UUID(), stale = UUID()
         model.text = "Original"
         XCTAssertTrue(model.beginVoiceAppend(id))
         model.updateVoiceAppend(stale, display: "wrong")
@@ -516,7 +516,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testVoiceFinalizationWaitsForStartedImportsAndTransfersExactCopy() async throws {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store), id = UUID()
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store), id = UUID()
         model.text = "Original"
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
         await wait { await store.started }
@@ -533,7 +533,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testImportFailureKeepsCombinedVoiceInputsRecoverable() async {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store), id = UUID()
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store), id = UUID()
         model.text = "Original"
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
         await wait { await store.started }
@@ -549,7 +549,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testCancelledFinalizationCannotConsumeDraftWhenImportArrives() async {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store), id = UUID()
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store), id = UUID()
         model.text = "Original"
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
         await wait { await store.started }
@@ -566,7 +566,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testVoiceSubmissionRetainsUnavailableExplicitContextAsEvidence() async throws {
-        let model = SidePanelComposerModel(), id = UUID(), root = try directory()
+        let model = ComposerModel(), id = UUID(), root = try directory()
         model.setScene(.init(target: .failure(.permissionDenied), capturer: DeferredWindowCapturer(), store: .init(root: root)))
         await wait { !model.isPreparing }
         _ = model.beginVoiceAppend(id)
@@ -577,7 +577,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testVoiceFinalizationHandsSubmissionOffBeforeReturning() async throws {
-        let model = SidePanelComposerModel(), id = UUID()
+        let model = ComposerModel(), id = UUID()
         model.text = "Draft"; _ = model.beginVoiceAppend(id)
         var handedOff: SidePanelSubmission?
         let result = await model.finishVoiceAppend(id, text: "Voice") { submission in
@@ -593,7 +593,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testCancellingFinishTaskRestoresDraftWithoutWaitingForImport() async {
-        let store = DeferredAttachmentStore(), model = SidePanelComposerModel(store: store), id = UUID()
+        let store = DeferredAttachmentStore(), model = ComposerModel(store: store), id = UUID()
         model.text = "Original"
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
         await wait { await store.started }
@@ -611,7 +611,7 @@ final class SidePanelComposerTests: XCTestCase {
     func testAlreadyStartedDropResolutionWaitsThroughStagingForVoiceSubmission() async throws {
         let root = try directory(), source = root.appendingPathComponent("example.txt")
         try Data("original".utf8).write(to: source)
-        let model = SidePanelComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        let model = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
         let resolver = DeferredComposerFileResolver(), token = model.draftID, id = UUID()
         let importing = Task { await model.stageResolvedFiles(draftID: token) { await resolver.resolve() } }
         await wait { resolver.started }
@@ -628,7 +628,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testFailedVoiceImportCanRecoverCaptureWithoutReplacingExplicitContext() async throws {
-        let root = try directory(), model = SidePanelComposerModel(store: DeferredAttachmentStore())
+        let root = try directory(), model = ComposerModel(store: DeferredAttachmentStore())
         let store = SceneArtifactStore(root: root.appendingPathComponent("Scenes"))
         let explicitCapturer = DeferredWindowCapturer()
         let explicit = SceneCaptureLease(target: .success(target()), capturer: explicitCapturer, store: store)
@@ -659,7 +659,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testRecoveryContextSurvivesDraftTransferAndRemovalRejectsLateEvidence() async throws {
-        let root = try directory(), model = SidePanelComposerModel()
+        let root = try directory(), model = ComposerModel()
         let resolver = DeferredComposerFileResolver(), draftID = model.draftID, id = UUID()
         let importing = Task { await model.stageResolvedFiles(draftID: draftID) { await resolver.resolve() } }
         await wait { resolver.started }; _ = model.beginVoiceAppend(id)
@@ -681,7 +681,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testCancelledFilePickerStillAllowsVoiceWithOriginalDraft() async {
-        let model = SidePanelComposerModel(), resolver = DeferredComposerFileResolver(), draft = model.draftID, id = UUID()
+        let model = ComposerModel(), resolver = DeferredComposerFileResolver(), draft = model.draftID, id = UUID()
         model.text = "Original"
         let picker = Task { await model.stageResolvedFiles(draftID: draft, emptyIsCancellation: true) { await resolver.resolve() } }
         await wait { resolver.started }; _ = model.beginVoiceAppend(id)

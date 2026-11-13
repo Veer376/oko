@@ -1,0 +1,80 @@
+/* Generated from Design/tokens.json. Edit that file, not this one. */
+:root {
+  color-scheme: light dark;
+  --oko-font: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --oko-font-width: 100%;
+  --oko-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --oko-canvas: light-dark(#FBFAF7, #000000);
+  --oko-surface: light-dark(#FFFFFF, #0D0D0E);
+  --oko-text: light-dark(#0B0B0C, #F4F3EE);
+  --oko-secondary: light-dark(#5E5D59, #ABAAA7);
+  --oko-border: light-dark(#DDDCD6, #272726);
+  --oko-accent: light-dark(#0B0B0C, #F4F3EE);
+  --oko-tint: light-dark(#F2F1EC, #141413);
+  --oko-warning: light-dark(#A3630C, #F2B25C);
+  --oko-line: light-dark(#E9E8E2, #1A1A19);
+  --oko-error: light-dark(#BE3441, #FF6A6A);
+  --oko-success: light-dark(#247246, #71D69A);
+  --oko-faint: light-dark(#7A7974, #898885);
+  --oko-controlFill: light-dark(#E8E7E1, #222221);
+  --oko-controlTint: light-dark(#6E6D68, #8F8E89);
+  --oko-composerTop: light-dark(#FFFFFF, #161616);
+  --oko-composerBottom: light-dark(#F4F3EE, #0A0A0A);
+  --oko-glassTop: light-dark(#F8F7F3, #2C2C2D);
+  --oko-signature-ground: #000000;
+  --oko-signature-ink: #F4F3EE;
+  --oko-signature-failure: #FF6A6A;
+  --oko-signature-attention: #F2B25C;
+  --oko-signature-mute: 0.56;
+  --oko-signature-faint: 0.3;
+  --oko-signature-hair: 0.1;
+  --oko-signature-wash: 0.08;
+  --oko-eye-ratio: 0.43;
+  --oko-eye-gap: 0.92;
+  --oko-eye-tilt: 3;
+  --oko-eye-brow: 0;
+  --oko-eye-slant: 30;
+  --oko-eye-round: 1;
+  --oko-body: 14px;
+  --oko-caption: 12px;
+  --oko-label: 12px;
+  --oko-heading: 21px;
+  --oko-inset: 20px;
+  --oko-control: 32px;
+  --oko-radius: 22px;
+  --oko-cardRadius: 12px;
+  --oko-controlRadius: 9px;
+  --oko-scrollFadeHeight: 24px;
+  --oko-scrollActionFadeHeight: 52px;
+  --oko-floatingActionClearance: 52px;
+  --oko-floatingPillInset: 3px;
+  --oko-floatingPillSpacing: 2px;
+  --oko-toolDetailMaximumHeight: 240px;
+  --oko-panelComposerFadeHeight: 12px;
+  --oko-space-4: 4px;
+  --oko-space-8: 8px;
+  --oko-space-12: 12px;
+  --oko-space-16: 16px;
+  --oko-space-20: 20px;
+  --oko-space-24: 24px;
+  --oko-space-32: 32px;
+  --oko-scrollFadePlateau: 0.3;
+  --oko-scrollFadeShoulderOpacity: 0.75;
+  --oko-motion-feedback: 64ms;
+  --oko-motion-expansion: 350ms;
+  --oko-motion-notchShape: 400ms;
+  --oko-motion-shellTransition: 400ms;
+}
+[data-oko-theme="light"] { color-scheme: light; }
+[data-oko-theme="dark"] { color-scheme: dark; }
+@media (prefers-contrast: more) {
+  :root {
+    --oko-secondary: light-dark(#3F3E3B, #D4D3CE);
+    --oko-border: light-dark(#8B8A84, #7E7D79);
+    --oko-line: light-dark(#B7B6AF, #55544F);
+    --oko-faint: light-dark(#585752, #BDBCB7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --oko-motion-feedback: 0ms; --oko-motion-expansion: 0ms; }
+}

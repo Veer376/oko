@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
@@ -923,11 +923,11 @@ private final class ShortcutStopWorker: CodexRunning {
         content?(.inputSent); content?(.turnStarted("shortcut-turn")); onWorking()
         return try await withCheckedThrowingContinuation { waiter = $0 }
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext, onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
     func emitLate() { delta?("Obsolete answer") }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDispatched: @escaping @MainActor () -> Void) async throws {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext, onDispatched: @escaping @MainActor () -> Void) async throws {
         directions.append(prompt); directionID = inputID; onDispatched()
     }
     func echoDirection() {

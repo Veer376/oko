@@ -8,7 +8,7 @@ import re
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "Packages/MVCIsland/Sources/MVCIslandUI/Signature/SignatureIconArtwork.swift"
+DEST = ROOT / "Packages/Island/Sources/IslandUI/Signature/SignatureIconArtwork.swift"
 MOTION_DEST = DEST.with_name("SignatureIconMotion.swift")
 CSS_DEST = ROOT / "Website/icon-motion.css"
 

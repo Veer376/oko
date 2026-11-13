@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Only an isolated hosted fixture is driven; no global keyboard or user app.
 @MainActor
@@ -12,7 +12,7 @@ final class SlashMenuNativeTests: XCTestCase {
     }
     func testHostedSlashTypingAndLargeSkillCatalog() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
         presentation.updateSkills((0..<1000).map {
             CodexSkill(name: "fixture-\($0)", path: "/fixture/\($0)/SKILL.md", description: "Fixture command")
@@ -51,7 +51,7 @@ final class SlashMenuNativeTests: XCTestCase {
 
     func testNativeSlashNavigationSelectionEscapeAndIME() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
         let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
         presentation.updateSkills([skill], error: nil)
@@ -92,7 +92,7 @@ final class SlashMenuNativeTests: XCTestCase {
     }
 
     func testHeightPublicationsAreCoalescedAndMarkedTextIsNotOverwritten() async throws {
-        let model = SidePanelComposerModel()
+        let model = ComposerModel()
         var heights: [CGFloat] = []
         let parent = SidePanelNativeComposer(text: Binding(get: { model.text }, set: { model.text = $0 }),
             focusRequest: UUID(), commandsVisible: false, onSend: {}, onMoveCommand: { _ in },
@@ -135,42 +135,42 @@ final class SlashMenuNativeTests: XCTestCase {
 
     func testDuplicateSkillPathsHaveStableSingleCommandIdentity() {
         let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
-        XCTAssertEqual(SidePanelCommand.matching("/fixture", skills: [skill, skill]), [.skill(skill)])
+        XCTAssertEqual(SlashCommand.matching("/fixture", skills: [skill, skill]), [.skill(skill)])
     }
 
     func testSlashTokenAtCaretPreservesProseUnicodeAndSuffix() throws {
         let text = "Review हिन्दी /im and then summarize"
         let caret = ("Review हिन्दी /im" as NSString).length
-        let token = try XCTUnwrap(SidePanelCommand.token(in: text, selection: NSRange(location: caret, length: 0)))
-        XCTAssertEqual(SidePanelCommand.matching(token.query), [.image])
+        let token = try XCTUnwrap(SlashCommand.token(in: text, selection: NSRange(location: caret, length: 0)))
+        XCTAssertEqual(SlashCommand.matching(token.query), [.image])
         XCTAssertEqual((text as NSString).replacingCharacters(in: token.range, with: ""), "Review हिन्दी  and then summarize")
-        XCTAssertNotNil(SidePanelCommand.token(in: "line one\n/fi"))
-        XCTAssertNil(SidePanelCommand.token(in: "https://example.com/im"))
-        XCTAssertNil(SidePanelCommand.token(in: "folder/file"))
-        XCTAssertNil(SidePanelCommand.token(in: text, selection: NSRange(location: caret, length: 1)))
-        XCTAssertNil(SidePanelCommand.token(in: text, selection: NSRange(location: 999, length: 0)))
+        XCTAssertNotNil(SlashCommand.token(in: "line one\n/fi"))
+        XCTAssertNil(SlashCommand.token(in: "https://example.com/im"))
+        XCTAssertNil(SlashCommand.token(in: "folder/file"))
+        XCTAssertNil(SlashCommand.token(in: text, selection: NSRange(location: caret, length: 1)))
+        XCTAssertNil(SlashCommand.token(in: text, selection: NSRange(location: 999, length: 0)))
     }
 
     func testModelAndThinkingIdentityFilteringAndInlineTokens() throws {
         let a = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "same")), name: "Shared model", source: "Work API")
         let b = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "same")), name: "Shared model", source: "Personal API")
         XCTAssertNotEqual(a.id, b.id)
-        XCTAssertEqual(SidePanelCommand.matching("/model work", models: [a, b]), [.modelChoice(a)])
-        XCTAssertEqual(SidePanelCommand.matching("/model", models: [a, b]).count, 2)
-        XCTAssertFalse(SidePanelCommand.matching("/thinking")[0].isEnabled(canSelectModel: true))
+        XCTAssertEqual(SlashCommand.matching("/model work", models: [a, b]), [.modelChoice(a)])
+        XCTAssertEqual(SlashCommand.matching("/model", models: [a, b]).count, 2)
+        XCTAssertFalse(SlashCommand.matching("/thinking")[0].isEnabled(canSelectModel: true))
         let text = "Review हिन्दी /model Work and keep this"
         let caret = ("Review हिन्दी /model Work" as NSString).length
-        let token = try XCTUnwrap(SidePanelCommand.token(in: text, selection: NSRange(location: caret, length: 0)))
+        let token = try XCTUnwrap(SlashCommand.token(in: text, selection: NSRange(location: caret, length: 0)))
         XCTAssertEqual(token.query, "/model Work")
         XCTAssertEqual((text as NSString).replacingCharacters(in: token.range, with: ""), "Review हिन्दी  and keep this")
-        XCTAssertEqual(SidePanelCommand.token(in: "Prose /model old /image")?.query, "/image")
-        XCTAssertNil(SidePanelCommand.token(in: "https://example.com/model"))
-        XCTAssertFalse(SidePanelCommand.modelChoice(a).isEnabled(canSelectModel: false))
+        XCTAssertEqual(SlashCommand.token(in: "Prose /model old /image")?.query, "/image")
+        XCTAssertNil(SlashCommand.token(in: "https://example.com/model"))
+        XCTAssertFalse(SlashCommand.modelChoice(a).isEnabled(canSelectModel: false))
     }
 
     func testNativeModelThinkingSelectionPreservesDraftAndBusyCommandsDoNotSend() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
         let model = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "fixture")), name: "Fixture model", source: "Work API", selected: true)
         let thinking = SidePanelThinkingChoice(selection: .providerDefault, selected: true)
@@ -202,7 +202,7 @@ final class SlashMenuNativeTests: XCTestCase {
         for width in [360, 680] {
             for dark in [false, true] {
                 for command in ["/model", "/thinking"] {
-                    let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+                    let composer = ComposerModel(), presentation = SidePanelPresentation()
                     composer.text = command; presentation.visible = true
                     let a = SidePanelModelChoice(selection: .openAI("fixture"), name: "Fixture model", source: "Codex", selected: true)
                     let b = SidePanelModelChoice(selection: .external("fixture"), name: "Fixture model", source: "Work API")
@@ -227,7 +227,7 @@ final class SlashMenuNativeTests: XCTestCase {
 
     func testNativeInlineCommandSelectionPreservesSurroundingDraft() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
         let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
         presentation.updateSkills([skill], error: nil)
@@ -261,7 +261,7 @@ final class SlashMenuNativeTests: XCTestCase {
         bitmap.setColor(.red, atX: 0, y: 0)
         let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
         board.setData(png, forType: .png); input.readPasteboard = { board }
-        let composer = SidePanelComposerModel()
+        let composer = ComposerModel()
         input.onImage = { data in Task { await composer.stagePastedImage(data) } }
         let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
             timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "v",

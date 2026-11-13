@@ -1,6 +1,6 @@
 # Signature contract
 
-Status: 11 November 2026. The native notch now implements the conversation thread, retained reading height, shared composer, slash commands, selectable text, coloured cue eyes, request cards and decision receipts. Geist and the animated signature icons are bundled. Eyes, icon artwork and tokens share the website's sources or parity checks. The conversation panel retains its existing layout and controls. Native-fixture verification is separate from acceptance in the installed, signed app. Voice light is designed and parked. "Companion" is a placeholder name.
+Status: 12 November 2026. The notch and conversation panel use the Oko signature. The panel keeps the native editor and reader, with floating action groups, Geist, shared icons, inline requests, and the composer and command menu from the state study. Native fixtures and signed desktop acceptance are recorded separately.
 
 Review the reference with the `website` configuration in `.claude/launch.json`: `python3 -m http.server 4173 --bind 127.0.0.1 --directory Website`, then open `http://localhost:4173`.
 
@@ -19,7 +19,7 @@ One rule protects it: a signature element only counts if it works at product siz
 | Black | The body. The notch, the island and the site's ground. | `signature.colors.ground` `#000000` |
 | Ink | One warm white for the eyes, text and icons. Lower emphasis is the same ink at 56%, 30%, 10% and 8%. | `signature.colors.ink` `#F4F3EE`, `signature.opacity.*` |
 | Signals | The only hues. Red means a real failure, amber means the user is needed. In the notch the eyes themselves take the colour and nothing sits beside them; elsewhere it is one small tilted pill. | `failure` `#FF6A6A`, `attention` `#F2B25C` |
-| Glass | Only for what floats above content: the panel's action groups and command menu, the state dock and the Tune panel on the page. Never a card background. The open notch is the one large glass surface: see Notch material. | `signature.notch` |
+| Glass | Only for what floats above content: the panel's action groups and command menu, the state dock and the Tune panel on the page. Cards use a tint. The expanded notch and panel share one behind-window glass material: see Notch material. | `signature.notch` |
 | Colour | None yet. Voice light (warm inside the eyes while listening, cool outside while speaking) is designed and parked in git stash "Voice light (signature step 03…)". | — |
 
 There is no brand hue. The old cobalt accent is retired: `accent` is now the ink itself. System switches and pickers use `controlTint` (graphite) so their own knobs stay visible.
@@ -137,7 +137,7 @@ Decided: **Geist** for everything read, **Geist Mono** for machine facts (comman
 
 Sizes: 12 status and tools, 13 request, 13.5 answer, 19 greeting, 10.5 uppercase mono labels. A message keeps its size from the first spoken word to the sent bubble.
 
-The notch bundles Geist Regular/Medium/Semibold and Geist Mono Regular with their SIL Open Font License in `MVCIslandUI/Resources`. The conversation panel and Settings retain their existing system typography. On the page the fonts load from Google Fonts and should be self-hosted before the site ships.
+The notch bundles Geist Regular/Medium/Semibold and Geist Mono Regular with their SIL Open Font License in `IslandUI/Resources`. The conversation panel uses the same fonts; Settings retains native system typography. On the page the fonts load from Google Fonts and should be self-hosted before the site ships.
 
 ## 7. Icons
 
@@ -157,7 +157,7 @@ A 16 px grid with rounded 1.5 px outlines. Each icon's acting parts can move ind
 | Copy, compose, send | the sheet line, the pen, the shaft | moves the way the action does |
 | Settings | the two knobs | slide apart |
 
-Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Twenty-seven icons exist in `Website/island/icons.js`. The revised search, pointer, file, tool, skill and scroll motions live in `Website/island/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel and Settings retain SF Symbols.
+Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Twenty-seven icons exist in `Website/island/icons.js`. The revised search, pointer, file, tool, skill and scroll motions live in `Website/island/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings retains SF Symbols.
 
 Radios and signals use the eye's own shape: a small tilted pill, outlined until chosen, amber when it needs you, red when it failed.
 
@@ -170,13 +170,13 @@ Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% 
 | What | Where |
 | --- | --- |
 | Token source | `Design/tokens.json` → `python3 scripts/generate-design-tokens.py` |
-| Generated | `Packages/MVCIsland/Sources/MVCIslandUI/IslandDesignTokens.swift`, `Design/companion.css`, `Website/signature.css` |
+| Generated | `Packages/Island/Sources/IslandUI/IslandDesignTokens.swift`, `Design/oko.css`, `Website/signature.css` |
 | Eye rig, web (where motion is designed) | `Website/eyes/engine.js` |
-| Eye rig, app (a line-for-line port) | `Packages/MVCIsland/Sources/MVCIslandUI/Signature/` |
+| Eye rig, app (a line-for-line port) | `Packages/Island/Sources/IslandUI/Signature/` |
 | Parity guard | `node Website/eyes/export-parity.mjs` regenerates the fixture; `SignatureEyesParityTests` replays it |
 | State map, island, panel, requests, icons | `Website/island/` (`scenes.js`, `island.js`, `panel.js`, `blocks.js`, `icons.js`), `Website/signature/styles.css` |
-| Native notch thread, commands and height | `Packages/MVCIsland/Sources/MVCIslandUI/Interaction/`, `MVCIslandController.swift` |
-| Native shared draft and requests | `Sources/Presentation/CompanionNotchComposer.swift`, `InteractionRequestCard.swift`, `InteractionRequestStore.swift` |
+| Native notch thread, commands and height | `Packages/Island/Sources/IslandUI/Interaction/`, `IslandController.swift` |
+| Native shared draft and requests | `Sources/Presentation/IslandComposer.swift`, `InteractionRequestCard.swift`, `InteractionRequestStore.swift` |
 | Native icon artwork guard | `python3 scripts/generate-signature-icons.py --check` (also runs in automated integration) |
 | Kit for other platforms | `Design/kit/` (porting guide, neutral fixture, marks, icons); `node scripts/export-signature-kit.mjs --check` guards it, `--bundle <dir>` hands it over |
 
@@ -184,7 +184,6 @@ Change eye behaviour in `engine.js` first, re-export the fixture, then port. The
 
 ## 10. Open
 
-- **Name in the product.** The name is Oko, but "Companion" is still what the app, the signature page and the permission wording say.
 - **App icon.** Five options on the brand page (Eyes, Name, Paper, Notch, Glance); none chosen, no icon file in the project.
 - **First run.** Proposed 2026-11-12, as a playable study: `Website/signature/onboarding.html`. It happens in the notch, never in the panel: two of the three permissions are granted in System Settings, which buries a window, and the notch stays above it and can answer the moment the switch is turned on. The story is that Oko wakes up one sense at a time: Think (ChatGPT sign-in), Speak (the voice download, which continues as a line along the bottom lip while the next steps go on), Hear (microphone), See (Screen Recording, including the quit and reopen), Touch (Accessibility), then the two keys with one real question, then "Your Mac, awake." Sign-in is first so a plan that cannot run Oko is found before any permission is asked. Each grant is followed by a small true proof (the words heard, the name of the front window, the selection read), and Oko says "I" only then. Five lids at the foot of the card are the progress: a line is a sense not yet given, an open pill is one given, a ring is one skipped. One sentence, at most one more, answers as buttons. Designed answers exist for: denied, skipped, sign-in closed, plan cannot run, download stopped, quit halfway, Intel Mac, and a Mac without a notch. Not in the app. The 770 MB figure and the "asks again the first time it needs one" promise are not verified.
 - **The site.** `Website/index.html` with `Website/site/`. The page is a light desktop and the notch is the only black thing on it: it opens the page as a full black curtain playing the hello moment, shrinks into a notch that stays at the top, acts out three demonstrations on the page's windows, takes the visitor where they ask, and lowers the curtain again at the end, where the eyes spell the name. The demonstrations are simulations and are labelled so. The lab is `Website/signature/`.
@@ -193,5 +192,4 @@ Change eye behaviour in `engine.js` first, re-export the fixture, then port. The
 - **Type beyond the notch.** Apply the bundled typefaces when porting the panel and Settings.
 - **Voice light.** Parked; restore from the stash when colour is taken up again.
 - **Speaking level.** The app does not expose a playback level, so speaking eyes use the simulated voice. Listening uses the real input level.
-- **Panel in the app.** The page's panel layout, typography, icons and inline request styling remain to be ported. The native notch uses the new approval/question styling and the existing shared request owner.
 - **Not verified on hardware.** The app changes are built and unit-tested; nobody has looked at them in the running, signed app.

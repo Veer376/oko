@@ -235,7 +235,7 @@ actor CodexClient {
     private var resourceAuthorityEpoch: UUID?
     private var resourceAuthorityThreads: Set<String> = []
     private var retiringResourcePermissions = false
-    private static let permissionCleanupMessage = "Previous command cleanup could not be confirmed. Restart Companion before running another task."
+    private static let permissionCleanupMessage = "Previous command cleanup could not be confirmed. Restart \(AppBrand.displayName) before running another task."
 
     init(settings: CodexRuntimeSettings, transport: CodexTransport? = nil, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = nil,
          emitsAccountChangeNotifications: Bool = true,
@@ -365,14 +365,14 @@ actor CodexClient {
             } catch { await self?.disconnected(token, error: (error as? CodexAgentError) ?? .invalidResponse) }
         }
         let result = try await rpc("initialize", .object([
-            "clientInfo": .object(["name": .string("mac_voice_companion"), "title": .string("Companion"), "version": .string("0.3.0")]),
+            "clientInfo": .object(["name": .string("oko"), "title": .string(AppBrand.displayName), "version": .string("0.3.0")]),
             "capabilities": .object(["experimentalApi": .bool(true)])
         ]))
         guard epoch == token, !Task.isCancelled else { throw CodexAgentError.interrupted }
         let versionPattern = "/" + NSRegularExpression.escapedPattern(for: settings.expectedVersion) + "(?:\\s|$)"
         guard result["userAgent"].string?.range(of: versionPattern, options: .regularExpression) != nil,
               result["codexHome"].string.map({ URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }) == settings.home.resolvingSymlinksInPath().path else {
-            throw CodexAgentError.turnFailed("Codex runtime version or home differs from Companion's tested configuration.")
+            throw CodexAgentError.turnFailed("Codex runtime version or home differs from \(AppBrand.displayName)'s tested configuration.")
         }
         try await transport.send(.init(method: "initialized"), generation: token)
         guard epoch == token else { throw CodexAgentError.interrupted }
@@ -477,7 +477,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, instructions: CompanionInstructionContext = .init(),
+    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, instructions: ResponseStyleContext = .init(),
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         guard !retiringResourcePermissions else { throw CodexAgentError.interrupted }
@@ -549,7 +549,7 @@ actor CodexClient {
             // even if the pipe/reply later fails. The UI must retain uncertainty.
             try check(runID)
             let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
-                [try CompanionInstructions.responseInput(for: instructions)]
+                [try AgentInstructions.responseInput(for: instructions)]
             let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             var turnParams: [String: CodexJSON] = [
                 "model": .string(settings.selectedModel), "effort": settings.omitsReasoning ? .null : .string(settings.localModel == nil ? selectedEffort.rawValue : "none"),
@@ -683,7 +683,7 @@ actor CodexClient {
         }
         try checkPreparation()
         guard !settings.needsNativeToolCatalog || settings.nativeToolCatalog != nil else {
-            throw CodexAgentError.turnFailed("Sign in and refresh native models before submitting. Companion needs native model metadata to apply its direct-tool policy.")
+            throw CodexAgentError.turnFailed("Sign in and refresh native models before submitting. \(AppBrand.displayName) needs native model metadata to apply its direct-tool policy.")
         }
         let warm = readyConnection == token
         var completed = false
@@ -702,7 +702,7 @@ actor CodexClient {
                 let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
                 try checkPreparation()
                 guard account["account"] != .null || account["requiresOpenaiAuth"] == .bool(false) else {
-                    throw CodexAgentError.turnFailed("Sign in to Companion's Codex account from the menu, then submit again.")
+                    throw CodexAgentError.turnFailed("Sign in to \(AppBrand.displayName)'s Codex account from the menu, then submit again.")
                 }
             }
             let catalog = try await listModels()
@@ -721,7 +721,7 @@ actor CodexClient {
         var params: [String: CodexJSON] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
             "model": .string(settings.selectedModel),
-            "developerInstructions": .string(try CompanionInstructions.general),
+            "developerInstructions": .string(try AgentInstructions.general),
             "modelProvider": .string(settings.providerID)]
         if settings.executionSandbox == .resources {
             guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }
@@ -746,7 +746,7 @@ actor CodexClient {
         try checkPreparation()
         if settings.executionSandbox == .resources,
            response["activePermissionProfile"]["id"].string != CodexRuntimeSettings.resourceProfileName {
-            throw CodexAgentError.turnFailed("Codex did not apply Companion's resource permissions.")
+            throw CodexAgentError.turnFailed("Codex did not apply \(AppBrand.displayName)'s resource permissions.")
         }
         guard let thread = response["thread"]["id"].string, key.thread == nil || key.thread == thread else { throw CodexAgentError.invalidResponse }
         guard !unavailableThreads.contains(thread) else { throw CodexAgentError.turnFailed("The prepared Codex thread became unavailable.") }
@@ -891,7 +891,7 @@ actor CodexClient {
     /// close that turn or silently replay the input as a future turn/start.
     func steer(runID: UUID, expectedTurnID: String, inputID: UUID, prompt: String,
                scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment],
-               skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(), onDispatched: @Sendable () async -> Void) async throws {
+               skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(), onDispatched: @Sendable () async -> Void) async throws {
         let connection = epoch
         func checkTarget() throws {
             try check(runID)
@@ -923,7 +923,7 @@ actor CodexClient {
             }
         }
         let text: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
-            [try CompanionInstructions.responseInput(for: instructions)]
+            [try AgentInstructions.responseInput(for: instructions)]
         await onDispatched()
         try checkTarget()
         let response = try await rpc("turn/steer", .object([
@@ -1008,7 +1008,7 @@ actor CodexClient {
             invalidatePreparation()
             if emitsAccountChangeNotifications {
                 await MainActor.run {
-                    NotificationCenter.default.post(name: .companionCodexAccountChanged, object: nil)
+                    NotificationCenter.default.post(name: .codexAccountChanged, object: nil)
                 }
             }
             return

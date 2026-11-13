@@ -91,7 +91,7 @@ final class ElevenLabsAccount: ObservableObject {
     private let migrationFlag = "elevenLabsKeyMigrationAttempted"
     private var credentialRevision = 0
     // Keychain access may show a macOS authorization dialog. Read once per
-    // Companion session, not on every speech request or voice-list refresh.
+    // Oko session, not on every speech request or voice-list refresh.
     // This value is memory-only; Keychain remains the durable secret store.
     private var sessionKey: String?
 

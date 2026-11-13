@@ -60,14 +60,14 @@ export function projectToolRows(rows: readonly unknown[], interactionID: string,
 }
 
 /** Only expose exact local interaction/tool-call UUID matches from the
- * bounded, continuously captured Companion diagnostic sessions.
+ * bounded, continuously captured Oko diagnostic sessions.
  * Historical Codex transcript timestamps are never treated as exact joins.
  */
 export async function capturedToolContent(interactionID: string, permittedIDs: readonly string[],
                                           paths: ViewerPaths = defaultPaths()): Promise<CapturedToolContentResult> {
   if (!UUID.test(interactionID)) throw new Error('invalid_interaction_id');
   const result: CapturedToolContentResult = {
-    source: 'local Companion diagnostic capture', interactionID,
+    source: 'local Oko diagnostic capture', interactionID,
     calls: [], note: 'No tool code/response is retained for this interaction. Historical tasks from before always-on capture cannot be reconstructed.'
   };
   if (!permittedIDs.length) return result;

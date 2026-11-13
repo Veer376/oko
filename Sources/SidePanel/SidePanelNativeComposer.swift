@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
-import MVCIslandUI
+import IslandUI
 
-enum SidePanelCommand: Equatable, Identifiable, Sendable {
+enum SlashCommand: Equatable, Identifiable, Sendable {
     case new, copy, speak, stop, history, panel, settings
     case context, screenshot, image, file, model, thinking, refreshSkills, refreshModels
     case modelChoice(SidePanelModelChoice), thinkingChoice(SidePanelThinkingChoice), notice(String)
@@ -142,7 +142,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticDashSubstitutionEnabled = false
         view.drawsBackground = false
-        view.font = inNotch ? SignatureTypography.native(size: 13) : .systemFont(ofSize: SidePanelTokens.composerSize)
+        view.font = SignatureTypography.native(size: inNotch ? 13 : SidePanelTokens.composerSize)
         view.textColor = SidePanelTokens.ink
         view.insertionPointColor = SidePanelTokens.accent
         view.textContainerInset = NSSize(width: 0, height: inNotch ? 5 : 7)

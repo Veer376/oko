@@ -28,7 +28,7 @@ public struct AudioDuckingResult: Sendable {
 /// timers and observations are confined to queue; only DuckDSP touches the IOProc.
 @available(macOS 14.2, *)
 public final class AudioDuckingRuntime: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "dev.macvoicecompanion.audio-ducking.control")
+    private let queue = DispatchQueue(label: "oko.audio-ducking.control")
     private let emit: @Sendable (AudioDuckingEvent) throws -> Void
     private var ownership = DuckingOwnership()
     private var session: NativeDuckingSession?

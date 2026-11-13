@@ -4,7 +4,7 @@ import Darwin
 /// The serial queue owns all mutable subprocess resources. Blocking reads and
 /// writes never run on the main actor or Swift's cooperative executor.
 private final class CodexProcessIO: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "companion.codex.io")
+    private let queue = DispatchQueue(label: "oko.codex.io")
     private var process: Process?
     private var processGroup: pid_t?
     private var input: FileHandle?

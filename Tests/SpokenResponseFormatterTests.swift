@@ -1,5 +1,5 @@
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class SpokenResponseFormatterTests: XCTestCase {
     func testStreamingRegressionMatrix() {

@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// Companion identity and third-party Codex identity are intentionally separate.
+/// Oko identity and third-party Codex identity are intentionally separate.
 struct AccountSettingsView: View {
     @ObservedObject var account: CodexAccountStore
     @State private var page: Page = .overview
     @State private var confirmation: Confirmation?
 
-    private enum Page { case overview, codex, companionSignIn, companionSignUp }
+    private enum Page { case overview, codex, okoSignIn, okoSignUp }
     init(account: CodexAccountStore, showCodexDetails: Bool = false) {
         self.account = account
         _page = State(initialValue: showCodexDetails ? .codex : .overview)
@@ -26,15 +26,15 @@ struct AccountSettingsView: View {
             switch page {
             case .overview: overview
             case .codex: codexDetails
-            case .companionSignIn: companionForm(signUp: false)
-            case .companionSignUp: companionForm(signUp: true)
+            case .okoSignIn: okoForm(signUp: false)
+            case .okoSignUp: okoForm(signUp: true)
             }
         }
         .foregroundStyle(ink)
         .tint(Color(nsColor: SidePanelTokens.controlTint))
         .frame(maxWidth: 560, alignment: .leading)
         .onAppear { account.refresh() }
-        .onReceive(NotificationCenter.default.publisher(for: .companionCodexAccountChanged)) { _ in account.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: .codexAccountChanged)) { _ in account.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in account.refresh() }
         .confirmationDialog(
             confirmation == .switchAccount ? "Switch Codex account?" : "Sign out of Codex?",
@@ -48,29 +48,29 @@ struct AccountSettingsView: View {
             }
             Button("Cancel", role: .cancel) { confirmation = nil }
         } message: {
-            Text("Only Companion's isolated Codex connection changes. Your normal Codex CLI remains signed in. Finish active work before switching.")
+            Text("Only \(AppBrand.displayName)'s isolated Codex connection changes. Your normal Codex CLI remains signed in. Finish active work before switching.")
         }
     }
 
     private var overview: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Your Companion identity is separate from connected services.")
+            Text("Your \(AppBrand.displayName) identity is separate from connected services.")
                 .font(.system(size: 12)).foregroundStyle(secondary)
-            heading("COMPANION")
+            heading(AppBrand.displayName.uppercased())
             pane {
                 HStack(spacing: 12) {
                     avatar("person.crop.circle", tint: secondary)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Companion account").fontWeight(.semibold)
+                        Text("\(AppBrand.displayName) account").fontWeight(.semibold)
                         Text("Coming soon · Not configured").font(.system(size: 11)).foregroundStyle(secondary)
                     }
                 }
-                description("A Companion account will support future cloud features. The app continues to work locally without one.")
+                description("Future cloud features will use this account. The app continues to work locally without one.")
                 HStack(spacing: 9) {
-                    Button("Sign in") { page = .companionSignIn }.buttonStyle(AccountActionStyle(primary: true))
-                    Button("Create account") { page = .companionSignUp }.buttonStyle(AccountActionStyle(primary: false))
+                    Button("Sign in") { page = .okoSignIn }.buttonStyle(AccountActionStyle(primary: true))
+                    Button("Create account") { page = .okoSignUp }.buttonStyle(AccountActionStyle(primary: false))
                 }
-                description("Preview only · Companion authentication is not yet configured.")
+                description("Preview only · \(AppBrand.displayName) authentication is not yet configured.")
             }
             heading("CONNECTED INTEGRATIONS")
             pane {
@@ -95,7 +95,7 @@ struct AccountSettingsView: View {
                         quotaBar(window)
                     }
                 } else if account.snapshot != nil {
-                    description("Connect a ChatGPT account to run Codex within Companion.")
+                    description("Connect a ChatGPT account to run Codex within \(AppBrand.displayName).")
                 } else {
                     description(account.isRefreshing ? "Checking Codex connection…" : "Codex account status has not been loaded.")
                 }
@@ -110,7 +110,7 @@ struct AccountSettingsView: View {
                     }
                 }
             }
-            description("API keys and model providers are managed in APIs, not under the Companion account.")
+            description("API keys and model providers are managed in APIs, outside your app account.")
         }
     }
 
@@ -136,7 +136,7 @@ struct AccountSettingsView: View {
                     detailRow("Email", snapshot.email ?? "Unavailable")
                     detailRow("Subscription", (snapshot.plan ?? "Unknown").capitalized)
                     detailRow("Authentication", snapshot.authType == "chatgpt" ? "ChatGPT" : snapshot.authType ?? "Unknown")
-                    detailRow("Environment", "Companion Codex")
+                    detailRow("Environment", "\(AppBrand.displayName) Codex")
                 }
                 heading("USAGE LIMITS")
                 pane {
@@ -183,7 +183,7 @@ struct AccountSettingsView: View {
             } else if account.snapshot != nil {
                 pane {
                     Text("Codex is not connected").fontWeight(.semibold)
-                    description("Sign in to a ChatGPT account through Codex to use it in Companion.")
+                    description("Sign in to a ChatGPT account through Codex to use it in \(AppBrand.displayName).")
                     Button("Connect with ChatGPT") { account.signIn() }
                         .buttonStyle(AccountActionStyle(primary: true))
                         .disabled(account.isChangingAccount || account.isAwaitingLogin)
@@ -227,13 +227,13 @@ struct AccountSettingsView: View {
         }
     }
 
-    private func companionForm(signUp: Bool) -> some View {
+    private func okoForm(signUp: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Button { page = .overview } label: { Label("Account", systemImage: "chevron.left") }
                 .buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.accent))
-            Text(signUp ? "Create Companion account" : "Sign in to Companion")
+            Text(signUp ? "Create \(AppBrand.displayName) account" : "Sign in to \(AppBrand.displayName)")
                 .font(.system(size: 19, weight: .medium))
-            description("Coming soon · Local features work without a Companion account.")
+            description("Coming soon · Local features work without this account.")
             pane {
                 if signUp { placeholderField("Name", placeholder: "Your name") }
                 placeholderField("Email address", placeholder: "you@example.com")
@@ -241,7 +241,7 @@ struct AccountSettingsView: View {
                 Button(signUp ? "Create account" : "Sign in") { }
                     .buttonStyle(AccountActionStyle(primary: true)).disabled(true)
                 Button(signUp ? "Already have an account? Sign in" : "Create an account") {
-                    page = signUp ? .companionSignIn : .companionSignUp
+                    page = signUp ? .okoSignIn : .okoSignUp
                 }.buttonStyle(.plain)
                     .foregroundStyle(Color(nsColor: SidePanelTokens.accent))
             }

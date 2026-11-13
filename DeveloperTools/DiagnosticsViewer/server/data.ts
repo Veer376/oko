@@ -1,4 +1,4 @@
-/** Bounded, metadata-only readers for existing Companion diagnostics.
+/** Bounded, metadata-only readers for existing Oko diagnostics.
  *
  * A source tool's "completed" status is deliberately NOT a task success.
  * Independent fixture postconditions are only available in P3 archives.
@@ -304,16 +304,16 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
   let phase: string;
   let explanation: string;
   if (completedRow) {
-    phase = 'Agent completed'; explanation = 'Companion emitted a completed run; individual tool failures may have occurred earlier.';
+    phase = 'Agent completed'; explanation = 'Oko emitted a completed run; individual tool failures may have occurred earlier.';
   } else if (interrupted) {
-    phase = 'Stopped'; explanation = 'Companion recorded an interrupted agent run.';
+    phase = 'Stopped'; explanation = 'Oko recorded an interrupted agent run.';
   } else if (failed) {
-    phase = 'Request failed'; explanation = 'Companion recorded a failed run; inspect the last tool and event.';
+    phase = 'Request failed'; explanation = 'Oko recorded a failed run; inspect the last tool and event.';
   } else if (terminal) {
-    phase = 'Agent completed'; explanation = 'Companion emitted a terminal event; individual tool failures may have occurred earlier.';
+    phase = 'Agent completed'; explanation = 'Oko emitted a terminal event; individual tool failures may have occurred earlier.';
   } else if (pending) {
     phase = 'Computer Use call in progress';
-    explanation = 'Companion dispatched a tool call and has not yet recorded its completion or failure.';
+    explanation = 'Oko dispatched a tool call and has not yet recorded its completion or failure.';
   } else if (names.has('turnAcknowledged') || names.has('codexWorking') || names.has('firstReasoningEvent')) {
     phase = 'Codex working';
     explanation = 'The agent has acknowledged the turn. No Computer Use call is currently pending in the retained app events.';
@@ -332,7 +332,7 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
     toolCalls: tools.size, completedTools, failedTools, terminal,
     acknowledgedAt, firstModelSignalAt,
     modelSignalGapMs: Number.isFinite(gap) && gap >= 0 ? gap : null,
-    source: 'Companion app journal' };
+    source: 'Oko app journal' };
 }
 
 async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
@@ -390,7 +390,7 @@ async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
     const stamp = activity.startedAt;
     const hasCUA = events.some(e => String(e.event).startsWith('computerUse') || String(e.event).startsWith('tool'));
     const title = outcome === 'interrupted' ? 'Interrupted interaction' :
-      hasCUA ? 'Computer Use interaction' : 'Companion interaction';
+      hasCUA ? 'Computer Use interaction' : 'Oko interaction';
     return {
       events,
       trace: {
@@ -398,7 +398,7 @@ async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
         outcome, coverage: 'missing', durationMs: null, durationKind: 'unknown',
         timestamp: stamp && !Number.isNaN(Date.parse(stamp)) ? stamp : null,
         toolCount: activity.toolCalls,
-        summary: outcome === 'unverified' ? 'Companion run completed; desktop effect is not independently verified.' :
+        summary: outcome === 'unverified' ? 'Oko run completed; desktop effect is not independently verified.' :
           phaseInterrupted ? 'The app recorded an interruption.' :
           outcome === 'unknown' ? 'No terminal event in retained records; current execution state is unknown.' :
           activity.explanation,
@@ -441,19 +441,19 @@ function eventProjection(event: unknown, source: TraceEvent['source']): TraceEve
 export function normalizeDetail(trace: TraceListItem, raw: RecordLike, independentEffect: boolean,
                                 provenance: string): TraceDetail {
   const app = (Array.isArray(raw.interactionEvents) ? raw.interactionEvents : [])
-    .map(e => eventProjection(e, 'Companion')).filter((v): v is TraceEvent => !!v);
+    .map(e => eventProjection(e, 'Oko')).filter((v): v is TraceEvent => !!v);
   const rawTools = Array.isArray(raw.tools) ? raw.tools : [];
   const tools: TraceTool[] = rawTools.slice(0, 64).map((rawTool, i) => {
     const item = obj(rawTool), diagnosis = obj(item.diagnosis), coverage = obj(item.coverage);
     const appEvents = (Array.isArray(item.appEvents) ? item.appEvents : [])
-      .map(e => eventProjection(e, 'Companion')).filter((e): e is TraceEvent => !!e);
+      .map(e => eventProjection(e, 'Oko')).filter((e): e is TraceEvent => !!e);
     const backendEvents = (Array.isArray(item.backendEvents) ? item.backendEvents : [])
       .map(e => eventProjection(e, 'CUA')).filter((e): e is TraceEvent => !!e);
     return { id: uuid(item.toolCallID) || `unidentified-${i + 1}`,
       verdict: safeToken(diagnosis.verdict) || 'not_classified',
       category: safeToken(diagnosis.category) || 'unknown',
       explanation: diagnosis.verdict === 'app_tool_failed' ?
-        'Companion recorded a failed tool call. Its app journal does not establish the underlying native failure cause.' :
+        'Oko recorded a failed tool call. Its app journal does not establish the underlying native failure cause.' :
         diagnosis.verdict === 'app_tool_in_progress' ?
           'A tool was dispatched, but its completion or failure has not been observed in retained app records.' :
           diagnosis.verdict === 'app_tool_completed_unverified' || diagnosis.verdict === 'operation_completed_unverified' ?
@@ -465,11 +465,11 @@ export function normalizeDetail(trace: TraceListItem, raw: RecordLike, independe
   });
   const backend = tools.flatMap(t => t.events.filter(e => e.source === 'CUA'));
   const stages: TraceStage[] = [
-    { id: 'input', label: 'Input & queue', source: 'Companion',
+    { id: 'input', label: 'Input & queue', source: 'Oko',
       events: app.filter(e => /^(interaction|submission|queue|recording|transcript|input)/i.test(e.name)), observed: true },
-    { id: 'codex', label: 'Agent runtime', source: 'Companion',
+    { id: 'codex', label: 'Agent runtime', source: 'Oko',
       events: app.filter(e => /^(codex|agent|run|rpc|context|preparation)/i.test(e.name)), observed: true },
-    { id: 'cua', label: 'Computer Use bridge', source: 'Companion + CUA',
+    { id: 'cua', label: 'Computer Use bridge', source: 'Oko + CUA',
       events: [...app.filter(e => /^(tool|computerUse)/i.test(e.name)),
         ...backend.filter(e => !e.name.startsWith('native'))], observed: true },
     { id: 'native', label: 'Native driver', source: 'CUA',
@@ -494,8 +494,8 @@ export function normalizeDetail(trace: TraceListItem, raw: RecordLike, independe
       ? 'The fixture independently confirmed this task. The joined app/backend trace is complete for the saved snapshot.'
       : 'The requested desktop effect was independently confirmed, but the trace is not completely certifiable.'
     : trace.outcome === 'unverified'
-      ? 'Companion reported completion. No independent desktop-effect oracle is available for this interaction.'
-      : trace.outcome === 'interrupted' ? 'Companion recorded interruption. Review cleanup and dispatch events before inferring a native effect.'
+      ? 'Oko reported completion. No independent desktop-effect oracle is available for this interaction.'
+      : trace.outcome === 'interrupted' ? 'Oko recorded interruption. Review cleanup and dispatch events before inferring a native effect.'
       : 'Available records do not independently establish a successful desktop effect.';
   return { trace, interpretation, stages, tools, reasons, evidence, independentEffect,
     clockNote: 'Durations are process-local observations. Bars are not synchronized across process clocks and must not be summed.' };
@@ -595,7 +595,7 @@ export function liveDetail(entry: LiveEntry): TraceDetail {
     incompleteReasons: [tools.length ? 'live_backend_not_certified' : 'live_app_only'],
     appCapture: { launchID: entry.events.map(row => uuid(obj(row.context).launchID)).find(Boolean) || null },
     evaluationProjection: 'live_app_only' };
-  return { ...normalizeDetail(trace, raw, false, 'Current Companion journal (bounded)'),
+  return { ...normalizeDetail(trace, raw, false, 'Current Oko journal (bounded)'),
     liveActivity: activity, observability, lifecycle };
 }
 

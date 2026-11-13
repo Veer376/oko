@@ -1,0 +1,101 @@
+{
+  "runs": [
+    {
+      "runId": "06d1fbd8-bbb0-41ea-9d99-74580faf4326",
+      "events": 385,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 385,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        1
+      ],
+      "propagatedExecutionEndEvents": 0
+    },
+    {
+      "runId": "1174dfd6-6085-4b61-bcf6-35351b217ff2",
+      "events": 385,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 385,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        1
+      ],
+      "propagatedExecutionEndEvents": 0
+    },
+    {
+      "runId": "c9ae9e5a-079d-4e71-a21a-b65ab48dfc64",
+      "events": 385,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 385,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        1
+      ],
+      "propagatedExecutionEndEvents": 0
+    },
+    {
+      "runId": "ff02ee6c-a1a3-4f7a-9037-1f9229fa96cc",
+      "events": 385,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 385,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        1
+      ],
+      "propagatedExecutionEndEvents": 0
+    }
+  ],
+  "omittedRuns": 0,
+  "failureGroups": [],
+  "limits": {
+    "runs": 256,
+    "bytesPerFile": 4194304
+  },
+  "snapshotMayRaceActiveRotation": true,
+  "countUnit": "correlated_incidents",
+  "captureHealthIsCloseSnapshot": true
+}

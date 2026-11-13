@@ -1,12 +1,12 @@
-# Companion Diagnostics — P4 developer-only inspector
+# Oko Diagnostics — P4 developer-only inspector
 
 This is a **separate, local-only TypeScript application**, not a pane in
-Mac Voice Companion. It provides a familiar trace explorer for examining
-Companion → Codex → Computer Use → native driver diagnostic evidence.
+Oko. It provides a familiar trace explorer for examining
+Oko → Codex → Computer Use → native driver diagnostic evidence.
 
 It **never drives the Mac**. It does not modify Swift files, stop services,
 change grants, capture screenshots, access raw prompt/audio content, or call
-Computer Use methods. The existing Companion app and installed signed driver
+Computer Use methods. The existing Oko app and installed signed driver
 continue running independently.
 
 ## Run on this Mac
@@ -43,20 +43,20 @@ Use the availability/category filters to distinguish implemented native calls
 from intentionally unavailable browser integration, drag, and paste. Contract
 tests ensure the catalog's callable names match the current facade and native
 method declarations; a mismatch fails `npm run check`. API documentation is
-**not a live installed-runtime probe**: an older signed Companion may have a
+**not a live installed-runtime probe**: an older signed Oko may have a
 different source release, and driver readiness or macOS permissions must be
 checked separately. Clicking a method never executes computer-use input.
 The API Explorer also shows the installed backend release and whether its
 recorded server digest matches the checkout's compiled `dist/server.js`.
 This comparison is not an active driver, permission, or deployed-source probe.
 
-**Tool Call Inspector (continuous local content).** Companion records
+**Tool Call Inspector (continuous local content).** Oko records
 bounded and redacted `cua_repl_js`/`js_reset` arguments and
 text responses inside the existing private diagnostic capture, with exact
 `interactionID` and `toolCallID` correlation. It excludes screenshot/image
 bytes and arguments from unrelated providers. **Delete captured content**
 clears these records together with other captured content. The installed
-signed Companion must first be built from this new source to capture these
+signed Oko must first be built from this new source to capture these
 extra fields; historical metadata-only interactions cannot supply them.
 
 Start the private viewer using `npm start`. Select a live interaction →
@@ -91,7 +91,7 @@ retains its separate source-completeness view.
 
 The interaction list now keeps search and filters compact; the ⌘K shortcut
 still focuses search without consuming space as a permanent label. Native
-viewing continues to depend on the signed Companion's installed version.
+viewing continues to depend on the signed Oko's installed version.
 
 **Interaction-first workspace (November 4 UX revision).** On desktop the
 navigation is an icon rail by default, with an accessible Expand navigation
@@ -130,7 +130,7 @@ endpoint is *send → app terminal*. Do **not** pool or sum them, and do not
 extrapolate 24/24 controlled fixture successes into a production success
 rate. The original 12+12 source records remain the authority.
 
-**Capture health.** Shows bounded metadata from the active Companion
+**Capture health.** Shows bounded metadata from the active Oko
 diagnostic writer's `status.json`, including omitted/dropped/encoding/write
 counters where present. Current source health is **not** a certificate that
 every historical backend trace was retained. A live trace may be
@@ -153,8 +153,8 @@ P3 result.json ─┐           ┌── bounded, sanitized overview ─┐
 P3 timeline.json├─ read ────┤                                 ├── React viewer
 P3 scorecard.json┘           └── individual trace projections ┘
 
-Companion events-*.jsonl ─── bounded parsing ── live metadata
-Companion status.json ────── read-only ──────── health counters
+Oko events-*.jsonl ─── bounded parsing ── live metadata
+Oko status.json ────── read-only ──────── health counters
 CUA diagnostics.py via existing computer-use-timeline.py
                    └── allowlisted, read-only live trace projection
 ```
@@ -170,7 +170,7 @@ POST/PUT/PATCH/DELETE methods. Only same-origin GET and HEAD are served.
 Default locations:
 
 - P3 archive: `~/.local-system/scratch/2026-11-04/p3-final`
-- Live Companion app: `~/Library/Application Support/MacVoiceCompanion/Diagnostics`
+- Live Oko app: `~/Library/Application Support/MacVoiceCompanion/Diagnostics`
 - CUA backend: `~/Library/Application Support/CompanionComputerUse/upstream-native/diagnostics`
 
 For a local test environment, override these only in the launching shell:
@@ -199,7 +199,7 @@ retrospective backend capture** because journal rotation could not certify
 the older records. Both facts are displayed separately.
 
 Process-local durations can overlap and do not share a guaranteed monotonic
-clock across Companion, Node and native driver. The stage timeline shows
+clock across Oko, Node and native driver. The stage timeline shows
 individual observed durations and labels the longest recorded event; it is
 **not** an invented end-to-end stage waterfall. Additional cross-process
 clock instrumentation would be required for a truly synchronized waterfall.
@@ -210,7 +210,7 @@ within the configured limits. Frequent playback and layout events are excluded
 from each interaction's retained event budget so they cannot hide the latest
 Computer Use results or terminal status. The selected live trace is refreshed
 every 3 seconds while visible; the interaction list refreshes about every 8
-seconds. It does not require or trigger a Companion/backend restart. The live
+seconds. It does not require or trigger a Oko/backend restart. The live
 activity card displays the last observed phase, event recency, pending tool,
 counts of completed versus failed tool calls and, where instrumented, the
 gap from turn acknowledgment to the first recorded model/tool event. A large
@@ -236,4 +236,4 @@ evaluation cards, capture-health counters, searching and filtering,
 expanding tool-call events and evidence references, and a narrow layout.
 
 **Intended audience:** engineering/developer use only. No settings tab or
-public-facing UI is added to the macOS Companion application.
+public-facing UI is added to the macOS Oko application.

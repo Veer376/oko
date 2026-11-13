@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Headless, opt-in Companion Codex -> signed CUA -> disposable fixture acceptance.
+# Headless, opt-in Oko Codex -> signed CUA -> disposable fixture acceptance.
 # Does not open the user's panel, touch the installed runtime profile, or use ~/.codex.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -54,17 +54,17 @@ cleanup() {
 trap cleanup EXIT
 if [[ "${COMPANION_P3_USE_EXISTING_BUILD:-}" == 1 ]]; then
   # For fixed-candidate repeatability campaigns, never rebuild between trials.
-  [[ -x "$derived/Build/Products/Debug/MacVoiceCompanion.app/Contents/MacOS/MacVoiceCompanion" ]] || {
+  [[ -x "$derived/Build/Products/Debug/Oko.app/Contents/MacOS/Oko" ]] || {
     echo 'Pinned XCTest candidate is absent; build it first.' >&2; exit 2;
   }
 else
   xcodegen generate --spec project.yml
-  xcodebuild build-for-testing -project MacVoiceCompanion.xcodeproj -scheme MacVoiceCompanion \
+  xcodebuild build-for-testing -project Oko.xcodeproj -scheme Oko \
     -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath "$derived" \
     -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 fi
 
-original="$(find "$derived/Build/Products" -maxdepth 1 -name 'MacVoiceCompanion*.xctestrun' -print -quit)"
+original="$(find "$derived/Build/Products" -maxdepth 1 -name 'Oko*.xctestrun' -print -quit)"
 [[ -n "$original" ]] || { echo 'Missing XCTest plan' >&2; exit 1; }
 temporary_base="$(mktemp "$derived/Build/Products/.p3-agent-XXXXXXXX")"
 temporary="$temporary_base.xctestrun"
@@ -85,5 +85,5 @@ allowance=155
 if [[ "$COMPANION_P3_SCENARIO" == stop-inflight-fresh-a ]]; then allowance=235; fi
 xcodebuild test-without-building -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
   -parallel-testing-enabled NO \
-  -only-testing:MacVoiceCompanionTests/CompanionProgrammaticAgentE2ETests \
+  -only-testing:OkoTests/ProgrammaticAgentE2ETests \
   -test-timeouts-enabled YES -default-test-execution-time-allowance "$allowance" -maximum-test-execution-time-allowance "$allowance"

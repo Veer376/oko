@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Manual-only playback test. Synthesizes a short tone using the real output
 /// device, without microphone access, API keys, or ElevenLabs credits.

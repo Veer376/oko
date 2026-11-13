@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class ConversationSpeechPolicyTests: XCTestCase {
     func testSilencingPreventsDelayedNarrationButPreservesTranscriptIdentity() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixed-revision, opt-in Companion Codex/CUA reliability campaign.
+"""Fixed-revision, opt-in Oko Codex/CUA reliability campaign.
 
 Only targets an already-running disposable Native Fixture. Executes sequential
 XCTest submissions, keeps every trial and refuses to continue if delivery or
@@ -128,11 +128,11 @@ def main():
     assert args.resume_after_verified_nondispatch or not output.exists(), "cohort output must be new"
     state = json.loads((oracle / "state.json").read_text())
     assert int(state["pid"]) > 0 and len(state["windows"]) >= 2
-    built = args.derived / "Build/Products/Debug/MacVoiceCompanion.app/Contents/MacOS/MacVoiceCompanion"
+    built = args.derived / "Build/Products/Debug/Oko.app/Contents/MacOS/Oko"
     driver = pathlib.Path("/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local")
     server = root / "ComputerUse/dist/server.js"
     fixture = root / "ComputerUse/build/Companion Native Fixture.app/Contents/MacOS/fixture"
-    tests = root / "Tests/CompanionProgrammaticAgentE2ETests.swift"
+    tests = root / "Tests/ProgrammaticAgentE2ETests.swift"
     for path in (built, server, driver, fixture, tests):
         assert path.is_file(), f"missing candidate: {path}"
     pinned = {path.name + ":" + str(i): digest(path)

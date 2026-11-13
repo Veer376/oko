@@ -1,4 +1,4 @@
-# Mac Voice Companion — Engineering Contract
+# Oko — Engineering Contract
 
 Scope: this repository. Keep decisions proportional to the current native macOS Swift prototype; do not introduce architectural layers or dependencies for appearances.
 
@@ -10,7 +10,7 @@ Prefer familiar icon-only controls for routine actions, with tooltips and access
 
 ## Start with the real code
 
-1. **Trace before editing.** Read the affected implementation, callers, state owners, and existing tests. For nontrivial features, establish the user-visible invariant, owning state, external effects, cancellation/failure behavior, and verification before implementation; extend an existing boundary when it fits. `Sources/` is the implemented behavior; `docs/ARCHITECTURE.md` includes future design. `project.yml` generates `MacVoiceCompanion.xcodeproj`—update the specification when build configuration changes.
+1. **Trace before editing.** Read the affected implementation, callers, state owners, and existing tests. For nontrivial features, establish the user-visible invariant, owning state, external effects, cancellation/failure behavior, and verification before implementation; extend an existing boundary when it fits. `Sources/` is the implemented behavior; `docs/ARCHITECTURE.md` includes future design. `project.yml` generates `Oko.xcodeproj`—update the specification when build configuration changes.
 2. **One owner for each mutable resource.** Make the owner of recordings, agent turns, window state, timers, observers, and child processes clear. Avoid parallel Booleans that duplicate authoritative session or phase state.
 3. **Treat asynchronous ordering as part of correctness.** Respect Swift actor isolation and `Sendable` boundaries. After a suspending `await`, re-check the current session/generation and cancellation before publishing or acting. Release native resources at the right lifecycle boundary. For nontrivial stateful changes, dry-run normal, cancelled, and out-of-order flows through the *actual code* before testing; see `$audit` for the full method.
 4. **Preserve macOS behavior, not just compilation.** Audio capture/format changes, global shortcuts, AppKit/SwiftUI panel focus, display geometry, system notifications, TCC permissions, and code signing need targeted regression evidence. A signed running app and an XCTest host are not interchangeable.

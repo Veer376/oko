@@ -2,9 +2,9 @@
 
 ## Providers and behavior
 
-Companion supports Parakeet Ultra (Core ML), Qwen3-ASR 0.6B and 1.7B (MLX), Gemini Live, and Groq Whisper. Moonshine has been retired. Gemini Live continues to stream audio to Gemini; neither local mode uploads audio to an STT service.
+Oko supports Parakeet Ultra (Core ML), Qwen3-ASR 0.6B and 1.7B (MLX), Gemini Live, and Groq Whisper. Moonshine has been retired. Gemini Live continues to stream audio to Gemini; neither local mode uploads audio to an STT service.
 
-Parakeet requires at least 4,800 captured frames (300 ms at 16 kHz). Companion discards shorter Parakeet clips before final inference and records `transcriptionTooShort` with the final frame count. Qwen does not inherit this minimum. Discarding a short clip ends the capture quietly.
+Parakeet requires at least 4,800 captured frames (300 ms at 16 kHz). Oko discards shorter Parakeet clips before final inference and records `transcriptionTooShort` with the final frame count. Qwen does not inherit this minimum. Discarding a short clip ends the capture quietly.
 
 Local live and batch transcription accept recordings past two minutes. The local channels validate PCM alignment; the controller bounds queued audio separately. The inference watchdog limits how long an inference request can run, not how long the microphone records.
 

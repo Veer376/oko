@@ -1,6 +1,6 @@
 // Every state the product can be in, and what each surface shows in it.
 // The list mirrors the app: AgentActivityPhase, the notch's cues and requests
-// (MVCIslandCore), and the conversation panel's own states. Content is sample
+// (IslandCore), and the conversation panel's own states. Content is sample
 // data; the structure is the contract.
 //
 // A scene is: which expression the eyes wear, what the notch shows compact
@@ -30,7 +30,7 @@ export const TOOLS = {
   crunch: ['terminal', 'Running', 'mv *.dmg Installers/'],
 };
 
-const ACCESS = { title: 'Downloads', detail: 'Companion wants to move 14 files into three folders.', reason: 'You asked it to tidy this folder.', resource: 'Folder · ~/Downloads · read and write', command: 'mv ~/Downloads/*.dmg ~/Downloads/Installers/', pending: 2 };
+const ACCESS = { title: 'Downloads', detail: 'Oko wants to move 14 files into three folders.', reason: 'You asked it to tidy this folder.', resource: 'Folder · ~/Downloads · read and write', command: 'mv ~/Downloads/*.dmg ~/Downloads/Installers/', pending: 2 };
 const QUESTION = { title: 'Where should the installers go?', options: [['A new Installers folder', 'Inside Downloads'], ['Applications', 'With the apps they install'], ['The Trash', 'They can be downloaded again']], text: 'Somewhere else' };
 const done = [['file', 'Read Downloads', '214 items'], ['terminal', 'Listed by kind', 'ls -la ~/Downloads']];
 const worked = ['activity', { state: 'worked', time: '12s', rows: [...done, ['pointer', 'Moved 14 items', 'Finder']] }];

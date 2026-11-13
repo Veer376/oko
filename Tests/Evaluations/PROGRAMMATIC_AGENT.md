@@ -1,8 +1,8 @@
-# Headless programmatic Companion agent evaluation
+# Headless programmatic Oko agent evaluation
 
-`Tests/CompanionProgrammaticAgentE2ETests.swift` is an **opt-in real-Codex** XCTest harness.
+`Tests/ProgrammaticAgentE2ETests.swift` is an **opt-in real-Codex** XCTest harness.
 
-Unlike `codex exec`, it constructs MVC's **production** `CodexAgentCoordinator` and `CodexAppServer` with the **app-owned** `CodexRuntimeSettings.standard.home` (`~/Library/Application Support/MacVoiceCompanion/Codex`), never `~/.codex`. It injects a private Node backend constrained to bundle `dev.macvoicecompanion.computeruse.fixture`, reusing the installed signed `CuaDriverLocal.app` and the shared desktop ownership lease. It does not expose an unauthenticated local API, open the Companion composer, modify the installed CUA profile, or use the actual app's conversation defaults. This is a separate test-host process, **not** attachment to a running Companion GUI's stdio child process.
+Unlike `codex exec`, it constructs Oko's **production** `CodexAgentCoordinator` and `CodexAppServer` with the **app-owned** `CodexRuntimeSettings.standard.home` (`~/Library/Application Support/MacVoiceCompanion/Codex`), never `~/.codex`. It injects a private Node backend constrained to bundle `dev.macvoicecompanion.computeruse.fixture`, reusing the installed signed `CuaDriverLocal.app` and the shared desktop ownership lease. It does not expose an unauthenticated local API, open the Oko composer, modify the installed CUA profile, or use the actual app's conversation defaults. This is a separate test-host process, **not** attachment to a running Oko GUI's stdio child process.
 
 ## Execute (deliberately explicit)
 
@@ -19,4 +19,4 @@ The harness selects a scenario via `COMPANION_P3_SCENARIO`: `click-a` (default),
 
 **Safety gates:** a real running fixture bundle/process is required; native backend allowlist is fixture-only, desktop lease is shared with production, no browser access is enabled, and live tests are disabled by default. The test consumes app-owned Codex credentials but does not print them. Do not run while another desktop controller is active. A failed attempt remains in the evidence; do not rerun it solely to improve a score. As of the November 3 P3 investigation, the Swift test host **skips before Codex work** and `run-p3-fixed-cohort.py` **refuses before creating a cohort** if the macOS graphical session is locked or its lock state is unverified. Neither bypasses the screen lock. See `docs/COMPUTER_USE_P3_ACCEPTANCE_2026-11-03.md` for retained locked-session failures.
 
-**Limitations:** This exercises real Codex and native tooling without panel interaction, but does **not** prove signed Companion UI behavior, actual GUI Stop, microphone activation or the running app's process state. Preserve separate signed-GUI smoke tests for those areas. The output is a trial report, not a P3 reliability pass-rate claim.
+**Limitations:** This exercises real Codex and native tooling without panel interaction, but does **not** prove signed Oko UI behavior, actual GUI Stop, microphone activation or the running app's process state. Preserve separate signed-GUI smoke tests for those areas. The output is a trial report, not a P3 reliability pass-rate claim.

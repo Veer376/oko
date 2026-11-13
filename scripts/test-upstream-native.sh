@@ -31,11 +31,11 @@ PY
 
 # Caller owns the signed Driver and fixture; this runner changes neither.
 xcodegen generate --spec project.yml
-xcodebuild build-for-testing -project MacVoiceCompanion.xcodeproj -scheme MacVoiceCompanion \
+xcodebuild build-for-testing -project Oko.xcodeproj -scheme Oko \
   -configuration Debug -destination 'platform=macOS' -derivedDataPath "$derived" \
   -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 products="$derived/Build/Products"
-original=$(find "$products" -maxdepth 1 -name 'MacVoiceCompanion*.xctestrun' -print -quit)
+original=$(find "$products" -maxdepth 1 -name 'Oko*.xctestrun' -print -quit)
 [[ -n "$original" ]] || { echo "No generated XCTest run plan." >&2; exit 1; }
 temporary=$(mktemp "$products/.companion-upstream-native.XXXXXX.xctestrun")
 trap 'rm -f "$temporary"' EXIT
@@ -58,5 +58,5 @@ with open(sys.argv[2], "wb") as f:
 PY
 xcodebuild test-without-building -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
   -parallel-testing-enabled NO \
-  -only-testing:MacVoiceCompanionTests/ComputerUseUpstreamRuntimeSmokeTests \
-  -only-testing:MacVoiceCompanionTests/ComputerUseTextSelectionTests
+  -only-testing:OkoTests/ComputerUseUpstreamRuntimeSmokeTests \
+  -only-testing:OkoTests/ComputerUseTextSelectionTests

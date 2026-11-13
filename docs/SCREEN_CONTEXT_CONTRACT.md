@@ -60,7 +60,7 @@ selectors. No captured snapshot-local AX index is a valid CUA action index.
 Even exact ID/ancestry cannot establish continuity if a different field is
 recreated with the **same** metadata; fail closed when identity is uncertain.
 
-Primary regression suite: `MacVoiceCompanionTests/WindowContextTests`, plus
+Primary regression suite: `OkoTests/WindowContextTests`, plus
 `CodexTimelineTests` and `SidePanelComposerTests` for attachment round trips.
 
 For signature sufficiency, background edits, independent oracles and

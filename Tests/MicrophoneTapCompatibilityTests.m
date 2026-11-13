@@ -21,7 +21,7 @@
         format:[[AVAudioFormat alloc] initStandardFormatWithSampleRate:16000 channels:1]
         block:^(AVAudioPCMBuffer *buffer, AVAudioTime *when) {} error:&error];
     XCTAssertFalse(installed);
-    XCTAssertEqualObjects(error.domain, @"Companion.MicrophoneTap");
+    XCTAssertEqualObjects(error.domain, @"Oko.MicrophoneTap");
     XCTAssertEqual(error.code, 1);
     XCTAssertFalse([error.localizedDescription containsString:@"private fixture reason"]);
 }

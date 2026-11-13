@@ -316,14 +316,30 @@ class DiagnosticsCLI(unittest.TestCase):
 
     def testCrashMetadataOnlyContainsClassificationsAndUUID(self):
         reports = self.root / 'reports'; reports.mkdir()
-        image = str(uuid.uuid4()).upper()
+        current, legacy = (str(uuid.uuid4()).upper() for _ in range(2))
         header = {'timestamp': '2026-10-12T10:00:00Z'}
-        body = {'procName': 'MacVoiceCompanion', 'usedImages': [{'name': 'MacVoiceCompanion', 'uuid': image}],
-                'exception': {'type': 'EXC_BAD_ACCESS', 'message': 'private prose'}, 'path': '/private/secret'}
-        (reports / 'MacVoiceCompanion-fixture.ips').write_bytes(diagnostics.encode(header) + b'\n' + diagnostics.encode(body))
+        for name, date, image in [('MacVoiceCompanion', '2026-10-12', legacy), ('Oko', '2026-11-12', current)]:
+            body = {'procName': name, 'usedImages': [{'name': name, 'uuid': image}],
+                    'exception': {'type': 'EXC_BAD_ACCESS', 'message': 'private prose'}, 'path': '/private/secret'}
+            (reports / f'{name}-{date}.ips').write_bytes(diagnostics.encode(header) + b'\n' + diagnostics.encode(body))
         result = diagnostics.crash_metadata(reports)
-        self.assertEqual(result['reports'][0]['imageUUID'], image)
+        self.assertEqual([row['imageUUID'] for row in result['reports']], [current, legacy])
         self.assertNotIn('private', diagnostics.encode(result).decode())
+
+    def testExplicitSystemReportExportChecksAppIdentity(self):
+        reports = self.root / 'Library/Logs/DiagnosticReports'
+        reports.mkdir(parents=True)
+        app = {'procName': 'Oko', 'bundleInfo': {'CFBundleIdentifier': 'dev.macvoicecompanion.prototype'}}
+        other = {'procName': 'Oko', 'bundleInfo': {'CFBundleIdentifier': 'example.other.app'}}
+        (reports / 'Oko-2026-11-12.ips').write_bytes(b'{}\n' + diagnostics.encode(app))
+        (reports / 'Oko-other.ips').write_bytes(b'{}\n' + diagnostics.encode(other))
+        self.rows(1)
+        output = self.root / 'out'
+        with mock.patch.object(diagnostics.Path, 'home', return_value=self.root):
+            diagnostics.run(diagnostics.parser().parse_args(
+                ['bundle', '--root', str(self.root), '--output', str(output), '--include-system-reports']))
+        self.assertEqual([json.loads(path.read_bytes().split(b'\n', 1)[1])
+                          for path in output.glob('system-report-*.ips')], [app])
 
     def testLinkedArtifactsCanBeDiscoveredWithoutTextContent(self):
         self.rows(1); self.content()

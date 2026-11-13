@@ -81,12 +81,10 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
     var body: some View {
         notchContent()
             .background {
-                NotchBody(
-                    bandHeight: dynamicNotch.notchSize.height,
-                    glassDepth: dynamicNotch.glassDepth,
-                    expanded: dynamicNotch.state == .expanded,
-                    settleSeconds: dynamicNotch.transitionConfiguration.scaledDuration(0.6)
-                )
+                WindowGlass(tint: .black, depth: dynamicNotch.glassDepth,
+                    opaqueTop: dynamicNotch.notchSize.height + 4, appearance: .darkAqua,
+                    revealed: dynamicNotch.state == .expanded, overshoot: 50,
+                    settleSeconds: dynamicNotch.transitionConfiguration.scaledDuration(0.6))
             }
             .mask {
                 NotchShape(
@@ -196,64 +194,6 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
             .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: safeAreaInset) }
             .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: safeAreaInset) }
             .frame(minWidth: dynamicNotch.notchSize.width)
-        }
-    }
-}
-
-/// The notch's body. Solid black by default, and always through the camera
-/// band, where it joins the hardware. With a glass depth, the part of an
-/// expanded notch that hangs over content is one behind-window blur under a
-/// black tint. Content drawn on it must be tints, never a second blur.
-private struct NotchBody: View {
-    let bandHeight: CGFloat
-    let glassDepth: CGFloat?
-    let expanded: Bool
-    /// How long the blur stays mounted after collapse, so it is never removed
-    /// while the shape is still closing over it.
-    let settleSeconds: Double
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
-    @State private var settling = false
-    /// The opening/closing animation can overshoot the content frame.
-    private static let overshoot: CGFloat = 50
-
-    private var depth: CGFloat? {
-        guard let glassDepth, !reduceTransparency, contrast != .increased else { return nil }
-        return min(1, max(0, glassDepth))
-    }
-
-    var body: some View {
-        ZStack {
-            if let depth {
-                // Mounted only around the expanded state: a resting notch must
-                // not keep a blur alive under an opaque cover.
-                if expanded || settling {
-                    VisualEffectView(material: .hudWindow, blendingMode: .behindWindow, appearance: .darkAqua)
-                        .transition(.identity)
-                }
-                VStack(spacing: 0) {
-                    Color.black.frame(height: Self.overshoot + bandHeight + 4)
-                    LinearGradient(stops: Self.tint(depth), startPoint: .top, endPoint: .bottom)
-                    Color.black.opacity(depth).frame(height: Self.overshoot)
-                }
-            }
-            // Solid cover. It lifts as the notch expands, in the same transaction as the shape.
-            Color.black.opacity(depth != nil && expanded ? 0 : 1)
-        }
-        .padding(-Self.overshoot)
-        .task(id: expanded) {
-            if expanded { settling = true; return }
-            guard settling else { return }
-            try? await Task.sleep(for: .seconds(settleSeconds))
-            guard !Task.isCancelled else { return }
-            settling = false
-        }
-    }
-
-    /// An eased fall from solid to `depth`, so the band has no visible seam.
-    private static func tint(_ depth: CGFloat) -> [Gradient.Stop] {
-        [(0, 1), (0.16, 0.66), (0.42, 0.3), (0.71, 0.09), (1, 0)].map { location, weight in
-            .init(color: .black.opacity(depth + (1 - depth) * weight), location: location)
         }
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// File/pipe fixtures only: no model, microphone or speakers.
 @MainActor

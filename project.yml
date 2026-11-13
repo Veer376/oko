@@ -1,12 +1,12 @@
-name: MacVoiceCompanion
+name: Oko
 options:
   minimumXcodeGenVersion: 2.40.0
   createIntermediateGroups: true
 packages:
   AudioDucking:
     path: Packages/AudioDucking
-  MVCIsland:
-    path: Packages/MVCIsland
+  Island:
+    path: Packages/Island
   MarkdownUI:
     url: https://github.com/gonzalezreal/swift-markdown-ui
     exactVersion: 2.4.1
@@ -22,7 +22,7 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: 14.0
     DEVELOPMENT_TEAM: "ZR8V3P2QB6"
 targets:
-  MacVoiceCompanion:
+  Oko:
     type: application
     platform: macOS
     sources:
@@ -39,10 +39,10 @@ targets:
     dependencies:
       - package: AudioDucking
         product: AudioDucking
-      - package: MVCIsland
-        product: MVCIslandUI
-      - package: MVCIsland
-        product: MVCIslandCore
+      - package: Island
+        product: IslandUI
+      - package: Island
+        product: IslandCore
       - package: MarkdownUI
         product: MarkdownUI
       - package: CMark
@@ -53,18 +53,18 @@ targets:
         product: SwiftMath
     settings:
       base:
+        # Preserve the development app identity until the launch bundle ID is set.
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype
+        APP_DISPLAY_NAME: Oko
         INFOPLIST_FILE: Configuration/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Companion
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Companion uses the microphone when you start dictation or test your voice during setup."
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "Apple Development"
         SWIFT_STRICT_CONCURRENCY: complete
-        SWIFT_OBJC_BRIDGING_HEADER: Sources/MacVoiceCompanion-Bridging-Header.h
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/App-Bridging-Header.h
         ENABLE_HARDENED_RUNTIME: NO
-  MacVoiceCompanionTests:
+  OkoTests:
     type: bundle.unit-test
     platform: macOS
     sources:
@@ -78,7 +78,7 @@ targets:
           - "**/test_*.py"
           - "**/__init__.py"
     dependencies:
-      - target: MacVoiceCompanion
+      - target: Oko
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype.tests

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class CodexModelSettingsTests: XCTestCase {
@@ -87,7 +87,7 @@ final class CodexModelSettingsTests: XCTestCase {
             for dark in [false, true] {
                 for kind in ["settings", "list", "editor"] {
                     let view: AnyView
-                    if kind == "settings" { view = AnyView(CompanionSettingsView(coordinator: AppCoordinator(), initialSection: .developer)) }
+                    if kind == "settings" { view = AnyView(SettingsView(coordinator: AppCoordinator(), initialSection: .developer)) }
                     else if kind == "list" { view = AnyView(ScrollView { APIConnectionsSettings(store: store, changesPending: true).padding(20) }) }
                     else { view = AnyView(APIConnectionEditor(store: store, connection: fixture.connection, onSaved: {})) }
                     let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light)
@@ -114,7 +114,7 @@ final class CodexModelSettingsTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for width in [360, 520] {
             for dark in [false, true] {
-                let host = NSHostingView(rootView: CompanionSettingsView(coordinator: app)
+                let host = NSHostingView(rootView: SettingsView(coordinator: app)
                     .environment(\.colorScheme, dark ? .dark : .light))
                 let window = NSPanel(contentRect: .init(x: 0, y: 0, width: width, height: 520),
                                      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)

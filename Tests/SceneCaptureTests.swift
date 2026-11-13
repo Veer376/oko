@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 actor DeferredWindowCapturer: WindowScreenshotCapturing {
     private(set) var targets: [SceneTarget] = []

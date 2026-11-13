@@ -6,7 +6,7 @@ import cmark_gfm
 struct MarkdownFormula: Hashable, Sendable {
     let latex: String
     let display: Bool
-    static let scheme = "companion-math"
+    static let scheme = "oko-math"
     var url: URL {
         let payload = Data(latex.utf8).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")

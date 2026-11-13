@@ -1,11 +1,11 @@
 ---
 name: interaction-forensics
-description: Review one completed, failed or interrupted Mac Voice Companion interaction end-to-end; diagnose semantics, CUA/tool delivery, UI state, screenshot vs AX and token/latency efficiency. Persist an evidence-backed report and machine-readable findings without changing app behavior.
+description: Review one completed, failed or interrupted Oko interaction end-to-end; diagnose semantics, CUA/tool delivery, UI state, screenshot vs AX and token/latency efficiency. Persist an evidence-backed report and machine-readable findings without changing app behavior.
 ---
 
 # Interaction forensics — one interaction, complete evidence
 
-Use this project-local skill to analyze **one particular Companion interaction or numbered CUA evaluation run**. This is a forensic review, not a computer-use executor, production fixer, or cross-interaction aggregation agent. Do not delegate, replay actions, touch personal apps, or modify production CUA/Companion code.
+Use this project-local skill to analyze **one particular Oko interaction or numbered CUA evaluation run**. This is a forensic review, not a computer-use executor, production fixer, or cross-interaction aggregation agent. Do not delegate, replay actions, touch personal apps, or modify production CUA/Oko code.
 
 First read root AGENTS.md, ComputerUse/AGENTS.md, .agents/skills/diagnose/SKILL.md, and [the taxonomy](references/taxonomy.md). Reuse existing diagnostic readers rather than making a parallel instrumentation pipeline.
 

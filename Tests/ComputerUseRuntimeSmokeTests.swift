@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Explicit opt-in for the separately built runtime. Uses JavaScript only;
 /// helper paths are inert placeholders and no browser provider is configured.

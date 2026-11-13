@@ -1,0 +1,71 @@
+Building for debugging...
+[Planning deferred tasks]
+[28 / 52]
+[29 / 53] DynamicNotchKit
+[40 / 130]
+[46 / 130]
+[52 / 130]
+[53 / 130]
+[60 / 130]
+[64 / 130]
+[70 / 130]
+[75 / 130]
+[76 / 130]
+[88 / 130]
+[92 / 130]
+[94 / 130]
+[106 / 130] DynamicNotchKit
+[107 / 130] DynamicNotchKit
+/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchView.swift:169:10: warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+167 |         }
+168 |         .frame(height: dynamicNotch.notchSize.height)
+169 |         .onChange(of: dynamicNotch.disableCompactLeading) { _ in
+    |          `- warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+170 |             if dynamicNotch.disableCompactLeading {
+171 |                 compactLeadingWidth = 0
+
+/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchView.swift:174:10: warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+172 |             }
+173 |         }
+174 |         .onChange(of: dynamicNotch.disableCompactTrailing) { _ in
+    |          `- warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+175 |             if dynamicNotch.disableCompactTrailing {
+176 |                 compactTrailingWidth = 0
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[114 / 130] DynamicNotchKit
+[120 / 131] DynamicNotchKitTests-product
+[124 / 139]
+[125 / 139]
+[133 / 139] DynamicNotchKitTests-product
+[135 / 139] DynamicNotchKitTests-product
+Build complete! (7.34 sec)
+Test Suite 'All tests' started at 2026-11-10 00:43:28.876.
+Test Suite 'DynamicNotchKitTests.xctest' started at 2026-11-10 00:43:28.882.
+Test Suite 'DynamicNotchKitTests' started at 2026-11-10 00:43:28.882.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testCompactCueRestKeepsBothHostsMountedAndExplicitShouldersBounded]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testCompactCueRestKeepsBothHostsMountedAndExplicitShouldersBounded]' passed (2.052 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testDismissBeforePresentationIsIdempotentAndDoesNotCreateWindow]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testDismissBeforePresentationIsIdempotentAndDoesNotCreateWindow]' passed (0.000 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testExpandedHeaderIsNotMountedOrAccessibleWhileCompact]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testExpandedHeaderIsNotMountedOrAccessibleWhileCompact]' passed (2.003 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testHoverAndConversionKeepNativeCoordinatesStable]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testHoverAndConversionKeepNativeCoordinatesStable]' passed (2.540 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testLateClosingAnimationCannotRetireReopenedWindow]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testLateClosingAnimationCannotRetireReopenedWindow]' passed (0.368 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testMeasuredBoundsAndCancelledTransitionsCannotReopenDismissedSurface]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testMeasuredBoundsAndCancelledTransitionsCannotReopenDismissedSurface]' passed (0.172 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testOverlayCannotTakeKeyboardFocusAndAvoidsScreenSaverLevel]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testOverlayCannotTakeKeyboardFocusAndAvoidsScreenSaverLevel]' passed (0.002 seconds).
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testPhysicalRestHasNoShouldersButRetainsHoverAndNativeCoordinates]' started.
+Test Case '-[DynamicNotchKitTests.DynamicNotchKitTests testPhysicalRestHasNoShouldersButRetainsHoverAndNativeCoordinates]' passed (2.471 seconds).
+Test Suite 'DynamicNotchKitTests' passed at 2026-11-10 00:43:38.490.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 9.607 (9.608) seconds
+Test Suite 'DynamicNotchKitTests.xctest' passed at 2026-11-10 00:43:38.490.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 9.607 (9.608) seconds
+Test Suite 'All tests' passed at 2026-11-10 00:43:38.490.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 9.607 (9.614) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

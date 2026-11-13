@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in fixed-build signed Companion GUI acceptance against a disposable fixture.
+"""Opt-in fixed-build signed Oko GUI acceptance against a disposable fixture.
 
 Uses the real app's Accessibility composer and an independent fixture oracle.
 No model output or completed tool receipt is ever treated as an effect oracle.
@@ -53,7 +53,7 @@ def ax(helper, pid, action, prompt=None):
     result = subprocess.run([str(helper), str(pid), action], input=prompt, text=True,
                             capture_output=True, timeout=12, check=False)
     if result.returncode:
-        raise RuntimeError(f"Companion AX {action} failed: {result.stderr.strip()[:180]}")
+        raise RuntimeError(f"Oko AX {action} failed: {result.stderr.strip()[:180]}")
     return result.stdout
 
 
@@ -75,7 +75,7 @@ def prompt_for(scenario, before, index, campaign_id):
     else:
         code += "await p3Target.click(p3Index);"
     code += "nodeRepl.write('fixture action complete');"
-    prompt = ("P3 fixture-only reliability evaluation. Use the Companion Computer Use "
+    prompt = ("P3 fixture-only reliability evaluation. Use the Oko Computer Use "
               "JavaScript tool to run exactly this code. Do not control any other app, "
               "do not repeat the action, and report briefly: " + code)
     return prompt, value
@@ -157,7 +157,7 @@ def main():
     parser.add_argument("--oracle", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--helper", type=Path, required=True)
-    parser.add_argument("--app", type=Path, default=Path("/Applications/Companion.app"))
+    parser.add_argument("--app", type=Path, default=Path("/Applications/Oko.app"))
     parser.add_argument("--campaign-id", required=True)
     parser.add_argument("--require-complete-traces", action="store_true")
     parser.add_argument("--resume-after-verified-capture", action="store_true")
@@ -174,7 +174,7 @@ def main():
     assert args.helper.is_file()
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     assert info["CFBundleIdentifier"] == EXPECTED_BUNDLE
-    executable = app / "Contents/MacOS/MacVoiceCompanion"
+    executable = app / "Contents/MacOS/Oko"
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", str(app)], check=True)
     digest = hashlib.sha256(executable.read_bytes()).hexdigest()
     ps = subprocess.run(["/bin/ps", "-axo", "pid=,comm="], capture_output=True,
@@ -182,7 +182,7 @@ def main():
     processes = [int(row.strip().split(maxsplit=1)[0]) for row in ps.splitlines()
                  if row.strip().endswith(str(executable))]
     if len(processes) != 1:
-        raise RuntimeError("Exactly one installed signed Companion process required")
+        raise RuntimeError("Exactly one installed signed Oko process required")
     app_pid = processes[0]
     original = read_state(oracle)
     app_status = json.loads((APP_DIAGNOSTICS / "status.json").read_text())

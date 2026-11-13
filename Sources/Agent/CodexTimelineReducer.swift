@@ -40,7 +40,7 @@ enum CodexTimelineProjection {
                     }
                     continue
                 }
-                if CompanionInstructions.isResponseInput(text) { continue }
+                if AgentInstructions.isResponseInput(text) { continue }
                 if text.hasPrefix(legacyControlMetadataPrefix),
                    let data = text.dropFirst(legacyControlMetadataPrefix.count).data(using: .utf8),
                    let runtime = try? JSONDecoder().decode(CodexJSON.self, from: data) {
@@ -68,7 +68,7 @@ enum CodexTimelineProjection {
             }
         case "agentMessage":
             row.kind = value["phase"].string == "commentary" ? .commentary : .assistant
-            row.title = row.kind == .commentary ? "Progress" : "Companion"
+            row.title = row.kind == .commentary ? "Progress" : AppBrand.displayName
             row.text = value["text"].string ?? ""
         case "commandExecution":
             row.kind = .tool; row.title = value["command"].string ?? "Command"
@@ -202,7 +202,7 @@ enum CodexTimelineProjection {
         items.compactMap { $0["text"].string }.joined(separator: "\n\n")
     }
 
-    /// Only Companion's exact evidence prefix is interpreted; arbitrary JSON stays user text.
+    /// Only Oko's exact evidence prefix is interpreted; arbitrary JSON stays user text.
     private static func sceneMetadata(_ text: String) -> CodexJSON? {
         let prefix = "Captured window context metadata:\n"
         guard text.hasPrefix(prefix), let data = text.dropFirst(prefix.count).data(using: .utf8),

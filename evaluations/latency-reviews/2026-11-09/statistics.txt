@@ -1,0 +1,238 @@
+{
+  "createdAt": "2026-11-09T18:02:53.163850+00:00",
+  "events": 26981,
+  "range": [
+    "2026-11-08T15:42:51+00:00",
+    "2026-11-09T18:01:04+00:00"
+  ],
+  "interactions": 131,
+  "cohorts": {
+    "other-or-partial": 14,
+    "voice": 35,
+    "fixture-like": 82
+  },
+  "voice_outcomes": {
+    "playback-started": 26,
+    "speech-cancelled-before-audio": 1,
+    "accepted-without-own-run": 1,
+    "failed:localInference": 5,
+    "failed:recordingLimit": 1,
+    "cancelled-before-speech": 1
+  },
+  "metrics": {
+    "hold": {
+      "n": 26,
+      "mean": 16.129846153846152,
+      "median": 8.1205,
+      "p90": 46.042500000000004,
+      "p95": 49.59825,
+      "min": 3.453,
+      "max": 61.021
+    },
+    "mic_ready": {
+      "n": 26,
+      "mean": 0.648576923076923,
+      "median": 0.5675,
+      "p90": 0.8685,
+      "p95": 0.891,
+      "min": 0.413,
+      "max": 0.897
+    },
+    "stt_connect": {
+      "n": 26,
+      "mean": 0.41165384615384615,
+      "median": 0.3895,
+      "p90": 0.5645,
+      "p95": 0.59825,
+      "min": 0.114,
+      "max": 0.664
+    },
+    "finalize": {
+      "n": 26,
+      "mean": 0.18134615384615385,
+      "median": 0.139,
+      "p90": 0.3315,
+      "p95": 0.39975,
+      "min": 0.088,
+      "max": 0.415
+    },
+    "handoff": {
+      "n": 25,
+      "mean": 0.01448,
+      "median": 0.014,
+      "p90": 0.021,
+      "p95": 0.022599999999999995,
+      "min": 0.005,
+      "max": 0.025
+    },
+    "setup_after_submit": {
+      "n": 25,
+      "mean": 0.02792,
+      "median": 0.026,
+      "p90": 0.0426,
+      "p95": 0.05099999999999997,
+      "min": 0.011,
+      "max": 0.056
+    },
+    "dispatch_to_phrase": {
+      "n": 25,
+      "mean": 22.72688,
+      "median": 6.031,
+      "p90": 43.13360000000002,
+      "p95": 49.4232,
+      "min": 1.729,
+      "max": 267.754
+    },
+    "phrase_to_audio": {
+      "n": 26,
+      "mean": 0.08584615384615385,
+      "median": 0.088,
+      "p90": 0.1355,
+      "p95": 0.136,
+      "min": 0.025,
+      "max": 0.145
+    },
+    "audio_to_play": {
+      "n": 26,
+      "mean": 0.12584615384615386,
+      "median": 0.053,
+      "p90": 0.272,
+      "p95": 0.31025,
+      "min": 0.026,
+      "max": 0.368
+    },
+    "press_to_audio": {
+      "n": 26,
+      "mean": 38.61073076923077,
+      "median": 22.826,
+      "p90": 63.948,
+      "p95": 91.85,
+      "min": 6.747,
+      "max": 271.472
+    },
+    "press_to_play": {
+      "n": 26,
+      "mean": 38.736576923076925,
+      "median": 22.966,
+      "p90": 64.0505,
+      "p95": 91.9275,
+      "min": 6.917,
+      "max": 271.78
+    },
+    "release_to_play": {
+      "n": 26,
+      "mean": 22.60673076923077,
+      "median": 7.673,
+      "p90": 41.913,
+      "p95": 49.8595,
+      "min": 2.089,
+      "max": 268.327
+    },
+    "submit_to_token": {
+      "n": 25,
+      "mean": 38.62832,
+      "median": 20.695,
+      "p90": 92.09420000000003,
+      "p95": 107.30259999999997,
+      "min": 1.562,
+      "max": 267.744
+    },
+    "tts_preparation": {
+      "n": 26,
+      "mean": 0.12573076923076923,
+      "median": 0.124,
+      "p90": 0.1575,
+      "p95": 0.16825,
+      "min": 0.093,
+      "max": 0.183
+    },
+    "failure_after_press": {
+      "n": 0
+    }
+  },
+  "without_extreme": {
+    "press_to_play": {
+      "n": 25,
+      "mean": 29.41484,
+      "median": 20.959,
+      "p90": 58.26640000000001,
+      "p95": 66.07159999999998,
+      "min": 6.917,
+      "max": 100.097
+    },
+    "release_to_play": {
+      "n": 25,
+      "mean": 12.77792,
+      "median": 6.649,
+      "p90": 30.187600000000014,
+      "p95": 46.49279999999996,
+      "min": 2.089,
+      "max": 49.964
+    }
+  },
+  "complete_pipeline_n": 25,
+  "pipeline_means": {
+    "hold": 16.472920000000002,
+    "finalize": 0.18408,
+    "handoff": 0.01448,
+    "setup_after_submit": 0.02792,
+    "dispatch_to_phrase": 22.72688,
+    "phrase_to_audio": 0.0852,
+    "audio_to_play": 0.12456
+  },
+  "daily": {
+    "08 Nov": {
+      "invocations": 12,
+      "outcomes": {
+        "playback-started": 12
+      },
+      "press_to_play": {
+        "n": 12,
+        "mean": 41.243249999999996,
+        "median": 14.3585,
+        "p90": 63.74990000000001,
+        "p95": 159.38144999999986,
+        "min": 6.917,
+        "max": 271.78
+      },
+      "release_to_play": {
+        "n": 12,
+        "mean": 29.042083333333334,
+        "median": 5.8525,
+        "p90": 20.867900000000002,
+        "p95": 132.51604999999984,
+        "min": 2.089,
+        "max": 268.327
+      }
+    },
+    "09 Nov": {
+      "invocations": 23,
+      "outcomes": {
+        "playback-started": 14,
+        "speech-cancelled-before-audio": 1,
+        "accepted-without-own-run": 1,
+        "failed:localInference": 5,
+        "failed:recordingLimit": 1,
+        "cancelled-before-speech": 1
+      },
+      "press_to_play": {
+        "n": 14,
+        "mean": 36.588,
+        "median": 34.606,
+        "p90": 58.87030000000001,
+        "p95": 74.47724999999998,
+        "min": 8.062,
+        "max": 100.097
+      },
+      "release_to_play": {
+        "n": 14,
+        "mean": 17.090714285714284,
+        "median": 11.530000000000001,
+        "p90": 44.966200000000015,
+        "p95": 49.692299999999996,
+        "min": 2.352,
+        "max": 49.964
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor final class APIConnectionIntegrationTests: XCTestCase {
     func testAppModelChangesPreserveDraftAttachmentsChatAndThreadAndDeferEdits() async throws {

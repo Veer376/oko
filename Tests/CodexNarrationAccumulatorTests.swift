@@ -1,5 +1,5 @@
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class CodexNarrationAccumulatorTests: XCTestCase {
     private func item(_ id: String, _ text: String, phase: String? = nil, done: Bool = false, type: String = "agentMessage") -> CodexClientEvent {

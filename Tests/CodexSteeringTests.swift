@@ -1,12 +1,12 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class CodexSteeringTests: XCTestCase {
     func testSteeringKeepsEachAcceptedInstructionContext() async throws {
         let worker = SteeringWorker(), agent = session(worker)
-        let voice = CompanionInstructionContext(responseMode: .voiceAssistant, speechProvider: .elevenLabs)
+        let voice = ResponseStyleContext(responseMode: .voiceAssistant, speechProvider: .elevenLabs)
         agent.submit("A")
         await wait { worker.started == 1 }
         agent.submit("Voice direction", instructions: voice)
@@ -91,7 +91,7 @@ final class CodexSteeringTests: XCTestCase {
     func testRejectedDirectionDoesNotKillOriginalTurnOrOverwriteNewDraft() async throws {
         let worker = SteeringWorker(); worker.rejection = .turnFailed("Rejected")
         let agent = session(worker); agent.submit("A"); await wait { worker.started == 1 }
-        let composer = SidePanelComposerModel(); composer.text = "B"
+        let composer = ComposerModel(); composer.text = "B"
         let input = try XCTUnwrap(composer.takeSubmission()); let b = try XCTUnwrap(agent.submit(input.text))
         composer.text = "Fresh draft"
         await wait { agent.timeline.items.first { $0.id == b.uuidString }?.status == "notConfirmed" }
@@ -193,7 +193,7 @@ private final class SteeringWorker: CodexRunning {
     var started = 0, acknowledge = true, holdDirection = false, echo = false, stopped = false
     var rejection: CodexAgentError?
     var directions: [String] = [], targets: [String] = []
-    var instructionContexts: [CompanionInstructionContext] = []
+    var instructionContexts: [ResponseStyleContext] = []
     var delta: (@MainActor (String) -> Void)?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
     private var answer: CheckedContinuation<(text: String, threadID: String), Error>?
@@ -206,7 +206,7 @@ private final class SteeringWorker: CodexRunning {
         if acknowledge { content?(.turnStarted("turn-\(started)")) }; onWorking()
         return try await withCheckedThrowingContinuation { answer = $0 }
     }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDispatched: @escaping @MainActor () -> Void) async throws {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext, onDispatched: @escaping @MainActor () -> Void) async throws {
         instructionContexts.append(instructions)
         directions.append(prompt); targets.append(expectedTurnID); onDispatched()
         if echo { content?(.item(turnID: expectedTurnID, value: .object(["id": .string("server-" + inputID.uuidString), "clientId": .string(inputID.uuidString), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])]), completed: true)) }

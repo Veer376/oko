@@ -44,7 +44,7 @@ enum AudioTapBridge {
 /// All mutable DSP/audio sample state is confined to one serial queue.
 /// The hardware audio callback performs only a small buffer copy and enqueue.
 final class AudioSampleWorker: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "companion.microphone.samples", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "oko.microphone.samples", qos: .userInitiated)
     private let pendingLock = NSLock()
     private var pending = 0
     private var samples = [Float]()

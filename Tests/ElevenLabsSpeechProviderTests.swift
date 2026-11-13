@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class ElevenLabsSpeechProviderTests: XCTestCase {
     func testRequestUsesWebSocketPCMFlashAndHeaderAuthentication() throws {

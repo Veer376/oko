@@ -68,7 +68,7 @@ struct InteractionTraceRecord: Codable, Sendable {
 /// on the CoreAudio callback. FIFO dispatch preserves recorded event order.
 final class TraceFileWriter: @unchecked Sendable {
     let directory: URL
-    private let queue = DispatchQueue(label: "companion.interaction.trace.io", qos: .utility)
+    private let queue = DispatchQueue(label: "oko.interaction.trace.io", qos: .utility)
     private let maximumBytes: UInt64
 
     init(directory: URL, maximumBytes: UInt64 = 512 * 1024) {

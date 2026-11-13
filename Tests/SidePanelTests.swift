@@ -1,7 +1,7 @@
 import AppKit
 import MarkdownUI
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class SidePanelTests: XCTestCase {
@@ -284,13 +284,13 @@ final class SidePanelTests: XCTestCase {
         XCTAssertFalse(ComposerTextView.canNavigateCommands(flags: [], marked: true))
     }
     func testSlashSearchIsExplicitAndDoesNotInterpretOrdinaryProse() {
-        XCTAssertEqual(SidePanelCommand.matching("/"), SidePanelCommand.allCases)
-        XCTAssertEqual(SidePanelCommand.matching("/im"), [.image])
-        XCTAssertEqual(SidePanelCommand.matching("/screenshot"), [.screenshot])
-        XCTAssertEqual(SidePanelCommand.matching("/file"), [.file])
-        XCTAssertTrue(SidePanelCommand.matching("Try /context here").isEmpty)
-        XCTAssertTrue(SidePanelCommand.matching("/file important notes").isEmpty)
-        XCTAssertTrue(SidePanelCommand.matching("/unknown").isEmpty)
+        XCTAssertEqual(SlashCommand.matching("/"), SlashCommand.allCases)
+        XCTAssertEqual(SlashCommand.matching("/im"), [.image])
+        XCTAssertEqual(SlashCommand.matching("/screenshot"), [.screenshot])
+        XCTAssertEqual(SlashCommand.matching("/file"), [.file])
+        XCTAssertTrue(SlashCommand.matching("Try /context here").isEmpty)
+        XCTAssertTrue(SlashCommand.matching("/file important notes").isEmpty)
+        XCTAssertTrue(SlashCommand.matching("/unknown").isEmpty)
     }
     func testGFMAndPartialStreamingFixturesRenderWithoutRewritingSource() {
         let source = """
@@ -346,7 +346,7 @@ final class SidePanelTests: XCTestCase {
         let suite = "SidePanelTests." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let composer = SidePanelComposerModel()
+        let composer = ComposerModel()
         composer.text = "A draft worth keeping"
         let controller = SidePanelController(composer: composer, actions: .init(), defaults: defaults)
         defer { controller.hide() }
@@ -392,7 +392,7 @@ final class SidePanelTests: XCTestCase {
     }
     func testRenderCompanionFixtureUsesOnlyHostedFakeContent() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel()
+        let composer = ComposerModel()
         composer.text = "Explain what changed in this window"
         let controller = SidePanelController(composer: composer, actions: .init())
         defer { controller.hide() }

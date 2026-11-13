@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import MarkdownUI
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class MathMarkdownTests: XCTestCase {
@@ -15,9 +15,9 @@ final class MathMarkdownTests: XCTestCase {
         let source = #"**Energy:** \(E=mc^2\), then $x+1$."#
         let projected = MathMarkdown.project(source)
         XCTAssertTrue(projected.hasPrefix("**Energy:** ![Equation]"))
-        XCTAssertEqual(projected.components(separatedBy: "companion-math:").count - 1, 2)
+        XCTAssertEqual(projected.components(separatedBy: "oko-math:").count - 1, 2)
         XCTAssertTrue(projected.hasSuffix(")."))
-        XCTAssertTrue(MathMarkdown.project("$$\n\\frac{1}{2}\n$$").contains("companion-math://display/"))
+        XCTAssertTrue(MathMarkdown.project("$$\n\\frac{1}{2}\n$$").contains("oko-math://display/"))
     }
 
     func testCodeDestinationsEscapesCurrencyAndHTMLRemainLiteral() {
@@ -29,8 +29,8 @@ final class MathMarkdownTests: XCTestCase {
             #"\$x\$ and \\(x\\)"#, "It costs $5 and $10 today.", "Pay $5.00.", "$$$x$$$"
         ]
         for source in cases { XCTAssertEqual(MathMarkdown.project(source), source, source) }
-        XCTAssertTrue(MathMarkdown.project("`$code$` then $x$").contains("companion-math:"))
-        XCTAssertTrue(MathMarkdown.project("é 🧮 `$x$` then $y$").contains("companion-math:"))
+        XCTAssertTrue(MathMarkdown.project("`$code$` then $x$").contains("oko-math:"))
+        XCTAssertTrue(MathMarkdown.project("é 🧮 `$x$` then $y$").contains("oko-math:"))
         let mixed = MathMarkdown.project("It costs $5, and the result is $x$.")
         XCTAssertTrue(mixed.hasPrefix("It costs $5, and the result is ![Equation]"))
     }
@@ -39,7 +39,7 @@ final class MathMarkdownTests: XCTestCase {
         let source = #"Before \[\frac{1}{2}\] after $x$ done."#
         for index in source.indices {
             let prefix = String(source[..<index])
-            if !prefix.contains(#"\]"#) { XCTAssertFalse(MathMarkdown.project(prefix).contains("companion-math:")) }
+            if !prefix.contains(#"\]"#) { XCTAssertFalse(MathMarkdown.project(prefix).contains("oko-math:")) }
         }
         XCTAssertTrue(MathMarkdown.project(source).hasSuffix(") done."))
         XCTAssertEqual(MathMarkdown.project(#"Unclosed \[x and $5"#), #"Unclosed \[x and $5"#)
@@ -55,7 +55,7 @@ final class MathMarkdownTests: XCTestCase {
         let formula = MarkdownFormula(latex: #"\frac{α+β}{2} + x_{1}"#, display: true)
         XCTAssertEqual(MarkdownFormula(url: formula.url), formula)
         XCTAssertNil(MarkdownFormula(url: URL(string: "https://display/abcd")!))
-        XCTAssertNil(MarkdownFormula(url: URL(string: "companion-math://display/not-valid!!!")!))
+        XCTAssertNil(MarkdownFormula(url: URL(string: "oko-math://display/not-valid!!!")!))
         XCTAssertNil(MarkdownFormula(url: URL(string: formula.url.absoluteString + "?remote=1")!))
         XCTAssertFalse(MarkdownFormula(latex: String(repeating: "x", count: 4_097), display: true).withinRenderLimits)
         XCTAssertFalse(MarkdownFormula(latex: String(repeating: "{", count: 65), display: true).withinRenderLimits)
@@ -63,7 +63,7 @@ final class MathMarkdownTests: XCTestCase {
         let projected = MathMarkdown.project(source, canRender: { formula, _ in MathRendering.image(for: formula) != nil })
         XCTAssertTrue(projected.contains("Equation source:"))
         XCTAssertTrue(projected.contains(#"\unknowncommand{x}"#))
-        XCTAssertFalse(projected.contains("companion-math:"))
+        XCTAssertFalse(projected.contains("oko-math:"))
         XCTAssertTrue(MathRendering.content("$$" + String(repeating: #"\sqrt"#, count: 129) + "{x}$$").renderPlainText().contains("Equation source:"))
     }
 
@@ -72,7 +72,7 @@ final class MathMarkdownTests: XCTestCase {
         let source = slashes + "literal\n" + String(repeating: "$x$ ", count: 400)
         let projected = MathMarkdown.project(source)
         XCTAssertTrue(projected.hasPrefix(slashes + "literal\n"))
-        XCTAssertEqual(projected.components(separatedBy: "companion-math:").count - 1, 400)
+        XCTAssertEqual(projected.components(separatedBy: "oko-math:").count - 1, 400)
         let oversized = "\\[" + String(repeating: "x", count: 4_097) + "\\]"
         XCTAssertEqual(MathMarkdown.project(oversized), oversized)
     }
@@ -136,7 +136,7 @@ final class MathMarkdownTests: XCTestCase {
         for _ in 0..<5 { try await Task.sleep(for: .milliseconds(30)); host.layoutSubtreeIfNeeded() }
         let end = try raster()
         XCTAssertNotEqual(start, end, "Public ScrollViewReader must reveal a different part of the long equation")
-        let directory = URL(fileURLWithPath: "/tmp/companion-math-evidence", isDirectory: true)
+        let directory = URL(fileURLWithPath: "/tmp/oko-math-evidence", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try start.write(to: directory.appendingPathComponent("equation-start.png"))
         try end.write(to: directory.appendingPathComponent("equation-end.png"))
@@ -169,7 +169,7 @@ final class MathMarkdownTests: XCTestCase {
 
         Unsupported: \\(\\notarealcommand{x}\\).
         """
-        let directory = URL(fileURLWithPath: "/tmp/companion-math-evidence", isDirectory: true)
+        let directory = URL(fileURLWithPath: "/tmp/oko-math-evidence", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for dark in [false, true] {
             let presentation = SidePanelPresentation()
@@ -182,7 +182,7 @@ final class MathMarkdownTests: XCTestCase {
                 .environment(\.colorScheme, dark ? .dark : .light)
             try await capture(view, width: 360, name: dark ? "panel-dark" : "panel-light", directory: directory)
         }
-        try await capture(CompanionNotchResponse(text: source).padding(16).frame(width: 360).background(.black)
+        try await capture(IslandResponseView(text: source).padding(16).frame(width: 360).background(.black)
             .foregroundStyle(.white), width: 360, name: "compact", directory: directory)
     }
 

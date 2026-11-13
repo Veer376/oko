@@ -1,7 +1,7 @@
 import AVFoundation
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class GeminiWireTests: XCTestCase {
     func testDeveloperEnvParsesWhitespaceAndSkipsCommentsWithoutKeyLeak() {

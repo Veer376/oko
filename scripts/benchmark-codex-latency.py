@@ -13,7 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument('--fixture', action='store_true', help='Exercise the report using the local protocol fixture.')
-    modes.add_argument('--live', action='store_true', help='Authorize five preparations and forty short model turns using Companion authentication.')
+    modes.add_argument('--live', action='store_true', help='Authorize five preparations and forty short model turns using Oko authentication.')
     parser.add_argument('--output', type=Path, help='New output directory; defaults to a temporary directory.')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
@@ -21,7 +21,7 @@ def main():
         args.output.mkdir(parents=True, exist_ok=False)
         output = args.output.resolve()
     else:
-        output = Path(tempfile.mkdtemp(prefix='companion-codex-benchmark-'))
+        output = Path(tempfile.mkdtemp(prefix='oko-codex-benchmark-'))
     derived = output / 'Build'
     report = output / 'report.json'
     overrides = []
@@ -30,7 +30,7 @@ def main():
         # copying credentials or editing its config. Disable configured MCPs.
         config = Path.home() / 'Library/Application Support/MacVoiceCompanion/Codex/config.toml'
         if not config.is_file():
-            parser.error("Sign in through Companion before running --live.")
+            parser.error("Sign in through Oko before running --live.")
         settings = tomllib.loads(config.read_text())
         for feature in ['shell_tool', 'code_mode', 'code_mode_host', 'computer_use', 'image_generation', 'apps', 'multi_agent', 'multi_agent_v2']:
             overrides += ['-c', f'features.{feature}=false']
@@ -38,14 +38,14 @@ def main():
         for name in settings.get('mcp_servers', {}):
             overrides += ['-c', f'mcp_servers.{json.dumps(name)}.enabled=false']
     runtime_arguments = overrides + ['app-server', '--listen', 'stdio://']
-    options = ['-project', 'MacVoiceCompanion.xcodeproj', '-scheme', 'MacVoiceCompanion',
+    options = ['-project', 'Oko.xcodeproj', '-scheme', 'Oko',
                '-configuration', 'Debug', '-destination', 'platform=macOS', '-derivedDataPath', str(derived),
                '-parallel-testing-enabled', 'NO']
     print(f'Benchmark mode: {"live" if args.live else "fixture"}; output: {output}', flush=True)
     with (output / 'build.log').open('w') as log:
         subprocess.run(['xcodebuild', 'build-for-testing', *options, 'CODE_SIGNING_ALLOWED=NO'], cwd=root,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
-    plans = list((derived / 'Build/Products').glob('MacVoiceCompanion*.xctestrun'))
+    plans = list((derived / 'Build/Products').glob('Oko*.xctestrun'))
     if len(plans) != 1:
         raise RuntimeError('Expected one test plan; inspect build.log.')
     with plans[0].open('rb') as handle:
@@ -57,13 +57,13 @@ def main():
                 'COMPANION_CODEX_BENCHMARK_OUTPUT': str(report),
                 'COMPANION_CODEX_BENCHMARK_ARGUMENTS': json.dumps(runtime_arguments),
             })
-    selected = plans[0].with_name('CompanionLatency.xctestrun')
+    selected = plans[0].with_name('OkoLatency.xctestrun')
     with selected.open('wb') as handle:
         plistlib.dump(plan, handle)
     with (output / 'test.log').open('w') as log:
         result = subprocess.run(['xcodebuild', 'test-without-building', '-xctestrun', str(selected),
                                  '-destination', 'platform=macOS,arch=arm64', '-parallel-testing-enabled', 'NO',
-                                 '-only-testing:MacVoiceCompanionTests/CodexLatencyBenchmarkTests'],
+                                 '-only-testing:OkoTests/CodexLatencyBenchmarkTests'],
                                 cwd=root, stdout=log, stderr=subprocess.STDOUT)
     if report.exists():
         data = json.loads(report.read_text())

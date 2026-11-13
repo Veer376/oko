@@ -3,7 +3,7 @@ name: audit
 description: Audit this Swift/macOS companion's engineering correctness, architectural boundaries, async lifecycles, native behavior, testing, performance evidence, and agent-friendly maintainability. Use when asked to audit/review reliability or design, including $audit or /audit. Do not invoke for ordinary implementation without an audit request.
 ---
 
-# Engineering audit — Mac Voice Companion
+# Engineering audit — Oko
 
 Objective: find **actionable, evidence-backed** failure modes and expensive design mistakes before they spread. A clean bill of health is an acceptable outcome. **Read-only by default:** investigate and report; make no production changes or automatic refactors unless separately requested. Safe test/build runs may generate local artifacts as described below.
 

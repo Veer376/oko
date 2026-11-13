@@ -22,7 +22,7 @@ node scripts/export-signature-kit.mjs --bundle ../oko-signature-kit
 | `icons.json` | All icons on a 16-unit grid, with which part of each one acts. | same, from `Website/island/icons.js` |
 | `Website/eyes/engine.js` | The eye rig. One file, no dependencies. The reference to translate. | Written by hand |
 | `Website/island/icon-motion.json` | Each icon's hover pose and live sequence. | Written by hand |
-| Geist, Geist Mono | The typeface (SIL Open Font Licence). | `Packages/MVCIsland/Sources/MVCIslandUI/Resources/` |
+| Geist, Geist Mono | The typeface (SIL Open Font Licence). | `Packages/Island/Sources/IslandUI/Resources/` |
 
 ## Porting, in order
 

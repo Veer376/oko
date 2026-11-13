@@ -4,15 +4,15 @@
 
 Native Swift app (one process):
 
-- Versioned `MVCIslandCore/UI` owns only notch/notchless presentation, pointer observation, native surfaces and cancellable event/hover timers. Immutable activity snapshots derive from the existing voice/agent/speech owners; host callbacks open conversation or Stop.
+- Versioned `IslandCore/UI` owns only notch/notchless presentation, pointer observation, native surfaces and cancellable event/hover timers. Immutable activity snapshots derive from the existing voice/agent/speech owners; host callbacks open conversation or Stop.
 - `SidePanelController` owns the sole resizable conversation window, its remembered frame and persistent hosted editor. Settings is a sheet on that same panel. There is no compact conversation or pill window. Control–Space toggles the panel; voice leaves it untouched. See [NOTCH_PANEL.md](NOTCH_PANEL.md).
 - Interaction coordinator: allocates interaction ID, manages request lifecycle, rejects stale callbacks.
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
 - Window context: invocation freezes an external source; bounded AX focused-field/selection evidence and artifact paths pass through recording-ID binding into the submission queue. Explicit screenshots are separate image inputs. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
-- Conversation coordinator: one selected chat/workspace, indexed ordinary Companion-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
+- Conversation coordinator: one selected chat/workspace, indexed ordinary Oko-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
 - Agent client: stream request/response events from replaceable runtime implementation.
-- Resource permissions: one Companion registry owns file/folder/network grants and pending consent. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](PERMISSIONS_IMPLEMENTATION.md).
+- Resource permissions: one Oko registry owns file/folder/network grants and pending consent. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](PERMISSIONS_IMPLEMENTATION.md).
 
 Initial runtime implementation: local Codex App Server subprocess. LangGraph/Aegra or another engine is an alternative behind this client, NOT a dependency of the Swift UI.
 

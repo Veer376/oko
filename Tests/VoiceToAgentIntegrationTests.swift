@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Crosses the real capture lifecycle, provider controller, Codex coordinator
 /// and presentation selector. Only microphone, cloud and Codex transports are
@@ -274,7 +274,7 @@ private final class IntegrationCodexWorker: CodexRunning {
     var directions: [String] = []
     private var content: (@MainActor (CodexClientEvent) -> Void)?
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext, onDispatched: @escaping @MainActor () -> Void) async throws {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext, onDispatched: @escaping @MainActor () -> Void) async throws {
         directions.append(prompt); onDispatched()
     }
 

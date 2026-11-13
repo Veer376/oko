@@ -1,5 +1,5 @@
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 private final class MockElevenLabsSecrets: ElevenLabsSecretStorage {
     var key: String?

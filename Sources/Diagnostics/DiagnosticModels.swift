@@ -285,8 +285,14 @@ struct DiagnosticCrashEvidence: Encodable, Sendable {
         .appendingPathComponent("Library/Logs/DiagnosticReports")) -> Self {
         guard let files = try? FileManager.default.contentsOfDirectory(at: directory,
             includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey]) else { return .init(scanned: false, reports: []) }
-        let selected = files.filter { $0.lastPathComponent.hasPrefix("MacVoiceCompanion") && $0.pathExtension == "ips" }
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }.prefix(5)
+        // Older installs wrote reports under the previous executable name.
+        let executableNames = ["Oko", "MacVoiceCompanion"]
+        let selected = files.filter { file in
+            file.pathExtension == "ips" && executableNames.contains { file.lastPathComponent.hasPrefix($0 + "-") }
+        }
+        // macOS uses <executable>-<date>.ips. Sort by the date suffix across names.
+        .sorted { $0.lastPathComponent.drop(while: { $0 != "-" }) >
+                  $1.lastPathComponent.drop(while: { $0 != "-" }) }.prefix(5)
         let reports = selected.map { file -> Report in
             guard let properties = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
                   properties.isRegularFile == true, properties.isSymbolicLink != true,
@@ -302,11 +308,12 @@ struct DiagnosticCrashEvidence: Encodable, Sendable {
             let body = pieces.count == 2 ? (try? JSONSerialization.jsonObject(with: pieces[1]) as? [String: Any]) : header
             guard let body else { return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false) }
             let bundle = (body["bundleInfo"] as? [String: Any])?["CFBundleIdentifier"] as? String
-            guard body["procName"] as? String == "MacVoiceCompanion" || bundle == "dev.macvoicecompanion.prototype" else {
+            guard bundle.map({ $0 == "dev.macvoicecompanion.prototype" }) ??
+                    executableNames.contains(body["procName"] as? String ?? "") else {
                 return .init(timestamp: nil, imageUUID: nil, exception: nil, readable: false)
             }
             let images = body["usedImages"] as? [[String: Any]] ?? []
-            let image = images.first { $0["name"] as? String == "MacVoiceCompanion" }
+            let image = images.first { executableNames.contains($0["name"] as? String ?? "") }
             let imageUUID = (image?["uuid"] as? String).flatMap(UUID.init(uuidString:))?.uuidString
             let type = (body["exception"] as? [String: Any])?["type"] as? String
             let exception = type.flatMap { ["EXC_BAD_ACCESS", "EXC_CRASH", "EXC_RESOURCE", "EXC_GUARD", "EXC_BREAKPOINT", "EXC_BAD_INSTRUCTION", "EXC_ARITHMETIC"].contains($0) ? $0 : nil }

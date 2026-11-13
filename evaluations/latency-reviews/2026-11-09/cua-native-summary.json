@@ -1,0 +1,249 @@
+{
+  "runs": [
+    {
+      "runId": "2c55d556-25d3-4679-91c0-547802ffc624",
+      "events": 396,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 13,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 1116,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": true,
+      "incompleteReasons": [
+        "sequence_gap_or_rotation",
+        "closed_record_count_mismatch"
+      ],
+      "schemaVersions": [
+        2
+      ],
+      "propagatedExecutionEndEvents": 4
+    },
+    {
+      "runId": "81eae88e-c421-42bb-ab55-2d0d9f425ba1",
+      "events": 24,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "openSpanCount": 0,
+      "incomplete": true,
+      "incompleteReasons": [
+        "open_capture_or_health_unavailable"
+      ],
+      "schemaVersions": [
+        2
+      ],
+      "propagatedExecutionEndEvents": 0
+    },
+    {
+      "runId": "a011fcae-5472-4bc4-a486-5368109422e7",
+      "events": 99,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 99,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        2
+      ],
+      "propagatedExecutionEndEvents": 0
+    },
+    {
+      "runId": "b17d61de-9760-426e-a02e-d6479125a7d4",
+      "events": 76,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 76,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        2
+      ],
+      "propagatedExecutionEndEvents": 0
+    },
+    {
+      "runId": "de8cf313-a0bb-4867-8830-c0e4d6b49ef6",
+      "events": 293,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 11,
+      "openSpanCount": 0,
+      "incomplete": true,
+      "incompleteReasons": [
+        "open_capture_or_health_unavailable"
+      ],
+      "schemaVersions": [
+        2
+      ],
+      "propagatedExecutionEndEvents": 2
+    },
+    {
+      "runId": "dff20b00-616f-481d-9027-990ec5479784",
+      "events": 74,
+      "corruptLines": 0,
+      "readErrors": 0,
+      "truncated": false,
+      "failureEvents": 0,
+      "captureHealthAtClose": {
+        "queued": 0,
+        "written": 74,
+        "dropped": 0,
+        "writeErrors": 0,
+        "retentionErrors": 0
+      },
+      "openSpanCount": 0,
+      "incomplete": false,
+      "incompleteReasons": [],
+      "schemaVersions": [
+        2
+      ],
+      "propagatedExecutionEndEvents": 0
+    }
+  ],
+  "omittedRuns": 0,
+  "failureGroups": [
+    {
+      "fingerprint": {
+        "runtimeBuild": "ab2e1316f6893741604ea618d536cce761cd2e0cc82da799800a024c1c1a77ec",
+        "configuredNativeBuild": "90fb4c50beec61c4b44e5711cbc8b456804eb2c18cc8efe529a53a0856954d23",
+        "method": "get_app_state",
+        "tool": "unavailable",
+        "browserOperation": "unavailable",
+        "browserAction": "unavailable",
+        "phase": "unavailable",
+        "code": "execution_failed",
+        "failurePhase": "dispatch",
+        "reason": "no_dispatch",
+        "decision": "unavailable"
+      },
+      "count": 3,
+      "failureEvents": 3,
+      "late": 0,
+      "lateEvents": 0,
+      "runs": {
+        "2c55d556-25d3-4679-91c0-547802ffc624": 3
+      }
+    },
+    {
+      "fingerprint": {
+        "runtimeBuild": "18050fdad850d90f47a69fca90803676a7beb921b0418b1cf9d649c82997c4ad",
+        "configuredNativeBuild": "2689dc914f91aad046bfd9478b52a2ad6695bf8d952c070423282caa01cb70f2",
+        "method": "get_app_state",
+        "tool": "unavailable",
+        "browserOperation": "unavailable",
+        "browserAction": "unavailable",
+        "phase": "unavailable",
+        "code": "execution_failed",
+        "failurePhase": "dispatch",
+        "reason": "no_dispatch",
+        "decision": "unavailable"
+      },
+      "count": 3,
+      "failureEvents": 3,
+      "late": 0,
+      "lateEvents": 0,
+      "runs": {
+        "de8cf313-a0bb-4867-8830-c0e4d6b49ef6": 3
+      }
+    },
+    {
+      "fingerprint": {
+        "runtimeBuild": "ab2e1316f6893741604ea618d536cce761cd2e0cc82da799800a024c1c1a77ec",
+        "configuredNativeBuild": "90fb4c50beec61c4b44e5711cbc8b456804eb2c18cc8efe529a53a0856954d23",
+        "method": "click",
+        "tool": "click",
+        "browserOperation": "unavailable",
+        "browserAction": "unavailable",
+        "phase": "unavailable",
+        "code": "execution_failed",
+        "failurePhase": "dispatch",
+        "reason": "provider_error",
+        "decision": "unavailable"
+      },
+      "count": 1,
+      "failureEvents": 2,
+      "late": 0,
+      "lateEvents": 0,
+      "runs": {
+        "2c55d556-25d3-4679-91c0-547802ffc624": 1
+      }
+    },
+    {
+      "fingerprint": {
+        "runtimeBuild": "18050fdad850d90f47a69fca90803676a7beb921b0418b1cf9d649c82997c4ad",
+        "configuredNativeBuild": "2689dc914f91aad046bfd9478b52a2ad6695bf8d952c070423282caa01cb70f2",
+        "method": "press_key",
+        "tool": "hotkey",
+        "browserOperation": "unavailable",
+        "browserAction": "unavailable",
+        "phase": "unavailable",
+        "code": "execution_failed",
+        "failurePhase": "dispatch",
+        "reason": "provider_error",
+        "decision": "unavailable"
+      },
+      "count": 1,
+      "failureEvents": 2,
+      "late": 0,
+      "lateEvents": 0,
+      "runs": {
+        "de8cf313-a0bb-4867-8830-c0e4d6b49ef6": 1
+      }
+    },
+    {
+      "fingerprint": {
+        "runtimeBuild": "18050fdad850d90f47a69fca90803676a7beb921b0418b1cf9d649c82997c4ad",
+        "configuredNativeBuild": "2689dc914f91aad046bfd9478b52a2ad6695bf8d952c070423282caa01cb70f2",
+        "method": "unavailable",
+        "tool": "unavailable",
+        "browserOperation": "unavailable",
+        "browserAction": "unavailable",
+        "phase": "evaluator_startup",
+        "code": "unavailable",
+        "failurePhase": "unavailable",
+        "reason": "evaluation_error",
+        "decision": "unavailable"
+      },
+      "count": 1,
+      "failureEvents": 1,
+      "late": 0,
+      "lateEvents": 0,
+      "runs": {
+        "de8cf313-a0bb-4867-8830-c0e4d6b49ef6": 1
+      }
+    }
+  ],
+  "limits": {
+    "runs": 256,
+    "bytesPerFile": 4194304
+  },
+  "snapshotMayRaceActiveRotation": true,
+  "countUnit": "correlated_incidents",
+  "captureHealthIsCloseSnapshot": true
+}

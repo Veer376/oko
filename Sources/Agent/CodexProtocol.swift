@@ -14,11 +14,11 @@ enum CodexAgentError: Error, Equatable {
 
     var userMessage: String {
         switch self {
-        case .executableMissing: "Codex CLI not installed. Check Companion settings."
+        case .executableMissing: "Codex CLI not installed. Check \(AppBrand.displayName) settings."
         case .launchFailed: "Codex could not start. Check your installation."
         case .serverClosed: "Codex exited unexpectedly. Try again."
         case .invalidResponse: "Codex returned an invalid response."
-        case .responseTooLarge: "Codex returned a response larger than Companion’s 64 MiB message limit."
+        case .responseTooLarge: "Codex returned a response larger than \(AppBrand.displayName)’s 64 MiB message limit."
         case .timedOut: "Codex did not respond in time. Try again."
         case .signInRequired: "Your Codex session needs a fresh sign-in. Reconnect to ChatGPT in Settings."
         case .turnFailed(let detail): "Codex failed: \(String(detail.prefix(240)))"

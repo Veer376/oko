@@ -184,7 +184,7 @@ private actor LocalASRChannel: LiveTranscriptionChannel {
         finished = true
         guard !audio.isEmpty else { return .noSpeech }
         let input = FileManager.default.temporaryDirectory
-            .appendingPathComponent("companion-asr-\(UUID().uuidString).wav")
+            .appendingPathComponent("oko-asr-\(UUID().uuidString).wav")
         defer { try? FileManager.default.removeItem(at: input) }
         try Self.wav(audio).write(to: input, options: .atomic)
         audio.removeAll(keepingCapacity: false)

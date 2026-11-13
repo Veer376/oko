@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Verifies native launch configuration and rejects obsolete extension profiles.
 @MainActor

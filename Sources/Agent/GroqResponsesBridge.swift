@@ -8,7 +8,7 @@ actor GroqResponsesBridge {
     private let diagnostics: DiagnosticStore?
     private let diagnosticContext: DiagnosticContext?
     private let session: URLSession
-    private let queue = DispatchQueue(label: "companion.groq.responses")
+    private let queue = DispatchQueue(label: "oko.groq.responses")
     private var listener: NWListener?
     private var starting: CheckedContinuation<URL, Error>?
     private var stopped = false

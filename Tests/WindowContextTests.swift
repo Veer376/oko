@@ -1,7 +1,7 @@
 import Foundation
 import ApplicationServices
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 private func invocationSource(_ pid: Int32 = 42) -> WindowContextSource {
     .init(application: "Fixture", bundleID: "fixture.app", processID: pid, launchedAt: Date(timeIntervalSince1970: 10))
@@ -529,7 +529,7 @@ final class WindowContextTests: XCTestCase {
         XCTAssertTrue(ContextTextFormatting.excerpt([node]).0.contains("[snapshot:5]"))
     }
     func testCaptureGestureBlocksSendBeforeTheCaptureTaskStarts() async throws {
-        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root)), held = HeldInvocationCapture()
+        let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root)), held = HeldInvocationCapture()
         model.text = "Request"
         let task = model.beginContextCapture(invocationSource(), capturer: held)
         XCTAssertTrue(model.isPreparing); XCTAssertNil(model.takeSubmission())
@@ -540,7 +540,7 @@ final class WindowContextTests: XCTestCase {
     }
 
     func testNewestRefreshWinsAndResetDropsLateCapture() async throws {
-        let root = try directory(), model = SidePanelComposerModel(store: AttachmentStore(root: root))
+        let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root))
         let first = HeldInvocationCapture(), second = HeldInvocationCapture()
         let a = Task { await model.stageContext(invocationSource(1), capturer: first) }
         await settle { await first.started }
@@ -578,7 +578,7 @@ final class WindowContextTests: XCTestCase {
         XCTAssertNil(binding.take(b)); XCTAssertEqual(binding.take(a)?.invocationID, invocation); XCTAssertNil(binding.take(a))
     }
     func testAcquisitionFailureIsNewEmptyEvidenceAndExpiredFilesStayUnavailable() async throws {
-        let root = try directory(), store = AttachmentStore(root: root), model = SidePanelComposerModel(store: store)
+        let root = try directory(), store = AttachmentStore(root: root), model = ComposerModel(store: store)
         await model.stageContext(invocationSource(1), capturer: FixedInvocationCapture())
         let oldPath = model.attachments[0].path
         await model.stageContext(invocationSource(2), capturer: FailedInvocationCapture())
@@ -599,7 +599,7 @@ final class WindowContextTests: XCTestCase {
     }
 
     func testPartialAXDoesNotDiscardIndependentImageAndQueueKeepsPacket() async throws {
-        let root = try directory(), store = AttachmentStore(root: root), model = SidePanelComposerModel(store: store)
+        let root = try directory(), store = AttachmentStore(root: root), model = ComposerModel(store: store)
         await model.stageContext(invocationSource(), capturer: FixedInvocationCapture(status: "permissionDenied"))
         let submission = try XCTUnwrap(model.takeSubmission())
         model.reset()

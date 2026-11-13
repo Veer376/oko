@@ -13,14 +13,14 @@ const duration = (start: number | null, end: number | null): number | null =>
   start !== null && end !== null && end >= start && end - start <= 24 * 60 * 60_000 ? end - start : null;
 const utc = (ms: number | null): string | null => ms === null ? null : new Date(ms).toISOString();
 
-/** Timings come from one Companion process clock. No cross-process summation. */
+/** Timings come from one Oko process clock. No cross-process summation. */
 export function observeInteraction(source: readonly unknown[]): InteractionObservability {
   const rows = source.map(obj).filter(row => typeof row.event === 'string').sort((a,b) => {
     const ai = typeof a.sequence === 'number' ? a.sequence : 0;
     const bi = typeof b.sequence === 'number' ? b.sequence : 0;
     return ai - bi;
   });
-  // Every v2 Companion journal record carries process-local monotonic elapsed
+  // Every v2 Oko journal record carries process-local monotonic elapsed
   // time. Use it when complete; never mix it with wall-clock timestamps.
   const monotonic = rows.length > 0 && rows.every(row =>
     typeof row.elapsedMilliseconds === 'number' && Number.isFinite(row.elapsedMilliseconds));

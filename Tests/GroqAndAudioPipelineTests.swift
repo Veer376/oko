@@ -1,7 +1,7 @@
 import AVFoundation
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class GroqProviderTests: XCTestCase {
     private var audio: AudioClip {

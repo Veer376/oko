@@ -50,7 +50,7 @@ struct NativeContextAXAccess: ContextAXAccess {
 
 /// Captures evidence without activation, editing, permission prompts or retained AX handles.
 struct NativeWindowContext: WindowContextCapturing {
-    private static let lane = DispatchQueue(label: "companion.invocation-context.ax", qos: .userInitiated)
+    private static let lane = DispatchQueue(label: "oko.invocation-context.ax", qos: .userInitiated)
     var screenshots: any WindowScreenshotCapturing = NativeWindowCapture()
 
     func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
@@ -104,7 +104,7 @@ struct ContextAXCaptureReader {
         guard access.processMatches(source) else { packet.axStatus = "sourceChanged"; return finish() }
         guard access.isTrusted else {
             packet.axStatus = "permissionDenied"; packet.focusQueryStatus = "permissionDenied"
-            packet.warnings.append("Companion needs Accessibility access to read focused-field context. Open Accessibility settings explicitly.")
+            packet.warnings.append("\(AppBrand.displayName) needs Accessibility access to read focused-field context. Open Accessibility settings explicitly.")
             return finish()
         }
         let deadline = access.uptime + 2

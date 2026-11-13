@@ -1,6 +1,6 @@
 # Native Oko setup
 
-On first launch the app pins setup to the notch or floating capsule. Close it to return to Companion; choose **Oko setup…** from the menu bar or **Set up Oko…** in Settings to resume. A completed setup can be replayed. Only the last step and the completed/skipped senses are stored in its checkpoint.
+On first launch the app pins setup to the notch or floating capsule. Close it to return to Oko; choose **Oko setup…** from the menu bar or **Set up Oko…** in Settings to resume. A completed setup can be replayed. Only the last step and the completed/skipped senses are stored in its checkpoint.
 
 1. Wake animates the signature eyes and name. Reduce Motion suppresses the reveal animation.
 2. Think uses the existing ChatGPT browser login, account and Codex model catalog. A known exhausted limit with zero credit blocks progression. Model visibility does not guarantee a future request will succeed.

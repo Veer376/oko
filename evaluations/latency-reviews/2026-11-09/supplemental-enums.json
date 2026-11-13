@@ -1,0 +1,2828 @@
+[
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6005,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6006,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6007,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6008,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6018,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6019,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6022,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6457,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6462,
+    "codex": {
+      "model": "custom-api",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6489,
+    "codex": {
+      "model": "openai-native",
+      "effort": "medium",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6495,
+    "codex": {
+      "model": "openai-native",
+      "effort": "medium",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6502,
+    "codex": {
+      "model": "openai-native",
+      "effort": "medium",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6520,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6526,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6533,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6617,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6618,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6619,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6620,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6629,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6792,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6897,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6898,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 6901,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8041,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8042,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8043,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8044,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8053,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8164,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8548,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8549,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 8552,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9123,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9124,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9125,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9126,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9135,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9136,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9139,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9522,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9523,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9524,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9525,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9534,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 9722,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 10119,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 10121,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 10124,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11253,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11254,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11255,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11256,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11265,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11266,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11269,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11641,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11642,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11643,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11644,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11653,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11654,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 11657,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 12460,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 12461,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 12462,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 12463,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 12472,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 12661,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 13721,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 13722,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 13725,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14730,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14757,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14764,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14855,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14856,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14857,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14858,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 14867,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 15129,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 15883,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 15884,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 15887,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16770,
+    "codex": {
+      "model": "openai-native",
+      "effort": "low",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16800,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16806,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16814,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16832,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16833,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16834,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16835,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16844,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16847,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16869,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16870,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16873,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16893,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16894,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16895,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16896,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16905,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 16907,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17160,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17161,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17164,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17199,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17206,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17213,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17286,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17292,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17299,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17300,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17302,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17303,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17304,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17311,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17314,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17809,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17810,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17813,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17859,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17870,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17878,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17953,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17954,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17955,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17956,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17966,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17972,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17973,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 17976,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18473,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18474,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18475,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18476,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18497,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18498,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18501,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18764,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18765,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18766,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18767,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18775,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18776,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "2C62C7AB-31CA-4178-B8B2-8F58A95751EA",
+    "sequence": 18779,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 23,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 280,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 289,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 460,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 461,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 462,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 463,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 472,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 706,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 788,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 789,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 792,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1220,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1221,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1222,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1223,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1236,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1238,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1241,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1678,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1679,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1680,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1681,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1692,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1765,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1841,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1842,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 1845,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2227,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2228,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2229,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2230,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2239,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2240,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2241,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2244,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2795,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2796,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2797,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2798,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2808,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2809,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2810,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 2813,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3160,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3161,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3162,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3163,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3200,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3201,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3202,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3205,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3254,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3255,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3256,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3257,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3265,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3266,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3267,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3270,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3312,
+    "failure": "localInference"
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3517,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3518,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3519,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3520,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3530,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3681,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3807,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3808,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 3811,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4335,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4336,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4337,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4338,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4348,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4349,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4352,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4792,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4793,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4794,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4795,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4805,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4807,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4814,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4815,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 4818,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "660846CC-7FC8-4BC9-8C3B-7BD6AA47F954",
+    "sequence": 5756,
+    "failure": "recordingLimit"
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 42,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 53,
+    "failure": "localInference"
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 84,
+    "failure": "localInference"
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 91,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 99,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 159,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 160,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 161,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 162,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 468,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 469,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 472,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 829,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 830,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 831,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 832,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 842,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 843,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 844,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 847,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1143,
+    "failure": "localInference"
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1371,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1372,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1373,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1374,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1385,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1390,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1414,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1415,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 1418,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3916,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3917,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3918,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3919,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3929,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3931,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3934,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3935,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 3938,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5544,
+    "failure": "localInference"
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5610,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5611,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5612,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5613,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5623,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5625,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5691,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5692,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 5695,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6182,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6183,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6184,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6185,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6195,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6197,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6233,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6234,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6237,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6502,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6503,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6504,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6505,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6515,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6517,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6800,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6807,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6814,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6845,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6853,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6854,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6855,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6856,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6857,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6873,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6876,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6896,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6897,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6900,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6934,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6941,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6948,
+    "codex": {
+      "model": "openai-native",
+      "effort": "high",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6979,
+    "codex": {
+      "model": "ollama-local",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6985,
+    "codex": {
+      "model": "ollama-local",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6986,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6987,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6988,
+    "codex": {
+      "model": "ollama-local",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6989,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6996,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6998,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 6999,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7002,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7017,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7018,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7019,
+    "codex": {
+      "model": "ollama-local",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7020,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7028,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7029,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7032,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7047,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7048,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7049,
+    "codex": {
+      "model": "ollama-local",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7051,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7058,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7059,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7062,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7110,
+    "codex": {
+      "model": "ollama-local",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7116,
+    "codex": {
+      "model": "ollama-local",
+      "warm": false
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7117,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7118,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7119,
+    "codex": {
+      "model": "ollama-local",
+      "warm": true
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7120,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7127,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7128,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7131,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7156,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7157,
+    "codex": {
+      "model": "ollama-local"
+    }
+  },
+  {
+    "launchID": "99B7CAAA-1B19-4B7E-B18C-E62BC3EC354E",
+    "sequence": 7158,
+    "codex": {
+      "model": "ollama-local",
+      "warm": true
+    }
+  }
+]

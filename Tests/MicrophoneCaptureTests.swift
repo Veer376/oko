@@ -1,6 +1,6 @@
 import AVFoundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class MicrophoneCaptureTests: XCTestCase {

@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 import XCTest
 @testable import DynamicNotchKit
-@testable import MVCIslandUI
-import MVCIslandCore
-@testable import MacVoiceCompanion
+@testable import IslandUI
+import IslandCore
+@testable import Oko
 
 @MainActor
 final class NativePanelIntegrationTests: XCTestCase {
@@ -15,21 +15,21 @@ final class NativePanelIntegrationTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for scenario in ["short", "short-retained", "long-bottom", "long-reading", "long-composer"] {
             let long = scenario.hasPrefix("long")
-            let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
-            let source = CompanionIslandModel()
+            let composer = ComposerModel(), presentation = SidePanelPresentation()
+            let source = IslandActivitySource()
             var messages: [IslandMessage] = [
                 .init(id: "u1", kind: .user, text: "Existing question"),
                 .init(id: "a1", kind: .assistant, text: long ? (1...40).map { "Response line \($0)." }.joined(separator: "\n\n") : "Existing answer.")]
-            var island: MVCIslandController!
+            var island: IslandController!
             let actions = SidePanelActions(onSend: {
                 guard let submission = composer.takeSubmission() else { return }
                 messages.append(.init(id: "u2", kind: .user, text: submission.text))
                 island.dispatch(.agent(.snapshotChanged(.init(id: "turn2", revision: 2, phase: .working,
                     conversationID: "chat", messages: messages))))
             })
-            island = MVCIslandController(eventSource: source,
-                responseContent: { AnyView(CompanionNotchResponse(text: $0)) },
-                composerContent: { controller in AnyView(CompanionNotchComposer(composer: composer,
+            island = IslandController(eventSource: source,
+                responseContent: { AnyView(IslandResponseView(text: $0)) },
+                composerContent: { controller in AnyView(IslandComposer(composer: composer,
                     presentation: presentation, controller: controller, actions: actions)) }) { _ in }
             island.start(observeDesktop: false)
             island.dispatch(.interaction(.displayChanged(.physicalNotch)))
@@ -124,12 +124,12 @@ final class NativePanelIntegrationTests: XCTestCase {
 
     func testNotchCommandResultsSitAboveComposerAndKeyboardScrollStaysClipped() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation(), menu = CompanionCommandMenu()
+        let composer = ComposerModel(), presentation = SidePanelPresentation(), menu = SlashCommandMenu()
         composer.text = "/screenshot"
         XCTAssertEqual(menu.matches(composer: composer, presentation: presentation).count, 1)
         let host = NSHostingView(rootView: VStack(spacing: 0) {
             Color.black.frame(height: 40)
-            CompanionNotchCommandList(menu: menu, composer: composer, presentation: presentation, actions: .init(), height: 180)
+            IslandSlashMenu(menu: menu, composer: composer, presentation: presentation, actions: .init(), height: 180)
             Color.black.frame(height: 44)
         }.frame(width: 432).background(.black))
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -165,13 +165,13 @@ final class NativePanelIntegrationTests: XCTestCase {
 
     func testNotchRequestsKeepLayoutAndConfirmResolvedDecisions() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let requests = InteractionRequestStore(), composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let requests = InteractionRequestStore(), composer = ComposerModel(), presentation = SidePanelPresentation()
         let context = ResourcePermissionContext(conversationID: UUID(), runID: UUID(), threadID: "fixture", turnID: "fixture", connectionID: UUID())
-        let source = CompanionIslandModel()
-        let island = MVCIslandController(eventSource: source, requestContent: { id in
+        let source = IslandActivitySource()
+        let island = IslandController(eventSource: source, requestContent: { id in
             AnyView(InteractionRequestCard(store: requests, id: UUID(uuidString: id)!, inNotch: true, permissionDecision: { _, _ in }))
         }, composerContent: { controller in
-            AnyView(CompanionNotchComposer(composer: composer, presentation: presentation, controller: controller, actions: .init()))
+            AnyView(IslandComposer(composer: composer, presentation: presentation, controller: controller, actions: .init()))
         }) { _ in }
         island.start(observeDesktop: false); defer { island.stop() }
         island.dispatch(.interaction(.displayChanged(.physicalNotch)))
@@ -214,17 +214,17 @@ final class NativePanelIntegrationTests: XCTestCase {
 
     func testNotchComposerUsesSharedDraftAndNativeSlashIME() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(), presentation = SidePanelPresentation()
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
         var sent: [String] = [], spoken: [String] = []
-        let menu = CompanionCommandMenu()
+        let menu = SlashCommandMenu()
         presentation.update(timeline: .init(items: [.init(id: "a1", itemID: "a1", kind: .assistant, text: "A selectable answer")]), agent: .init())
         let actions = SidePanelActions(onSend: { if let value = composer.takeSubmission() { sent.append(value.text) } }, onSpeak: { spoken.append($0.id) })
-        let source = CompanionIslandModel()
-        let island = MVCIslandController(eventSource: source,
-            responseContent: { AnyView(CompanionNotchResponse(text: $0)) }, composerContent: { controller in
-                AnyView(CompanionNotchComposer(composer: composer, presentation: presentation, controller: controller, menu: menu, actions: actions))
+        let source = IslandActivitySource()
+        let island = IslandController(eventSource: source,
+            responseContent: { AnyView(IslandResponseView(text: $0)) }, composerContent: { controller in
+                AnyView(IslandComposer(composer: composer, presentation: presentation, controller: controller, menu: menu, actions: actions))
             }, commandContent: { _, height in
-                AnyView(CompanionNotchCommandList(menu: menu, composer: composer, presentation: presentation, actions: actions, height: height))
+                AnyView(IslandSlashMenu(menu: menu, composer: composer, presentation: presentation, actions: actions, height: height))
             }) { _ in }
         island.start(observeDesktop: false); defer { island.stop() }
         island.dispatch(.interaction(.displayChanged(.physicalNotch)))
@@ -279,16 +279,16 @@ final class NativePanelIntegrationTests: XCTestCase {
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent(".test-artifacts/screenshots/composer-fade-request-alignment-2026-10-29")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let source = CompanionIslandModel()
+        let source = IslandActivitySource()
         let requests = InteractionRequestStore()
         let permissionID = UUID()
         requests.syncPermissions([.init(id: permissionID,
             context: .init(conversationID: UUID(), runID: UUID(), threadID: "fixture", turnID: "fixture", connectionID: UUID()),
             title: "Downloads", detail: "Read files in Downloads for the task you requested.",
             resourcesSummary: "Downloads · Read", reason: nil, command: nil)])
-        let island = MVCIslandController(eventSource: source, requestContent: { _ in
+        let island = IslandController(eventSource: source, requestContent: { _ in
             AnyView(InteractionRequestCard(store: requests, id: permissionID, inNotch: true, permissionDecision: { _, _ in }))
-        }, responseContent: { AnyView(CompanionNotchResponse(text: $0)) }) { _ in }
+        }, responseContent: { AnyView(IslandResponseView(text: $0)) }) { _ in }
         island.start(observeDesktop: false); defer { island.stop() }
         island.dispatch(.interaction(.displayChanged(.physicalNotch)))
         let prompt = "Compare the release options and recommend one, keeping reliability and the first user experience in mind."
@@ -453,7 +453,7 @@ final class NativePanelIntegrationTests: XCTestCase {
 
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             for bottom in [false, true] {
-                let composer = SidePanelComposerModel()
+                let composer = ComposerModel()
                 let presentation = SidePanelPresentation()
                 let messages = (0..<8).map { i in
                     CodexTimelineItem(id: "fade-\(i)", itemID: "fade-\(i)", kind: .assistant,
@@ -471,7 +471,7 @@ final class NativePanelIntegrationTests: XCTestCase {
 
     func testMovablePanelRetainsWindowEditorAndDraftThroughSettingsAndHide() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(); composer.text = "A draft that must survive"
+        let composer = ComposerModel(); composer.text = "A draft that must survive"
         let presentation = SidePanelPresentation()
         presentation.update(timeline: .init(items: (0..<30).map { index in
             .init(id: "message-\(index)", turnID: "turn-\(index)", itemID: "message-\(index)", kind: .assistant,
@@ -480,7 +480,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "NativePanel." + UUID().uuidString)!
         let settingsCoordinator = AppCoordinator()
         let controller = SidePanelController(composer: composer, actions: .init(), presentation: presentation, defaults: defaults,
-                                             settingsContent: { AnyView(CompanionSettingsView(coordinator: settingsCoordinator)) })
+                                             settingsContent: { AnyView(SettingsView(coordinator: settingsCoordinator)) })
         defer { controller.hide() }
         controller.show(focusComposer: false)
         let window = try XCTUnwrap(controller.nativeWindow())
@@ -541,6 +541,31 @@ final class NativePanelIntegrationTests: XCTestCase {
         }
         XCTAssertFalse(presentation.settingsPresented)
     }
+    func testPanelMountsOneWindowGlassOnlyWhileVisible() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
+        presentation.visible = true
+        let view = SidePanelView(composer: composer, presentation: presentation, actions: .init(), onClose: {})
+        let bounds = CGRect(x: 0, y: 0, width: 440, height: 620)
+        let panel = NSPanel(contentRect: bounds, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let host = NSHostingView(rootView: view)
+        host.sizingOptions = []
+        panel.isReleasedWhenClosed = false; panel.isOpaque = false; panel.backgroundColor = .clear
+        panel.contentView = host; host.frame = bounds
+        panel.orderFrontRegardless()
+        defer { panel.orderOut(nil); panel.contentView = nil }
+        func windowMaterials() -> [NSVisualEffectView] {
+            descendants(of: NSVisualEffectView.self, in: host).filter { $0.blendingMode == .behindWindow }
+        }
+        await settle(host)
+        let workspace = NSWorkspace.shared
+        let solid = workspace.accessibilityDisplayShouldReduceTransparency || workspace.accessibilityDisplayShouldIncreaseContrast
+        XCTAssertEqual(windowMaterials().count, solid ? 0 : 1)
+        presentation.visible = false
+        await settle(host)
+        XCTAssertTrue(windowMaterials().isEmpty)
+    }
+
     func testFreshControllerFirstOpenShowsEmptyGreetingWithMountedSettings() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let presentation = SidePanelPresentation()
@@ -551,7 +576,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let controller = SidePanelController(composer: .init(), actions: .init(), presentation: presentation,
             defaults: defaults, settingsContent: {
-                AnyView(CompanionSettingsView(coordinator: coordinator,
+                AnyView(SettingsView(coordinator: coordinator,
                     permissionSnapshot: .init(microphone: .denied, screen: .denied, accessibility: .denied),
                     applicationSnapshot: []))
             })
@@ -574,7 +599,7 @@ final class NativePanelIntegrationTests: XCTestCase {
 
     func testEmptyConversationAfterHistoryKeepsGreetingVisible() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel()
+        let composer = ComposerModel()
         let presentation = SidePanelPresentation()
         presentation.activity = .init(greeting: "Hi 👋 Aryaveer, how can I help you?")
         presentation.update(timeline: .init(items: (0..<30).map { index in
@@ -630,7 +655,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     }
     func testErrorContentDoesNotResizeConversationWindow() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = SidePanelComposerModel(); composer.text = "Preserve my draft"
+        let composer = ComposerModel(); composer.text = "Preserve my draft"
         let presentation = SidePanelPresentation()
         let defaults = UserDefaults(suiteName: "NativePanel.Error." + UUID().uuidString)!
         let controller = SidePanelController(composer: composer, actions: .init(), presentation: presentation, defaults: defaults)
@@ -646,7 +671,7 @@ final class NativePanelIntegrationTests: XCTestCase {
     }
     func testNativeComposerRemeasuresWrappingWhenWidthChangesWithoutReplacingEditor() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let model = SidePanelComposerModel()
+        let model = ComposerModel()
         model.text = "A draft remains in the same native text view when the panel becomes narrow. The line wrapping must update its measured composer height without another keystroke."
         var heights = [CGFloat]()
         let parent = SidePanelNativeComposer(text: Binding(get: { model.text }, set: { model.text = $0 }),
@@ -696,7 +721,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             for width in [360, 440, 640] {
                 for scenario in ["empty", "conversation", "queue-error", "context", "long-answer", "followups", "tool-error", "tool-row"] {
-                    let composer = SidePanelComposerModel()
+                    let composer = ComposerModel()
                     let presentation = SidePanelPresentation()
                     if scenario != "empty" {
                         composer.text = "Keep the conclusion short."
@@ -750,7 +775,7 @@ final class NativePanelIntegrationTests: XCTestCase {
             }
         }
         for voice in [false, true] {
-            let composer = SidePanelComposerModel()
+            let composer = ComposerModel()
             if voice {
                 composer.text = "Keep this draft"
                 let id = UUID(); _ = composer.beginVoiceAppend(id)
@@ -765,8 +790,8 @@ final class NativePanelIntegrationTests: XCTestCase {
             try await render(view, size: CGSize(width: 360, height: 360), appearance: .darkAqua,
                              to: directory.appendingPathComponent(voice ? "short-height-voice.png" : "short-height-slash.png"))
         }
-        let source = CompanionIslandModel()
-        let island = MVCIslandController(eventSource: source, responseContent: { AnyView(CompanionNotchResponse(text: $0)) }) { _ in }
+        let source = IslandActivitySource()
+        let island = IslandController(eventSource: source, responseContent: { AnyView(IslandResponseView(text: $0)) }) { _ in }
         island.start(observeDesktop: false)
         defer { island.stop() }
         island.dispatch(.interaction(.displayChanged(.physicalNotch)))
@@ -876,9 +901,9 @@ final class NativePanelIntegrationTests: XCTestCase {
             }
         }
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
-            for section in CompanionSettingsView.Section.allCases {
+            for section in SettingsView.Section.allCases {
                 for width in [360, 420, 440, 520] {
-                    let view = NSHostingView(rootView: CompanionSettingsView(coordinator: AppCoordinator(), initialSection: section))
+                    let view = NSHostingView(rootView: SettingsView(coordinator: AppCoordinator(), initialSection: section))
                     let suffix = width == 420 ? "" : "-\(width)"
                     try await render(view, size: CGSize(width: width, height: 520), appearance: appearance,
                                      to: directory.appendingPathComponent("settings-\(section.rawValue.lowercased())\(suffix)-\(appearance.rawValue).png"))
@@ -905,16 +930,16 @@ final class NativePanelIntegrationTests: XCTestCase {
         try Data("# Launch plan\nFriday requires approval. The estimate exceeds budget by $2,400.".utf8).write(to: documentURL)
         let settingsCoordinator = AppCoordinator()
         let scenarios = ["empty", "conversation", "code", "long-answer", "context", "working", "working-direction", "listening", "queue-error", "slash", "long-identities"] +
-            CompanionSettingsView.Section.allCases.map { "settings-" + $0.rawValue.lowercased() }
+            SettingsView.Section.allCases.map { "settings-" + $0.rawValue.lowercased() }
         var rendered = [String]()
         for (theme, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
             for width in [360, 440, 640] {
                 for scenario in scenarios {
                     let fixture = try await presenceFixture(scenario, directory: fixtureRoot, document: documentURL)
-                    let section = CompanionSettingsView.Section.allCases.first { scenario == "settings-" + $0.rawValue.lowercased() } ?? .general
+                    let section = SettingsView.Section.allCases.first { scenario == "settings-" + $0.rawValue.lowercased() } ?? .general
                     let view = NSHostingView(rootView: SidePanelView(composer: fixture.composer, presentation: fixture.presentation,
                         actions: .init(), onClose: {}, settingsContent: {
-                            AnyView(CompanionSettingsView(coordinator: settingsCoordinator, initialSection: section,
+                            AnyView(SettingsView(coordinator: settingsCoordinator, initialSection: section,
                                 permissionSnapshot: .init(microphone: .allowed, screen: .allowed, accessibility: .allowed),
                                 applicationSnapshot: ["com.apple.Safari", "com.apple.TextEdit"]))
                         }))
@@ -958,8 +983,8 @@ final class NativePanelIntegrationTests: XCTestCase {
         XCTAssertEqual(rendered.count, scenarios.count * 6 + 5)
     }
 
-    private func presenceFixture(_ scenario: String, directory: URL, document: URL) async throws -> (composer: SidePanelComposerModel, presentation: SidePanelPresentation) {
-        let composer = SidePanelComposerModel(store: AttachmentStore(root: directory.appendingPathComponent(UUID().uuidString)))
+    private func presenceFixture(_ scenario: String, directory: URL, document: URL) async throws -> (composer: ComposerModel, presentation: SidePanelPresentation) {
+        let composer = ComposerModel(store: AttachmentStore(root: directory.appendingPathComponent(UUID().uuidString)))
         let presentation = SidePanelPresentation(); presentation.visible = true
         presentation.activity = .init(greeting: "What’s on your mind?")
         var timeline = CodexTimelineSnapshot()

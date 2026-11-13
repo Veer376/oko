@@ -2,7 +2,7 @@
 
 The conversation panel and the expanded notch response render complete LaTeX equations locally using [SwiftMath 1.7.3](https://github.com/mgriebling/SwiftMath/tree/1.7.3), pinned to `fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7`. MarkdownUI 2.4.1 remains the Markdown renderer. Its unextended parser previously displayed equation source even when speech referred the user to the equation in the conversation.
 
-`MathMarkdown` recognizes `\(…\)` and `$…$` for inline math, and `\[…\]` and `$$…$$` for display math. A complete equation becomes a private `companion-math` image URL only in the visual projection. Native image providers intercept that scheme; they do not send formulas to a server or write temporary equation files. SwiftMath's bundled fonts are packaged by SwiftPM.
+`MathMarkdown` recognizes `\(…\)` and `$…$` for inline math, and `\[…\]` and `$$…$$` for display math. A complete equation becomes a private `oko-math` image URL only in the visual projection. Native image providers intercept that scheme; they do not send formulas to a server or write temporary equation files. SwiftMath's bundled fonts are packaged by SwiftPM.
 
 The existing message cache in `SidePanelPresentation` retains parsed projections for unchanged rows. The notch uses the same projection. The original timeline/history text, message Copy button and speech input retain the original Markdown. Equation glyphs are images rather than selectable characters; Copy message supplies the original LaTeX. Existing link, table, media and code behavior remains in MarkdownUI.
 

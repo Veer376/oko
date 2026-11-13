@@ -40,7 +40,7 @@ function access(ctx, data, inNotch) {
   const choices = [
     ['btn btn--quiet', 'Not now', 'Skips this step. It will tell you what it could not do.', 'Not allowed', 'working'],
     ['btn btn--ghost', 'Always', 'Saved for future chats. Remove it any time in Settings, under Access.', 'Always allowed', 'tool'],
-    ['btn btn--solid', 'This chat', 'Lasts until Companion quits.', 'Allowed for this chat', 'tool'],
+    ['btn btn--solid', 'This chat', 'Lasts until Oko quits.', 'Allowed for this chat', 'tool'],
   ].map(([cls, label, explain, receipt, next], index) => {
     const b = text(cls, label);
     const show = () => { hint.textContent = explain; }, clear = () => { hint.innerHTML = '&nbsp;'; };

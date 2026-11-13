@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Opt-in production dynamic-tool → MCP → Driver → AppKit fixture trial.
 /// The caller owns the disposable fixture and dedicated Driver daemon.

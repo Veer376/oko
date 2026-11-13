@@ -75,7 +75,7 @@ final class InteractionRequestStore: ObservableObject {
               params["questions"].array.count <= 3,
               params["questions"].array.allSatisfy({ $0["id"].string?.isEmpty == false && $0["question"].string != nil }) else { return empty }
         let id = UUID()
-        // Native Codex derives isBlocking from collaboration mode. Companion
+        // Native Codex derives isBlocking from collaboration mode. Oko
         // deliberately holds every native question RPC until explicit input;
         // mode flags and legacy auto-resolution deadlines cannot dismiss it.
         return await withTaskCancellationHandler {

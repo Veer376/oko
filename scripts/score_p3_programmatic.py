@@ -170,7 +170,7 @@ def main():
         # One manifest represents one compiled candidate. A stopped campaign
         # remains the same candidate but is not an all-green acceptance.
         candidate_hashes = [value for key, value in provenance.items()
-                            if key.startswith("MacVoiceCompanion:")]
+                            if key.startswith(("Oko:", "MacVoiceCompanion:"))]
         if len(candidate_hashes) != 1:
             raise ValueError("missing or ambiguous compiled XCTest candidate")
         digest = candidate_hashes[0]

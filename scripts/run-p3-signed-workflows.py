@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Twelve distinct signed-Companion desktop fixture workflows.
+"""Twelve distinct signed-Oko desktop fixture workflows.
 
 The 12-run repeated-action baseline measures repeatability. This companion
 suite adds *different* desktop workflows: cross-window mutations, multi-step
@@ -99,7 +99,7 @@ def make_workflow(scenario, baseline, sequence):
     js.append("nodeRepl.write('verified fixture workflow execution');")
     script = "".join(js)
     prompt = ("P3 signed-app controlled workflow " + scenario + ". Operate ONLY the disposable "
-              "Native Fixture. Call the Companion Computer Use JavaScript tool once with "
+              "Native Fixture. Call the Oko Computer Use JavaScript tool once with "
               "this exact code; do not access other applications and do not repeat actions: "
               + script + " Reply briefly.")
     assert len(prompt.encode("utf8")) <= 4000
@@ -147,7 +147,7 @@ def run():
     parser.add_argument("--oracle", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--helper", type=Path, required=True)
-    parser.add_argument("--app", type=Path, default=Path("/Applications/Companion.app"))
+    parser.add_argument("--app", type=Path, default=Path("/Applications/Oko.app"))
     parser.add_argument("--campaign-id", required=True)
     parser.add_argument("--resume-after-audited-screenshot", action="store_true",
                         help="Resume only trial 12 after proving trial 11's completed screenshot used the shared native get_app_state API; never replay trial 11")
@@ -164,7 +164,7 @@ def run():
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", str(app)], check=True)
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     assert info.get("CFBundleIdentifier") == common.EXPECTED_BUNDLE
-    executable = app / "Contents/MacOS/MacVoiceCompanion"
+    executable = app / "Contents/MacOS/Oko"
     digest = hashlib.sha256(executable.read_bytes()).hexdigest()
     driver = Path("/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local")
     driver_digest = hashlib.sha256(driver.read_bytes()).hexdigest()
@@ -173,7 +173,7 @@ def run():
     installed = [int(line.strip().split(maxsplit=1)[0]) for line in processes
                  if len(line.strip().split(maxsplit=1)) == 2
                  and line.strip().split(maxsplit=1)[1] == str(executable)]
-    assert len(installed) == 1, "Installed Companion process is missing or ambiguous"
+    assert len(installed) == 1, "Installed Oko process is missing or ambiguous"
     app_pid = installed[0]
     root = common.APP_DIAGNOSTICS
     status = json.loads((root / "status.json").read_text())

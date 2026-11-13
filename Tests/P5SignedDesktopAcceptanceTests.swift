@@ -1,8 +1,8 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
-/// Opt-in real desktop test. Never use the installed Companion's profile, driver
+/// Opt-in real desktop test. Never use the installed Oko's profile, driver
 /// socket, desktop lease, defaults or fixture. A separate signed XCTest host is
 /// required; the fixture publishes a window-state oracle outside the backend.
 @MainActor

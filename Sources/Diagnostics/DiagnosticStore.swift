@@ -15,7 +15,7 @@ final class DiagnosticStore: @unchecked Sendable {
     private let continuousCapture: Bool
     private let now: @Sendable () -> Date
     private let lock = NSLock()
-    private let queue = DispatchQueue(label: "companion.diagnostics", qos: .utility)
+    private let queue = DispatchQueue(label: "oko.diagnostics", qos: .utility)
     private let logger = Logger(subsystem: "dev.macvoicecompanion.prototype", category: "diagnostics")
     private var sequence: UInt64 = 0
     private var queuedRecords = 0

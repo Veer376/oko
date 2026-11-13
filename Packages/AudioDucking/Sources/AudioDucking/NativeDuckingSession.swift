@@ -64,7 +64,7 @@ final class NativeDuckingSession {
             guard process != 0 else { throw AudioDuckingFailure("Cannot identify own process; refusing interception") }
 
             let desc = CATapDescription(stereoGlobalTapButExcludeProcesses: [process])
-            desc.name = "Companion other-audio ducking"
+            desc.name = "Other-audio ducking"
             desc.isPrivate = true
             desc.deviceUID = uid
             desc.muteBehavior = .mutedWhenTapped
@@ -75,7 +75,7 @@ final class NativeDuckingSession {
             guard tapFormat.mSampleRate == rate else { throw AudioDuckingFailure("Tap/output rates differ; no implicit clock conversion") }
             let tapUID = try stringProperty(tap, kAudioTapPropertyUID)
             let config: [String: Any] = [
-                kAudioAggregateDeviceNameKey: "Companion other-audio output",
+                kAudioAggregateDeviceNameKey: "Other-audio output",
                 kAudioAggregateDeviceUIDKey: "dev.macvoicecompanion.ducking-probe.\(UUID())",
                 kAudioAggregateDeviceIsPrivateKey: true,
                 kAudioAggregateDeviceIsStackedKey: false,

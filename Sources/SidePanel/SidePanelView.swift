@@ -2,10 +2,10 @@ import AppKit
 import SwiftUI
 import MarkdownUI
 import UniformTypeIdentifiers
-import MVCIslandUI
+import IslandUI
 
 struct SidePanelView: View {
-    @ObservedObject var composer: SidePanelComposerModel
+    @ObservedObject var composer: ComposerModel
     @ObservedObject var presentation: SidePanelPresentation
     let actions: SidePanelActions
     let onClose: () -> Void
@@ -20,10 +20,11 @@ struct SidePanelView: View {
     @State private var composerSelection: NSRange?
     @State private var dropTargeted = false
     @State private var voiceHovered = false
-    @State private var sendHovered = false
+    @State private var composerHovered = false
+    @State private var editorFocused = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var commands: [SidePanelCommand] { commandsDismissed || !composer.canEdit ? [] : SidePanelCommand.token(in: composer.text, selection: composerSelection).map { SidePanelCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices, chats: presentation.timeline.chats) } ?? [] }
+    private var commands: [SlashCommand] { commandsDismissed || !composer.canEdit ? [] : SlashCommand.token(in: composer.text, selection: composerSelection).map { SlashCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices, chats: presentation.timeline.chats) } ?? [] }
     private var transientVoice: Bool {
         if composer.voiceAppend != nil { return true }
         guard case .voice = presentation.contentFocus else { return false }
@@ -45,12 +46,7 @@ struct SidePanelView: View {
                     // occupies the same content plane. Hiding never transfers a draft.
                     VStack(spacing: 0) {
                         transcript
-                        if let store = presentation.interactions {
-                            SidePanelRequestCard(store: store, actions: actions)
-                                .padding(.horizontal, SidePanelTokens.inset)
-                                .padding(.top, 8)
-                        }
-                        composerArea(availableHeight: geometry.size.height, availableWidth: geometry.size.width)
+                        composerArea(availableHeight: geometry.size.height)
                     }
                     .opacity(presentation.settingsPresented ? 0 : 1)
                     .allowsHitTesting(!presentation.settingsPresented)
@@ -69,13 +65,11 @@ struct SidePanelView: View {
         .font(SidePanelTokens.body)
         .foregroundStyle(Color(nsColor: SidePanelTokens.ink))
         .background {
-            Color(nsColor: SidePanelTokens.canvas)
-            if !reduceTransparency {
-                VStack { LinearGradient(colors: [Color(nsColor: SidePanelTokens.accent).opacity(0.045), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 110); Spacer(minLength: 0) }
-            }
+            IslandWindowGlass(tint: Color(nsColor: SidePanelTokens.canvas),
+                depth: IslandDesignTokens.notchGlassDepth, opaqueTop: SidePanelTokens.toolbarHeight,
+                revealed: presentation.visible)
         }
-        .clipShape(RoundedRectangle(cornerRadius: SidePanelTokens.radius))
+        .mask { RoundedRectangle(cornerRadius: SidePanelTokens.radius) }
         .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.radius)
             .strokeBorder(Color(nsColor: dropTargeted ? SidePanelTokens.accent : SidePanelTokens.border).opacity(dropTargeted ? 1 : 0.55), lineWidth: 1))
         .ignoresSafeArea(.container, edges: .top)
@@ -102,23 +96,20 @@ struct SidePanelView: View {
                 }
             } else {
                 SidePanelGlassGroup {
-                    Menu { Button("Workspace selection · Coming soon") {}.disabled(true) } label: {
-                        HStack(spacing: 7) {
-                            Image(systemName: "folder").font(.system(size: 13))
-                            Text(workspaceName).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.down").font(.system(size: 9))
-                        }.font(.system(size: 12)).padding(.horizontal, 8).frame(height: 30)
+                    Menu { Text(workspaceName); Button("Copy workspace path") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(presentation.timeline.workspace, forType: .string)
+                    }.disabled(presentation.timeline.workspace.isEmpty) } label: {
+                        SignatureIcon(.folder).frame(width: 28, height: 26)
                     }.menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
-                        .font(.system(size: 12)).controlSize(.small)
-                        .frame(width: min(146, max(88, workspaceName.size(withAttributes: [.font: NSFont.systemFont(ofSize: 12)]).width + 76)), height: 30)
-                        .help(presentation.timeline.workspace).accessibilityLabel("Workspace: " + workspaceName)
+                        .help("Workspace: " + presentation.timeline.workspace).accessibilityLabel("Workspace: " + workspaceName)
                 }
             }
             Spacer(minLength: 0)
             if !presentation.settingsPresented {
                 SidePanelGlassGroup {
                     Button { presentation.historyPresented.toggle() } label: {
-                        Image(systemName: "clock.arrow.circlepath").frame(width: 30, height: 30)
+                        SignatureIcon(.history)
                     }
                     .buttonStyle(SidePanelToolbarButtonStyle())
                     .disabled(!presentation.timeline.canNavigate || presentation.timeline.chats.isEmpty)
@@ -141,7 +132,7 @@ struct SidePanelView: View {
                             }.padding(8)
                         }.frame(width: 320, height: min(360, max(80, CGFloat(presentation.timeline.chats.count) * 60)))
                     }
-                    Button { preview = nil; actions.onNewConversation() } label: { Image(systemName: "square.and.pencil") }
+                    Button { preview = nil; actions.onNewConversation() } label: { SignatureIcon(.compose) }
                         .buttonStyle(SidePanelToolbarButtonStyle())
                         .help("New conversation").accessibilityLabel("New conversation").disabled(!presentation.timeline.canNavigate)
                 }
@@ -150,16 +141,16 @@ struct SidePanelView: View {
                 Button {
                     if presentation.settingsPresented { presentation.settingsPresented = false }
                     else { actions.onOpenSettings() }
-                } label: { Image(systemName: "slider.horizontal.3") }
+                } label: { SignatureIcon(.settings) }
                     .buttonStyle(SidePanelToolbarButtonStyle(selected: presentation.settingsPresented))
                     .help("Settings").accessibilityLabel("Settings")
                     .accessibilityAddTraits(presentation.settingsPresented ? .isSelected : [])
-                Button(action: onClose) { Image(systemName: "xmark") }
+                Button(action: onClose) { SignatureIcon(.hide) }
                     .buttonStyle(SidePanelToolbarButtonStyle())
                     .help("Hide panel · Control Space").accessibilityLabel("Hide conversation panel")
             }
         }
-        .padding(.horizontal, width <= 420 ? 9 : width <= 580 ? 11 : 18)
+        .padding(.horizontal, 10)
         .frame(width: width, height: SidePanelTokens.toolbarHeight)
         .background(PanelDragHandle())
         .zIndex(3)
@@ -178,66 +169,78 @@ struct SidePanelView: View {
                 greetingVisible: presentation.timeline.items.isEmpty && !presentation.timeline.isLoading && viewportSize.height > 0)
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: SidePanelTokens.rowGap) {
-                        if presentation.timeline.items.count > visibleHistory {
-                            Button("Show earlier messages") { visibleHistory += SidePanelTokens.historyBatch }
-                                .font(SidePanelTokens.caption).frame(maxWidth: .infinity)
-                        }
-                        if presentation.timeline.isLoading {
-                            HStack { ProgressView().controlSize(.small); Text("Loading conversation…") }
-                                .font(SidePanelTokens.caption)
-                        }
-                        if presentation.timeline.items.isEmpty && !presentation.timeline.isLoading {
-                            VStack(alignment: .leading, spacing: 22) {
-                                SidePanelSignalMark(large: true)
-                                Text(presentation.activity.greeting).font(.system(size: 26, weight: .medium))
-                                    .tracking(-0.8).fixedSize(horizontal: false, vertical: true)
-                                if let recent = presentation.timeline.chats.first(where: { $0.id != presentation.timeline.conversationID && !$0.preview.isEmpty }) {
-                                    Button { actions.onSelectChat(recent.id) } label: {
-                                        HStack(spacing: 7) {
-                                            Text("Continue " + String(recent.preview.prefix(44))).lineLimit(1)
-                                            Image(systemName: "arrow.up.right").font(.system(size: 10))
-                                        }.font(.system(size: 12))
-                                    }.buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                    VStack(alignment: .leading, spacing: SidePanelTokens.rowGap) {
+                        LazyVStack(alignment: .leading, spacing: SidePanelTokens.rowGap) {
+                            if presentation.timeline.items.count > visibleHistory {
+                                Button("Show earlier messages") { visibleHistory += SidePanelTokens.historyBatch }
+                                    .font(SidePanelTokens.caption).frame(maxWidth: .infinity)
+                            }
+                            if presentation.timeline.isLoading {
+                                HStack { ProgressView().controlSize(.small); Text("Loading conversation…") }
+                                    .font(SidePanelTokens.caption)
+                            }
+                            if presentation.timeline.items.isEmpty && !presentation.timeline.isLoading {
+                                VStack(alignment: .leading, spacing: 18) {
+                                    SidePanelSignalMark(large: true)
+                                    Text(presentation.activity.greeting).font(SignatureTypography.font(size: 26, weight: .medium))
+                                        .tracking(-0.8).fixedSize(horizontal: false, vertical: true)
+                                    if let recent = presentation.timeline.chats.first(where: { $0.id != presentation.timeline.conversationID && !$0.preview.isEmpty }) {
+                                        Button { actions.onSelectChat(recent.id) } label: {
+                                            HStack(spacing: 7) {
+                                                Text("Continue " + String(recent.preview.prefix(44))).lineLimit(1)
+                                                Image(systemName: "arrow.up.right").font(.system(size: 10))
+                                            }.font(.system(size: 12))
+                                        }.buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                                    }
+                                }.frame(maxWidth: .infinity, minHeight: max(0, viewportSize.height - SidePanelTokens.toolbarHeight - 60), alignment: .leading)
+                                    .padding(.horizontal, 6)
+                            }
+                            ForEach(entries) { entry in
+                                if entry.isActivity {
+                                    SidePanelWorkingRow(entry: entry, presentation: presentation, onPreview: { preview = $0 })
+                                } else if let item = entry.items.first, item.kind == .notice && item.status == "failed" {
+                                    SidePanelErrorText(text: item.text)
+                                } else if let item = entry.items.first {
+                                    SidePanelMessageRow(item: item, markdown: presentation.markdown(for: item),
+                                        presentation: presentation, actions: actions, onPreview: { preview = $0 },
+                                        availableWidth: max(0, viewportSize.width - readingInset(viewportSize.width) * 2))
                                 }
-                            }.frame(maxWidth: .infinity, minHeight: max(0, viewportSize.height - SidePanelTokens.toolbarHeight - 60), alignment: .leading)
-                                .padding(.horizontal, 12)
-                        }
-                        ForEach(entries) { entry in
-                            if entry.isActivity {
-                                SidePanelWorkingRow(entry: entry, presentation: presentation, onPreview: { preview = $0 })
-                            } else if let item = entry.items.first, item.kind == .notice && item.status == "failed" {
-                                SidePanelErrorText(text: item.text)
-                            } else if let item = entry.items.first {
-                                SidePanelMessageRow(item: item, markdown: presentation.markdown(for: item),
-                                    presentation: presentation, actions: actions, onPreview: { preview = $0 },
-                                    availableWidth: max(0, viewportSize.width - readingInset(viewportSize.width) * 2))
+                            }
+                            if let turn = plainTurn {
+                                if active {
+                                    HStack(spacing: 8) {
+                                        SignatureIcon(.thinking, live: presentation.visible && !presentation.settingsPresented)
+                                        Text("Working")
+                                    }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                                }
+                                else if turn.status == "failed" || turn.status == "interrupted" {
+                                    Text(turn.status == "failed" ? "Failed" : "Interrupted")
+                                        .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                                }
+                            }
+                            ForEach(Array(responseErrors.enumerated()), id: \.offset) { _, error in
+                                SidePanelErrorText(text: error)
+                            }
+                            if let warning = presentation.speechWarning {
+                                SidePanelErrorText(text: warning, isWarning: true)
                             }
                         }
-                        if let turn = plainTurn {
-                            if active { ProgressView().controlSize(.small).accessibilityLabel("Responding") }
-                            else if turn.status == "failed" || turn.status == "interrupted" {
-                                Text(turn.status == "failed" ? "Failed" : "Interrupted")
-                                    .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
+                        if let store = presentation.interactions {
+                            SidePanelRequestCard(store: store, actions: actions) {
+                                if !presentation.settingsPresented { scrollToLatest(proxy) }
                             }
-                        }
-                        ForEach(Array(responseErrors.enumerated()), id: \.offset) { _, error in
-                            SidePanelErrorText(text: error)
-                        }
-                        if let warning = presentation.speechWarning {
-                            SidePanelErrorText(text: warning, isWarning: true)
                         }
                         Color.clear.frame(height: 1).id("latest")
                     }
                     .padding(.horizontal, readingInset(viewportSize.width))
-                    .padding(.top, SidePanelTokens.toolbarHeight + (viewportSize.width <= 420 ? 23 : 29))
+                    .padding(.top, 60)
                     .padding(.bottom, IslandDesignTokens.panelComposerFadeHeight + IslandDesignTokens.space4)
                     .background(SidePanelScrollObserver { distance in
                         following = distance <= SidePanelTokens.bottomSlop
                     })
                 }
-                .scrollEdgeFades(surface: Color(nsColor: SidePanelTokens.canvas), topHeight: SidePanelTokens.toolbarHeight,
-                                 bottomHeight: following ? IslandDesignTokens.panelComposerFadeHeight : IslandDesignTokens.scrollActionFadeHeight)
+                .maskedScrollEdges(topHeight: SidePanelTokens.toolbarHeight,
+                    bottomHeight: following ? IslandDesignTokens.panelComposerFadeHeight : IslandDesignTokens.scrollActionFadeHeight)
                 .onChange(of: presentation.timeline.items) { _, _ in
                     if following { scrollToLatest(proxy) }
                 }
@@ -245,7 +248,7 @@ struct SidePanelView: View {
                 .overlay(alignment: .bottom) {
                     if !following {
                         SidePanelGlassGroup {
-                            Button { following = true; scrollToLatest(proxy) } label: { Image(systemName: "arrow.down") }
+                            Button { following = true; scrollToLatest(proxy) } label: { SignatureIcon(.scrollDown) }
                                 .buttonStyle(SidePanelToolbarButtonStyle())
                                 .help("Jump to latest").accessibilityLabel("Jump to latest")
                         }.padding(SidePanelTokens.compactInset)
@@ -262,7 +265,7 @@ struct SidePanelView: View {
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
         DiagnosticStore.shared.emit("conversationLayout", subsystem: .ui, details: .init(panelLayout: value))
     }
-    private func readingInset(_ width: CGFloat) -> CGFloat { width <= 420 ? 17 : width <= 580 ? 22 : 30 }
+    private func readingInset(_ width: CGFloat) -> CGFloat { width <= 580 ? 18 : 24 }
     private func scrollToLatest(_ proxy: ScrollViewProxy) {
         proxy.scrollTo("latest", anchor: .bottom)
     }
@@ -315,11 +318,11 @@ struct SidePanelView: View {
         return .resolve(hasDraftInput: composer.hasDraftInput, canStop: presentation.canStop,
                         stopping: false, working: active)
     }
-    private func composerArea(availableHeight: CGFloat, availableWidth: CGFloat) -> some View {
+    private func composerArea(availableHeight: CGFloat) -> some View {
         let editorHeight = min(composerHeight, max(SidePanelTokens.composerMinimumHeight, availableHeight / 4))
         let commandHeight = min(SidePanelTokens.commandMenuMaximumHeight, max(40, availableHeight - editorHeight - 200))
         let detailLimit = min(160, max(0, availableHeight - editorHeight - 220))
-        let outerHeight = editorHeight + 60 + (hasComposerDetails ? min(detailLimit, max(1, detailsHeight)) + 8 : 0)
+        let outerHeight = editorHeight + 54 + (hasComposerDetails ? min(detailLimit, max(1, detailsHeight)) + 8 : 0)
         let voiceBusy = composer.voiceAppend != nil || transientVoice
         let capturing = presentation.voice.microphoneActive
         return VStack(alignment: .leading, spacing: 8) {
@@ -336,7 +339,7 @@ struct SidePanelView: View {
                 }
                 ZStack(alignment: .topLeading) {
                     if composer.displayText.isEmpty {
-                        Text(voiceBusy ? (presentation.voice.title.isEmpty ? "" : presentation.voice.title + "…") : active ? "Steer the turn. Type / for actions." : "All actions are a / away.")
+                        Text(voiceBusy ? (presentation.voice.title.isEmpty ? "" : presentation.voice.title + "…") : active ? "Steer the turn. Type / for actions." : "Message \(AppBrand.displayName)")
                             .font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.faint))
                             .padding(.top, 7).allowsHitTesting(false)
                     }
@@ -348,21 +351,29 @@ struct SidePanelView: View {
                             let draftID = composer.draftID
                             Task { await composer.stagePastedImage(data, draftID: draftID) }
                         }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
-                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { _ in },
+                        acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 },
                         selection: composerSelection, onSelectionChanged: { value in
                             if composerSelection != value { composerSelection = value; commandIndex = 0; commandsDismissed = false }
                         })
-                        .frame(height: editorHeight).accessibilityLabel("Message Companion")
+                        .frame(height: editorHeight).accessibilityLabel("Message \(AppBrand.displayName)")
                 }
                 .frame(minWidth: 24, maxWidth: .infinity)
-                HStack(spacing: 7) {
+                HStack(spacing: 4) {
+                    Menu {
+                        Button("Add window context", action: actions.onAddContext)
+                        Button("Add screenshot", action: actions.onAddScreenshot)
+                        Button("Add image…") { pickFiles(imagesOnly: true) }
+                        Button("Add file…") { pickFiles(imagesOnly: false) }
+                    } label: { SignatureIcon(.plus).frame(width: 30, height: 30) }
+                        .menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
+                        .help("Attach").accessibilityLabel("Attach").disabled(!composer.canEdit)
                     Spacer(minLength: 0)
                     Button(action: actions.onToggleComposerVoice) {
                         Group {
                             if capturing { SidePanelInputWaveform(level: Double(presentation.voice.signalLevel), capturing: presentation.visible && !presentation.settingsPresented) }
                             else if voiceBusy { ProgressView().controlSize(.mini) }
-                            else { Image(systemName: "mic").font(.system(size: 14)) }
-                        }.frame(width: 64, height: 34)
+                            else { SignatureIcon(.mic) }
+                        }.frame(width: voiceBusy ? 64 : 30, height: 30)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(Color(nsColor: capturing ? SidePanelTokens.accent : voiceHovered ? SidePanelTokens.ink : SidePanelTokens.secondary))
@@ -370,38 +381,39 @@ struct SidePanelView: View {
                     .onHover { voiceHovered = $0 }
                     .help("Voice input").accessibilityLabel(voiceBusy ? "Finish voice input" : "Start voice input")
                     .disabled(voiceBusy && !capturing && presentation.voice.phase == .finalizing)
-                    Button {
-                        if primaryAction.stops { actions.onStop() } else { send() }
-                    } label: {
-                        Image(systemName: primaryAction.symbol).font(.system(size: primaryAction.stops ? 12 : 14, weight: .medium))
-                            .frame(width: 34, height: 34)
+                    if primaryAction.stops || composer.hasDraftInput && !voiceBusy {
+                        Button {
+                            if primaryAction.stops { actions.onStop() } else { send() }
+                        } label: {
+                            Group {
+                                if composer.isPreparing && !primaryAction.stops { ProgressView().controlSize(.mini) }
+                                else { SignatureIcon(primaryAction.stops ? .stop : .send) }
+                            }.frame(width: 30, height: 30)
+                        }
+                        .buttonStyle(SignatureButtonStyle(primaryAction == .forceStop ? .danger : primaryAction.stops ? .secondary : .solid,
+                            ink: Color(nsColor: SidePanelTokens.ink), ground: Color(nsColor: SidePanelTokens.canvas)))
+                        .disabled(!primaryAction.stops && !composer.canSend)
+                        .help(primaryAction.title).accessibilityLabel(primaryAction.title)
+                        .transition(reduceMotion ? .identity : .scale(scale: 0.75).combined(with: .opacity))
                     }
-                    .buttonStyle(.plain)
-                    .background(Color(nsColor: primaryAction.stops ? SidePanelTokens.control : sendHovered ? SidePanelTokens.accent : SidePanelTokens.ink), in: RoundedRectangle(cornerRadius: 11))
-                    .foregroundStyle(Color(nsColor: primaryAction.stops ? SidePanelTokens.ink : SidePanelTokens.canvas))
-                    .disabled(!primaryAction.stops && !composer.canSend)
-                    .opacity(primaryAction.stops || composer.canSend ? 1 : 0.2)
-                    .help(primaryAction.title).accessibilityLabel(primaryAction.title)
-                    .onHover { sendHovered = $0 }
                 }
             }
             .padding(8)
-            .background {
-                RoundedRectangle(cornerRadius: SidePanelTokens.composerRadius)
-                    .fill(LinearGradient(colors: [Color(nsColor: SidePanelTokens.composerTop), Color(nsColor: SidePanelTokens.composerBottom)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                if !reduceTransparency {
-                    RoundedRectangle(cornerRadius: SidePanelTokens.composerRadius)
-                        .fill(RadialGradient(colors: [Color(nsColor: SidePanelTokens.accent).opacity(0.045), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 260))
-                }
-            }
+            .background(LinearGradient(colors: [Color(nsColor: SidePanelTokens.ink).opacity(0.06),
+                Color(nsColor: SidePanelTokens.ink).opacity(0.03)], startPoint: .top, endPoint: .bottom),
+                in: RoundedRectangle(cornerRadius: SidePanelTokens.composerRadius))
             .overlay(RoundedRectangle(cornerRadius: SidePanelTokens.composerRadius).strokeBorder(
-                Color(nsColor: capturing ? SidePanelTokens.accent : SidePanelTokens.border).opacity(capturing ? 0.7 : 1), lineWidth: 1))
+                Color(nsColor: SidePanelTokens.ink).opacity(editorFocused || voiceBusy ? 0.30 : composerHovered ? 0.16 : 0.10), lineWidth: 1)
+                .allowsHitTesting(false))
+            .onHover { composerHovered = $0 }
+            .animation(reduceMotion ? nil : SignatureMotion.arrive(0.2), value: composerHovered)
+            .animation(reduceMotion ? nil : SignatureMotion.spring(0.36), value: composer.hasDraftInput)
             .overlay(alignment: .bottom) {
                 if !commands.isEmpty { commandPicker(maximumHeight: commandHeight).offset(y: -outerHeight - 8) }
             }
         }
-        .padding(.horizontal, availableWidth <= 420 ? 11 : availableWidth <= 580 ? 15 : 20)
-        .padding(.top, IslandDesignTokens.space4).padding(.bottom, availableWidth <= 420 ? 13 : availableWidth <= 580 ? 16 : 20)
+        .padding(.horizontal, 10)
+        .padding(.top, IslandDesignTokens.space4).padding(.bottom, 10)
         .zIndex(2)
     }
     private func commandPicker(maximumHeight: CGFloat) -> some View {
@@ -419,16 +431,20 @@ struct SidePanelView: View {
                                CGFloat(matches.count) * SidePanelTokens.commandRowHeight))
             .onChange(of: selection) { _, id in if let id { proxy.scrollTo(id) } }
         }.padding(6)
-            .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: SidePanelTokens.border)))
-            .shadow(color: .black.opacity(0.14), radius: 12, y: 6)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 14)
+                if !reduceTransparency { shape.fill(.regularMaterial) }
+                shape.fill(Color(nsColor: SidePanelTokens.surface).opacity(reduceTransparency ? 1 : 0.6))
+            }
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color(nsColor: SidePanelTokens.border)).allowsHitTesting(false))
+            .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
     }
-    private func commandRow(_ command: SidePanelCommand, selected: Bool) -> some View {
+    private func commandRow(_ command: SlashCommand, selected: Bool) -> some View {
         let source = command.source ?? { if case .thinkingChoice = command { return presentation.thinkingSource }; return nil }()
         return Button { run(command) } label: {
             HStack(spacing: SidePanelTokens.gap) {
-                Image(systemName: command.icon)
-                Text(command.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                SignatureIcon(command.signatureIcon)
+                Text(command.title).font(SignatureTypography.font(size: 13, weight: .medium)).lineLimit(1)
                 if let source {
                     Text(source).font(.system(size: 10, weight: .medium)).lineLimit(1)
                         .padding(.horizontal, 6).padding(.vertical, 3)
@@ -437,11 +453,10 @@ struct SidePanelView: View {
                 if command.isSelected { Image(systemName: "checkmark").font(.system(size: 10)) }
                 Text(command.detail).font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     .lineLimit(1).frame(maxWidth: .infinity, alignment: .trailing)
-                Spacer()
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 10)
             .frame(height: SidePanelTokens.commandRowHeight)
-            .background(selected ? Color(nsColor: SidePanelTokens.tint) : Color.clear)
+            .background(selected ? Color(nsColor: SidePanelTokens.tint) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
         }.buttonStyle(.plain)
             .disabled(!command.isEnabled(in: presentation))
             .help(command.isEnabled(canSelectModel: presentation.canSelectModel) ? command.title : "Stop the active turn before changing models or thinking.")
@@ -451,8 +466,8 @@ struct SidePanelView: View {
         presentation.timeline.workspace == CodexRuntimeSettings.standard.scratch.path ? "Scratch" : URL(fileURLWithPath: presentation.timeline.workspace).lastPathComponent
     }
     private func chooseCommand() { if !commands.isEmpty { run(commands[min(commandIndex, commands.count - 1)]) } }
-    private func run(_ command: SidePanelCommand) {
-        if let selection = CompanionCommandMenu.perform(command, selection: composerSelection,
+    private func run(_ command: SlashCommand) {
+        if let selection = SlashCommandMenu.perform(command, selection: composerSelection,
             composer: composer, presentation: presentation, actions: actions) {
             composerSelection = selection
         }
@@ -463,7 +478,7 @@ struct SidePanelView: View {
         presentation.focusRequest = UUID()
     }
     private func pickFiles(imagesOnly: Bool) {
-        CompanionCommandMenu.pickFiles(imagesOnly: imagesOnly, composer: composer, presentation: presentation)
+        SlashCommandMenu.pickFiles(imagesOnly: imagesOnly, composer: composer, presentation: presentation)
     }
 
     private func stageFiles(_ urls: [URL]) {
@@ -502,7 +517,7 @@ struct SidePanelErrorText: View {
     var body: some View {
         HStack(alignment: .top, spacing: SidePanelTokens.smallGap) {
             Image(systemName: "exclamationmark.circle")
-            Markdown(text).markdownTheme(.companion).textSelection(.enabled)
+            Markdown(text).markdownTheme(.oko).textSelection(.enabled)
                 .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.openURL, OpenURLAction { url in
@@ -529,10 +544,10 @@ private struct SidePanelWorkingRow: View {
                 VStack(alignment: .leading, spacing: SidePanelTokens.gap) {
                     ForEach(entry.items) { item in
                         if item.kind == .tool {
-                            SidePanelToolRow(item: item, onPreview: onPreview)
+                            SidePanelToolRow(item: item, onPreview: onPreview, visible: presentation.visible && !presentation.settingsPresented)
                         } else {
                             Markdown(presentation.markdown(for: item), baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
-                                .markdownTheme(.companion)
+                                .markdownTheme(.oko)
                                 .markdownImageProvider(SidePanelMarkdownImageProvider(onPreview: onPreview))
                                 .markdownInlineImageProvider(SidePanelInlineImageProvider())
                                 .textSelection(.enabled)
@@ -548,7 +563,7 @@ private struct SidePanelWorkingRow: View {
                     TimelineView(.periodic(from: .now, by: 1)) { context in heading(now: context.date) }
                 } else { heading(now: .now) }
             }
-            .disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: entry.turn?.status ?? "completed"))
+            .disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: entry.turn?.status ?? "completed", icon: .thinking, visible: presentation.visible && !presentation.settingsPresented))
             .onChange(of: entry.turn?.status) { _, status in
                 disclosure.update(count: 1, status: status ?? "completed", working: true)
             }
@@ -574,27 +589,39 @@ private struct SidePanelWorkingRow: View {
 /// One icon slot: outcome at rest, disclosure on hover or while expanded.
 struct SidePanelActivityDisclosureStyle: DisclosureGroupStyle {
     let status: String
+    var icon: SignatureIcon.Name = .tool
+    var visible = true
     func makeBody(configuration: Configuration) -> some View {
-        Row(configuration: configuration, status: status)
+        Row(configuration: configuration, status: status, icon: icon, visible: visible)
     }
     private struct Row: View {
         let configuration: Configuration
         let status: String
+        let icon: SignatureIcon.Name
+        let visible: Bool
         @State private var hovered = false
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 Button { configuration.isExpanded.toggle() } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: hovered || configuration.isExpanded ?
-                            (configuration.isExpanded ? "chevron.down" : "chevron.right") :
-                            status == "completed" ? "checkmark" : status == "failed" ? "exclamationmark.circle" : status == "interrupted" ? "stop.circle" : status == "declined" ? "nosign" : "gearshape")
-                            .font(.system(size: 11, weight: .medium)).frame(width: 14)
+                        Group {
+                            if hovered || configuration.isExpanded {
+                                SignatureIcon(.chevron).rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                            } else if status == "failed" || status == "declined" {
+                                Image(systemName: "exclamationmark.circle").font(.system(size: 11))
+                            } else {
+                                SignatureIcon(status == "interrupted" ? .stop : icon, live: visible && status == "inProgress")
+                            }
+                        }.frame(width: 16, height: 16)
                         configuration.label
                     }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(.plain).onHover { hovered = $0 }
                     .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
                     .accessibilityHint("Show or hide activity details")
-                if configuration.isExpanded { configuration.content }
+                if configuration.isExpanded {
+                    configuration.content.padding(.leading, 10)
+                        .overlay(alignment: .leading) { Rectangle().fill(Color(nsColor: SidePanelTokens.line)).frame(width: 1) }
+                }
             }
         }
     }
@@ -603,7 +630,16 @@ struct SidePanelActivityDisclosureStyle: DisclosureGroupStyle {
 private struct SidePanelToolRow: View {
     let item: CodexTimelineItem
     let onPreview: @MainActor (SidePanelPreview) -> Void
+    var visible: Bool
     @State private var expanded = false
+    private var icon: SignatureIcon.Name {
+        switch item.tool?.family {
+        case .some("commandExecution"): .terminal
+        case .some("read"), .some("fileChange"): .file
+        case .some("webSearch"): .search
+        default: .tool
+        }
+    }
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
@@ -626,7 +662,7 @@ private struct SidePanelToolRow: View {
                 .font(SidePanelTokens.caption).lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .help(item.title)
-        }.disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: item.status))
+        }.disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: item.status, icon: icon, visible: visible))
     }
     private var details: String {
         guard let tool = item.tool else { return item.text.isEmpty ? "No output yet" : item.text }
@@ -759,7 +795,7 @@ struct SidePanelMessageRow: View {
             if user { Text(item.text).font(SidePanelTokens.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
             else {
                 Markdown(markdown, baseURL: URL(fileURLWithPath: item.workspace ?? presentation.timeline.workspace, isDirectory: true))
-                    .markdownTheme(.companion)
+                    .markdownTheme(.oko)
                     .markdownImageProvider(SidePanelMarkdownImageProvider(onPreview: onPreview))
                     .markdownInlineImageProvider(SidePanelInlineImageProvider())
                     .textSelection(.enabled)
@@ -796,21 +832,25 @@ struct SidePanelMessageRow: View {
             if !item.text.isEmpty { Button("Copy message", systemImage: "square.on.square") { copy() } }
         }
     }
+    private var controlsVisible: Bool {
+        hovered || actionFocused || presentation.playingMessageID == item.id ||
+        presentation.timeline.items.last(where: { $0.kind == .assistant })?.id == item.id
+    }
     private var controls: some View {
         HStack(spacing: 6) {
             if !item.text.isEmpty {
-                Button(action: copy) { Image(systemName: "square.on.square") }
+                Button(action: copy) { SignatureIcon(.copy) }
                     .help("Copy response").accessibilityLabel("Copy response")
                     .focused($actionFocused)
-                    .opacity(hovered || actionFocused ? 1 : 0)
+                    .opacity(controlsVisible ? 1 : 0)
             }
             if item.kind == .assistant, item.status == "completed", !item.text.isEmpty {
-                Button { actions.onSpeak(item) } label: { Image(systemName: presentation.playingMessageID == item.id ? "speaker.slash" : "speaker.wave.2") }
+                Button { actions.onSpeak(item) } label: { SignatureIcon(presentation.playingMessageID == item.id ? .mute : .speak, live: presentation.playingMessageID == item.id && presentation.visible) }
                     .disabled(presentation.voice.microphoneActive || [.preparing, .listening].contains(presentation.voice.phase))
                     .help(presentation.playingMessageID == item.id ? "Stop speaking" : "Speak response")
                     .accessibilityLabel(presentation.playingMessageID == item.id ? "Stop speaking" : "Speak response")
                     .focused($actionFocused)
-                    .opacity(hovered || actionFocused || presentation.playingMessageID == item.id ? 1 : 0)
+                    .opacity(controlsVisible ? 1 : 0)
             }
             Spacer(minLength: 0)
         }
@@ -822,9 +862,10 @@ struct SidePanelMessageRow: View {
 
 
 extension Theme {
-    static var companion: Theme {
-        Theme()
-            .text { FontSize(SidePanelTokens.bodySize); ForegroundColor(Color(nsColor: SidePanelTokens.ink)) }
+    static var oko: Theme {
+        let family = SignatureTypography.native(size: SidePanelTokens.bodySize).familyName
+        return Theme()
+            .text { if let family { FontFamily(.custom(family)) }; FontSize(SidePanelTokens.bodySize); ForegroundColor(Color(nsColor: SidePanelTokens.ink)) }
             .link { ForegroundColor(Color(nsColor: SidePanelTokens.accent)) }
             .code { FontFamilyVariant(.monospaced); FontSize(.em(SidePanelTokens.codeScale)); BackgroundColor(Color(nsColor: SidePanelTokens.tint)) }
             .heading1 { configuration in let label = sidePanelStyleLabel(configuration.label); return SidePanelMarkdownBlock { label.content.markdownTextStyle {
@@ -867,7 +908,7 @@ extension Theme {
                         Button {
                             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(content, forType: .string)
                         } label: { Image(systemName: "square.on.square") }
-                        .font(SidePanelTokens.caption).buttonStyle(CompanionIconButtonStyle()).help("Copy code").accessibilityLabel("Copy code")
+                        .font(SidePanelTokens.caption).buttonStyle(IconButtonStyle()).help("Copy code").accessibilityLabel("Copy code")
                     }
                     ScrollView(.horizontal) { label.content.markdownTextStyle { FontFamilyVariant(.monospaced); FontSize(SidePanelTokens.captionSize) }.fixedSize(horizontal: true, vertical: false) }
                 }
@@ -903,10 +944,13 @@ func sidePanelStyleLabel<Content: View>(_ content: sending Content) -> SidePanel
 private struct SidePanelRequestCard: View {
     @ObservedObject var store: InteractionRequestStore
     let actions: SidePanelActions
+    let reveal: () -> Void
     var body: some View {
-        if let prompt = store.latest {
-            InteractionRequestCard(store: store, id: prompt.id,
-                permissionDecision: actions.onPermissionDecision)
-        }
+        Group {
+            if let prompt = store.latest {
+                InteractionRequestCard(store: store, id: prompt.id,
+                    permissionDecision: actions.onPermissionDecision)
+            }
+        }.onChange(of: store.latest?.id) { _, id in if id != nil { reveal() } }
     }
 }

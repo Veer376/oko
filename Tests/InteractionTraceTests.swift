@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 import AVFoundation
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class InteractionTraceTests: XCTestCase {

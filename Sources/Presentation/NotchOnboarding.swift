@@ -1,16 +1,16 @@
 import SwiftUI
 import AVFoundation
 import ApplicationServices
-import MVCIslandUI
+import IslandUI
 
 enum SetupStep: String, Codable, CaseIterable {
     case wake, think, speak, hear, see, touch, keys, awake
     var title: String {
         switch self {
-        case .wake: "This is Oko."
+        case .wake: "This is \(AppBrand.displayName)."
         case .think: "First, a mind."
         case .speak: "Next, words."
-        case .hear: "Let Oko hear."
+        case .hear: "Let \(AppBrand.displayName) hear."
         case .see: "A window into your Mac."
         case .touch: "Read what you select."
         case .keys: "Hold ⌘ and ⌥ together."
@@ -167,9 +167,9 @@ struct NotchSetupCard: View {
         if let proof = setup.proof { return proof }
         if let note = setup.note { return note }
         switch setup.step {
-        case .wake: return "Oko lives here, above your windows. Wake its senses one at a time."
+        case .wake: return "\(AppBrand.displayName) lives here, above your windows. Wake its senses one at a time."
         case .think: return account.error ?? (account.isAwaitingLogin ? "Finish signing in in your browser, then come back here." : "Connect your ChatGPT account before granting any permissions.")
-        case .speak: return "Use Parakeet for dictation and Phonon for speech. Oko will prepare their local models and download missing files."
+        case .speak: return "Use Parakeet for dictation and Phonon for speech. \(AppBrand.displayName) will prepare their local models and download missing files."
         case .hear: return setup.listening ? "Say hello, then finish the test." : "Try a short local microphone test. The test phrase is not sent to the agent."
         case .see: return "Allow Screen Recording in System Settings, then switch to a window with a title. This check reads its name."
         case .touch: return "Allow Accessibility, select a few words in another app, then click here to read them."
@@ -180,21 +180,21 @@ struct NotchSetupCard: View {
     private var label: String {
         if setup.proof != nil { return "Continue" }
         switch setup.step {
-        case .wake: return "Wake Oko"
+        case .wake: return "Wake \(AppBrand.displayName)"
         case .think: return account.snapshot?.authType == "chatgpt" ? "Check account" : account.isAwaitingLogin ? "Check sign-in" : "Sign in with ChatGPT"
         case .speak: return "Use local voice"
         case .hear: return setup.listening ? "Finish test" : "Test microphone"
         case .see: return CGPreflightScreenCaptureAccess() ? "Check window" : "Allow Screen Recording"
         case .touch: return setup.accessibilityGranted ? "Read selection" : "Open System Settings"
         case .keys: return setup.checkpoint.open.contains(.hear) ? "Waiting for shortcut…" : "Ask"
-        case .awake: return "Start using Oko"
+        case .awake: return "Start using \(AppBrand.displayName)"
         }
     }
     var body: some View {
         VStack(spacing: 8) {
             ZStack {
                 if setup.step == .wake && wakePhase == 2 {
-                    Text("oko").font(SignatureTypography.font(size: 42, weight: .semibold))
+                    Text(AppBrand.displayName.lowercased()).font(SignatureTypography.font(size: 42, weight: .semibold))
                         .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 } else {
                     SignatureEyes(state: setup.listening ? .listening : setup.busy ? .loading : .idle)

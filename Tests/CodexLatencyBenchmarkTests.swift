@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Explicitly opt-in. Default test runs neither contact a model nor read auth.
 final class CodexLatencyBenchmarkTests: XCTestCase {

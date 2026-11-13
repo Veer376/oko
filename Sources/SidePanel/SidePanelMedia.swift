@@ -170,7 +170,7 @@ struct SidePanelPreviewView: View {
             HStack {
                 Text(preview.title).font(SidePanelTokens.label).lineLimit(1)
                 Spacer()
-                Button(action: onClose) { Image(systemName: "xmark") }.buttonStyle(CompanionIconButtonStyle()).help("Close preview").accessibilityLabel("Close preview")
+                Button(action: onClose) { Image(systemName: "xmark") }.buttonStyle(IconButtonStyle()).help("Close preview").accessibilityLabel("Close preview")
             }
             if let context = preview.context {
                 ScrollView {
@@ -193,12 +193,12 @@ struct SidePanelPreviewView: View {
                     .font(SidePanelTokens.body)
                 Text(preview.title).font(SidePanelTokens.caption).textSelection(.enabled)
                 Button { NSWorkspace.shared.open(preview.url) } label: { Image(systemName: "arrow.up.forward") }
-                    .buttonStyle(CompanionIconButtonStyle()).help("Open file").accessibilityLabel("Open file").disabled(!available)
+                    .buttonStyle(IconButtonStyle()).help("Open file").accessibilityLabel("Open file").disabled(!available)
                 Spacer()
             }
             if preview.url.isFileURL {
                 Button { NSWorkspace.shared.activateFileViewerSelecting([preview.url]) } label: { Image(systemName: "folder") }
-                    .buttonStyle(CompanionIconButtonStyle()).help("Reveal in Finder").accessibilityLabel("Reveal in Finder").disabled(!available)
+                    .buttonStyle(IconButtonStyle()).help("Reveal in Finder").accessibilityLabel("Reveal in Finder").disabled(!available)
             }
         }
         .padding(SidePanelTokens.inset)
@@ -316,7 +316,7 @@ struct SidePanelVideoView: View {
                             .font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: SidePanelTokens.warning))
                     }
                     Button { playback.play(url) } label: { Label(url.lastPathComponent, systemImage: "play.circle") }
-                        .buttonStyle(CompanionIconButtonStyle()).font(SidePanelTokens.label).help("Play video").accessibilityLabel("Play video: \(url.lastPathComponent)")
+                        .buttonStyle(IconButtonStyle()).font(SidePanelTokens.label).help("Play video").accessibilityLabel("Play video: \(url.lastPathComponent)")
                 }.frame(minHeight: SidePanelTokens.thumbnailHeight)
             }
         }

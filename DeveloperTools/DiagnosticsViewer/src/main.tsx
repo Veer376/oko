@@ -71,7 +71,7 @@ function Navigation({ active, onChange, compact, onCompact, collapsed, onCollaps
   return <aside className={`sidebar ${compact ? 'sidebar-open' : ''} ${collapsed ? 'sidebar-rail' : ''}`}>
     <div className="brand-row">
       <span className="brand-mark"><Activity size={20} strokeWidth={2.2} /></span>
-      <div className="brand-name"><strong>Companion</strong><span>Developer tools</span></div>
+      <div className="brand-name"><strong>Oko</strong><span>Developer tools</span></div>
       <button className="mobile-close icon-btn" title="Close navigation" onClick={onCompact}><X size={18}/></button>
     </div>
     <div className="sidebar-section">WORKSPACE</div>
@@ -592,7 +592,7 @@ function CohortCard({ cohort, onSelect, source }: { cohort: CohortMetrics; onSel
   const [showMethod, setShowMethod] = useState(false);
   const fullyVerified = cohort.attempted > 0 && cohort.complete === cohort.attempted && cohort.passed === cohort.attempted;
   const percentage = cohort.attempted > 0 ? Math.round(100 * cohort.passed / cohort.attempted) : null;
-  return <div className="cohort-card"><div className="cohort-head"><div><span className="cohort-label">P3 / SIGNED COMPANION</span>
+  return <div className="cohort-card"><div className="cohort-head"><div><span className="cohort-label">P3 / SIGNED BASELINE</span>
     <h3>{cohort.name}</h3><p>{cohort.latencyEndpoint}</p></div><span className={`cohort-complete ${fullyVerified ? '' : 'cohort-review'}`}>
       {fullyVerified ? <CheckCircle2 size={15}/> : <CircleAlert size={15}/>}{fullyVerified ? 'Fully verified' : 'Review cohort'}</span></div>
     <div className="cohort-stats"><div><strong>{cohort.passed}/{cohort.attempted}</strong><span>Tasks passed</span></div>
@@ -610,7 +610,7 @@ function CohortCard({ cohort, onSelect, source }: { cohort: CohortMetrics; onSel
 
 function Evaluations({ data, onSelect }: { data: Overview; onSelect: (view: View)=>void }) {
   return <div className="view-wrap evaluations-view"><header className="view-header"><div><div className="eyebrow">OBSERVABILITY / EVALUATION</div>
-    <h1>Evaluation baseline</h1><p>Repeatable measurements from the signed Companion P3 cohort.</p></div>
+    <h1>Evaluation baseline</h1><p>Repeatable measurements from the signed P3 cohort.</p></div>
     <span className="scope-pill"><Database size={15}/> Fixed candidate · 2026-11-04</span></header>
     <div className="method-warning"><Info size={19}/><div><strong>Scope matters</strong><p>{data.summary ? `${data.summary.attempted} controlled trials` : 'Controlled trials'} on a disposable fixture do not establish a population-wide task success rate. Latency endpoints vary by cohort and are deliberately not pooled.</p></div></div>
     <div className="cohort-stack">{data.cohorts.length ? data.cohorts.map((c,i)=><CohortCard key={c.name} cohort={c} onSelect={onSelect} source={i===0?'repeated action':'distinct workflow'}/>) :
@@ -636,9 +636,9 @@ function Capture({ health, onRefresh, refreshing }: { health: CaptureHealth; onR
       <RefreshCw size={16} className={refreshing?'spin':''}/> Refresh status</button></header>
     <div className="health-hero"><div className={`health-symbol ${uncertain?'health-unknown':failures?'health-warning':'health-good'}`}>
       {!uncertain&&!failures?<ShieldCheck size={26}/>:<CircleAlert size={26}/>}</div>
-      <div><span>COMPANION DIAGNOSTIC WRITER</span><h2>{captureTitle}</h2>
+      <div><span>OKO DIAGNOSTIC WRITER</span><h2>{captureTitle}</h2>
         <p>Source counters reflect the app writer, not completeness of every historical trace.</p></div>
-      <div className="health-source"><span className="source-label">SOURCE</span><strong>Local Companion</strong>
+      <div className="health-source"><span className="source-label">SOURCE</span><strong>Local Oko</strong>
         <small>{health.available?'Metadata journal':'Missing status file'}</small></div></div>
     <div className="health-section-title"><h3>Recording counters</h3><span>From app status.json</span></div>
     <div className="health-grid">{health.counters.map(x=><div className="health-counter" key={x.label}>
@@ -677,13 +677,13 @@ function App() {
     <Navigation active={view} onChange={setView} compact={mobileOpen} onCompact={()=>setMobileOpen(false)}
       collapsed={navCollapsed} onCollapse={()=>setNavCollapsed(v=>!v)}/>
     <main className={`main ${view === 'traces' ? 'main-inspector' : ''}`}><div className="mobile-topbar"><button className="icon-btn" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button>
-      <span><Activity size={17}/> Companion Diagnostics</span></div>
+      <span><Activity size={17}/> Oko Diagnostics</span></div>
       {view==='api'?<ApiExplorer/>
         :data ? view==='traces'?<TraceExplorer data={data} onRefresh={()=>void refresh()} refreshing={refreshing} error={error}/>
         :view==='evaluations'?<Evaluations data={data} onSelect={setView}/>
         :<Capture health={data.health} onRefresh={()=>void refresh()} refreshing={refreshing}/>
         :<div className="initial-loading"><span className="initial-mark"><Activity size={26}/></span>
-          <h1>Companion Diagnostics</h1><p>{error||'Reading local evaluation and diagnostic metadata…'}</p>
+          <h1>Oko Diagnostics</h1><p>{error||'Reading local evaluation and diagnostic metadata…'}</p>
           {error?<button className="button button-secondary" onClick={()=>void refresh()}><RefreshCw size={15}/>Retry</button>:<RefreshCw className="spin" size={20}/>}</div>}
     </main>
     {mobileOpen&&<button className="mobile-overlay" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}

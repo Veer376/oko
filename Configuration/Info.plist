@@ -2,7 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDisplayName</key>
+    <string>$(APP_DISPLAY_NAME)</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>$(APP_DISPLAY_NAME) uses the microphone when you start dictation or test your voice during setup.</string>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Companion temporarily lowers other apps' audio while you record or hear a response. Audio is processed in memory only and is never saved or uploaded.</string>
+    <string>$(APP_DISPLAY_NAME) temporarily lowers other apps' audio while you record or hear a response. Audio is processed in memory only and is never saved or uploaded.</string>
 </dict>
 </plist>

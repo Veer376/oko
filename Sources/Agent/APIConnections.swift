@@ -139,7 +139,7 @@ enum APIConnectionError: LocalizedError, Equatable {
         case .invalidModel: "Check model IDs, context limits and declared reasoning levels. Model IDs must be unique."
         case .unavailable: "Selected API connection or model is unavailable. Configure it in Developer settings or choose another model."
         case .storage: "API connection settings could not be saved. No settings change was accepted."
-        case .recoveryRequired: "Settings could not be saved and credentials could not be restored. Restart Companion, then verify this connection’s credentials."
+        case .recoveryRequired: "Settings could not be saved and credentials could not be restored. Restart \(AppBrand.displayName), then verify this connection’s credentials."
         case .secretStore: "Could not access API connection credentials in Keychain. No connection change was accepted."
         case .authentication: "The API rejected authentication. Check the API key and headers."
         case .invalidResponse: "Model discovery returned an invalid response; expected data containing model IDs."

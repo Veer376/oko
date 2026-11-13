@@ -1,6 +1,6 @@
 import AudioDucking
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 private final class FakeDuckingRuntime: AudioDuckingRunning {

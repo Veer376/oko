@@ -125,7 +125,7 @@ struct ComputerUseTrace: Sendable {
 
 /// Each writer has its own lane so a blocked agent write cannot queue ahead of host Stop.
 private final class ComputerUseWriter: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "companion.computer-use.write")
+    private let queue = DispatchQueue(label: "oko.computer-use.write")
     private var descriptor: Int32
     private let socket: Bool
     init(_ descriptor: Int32, socket: Bool = false) {
@@ -271,7 +271,7 @@ actor ComputerUseTransport {
             }
             let initialized = try await request(channel: .mcp, method: "initialize", params: .object([
                 "protocolVersion": .string("2025-11-25"), "capabilities": .object([:]),
-                "clientInfo": .object(["name": .string("mac_voice_companion"), "version": .string("0.3.0")])]))
+                "clientInfo": .object(["name": .string("oko"), "version": .string("0.3.0")])]))
             guard initialized["protocolVersion"].string == "2025-11-25",
                   initialized["serverInfo"]["name"].string == "companion-computer-use" else { throw ComputerUseFailure.invalidResponse }
             try await notify("notifications/initialized")

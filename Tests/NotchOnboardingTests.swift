@@ -1,6 +1,6 @@
 import XCTest
 import SwiftUI
-@testable import MacVoiceCompanion
+@testable import Oko
 
 @MainActor
 final class NotchOnboardingTests: XCTestCase {

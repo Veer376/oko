@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import MVCIslandUI
+import IslandUI
 
 /// Native conversation roles backed by the shared portable design system.
 enum SidePanelTokens {
@@ -31,16 +31,16 @@ enum SidePanelTokens {
     static let labelSize = IslandDesignTokens.label
     static let titleSize = IslandDesignTokens.heading
     static let headingSize = IslandDesignTokens.heading
-    static let body = Font.system(size: bodySize)
-    static let caption = Font.system(size: captionSize)
-    static let label = Font.system(size: labelSize, weight: .medium)
-    static let title = Font.system(size: titleSize, weight: .medium)
-    static let mono = Font.system(size: captionSize, design: .monospaced)
+    static let body = SignatureTypography.font(size: bodySize)
+    static let caption = SignatureTypography.font(size: captionSize)
+    static let label = SignatureTypography.font(size: labelSize, weight: .medium)
+    static let title = SignatureTypography.font(size: titleSize, weight: .medium)
+    static let mono = SignatureTypography.font(size: captionSize, mono: true)
     static let gap = IslandDesignTokens.space12
     static let smallGap = IslandDesignTokens.space4
     static let inset = IslandDesignTokens.inset
     static let compactInset = IslandDesignTokens.space12
-    static let rowGap = IslandDesignTokens.space24
+    static let rowGap: CGFloat = 14
     static let radius = IslandDesignTokens.radius
     static let controlRadius = IslandDesignTokens.controlRadius
     static let cardRadius = IslandDesignTokens.cardRadius
@@ -54,7 +54,7 @@ enum SidePanelTokens {
     static let composerMaximumHeight: CGFloat = 106
     static let commandMenuMaximumHeight: CGFloat = 220
     static let commandRowHeight: CGFloat = 40
-    static let toolbarHeight: CGFloat = 64
+    static let toolbarHeight: CGFloat = 48
     static let composerRadius: CGFloat = 17
     static let readingInset: CGFloat = 30
     static let defaultWidth: CGFloat = 440

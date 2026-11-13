@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render an offline, metadata-only Companion evidence map from existing CLIs.
+"""Render an offline, metadata-only Oko evidence map from existing CLIs.
 
 Example:
-    python3 scripts/render-observability-map.py --output /tmp/mvc-evidence-map.html
+    python3 scripts/render-observability-map.py --output /tmp/oko-evidence-map.html
 
 Never starts the agent, launches CUA, captures content, or replays a tool call.
 The output is a local point-in-time snapshot; rerun to refresh it.
@@ -47,7 +47,7 @@ def git(*arguments: str) -> str:
         return ""
 
 
-def mvc_evidence() -> dict:
+def oko_evidence() -> dict:
     try:
         summary = cli_json([sys.executable, str(ROOT / "scripts/diagnostics.py"), "summary"])
         status_data = cli_json([sys.executable, str(ROOT / "scripts/diagnostics.py"), "status"])
@@ -101,7 +101,7 @@ def main() -> None:
         "available": True,
         "generatedAt": now.astimezone().isoformat(timespec="seconds"),
         "git": {"head": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain"))},
-        "mvc": mvc_evidence(),
+        "oko": oko_evidence(),
         "cua": cua_evidence(now),
     }
     # Prevent metadata from terminating the embedded JSON script element.
@@ -116,7 +116,7 @@ def main() -> None:
         output.write(result)
     os.chmod(args.output, 0o600)
     print(f"Rendered: {args.output}")
-    print(f"MVC status available: {snapshot['mvc']['available']}; CUA journal available: {snapshot['cua']['available']}")
+    print(f"Oko status available: {snapshot['oko']['available']}; CUA journal available: {snapshot['cua']['available']}")
 
 
 if __name__ == "__main__":

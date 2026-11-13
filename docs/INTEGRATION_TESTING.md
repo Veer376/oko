@@ -1,6 +1,6 @@
 # macOS integration testing
 
-Computer-control transport/session/clipboard/geometry tests are included in `automated`. These use a controlled executor and fake pasteboard; no external application is operated. The separate [native acceptance matrix](COMPUTER_CONTROL.md#gates-and-acceptance) requires signed Companion, explicit permission setup, disposable app content and recorded model grounding. Fixture passes do not prove native background compatibility.
+Computer-control transport/session/clipboard/geometry tests are included in `automated`. These use a controlled executor and fake pasteboard; no external application is operated. The separate [native acceptance matrix](COMPUTER_CONTROL.md#gates-and-acceptance) requires signed Oko, explicit permission setup, disposable app content and recorded model grounding. Fixture passes do not prove native background compatibility.
 
 Resource-permission tests are also included: conversation/Always scopes, read/write overlap, protected paths, symlink changes while consent is pending, persistence failures, stale/late consent, worker retirement and unconfirmed-cleanup fencing. Codex wire tests use a Python fixture; the installed-runtime check loads disposable configuration without a model turn. See [implementation and remaining acceptance](PERMISSIONS_IMPLEMENTATION.md).
 
@@ -15,7 +15,7 @@ The notch and single resizable panel have a [current contract, fixture gallery a
 3. **macOS session notifications (`WorkspaceLifecycleIntegrationTests`)** — Tests the production observer's will-sleep, did-wake, and session-deactivation wiring through an isolated `NotificationCenter`. It **does not** suspend the actual Mac.
 4. **Hardware capture (`NativeMicrophoneSmokeTests`)** — Explicit opt-in only. Requires microphone authorization already granted to the **test host**, checks that the real CoreAudio input delivers frames, then stops and discards the audio. No permission prompt, audio upload, or recorded file.
 5. **Panel → Codex (`SidePanelSubmissionIntegrationTests`)** — Production composer, artifact store, queue, adapter and actor client against a real deterministic stdio process. Checks preview-to-wire identity, no implicit follow-up capture, immutable file copies and queued-file cleanup without stopping the active turn. Current cases add ordinary-chat migration and fixed queue/origin bindings, multiple scene inputs, combined voice drafts, native skill inputs and stale navigation rejection. Opening must not capture. Screenshots use synthetic image bytes; no native screen acquisition or agent inference.
-6. **Panel presentation (`SidePanelTests`, `SlashMenuNativeTests`)** — Geometry, native editor/IME decisions, real slash navigation, selection/copy, chronological disclosures/timing and Markdown/media fixtures. `CompanionIntegrationTests` covers truthful capture/playback, event deduplication/history silence, active submission identity, source restart and Stop routing. Package tests cover hover/dwell/grace, burst preemption/expiry, bounded events, stale generations and native dependency teardown.
+6. **Panel presentation (`SidePanelTests`, `SlashMenuNativeTests`)** — Geometry, native editor/IME decisions, real slash navigation, selection/copy, chronological disclosures/timing and Markdown/media fixtures. `IslandIntegrationTests` covers truthful capture/playback, event deduplication/history silence, active submission identity, source restart and Stop routing. Package tests cover hover/dwell/grace, burst preemption/expiry, bounded events, stale generations and native dependency teardown.
 
 ## Running
 
@@ -24,7 +24,7 @@ From the project root, with Xcode and XcodeGen installed:
 ```sh
 ./scripts/test-integration.sh automated  # fast cross-component and native panel tests
 ./scripts/test-integration.sh all        # entire XCTest suite; opt-in service/hardware tests skip
-swift test --package-path Packages/MVCIsland
+swift test --package-path Packages/Island
 swift test --package-path Packages/DynamicNotchKit
 python3 scripts/generate-design-tokens.py --check
 ./scripts/test-integration.sh native-mic # explicitly opt in to a real mic capture

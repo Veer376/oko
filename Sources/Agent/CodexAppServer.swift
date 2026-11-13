@@ -10,11 +10,11 @@ protocol CodexRunning: AnyObject {
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext,
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
                onDispatched: @escaping @MainActor () -> Void) async throws
     func prepare(conversation: CodexConversation) async throws -> String?
     func listSkills(workspace: URL) async throws -> [CodexSkill]
@@ -35,7 +35,7 @@ protocol CodexRunning: AnyObject {
 extension CodexRunning {
     func listModels(refresh: Bool) async throws -> [CodexModel] { throw CodexAgentError.unexpectedRequest("model/list") }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(),
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
                onDispatched: @escaping @MainActor () -> Void) async throws {
         throw CodexAgentError.turnFailed("This runtime does not support steering.")
     }
@@ -56,7 +56,7 @@ extension CodexRunning {
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, workspace: workspace,
                              onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(),
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         guard instructions == .init() else { throw CodexAgentError.turnFailed("This agent does not support response instructions.") }
@@ -143,14 +143,14 @@ final class CodexAppServer: CodexRunning {
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(),
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
             throw CodexAgentError.invalidResponse
         }
         let runID = diagnosticContext?.runID ?? UUID()
-        guard activeRun == nil else { throw CodexAgentError.turnFailed("A Companion turn is already active.") }
+        guard activeRun == nil else { throw CodexAgentError.turnFailed("A turn is already active in \(AppBrand.displayName).") }
         activeRun = runID
         let hostRun = computerUse.map { _ in ComputerUseRun(id: runID) }
         computerUseRun = hostRun
@@ -197,7 +197,7 @@ final class CodexAppServer: CodexRunning {
         }
     }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: CompanionInstructionContext = .init(),
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
                onDispatched: @escaping @MainActor () -> Void) async throws {
         guard let runID = activeRun else { throw CodexAgentError.interrupted }
         try await client.steer(runID: runID, expectedTurnID: expectedTurnID, inputID: inputID, prompt: prompt,
@@ -248,7 +248,7 @@ final class CodexAgentCoordinator {
         let identity: CodexSubmissionIdentity
         let acceptedAt: TimeInterval
         let controlPolicy: ComputerControlPolicy
-        let instructions: CompanionInstructionContext
+        let instructions: ResponseStyleContext
     }
     private var worker: (any CodexRunning)?
     private var task: Task<Void, Never>?
@@ -460,7 +460,7 @@ final class CodexAgentCoordinator {
                 attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
                 additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
                 origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init(),
-                instructions: CompanionInstructionContext = .init()) -> UUID? {
+                instructions: ResponseStyleContext = .init()) -> UUID? {
         guard canAcceptSubmission() else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
         }
@@ -850,7 +850,7 @@ final class CodexAgentCoordinator {
         let turn = timeline.items.first { $0.id == id.uuidString }?.turnID
         if !result.isEmpty, !timeline.items.contains(where: { $0.kind == .assistant && $0.turnID == turn && $0.status != "queued" }) {
             timeline.items.append(.init(id: id.uuidString + ":answer", turnID: turn, itemID: "answer", kind: .assistant,
-                title: "Companion", text: result, status: interrupted ? "interrupted" : "completed", workspace: conversation.workspace))
+                title: AppBrand.displayName, text: result, status: interrupted ? "interrupted" : "completed", workspace: conversation.workspace))
         }
         endTurn(submissionID: id, status: interrupted ? "interrupted" : "completed")
         finishLiveItems(status: interrupted ? "interrupted" : "completed", turnID: turn)
@@ -917,7 +917,7 @@ final class CodexAgentCoordinator {
             else {
                 timeline.items.append(.init(id: CodexTimelineProjection.identity(turn, itemID), turnID: turn, itemID: itemID,
                     kind: kind == "agentMessage" ? .assistant : kind == "plan" || kind == "reasoning" ? .commentary : .tool,
-                    title: kind == "agentMessage" ? "Companion" : kind, status: "inProgress", workspace: submission.workspace))
+                    title: kind == "agentMessage" ? AppBrand.displayName : kind, status: "inProgress", workspace: submission.workspace))
                 index = timeline.items.count - 1
             }
             timeline.items[index].text += delta
@@ -1107,7 +1107,7 @@ final class CodexAgentCoordinator {
                         self?.display.activity = "Access changed. Send a new request to continue."
                     }
                 } catch {
-                    self?.permissionCleanupFailure = "Previous command cleanup could not be confirmed. Restart Companion before running another request."
+                    self?.permissionCleanupFailure = "Previous command cleanup could not be confirmed. Restart \(AppBrand.displayName) before running another request."
                     if self?.generation == retirementGeneration {
                         self?.display.phase = .failed
                         self?.display.error = self?.permissionCleanupFailure

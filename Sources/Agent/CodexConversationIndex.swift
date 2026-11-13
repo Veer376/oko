@@ -9,7 +9,7 @@ struct CodexChatRecord: Codable, Equatable, Sendable {
     }
 }
 
-/// Only Companion-created chats are indexed. Codex continues owning transcript history.
+/// Only Oko-created chats are indexed. Codex continues owning transcript history.
 struct CodexConversationIndex: Codable, Sendable {
     var version = 2
     var selected: UUID

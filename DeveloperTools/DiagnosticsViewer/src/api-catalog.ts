@@ -47,7 +47,7 @@ export const apiCatalog: readonly ApiEntry[] = [
   item('mcp.get_status', 'MCP tools', 'available', 'get_status({})',
     'Read the server capability, release and policy summary over MCP.',
     'No arguments.', 'Backend release, transport, capabilities and selected application scope.',
-    'get_status({})', 'MCP status is not a native permission probe; Companion’s model tools may expose only js/js_reset.', 'ComputerUse/src/server.ts'),
+    'get_status({})', 'MCP status is not a native permission probe; Oko’s model tools may expose only js/js_reset.', 'ComputerUse/src/server.ts'),
 
   item('cua.getState', 'Discovery', 'available', 'await cua.getState({ emit?: boolean })',
     'Observe known running applications, returning an app inventory.', 'emit defaults to true.',

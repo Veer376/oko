@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Explicitly opt-in, billed-provider check. It uses the production Swift
 /// WebSocket adapter but never plays, logs or persists the generated audio.
@@ -57,7 +57,7 @@ final class ElevenLabsLiveSmokeTests: XCTestCase {
         )
         defer { speech.cancel() }
 
-        let text = "Hello from Companion. This is a live streaming speech check."
+        let text = "Hello from Oko. This is a live streaming speech check."
         speech.begin()
         speech.receive(delta: text)
         speech.complete(finalText: text)

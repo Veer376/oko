@@ -51,7 +51,7 @@ struct GroqWhisperProvider: TranscriptionProvider {
         guard let key = apiKey, !key.isEmpty else { throw TranscriptionError.notConfigured }
         guard clip.isUsable, clip.wav.count <= 25_000_000 else { throw TranscriptionError.unsupportedAudio }
         try await budget.admit(purpose)
-        let boundary = "Companion-" + UUID().uuidString
+        let boundary = "Oko-" + UUID().uuidString
         var body = Data()
         body.addField("model", value: model, boundary: boundary)
         body.addField("response_format", value: "json", boundary: boundary)

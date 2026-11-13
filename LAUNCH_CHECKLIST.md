@@ -14,7 +14,6 @@ The rule for every item: **the less the better.** Remove or hide before polishin
 - Codex is the only agent runtime.
 - Small private beta before public.
 - Distribution is outside the Mac App Store.
-- Name: **Oko**, on `okoagent.com` (decided 11 Nov; domain was unregistered that day).
 - The two speech models download on first run. Measured on the development Mac: about 600 MB for Parakeet and 165 MB for Phonon. Too large to put in the installer.
 - No Ollama and no API connections.
 - macOS only. Windows is a later, separate build.
@@ -23,8 +22,9 @@ The rule for every item: **the less the better.** Remove or hide before polishin
 
 These block later steps. Each is one answer.
 
-- [ ] **Register `okoagent.com`.** The bundle ID follows the domain, for example `com.okoagent.app`. Once set it never changes, even if the display name does.
-- [ ] **Trademark check on Oko** before public launch. An iOS AI navigation app called Oko exists.
+- [ ] **Choose the public name and domain.** The current build uses Oko as a working name.
+- [ ] **Check the final name for trademark conflicts** before public launch.
+- [ ] **Register the domain and choose the release bundle ID.** Keep the bundle ID stable across future display name changes.
 - [ ] **The three things we promise.** Proposed 11 Nov, not yet confirmed:
   1. *Explain this.* Ask about what is on screen. Reads only.
   2. *Write this.* Rewrite the selection or draft into the field with the cursor. Ends with Refine and Undo.
@@ -53,7 +53,7 @@ Remove from what a user can see. Hide behind a developer flag where our own test
 - [ ] Decide whether the model and thinking pickers stay. Proposed: one default, no picker.
 
 **Settings**
-- [ ] Remove the "Companion account · Coming soon" row.
+- [ ] Remove the "Oko account · Coming soon" row.
 - [ ] Remove "Diagnostics always on" and captured voice or content. Replace with one opt-in "Send diagnostics" action (step 9).
 - [ ] What remains: preferred name, shortcut, Codex sign-in and usage, window context, computer use and allowed apps, updates, about.
 
@@ -95,7 +95,7 @@ Today the app only runs on a developer Mac. It expects:
 | Phonon model | `~/.cache/fluidaudio` | Bundled or downloaded on first run |
 
 - [ ] **Spike first.** One notarized build that installs on a clean Mac and completes one voice task and one computer-use task. Do this before onboarding; it decides the onboarding steps.
-- [ ] New bundle ID, display name and version numbering.
+- [ ] Set the release bundle ID, `APP_DISPLAY_NAME` and version numbering. Read the installer label from the built app's `CFBundleDisplayName`.
 - [ ] Developer ID certificate, hardened runtime on, entitlements audited. Today: development signing, hardened runtime off. Needs Aryaveer's explicit go-ahead; it resets permissions on his Mac.
 - [ ] Ship Codex at a pinned version. Confirm a ChatGPT account signs in and completes a task through our path, on each plan we name.
 - [ ] Ship the computer-use service without system Python or Node. On a clean Mac `/usr/bin/python3` only offers to install developer tools.
@@ -124,7 +124,7 @@ Native setup is implemented in the notch and the floating capsule. See [the nati
 - [ ] One real first task from the three promised.
 - [ ] Skippable optional steps, resumable after quit, typed-only setup possible.
 - [ ] A way back in from Settings ("Set up again").
-- [ ] Write the permission wording: microphone, screen recording, accessibility. Today only the microphone and audio strings exist and they say "Companion".
+- [ ] Review permission wording for the packaged app: microphone, screen recording, accessibility. The current microphone and audio strings use Oko.
 
 Done when: a tester reaches a first result alone, including after one denied permission and one interrupted download.
 
@@ -145,7 +145,8 @@ Done when: the three promised tasks pass on a Mac mini or an external display.
 - [ ] Wordmark with the eyes, once the name is final.
 - [ ] App icon in every required size.
 - [ ] Disk image background.
-- [ ] Replace "Companion" everywhere: app name, lockup, settings, permission wording, prompts, website.
+- [x] Configure the app display name, permission wording and prompt identity from one build setting.
+- [ ] Apply the final name to the website and wordmark.
 - [ ] Decide parked items: voice light (in `git stash`), speaking eyes following real playback level.
 - [ ] Panel and Settings in the signature design. Proposed: only as far as the cut settings need.
 

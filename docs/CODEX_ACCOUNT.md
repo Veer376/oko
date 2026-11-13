@@ -1,9 +1,9 @@
-# Codex account in Companion
+# Codex account in Oko
 
-Companion's **Account** settings section holds two independent identities:
+Oko's **Account** settings section holds two independent identities:
 
-- **Companion account:** sign-in and sign-up are nonfunctional UI placeholders; no credentials are collected or stored.
-- **Codex integration:** native account read, quota, activity and browser-based ChatGPT login. The actual account is managed by Codex's app-server, not Companion.
+- **Oko account:** sign-in and sign-up are nonfunctional UI placeholders; no credentials are collected or stored.
+- **Codex integration:** native account read, quota, activity and browser-based ChatGPT login. The actual account is managed by Codex's app-server, not Oko.
 
 ## Ownership and boundaries
 
@@ -13,13 +13,13 @@ Companion's **Account** settings section holds two independent identities:
 - `CodexAppServer` and `CodexAgentCoordinator` retain browser login/logout operations through the existing worker. Account switching and logout are rejected during active or queued turns.
 - `CodexAccountSnapshot` converts RPC data into typed presentation fields, with no secret storage. Absent limits/activity remain absent rather than becoming synthetic zeros.
 - `CodexAccountStore` owns refresh, in-flight ordering, login follow-up, display errors, and confirmation-controlled account changes.
-- `AccountSettingsView` renders the independent Companion placeholder and Codex detail view. `CompanionSettingsView` contributes only the Account navigation entry.
+- `AccountSettingsView` renders the independent Oko placeholder and Codex detail view. `SettingsView` contributes only the Account navigation entry.
 
 ## Lifecycle
 
 Opening Account first reads the current Codex identity and immediately publishes Connected when authenticated. Quota and token usage load afterward; a slow usage request must not hide valid authentication. Login completion, account update, macOS app activation or manual refresh trigger fresh reads. Rate-limit update notifications do not trigger immediate recursive reads because reading quota can provoke another update. Browser login also uses bounded follow-up polling to cover missed callbacks. A transient read failure leaves the last snapshot visible **with an error indicating it may be stale**.
 
-Switch account confirms the action, signs out the current **Companion** Codex account, and launches Codex's browser authorization. It does **not** switch the desktop Codex CLI login, copy credential files, or delete local chat history. If authorization is cancelled, the integration may remain signed out.
+Switch account confirms the action, signs out the current **Oko** Codex account, and launches Codex's browser authorization. It does **not** switch the desktop Codex CLI login, copy credential files, or delete local chat history. If authorization is cancelled, the integration may remain signed out.
 
 ## Verification
 
@@ -29,4 +29,4 @@ Switch account confirms the action, signs out the current **Companion** Codex ac
 
 ## Operational caveat
 
-Changes to the voice or audio pipeline are unrelated. Avoid relaunching a running signed Companion app or modifying its credentials while another agent is testing voice behavior.
+Changes to the voice or audio pipeline are unrelated. Avoid relaunching a running signed Oko app or modifying its credentials while another agent is testing voice behavior.

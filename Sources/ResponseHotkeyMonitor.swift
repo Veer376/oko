@@ -30,17 +30,17 @@ final class ResponseHotkeyMonitor {
             &eventHandler
         )
         guard installed == noErr else {
-            NSLog("Companion: response shortcut event handler failed (%d)", installed)
+            NSLog("Oko: response shortcut event handler failed (%d)", installed)
             return
         }
-        let keyID = EventHotKeyID(signature: 0x4D564350, id: 1) // MVCP
+        let keyID = EventHotKeyID(signature: 0x4F4B4F20, id: 1) // 'OKO '
         let registered = RegisterEventHotKey(
             UInt32(kVK_Space), UInt32(controlKey),
             keyID, GetApplicationEventTarget(), 0, &hotkey)
         if registered != noErr {
-            NSLog("Companion: Control+Space shortcut registration failed (%d)", registered)
+            NSLog("Oko: Control+Space shortcut registration failed (%d)", registered)
         } else {
-            NSLog("Companion: Control+Space shortcut registered")
+            NSLog("Oko: Control+Space shortcut registered")
         }
     }
 

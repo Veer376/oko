@@ -1,6 +1,6 @@
 import Foundation
 
-/// One warm local worker, owned by Companion rather than individual recordings.
+/// One warm local worker, owned by Oko rather than individual recordings.
 /// The worker never receives microphone permission: it only reads short-lived
 /// local WAV snapshots and emits one JSON line per request.
 actor LocalASRWarmRuntime {
@@ -55,7 +55,7 @@ actor LocalASRWarmRuntime {
             throw TranscriptionError.localInference
         }
         let file = FileManager.default.temporaryDirectory
-            .appendingPathComponent("companion-asr-\(UUID().uuidString).wav")
+            .appendingPathComponent("oko-asr-\(UUID().uuidString).wav")
         defer { try? FileManager.default.removeItem(at: file) }
         try LocalASRWave.encode(samples).write(to: file, options: .atomic)
         let id = UUID().uuidString

@@ -138,7 +138,7 @@ export async function serve(req: IncomingMessage, res: ServerResponse, port: num
     const contentMatch = url.pathname.match(/^\/api\/traces\/(live-([a-f0-9-]{36}))\/tool-content$/);
     if (contentMatch) {
       // Keep the existing authenticated, same-origin session boundary. The
-      // local Companion continuously records bounded, redacted tool evidence.
+      // local Oko continuously records bounded, redacted tool evidence.
       if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
       activeQueries++;
       try {
@@ -182,7 +182,7 @@ server.requestTimeout = 10_000;
 server.listen(requestedPort, HOST, () => {
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Unexpected listener');
-  console.log('Companion P4 · local, read-only developer inspector');
+  console.log('Oko P4 · local, read-only developer inspector');
   console.log(`Open: http://${HOST}:${address.port}/session/${SESSION}`);
   console.log(`Localhost only · PID ${process.pid} · no Computer Use commands`);
 });

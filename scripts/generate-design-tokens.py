@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the native and web representations of Companion's portable tokens."""
+"""Generate the native and web representations of Oko's portable tokens."""
 import argparse
 import json
 from pathlib import Path
@@ -40,7 +40,7 @@ native += ['    /// Scale visual transitions only; interaction and service deadl
 for name, value in data['motion'].items():
     native.append(f'    public static let {name}: TimeInterval = animationDuration({value})')
 native += ['''    private static func adaptive(_ name: String, _ light: UInt32, _ dark: UInt32, _ highLight: UInt32, _ highDark: UInt32) -> NSColor {
-        NSColor(name: NSColor.Name("Companion." + name)) { appearance in
+        NSColor(name: NSColor.Name("Oko." + name)) { appearance in
             // AppKit can normalize named accessibility appearances to Aqua.
             // The system preference is the authoritative contrast input.
             let highContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
@@ -52,29 +52,29 @@ native += ['''    private static func adaptive(_ name: String, _ light: UInt32, 
     }
 }''']
 family = f'"{signature["type"]["family"]}"'
-css = ['/* Generated from Design/tokens.json. Edit that file, not this one. */', ':root {', '  color-scheme: light dark;', f'  --companion-font: {family}, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;',
-       f'  --companion-font-width: {signature["type"]["width"]}%;', f'  --companion-font-mono: "{signature["type"]["mono"]}", ui-monospace, "SF Mono", Menlo, monospace;']
+css = ['/* Generated from Design/tokens.json. Edit that file, not this one. */', ':root {', '  color-scheme: light dark;', f'  --oko-font: {family}, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;',
+       f'  --oko-font-width: {signature["type"]["width"]}%;', f'  --oko-font-mono: "{signature["type"]["mono"]}", ui-monospace, "SF Mono", Menlo, monospace;']
 for name, value in data['colors'].items():
-    css.append(f'  --companion-{name}: light-dark(#{value["light"]}, #{value["dark"]});')
+    css.append(f'  --oko-{name}: light-dark(#{value["light"]}, #{value["dark"]});')
 for name, value in signature['colors'].items():
-    css.append(f'  --companion-signature-{name}: #{value};')
+    css.append(f'  --oko-signature-{name}: #{value};')
 for name, value in signature['opacity'].items():
-    css.append(f'  --companion-signature-{name}: {value};')
+    css.append(f'  --oko-signature-{name}: {value};')
 for name, value in signature['eye'].items():
-    css.append(f'  --companion-eye-{name}: {value};')
+    css.append(f'  --oko-eye-{name}: {value};')
 for name, value in data['sizes'].items():
-    css.append(f'  --companion-{name}: {value}px;')
+    css.append(f'  --oko-{name}: {value}px;')
 for value in data['spacing']:
-    css.append(f'  --companion-space-{value}: {value}px;')
+    css.append(f'  --oko-space-{value}: {value}px;')
 for name, value in data.get('effects', {}).items():
-    css.append(f'  --companion-{name}: {value};')
+    css.append(f'  --oko-{name}: {value};')
 for name, value in data['motion'].items():
-    css.append(f'  --companion-motion-{name}: {round(value * animation_duration_scale * 1000)}ms;')
-css += ['}', '[data-companion-theme="light"] { color-scheme: light; }', '[data-companion-theme="dark"] { color-scheme: dark; }', '@media (prefers-contrast: more) {', '  :root {']
+    css.append(f'  --oko-motion-{name}: {round(value * animation_duration_scale * 1000)}ms;')
+css += ['}', '[data-oko-theme="light"] { color-scheme: light; }', '[data-oko-theme="dark"] { color-scheme: dark; }', '@media (prefers-contrast: more) {', '  :root {']
 for name, value in data['colors'].items():
     if 'contrastLight' in value:
-        css.append(f'    --companion-{name}: light-dark(#{value["contrastLight"]}, #{value["contrastDark"]});')
-css += ['  }', '}', '@media (prefers-reduced-motion: reduce) {', '  :root { --companion-motion-feedback: 0ms; --companion-motion-expansion: 0ms; }', '}']
+        css.append(f'    --oko-{name}: light-dark(#{value["contrastLight"]}, #{value["contrastDark"]});')
+css += ['  }', '}', '@media (prefers-reduced-motion: reduce) {', '  :root { --oko-motion-feedback: 0ms; --oko-motion-expansion: 0ms; }', '}']
 # The signature page reads the same source, so the site and the app cannot drift.
 ink = ' '.join(str(int(signature['colors']['ink'][i:i + 2], 16)) for i in (0, 2, 4))
 site = ['/* Generated from Design/tokens.json by scripts/generate-design-tokens.py. Edit that file, not this one. */', ':root {',
@@ -86,8 +86,8 @@ for name, value in signature['eye'].items():
     site.append(f'  --eye-{name}: {value};')
 site += [f'  --notch-blur: {signature["notch"]["blur"]}px;', f'  --notch-depth: {signature["notch"]["depth"]};']
 site += [f'  --radius: {data["sizes"]["radius"]}px;', f'  --radius-card: {data["sizes"]["cardRadius"]}px;', f'  --radius-control: {data["sizes"]["controlRadius"]}px;', '}']
-outputs = {'Packages/MVCIsland/Sources/MVCIslandUI/IslandDesignTokens.swift': '\n'.join(native) + '\n',
-           'Design/companion.css': '\n'.join(css) + '\n',
+outputs = {'Packages/Island/Sources/IslandUI/IslandDesignTokens.swift': '\n'.join(native) + '\n',
+           'Design/oko.css': '\n'.join(css) + '\n',
            'Website/signature.css': '\n'.join(site) + '\n'}
 check = argparse.ArgumentParser()
 check.add_argument('--check', action='store_true')

@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 func apiFixture(reasoning: String? = nil) -> APIConnectionSnapshot {
     let model = APIModel(id: "fixture-model", enabled: true, reasoningLevels: reasoning.map { [$0] } ?? [], defaultReasoning: reasoning)

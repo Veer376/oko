@@ -1,7 +1,7 @@
 import Foundation
 
 extension Notification.Name {
-    static let companionCodexAccountChanged = Self("companionCodexAccountChanged")
+    static let codexAccountChanged = Self("okoCodexAccountChanged")
 }
 
 /// Read account metadata in its own short-lived Codex app-server process.
@@ -53,7 +53,7 @@ enum CodexAccountReader {
     }
 }
 
-/// Display-only metadata from Companion's isolated Codex app-server.
+/// Display-only metadata from Oko's isolated Codex app-server.
 /// Credentials remain with Codex; the desktop CLI's auth.json is never read.
 struct CodexAccountSnapshot: Sendable, Equatable {
     struct Window: Sendable, Equatable {

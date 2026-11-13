@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import MVCIslandUI
+import IslandUI
 
 /// The response identity occupies its own line, never a gutter beside Markdown.
 /// It is the same mark as the notch: the eyes, in the panel's ink.

@@ -19,7 +19,7 @@ export interface TraceListItem {
 
 export interface TraceEvent {
   name: string;
-  source: 'Companion' | 'CUA';
+  source: 'Oko' | 'CUA';
   durationMs: number | null;
   outcome: string | null;
   phase: string | null;
@@ -127,7 +127,7 @@ export interface TraceDetail {
     firstModelSignalAt: string | null;
     modelSignalGapMs: number | null;
     terminal: boolean;
-    source: 'Companion app journal';
+    source: 'Oko app journal';
   };
 }
 
@@ -146,7 +146,7 @@ export interface CapturedToolContent {
   responseAt: string | null;
 }
 export interface CapturedToolContentResult {
-  source: 'local Companion diagnostic capture';
+  source: 'local Oko diagnostic capture';
   interactionID: string;
   calls: CapturedToolContent[];
   note: string;

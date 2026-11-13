@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Controlled signed-Companion in-flight Computer Use Stop → same-chat recovery.
+"""Controlled signed-Oko in-flight Computer Use Stop → same-chat recovery.
 
 The first JS cell deliberately has no native methods. The harness only admits
 a fresh action once interrupted JS transport has proven completed cleanup and
@@ -66,7 +66,7 @@ def run():
     if common.os.environ.get("COMPANION_P3_SIGNED_GUI_E2E") != "1":
         parser.error("Live signed-GUI Stop requires explicit COMPANION_P3_SIGNED_GUI_E2E=1")
     common.require_console_desktop()
-    app = Path("/Applications/Companion.app")
+    app = Path("/Applications/Oko.app")
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", str(app)], check=True)
     info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     assert info.get("CFBundleIdentifier") == common.EXPECTED_BUNDLE
@@ -74,7 +74,7 @@ def run():
         capture_output=True, text=True, check=True).stdout.splitlines()
     pids = [int(line.strip().split(maxsplit=1)[0]) for line in processes
             if len(line.strip().split(maxsplit=1)) == 2 and
-            line.strip().split(maxsplit=1)[1] == str(app / "Contents/MacOS/MacVoiceCompanion")]
+            line.strip().split(maxsplit=1)[1] == str(app / "Contents/MacOS/Oko")]
     assert len(pids) == 1
     pid = pids[0]
     status = json.loads((common.APP_DIAGNOSTICS / "status.json").read_text())
@@ -90,7 +90,7 @@ def run():
     baseline = common.actual_state(fixture_before)
     assert "button=Stop enabled=1" not in common.ax(args.helper, pid, "status")
     pre_ids = {ident for event, ident in common.app_interactions(launch) if event == "interactionStarted"}
-    prompt = ("P3 controlled cancellation test. Use the Companion Computer Use JavaScript tool "
+    prompt = ("P3 controlled cancellation test. Use the Oko Computer Use JavaScript tool "
               "exactly once with the code `await new Promise(()=>{})`. "
               "This intentionally pending JavaScript performs NO native computer operations. "
               "Do not access any app or any other tool; the UI will press Stop externally.")

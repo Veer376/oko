@@ -442,20 +442,42 @@ def private_write(path, data):
     with os.fdopen(fd, 'wb') as handle: handle.write(data)
 
 
+CRASH_EXECUTABLES = ('Oko', 'MacVoiceCompanion')
+
+
+def recent_crash_reports(reports):
+    paths = (path for name in CRASH_EXECUTABLES for path in reports.glob(f'{name}-*.ips'))
+    return sorted(paths, key=lambda path: path.name.partition('-')[2], reverse=True)[:5]
+
+
+def crash_report_parts(data):
+    parts = data.split(b'\n', 1)
+    header = json.loads(parts[0])
+    return header, json.loads(parts[1]) if len(parts) > 1 and parts[1].strip() else header
+
+
+def is_app_crash_report(body):
+    if not isinstance(body, dict):
+        return False
+    bundle_info = body.get('bundleInfo')
+    bundle = bundle_info.get('CFBundleIdentifier') if isinstance(bundle_info, dict) else None
+    if isinstance(bundle, str):
+        return bundle == 'dev.macvoicecompanion.prototype'
+    return body.get('procName') in CRASH_EXECUTABLES
+
+
 def crash_metadata(reports=None):
     reports = reports or Path.home() / 'Library/Logs/DiagnosticReports'
     result = {'scanned': reports.is_dir(), 'reports': []}
     types = {'EXC_BAD_ACCESS', 'EXC_CRASH', 'EXC_RESOURCE', 'EXC_GUARD', 'EXC_BREAKPOINT', 'EXC_BAD_INSTRUCTION', 'EXC_ARITHMETIC'}
-    for path in sorted(reports.glob('MacVoiceCompanion*.ips'))[-5:]:
+    for path in recent_crash_reports(reports):
         try:
             raw = read_file(reports, path.name, min(path.stat().st_size, 2 * 1024 * 1024))
-            pieces = raw.split(b'\n', 1)
-            header = json.loads(pieces[0]); body = json.loads(pieces[1]) if len(pieces) > 1 else header
-            if not isinstance(body, dict) or not isinstance(header, dict): raise EvidenceError('invalid report')
-            if body.get('procName') != 'MacVoiceCompanion' and body.get('bundleInfo', {}).get('CFBundleIdentifier') != 'dev.macvoicecompanion.prototype':
+            header, body = crash_report_parts(raw)
+            if not isinstance(header, dict) or not is_app_crash_report(body):
                 raise EvidenceError('unrecognized report')
             images = body.get('usedImages', [])
-            image = next((v for v in images if isinstance(v, dict) and v.get('name') == 'MacVoiceCompanion'), {})
+            image = next((v for v in images if isinstance(v, dict) and v.get('name') in CRASH_EXECUTABLES), {})
             exception = body.get('exception', {}).get('type')
             result['reports'].append({'readable': True, 'timestamp': timestamp(header.get('timestamp')),
                                       'imageUUID': identifier(image.get('uuid')), 'exception': exception if exception in types else None})
@@ -517,8 +539,15 @@ def bundle(root, args, rows, files, warnings):
         if any(not v['readable'] for v in crashes['reports']): info['warnings'].append('crash report unreadable'); info['complete'] = False
         if args.include_system_reports:
             reports = Path.home() / 'Library/Logs/DiagnosticReports'
-            for path in sorted(reports.glob('MacVoiceCompanion*.ips'))[-5:]:
-                data = read_file(reports, path.name)
+            for path in recent_crash_reports(reports):
+                try:
+                    data = read_file(reports, path.name)
+                    _, body = crash_report_parts(data)
+                    if not is_app_crash_report(body):
+                        continue
+                except (EvidenceError, ValueError):
+                    info['complete'] = False; info['warnings'].append('system report unavailable or invalid')
+                    continue
                 name = 'system-report-' + str(uuid.uuid4()) + '.ips'
                 private_write(out / name, data)
                 info['files'].append({'file': name, 'bytes': len(data), 'kind': 'systemReport'})

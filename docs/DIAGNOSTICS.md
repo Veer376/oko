@@ -1,4 +1,4 @@
-# Companion diagnostics
+# Oko diagnostics
 
 ## Implemented evidence pipeline
 
@@ -12,7 +12,7 @@ RPC ownership retains method, start time and local correlation. Rejections expos
 
 Root: `~/Library/Application Support/MacVoiceCompanion/Diagnostics`. Files use `0600`, directories `0700`. Metadata uses 1 MiB segments with seven-day/16 MiB retention and a 2,048-record admission limit. Content backlog is capped at 4 MiB. Retention reserves space for the next segment/session, so evidence may be evicted before the nominal total cap. Collection losses and file failures are visible independently of the failed writer; nothing is uploaded.
 
-Content collection begins automatically when Companion starts; there is no manual 15-minute diagnostic window or enable flag. It accepts selected prompt/transcript/agent/error text, sanitized stderr during authenticated agent work, and bounded, redacted Computer Use JavaScript, arguments and text responses. It does **not** retain raw microphone PCM or screenshot/image bytes in continuous mode. Authentication/configuration requests suppress process content; raw RPC envelopes, authentication/configuration responses and unknown protocol payloads are not copied. Known keys and recognized credential patterns are redacted before text writes, but redaction is best effort: tool arguments and text can still contain private application data. Stderr fragments spanning a capture or eligibility boundary are discarded through the next newline so a credential suffix cannot escape its prefix's redaction.
+Content collection begins automatically when Oko starts; there is no manual 15-minute diagnostic window or enable flag. It accepts selected prompt/transcript/agent/error text, sanitized stderr during authenticated agent work, and bounded, redacted Computer Use JavaScript, arguments and text responses. It does **not** retain raw microphone PCM or screenshot/image bytes in continuous mode. Authentication/configuration requests suppress process content; raw RPC envelopes, authentication/configuration responses and unknown protocol payloads are not copied. Known keys and recognized credential patterns are redacted before text writes, but redaction is best effort: tool arguments and text can still contain private application data. Stderr fragments spanning a capture or eligibility boundary are discarded through the next newline so a credential suffix cannot escape its prefix's redaction.
 
 Recording rolls over automatically at one hour or 64 MiB per session; it does not require re-arming. Old sessions are retained for up to 24 hours under a 256 MiB total cap, with collection health surfacing dropped/omitted records. Content is not uploaded. Tool calls/results are retried into the new segment at rollover; an actual filesystem write failure triggers rate-limited recovery, rather than an infinite retry loop. Deleting prior content immediately resumes collection of future interactions. The diagnostic collector does not create any additional microphone tap or hardware route. Synthetic/manual store tests still exercise the legacy audio-prefix export format, but normal continuous capture omits microphone samples.
 
@@ -158,7 +158,7 @@ the checkpoint are excluded. A missing marker, bad checksum, partial health,
 sequence gap, dropped events, changed/rotated prefix or unreadable source
 means **incomplete**, never a claimed lossless observation. A finalized
 `closed.json` still takes precedence. This is a bounded **backend-only**
-source health improvement; Companion's own signed-app capture health must
+source health improvement; Oko's own signed-app capture health must
 also be current and independently valid for a complete joined trace.
 
 The checkpoint is disabled unless the backend was explicitly launched with
@@ -167,7 +167,7 @@ runtime and does not require restarting the user's running native driver.
 
 For an opt-in backend, `get_status` also returns `diagnostics.runId` (a UUID,
 not an authorization token). Capture this exact run ID alongside the real
-Companion interaction UUID. `computer-use-timeline.py --backend-run <UUID>`
+Oko interaction UUID. `computer-use-timeline.py --backend-run <UUID>`
 passes the exact run to the read-only backend inspector. Equivalently, a
 source-owned evaluation JSONL row may contain `backendRunID`; the live-join
 evaluator validates it and selects only that run. This prevents unrelated
@@ -194,9 +194,9 @@ separately read AppKit oracle state enters its numerical/boolean assertions;
 unknown effects after Stop remain `inconclusive`, and runner-only / tool-receipt
 checks are not upgraded to independent task verification. These rows use
 `environment: deterministic_fixture` because a signed *driver* is not a signed
-*Companion GUI*. Its `configured_…` build label fingerprints the requested
+*Oko GUI*. Its `configured_…` build label fingerprints the requested
 executable, not the running daemon's provenance. Those fixture rows have no
-Companion `interactionID` and therefore intentionally produce **missing**
+Oko `interactionID` and therefore intentionally produce **missing**
 cross-process trace coverage in integrated mode.
 
 See [COMPUTER_USE_P2_EVALUATION.md](COMPUTER_USE_P2_EVALUATION.md) for the
@@ -225,9 +225,9 @@ runs and genuine postcondition capture from the target application.
 
 Signposted intervals cover microphone readiness, transcription finalization, RPC, first agent/speech output and UI layout. Use Instruments' Points of Interest alongside Time Profiler to evaluate actual CPU/layout behavior; counters alone do not establish performance regressions. Diagnostic admission microbenchmarks measure the producer cost separately from signed-app/hardware acceptance.
 
-For a stuck app, first inspect `status` and heartbeat ages. After explicit authorization, locate only the Companion process and use macOS `sample PID 5 -file OUTPUT` for a five-second hang sample. Treat the sample as potentially sensitive; do not collect other processes or trigger a broad system dump by default.
+For a stuck app, first inspect `status` and heartbeat ages. After explicit authorization, locate only the Oko process and use macOS `sample PID 5 -file OUTPUT` for a five-second hang sample. Treat the sample as potentially sensitive; do not collect other processes or trigger a broad system dump by default.
 
-App crash reports are under `~/Library/Logs/DiagnosticReports`. Ordinary bundles include `crashes.json`: up to five app-named reports' readability, recognized exception category, parsed timestamp and application image UUID. Raw stacks, paths and prose are excluded. The CLI adds raw app-named `.ips` reports only with `--include-system-reports`; missing, unreadable or truncated evidence stays labeled. Match the report's image UUID against `dwarfdump --uuid APP_BINARY` and `dwarfdump --uuid APP_DSYM` before symbolication. Retain the matching signed build and dSYM; a different build's symbols cannot establish source locations. Missing reports/symbols remain unknowns.
+App crash reports are under `~/Library/Logs/DiagnosticReports`. Ordinary bundles include `crashes.json`: readability, exception category, parsed timestamp and image UUID for up to five recent reports from Oko or older builds. Raw stacks, paths and prose are excluded. The CLI includes raw `.ips` files only with `--include-system-reports` and after checking app identity. Match the report's image UUID against `dwarfdump --uuid APP_BINARY` and `dwarfdump --uuid APP_DSYM` before symbolication. Retain the matching signed build and dSYM; a different build's symbols cannot establish source locations. Missing reports or symbols remain unknowns.
 
 ## Verification boundaries
 

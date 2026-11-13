@@ -1,4 +1,4 @@
-# Mac Voice Companion
+# Oko
 
 Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes General, Voice, Access and Diagnostics settings. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
 
@@ -35,7 +35,7 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
 - [Read the Codex implementation: roles, RPC, lifecycle and streaming](docs/CODEX_IMPLEMENTATION_GUIDE.md)
 - [Memory architecture research: OpenAI, Claude Code and OpenClaw](docs/MEMORY_ARCHITECTURE_RESEARCH.md)
-- [Companion instruction assembly and voice/provider scope](docs/COMPANION_INSTRUCTIONS.md)
+- [Oko instruction assembly and voice/provider scope](docs/OKO_INSTRUCTIONS.md)
 - [Current notch, conversation panel, settings and acceptance](docs/NOTCH_PANEL.md)
 - [Historical Paper & Ink implementation record](docs/SIDE_PANEL.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
@@ -47,7 +47,16 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 ## Native M0 foundation (implemented)
 
-The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Companion menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Provider request limits and transport/inference failures are handled separately. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
+The `Oko.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Oko menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Provider request limits and transport/inference failures are handled separately. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
+
+The current display name is set by `APP_DISPLAY_NAME` in [project.yml](project.yml). Regenerate with `xcodegen generate --spec project.yml` after changing the default, or override it for a build:
+
+```sh
+xcodebuild -project Oko.xcodeproj -scheme Oko -configuration Release \
+  APP_DISPLAY_NAME="Candidate Name" build
+```
+
+The app and agent use the resulting `CFBundleDisplayName`. Packaging can read that value from the built `Contents/Info.plist` for installer labels and filenames. The build product remains `Oko.app`; its executable, bundle ID, signing settings, preferences, storage paths and wire identifiers stay stable. The [launch checklist](LAUNCH_CHECKLIST.md) tracks the release bundle ID, website and wordmark separately.
 
 ### Notch and one conversation panel
 
@@ -59,19 +68,19 @@ The `MacVoiceCompanion.xcodeproj` is generated from `project.yml` with XcodeGen.
 
 The composer microphone dictates into the existing draft; clicking its waveform finishes capture without submitting. The global talk shortcut retains its existing send-on-completion behavior. See [the panel presence contract](docs/PANEL_PRESENCE.md).
 
-System appearance is the default, with explicit Light/Dark choices; the notch stays black. Portable values live in [Design/tokens.json](Design/tokens.json); deterministic generators produce native tokens, matching [CSS variables](Design/companion.css) and the signature icon paths. The eye engine has a web/native frame parity fixture.
+System appearance is the default, with explicit Light/Dark choices; the notch stays black. Portable values live in [Design/tokens.json](Design/tokens.json); deterministic generators produce native tokens, matching [CSS variables](Design/oko.css) and the signature icon paths. The eye engine has a web/native frame parity fixture.
 
 ### Voice and reasoning
 
 The source supports Gemini Live, Groq Whisper and local Parakeet Ultra / Qwen3-ASR transcription. Spoken responses use native, on-device **Phonon 31M Core ML** with Default/Zoey voices or ElevenLabs for comparison. Retired Python Kokoro/Chatterbox backends are not bundled; shared speech formatting, PCM playback, and cancellation remain. See [local STT](docs/LOCAL_STT.md), [TTS status](docs/LOCAL_TTS.md) and [speech reliability](docs/VOICE_RELIABILITY.md).
 
-Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/PERMISSIONS_IMPLEMENTATION.md). Native Codex uses Companion's own home/login. [API Connections](docs/API_CONNECTIONS.md) in Settings → Developer offer OpenAI, Groq and Custom presets with their own authentication. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
+Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/PERMISSIONS_IMPLEMENTATION.md). Native Codex uses Oko's own home/login. [API Connections](docs/API_CONNECTIONS.md) in Settings → Developer offer OpenAI, Groq and Custom presets with their own authentication. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
 
 ## Computer Use module
 
 ### Native driver ownership — mandatory fork policy
 
-**Only [`Veer376/cua`](https://github.com/Veer376/cua) is the maintained native CUA driver source.** Companion's runtime uses the separately signed `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (`com.trycua.driver.local`), not the upstream official `/Applications/CuaDriver.app` binary. The local driver carries our `select_text` API. Installing upstream's official binary, silently falling back to it, or substituting `tanishqkancharla/cua` is a regression.
+**Only [`Veer376/cua`](https://github.com/Veer376/cua) is the maintained native CUA driver source.** Oko's runtime uses the separately signed `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (`com.trycua.driver.local`), not the upstream official `/Applications/CuaDriver.app` binary. The local driver carries our `select_text` API. Installing upstream's official binary, silently falling back to it, or substituting `tanishqkancharla/cua` is a regression.
 
 See [ComputerUse/README.md](ComputerUse/README.md), [the exact source pin](ComputerUse/sources.lock.json), [runtime installer](ComputerUse/scripts/install-upstream-runtime.py), and [agent contract](ComputerUse/AGENTS.md). Review upstream PRs in our fork, merge/cherry-pick explicitly with history and focused regression tests, pin a reviewed commit and build/sign/test from that source before activating a runtime profile. **Never overwrite a signed driver or running control session just to get a green build.** The old `ComputerUse/patches/native-identity.patch` is archived historical material; it is not silently applied to the new canonical fork.
 

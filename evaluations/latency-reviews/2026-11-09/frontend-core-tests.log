@@ -1,0 +1,136 @@
+Building for debugging...
+[Planning 202 / 212]
+[Constructing 29 / 470]
+[39 / 95]
+[41 / 97] MVCIslandCore
+[51 / 137] DynamicNotchKit
+[58 / 179]
+[64 / 179]
+[65 / 179]
+[72 / 179]
+[76 / 179]
+[82 / 179]
+[87 / 179]
+[88 / 179]
+[105 / 179]
+[113 / 179]
+[117 / 179]
+[119 / 179]
+[130 / 179] DynamicNotchKit
+[131 / 179] MVCIslandCore
+[139 / 179] DynamicNotchKit-product
+[144 / 181] DynamicNotchKit
+/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchView.swift:169:10: warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+167 |         }
+168 |         .frame(height: dynamicNotch.notchSize.height)
+169 |         .onChange(of: dynamicNotch.disableCompactLeading) { _ in
+    |          `- warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+170 |             if dynamicNotch.disableCompactLeading {
+171 |                 compactLeadingWidth = 0
+
+/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/Sources/DynamicNotchKit/Views/NotchView.swift:174:10: warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+172 |             }
+173 |         }
+174 |         .onChange(of: dynamicNotch.disableCompactTrailing) { _ in
+    |          `- warning: 'onChange(of:perform:)' was deprecated in macOS 14.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+175 |             if dynamicNotch.disableCompactTrailing {
+176 |                 compactTrailingWidth = 0
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[146 / 181] MVCIslandUI
+[157 / 200]
+[160 / 200]
+[169 / 200]
+[170 / 200] MVCIslandUI
+[173 / 200] MVCIslandCoreTests-product
+[178 / 200] MVCIslandUI
+[186 / 201] MVCIslandCoreTests-product
+[190 / 201] MVCIslandUITests-product
+[194 / 215]
+[197 / 215]
+[198 / 215]
+[204 / 215] MVCIslandUITests-product
+/Users/aryaveer/Projects/mac-voice-companion/Packages/MVCIsland/Tests/MVCIslandUITests/IslandHoverRegionTests.swift:189:18: warning: weak variable 'retiredController' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+187 |         guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
+188 |         var controller: MVCIslandController? = MVCIslandController(eventSource: IdleIslandSource()) { _ in }
+189 |         weak var retiredController = controller
+    |                  `- warning: weak variable 'retiredController' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+190 |         var surface: FloatingEventSurface? = FloatingEventSurface(controller: controller!)
+191 |         surface?.display(.compact, on: screen)
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[#WeakMutability]: <https://docs.swift.org/compiler/documentation/diagnostics/weak-mutability>
+[209 / 215] MVCIslandUITests-product
+[211 / 215] MVCIslandUITests-product
+Build complete! (8.78 sec)
+Test Suite 'Selected tests' started at 2026-11-10 00:30:28.538.
+Test Suite 'MVCIslandUITests.xctest' started at 2026-11-10 00:30:28.543.
+Test Suite 'MVCIslandUITests.xctest' passed at 2026-11-10 00:30:28.543.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-10 00:30:28.543.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-11-10 00:30:28.585.
+Test Suite 'MVCIslandCoreTests.xctest' started at 2026-11-10 00:30:28.590.
+Test Suite 'IslandReducerTests' started at 2026-11-10 00:30:28.590.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testActionsAreHostEffectsAndStopRequiresCapability]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testActionsAreHostEffectsAndStopRequiresCapability]' passed (0.001 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testBurstRestoresLatestToolAfterExpiryWithoutRestartingItsDeadline]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testBurstRestoresLatestToolAfterExpiryWithoutRestartingItsDeadline]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testExpiredNotificationsCannotReplayWithinTheSameInteraction]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testExpiredNotificationsCannotReplayWithinTheSameInteraction]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testFailurePreemptsProgressAndQueueIsBounded]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testFailurePreemptsProgressAndQueueIsBounded]' passed (0.001 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testFiveMinuteWorkAndToolChangesRemainLiveWithoutNotificationTimers]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testFiveMinuteWorkAndToolChangesRemainLiveWithoutNotificationTimers]' passed (0.001 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testFullRequestAndAnswerProvenanceSurviveProjection]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testFullRequestAndAnswerProvenanceSurviveProjection]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testHiddenHeaderControlsRejectStaleActionsButStopRemainsAvailable]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testHiddenHeaderControlsRejectStaleActionsButStopRemainsAvailable]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testHoverReaderSurvivesCueExpiryAndClosesOnlyAfterExitGrace]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testHoverReaderSurvivesCueExpiryAndClosesOnlyAfterExitGrace]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testIdleAndNotchlessCuePolicy]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testIdleAndNotchlessCuePolicy]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testLivePriorityUsesActualCaptureThenRequestThenPlaybackThenTool]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testLivePriorityUsesActualCaptureThenRequestThenPlaybackThenTool]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testMeaningfulInputBurstSurvivesCaptureProgressSuppression]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testMeaningfulInputBurstSurvivesCaptureProgressSuppression]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNewCaptureClearsAndRejectsProgressAnnouncementsFromOverlappingWork]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNewCaptureClearsAndRejectsProgressAnnouncementsFromOverlappingWork]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNewConversationRespectsHostNavigationGuardAndSettingsRemainsAvailable]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNewConversationRespectsHostNavigationGuardAndSettingsRemainsAvailable]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNewInteractionClearsOldBurstsAndTimers]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNewInteractionClearsOldBurstsAndTimers]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNoPhaseCreatesATransientBurstWithoutAnEvent]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNoPhaseCreatesATransientBurstWithoutAnEvent]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNotchlessCueExpiryInvalidatesUnfinishedHoverDwell]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNotchlessCueExpiryInvalidatesUnfinishedHoverDwell]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNotchlessProgressThenCaptureThenFinalizationCannotLeaveBlankAttentionSurface]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testNotchlessProgressThenCaptureThenFinalizationCannotLeaveBlankAttentionSurface]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPendingAttentionPersistsUntilCanonicalRequestClears]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPendingAttentionPersistsUntilCanonicalRequestClears]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPermissionDecisionsRequireCurrentRequestIdentity]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPermissionDecisionsRequireCurrentRequestIdentity]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPermissionWaitingSurvivesBurstExpiryAndHoverNeverApproves]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPermissionWaitingSurvivesBurstExpiryAndHoverNeverApproves]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPointerTransitBeforeAttentionExpiryKeepsCurrentBurst]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testPointerTransitBeforeAttentionExpiryKeepsCurrentBurst]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testProgressCoalescesWithoutExtendingCurrentDeadlineOrFollowingFailure]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testProgressCoalescesWithoutExtendingCurrentDeadlineOrFollowingFailure]' passed (0.001 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testQuestionsUseExistingBurstThenHoverForBothBlockingModes]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testQuestionsUseExistingBurstThenHoverForBothBlockingModes]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testResponseActionsRequireTheDisplayedMessageAndCannotInterruptNewCapture]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testResponseActionsRequireTheDisplayedMessageAndCannotInterruptNewCapture]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testStaleSnapshotsAndWrongInteractionNotificationsAreRejected]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testStaleSnapshotsAndWrongInteractionNotificationsAreRejected]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testStreamingDuringHoverDoesNotCollapseOrResetDwell]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testStreamingDuringHoverDoesNotCollapseOrResetDwell]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testTransientHeaderAndLiveAudioHaveIndependentLifetimes]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testTransientHeaderAndLiveAudioHaveIndependentLifetimes]' passed (0.000 seconds).
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testUntrustedDisplayValuesAreBounded]' started.
+Test Case '-[MVCIslandCoreTests.IslandReducerTests testUntrustedDisplayValuesAreBounded]' passed (0.000 seconds).
+Test Suite 'IslandReducerTests' passed at 2026-11-10 00:30:28.598.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'MVCIslandCoreTests.xctest' passed at 2026-11-10 00:30:28.598.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'Selected tests' passed at 2026-11-10 00:30:28.598.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.007 (0.013) seconds

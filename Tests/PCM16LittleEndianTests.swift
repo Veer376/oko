@@ -1,6 +1,6 @@
 import AVFoundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class PCM16LittleEndianTests: XCTestCase {
     func testSignedLittleEndianSamplesConvertWithoutClipping() throws {

@@ -11,7 +11,7 @@
     } @catch (NSException *exception) {
         // Do not propagate exception reasons containing native/device internals.
         if (error) {
-            *error = [NSError errorWithDomain:@"Companion.MicrophoneTap" code:1
+            *error = [NSError errorWithDomain:@"Oko.MicrophoneTap" code:1
                 userInfo:@{NSLocalizedDescriptionKey: @"The microphone route rejected audio capture."}];
         }
         return NO;

@@ -47,10 +47,10 @@ The streaming regression matrix runs in the existing `SpokenResponseFormatterTes
 To run just these suites on macOS:
 
 ```sh
-xcodebuild test -project MacVoiceCompanion.xcodeproj -scheme MacVoiceCompanion \
+xcodebuild test -project Oko.xcodeproj -scheme Oko \
   -destination 'platform=macOS' -parallel-testing-enabled NO \
-  -only-testing:MacVoiceCompanionTests/SpokenResponseFormatterTests \
-  -only-testing:MacVoiceCompanionTests/SpeechTextSegmenterTests CODE_SIGNING_ALLOWED=NO
+  -only-testing:OkoTests/SpokenResponseFormatterTests \
+  -only-testing:OkoTests/SpeechTextSegmenterTests CODE_SIGNING_ALLOWED=NO
 ```
 
 This establishes text projection and lifecycle behavior in an unsigned test host. Actual pronunciation, pause quality, physical interruption, Bluetooth routes and signed-app acceptance need a separately authorized listening trial. The installed app is not replaced by these checks.

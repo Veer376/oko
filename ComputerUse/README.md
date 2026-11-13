@@ -1,13 +1,13 @@
-# Computer Use — Mac Voice Companion module
+# Computer Use — Oko module
 
-A native macOS computer-use MCP service built around the upstream **CuaDriver**, maintained inside the Mac Voice Companion repository under `ComputerUse/`. The service remains a **separate process** from the Swift application. It provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
+A native macOS computer-use MCP service built around the upstream **CuaDriver**, maintained inside the Oko repository under `ComputerUse/`. The service remains a **separate process** from the Swift application. It provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
 
 **Installed production scope:** Native macOS computer use and screen context.
 
 ## Architecture
 
 ```text
-Mac Voice Companion (two agent-facing tools)
+Oko (two agent-facing tools)
        | authenticated turn and Stop lifecycle
        v
 src/server.ts                     Bootstrap and transport wiring
@@ -65,7 +65,7 @@ COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriverLocal.app/Contents/MacO
 | `get_status`      | Read status and desktop admission metadata           |
 | `release_control` | Explicit standalone controller retirement            |
 
-Mac Voice Companion advertises only `cua_repl_js` and `cua_repl_js_reset` to its agent. Host-controlled turns are granted/revoked outside model arguments. A normal standalone client releases its desktop ownership explicitly or on idle expiry.
+Oko advertises only `cua_repl_js` and `cua_repl_js_reset` to its agent. Host-controlled turns are granted/revoked outside model arguments. A normal standalone client releases its desktop ownership explicitly or on idle expiry.
 
 Start with `await cua.rewriteDocumentation()` to read the runtime's installed capability contract. The adapter supports native app discovery, exact-window observations, screenshots, supported accessibility actions and text selection when advertised by the driver. Paste, drag and modified/held input are explicitly unavailable through this upstream adapter. **Coordinate input defaults to denied** and is not enabled as part of this cleanup.
 
@@ -85,7 +85,7 @@ Each native request has a bounded correlation trail, a native-operation receipt 
 
 **P5 seeded fault-injection regression:** `tests/p5-fault-injection.test.mjs` runs real forked evaluator workers with an independent synthetic native provider. Fixed seeds permute admission outcomes (including missing receipts and caught uncertain failures), Stop/reset/crash/forced-completion during an in-flight native operation, late responses and recovery. A separate model checks persistent REPL bindings across successful, failed, reset and abandoned-promise cells. Each test prints its seed and scenario index. Run `npm run test:unit` for the standard CI corpus; to explore/reproduce another ordering, run `P5_FAULT_SEED=0x1234 node --test --test-concurrency=1 tests/p5-fault-injection.test.mjs` after `npm run build`. These are synthetic source tests, not proof of native macOS delivery or signed desktop acceptance.
 
-**P5.4 frozen candidate preflight (not signed desktop acceptance):** after staging an isolated runtime with `scripts/install-upstream-runtime.py`, run `node scripts/p5-staged-smoke.mjs /absolute/private/installed/upstream/connection.json`. It verifies every frozen file hash and the pinned Node/driver hashes, then executes the **frozen** worker with a synthetic provider. Its four scenarios cover strict declarations, timer retirement, bounded failure classification, and uncertain native delivery with no automatic replay. It never opens the native driver or takes desktop control. A green result cannot certify a signed Companion fixture run: compare the **installed** backend release to the staged release, require an unlocked console and a fresh independent fixture oracle, and keep the signed GUI gate explicitly incomplete otherwise. See the P5 plan's acceptance record.
+**P5.4 frozen candidate preflight (not signed desktop acceptance):** after staging an isolated runtime with `scripts/install-upstream-runtime.py`, run `node scripts/p5-staged-smoke.mjs /absolute/private/installed/upstream/connection.json`. It verifies every frozen file hash and the pinned Node/driver hashes, then executes the **frozen** worker with a synthetic provider. Its four scenarios cover strict declarations, timer retirement, bounded failure classification, and uncertain native delivery with no automatic replay. It never opens the native driver or takes desktop control. A green result cannot certify a signed Oko fixture run: compare the **installed** backend release to the staged release, require an unlocked console and a fresh independent fixture oracle, and keep the signed GUI gate explicitly incomplete otherwise. See the P5 plan's acceptance record.
 
 ```sh
 python3 scripts/diagnostics.py --directory "$HOME/Library/Application Support/CompanionComputerUse/diagnostics" summary

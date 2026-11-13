@@ -10,7 +10,7 @@ import sys
 parser = argparse.ArgumentParser()
 parser.add_argument('--timeout', type=int, default=180)
 parser.add_argument('--artifact-directory', required=True)
-parser.add_argument('--host-path', required=True, help='Exact isolated MacVoiceCompanion.app executable path')
+parser.add_argument('--host-path', required=True, help='Exact isolated Oko.app executable path')
 parser.add_argument('command', nargs=argparse.REMAINDER)
 args = parser.parse_args()
 command = args.command[1:] if args.command[:1] == ['--'] else args.command

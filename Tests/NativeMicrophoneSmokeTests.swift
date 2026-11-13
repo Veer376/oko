@@ -1,6 +1,6 @@
 import AVFoundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Hardware-level diagnostic, deliberately excluded from the ordinary suite.
 /// No provider, networking, permissions reset, or audio file persistence.

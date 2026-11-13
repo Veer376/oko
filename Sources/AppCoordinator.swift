@@ -1,6 +1,6 @@
 import SwiftUI
-import MVCIslandCore
-import MVCIslandUI
+import IslandCore
+import IslandUI
 import AppKit
 import AVFoundation
 import ApplicationServices
@@ -14,7 +14,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private static var isTestHost: Bool { ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil }
     private static let preferences: UserDefaults = {
         if isTestHost {
-            return UserDefaults(suiteName: "Companion.TestHost." + UUID().uuidString)!
+            return UserDefaults(suiteName: "Oko.TestHost." + UUID().uuidString)!
         }
         return .standard
     }()
@@ -293,8 +293,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
     private let recordingContext = RecordingContextBinding()
-    private let panelComposer = SidePanelComposerModel()
-    private let notchCommands = CompanionCommandMenu()
+    private let panelComposer = ComposerModel()
+    private let notchCommands = SlashCommandMenu()
     private var panelDrafts: [UUID: SidePanelDraft] = [:]
     private var skillsTask: Task<Void, Never>?
     private var skillsToken = UUID()
@@ -303,30 +303,30 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let panelPresentation = SidePanelPresentation()
     lazy var permissionStore: ResourcePermissionStore = {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || NSClassFromString("XCTestCase") != nil || NSClassFromString("XCTest.XCTestCase") != nil {
-            return .init(storageURL: FileManager.default.temporaryDirectory.appendingPathComponent("CompanionPermissionFixture-" + UUID().uuidString).appendingPathComponent("grants.json"))
+            return .init(storageURL: FileManager.default.temporaryDirectory.appendingPathComponent("OkoPermissionFixture-" + UUID().uuidString).appendingPathComponent("grants.json"))
         }
         return .init()
     }()
-    @Published var preferredSettingsSection: CompanionSettingsView.Section = .general
+    @Published var preferredSettingsSection: SettingsView.Section = .general
     var currentPermissionGrants: [ResourcePermissionGrant] {
         permissionStore.grants.filter { $0.scope == .always || $0.scope == .chat(agent.conversationID) }
     }
     private var isQuitting = false
     private lazy var onboarding = NotchOnboarding(Self.preferences)
     private var setupTask: Task<Void,Never>?
-    private let islandModel = CompanionIslandModel()
+    private let islandModel = IslandActivitySource()
     private var islandInteractionID = UUID().uuidString
-    private lazy var island = MVCIslandController(eventSource: islandModel, requestContent: { [weak self] id in
+    private lazy var island = IslandController(eventSource: islandModel, requestContent: { [weak self] id in
         guard let self, let id = UUID(uuidString: id) else { return AnyView(EmptyView()) }
         return AnyView(self.interactionCard(id, inNotch: true))
-    }, responseContent: { [weak self] text in AnyView(CompanionNotchResponse(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) },
+    }, responseContent: { [weak self] text in AnyView(IslandResponseView(text: text, baseURL: URL(fileURLWithPath: self?.panelTimeline.workspace ?? "/", isDirectory: true))) },
     composerContent: { [weak self] controller in
         guard let self else { return AnyView(EmptyView()) }
-        return AnyView(CompanionNotchComposer(composer: panelComposer, presentation: panelPresentation,
+        return AnyView(IslandComposer(composer: panelComposer, presentation: panelPresentation,
             controller: controller, menu: notchCommands, actions: panelActions))
     }, commandContent: { [weak self] _, height in
         guard let self else { return AnyView(EmptyView()) }
-        return AnyView(CompanionNotchCommandList(menu: notchCommands, composer: panelComposer,
+        return AnyView(IslandSlashMenu(menu: notchCommands, composer: panelComposer,
             presentation: panelPresentation, actions: panelActions, height: height))
     }, onReaderLayout: { [weak self] observation in
         DiagnosticStore.shared.emit(observation.durationMS == nil ? "notchReaderLayoutStarted" : "notchReaderLayoutEnded",
@@ -359,6 +359,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             self?.permissionStore.resolve(id, decision: decision)
         }
     }
+    // Keep the persisted keys used by existing installs.
     @Published var preferredName = AppCoordinator.preferences.string(forKey: "Companion.preferredName") ?? "" {
         didSet { AppCoordinator.preferences.set(preferredName, forKey: "Companion.preferredName"); refreshOverlay() }
     }
@@ -366,7 +367,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         let name = preferredName.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty ? "Hi 👋, how can I help you?" : "Hi 👋 \(String(name.prefix(40))), how can I help you?"
     }
-    @Published var appearanceChoice = CompanionAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
+    @Published var appearanceChoice = AppAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
         didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); sidePanel.setAppearance(appearanceChoice.native) }
     }
     var canChangeVoiceSettings: Bool { canChangePanelConversation && !speech.isBusy }
@@ -389,7 +390,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var panelTimeline = CodexTimelineSnapshot() {
         didSet {
             panelPresentation.updateDelivery(panelTimeline)
-            notchMessages = CompanionNotchContent.conversation(panelTimeline.items, statuses: panelPresentation.deliveryStatuses)
+            notchMessages = IslandConversationProjection.conversation(panelTimeline.items, statuses: panelPresentation.deliveryStatuses)
         }
     }
     // Reuse the immutable timeline projection when only the input meter changes.
@@ -424,7 +425,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation, defaults: AppCoordinator.preferences,
-        settingsContent: { [unowned self] in AnyView(CompanionSettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
+        settingsContent: { [unowned self] in AnyView(SettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -708,7 +709,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
     func testLocalCatalog(_ models: [OllamaLocalModel]) { localCodexModels = models }
     func testAgentDisplay(_ display: CodexAgentDisplay) { receiveAgentDisplay(display) }
-    var testPanelComposer: SidePanelComposerModel { panelComposer }
+    var testPanelComposer: ComposerModel { panelComposer }
     var testPanelPresentation: SidePanelPresentation { panelPresentation }
     #endif
 
@@ -797,7 +798,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
         stopSpeech()
-        // Freeze the external window before presenting Companion or starting
+        // Freeze the external window before presenting Oko or starting
         // asynchronous audio/transcription. Capture never delays mic startup.
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
         panelComposer.cancelVoiceAppend()
@@ -808,7 +809,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
-        let instructions = CompanionInstructionContext.recording(shortcut: !manualRecording,
+        let instructions = ResponseStyleContext.recording(shortcut: !manualRecording,
             panelVisible: sidePanel.isVisible, speechProvider: selectedSpeechProvider)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
         sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
@@ -897,7 +898,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func requestScreenRecording() {
         let granted = CGRequestScreenCaptureAccess()
         sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
-            : "Allow Companion in System Settings → Privacy & Security → Screen Recording, then retry."
+            : "Allow \(AppBrand.displayName) in System Settings → Privacy & Security → Screen Recording, then retry."
     }
     func copyInteractionTrace() {
         let pasteboard = NSPasteboard.general
@@ -919,7 +920,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         let selected = includeContent ? DiagnosticStore.shared.captureSummary?.id : nil
         guard !includeContent || selected != nil else { diagnosticMessage = "No content session is available."; return }
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "Companion-diagnostics-\(UUID().uuidString.prefix(8))"
+        panel.nameFieldStringValue = "\(AppBrand.displayName)-diagnostics-\(UUID().uuidString.prefix(8))"
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task {
@@ -1284,14 +1285,14 @@ final class AppCoordinator: NSObject, ObservableObject {
            let user = panelTimeline.items.last(where: { $0.kind == .user }), let turn = user.turnID {
             items = panelTimeline.items.filter { $0.id == user.id || ($0.turnID == turn && $0.kind != .user) }
         }
-        let content = CompanionNotchContent(items: items, turns: panelTimeline.turns, history: panelTimeline.items,
+        let content = IslandConversationProjection(items: items, turns: panelTimeline.turns, history: panelTimeline.items,
             currentRequestID: voiceOwnsPreview ? nil : (agentDisplay.currentInputID?.uuidString ?? agentDisplay.submissionIdentity?.id.uuidString))
         let preview = content.response?.text ?? ""
         let retainedAfterFailure = [.failed, .interrupted].contains(agentDisplay.phase) || (voiceRelevant && voiceDisplay.phase == .failed)
         let manualResponse: IslandResponse?
         if case .manual(let messageID) = narrationPolicy.target,
            let message = panelTimeline.items.first(where: { $0.kind == .assistant && $0.id == messageID }) {
-            manualResponse = CompanionNotchContent.response(for: message, in: panelTimeline.items)
+            manualResponse = IslandConversationProjection.response(for: message, in: panelTimeline.items)
         } else { manualResponse = nil }
         let readableResponse = manualResponse ?? content.response ?? (retainedAfterFailure ? content.previousResponse : nil)
         let audioFailure = speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id ? speech.failure?.userMessage : nil
@@ -1412,7 +1413,7 @@ extension AppCoordinator {
             #if arch(arm64)
             advanceSetup()
             #else
-            session.note = "Oko needs a Mac with Apple silicon."
+            session.note = "\(AppBrand.displayName) needs a Mac with Apple silicon."
             #endif
         case .think:
             if codexAccount.snapshot?.authType == "chatgpt" || codexAccount.isAwaitingLogin { verifySetupAccount() }
@@ -1437,7 +1438,7 @@ extension AppCoordinator {
                 guard session.valid(token), !Task.isCancelled else { return }
                 session.busy = false
                 guard granted else {
-                    session.note = "Allow Companion in Privacy & Security → Microphone, then retry. You can also continue by typing."
+                    session.note = "Allow \(AppBrand.displayName) in Privacy & Security → Microphone, then retry. You can also continue by typing."
                     openSetupSettings("Microphone"); return
                 }
                 guard !isRecordingHeld, !voiceDisplay.microphoneActive, voiceDisplay.phase != .finalizing else { session.note = "Finish the current recording first."; return }
@@ -1451,9 +1452,9 @@ extension AppCoordinator {
         case .see:
             if !CGPreflightScreenCaptureAccess() && !CGRequestScreenCaptureAccess() { openSetupSettings("ScreenCapture") }
             observeSetup()
-            if session.proof == nil { session.note = "Allow Companion in Screen Recording, then switch to another app. If macOS asks to reopen Companion, setup will resume here." }
+            if session.proof == nil { session.note = "Allow \(AppBrand.displayName) in Screen Recording, then switch to another app. If macOS asks to reopen \(AppBrand.displayName), setup will resume here." }
         case .touch:
-            guard AXIsProcessTrusted() else { openSetupSettings("Accessibility"); session.note = "Enable Companion, select a few words in another app, then click Read selection."; return }
+            guard AXIsProcessTrusted() else { openSetupSettings("Accessibility"); session.note = "Enable \(AppBrand.displayName), select a few words in another app, then click Read selection."; return }
             let source = sceneTracker.contextSource()
             session.busy = true
             setupTask = Task {

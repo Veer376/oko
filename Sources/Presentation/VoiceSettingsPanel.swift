@@ -24,7 +24,7 @@ struct VoiceSettingsPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 25) {
-            Text("Choose how Companion listens and responds.")
+            Text("Choose how \(AppBrand.displayName) listens and responds.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
 

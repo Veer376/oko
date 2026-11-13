@@ -1,7 +1,7 @@
 import XCTest
 import AppKit
 import SwiftUI
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class CodexAccountTests: XCTestCase {
     @MainActor
@@ -80,7 +80,7 @@ final class CodexAccountTests: XCTestCase {
         let recursiveNotification = expectation(description: "Metadata reads must not broadcast account changes")
         recursiveNotification.isInverted = true
         let observer = NotificationCenter.default.addObserver(
-            forName: .companionCodexAccountChanged, object: nil, queue: .main
+            forName: .codexAccountChanged, object: nil, queue: .main
         ) { _ in recursiveNotification.fulfill() }
         defer { NotificationCenter.default.removeObserver(observer) }
         let identity = try await CodexAccountReader.identity(settings: settings)

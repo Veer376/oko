@@ -1,7 +1,7 @@
 import AVFoundation
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class DiagnosticStoreTests: XCTestCase {
     func testContinuousToolDiagnosticsStartRotateAndResumeAfterDeletion() async throws {
@@ -334,14 +334,17 @@ final class DiagnosticStoreTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("diagnostic-crash-\(UUID())")
         defer { try? FileManager.default.removeItem(at: folder) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let image = UUID()
         let header = try JSONSerialization.data(withJSONObject: ["timestamp": "2026-10-12T10:00:00Z"])
-        let body = try JSONSerialization.data(withJSONObject: ["procName": "MacVoiceCompanion", "secret": "private-path",
-            "usedImages": [["name": "MacVoiceCompanion", "uuid": image.uuidString]], "exception": ["type": "EXC_BAD_ACCESS", "message": "private details"]])
-        try (header + Data([10]) + body).write(to: folder.appendingPathComponent("MacVoiceCompanion-fixture.ips"))
+        let currentImage = UUID(), legacyImage = UUID()
+        for (name, date, image) in [("MacVoiceCompanion", "2026-10-12", legacyImage), ("Oko", "2026-11-12", currentImage)] {
+            let body = try JSONSerialization.data(withJSONObject: ["procName": name, "secret": "private-path",
+                "usedImages": [["name": name, "uuid": image.uuidString]], "exception": ["type": "EXC_BAD_ACCESS", "message": "private details"]])
+            try (header + Data([10]) + body).write(to: folder.appendingPathComponent("\(name)-\(date).ips"))
+        }
         let evidence = DiagnosticCrashEvidence.collect(directory: folder)
-        XCTAssertTrue(evidence.scanned); XCTAssertEqual(evidence.reports.first?.imageUUID, image.uuidString)
-        XCTAssertEqual(evidence.reports.first?.exception, "EXC_BAD_ACCESS")
+        XCTAssertTrue(evidence.scanned)
+        XCTAssertEqual(evidence.reports.map(\.imageUUID), [currentImage.uuidString, legacyImage.uuidString])
+        XCTAssertEqual(evidence.reports.map(\.exception), ["EXC_BAD_ACCESS", "EXC_BAD_ACCESS"])
         XCTAssertFalse(String(decoding: try JSONEncoder().encode(evidence), as: UTF8.self).contains("private"))
     }
 

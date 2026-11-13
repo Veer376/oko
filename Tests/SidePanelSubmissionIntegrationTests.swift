@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Composer -> ownership queue -> real stdio fixture -> typed image input.
 /// No screen/microphone/provider access and no real agent execution.
@@ -12,7 +12,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         let root = temporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
         let store = AttachmentStore(root: root.appendingPathComponent("Attachments"))
-        let composer = SidePanelComposerModel(store: store)
+        let composer = ComposerModel(store: store)
         await composer.stagePastedImage(png)
         let shown = try XCTUnwrap(composer.attachments.first)
         composer.text = "inspect-input"
@@ -49,7 +49,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try Data("first contents".utf8).write(to: source)
         let store = AttachmentStore(root: root.appendingPathComponent("Attachments"))
-        let composer = SidePanelComposerModel(store: store)
+        let composer = ComposerModel(store: store)
         await composer.stageFiles([source])
         let shown = try XCTUnwrap(composer.attachments.first)
         try Data("changed original".utf8).write(to: source)
@@ -79,7 +79,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
     func testDisplayedWindowEvidenceSurvivesTheSendBoundary() async throws {
         let root = temporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
-        let composer = SidePanelComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        let composer = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
         let target = SceneTarget(processID: 42, processLaunchedAt: Date(), bundleID: "fixture.external",
             application: "External fixture", windowID: 12, title: "Original window", bounds: .init(x: -500, y: 20, width: 400, height: 600))
         let scene = SceneCaptureLease(target: .success(target), capturer: IntegrationWindowCapturer(png: png),
@@ -107,7 +107,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         let skillPath = settings.scratch.appendingPathComponent("SKILL.md")
         try Data("fixture skill".utf8).write(to: skillPath)
         let skill = CodexSkill(name: "fixture-skill", path: skillPath.path)
-        let composer = SidePanelComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        let composer = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
         composer.text = "inspect-input"; composer.selectSkill(skill)
         await composer.stagePastedImage(png)
         let shownAttachment = try XCTUnwrap(composer.attachments.first)
@@ -166,7 +166,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
     func testUnavailableDraftScreenshotDoesNotSuppressValidVoiceSubmission() async throws {
         let root = temporaryRoot()
         defer { try? FileManager.default.removeItem(at: root) }
-        let settings = fixtureSettings(root), composer = SidePanelComposerModel()
+        let settings = fixtureSettings(root), composer = ComposerModel()
         let unavailable = SceneCaptureLease(target: .failure(.permissionDenied), capturer: IntegrationWindowCapturer(png: png),
             store: .init(root: root.appendingPathComponent("Scenes")))
         composer.setScene(unavailable)

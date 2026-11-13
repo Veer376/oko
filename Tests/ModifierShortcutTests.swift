@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 final class ModifierShortcutTests: XCTestCase {
     private let cmd = CGEventFlags.maskCommand.rawValue

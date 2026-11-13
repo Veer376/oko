@@ -134,7 +134,7 @@ final class AudioDuckingCoordinator {
             if !clean {
                 // Retain the actual native owner and do not load another over failed cleanup.
                 self.runtime = old; self.enabled = false
-                self.onWarning("Other-audio cleanup failed. Restart Companion before retrying.")
+                self.onWarning("Other-audio cleanup failed. Restart \(AppBrand.displayName) before retrying.")
             } else { self.startIfNeeded() }
             return clean
         }

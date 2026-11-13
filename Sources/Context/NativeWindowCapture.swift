@@ -19,7 +19,7 @@ final class SceneTargetTracker: NSObject {
     private func remember(_ app: NSRunningApplication?) {
         if let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier { lastExternal = app }
     }
-    /// Fix the source before Companion presents. AX acquisition can happen later.
+    /// Fix the source before Oko presents. AX acquisition can happen later.
     func contextSource() -> WindowContextSource? {
         let foreground = NSWorkspace.shared.frontmostApplication
         let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground

@@ -35,7 +35,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
     }
     func preferredEffort(_ saved: CodexReasoningEffort?) -> CodexReasoningEffort {
         if let saved, efforts.contains(saved) { return saved }
-        if efforts.contains(.low) { return .low } // Preserve Companion's existing latency policy.
+        if efforts.contains(.low) { return .low } // Preserve Oko's existing latency policy.
         if let defaultEffort, efforts.contains(defaultEffort) { return defaultEffort }
         return efforts.first ?? .none
     }
@@ -59,7 +59,7 @@ struct CodexRuntimeSettings: Sendable {
     var apiSnapshot: APIConnectionSnapshot?
     var apiThinking: CodexThinkingSelection?
     var apiToolAliases: [CodexDynamicTool.DirectAlias: String] = [:]
-    // Full native metadata, changed only for Companion's tool-exposure policy.
+    // Full native metadata, changed only for Oko's tool-exposure policy.
     // Captured before worker launch; never rewrite Codex's discovery cache.
     var nativeToolCatalog: [CodexJSON]?
     var enforceNativeToolPolicy = true
@@ -142,7 +142,7 @@ struct CodexRuntimeSettings: Sendable {
             .resolvingSymlinksInPath().standardizedFileURL
         let destination = home.resolvingSymlinksInPath().standardizedFileURL
         guard destination != normalHome, !destination.path.hasPrefix(normalHome.path + "/") else {
-            throw CodexAgentError.turnFailed("Companion needs its own Codex home.")
+            throw CodexAgentError.turnFailed("\(AppBrand.displayName) needs its own Codex home.")
         }
         for directory in [home, scratch, scratch.appendingPathComponent("Temporary", isDirectory: true)] {
             try manager.createDirectory(at: directory, withIntermediateDirectories: true,

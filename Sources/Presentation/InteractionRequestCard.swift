@@ -1,5 +1,5 @@
 import SwiftUI
-import MVCIslandUI
+import IslandUI
 
 /// Both surfaces bind directly to the same drafts; neither owns a second form.
 struct InteractionRequestCard: View {
@@ -7,93 +7,22 @@ struct InteractionRequestCard: View {
     let id: UUID
     var inNotch = false
     let permissionDecision: (UUID, ResourcePermissionDecision) -> Void
-    @State private var contentHeight: CGFloat = 1
-    @FocusState private var editing: String?
     var beginEditing: () -> Void = {}
     var body: some View {
         if let prompt = store.pending.first(where: { $0.id == id }) {
-            if inNotch {
-                NotchInteractionRequestCard(store: store, prompt: prompt, permissionDecision: permissionDecision, beginEditing: beginEditing)
-            } else {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Label(inNotch ? prompt.permission.map { "Allow access to \($0.title)?" } ?? prompt.title : prompt.title,
-                          systemImage: prompt.permission == nil ? "questionmark.bubble" : "lock.shield")
-                    Spacer()
-                    if store.pending.count > 1 { Text("\(store.pending.count) pending").font(.caption) }
-                }.font(inNotch ? .system(size: 14) : .headline)
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if let permission = prompt.permission {
-                            if !inNotch { Text(permission.title) }
-                            Text(permission.detail).font(.caption).textSelection(.enabled)
-                            if let reason = permission.reason { Text(reason).font(.caption) }
-                            DisclosureGroup("Access details") {
-                                Text(permission.resourcesSummary).textSelection(.enabled)
-                                if let command = permission.command { Text(command).font(.system(.caption, design: .monospaced)).textSelection(.enabled) }
-                            }.font(.caption)
-                        }
-                        ForEach(prompt.questions) { question in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(question.title).fixedSize(horizontal: false, vertical: true)
-                                ForEach(Array(question.options.enumerated()), id: \.offset) { index, option in
-                                    Button { store.update(id, question: question.id, answer: option) } label: {
-                                        HStack(alignment: .top) {
-                                            Image(systemName: prompt.answers[question.id] == option ? "largecircle.fill.circle" : "circle")
-                                            VStack(alignment: .leading) {
-                                                Text(option)
-                                                if !question.descriptions[index].isEmpty { Text(question.descriptions[index]).font(.caption).opacity(0.7) }
-                                            }
-                                        }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                                    }.buttonStyle(.plain)
-                                }
-                                if question.allowsText {
-                                    let binding = Binding(get: { store.pending.first(where: { $0.id == id })?.answers[question.id] ?? "" },
-                                        set: { store.update(id, question: question.id, answer: $0) })
-                                    Group {
-                                        if question.secret { SecureField("Your answer", text: binding) }
-                                        else { TextField("Your answer", text: binding) }
-                                    }.textFieldStyle(.roundedBorder).focused($editing, equals: question.id).onTapGesture { beginEditing(); editing = question.id }
-                                        .accessibilityLabel(question.title)
-                                }
-                            }
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .background(GeometryReader { geometry in
-                            Color.clear.onAppear { contentHeight = geometry.size.height }
-                                .onChange(of: geometry.size.height) { _, height in contentHeight = height }
-                        })
-                }.frame(height: min(260, max(1, contentHeight))).scrollBounceBehavior(.basedOnSize)
-                if prompt.permission != nil {
-                    ViewThatFits {
-                        HStack { permissionButtons }
-                        VStack(alignment: .leading) { permissionButtons }
-                    }
-                } else {
-                    HStack {
-                        Button("Skip") { store.skipDisplayed(id) }
-                        Spacer()
-                        Button("Submit") { store.submit(id) }.disabled(!store.canSubmit(prompt))
-                    }
-                }
-            }.padding(inNotch ? 0 : 12).background(.primary.opacity(inNotch ? 0 : 0.06), in: RoundedRectangle(cornerRadius: 10))
-                .accessibilityElement(children: .contain)
-            }
+            SignatureRequestForm(store: store, prompt: prompt, inNotch: inNotch,
+                permissionDecision: permissionDecision, beginEditing: beginEditing)
+                .id(id)
         }
-    }
-    @ViewBuilder private var permissionButtons: some View {
-        Button("Not now") { permissionDecision(id, .notNow) }
-        Button("This chat") { permissionDecision(id, .thisChat) }.help("Allow until Companion quits")
-        Button("Always") { permissionDecision(id, .always) }.help("Save access for future chats")
     }
 }
 
-/// The same request/draft owner as the panel, in the signature's narrow layout.
-private struct NotchInteractionRequestCard: View {
+/// One form and one draft owner; the panel adds a surface and keeps the
+/// same decisions and keyboard actions as the notch.
+private struct SignatureRequestForm: View {
     @ObservedObject var store: InteractionRequestStore
     let prompt: InteractionPrompt
+    let inNotch: Bool
     let permissionDecision: (UUID, ResourcePermissionDecision) -> Void
     let beginEditing: () -> Void
     @State private var details = false
@@ -101,20 +30,30 @@ private struct NotchInteractionRequestCard: View {
     @State private var typedQuestions: Set<String> = []
     @FocusState private var editing: String?
     @Environment(\.accessibilityReduceMotion) private var reduced
-    private var ink: Color { Color(nsColor: IslandDesignTokens.signatureInk) }
+    private var ink: Color { Color(nsColor: inNotch ? IslandDesignTokens.signatureInk : SidePanelTokens.ink) }
+    private var ground: Color { inNotch ? .black : Color(nsColor: SidePanelTokens.canvas) }
+    private var questionTitle: String { prompt.questions.count == 1 ? prompt.questions[0].title : "Input needed" }
+    private var title: String { prompt.permission.map { "Allow access to \($0.title)?" } ?? questionTitle }
+    private func control(_ treatment: SignatureButtonStyle.Treatment = .quiet) -> SignatureButtonStyle {
+        SignatureButtonStyle(treatment, ink: ink, ground: ground)
+    }
     private var inlineAnswer: Bool { prompt.questions.count == 1 && prompt.questions[0].allowsText }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 9) {
                 Capsule().fill(Color(nsColor: IslandDesignTokens.signatureAttention))
                     .frame(width: 4, height: 10).rotationEffect(.degrees(8)).accessibilityHidden(true)
-                Text(prompt.permission.map { "Allow access to \($0.title)?" } ?? (prompt.questions.count == 1 ? prompt.questions[0].title : "Input needed"))
-                    .font(SignatureTypography.font(size: 14, weight: .semibold))
+                Text(inNotch ? title : prompt.permission == nil ? "INPUT NEEDED" : "ACCESS REQUESTED")
+                    .font(inNotch ? SignatureTypography.font(size: 14, weight: .semibold) : SignatureTypography.font(size: 10.5, mono: true))
+                    .foregroundStyle(ink.opacity(inNotch ? 1 : 0.64))
                 Spacer(minLength: 0)
-                if prompt.permission == nil && inlineAnswer { skipButton }
+                if inNotch && prompt.permission == nil && inlineAnswer { skipButton }
                 if store.pending.count > 1 {
                     Text("\(store.pending.count) PENDING").font(SignatureTypography.font(size: 10.5, mono: true)).opacity(0.3)
                 }
+            }
+            if !inNotch {
+                Text(title).font(SignatureTypography.font(size: 15, weight: .semibold)).textSelection(.enabled)
             }
             if let permission = prompt.permission {
                 Text(permission.detail).foregroundStyle(ink.opacity(0.56)).textSelection(.enabled)
@@ -125,7 +64,7 @@ private struct NotchInteractionRequestCard: View {
                             .animation(reduced ? nil : SignatureMotion.arrive(0.3), value: details)
                         Text("Access details")
                     }.font(SignatureTypography.font(size: 12)).padding(.vertical, 3).padding(.trailing, 7)
-                }.buttonStyle(SignatureButtonStyle()).accessibilityValue(details ? "Expanded" : "Collapsed")
+                }.buttonStyle(control()).accessibilityValue(details ? "Expanded" : "Collapsed")
                 if details {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(permission.resourcesSummary)
@@ -138,7 +77,7 @@ private struct NotchInteractionRequestCard: View {
                     grant("Not now", decision: .notNow, treatment: .quiet, help: "Decline this request; no access is granted.")
                     Spacer(minLength: 0)
                     grant("Always", decision: .always, treatment: .secondary, help: "Save this access for future conversations.")
-                    grant("This chat", decision: .thisChat, treatment: .solid, help: "Allow only this conversation, until Companion quits.")
+                    grant("This chat", decision: .thisChat, treatment: .solid, help: "Allow only this conversation, until \(AppBrand.displayName) quits.")
                 }.padding(.top, 4)
                 Text(hint.isEmpty ? " " : hint).font(SignatureTypography.font(size: 11.5))
                     .foregroundStyle(ink.opacity(0.3)).frame(maxWidth: .infinity, alignment: .trailing)
@@ -167,7 +106,7 @@ private struct NotchInteractionRequestCard: View {
                                 }
                                 Spacer(minLength: 0)
                             }.padding(.horizontal, 8).padding(.vertical, 6).contentShape(Rectangle())
-                        }.buttonStyle(SignatureButtonStyle())
+                        }.buttonStyle(control())
                             .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                     if question.allowsText {
@@ -189,30 +128,34 @@ private struct NotchInteractionRequestCard: View {
                     }
                 }
             }
-            if prompt.permission == nil && !inlineAnswer {
+            if prompt.permission == nil && (!inlineAnswer || !inNotch) {
                 HStack {
                     skipButton
                     Spacer()
-                    submitButton
+                    if !inlineAnswer { submitButton }
                 }.padding(.top, 4)
             }
         }.font(SignatureTypography.font(size: 13)).foregroundStyle(ink)
-            .padding(.top, 2).accessibilityElement(children: .contain)
+            .padding(.horizontal, inNotch ? 0 : 14)
+            .padding(.vertical, inNotch ? 2 : 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ink.opacity(inNotch ? 0 : 0.045), in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .contain)
     }
     private var skipButton: some View {
         Button { store.skipDisplayed(prompt.id) } label: {
             Text("Skip").font(SignatureTypography.font(size: 12)).padding(.horizontal, 8).frame(height: 28)
-        }.buttonStyle(SignatureButtonStyle()).help("Skip this question").accessibilityLabel("Skip question")
+        }.buttonStyle(control()).help("Skip this question").accessibilityLabel("Skip question")
     }
     private var submitButton: some View {
         Button { store.submit(prompt.id) } label: { SignatureIcon(.send).frame(width: 28, height: 28) }
-            .buttonStyle(SignatureButtonStyle(.solid)).disabled(!store.canSubmit(prompt))
+            .buttonStyle(control(.solid)).disabled(!store.canSubmit(prompt))
             .help("Submit answer").accessibilityLabel("Submit answer")
     }
     private func grant(_ title: String, decision: ResourcePermissionDecision, treatment: SignatureButtonStyle.Treatment, help: String) -> some View {
         Button { permissionDecision(prompt.id, decision) } label: {
             Text(title).font(SignatureTypography.font(size: 12.5, weight: .medium)).padding(.horizontal, 12).frame(height: 30)
-        }.buttonStyle(SignatureButtonStyle(treatment)).help(help)
+        }.buttonStyle(control(treatment)).help(help)
             .onHover { hint = $0 ? help : "" }
     }
 }

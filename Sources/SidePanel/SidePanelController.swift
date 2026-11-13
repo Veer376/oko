@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import MarkdownUI
-import MVCIslandCore
+import IslandCore
 
 @MainActor
 struct SidePanelActions {
@@ -139,7 +139,7 @@ private final class ConversationPanel: NSPanel {
 /// hosted view, composer, history or editor. Only the header initiates dragging.
 @MainActor
 final class SidePanelController: NSObject, NSWindowDelegate {
-    private let composer: SidePanelComposerModel
+    private let composer: ComposerModel
     private let actions: SidePanelActions
     private let presentation: SidePanelPresentation
     private let settingsContent: @MainActor () -> AnyView
@@ -148,7 +148,7 @@ final class SidePanelController: NSObject, NSWindowDelegate {
     private var placing = false
     private var appearance: NSAppearance?
     var isVisible: Bool { window?.isVisible == true }
-    init(composer: SidePanelComposerModel, actions: SidePanelActions, presentation: SidePanelPresentation = .init(),
+    init(composer: ComposerModel, actions: SidePanelActions, presentation: SidePanelPresentation = .init(),
          defaults: UserDefaults = .standard, settingsContent: @escaping @MainActor () -> AnyView = { AnyView(EmptyView()) }) {
         self.composer = composer; self.actions = actions; self.presentation = presentation
         self.defaults = defaults; self.settingsContent = settingsContent
@@ -217,7 +217,7 @@ final class SidePanelController: NSObject, NSWindowDelegate {
     private func createWindow() -> ConversationPanel {
         if let window { return window }
         let panel = ConversationPanel(contentRect: .zero, styleMask: [.titled, .fullSizeContentView, .resizable, .nonactivatingPanel], backing: .buffered, defer: false)
-        panel.title = "Companion"; panel.titleVisibility = .hidden; panel.titlebarAppearsTransparent = true
+        panel.title = AppBrand.displayName; panel.titleVisibility = .hidden; panel.titlebarAppearsTransparent = true
         for type in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { panel.standardWindowButton(type)?.isHidden = true }
         panel.level = .floating; panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false; panel.isMovable = true

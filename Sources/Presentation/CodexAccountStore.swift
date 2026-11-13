@@ -139,7 +139,7 @@ final class CodexAccountStore: ObservableObject {
                 try await logout()
                 snapshot = nil
                 requiresSignIn = false
-                message = "Signed out of Companion's Codex integration."
+                message = "Signed out of \(AppBrand.displayName)'s Codex integration."
             } catch {
                 self.error = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription
             }
@@ -160,7 +160,7 @@ final class CodexAccountStore: ObservableObject {
         authWatch?.cancel()
         authWatch = Task { [weak self] in
             // Bounded polling also catches a browser callback completed while
-            // Companion was inactive. Account notifications trigger faster reads.
+            // Oko was inactive. Account notifications trigger faster reads.
             for _ in 0..<30 {
                 do { try await Task.sleep(for: .seconds(4)) } catch { return }
                 guard let self, isAwaitingLogin, !Task.isCancelled else { return }

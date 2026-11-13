@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Exercises the production notification observer against a private center.
 /// Posting these events must never sleep, wake, or affect the real Mac session.

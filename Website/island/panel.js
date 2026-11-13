@@ -36,7 +36,7 @@ export function mountPanel(root, host) {
     const dictating = mode === 'dictate';
     const field = dictating ? h('p', 'composer__field composer__field--voice') : h('input', 'composer__field');
     if (dictating) { if (live) field.dataset.live = text; else field.textContent = text; }
-    else { field.type = 'text'; field.value = text; field.placeholder = 'Message Companion'; field.setAttribute('aria-label', 'Message'); field.autocomplete = 'off'; field.spellcheck = false; }
+    else { field.type = 'text'; field.value = text; field.placeholder = 'Message Oko'; field.setAttribute('aria-label', 'Message'); field.autocomplete = 'off'; field.spellcheck = false; }
     const row = h('div', 'composer__row');
     const attach = button('composer__icon', 'Attach', icon('plus'));
     const voice = dictating

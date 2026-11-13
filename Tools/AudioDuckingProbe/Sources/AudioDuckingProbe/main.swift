@@ -58,7 +58,7 @@ final class ProbeApp: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let instructions = NSTextField(wrappingLabelWithString:
-            "Separate test app — Companion is unchanged.\n\nPlay music or a browser video, then start. Music should get quieter while the reference tone stays steady. It should return to normal when the test stops.\n\nNo microphone recording. macOS may request system-audio permission.")
+            "Separate test app — Oko is unchanged.\n\nPlay music or a browser video, then start. Music should get quieter while the reference tone stays steady. It should return to normal when the test stops.\n\nNo microphone recording. macOS may request system-audio permission.")
         instructions.frame = NSRect(x: 20, y: 215, width: 420, height: 145)
         mode.addItems(withTitles: ["Overlap", "Rapid presses", "Hold"])
         mode.selectItem(at: ["overlap", "rapid", "hold"].firstIndex(of: scenario) ?? 0)
@@ -76,7 +76,7 @@ final class ProbeApp: NSObject, NSApplicationDelegate {
         logLocation.font = .systemFont(ofSize: 10); logLocation.isSelectable = true
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 380),
             styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Companion Audio Ducking Probe"; window.isReleasedWhenClosed = false
+        window.title = "Oko Audio Ducking Probe"; window.isReleasedWhenClosed = false
         for view in [instructions, mode, reference, startButton, stopButton, status, logLocation] {
             window.contentView?.addSubview(view)
         }

@@ -1,7 +1,7 @@
 import Foundation
 import Security
 import XCTest
-@testable import MacVoiceCompanion
+@testable import Oko
 
 /// Explicit opt-in: uses the selected Groq connection and consumes provider quota.
 /// Run in a normally signed app host. No credential export, real tool effects or chat replay.
