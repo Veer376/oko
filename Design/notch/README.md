@@ -6,6 +6,6 @@ Open [Attachments](./?scene=context#product) to try the shared attachment row. E
 
 `attachments.js` and `attachments.css` own the reusable row and click-open sample preview; `main.js` owns the attachment list and one preview instance shared by notch and panel. The [icon study](../icons/attachments.html) shows file, image, and screenshot hover poses. `ActionIcon` is retained separately. `fixtures/` holds synthetic preview artwork; the page never captures the user's desktop.
 
-For a native port, both surfaces should read the existing `ComposerModel`, removal actions, and panel preview owner, while excluding background context from this row. Removing an explicit attachment does not alter automatic context capture or its settings. Submitted attachments cannot be retracted. The voice shortcut keeps its existing submission flow.
+Native `ConversationDraftAttachments` reads the existing `ComposerModel` in both surfaces. `ConversationAttachmentPill` supplies the separate preview/remove targets; notch clicks open the existing panel preview. Background context is excluded from the row. Removing an explicit attachment does not alter automatic context capture or its settings. Submitted attachments cannot be retracted. The voice shortcut keeps its existing submission flow. Source and fixture checks are separate from signed-app acceptance.
 
 Open `/notch/glass.html` to compare surface materials over sample windows. See the [native notch contract](../../docs/NOTCH_PANEL.md) for production behavior.

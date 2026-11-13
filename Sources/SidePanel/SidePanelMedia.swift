@@ -4,6 +4,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import MarkdownUI
 import AVKit
+import IslandUI
 
 struct SidePanelPreview: Identifiable, Sendable {
     let path: String
@@ -94,31 +95,18 @@ struct SidePanelAttachmentCard: View {
     let attachment: CodexAttachment
     var onPreview: @MainActor (SidePanelPreview) -> Void
     var onRemove: (() -> Void)?
-    var onAccessibility: (() -> Void)? = nil
+    var ink = Color(nsColor: SidePanelTokens.ink)
     private var available: Bool { FileManager.default.fileExists(atPath: attachment.path) }
-    private var metadata: String {
-        if attachment.context?.axStatus == "permissionDenied" { return "Access required" }
-        if !available { return "Unavailable" }
-        if attachment.context != nil { return "Context" }
-        let extensionName = URL(fileURLWithPath: attachment.path).pathExtension.uppercased()
-        return extensionName.isEmpty ? (attachment.kind == .image ? "Image" : "File") : extensionName
-    }
     private var detail: String {
-        let status = !available ? "Preview expired/unavailable" : attachment.context?.summary ?? (attachment.kind == .image ? "Image · attached pixels" : "File · path reference")
+        let status = !available ? "Preview expired/unavailable" : attachment.kind == .image ? "Image · attached pixels" : "File · path reference"
         return attachment.name + "\n" + status + "\n" + attachment.createdAt.formatted(date: .abbreviated, time: .shortened)
     }
     var body: some View {
-        SidePanelCapsule(title: attachment.name, metadata: metadata,
-            icon: attachment.context != nil ? "macwindow" : attachment.kind == .image ? "photo" : "doc.text",
-            imageURL: attachment.kind == .image && available ? URL(fileURLWithPath: attachment.path) : nil,
-            onOpen: available || attachment.context != nil ? {
-                onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image, context: attachment.context))
-            } : nil,
-            onRemove: onRemove, detail: detail)
-        .contextMenu {
-            if attachment.context?.axStatus == "permissionDenied", let onAccessibility {
-                Button("Accessibility settings…", systemImage: "hand.raised", action: onAccessibility)
-            }
+        if attachment.context == nil {
+            ConversationAttachmentPill(title: attachment.name, icon: attachment.kind == .image ? .image : .file,
+                onPreview: available ? {
+                    onPreview(.init(path: attachment.path, title: attachment.name, isImage: attachment.kind == .image))
+                } : nil, onRemove: onRemove, detail: detail, ink: ink)
         }
     }
 }
@@ -129,29 +117,26 @@ struct SidePanelSceneCard: View {
     var onRefresh: (() -> Void)?
     var onRemove: (() -> Void)?
     var onAllow: (() -> Void)?
+    var ink = Color(nsColor: SidePanelTokens.ink)
     var body: some View {
         Group {
             switch scene {
             case .captured(let snapshot):
-                SidePanelCapsule(title: snapshot.target.application, metadata: "Context", icon: "macwindow",
-                    imageURL: URL(fileURLWithPath: snapshot.imagePath),
-                    onOpen: { onPreview(.init(path: snapshot.imagePath, title: snapshot.target.title, isImage: true)) },
+                ConversationAttachmentPill(title: "Screenshot.png", icon: .screenshot,
+                    onPreview: { onPreview(.init(path: snapshot.imagePath, title: "Screenshot.png", isImage: true)) },
                     onRemove: onRemove,
-                    detail: snapshot.target.application + " · " + snapshot.target.title + "\nCaptured " + snapshot.capturedAt.formatted(date: .abbreviated, time: .shortened) + "\n\(snapshot.imageWidth) × \(snapshot.imageHeight) · snapshot",
-                    openLabel: "Preview captured window: \(snapshot.target.application), \(snapshot.target.title)")
-            case .unavailable(_, _, let target, let reason):
-                SidePanelCapsule(title: target?.application ?? "Window context",
-                    metadata: reason == .permissionDenied ? "Access required" : "Unavailable", icon: "macwindow",
-                    onOpen: reason == .permissionDenied ? onAllow : nil,
-                    onRemove: onRemove, detail: reason.message,
-                    openLabel: reason == .permissionDenied ? "Allow Screen Recording for window context" : nil)
+                    detail: "Preview screenshot · \(snapshot.imageWidth) × \(snapshot.imageHeight)", ink: ink)
+            case .unavailable(_, _, _, let reason):
+                ConversationAttachmentPill(title: reason == .permissionDenied ? "Screenshot · Access required" : "Screenshot unavailable",
+                    icon: .screenshot, onPreview: reason == .permissionDenied ? onAllow : nil,
+                    onRemove: onRemove, detail: reason.message, ink: ink)
             }
         }
         .contextMenu {
             if case .unavailable(_, _, _, .permissionDenied) = scene, let onAllow {
                 Button("Allow Screen Recording…", systemImage: "hand.raised", action: onAllow)
             }
-            if let onRefresh { Button("Refresh window context", systemImage: "arrow.clockwise", action: onRefresh) }
+            if let onRefresh { Button("Retake screenshot", systemImage: "arrow.clockwise", action: onRefresh) }
         }
     }
 }

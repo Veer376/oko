@@ -6,7 +6,9 @@
 
 The [attachment study](attachments.html) uses [attachment-icons.js](attachment-icons.js) and [attachment-icons.css](attachment-icons.css). Each 16 px glyph keeps its identity during hover and keyboard focus. File lines shorten and extend, the image's sun lifts, and the screenshot's capture corners focus inward around a solid signature pill. File and image reuse the canonical artwork. Reduce Motion keeps the geometry still and retains the button's color feedback.
 
-The shared [attachment component](../notch/attachments.js) has two sibling buttons: icon + filename opens a click-triggered preview, and an always-visible × removes the item. Both have tooltips and keyboard focus; the × has a 24 px hit area. The row accepts only explicit files, images, and screenshots. Background context has no entry. These are design prototypes; native generated artwork is unchanged.
+The shared [attachment component](../notch/attachments.js) has two sibling buttons: icon + filename opens a click-triggered preview, and an always-visible × removes the item. Both have tooltips and keyboard focus; the × has a 24 px hit area. Background context has no entry. The native `ConversationAttachmentPill` and `ConversationDraftAttachments` use the same layout and the existing composer/preview owners.
+
+Screenshot artwork now lives in `icons.js` and its hover poses in `icon-motion.json`; the generator exports both to `SignatureIcon`. `SignatureActionIcon` retains the separate identity/action class for native controls.
 
 ## Action icons
 

@@ -27,50 +27,58 @@ struct IslandComposer: View {
             if let error = composer.error {
                 SignatureIssueRow { Text(error).textSelection(.enabled) }
                     .font(SignatureTypography.font(size: 11.5)).padding(.horizontal, 6)
-            } else if !composer.attachments.isEmpty || !composer.skills.isEmpty || composer.context != nil || composer.isPreparing {
-                Text(composer.isPreparing ? "Preparing context…" : "Context attached · /panel to review")
+            } else if composer.isPreparing {
+                Text("Preparing…")
                     .font(SignatureTypography.font(size: 11.5)).foregroundStyle(.secondary).padding(.horizontal, 6)
             }
-            HStack(alignment: .bottom, spacing: 4) {
-                ZStack(alignment: .leading) {
-                    if presentation.composerText(for: composer).isEmpty {
-                        Text("Ask, or type / for commands")
-                            .font(SignatureTypography.font(size: 13))
-                            .foregroundStyle(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.3))
-                            .allowsHitTesting(false)
-                    }
-                    SidePanelNativeComposer(text: Binding(get: { presentation.composerText(for: composer) }, set: { composer.text = $0 }),
-                        focusRequest: presentation.focusRequest, commandsVisible: commanding,
-                        onSend: send, onMoveCommand: { menu.index = min(max(0, menu.index + $0), max(0, matches.count - 1)) },
-                        onChooseCommand: chooseCommand,
-                        onDismissCommands: { menu.dismissed = true },
-                        onFiles: { files in
-                            let draft = composer.draftID
-                            Task { await composer.stageFiles(files, draftID: draft) }
-                        }, onImage: { data in
-                            let draft = composer.draftID
-                            Task { await composer.stagePastedImage(data, draftID: draft) }
-                        }, onHeight: { editorHeight = $0 }, isEditable: composer.canEdit && !voiceBusy,
-                        acceptsFocus: controller.state.presentation == .details,
-                        selection: menu.selection, onSelectionChanged: { selection in
-                            if menu.selection != selection { menu.selection = selection; menu.index = 0; menu.dismissed = false }
-                        },
-                        inNotch: true, onBeginEditing: controller.focusComposerEditor)
-                        .frame(height: editorHeight)
-                        .accessibilityLabel("Message").accessibilityIdentifier("island.composer.editor")
-                }.padding(.leading, 6)
-                if let primary {
-                    Button { if primary.stops { actions.onStop() } else { send() } } label: {
-                        SignatureIcon(primary.stops ? .stop : .send).frame(width: 26, height: 26)
-                    }
-                    .buttonStyle(SignatureButtonStyle(primary == .forceStop ? .danger : primary.stops ? .secondary : .solid))
-                    .disabled(!primary.stops && (!composer.canSend || voiceBusy))
-                    .help(primary.title).accessibilityLabel(primary.title)
-                    .transition(reduced ? .identity : .scale(scale: 0.7).combined(with: .opacity))
-                    .padding(.leading, 2).padding(.bottom, 1)
+            VStack(alignment: .leading, spacing: 0) {
+                if composer.hasVisibleAttachments {
+                    ConversationDraftAttachments(composer: composer, onPreview: actions.onPreview,
+                        onRetakeScreenshot: actions.onAddScreenshot, onAllowScreenRecording: actions.onAllowScreenRecording,
+                        ink: Color(nsColor: IslandDesignTokens.signatureInk))
+                        .padding(.horizontal, 8).padding(.top, 6)
                 }
+                HStack(alignment: .bottom, spacing: 4) {
+                    ZStack(alignment: .leading) {
+                        if presentation.composerText(for: composer).isEmpty {
+                            Text("Ask, or type / for commands")
+                                .font(SignatureTypography.font(size: 13))
+                                .foregroundStyle(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.3))
+                                .allowsHitTesting(false)
+                        }
+                        SidePanelNativeComposer(text: Binding(get: { presentation.composerText(for: composer) }, set: { composer.text = $0 }),
+                            focusRequest: presentation.focusRequest, commandsVisible: commanding,
+                            onSend: send, onMoveCommand: { menu.index = min(max(0, menu.index + $0), max(0, matches.count - 1)) },
+                            onChooseCommand: chooseCommand,
+                            onDismissCommands: { menu.dismissed = true },
+                            onFiles: { files in
+                                let draft = composer.draftID
+                                Task { await composer.stageFiles(files, draftID: draft) }
+                            }, onImage: { data in
+                                let draft = composer.draftID
+                                Task { await composer.stagePastedImage(data, draftID: draft) }
+                            }, onHeight: { editorHeight = $0 }, isEditable: composer.canEdit && !voiceBusy,
+                            acceptsFocus: controller.state.presentation == .details,
+                            selection: menu.selection, onSelectionChanged: { selection in
+                                if menu.selection != selection { menu.selection = selection; menu.index = 0; menu.dismissed = false }
+                            },
+                            inNotch: true, onBeginEditing: controller.focusComposerEditor)
+                            .frame(height: editorHeight)
+                            .accessibilityLabel("Message").accessibilityIdentifier("island.composer.editor")
+                    }.padding(.leading, 6)
+                    if let primary {
+                        Button { if primary.stops { actions.onStop() } else { send() } } label: {
+                            SignatureIcon(primary.stops ? .stop : .send).frame(width: 26, height: 26)
+                        }
+                        .buttonStyle(SignatureButtonStyle(primary == .forceStop ? .danger : primary.stops ? .secondary : .solid))
+                        .disabled(!primary.stops && (!composer.canSend || voiceBusy))
+                        .help(primary.title).accessibilityLabel(primary.title)
+                        .transition(reduced ? .identity : .scale(scale: 0.7).combined(with: .opacity))
+                        .padding(.leading, 2).padding(.bottom, 1)
+                    }
+                }
+                .padding(.leading, 8).padding(.trailing, 7).padding(.vertical, 6)
             }
-            .padding(.leading, 8).padding(.trailing, 7).padding(.vertical, 6)
             .background(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.08),
                         in: RoundedRectangle(cornerRadius: 13))
             .animation(reduced ? nil : SignatureMotion.spring(0.42), value: primary)

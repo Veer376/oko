@@ -8,6 +8,106 @@ import IslandCore
 
 @MainActor
 final class NativePanelIntegrationTests: XCTestCase {
+    func testAttachmentPreviewAndVisibleRemoveUseIndependentNativeTargets() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("build.log")
+        try Data("Fixture build error".utf8).write(to: source)
+        let composer = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        composer.text = "Keep this draft"
+        await composer.stageFiles([source], draftID: composer.draftID)
+        let file = try XCTUnwrap(composer.explicitAttachments.first)
+        var previews = 0, removals = 0
+        let host = NSHostingView(rootView: ConversationAttachmentPill(title: file.name, icon: .file,
+            onPreview: { previews += 1 }, onRemove: { removals += 1; composer.removeAttachment(file.id) })
+            .fixedSize().padding(4))
+        let size = host.fittingSize
+        let panel = NSPanel(contentRect: .init(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false; panel.contentView = host; panel.orderFrontRegardless()
+        defer { panel.orderOut(nil); panel.contentView = nil }
+        await settle(host)
+        func click(_ x: CGFloat) throws {
+            let point = host.convert(.init(x: x, y: host.bounds.midY), to: nil)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try XCTUnwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0))
+                panel.sendEvent(event)
+            }
+        }
+        try click(16); await settle(host)
+        XCTAssertEqual(previews, 1); XCTAssertEqual(removals, 0)
+        XCTAssertEqual(composer.explicitAttachments.count, 1)
+        try click(host.bounds.maxX - 16); await settle(host)
+        XCTAssertEqual(previews, 1); XCTAssertEqual(removals, 1)
+        XCTAssertTrue(composer.explicitAttachments.isEmpty)
+        XCTAssertEqual(composer.text, "Keep this draft")
+    }
+
+    func testNotchPreviewUsesExistingPanelAndKeepsDraftAndEditor() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let composer = ComposerModel(), presentation = SidePanelPresentation()
+        composer.text = "Preserve this draft"
+        let suite = "AttachmentPreviewTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let controller = SidePanelController(composer: composer, actions: .init(), presentation: presentation,
+            defaults: defaults)
+        defer { controller.hide() }
+        controller.show(focusComposer: false)
+        let window = try XCTUnwrap(controller.nativeWindow())
+        await settle(window.contentView)
+        let editor = try XCTUnwrap(descendants(of: ComposerTextView.self, in: window.contentView).first)
+        let draft = composer.draftID
+        presentation.settingsPresented = true; await settle(window.contentView)
+        let preview = SidePanelPreview(path: "/fixture/missing.log", title: "build.log", isImage: false)
+        controller.showPreview(preview); await settle(window.contentView)
+        XCTAssertTrue(window === controller.nativeWindow())
+        XCTAssertEqual(presentation.preview?.id, preview.id)
+        XCTAssertFalse(presentation.settingsPresented)
+        XCTAssertEqual(composer.draftID, draft); XCTAssertEqual(composer.text, "Preserve this draft")
+        XCTAssertTrue(editor === descendants(of: ComposerTextView.self, in: window.contentView).first)
+        controller.hide()
+        XCTAssertNil(presentation.preview)
+    }
+
+    func testSharedAttachmentPillsRenderInNotchAndPanel() async throws {
+        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
+        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".test-artifacts/screenshots/attachment-pills")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("A long filename that keeps the remove control visible.log")
+        try Data("Fixture build error".utf8).write(to: file)
+        let composer = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        composer.text = "What is this error about?"
+        await composer.stageFiles([file], draftID: composer.draftID)
+        let presentation = SidePanelPresentation()
+        let island = IslandController(eventSource: IslandActivitySource()) { _ in }
+        defer { island.stop() }
+        let row = NSHostingView(rootView: SidePanelPillLayout {
+            ConversationAttachmentPill(title: "Screenshot.png", icon: .screenshot, onPreview: {}, onRemove: {})
+            ConversationAttachmentPill(title: "reference.png", icon: .image, onPreview: {}, onRemove: {})
+            ConversationAttachmentPill(title: file.lastPathComponent, icon: .file, onPreview: {}, onRemove: {})
+        }.padding(12).frame(width: 360).background(Color(nsColor: SidePanelTokens.canvas)))
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            try await render(row, size: .init(width: 360, height: 110), appearance: appearance,
+                to: directory.appendingPathComponent("pills-\(appearance.rawValue).png"))
+        }
+        let notch = NSHostingView(rootView: IslandComposer(composer: composer, presentation: presentation,
+            controller: island, actions: .init()).padding(8).frame(width: 448).background(.black))
+        try await render(notch, size: .init(width: 448, height: notch.fittingSize.height), appearance: .darkAqua,
+            to: directory.appendingPathComponent("notch.png"), fitHeightAfterLayout: true)
+        let panel = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation,
+            actions: .init(), onClose: {}).frame(width: 360, height: 360))
+        try await render(panel, size: .init(width: 360, height: 360), appearance: .darkAqua,
+            to: directory.appendingPathComponent("panel.png"))
+    }
+
     func testNotchSubmissionAndBottomButtonInMountedReader() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

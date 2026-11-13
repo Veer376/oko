@@ -114,6 +114,21 @@ extension SignatureIcon {
         case (.scrollDown, 1):
             return Motion(duration: 1, hover: .init(y: 2.3), frames: [
             ])
+        case (.screenshot, 0):
+            return Motion(duration: 1, hover: .init(x: 0.65, y: 0.65), frames: [
+            ])
+        case (.screenshot, 1):
+            return Motion(duration: 1, hover: .init(x: -0.65, y: 0.65), frames: [
+            ])
+        case (.screenshot, 2):
+            return Motion(duration: 1, hover: .init(x: -0.65, y: -0.65), frames: [
+            ])
+        case (.screenshot, 3):
+            return Motion(duration: 1, hover: .init(x: 0.65, y: -0.65), frames: [
+            ])
+        case (.screenshot, 4):
+            return Motion(duration: 1, hover: .init(sy: 0.78), frames: [
+            ])
         default: return nil
         }
     }

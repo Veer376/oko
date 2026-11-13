@@ -361,7 +361,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         onPrepareCommands: { [weak self] in
             guard let self, self.permitRegularInteraction() else { return }
             agent.prepare(); agent.loadHistory(); loadPanelSkills()
-        }
+        },
+        onPreview: { [weak self] in self?.previewPanelAttachment($0) }
     )
     private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation, defaults: AppCoordinator.preferences,
         settingsContent: { [unowned self] in AnyView(SettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
@@ -1118,6 +1119,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func addPanelScreenshot() {
         guard permitRegularInteraction(), panelComposer.canEdit else { return }
         panelComposer.setScene(makePanelScene(explicit: true))
+    }
+    private func previewPanelAttachment(_ preview: SidePanelPreview) {
+        guard permitRegularInteraction() else { return }
+        sidePanel.showPreview(preview)
     }
 
     private func submitPanelDraft() {

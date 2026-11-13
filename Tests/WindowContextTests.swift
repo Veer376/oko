@@ -613,4 +613,31 @@ final class WindowContextTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: attachment.attachment.path))
         attachment.discard(); await settle { self.contents(root).isEmpty }
     }
+
+    func testHiddenAutomaticContextRemainsOnWireWhenExplicitFileIsRemoved() async throws {
+        let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root.appendingPathComponent("Attachments")))
+        model.text = "Keep this draft"
+        await model.stageContext(invocationSource(), capturer: FixedInvocationCapture())
+        XCTAssertFalse(model.hasVisibleAttachments)
+        XCTAssertTrue(model.explicitAttachments.isEmpty)
+        let context = try XCTUnwrap(model.attachments.first)
+        let source = root.appendingPathComponent("build.log")
+        try Data("Fixture error".utf8).write(to: source)
+        await model.stageFiles([source], draftID: model.draftID)
+        let file = try XCTUnwrap(model.explicitAttachments.first)
+        XCTAssertTrue(model.hasVisibleAttachments)
+        XCTAssertEqual(model.attachments.count, 2)
+        let message = CodexTimelineItem(id: "fixture", itemID: "fixture", kind: .user,
+            text: model.text, attachments: model.attachments)
+        XCTAssertEqual(IslandConversationProjection.conversation([message]).first?.detail, "build.log")
+        model.removeAttachment(file.id)
+        XCTAssertEqual(model.text, "Keep this draft")
+        XCTAssertFalse(model.hasVisibleAttachments)
+        XCTAssertEqual(model.attachments, [context])
+        let submission = try XCTUnwrap(model.takeSubmission())
+        let inputs = CodexAttachment.inputItems(submission.attachments.map(\.attachment))
+        XCTAssertEqual(inputs.last?["type"].string, "localImage")
+        XCTAssertEqual(inputs.last?["path"].string, context.context?.capturedScreenshot?.path)
+        submission.attachments.forEach { $0.discard() }
+    }
 }

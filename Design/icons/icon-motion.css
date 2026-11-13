@@ -122,6 +122,16 @@ button:hover .i[data-i="tool"] > :nth-child(2) { translate: 0px 0px; rotate: -14
 }
 button:hover .i[data-i="skill"] > :nth-child(1) { translate: 0px 0px; rotate: 12deg; scale: 1.08 1.08; opacity: 1; }
 button:hover .i[data-i="scrollDown"] > :nth-child(2) { translate: 0px 2.3px; rotate: 0deg; scale: 1 1; opacity: 1; }
+.i[data-i="screenshot"] > :nth-child(1) { transform-box: view-box; transform-origin: 8px 8px; }
+button:hover .i[data-i="screenshot"] > :nth-child(1) { translate: 0.65px 0.65px; rotate: 0deg; scale: 1 1; opacity: 1; }
+.i[data-i="screenshot"] > :nth-child(2) { transform-box: view-box; transform-origin: 8px 8px; }
+button:hover .i[data-i="screenshot"] > :nth-child(2) { translate: -0.65px 0.65px; rotate: 0deg; scale: 1 1; opacity: 1; }
+.i[data-i="screenshot"] > :nth-child(3) { transform-box: view-box; transform-origin: 8px 8px; }
+button:hover .i[data-i="screenshot"] > :nth-child(3) { translate: -0.65px -0.65px; rotate: 0deg; scale: 1 1; opacity: 1; }
+.i[data-i="screenshot"] > :nth-child(4) { transform-box: view-box; transform-origin: 8px 8px; }
+button:hover .i[data-i="screenshot"] > :nth-child(4) { translate: 0.65px -0.65px; rotate: 0deg; scale: 1 1; opacity: 1; }
+.i[data-i="screenshot"] > :nth-child(5) { transform-box: view-box; transform-origin: 8px 8px; }
+button:hover .i[data-i="screenshot"] > :nth-child(5) { translate: 0px 0px; rotate: 0deg; scale: 1 0.78; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   button:hover .i[data-i="search"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="pointer"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
@@ -132,4 +142,9 @@ button:hover .i[data-i="scrollDown"] > :nth-child(2) { translate: 0px 2.3px; rot
   button:hover .i[data-i="tool"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="skill"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="scrollDown"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  button:hover .i[data-i="screenshot"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  button:hover .i[data-i="screenshot"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  button:hover .i[data-i="screenshot"] > :nth-child(3) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  button:hover .i[data-i="screenshot"] > :nth-child(4) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  button:hover .i[data-i="screenshot"] > :nth-child(5) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
 }

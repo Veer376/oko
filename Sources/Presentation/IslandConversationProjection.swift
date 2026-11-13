@@ -18,7 +18,7 @@ struct IslandConversationProjection {
             case .user:
                 let id: String
                 if case .voice(let invocation) = item.origin { id = invocation.uuidString } else { id = item.id }
-                let attachments = item.attachments.map(\.name)
+                let attachments = item.attachments.filter { $0.context == nil }.map(\.name)
                 let detail = attachments.joined(separator: " · ")
                 return .init(id: id, kind: .user, text: item.text,
                              detail: detail.isEmpty ? nil : detail, status: statuses[item.id])

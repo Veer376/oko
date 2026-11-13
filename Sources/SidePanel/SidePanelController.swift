@@ -29,6 +29,7 @@ struct SidePanelActions {
     var onClose: () -> Void = {}
     var onOpenPanel: () -> Void = {}
     var onPrepareCommands: () -> Void = {}
+    var onPreview: @MainActor (SidePanelPreview) -> Void = { _ in }
 }
 
 @MainActor
@@ -62,6 +63,7 @@ final class SidePanelPresentation: ObservableObject {
     @Published var diagnosticCaptureActive = false
     @Published var visible = false
     @Published var focusRequest = UUID()
+    @Published var preview: SidePanelPreview?
     private var parsed: [String: (source: String, value: MarkdownContent)] = [:]
     private(set) var deliveryStatuses: [String: IslandMessageStatus] = [:]
     private var deliveries: [String: CodexTimelineItem.Delivery] = [:]
@@ -80,6 +82,7 @@ final class SidePanelPresentation: ObservableObject {
     }
 
     func update(timeline: CodexTimelineSnapshot, agent: CodexAgentDisplay) {
+        if self.timeline.conversationID != timeline.conversationID { preview = nil }
         updateDelivery(timeline)
         // Cache all unchanged rows, including terminal messages. Updating a
         // tool or the active answer must not parse the whole conversation.
@@ -191,8 +194,15 @@ final class SidePanelController: NSObject, NSWindowDelegate {
         else { panel.orderFrontRegardless() }
     }
     func hide() {
-        presentation.settingsPresented = false; presentation.visible = false
+        presentation.preview = nil; presentation.settingsPresented = false; presentation.visible = false
         window?.orderOut(nil)
+    }
+    func showPreview(_ preview: SidePanelPreview) {
+        presentation.settingsPresented = false
+        show(focusComposer: false)
+        guard isVisible else { return }
+        window?.makeKeyAndOrderFront(nil)
+        presentation.preview = preview
     }
     func update(timeline: CodexTimelineSnapshot, agent: CodexAgentDisplay) { presentation.update(timeline: timeline, agent: agent) }
     func updatePlaying(messageID: String?, warning: String? = nil) { presentation.updatePlaying(messageID: messageID, warning: warning) }

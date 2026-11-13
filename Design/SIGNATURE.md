@@ -117,7 +117,7 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | Couldn't speak | failing | cue, red: "Couldn't speak" | answer kept | answer kept, small notice |
 | Text answer | idle | cue, neutral: title · "Text answer" | request, answer | hidden (that is why the notch says so) |
 | Draft | idle | bare | draft in the notch composer; Send appears | Send appears with the first character |
-| Attachments | idle | bare | — | capsules; Send disabled while context prepares |
+| Attachments | idle | bare | icon + name previews; visible × removes | same pills and draft owner; Send waits for input preparation |
 | Commands | idle | bare | the thread's room becomes the command list | glass menu above the composer |
 | Dictating | listening | eyes + input level | words in the composer | waveform; writes to the draft, does not send |
 | Preparing voice at setup | idle | eyes left, speech icon right, progress along the bottom | setup card, same bottom progress | — |
@@ -158,11 +158,11 @@ A 16 px grid with rounded 1.5 px outlines. Each icon's acting parts can move ind
 | Copy, compose, send | the sheet line, the pen, the shaft | moves the way the action does |
 | Settings | the two knobs | slide apart |
 
-Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Twenty-seven icons exist in `Design/icons/icons.js`. The revised search, pointer, file, tool, skill and scroll motions live in `Design/icons/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings retains SF Symbols.
+Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Artwork lives in `Design/icons/icons.js`. The revised search, pointer, file, tool, skill, scroll and screenshot motions live in `Design/icons/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings retains SF Symbols.
 
 Radios and signals use the eye's own shape: a small tilted pill, outlined until chosen, amber when it needs you, red when it failed.
 
-Attachment study (not yet native): [the reusable pills](icons/attachments.html) keep a file, image, or screenshot glyph beside the filename, with an always-visible ×. Hover moves the glyph's acting parts without changing its meaning. Icon + name previews; × removes. The separate `ActionIcon` identity/action class remains available, but is not used to hide removal in an attachment's type icon.
+Attachment pills: [the reusable study](icons/attachments.html) and native `ConversationAttachmentPill` keep a file, image, or screenshot glyph beside the filename, with an always-visible ×. Hover moves the glyph's acting parts without changing its meaning. Icon + name previews; × removes. The separate `ActionIcon` / `SignatureActionIcon` identity/action class remains available, but is not used to hide removal in an attachment's type icon.
 
 ## 8. Feedback
 

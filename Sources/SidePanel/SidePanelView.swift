@@ -10,7 +10,10 @@ struct SidePanelView: View {
     let actions: SidePanelActions
     let onClose: () -> Void
     var settingsContent: @MainActor () -> AnyView = { AnyView(EmptyView()) }
-    @State private var preview: SidePanelPreview?
+    private var preview: SidePanelPreview? {
+        get { presentation.preview }
+        nonmutating set { presentation.preview = newValue }
+    }
     @State private var visibleHistory = SidePanelTokens.historyBatch
     @State private var following = true
     @State private var detailsHeight: CGFloat = 80
@@ -70,10 +73,9 @@ struct SidePanelView: View {
             .strokeBorder(Color(nsColor: dropTargeted ? SidePanelTokens.accent : SidePanelTokens.border).opacity(dropTargeted ? 1 : 0.55), lineWidth: 1))
         .ignoresSafeArea(.container, edges: .top)
         .onDrop(of: [UTType.fileURL.identifier], isTargeted: $dropTargeted, perform: receiveDrop)
-        .sheet(item: $preview) { item in SidePanelPreviewView(preview: item) { preview = nil } }
+        .sheet(item: $presentation.preview) { item in SidePanelPreviewView(preview: item) { preview = nil } }
         .onChange(of: presentation.settingsPresented) { _, open in
-            preview = nil
-            if open { presentation.historyPresented = false }
+            if open { preview = nil; presentation.historyPresented = false }
             if !open { presentation.focusRequest = UUID() }
         }
         .onChange(of: presentation.visible) { _, visible in if !visible { preview = nil; presentation.historyPresented = false } }
@@ -271,41 +273,15 @@ struct SidePanelView: View {
             candidates: [presentation.timeline.error, presentation.agent.error, composer.error, presentation.skillsError])
     }
     private var hasComposerDetails: Bool {
-        composer.isPreparing || composer.context != nil || !composer.additionalContext.isEmpty ||
-        !composer.attachments.isEmpty || !composer.skills.isEmpty ||
-        (transientVoice && (presentation.voiceScene != nil || presentation.voiceContext != nil))
+        composer.isPreparing || composer.hasVisibleAttachments
     }
     private var composerDetails: some View {
         VStack(alignment: .leading, spacing: 8) {
             if composer.isPreparing {
-                HStack(spacing: 6) { ProgressView().controlSize(.mini); Text("Preparing context…") }.font(SidePanelTokens.caption)
+                HStack(spacing: 6) { ProgressView().controlSize(.mini); Text("Preparing…") }.font(SidePanelTokens.caption)
             }
-            SidePanelPillLayout(spacing: 6) {
-                if let context = composer.context {
-                    SidePanelSceneCard(scene: context, onPreview: { preview = $0 },
-                        onRefresh: composer.canEdit ? actions.onAddScreenshot : nil,
-                        onRemove: composer.canEdit ? { composer.removeScene() } : nil, onAllow: actions.onAllowScreenRecording)
-                }
-                if transientVoice, let scene = presentation.voiceScene {
-                    SidePanelSceneCard(scene: scene, onPreview: { preview = $0 })
-                }
-                if transientVoice, let attachment = presentation.voiceContext {
-                    SidePanelAttachmentCard(attachment: attachment, onPreview: { preview = $0 })
-                }
-                ForEach(composer.additionalContext) { evidence in
-                    SidePanelSceneCard(scene: evidence, onPreview: { preview = $0 },
-                        onRemove: composer.canEdit ? { composer.removeRecoveryScene(evidence.id) } : nil)
-                }
-                ForEach(composer.attachments) { attachment in
-                    SidePanelAttachmentCard(attachment: attachment, onPreview: { preview = $0 },
-                        onRemove: composer.canEdit ? { composer.removeAttachment(attachment.id) } : nil, onAccessibility: actions.onContextAccessibility)
-                }
-                ForEach(composer.skills) { skill in
-                    SidePanelCapsule(title: skill.name, metadata: "Skill", icon: "viewfinder",
-                        onRemove: composer.canEdit ? { composer.removeSkill(skill.path) } : nil,
-                        detail: skill.path, iconColor: SidePanelTokens.accent)
-                }
-            }
+            ConversationDraftAttachments(composer: composer, onPreview: { preview = $0 },
+                onRetakeScreenshot: actions.onAddScreenshot, onAllowScreenRecording: actions.onAllowScreenRecording)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     private var primaryAction: SidePanelPrimaryAction {
@@ -639,7 +615,7 @@ private struct SidePanelToolRow: View {
                     } label: { Label(file.path, systemImage: "doc") }
                     .buttonStyle(.plain).font(SidePanelTokens.caption).help("Open file")
                 }
-                ForEach(item.attachments) { attachment in
+                ForEach(item.attachments.filter { $0.context == nil }) { attachment in
                     SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview)
                 }
             }.padding(12)
@@ -792,10 +768,10 @@ struct SidePanelMessageRow: View {
                         return ["https", "http", "mailto"].contains(url.scheme ?? "") ? .systemAction : .discarded
                     })
             }
-            if !item.scenes.isEmpty || !item.attachments.isEmpty || !item.skills.isEmpty {
+            if !item.scenes.isEmpty || item.attachments.contains(where: { $0.context == nil }) || !item.skills.isEmpty {
                 SidePanelPillLayout(spacing: 6) {
                     ForEach(item.scenes) { scene in SidePanelSceneCard(scene: scene, onPreview: onPreview) }
-                    ForEach(item.attachments) { attachment in SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview) }
+                    ForEach(item.attachments.filter { $0.context == nil }) { attachment in SidePanelAttachmentCard(attachment: attachment, onPreview: onPreview) }
                     ForEach(item.skills, id: \.path) { skill in
                         SidePanelCapsule(title: skill.name, metadata: "Skill", icon: "viewfinder", detail: skill.path, iconColor: SidePanelTokens.accent)
                     }

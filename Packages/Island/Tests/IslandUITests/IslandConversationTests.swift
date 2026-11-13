@@ -118,7 +118,7 @@ final class IslandConversationTests: XCTestCase {
     func testNativeIconRefinementFrames() async throws {
         _ = NSApplication.shared
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let names: [SignatureIcon.Name] = [.search, .pointer, .file, .tool, .skill, .scrollDown]
+        let names: [SignatureIcon.Name] = [.search, .pointer, .file, .tool, .skill, .scrollDown, .image, .screenshot]
         let view = VStack(spacing: 18) {
             ForEach(names, id: \.self) { name in
                 HStack(spacing: 20) {

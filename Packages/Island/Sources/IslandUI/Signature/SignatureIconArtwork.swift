@@ -336,6 +336,36 @@ extension SignatureIcon {
                     p.addEllipse(in: CGRect(x: 8.85, y: 5.05, width: 2.3, height: 2.3))
                 }, active: true, filled: true, stroke: 0, opacity: 1),
             ]
+        case .screenshot:
+            return [
+                Part(path: Path { p in
+                    p.move(to: CGPoint(x: 5.25, y: 2.75))
+                    p.addLine(to: CGPoint(x: 4.25, y: 2.75))
+                    p.addCurve(to: CGPoint(x: 2.75, y: 4.25), control1: CGPoint(x: 3.421573, y: 2.75), control2: CGPoint(x: 2.75, y: 3.421573))
+                    p.addLine(to: CGPoint(x: 2.75, y: 5.25))
+                }, active: true, filled: false, stroke: 1.5, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.5)),
+                Part(path: Path { p in
+                    p.move(to: CGPoint(x: 10.75, y: 2.75))
+                    p.addLine(to: CGPoint(x: 11.75, y: 2.75))
+                    p.addCurve(to: CGPoint(x: 13.25, y: 4.25), control1: CGPoint(x: 12.578427, y: 2.75), control2: CGPoint(x: 13.25, y: 3.421573))
+                    p.addLine(to: CGPoint(x: 13.25, y: 5.25))
+                }, active: true, filled: false, stroke: 1.5, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.5)),
+                Part(path: Path { p in
+                    p.move(to: CGPoint(x: 13.25, y: 10.75))
+                    p.addLine(to: CGPoint(x: 13.25, y: 11.75))
+                    p.addCurve(to: CGPoint(x: 11.75, y: 13.25), control1: CGPoint(x: 13.25, y: 12.578427), control2: CGPoint(x: 12.578427, y: 13.25))
+                    p.addLine(to: CGPoint(x: 10.75, y: 13.25))
+                }, active: true, filled: false, stroke: 1.5, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.5)),
+                Part(path: Path { p in
+                    p.move(to: CGPoint(x: 5.25, y: 13.25))
+                    p.addLine(to: CGPoint(x: 4.25, y: 13.25))
+                    p.addCurve(to: CGPoint(x: 2.75, y: 11.75), control1: CGPoint(x: 3.421573, y: 13.25), control2: CGPoint(x: 2.75, y: 12.578427))
+                    p.addLine(to: CGPoint(x: 2.75, y: 10.75))
+                }, active: true, filled: false, stroke: 1.5, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.5)),
+                Part(path: Path { p in
+                    p.addRoundedRect(in: CGRect(x: 7.05, y: 5.9, width: 1.9, height: 4.2), cornerSize: CGSize(width: 0.95, height: 0.95))
+                }, active: true, filled: true, stroke: 0, opacity: 1, anchor: UnitPoint(x: 0.5, y: 0.5)),
+            ]
         case .settings:
             return [
                 Part(path: Path { p in

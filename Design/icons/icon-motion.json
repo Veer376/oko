@@ -39,5 +39,12 @@
     ]}
   }},
   "skill": {"parts": {"0": {"hover": {"angle": 12, "sx": 1.08, "sy": 1.08}}}},
-  "scrollDown": {"parts": {"1": {"hover": {"y": 2.3}}}}
+  "scrollDown": {"parts": {"1": {"hover": {"y": 2.3}}}},
+  "screenshot": {"parts": {
+    "0": {"hover": {"x": 0.65, "y": 0.65}},
+    "1": {"hover": {"x": -0.65, "y": 0.65}},
+    "2": {"hover": {"x": -0.65, "y": -0.65}},
+    "3": {"hover": {"x": 0.65, "y": -0.65}},
+    "4": {"hover": {"sy": 0.78}}
+  }}
 }

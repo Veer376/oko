@@ -32,6 +32,7 @@ const PATHS = {
   folder: '<path d="M2.75 5.5A1.5 1.5 0 0 1 4.25 4h2.2l1.4 1.5h3.9a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-7.5a1.5 1.5 0 0 1-1.5-1.5z"/><rect class="a" x="5" y="8.6" width="3.6" height="1.7" rx=".85"/>',
   window: '<rect x="2.75" y="3.25" width="10.5" height="9.5" rx="2.2"/><rect class="a" x="4.6" y="5.1" width="3.2" height="1.7" rx=".85"/>',
   image: '<rect x="2.75" y="3.25" width="10.5" height="9.5" rx="2.2"/><path d="m3.6 10.9 2.8-2.7 2.3 2.1 1.6-1.4 2.2 2"/><circle class="a" cx="10" cy="6.2" r="1.15"/>',
+  screenshot: '<path class="a l capture-corner capture-corner--tl" data-anchor="8 8" d="M5.25 2.75h-1a1.5 1.5 0 0 0-1.5 1.5v1"/><path class="a l capture-corner capture-corner--tr" data-anchor="8 8" d="M10.75 2.75h1a1.5 1.5 0 0 1 1.5 1.5v1"/><path class="a l capture-corner capture-corner--br" data-anchor="8 8" d="M13.25 10.75v1a1.5 1.5 0 0 1-1.5 1.5h-1"/><path class="a l capture-corner capture-corner--bl" data-anchor="8 8" d="M5.25 13.25h-1a1.5 1.5 0 0 1-1.5-1.5v-1"/><rect class="a capture-mark" data-anchor="8 8" x="7.05" y="5.9" width="1.9" height="4.2" rx=".95"/>',
   settings: '<path d="M2.75 5.5h10.5M2.75 10.5h10.5" opacity=".55"/><rect class="a" x="9.3" y="3.4" width="1.9" height="4.2" rx=".95"/><rect class="a" x="4.8" y="8.4" width="1.9" height="4.2" rx=".95"/>',
   hide: '<rect x="2.75" y="3.25" width="10.5" height="9.5" rx="2.2"/><rect class="a" x="9.4" y="5.3" width="1.9" height="5.4" rx=".95"/>',
   // marks

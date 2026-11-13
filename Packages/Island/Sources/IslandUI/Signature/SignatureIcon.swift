@@ -19,7 +19,7 @@ private extension EnvironmentValues {
 public struct SignatureIcon: View {
     public enum Name: String, CaseIterable {
         case thinking, terminal, search, pointer, file, tool, skill, scrollDown, mic, speak, mute, pause, stop
-        case copy, compose, send, plus, history, lock, question, folder, window, image, settings, hide, check, chevron, close
+        case copy, compose, send, plus, history, lock, question, folder, window, image, screenshot, settings, hide, check, chevron, close
         public init(toolSymbol: String) {
             switch toolSymbol {
             case "terminal": self = .terminal; case "magnifyingglass": self = .search
@@ -39,17 +39,20 @@ public struct SignatureIcon: View {
     }
     let name: Name
     let live: Bool
+    let engagedOverride: Bool?
     @State private var start = Date()
     @Environment(\.signatureControlEngaged) private var engaged
     @Environment(\.accessibilityReduceMotion) private var reduced
-    public init(_ name: Name, live: Bool = false) { self.name = name; self.live = live }
+    public init(_ name: Name, live: Bool = false, engaged: Bool? = nil) {
+        self.name = name; self.live = live; self.engagedOverride = engaged
+    }
     public var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
             let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
-            Self.frame(name, time: time, live: live, engaged: engaged, reduced: reduced)
+            Self.frame(name, time: time, live: live, engaged: engagedOverride ?? engaged, reduced: reduced)
         }.frame(width: 16, height: 16)
-            .offset(y: name == .send && engaged && !reduced ? -1.6 : 0)
-            .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: engaged)
+            .offset(y: name == .send && (engagedOverride ?? engaged) && !reduced ? -1.6 : 0)
+            .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: engagedOverride ?? engaged)
             .onChange(of: live) { _, playing in if playing { start = Date() } }
             .accessibilityHidden(true)
     }
@@ -120,9 +123,30 @@ public struct SignatureIcon: View {
         case .image: p.y = -1.2
         case .hide: p.x = 1.5
         case .settings: p.x = index == 1 ? -3.2 : 3.2
-        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close: break
+        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close, .screenshot: break
         }
         return p
+    }
+}
+
+/// Reusable identity-to-action class, kept separate from stable attachment icons.
+public struct SignatureActionIcon: View {
+    let identity: SignatureIcon.Name
+    let action: SignatureIcon.Name
+    @Environment(\.signatureControlEngaged) private var engaged
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    public init(_ identity: SignatureIcon.Name, action: SignatureIcon.Name) {
+        self.identity = identity; self.action = action
+    }
+    public var body: some View {
+        ZStack {
+            SignatureIcon(identity, engaged: false).opacity(engaged ? 0 : 1)
+                .scaleEffect(reduced || !engaged ? 1 : 0.72)
+            SignatureIcon(action, engaged: false).opacity(engaged ? 1 : 0)
+                .scaleEffect(reduced || engaged ? 1 : 0.72)
+        }
+        .frame(width: 16, height: 16).accessibilityHidden(true)
+        .animation(reduced ? nil : SignatureMotion.arrive(0.22), value: engaged)
     }
 }
 
