@@ -66,7 +66,7 @@ enum IslandActivityProjection {
                      canStop: (phase.isActive && phase != .waiting) || agent.phase.isRunning || agent.phase == .stopping || speechBusy,
                      queuedCount: agent.queuedQuestions.count,
                      diagnosticCaptureActive: captureActive, responseText: [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase) ? "" : preview,
-                     request: usesInvocationIdentity ? voice.transcript : request, work: usesInvocationIdentity ? [] : work, worked: usesInvocationIdentity ? nil : worked, canNavigate: canNavigate, greeting: greeting,
+                     request: usesInvocationIdentity ? "" : request, work: usesInvocationIdentity ? [] : work, worked: usesInvocationIdentity ? nil : worked, canNavigate: canNavigate, greeting: greeting,
                      speechFailure: usesInvocationIdentity ? nil : speechFailure, speechNote: usesInvocationIdentity ? nil : speechNote, inputStatus: inputStatus,
                      requestPrompt: usesInvocationIdentity ? nil : requestPrompt,
                      requestID: usesInvocationIdentity ? activityID : requestID,

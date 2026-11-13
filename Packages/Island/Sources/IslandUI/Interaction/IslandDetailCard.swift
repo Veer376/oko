@@ -6,7 +6,6 @@ import IslandCore
 /// never owns a second history and never interprets an old answer as a new one.
 struct IslandDetailContent: Equatable {
     var messages: [IslandMessage]
-    let liveRequestID: String?
     let promptID: String?
     let receipt: IslandMessage?
     let work: IslandWorkActivity?
@@ -17,14 +16,13 @@ struct IslandDetailContent: Equatable {
 
     init(_ snapshot: IslandActivitySnapshot) {
         messages = snapshot.messages
-        liveRequestID = snapshot.isVoiceDraft ? snapshot.requestID : nil
         // Snapshot-only fixtures and small package clients can still supply a
         // single request/answer. The application always supplies its timeline.
         if messages.isEmpty, let response = snapshot.response, !snapshot.isVoiceDraft {
             if !response.request.isEmpty { messages.append(.init(id: response.requestID, kind: .user, text: response.request)) }
             messages.append(.init(id: response.id, kind: .assistant, text: response.text, canSpeak: response.canSpeak))
         }
-        if snapshot.isVoiceDraft || (snapshot.messages.isEmpty && !snapshot.request.isEmpty && !messages.contains { $0.id == snapshot.requestID }) {
+        if !snapshot.isVoiceDraft, snapshot.messages.isEmpty, !snapshot.request.isEmpty {
             if !messages.contains(where: { $0.id == snapshot.requestID }) {
                 messages.append(.init(id: snapshot.requestID, kind: .user, text: snapshot.request))
             }
@@ -131,7 +129,7 @@ struct IslandDetailCard: View {
                     switch message.kind {
                     case .user:
                         VStack(alignment: .trailing, spacing: 4) {
-                            IslandRequestText(text: message.text, availableWidth: IslandLayout.readerWidth, live: message.id == content.liveRequestID)
+                            IslandRequestText(text: message.text, availableWidth: IslandLayout.readerWidth)
                             if let detail = message.detail {
                                 Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
                                     .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
@@ -217,20 +215,14 @@ private struct IslandMessageEntrance: ViewModifier {
     }
 }
 
-/// The exact same bubble is retained through recognition, submission and reply.
-/// It never folds or becomes a button; native text selection owns the gesture.
+/// The conversation renders submitted text. The composer owns dictation.
 struct IslandRequestText: View {
     let text: String
     var availableWidth: CGFloat = 376
-    var live = false
-    @Environment(\.accessibilityReduceMotion) private var reduced
-    @State private var previous = ""
-    @State private var stableCount = 0
-    @State private var reveal: Double = 1
     var body: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            IslandTranscriptInk(text: text, live: live, stableCount: stableCount, reveal: reduced || !live ? 1 : reveal)
+            Text(text)
                 .font(SignatureTypography.font(size: 13))
                 .foregroundStyle(IslandNotchStyle.text)
                 .lineSpacing(3).textSelection(.enabled)
@@ -242,35 +234,5 @@ struct IslandRequestText: View {
                 .frame(maxWidth: availableWidth * 0.8, alignment: .trailing)
         }.frame(width: availableWidth, alignment: .trailing)
             .accessibilityIdentifier("island.request")
-            .task(id: text) {
-                let prefix = previous.commonPrefix(with: text)
-                previous = text
-                guard live, !reduced, prefix != text else { reveal = 1; return }
-                stableCount = prefix.count; reveal = 0
-                await Task.yield()
-                guard !Task.isCancelled else { return }
-                withAnimation(SignatureMotion.arrive(0.34)) { reveal = 1 }
-            }
-    }
-}
-
-/// Colour only the incoming recognition suffix. This is still one selectable
-/// text layout, including when the recognizer corrects a partial word in place.
-private struct IslandTranscriptInk: View, Animatable {
-    let text: String
-    let live: Bool
-    let stableCount: Int
-    nonisolated var reveal: Double
-    nonisolated var animatableData: Double { get { reveal } set { reveal = newValue } }
-    var body: some View {
-        var ink = AttributedString(text.isEmpty ? " " : text)
-        if live && !text.isEmpty {
-            let split = ink.characters.index(ink.startIndex, offsetBy: min(stableCount, ink.characters.count))
-            let word = ink.characters.lastIndex(where: { $0.isWhitespace }).map { ink.characters.index(after: $0) } ?? ink.startIndex
-            ink[split...].foregroundColor = IslandNotchStyle.text.opacity(reveal)
-            ink[word...].foregroundColor = IslandNotchStyle.text.opacity(0.56)
-            ink[max(split, word)...].foregroundColor = IslandNotchStyle.text.opacity(0.56 * reveal)
-        }
-        return Text(ink)
     }
 }

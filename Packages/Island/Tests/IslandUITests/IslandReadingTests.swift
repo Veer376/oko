@@ -5,14 +5,13 @@ import XCTest
 @testable import IslandUI
 
 final class IslandDetailProjectionTests: XCTestCase {
-    func testVoiceDraftKeepsConversationAndSuppressesUnrelatedRequest() {
+    func testVoiceDraftKeepsConversationWithoutAddingAnUnsubmittedMessage() {
         let old = IslandMessage(id: "old", kind: .assistant, text: "Earlier answer", canSpeak: true)
         let snapshot = IslandActivitySnapshot(id: "capture", revision: 1, phase: .listening,
             request: "Actual recognized words", requestPrompt: .init(id: "old-access", title: "Old prompt", detail: ""),
             requestID: "capture", conversationID: "chat", messages: [old])
         let shown = IslandDetailContent(snapshot)
-        XCTAssertEqual(shown.messages.map(\.id), ["old", "capture"])
-        XCTAssertEqual(shown.messages.last?.text, "Actual recognized words")
+        XCTAssertEqual(shown.messages, [old])
         XCTAssertNil(shown.promptID)
         XCTAssertNil(shown.work)
     }

@@ -511,15 +511,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 receiveVoiceDisplay(state)
                 return
             }
-            receiveVoiceDisplay(next)
-            panelPresentation.updateVoice(next)
-            if let id = narrationPolicy.latestVoice {
-                panelComposer.updateVoiceAppend(id, display: next.transcript, finalizing: next.phase == .finalizing)
-            }
-            if next.phase == .failed || (next.phase == .idle && voiceSubmissionTask == nil) {
-                panelComposer.cancelVoiceAppend(); recordingContext.cancel(); panelPresentation.updateVoiceContext(nil)
-            }
-            refreshOverlay()
+            publishConversationVoice(next)
         }
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
             self?.receiveVoiceTranscript(text, recordingID: id)
@@ -554,7 +546,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// Exercise the production shortcut callbacks without registering global keys.
     func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
-    func testVoiceDisplay(_ display: VoiceDisplay) { receiveVoiceDisplay(display) }
+    func testVoiceDisplay(_ display: VoiceDisplay) { publishConversationVoice(display) }
     func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
     func testAgentDisplay(_ display: CodexAgentDisplay) { receiveAgentDisplay(display) }
     func testSubmitPanelDraft() { submitPanelDraft() }
@@ -636,6 +628,18 @@ final class AppCoordinator: NSObject, ObservableObject {
             Task { @MainActor [weak self] in self?.expandConversation() }
         }
         #endif
+    }
+
+    private func publishConversationVoice(_ next: VoiceDisplay) {
+        receiveVoiceDisplay(next)
+        panelPresentation.updateVoice(next)
+        if let id = narrationPolicy.latestVoice {
+            panelComposer.updateVoiceAppend(id, display: next.transcript, finalizing: next.phase == .finalizing)
+        }
+        if next.phase == .failed || (next.phase == .idle && voiceSubmissionTask == nil) {
+            panelComposer.cancelVoiceAppend(); recordingContext.cancel(); panelPresentation.updateVoiceContext(nil)
+        }
+        refreshOverlay()
     }
 
     private func receiveVoiceDisplay(_ display: VoiceDisplay) {
@@ -856,11 +860,15 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { request.context?.discard(); return }
             let attachment = await request.context?.take()
             let id = request.invocationID
+            defer {
+                if narrationPolicy.latestVoice == id {
+                    voiceSubmissionTask = nil; panelPresentation.updateVoiceContext(nil); refreshOverlay()
+                }
+            }
             guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
                   (onboarding.isReady || (onboarding.shown && onboarding.step == .keys && onboarding.questionID == id)),
                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 attachment?.discard(); panelComposer.cancelVoiceAppend(id)
-                if narrationPolicy.latestVoice == id { voiceSubmissionTask = nil }
                 return
             }
             var transferred = false
@@ -868,9 +876,6 @@ final class AppCoordinator: NSObject, ObservableObject {
                 if !transferred, let attachment {
                     if Task.isCancelled || narrationPolicy.latestVoice != id ||
                        !panelComposer.recoverVoiceContext(attachment, invocationID: id) { attachment.discard() }
-                }
-                if narrationPolicy.latestVoice == id {
-                    voiceSubmissionTask = nil; panelPresentation.updateVoiceContext(nil); refreshOverlay()
                 }
             }
             if case .composerDraft(let draftID) = request.destination {
@@ -901,6 +906,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
         }
+        refreshOverlay()
     }
 
     private func stopSpeech() {

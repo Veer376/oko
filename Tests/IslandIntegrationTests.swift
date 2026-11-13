@@ -38,7 +38,7 @@ final class IslandIntegrationTests: XCTestCase {
         XCTAssertNil(state.liveActivity)
     }
 
-    func testLiveRequestIsCompleteAndFinalizationHasNoVisibleCueOrOldForm() {
+    func testLiveDictationIsNotARequestAndFinalizationHasNoOldForm() {
         let words = String(repeating: "A long spoken request. ", count: 40)
         let form = IslandInteractionRequest(id: "old-form", title: "Access requested", detail: "Files")
         for phase in [VoicePhase.listening, .finalizing] {
@@ -47,7 +47,7 @@ final class IslandIntegrationTests: XCTestCase {
                 agent: .init(phase: .awaitingInput), speechPlaying: false, speechBusy: false,
                 preparingSubmission: false, preview: "Old answer", requestPrompt: form,
                 response: .init(id: "old-answer", requestID: "old-input", request: "Old prompt", text: "Old answer"))
-            XCTAssertEqual(snapshot.request, words)
+            XCTAssertTrue(snapshot.request.isEmpty, "Live words belong to the editor, not the timeline")
             XCTAssertNil(snapshot.response); XCTAssertNil(snapshot.requestPrompt)
             var view = IslandViewState(displayKind: .physicalNotch); view.snapshot = snapshot
             XCTAssertNil(view.headerCue)
@@ -81,7 +81,7 @@ final class IslandIntegrationTests: XCTestCase {
             voice: .init(phase: .failed, transcript: "New spoken request", warning: "Input unavailable"), voiceRelevant: true,
             agent: .init(phase: .completed), speechPlaying: false, speechBusy: false, preparingSubmission: false,
             preview: "", response: content.previousResponse)
-        XCTAssertEqual(snapshot.request, "New spoken request")
+        XCTAssertTrue(snapshot.request.isEmpty)
         XCTAssertEqual(snapshot.response?.request, "Last request")
         XCTAssertEqual(snapshot.id, "new-voice")
     }
@@ -282,7 +282,7 @@ final class IslandIntegrationTests: XCTestCase {
         XCTAssertEqual(value.id, "new-voice"); XCTAssertEqual(value.phase, .failed)
         XCTAssertTrue(value.canStop, "Existing active agent owner still needs Stop")
         XCTAssertTrue(value.work.isEmpty)
-        XCTAssertEqual(value.request, "New request")
+        XCTAssertTrue(value.request.isEmpty)
     }
     func testCompletionIsNotInventedByHistoryOrManualSpeech() async {
         let source = IslandActivitySource()

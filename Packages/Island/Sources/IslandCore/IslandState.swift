@@ -41,8 +41,7 @@ public struct IslandResponse: Equatable, Sendable, Identifiable {
     }
 }
 
-/// Read-only conversation rows. IDs come from the host's timeline; voice input
-/// uses its invocation ID both while recognizing and after submission.
+/// Read-only conversation rows. IDs come from the host's submitted timeline.
 public struct IslandMessage: Equatable, Sendable, Identifiable {
     public enum Kind: Equatable, Sendable { case user, assistant, notice, failure }
     public let id: String

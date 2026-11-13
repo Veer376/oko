@@ -229,8 +229,8 @@ final class AgentInstructionTests: XCTestCase {
         app.toggleComposerVoiceInput()
         let recording = try XCTUnwrap(voice.recordingID)
         XCTAssertNotNil(app.testPanelComposer.voiceAppend)
-        app.testPanelComposer.updateVoiceAppend(try XCTUnwrap(app.testPanelComposer.voiceAppend?.invocationID), display: "partial")
-        XCTAssertEqual(app.testPanelComposer.displayText, "Existing question\npartial")
+        app.testVoiceDisplay(.init(phase: .listening, transcript: "partial"))
+        XCTAssertEqual(app.testPanelPresentation.composerText(for: app.testPanelComposer), "Existing question\npartial")
         app.testPanelPresentation.settingsPresented = true
         let focus = app.testPanelPresentation.focusRequest
         app.toggleComposerVoiceInput() // Finish capture, even if presentation changed.
@@ -325,6 +325,31 @@ final class AgentInstructionTests: XCTestCase {
             if !visibleAtStart { app.toggleSidePanel() }
             await agent.shutdown()
         }
+    }
+
+    func testStandaloneShortcutPreviewsInEditorWithoutCreatingAMessageOrChangingTheDraft() async throws {
+        let suite = "NotchVoicePreview." + UUID().uuidString, defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let worker = InstructionWorker(), voice = InstructionVoice()
+        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
+        app.attachWindowContext = false
+        let composer = app.testPanelComposer, presentation = app.testPanelPresentation
+        composer.text = "Unsent draft"
+        app.keyDown()
+        let recording = try XCTUnwrap(voice.recordingID)
+        app.testVoiceDisplay(.init(phase: .listening, transcript: "Spoken words"))
+        XCTAssertEqual(presentation.composerText(for: composer), "Spoken words")
+        XCTAssertEqual(composer.text, "Unsent draft")
+        XCTAssertTrue(presentation.activity.messages.isEmpty)
+        XCTAssertTrue(presentation.activity.request.isEmpty)
+        XCTAssertTrue(worker.contexts.isEmpty)
+        app.keyUp()
+        app.testVoiceTranscript("Final words", recordingID: recording)
+        await settle { worker.contexts.count == 1 }
+        XCTAssertEqual(composer.text, "Unsent draft")
+        XCTAssertEqual(worker.contexts.count, 1)
+        await agent.shutdown()
     }
 
     private func settle(_ condition: @escaping @MainActor () -> Bool) async {

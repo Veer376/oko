@@ -12,7 +12,8 @@ struct IslandComposer: View {
     let actions: SidePanelActions
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var editorHeight = IslandLayout.composerMinimumHeight
-    private var commanding: Bool { menu.query(in: composer) != nil }
+    private var voiceBusy: Bool { presentation.hasVoiceInput(in: composer) }
+    private var commanding: Bool { !voiceBusy && menu.query(in: composer) != nil }
     private var matches: [SlashCommand] { menu.matches(composer: composer, presentation: presentation) }
     private var primary: SidePanelPrimaryAction? {
         if presentation.agent.phase == .stopping { return .forceStop }
@@ -32,13 +33,13 @@ struct IslandComposer: View {
             }
             HStack(alignment: .bottom, spacing: 4) {
                 ZStack(alignment: .leading) {
-                    if composer.displayText.isEmpty {
+                    if presentation.composerText(for: composer).isEmpty {
                         Text("Ask, or type / for commands")
                             .font(SignatureTypography.font(size: 13))
                             .foregroundStyle(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.3))
                             .allowsHitTesting(false)
                     }
-                    SidePanelNativeComposer(text: Binding(get: { composer.displayText }, set: { composer.text = $0 }),
+                    SidePanelNativeComposer(text: Binding(get: { presentation.composerText(for: composer) }, set: { composer.text = $0 }),
                         focusRequest: presentation.focusRequest, commandsVisible: commanding,
                         onSend: send, onMoveCommand: { menu.index = min(max(0, menu.index + $0), max(0, matches.count - 1)) },
                         onChooseCommand: chooseCommand,
@@ -49,7 +50,7 @@ struct IslandComposer: View {
                         }, onImage: { data in
                             let draft = composer.draftID
                             Task { await composer.stagePastedImage(data, draftID: draft) }
-                        }, onHeight: { editorHeight = $0 }, isEditable: composer.canEdit && !controller.state.snapshot.isVoiceDraft,
+                        }, onHeight: { editorHeight = $0 }, isEditable: composer.canEdit && !voiceBusy,
                         acceptsFocus: controller.state.presentation == .details,
                         selection: menu.selection, onSelectionChanged: { selection in
                             if menu.selection != selection { menu.selection = selection; menu.index = 0; menu.dismissed = false }
@@ -63,7 +64,7 @@ struct IslandComposer: View {
                         SignatureIcon(primary.stops ? .stop : .send).frame(width: 26, height: 26)
                     }
                     .buttonStyle(SignatureButtonStyle(primary == .forceStop ? .danger : primary.stops ? .secondary : .solid))
-                    .disabled(!primary.stops && (!composer.canSend || controller.state.snapshot.isVoiceDraft))
+                    .disabled(!primary.stops && (!composer.canSend || voiceBusy))
                     .help(primary.title).accessibilityLabel(primary.title)
                     .transition(reduced ? .identity : .scale(scale: 0.7).combined(with: .opacity))
                     .padding(.leading, 2).padding(.bottom, 1)
@@ -78,20 +79,20 @@ struct IslandComposer: View {
         .onChange(of: composer.text) { _, _ in menu.index = 0; menu.dismissed = false; synchronizeMenu() }
         .onChange(of: menu.selection) { _, _ in synchronizeMenu() }
         .onChange(of: menu.dismissed) { _, _ in synchronizeMenu() }
-        .onChange(of: composer.canEdit) { _, _ in synchronizeMenu() }
+        .onChange(of: voiceBusy) { _, _ in synchronizeMenu() }
         .onChange(of: controller.state.snapshot.conversationID) { _, _ in
             menu.selection = nil; menu.index = 0; menu.dismissed = false; synchronizeMenu()
         }
     }
-    private func synchronizeMenu() { controller.setCommandText(menu.query(in: composer) ?? "") }
+    private func synchronizeMenu() { controller.setCommandText(commanding ? menu.query(in: composer) ?? "" : "") }
     private func chooseCommand() {
-        guard !matches.isEmpty else { return }
+        guard commanding, !matches.isEmpty else { return }
         menu.run(matches[min(menu.index, matches.count - 1)], composer: composer, presentation: presentation, actions: actions)
         synchronizeMenu()
     }
     private func send() {
         if commanding { chooseCommand(); return }
-        guard composer.canSend, !controller.state.snapshot.isVoiceDraft, presentation.agent.phase != .stopping else { return }
+        guard composer.canSend, !voiceBusy, presentation.agent.phase != .stopping else { return }
         actions.onSend()
     }
 }

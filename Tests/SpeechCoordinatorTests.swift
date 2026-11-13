@@ -31,7 +31,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             app.attachWindowContext = false
             if voiceOrigin {
                 app.keyDown(); let recording = try XCTUnwrap(voice.recordingID)
-                app.keyUp(); app.testVoiceDisplay(.init()); app.testVoiceTranscript("Open my file", recordingID: recording)
+                app.keyUp(); deliverFinalTranscript("Open my file", recordingID: recording, to: app)
             } else { agent.submit("Open my file") }
             await wait { worker.started }
             worker.answerItem("progress", text: "", completed: false, phase: "commentary")
@@ -145,8 +145,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                     app.testShortcutSample(flags: pair, at: 1.3)
                     app.testShortcutSample(flags: 0, at: 1.5)
                 }
-                app.testVoiceDisplay(.init())
-                app.testVoiceTranscript("A spoken question", recordingID: recording)
+                deliverFinalTranscript("A spoken question", recordingID: recording, to: app)
                 if running {
                     await wait { worker.directions == ["A spoken question"] }
                     XCTAssertTrue(setup.provider.sessions.isEmpty, "Steered narration must await the exact echo")
@@ -229,8 +228,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.testShortcutSample(flags: pair | CGEventFlags.maskShift.rawValue, at: 3.05)
         app.testShortcutSample(flags: 0, at: 3.1)
         XCTAssertEqual(voice.presses, 1); XCTAssertEqual(voice.releases, 1)
-        app.testVoiceDisplay(.init())
-        app.testVoiceTranscript("New direction", recordingID: recording)
+        deliverFinalTranscript("New direction", recordingID: recording, to: app)
         await wait { worker.directions == ["New direction"] }
         XCTAssertEqual(worker.runs, 1); XCTAssertEqual(worker.stops, 0)
         app.stopAnswer(); await agent.shutdown()
@@ -266,8 +264,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                     app.testVoiceDisplay(.init(phase: .finalizing))
                 }
                 if mode == "handoff" {
-                    app.testVoiceDisplay(.init())
-                    app.testVoiceTranscript("Pending input must be cancelled", recordingID: try XCTUnwrap(recording))
+                    deliverFinalTranscript("Pending input must be cancelled", recordingID: try XCTUnwrap(recording), to: app)
                 }
             }
             let releases = voice.releases
@@ -390,13 +387,12 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.testShortcutSample(flags: pair, at: 1.28)
         let first = try XCTUnwrap(voice.recordingID)
         app.testShortcutSample(flags: 0, at: 1.3)
-        app.testVoiceDisplay(.init())
-        app.testVoiceTranscript("First question", recordingID: first)
+        deliverFinalTranscript("First question", recordingID: first, to: app)
         await wait { worker.started && setup.provider.sessions.count == 1 }
         worker.answerItem("old", text: "An earlier answer.", completed: false)
         worker.answerDelta("old", text: "An earlier answer. ")
         await wait { setup.provider.sessions[0].messages.count == 1 }
-        await setup.provider.sessions[0].emitAudio()
+        await (try XCTUnwrap(setup.provider.sessions.first)).emitAudio()
 
         app.testVoiceDisplay(.init(phase: .listening))
         app.testShortcutSample(flags: pair, at: 2)
@@ -406,8 +402,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         let second = try XCTUnwrap(voice.recordingID)
         worker.answerDelta("old", text: " Still answering the old request.")
         app.testShortcutSample(flags: 0, at: 2.3)
-        app.testVoiceDisplay(.init())
-        app.testVoiceTranscript("New direction", recordingID: second)
+        deliverFinalTranscript("New direction", recordingID: second, to: app)
         await wait { worker.directions == ["New direction"] && agent.timeline.items.last(where: { $0.kind == .user })?.status == "completed" }
         worker.answerDelta("old", text: " More old output after acknowledgement.")
         XCTAssertEqual(setup.provider.sessions.count, 1, "Acknowledgement must not restart speech")
@@ -466,8 +461,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
         let recording = try XCTUnwrap(voice.recordingID)
         worker.complete("Old final"); await wait { agent.display.phase == .completed }
-        app.keyUp(); app.testVoiceDisplay(.init())
-        app.testVoiceTranscript("New question", recordingID: recording)
+        app.keyUp(); deliverFinalTranscript("New question", recordingID: recording, to: app)
         await wait { worker.runs == 2 && setup.provider.sessions.count == 1 }
         XCTAssertEqual(agent.conversationID, conversation)
         XCTAssertTrue(worker.directions.isEmpty); XCTAssertEqual(worker.stops, 0)
@@ -483,8 +477,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             agent.submit("Original"); await wait { worker.started }
             app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
             let recording = try XCTUnwrap(voice.recordingID)
-            app.keyUp(); app.testVoiceDisplay(.init())
-            app.testVoiceTranscript("New direction", recordingID: recording)
+            app.keyUp(); deliverFinalTranscript("New direction", recordingID: recording, to: app)
             await wait { worker.directions.count == 1 }
             worker.answerDelta("old", text: "Earlier response after acknowledgement.")
             if stop { app.stopAnswer() } else { worker.complete("Earlier response.") }
@@ -504,8 +497,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         app.attachWindowContext = false
         app.keyDown()
         let recording = try XCTUnwrap(voice.recordingID)
-        app.keyUp(); app.testVoiceDisplay(.init())
-        app.testVoiceTranscript("Pending request", recordingID: recording)
+        app.keyUp(); deliverFinalTranscript("Pending request", recordingID: recording, to: app)
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
         app.testShortcutSample(flags: pair, at: 1)
@@ -527,8 +519,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         worker.answerItem("old", text: "Old final.", completed: true)
         app.keyDown()
         let recording = try XCTUnwrap(voice.recordingID)
-        app.keyUp(); app.testVoiceDisplay(.init())
-        app.testVoiceTranscript("Direction", recordingID: recording)
+        app.keyUp(); deliverFinalTranscript("Direction", recordingID: recording, to: app)
         await wait { worker.directions.count == 1 }
         worker.echoDirection()
         worker.answerItem("first", text: "First updated answer.", completed: true)
@@ -885,6 +876,13 @@ final class SpeechCoordinatorTests: XCTestCase {
             onFinished: { setup.finished += 1 }
         )
         return setup
+    }
+
+    private func deliverFinalTranscript(_ text: String, recordingID: UUID, to app: AppCoordinator) {
+        // The recorder publishes ready before its callback. Idle means the
+        // capture was cancelled or retired and releases the recording binding.
+        app.testVoiceDisplay(.init(phase: .ready, transcript: text))
+        app.testVoiceTranscript(text, recordingID: recordingID)
     }
 
     private func wait(_ condition: @escaping @MainActor () -> Bool,

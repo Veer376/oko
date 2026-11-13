@@ -24,12 +24,8 @@ struct SidePanelView: View {
     @State private var editorFocused = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var commands: [SlashCommand] { commandsDismissed || !composer.canEdit ? [] : SlashCommand.token(in: composer.text, selection: composerSelection).map { SlashCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices, chats: presentation.timeline.chats) } ?? [] }
-    private var transientVoice: Bool {
-        if composer.voiceAppend != nil { return true }
-        guard case .voice = presentation.contentFocus else { return false }
-        return [.preparing, .listening, .finalizing].contains(presentation.voice.phase)
-    }
+    private var commands: [SlashCommand] { commandsDismissed || transientVoice || !composer.canEdit ? [] : SlashCommand.token(in: composer.text, selection: composerSelection).map { SlashCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices, chats: presentation.timeline.chats) } ?? [] }
+    private var transientVoice: Bool { presentation.hasVoiceInput(in: composer) }
     private var plainTurn: CodexTurnInfo? {
         guard let turn = presentation.timeline.turns.last,
               !SidePanelActivity.hasActivity(presentation.timeline.items.filter { $0.turnID == turn.id }),
@@ -323,7 +319,7 @@ struct SidePanelView: View {
         let commandHeight = min(SidePanelTokens.commandMenuMaximumHeight, max(40, availableHeight - editorHeight - 200))
         let detailLimit = min(160, max(0, availableHeight - editorHeight - 220))
         let outerHeight = editorHeight + 54 + (hasComposerDetails ? min(detailLimit, max(1, detailsHeight)) + 8 : 0)
-        let voiceBusy = composer.voiceAppend != nil || transientVoice
+        let voiceBusy = transientVoice
         let capturing = presentation.voice.microphoneActive
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
@@ -338,19 +334,19 @@ struct SidePanelView: View {
                     .scrollBounceBehavior(.basedOnSize)
                 }
                 ZStack(alignment: .topLeading) {
-                    if composer.displayText.isEmpty {
+                    if presentation.composerText(for: composer).isEmpty {
                         Text(voiceBusy ? (presentation.voice.title.isEmpty ? "" : presentation.voice.title + "…") : active ? "Steer the turn. Type / for actions." : "Message \(AppBrand.displayName)")
                             .font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.faint))
                             .padding(.top, 7).allowsHitTesting(false)
                     }
-                    SidePanelNativeComposer(text: Binding(get: { composer.displayText }, set: { composer.text = $0 }),
+                    SidePanelNativeComposer(text: Binding(get: { presentation.composerText(for: composer) }, set: { composer.text = $0 }),
                         focusRequest: presentation.focusRequest, commandsVisible: !commands.isEmpty, onSend: send,
                         onMoveCommand: { delta in commandIndex = (commandIndex + delta + commands.count) % max(1, commands.count) },
                         onChooseCommand: chooseCommand, onDismissCommands: { commandsDismissed = true },
                         onFiles: stageFiles, onImage: { data in
                             let draftID = composer.draftID
                             Task { await composer.stagePastedImage(data, draftID: draftID) }
-                        }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit,
+                        }, onHeight: { composerHeight = $0 }, isEditable: composer.canEdit && !voiceBusy,
                         acceptsFocus: !presentation.settingsPresented, onFocusChanged: { editorFocused = $0 },
                         selection: composerSelection, onSelectionChanged: { value in
                             if composerSelection != value { composerSelection = value; commandIndex = 0; commandsDismissed = false }
@@ -467,7 +463,7 @@ struct SidePanelView: View {
         }
     }
     private func send() {
-        guard composer.canSend else { return }
+        guard composer.canSend, !transientVoice else { return }
         actions.onSend()
         presentation.focusRequest = UUID()
     }

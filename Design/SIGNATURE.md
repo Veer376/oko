@@ -100,8 +100,8 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | --- | --- | --- | --- | --- |
 | New conversation | idle | bare | greeting, composer | mark, greeting, empty draft |
 | Rest | idle | bare | the conversation so far, composer | the conversation so far |
-| Mic opening | loading | eyes + spinner | empty live bubble | composer in voice mode |
-| Listening | listening | eyes + input level | words as recognised | words arrive in the draft |
+| Mic opening | loading | eyes + spinner | composer in voice mode | composer in voice mode |
+| Listening | listening | eyes + input level | live words in the composer | live words in the composer |
 | Sending | loading | eyes + spinner | the request | request, "Working" |
 | Working | working | eyes + tool mark | the request | request, "Working · 3s" |
 | Using a tool | working + gesture | eyes + the tool's icon, live | request, current tool and target | request, the full list of steps |
@@ -119,7 +119,7 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | Draft | idle | bare | draft in the notch composer; Send appears | Send appears with the first character |
 | Attachments | idle | bare | — | capsules; Send disabled while context prepares |
 | Commands | idle | bare | the thread's room becomes the command list | glass menu above the composer |
-| Dictating | listening | eyes + input level | words | waveform; writes to the draft, does not send |
+| Dictating | listening | eyes + input level | words in the composer | waveform; writes to the draft, does not send |
 
 Rules that hold across the map:
 

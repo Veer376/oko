@@ -102,6 +102,17 @@ final class SidePanelPresentation: ObservableObject {
            voice.phase == .failed || voice.phase == .ready { return }
         if voice != display { voice = display }
     }
+    func hasVoiceInput(in composer: ComposerModel) -> Bool {
+        if composer.voiceAppend != nil { return true }
+        guard case .voice = contentFocus else { return false }
+        return activity.isVoiceDraft || [.preparing, .listening, .finalizing].contains(voice.phase)
+    }
+    func composerText(for composer: ComposerModel) -> String {
+        // A bound draft previews its existing text and dictation together.
+        // A standalone shortcut only previews what it will actually submit.
+        if composer.voiceAppend != nil { return composer.displayText }
+        return hasVoiceInput(in: composer) ? voice.transcript : composer.text
+    }
     func updatePlaying(messageID: String?, warning: String? = nil) { playingMessageID = messageID; speechWarning = warning }
     func updateSkills(_ skills: [CodexSkill], error: String?) { availableSkills = skills; skillsError = error }
     func markdown(for item: CodexTimelineItem) -> MarkdownContent {
