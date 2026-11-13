@@ -1,0 +1,118 @@
+# Quick composer insert
+
+**Status:** design decided on 13 November 2026. Nothing here is implemented. Open items are listed at the end and are not decisions.
+
+## Goal
+
+You invoke Oko on an email or message composer and say "write me an email". The draft goes straight into that composer, and Oko shows Refine, Undo and Copy. It must feel fast and never put text in the wrong place.
+
+This is the "Write this" promise in [LAUNCH_CHECKLIST.md](../../LAUNCH_CHECKLIST.md).
+
+## V1: what we build
+
+### The contract with the agent
+
+The agent ends its reply with a fenced block:
+
+````
+```oko insert_here replace=all
+Hi Priya,
+Thanks for the notes…
+```
+````
+
+- The fence language is `oko`. The action name follows it. Options sit on the same line.
+- The body is the raw text to insert. It is not quoted or escaped.
+- `replace=all` is the only option. Without it, the host replaces the selection if there was one at invocation, and otherwise inserts at the cursor.
+- The agent supplies only the text. There is no target argument.
+- The action is fire-and-forget. The agent gets no result in that turn.
+- The agent's spoken or written words stay neutral ("Here's a draft"). It must not claim the text was inserted.
+
+### What the host does
+
+- **Owns the target.** The target is the composer the user invoked Oko on. The host keeps a live handle to it for the turn. Today the capture stores only a description (role, label, ancestors); see [WindowContext.swift](../../Sources/Context/WindowContext.swift).
+- **Offers the action only when it applies.** The per-turn instructions tell the agent about `insert_here` only when a composer was captured.
+- **Checks at the moment of insertion, not at capture:**
+  1. The composer still exists.
+  2. It still matches the captured description and is editable.
+  3. The selection or text is unchanged since capture.
+- **Refuses safely.** If a check fails, nothing is inserted. The host shows the draft with a Copy button.
+- **Runs a block once.** A block runs live, when it closes, from the final message of the current turn. It never runs from history. Only the first `insert_here` in a turn runs.
+- **Hides the block** from the timeline and from speech as soon as the fence opens.
+- **Reports the outcome itself** ("Inserted in Gmail" or "Couldn't insert").
+- **Feeds a receipt into the next turn** so Refine and Undo know what was inserted and where.
+- **Refuses password fields.**
+
+### Buttons
+
+- Refine, Undo and Copy appear in the notch.
+- The agent sends them as an `oko actions` block whose body is a small JSON list.
+- Refine sends words to the agent as if the user had said them. A Refine turn has no fresh capture, so it reuses the target from the previous receipt, with the same three checks.
+- Undo is run by the host, with no model step.
+- Copy puts the text on the clipboard.
+
+### Code layout
+
+Three pieces in one folder, owned by the Swift host:
+
+1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The timeline and speech both use it to hide blocks.
+2. **One handler per kind.** Each validates its block and runs it. A new kind is one new handler.
+3. **Target store.** Holds the live composer handle, runs the checks and produces the receipt.
+
+Unknown kinds are ignored, so kinds can be added one at a time.
+
+## How we got here
+
+### Three ways to give the agent an action
+
+| Channel | Use when | Decision |
+|---|---|---|
+| Inline block | The host already holds the target and the outcome does not change the reply | Used for `insert_here` and buttons |
+| CUA API inside the script tool | The agent must look, act and look again | Kept for driving apps; `app.typeText` stays there |
+| Direct tool | A single action whose result the agent must read | Not built. It costs the same round trip as a script call and does less |
+
+The question that picks the channel: does the agent need to see the result before it decides what to do next?
+
+### Where the text goes
+
+We compared typing into whatever composer is active, capturing the composer at invocation and checking before insertion, and executing blindly and reporting failure to the agent. We chose the captured composer with checks at insertion. Because the host holds the target, the agent cannot aim wrong, which is what makes fire-and-forget sound.
+
+### Choices we rejected, and why
+
+- **A JSON string payload.** Emails contain quotes and line breaks, and escaping them is where models slip.
+- **A bare fence name or `json`.** The agent also shows real code and real JSON. A dedicated `oko` tag lets the host hide the block before the body streams.
+- **A script form** such as `const result = insert_text(text); if (!result) …`. In fire-and-forget the agent never sees `result`, so that logic cannot run. Fallback is the host's job, and real logic belongs in the CUA script tool.
+- **Call syntax** such as `insert_here(replace=all)`. Parentheses invite putting the text inside them, which brings back escaping, and they suggest a return value.
+- **The names `input_text`, `input_here`, `input_there`, `write_there`.** "Here" says the target is where the user was. `input_text` reads as general typing and collides with CUA's `typeText`. "Insert" already means "replace the selection, or add at the cursor" on macOS.
+- **An option named `target: "selected_text" | "all"`.** It is the same as `replace=all` with an implicit default. The word "target" is reserved for *which field* in V2.
+- **Always replacing the whole field.** It can destroy formatting and text the user did not ask to change, and it makes Undo larger.
+
+### The wrong-composer case
+
+The agent could run CUA tools for a while and then emit `insert_here` meaning a field it found itself. The three checks prove the captured composer still exists, not that the agent meant it. We considered three defences:
+
+- **A host rule:** if any CUA call ran in the turn, show an Insert button and do not auto-insert. Dropped. It also blocks the legitimate "look this up, then write it here", and a bare Insert button in the notch does not say where the text will go.
+- **The agent echoes the composer's signature.** Rejected. The agent has only one signature in context, so echoing it proves nothing about intent, and a miscopied signature would refuse a correct insert.
+- **A short host-issued `target_id`.** Deferred to V2.
+
+We accept the rare case in V1. A clear description and the composer context should prevent it, and the damage is small: the text lands in the invoked composer, is never sent, the host says where it went, and Undo removes it.
+
+### Visuals
+
+HeyClicky's drawing program is for marks on the user's screen timed to speech. Buttons, text, code and charts live in Oko's own surface, which is a different job. Text and code are already the assistant's normal reply. So V1 adds only the `actions` block. Charts, cards, on-screen marks, HTML and video are parked.
+
+## V2: experiments, one at a time
+
+- **`target_id`.** The host issues a short id per captured field and the agent passes it back. Try it when a turn can have more than one possible field, or if logs show the wrong-composer case happening.
+- **In-app controls.** Float the same buttons beside the composer instead of in the notch. The work is following window moves, scrolling, spaces and focus without taking focus.
+- **Walk-away insertion in web composers.** Insert after the user has moved to another window.
+
+## Open, not decided
+
+- **How the text physically gets in, per app.** Measured for TextEdit, a Chrome test page and Gmail in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md); Notes, Mail and WhatsApp are unmeasured. The build order is in [PLAN.md](PLAN.md).
+- **The Undo rule.** Proposed: the host stores the text it replaced and restores it only if the inserted text is still there unchanged; otherwise Undo is disabled.
+- **Plain text or rich text.** V1 was proposed as plain text only; this is still being discussed.
+
+## Separate track
+
+Foreground delivery, desktop coordinates, browser control and whether the driver's own script tool replaces Oko's wrapper are CUA decisions and are not part of this design.

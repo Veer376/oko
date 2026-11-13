@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OKO composer insertion fixture</title>
+<style>
+  body { max-width: 1100px; margin: 24px auto; padding: 0 20px; font: 16px system-ui; }
+  section { margin: 22px 0; border: 1px solid #aab; padding: 14px; border-radius: 8px; }
+  label { display: block; font-weight: 650; margin-bottom: 8px; }
+  input, textarea, [contenteditable] { box-sizing: border-box; width: 100%; font: 18px system-ui;
+    border: 1px solid #667; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  textarea, [contenteditable] { height: 230px; overflow: auto; }
+  output { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px ui-monospace, monospace;
+    padding: 10px; background: #eef2f6; color: #111; }
+</style>
+<h1>OKO composer insertion fixture</h1>
+<p>Local only. No forms, submission, links, network requests or storage.</p>
+<section>
+  <label for="oko-input">OKO fixture input</label>
+  <input id="oko-input" aria-label="OKO fixture input" autocomplete="off">
+  <output id="oko-input-status" aria-label="OKO fixture input status"></output>
+</section>
+<section>
+  <label for="oko-textarea">OKO fixture textarea</label>
+  <textarea id="oko-textarea" aria-label="OKO fixture textarea" spellcheck="false"></textarea>
+  <output id="oko-textarea-status" aria-label="OKO fixture textarea status"></output>
+</section>
+<section>
+  <label id="oko-editable-label">OKO fixture contenteditable</label>
+  <div id="oko-editable" role="textbox" aria-label="OKO fixture contenteditable"
+       aria-multiline="true" contenteditable="true" spellcheck="false"></div>
+  <output id="oko-editable-status" aria-label="OKO fixture contenteditable status"></output>
+</section>
+<script>
+  'use strict';
+  for (const id of ['oko-input', 'oko-textarea', 'oko-editable']) {
+    const field = document.getElementById(id);
+    const status = document.getElementById(`${id}-status`);
+    const counts = { beforeinput: 0, input: 0, keydown: 0, paste: 0 };
+    const read = () => field.isContentEditable ? field.innerText : field.value;
+    let model = '';
+    const render = () => {
+      status.textContent = `${id} events=${JSON.stringify(counts)}\nDOM=${JSON.stringify(read())}\nMODEL=${JSON.stringify(model)}`;
+    };
+    for (const name of Object.keys(counts)) {
+      field.addEventListener(name, event => {
+        ++counts[name];
+        if (name === 'input') model = read();
+        // A keyboard newline must never be delivered by this evaluation.
+        if (name === 'keydown' && event.key === 'Enter') event.preventDefault();
+        queueMicrotask(render);
+      });
+    }
+    // DOM and application model stay separate: AX mutation may update only one.
+    setInterval(render, 100);
+    render();
+  }
+</script>
+</html>
