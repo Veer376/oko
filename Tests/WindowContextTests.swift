@@ -180,7 +180,7 @@ final class WindowContextTests: XCTestCase {
     private func contents(_ root: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
     }
-    func testCanonicalPacketAgreesWithWireSavedEvidenceAndUsesWindowImagePath() async throws {
+    func testCanonicalPacketAgreesWithPreviewAndAttachesTheSavedWindowImage() async throws {
         let root = try directory(), store = AttachmentStore(root: root)
         let attachment = try await store.stageContext(invocationSource(), invokedAt: Date(timeIntervalSince1970: 20), capturer: FixedInvocationCapture())
         let packet = try XCTUnwrap(attachment.context)
@@ -188,7 +188,8 @@ final class WindowContextTests: XCTestCase {
         XCTAssertEqual(saved, packet.json)
         XCTAssertEqual(try JSONDecoder().decode(CodexJSON.self, from: Data(packet.prettyJSON.utf8)), saved)
         let wire = CodexAttachment.inputItems([attachment])
-        XCTAssertEqual(wire.count, 1); XCTAssertEqual(wire[0]["type"].string, "text")
+        XCTAssertEqual(wire.map { $0["type"].string }, ["text", "localImage"])
+        XCTAssertEqual(wire.last?["path"].string, packet.screenshotPath)
         let text = try XCTUnwrap(wire[0]["text"].string)
         let metadata = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(CodexAttachment.metadataPrefix.count).utf8))
         XCTAssertEqual(metadata.array[0]["context"], saved)
@@ -517,6 +518,7 @@ final class WindowContextTests: XCTestCase {
         XCTAssertEqual(restoredLegacy.context?.focusedField?.selection.text, "selection")
         let item: CodexJSON = .object(["id": .string("context-message"), "type": .string("userMessage"), "content": .array(CodexAttachment.inputItems([attachment]))])
         let row = try XCTUnwrap(CodexTimelineProjection.item(item, turnID: "context-turn"))
+        XCTAssertEqual(row.attachments.map(\.id), [attachment.id], "The localImage echo must not add a second chip to the context bundle")
         XCTAssertEqual(row.attachments.first?.context?.json, attachment.context?.json)
         await store.discard(attachment.id)
     }
@@ -586,6 +588,7 @@ final class WindowContextTests: XCTestCase {
         XCTAssertEqual(current.context?.axStatus, "captureFailed")
         XCTAssertEqual(current.context?.source?.processID, 2)
         XCTAssertNil(current.context?.focusedField)
+        XCTAssertEqual(CodexAttachment.inputItems([current]).map { $0["type"].string }, ["text"])
         await settle { !FileManager.default.fileExists(atPath: oldPath) }
         let submission = try XCTUnwrap(model.takeSubmission())
         submission.attachments.forEach { $0.retainForHistory() }
@@ -606,6 +609,7 @@ final class WindowContextTests: XCTestCase {
         let attachment = try XCTUnwrap(submission.attachments.first)
         XCTAssertEqual(attachment.attachment.context?.axStatus, "permissionDenied")
         XCTAssertNotNil(attachment.attachment.context?.screenshotPath)
+        XCTAssertEqual(CodexAttachment.inputItems([attachment.attachment]).last?["type"].string, "localImage")
         XCTAssertTrue(FileManager.default.fileExists(atPath: attachment.attachment.path))
         attachment.discard(); await settle { self.contents(root).isEmpty }
     }

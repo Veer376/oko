@@ -87,6 +87,7 @@ actor AttachmentStore: AttachmentStoring {
             var packet = capture.packet
             packet.snapshotPath = path.path
             packet.nodesPath = path.deletingLastPathComponent().appendingPathComponent("nodes.json").path
+            packet.screenshotPath = nil
             if let image = capture.image {
                 let imageURL = path.deletingLastPathComponent().appendingPathComponent("window.png")
                 try image.png.write(to: imageURL, options: .atomic)

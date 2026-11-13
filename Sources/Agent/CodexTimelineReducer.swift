@@ -23,6 +23,8 @@ enum CodexTimelineProjection {
                 }
                 guard let text = input["text"].string else {
                     if input["type"].string == "localImage", let path = input["path"].string {
+                        // A context preview already owns this image and its metadata.
+                        if pairedScene == nil, row.attachments.contains(where: { $0.context?.capturedScreenshot?.path == path }) { continue }
                         let label = pairedScene.map { metadata in
                             ["Window", metadata["application"].string, metadata["windowTitle"].string, metadata["capturedAt"].string]
                                 .compactMap { $0 }.joined(separator: " · ")

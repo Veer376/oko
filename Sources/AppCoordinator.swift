@@ -189,7 +189,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var attachWindowContext = AppCoordinator.preferences.object(forKey: "attachWindowContext") as? Bool ?? true {
         didSet { AppCoordinator.preferences.set(attachWindowContext, forKey: "attachWindowContext") }
     }
-    @Published private(set) var sceneContextMessage = "Focused-field context attaches to voice requests; screenshots are saved as paths."
+    @Published private(set) var sceneContextMessage = ""
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
     private let recordingContext = RecordingContextBinding()

@@ -26,7 +26,7 @@ Markdown supports native selection and copying messages/code. Error text also re
 
 ## Inputs, voice and ownership
 
-Opening a composer captures nothing. `/context` explicitly captures focused-field evidence plus artifact paths; `/screenshot` captures image pixels before Send. Compact thumbnail/file chips expand to show source, capture time, the exact image and Refresh/Remove/full-preview controls. Typed Send uses those displayed inputs without recapturing. Follow-ups and hide/reopen do not automatically reuse or create screenshots.
+Opening a composer captures nothing. `/context` stages focused-field evidence plus an available window screenshot; `/screenshot` stages a separate screenshot before Send. Compact thumbnail/file chips expand to show source, capture time, the exact image and Refresh/Remove/full-preview controls. Typed Send uses those displayed inputs without recapturing. Follow-ups and hide/reopen do not automatically reuse or create screenshots.
 
 Each voice invocation selects its external window at shortcut press before presentation changes. Capture remains asynchronous and independent of microphone startup. If the right-panel composer was open at press, its draft is bound to that recording: existing typed text remains and live transcription appears on the next line with listening/finalizing state. Text mutation is disabled during the invocation.
 
@@ -102,4 +102,4 @@ Computer use now uses the separate MCP helper. Foreground activation is part of 
 
 ## Invocation context (21 October 2026)
 
-`/context` attaches focused-field/selection evidence plus saved artifact paths; its preview shows the same JSON supplied to the agent. `/screenshot` attaches explicit window image pixels. Automatic voice context uses the semantic attachment and appears during acquisition/recording and in accepted request history. Opening the composer captures nothing. See [WINDOW_CONTEXT.md](WINDOW_CONTEXT.md) for limits, permissions and ownership.
+`/context` and automatic voice context send the previewed field/selection JSON and window image pixels when available. The image uses the same native input as `/screenshot`; history keeps one chip for the context bundle. Opening the composer captures nothing. See [WINDOW_CONTEXT.md](WINDOW_CONTEXT.md) for limits, permissions and ownership.

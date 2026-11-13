@@ -90,13 +90,13 @@ Native Computer Use source now lives in [`ComputerUse/`](ComputerUse/README.md) 
 
 ## Invocation context
 
-Voice context and `/context` attach bounded focused-field/selection evidence and a saved screenshot path. Source identity is selected before presentation; focus and image acquisition times are independent and explicit. `/screenshot` attaches actual image pixels. Context is historical evidence, not an editing handle; existing computer-use tools acquire fresh action references. See [the context contract](docs/WINDOW_CONTEXT.md) and [explicit screenshot behavior](docs/SCENE_CAPTURE.md). Signed slash-command capture passed for a native text-view fixture and Chrome New Tab, including selected Unicode text. Electron, broader editor/shortcut coverage and editing compatibility remain unverified.
+Voice context and `/context` send bounded focused-field/selection evidence and the captured window image to Codex on submission. Source identity is selected before presentation; field and image acquisition are independent. `/screenshot` attaches just the window image and its source metadata. Context is historical evidence; existing computer-use tools acquire fresh action references. See [the context contract](docs/WINDOW_CONTEXT.md) and [explicit screenshot behavior](docs/SCENE_CAPTURE.md). Signed capture previously passed for a native text-view fixture and Chrome New Tab. That capture check predates direct image delivery for `/context`.
 
 See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).
 
 ## Draft and conversation ownership
 
-Opening the panel captures nothing. `/context` attaches bounded invocation evidence and artifact paths; `/screenshot` attaches actual image pixels. File pickers, paste and drop stage immutable copies. Skills apply to the next accepted input only. History, attachments, tool details, previews and native text input remain in the same conversation.
+Opening the panel captures nothing. `/context` stages invocation evidence and the available window image; `/screenshot` stages the image alone with its source metadata. File pickers, paste and drop stage immutable copies. Skills apply to the next accepted input only. History, attachments, tool details, previews and native text input remain in the same conversation.
 
 Voice binds the visible conversation draft at shortcut press. When Settings is open, the hidden draft is preserved and voice submits separately. Later presentation changes cannot redirect that recording. Silence, failure or cancellation preserves the bound draft. Hiding presentation never cancels speech/work; explicit Stop does.
 

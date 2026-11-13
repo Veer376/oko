@@ -213,7 +213,8 @@ struct SettingsView: View {
                     Toggle("Window context", isOn: $coordinator.attachWindowContext)
                         .labelsHidden().toggleStyle(.switch).controlSize(.small)
                 }
-                note(coordinator.sceneContextMessage)
+                note("When enabled, voice requests send the captured window screenshot and available focused-field context to Codex.")
+                if !coordinator.sceneContextMessage.isEmpty { note(coordinator.sceneContextMessage) }
             }
             settingsGroup("\(AppBrand.displayName) permissions", symbol: "checkmark.shield") {
                 permissionRow("Microphone", status: permissions.microphone, action: openMicrophoneSettings)

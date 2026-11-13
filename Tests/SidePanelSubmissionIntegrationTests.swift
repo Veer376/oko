@@ -117,11 +117,17 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
                 application: "External fixture", windowID: window, title: title, bounds: .init(x: 0, y: 0, width: 100, height: 100))
             return .init(target: .success(target), capturer: IntegrationWindowCapturer(png: png), store: sceneStore)
         }
-        let explicit = capture("Explicit draft window", window: 12), voice = capture("Voice window", window: 13)
+        let explicit = capture("Explicit draft window", window: 12)
+        let source = WindowContextSource(application: "External fixture", bundleID: "fixture.external", processID: 42, launchedAt: Date())
+        let capturer = IntegrationContextCapturer(png: png)
+        await composer.stageContext(source, capturer: capturer)
+        let draftContext = try XCTUnwrap(composer.attachments.last)
+        let voice = InvocationContextLease(source: source, store: composer.contextStore, capturer: capturer)
         composer.setScene(explicit)
         await wait { !composer.isPreparing }
         let shownExplicit = try XCTUnwrap(composer.context)
-        let shownVoice = await voice.resolve()
+        let captured = await voice.take()
+        let voiceContext = try XCTUnwrap(captured)
         let suite = "SidePanelVoiceIntegration." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -132,9 +138,8 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         composer.updateVoiceAppend(invocation, display: "Partial")
         var submitted: UUID?
         _ = await composer.finishVoiceAppend(invocation, text: "Final spoken request") { frozen in
-            submitted = session.submit(frozen.text, scene: voice, attachments: frozen.attachments, preview: shownVoice,
-                skills: frozen.skills, additionalScenes: [frozen.scene].compactMap { $0 } + frozen.additionalScenes,
-                additionalPreviews: [shownExplicit], origin: .voice(invocation))
+            submitted = session.submit(frozen.text, scene: frozen.scene, attachments: frozen.attachments + [voiceContext],
+                preview: shownExplicit, skills: frozen.skills, additionalScenes: frozen.additionalScenes, origin: .voice(invocation))
         }
         XCTAssertNotNil(submitted)
         XCTAssertTrue(composer.text.isEmpty); XCTAssertNil(composer.voiceAppend)
@@ -144,21 +149,16 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         let wire = try JSONDecoder().decode(CodexJSON.self, from: Data(session.display.answer.utf8)).array
         XCTAssertEqual(wire.first?["text"].string, "inspect-input\nFinal spoken request")
         XCTAssertEqual(wire.first { $0["type"].string == "skill" }, skill.input)
-        guard case .captured(let voiceSnapshot) = shownVoice,
-              case .captured(let explicitSnapshot) = shownExplicit else { return XCTFail("Expected independent captures") }
+        guard case .captured(let explicitSnapshot) = shownExplicit else { return XCTFail("Expected a captured draft screenshot") }
+        let draftScreenshot = try XCTUnwrap(draftContext.context?.screenshotPath)
+        let voiceScreenshot = try XCTUnwrap(voiceContext.attachment.context?.screenshotPath)
+        XCTAssertNotEqual(draftScreenshot, voiceScreenshot)
         let paths = wire.filter { $0["type"].string == "localImage" }.compactMap { $0["path"].string }
-        XCTAssertEqual(paths, [shownAttachment.path, voiceSnapshot.imagePath, explicitSnapshot.imagePath])
-        let metadata = wire.enumerated().filter { $0.element["text"].string?.hasPrefix("Captured window context metadata:") == true }
-        XCTAssertEqual(metadata.count, 2)
-        for (offset, item) in metadata {
-            let raw = try XCTUnwrap(item["text"].string?.components(separatedBy: "\n").last)
-            let scene = try JSONDecoder().decode(CodexJSON.self, from: Data(raw.utf8))
-            let expected = scene["windowTitle"].string == "Voice window" ? voiceSnapshot.imagePath : explicitSnapshot.imagePath
-            XCTAssertEqual(wire[offset + 1]["path"].string, expected, "Each source metadata block labels its exact following image")
-        }
+        XCTAssertEqual(paths, [shownAttachment.path, draftScreenshot, voiceScreenshot, explicitSnapshot.imagePath])
+        for screenshot in [draftScreenshot, voiceScreenshot] { XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: screenshot)), png) }
         let user = try XCTUnwrap(session.timeline.items.first { $0.kind == .user })
-        XCTAssertEqual(user.origin, .voice(invocation)); XCTAssertEqual(user.scenes, [shownVoice, shownExplicit])
-        XCTAssertEqual(user.skills, [skill]); XCTAssertEqual(user.attachments, [shownAttachment])
+        XCTAssertEqual(user.origin, .voice(invocation)); XCTAssertEqual(user.scenes, [shownExplicit])
+        XCTAssertEqual(user.skills, [skill]); XCTAssertEqual(user.attachments, [shownAttachment, draftContext, voiceContext.attachment])
         await session.shutdown()
         for path in paths { XCTAssertTrue(FileManager.default.fileExists(atPath: path), "Accepted immutable assets remain available for history") }
     }
@@ -211,5 +211,13 @@ private struct IntegrationWindowCapturer: WindowScreenshotCapturing {
     let png: Data
     func capture(_ target: SceneTarget) async throws -> SceneImage {
         SceneImage(png: png, width: 1, height: 1, capturedAt: Date())
+    }
+}
+
+private struct IntegrationContextCapturer: WindowContextCapturing {
+    let png: Data
+    func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
+        .init(packet: .init(source: source, invokedAt: invokedAt),
+              image: .init(png: png, width: 1, height: 1, capturedAt: invokedAt))
     }
 }

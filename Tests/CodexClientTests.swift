@@ -239,14 +239,22 @@ final class CodexClientTests: XCTestCase {
         _ = try? FileManager.default.removeItem(at: config.home.deletingLastPathComponent())
     }
 
-    func testNonVisionNativeModelRejectsImagesWithoutDispatch() async throws {
+    func testNonVisionNativeModelRejectsImageFilesAndContextScreenshotsWithoutDispatch() async throws {
         var config = settings(); config.arguments += ["catalog-paged", "text-only-native"]
         let client = CodexClient(settings: config)
         let image = CodexAttachment(id: UUID(), name: "image.png", path: "/tmp/no-image.png", kind: .image, createdAt: .now)
-        do { _ = try await client.run(prompt: "image", threadID: nil, attachments: [image]) { _ in }; XCTFail("Image input must not be discarded") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("images") == true) }
-        let requests = try await client.configuration()["requests"].array
-        XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
+        var packet = WindowContextPacket(source: nil, invokedAt: .now)
+        packet.screenshotPath = "/tmp/window.png"; packet.screenshotStatus = "captured"
+        packet.imageWidth = 10; packet.imageHeight = 10
+        let context = CodexAttachment(id: UUID(), name: "Context", path: "/tmp/snapshot.json", kind: .file, createdAt: .now, context: packet)
+        for attachment in [image, context] {
+            do {
+                _ = try await client.run(prompt: "image", threadID: nil, attachments: [attachment]) { _ in }
+                XCTFail("Image input must not be discarded")
+            } catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("images") == true) }
+            let requests = try await client.configuration()["requests"].array
+            XCTAssertFalse(requests.contains { $0["method"].string == "turn/start" })
+        }
         await client.close()
     }
     func testSharedDeveloperInstructionsAndPerInputVoiceResetReuseThePreparedThread() async throws {
@@ -271,19 +279,25 @@ final class CodexClientTests: XCTestCase {
         await client.close()
     }
 
-    func testResumedThreadGetsSharedRulesAndSteeringCarriesAnIndependentResponseContext() async throws {
+    func testResumedThreadGetsSharedRulesAndSteeringCarriesResponseContextAndScreenshot() async throws {
         let client = CodexClient(settings: settings()), events = CodexTestEvents(), runID = UUID()
         let voice = ResponseStyleContext(responseMode: .voiceAssistant)
+        var screenshot = WindowContextPacket(source: nil, invokedAt: .now)
+        screenshot.screenshotStatus = "captured"; screenshot.screenshotPath = "/tmp/steer-window.png"
+        screenshot.imageWidth = 4; screenshot.imageHeight = 4
+        let attachment = CodexAttachment(id: UUID(), name: "Context", path: "/tmp/snapshot.json", kind: .file,
+                                         createdAt: .now, context: screenshot)
         let running = Task { try await client.run(prompt: "hold", threadID: "existing", runID: runID, instructions: voice) { await events.record($0) } }
         for _ in 0..<200 { if await events.threads.count == 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
         try await client.steer(runID: runID, expectedTurnID: "turn-1", inputID: UUID(), prompt: "inspect-steer",
-                               scene: nil, additionalScenes: [], attachments: [], skills: [], workspace: settings().scratch) {}
+                               scene: nil, additionalScenes: [], attachments: [attachment], skills: [], workspace: settings().scratch) {}
         _ = try await running.value
         let requests = try await client.configuration()["requests"].array
         let resume = try XCTUnwrap(requests.first { $0["method"].string == "thread/resume" })
         XCTAssertEqual(resume["params"]["developerInstructions"].string, try AgentInstructions.general)
         let steer = try XCTUnwrap(requests.first { $0["method"].string == "turn/steer" })
         XCTAssertEqual(steer["params"]["input"].array[1], try AgentInstructions.responseInput(for: .init()))
+        XCTAssertEqual(steer["params"]["input"].array.last, .object(["type": .string("localImage"), "path": .string("/tmp/steer-window.png")]))
         XCTAssertEqual(requests.filter { $0["method"].string == "turn/start" }.count, 1)
         await client.close()
     }

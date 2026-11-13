@@ -63,7 +63,7 @@ struct CodexChatSummary: Equatable, Sendable, Identifiable {
     var updatedAt: Date
 }
 
-/// Staged, immutable input. Generic files are path references, not model uploads.
+/// Staged, immutable input. A context bundle can also include a captured image.
 struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
     enum Kind: String, Codable, Sendable { case image, file }
     let id: UUID
@@ -90,8 +90,8 @@ struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
         let data = (try? encoder.encode(metadata)) ?? Data()
         var items: [CodexJSON] = [.object(["type": .string("text"),
             "text": .string(metadataPrefix + String(decoding: data, as: UTF8.self))])]
-        items += attachments.filter { $0.kind == .image }.map {
-            .object(["type": .string("localImage"), "path": .string($0.path)])
+        items += attachments.compactMap { $0.kind == .image ? $0.path : $0.context?.capturedScreenshot?.path }.map {
+            .object(["type": .string("localImage"), "path": .string($0)])
         }
         return items
     }

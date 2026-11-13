@@ -30,7 +30,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         case .stop: "Stop the current turn"; case .history: "Search conversations"
         case .panel: "Open the conversation panel"; case .settings: "Settings"
         case .conversation(let chat): Self.historyTimestamp(chat.updatedAt)
-        case .context: "Attach focused-field context and screenshot path"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
+        case .context: "Attach focused-field context and window screenshot"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
         case .model: "Choose the model for the next turn"
         case .thinking: "Choose a supported reasoning level"
         case .refreshSkills: "Refresh available skills"

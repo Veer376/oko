@@ -115,6 +115,12 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
     var imageHeight: Int?
     var imageCapturedAt: String?
 
+    var capturedScreenshot: (path: String, width: Int, height: Int)? {
+        guard screenshotStatus == "captured", let screenshotPath, !screenshotPath.isEmpty,
+              let imageWidth, let imageHeight, imageWidth > 0, imageHeight > 0 else { return nil }
+        return (screenshotPath, imageWidth, imageHeight)
+    }
+
     init(source: WindowContextSource?, invokedAt: Date) {
         self.init(source: source, invokedAt: Self.timestamp(invokedAt))
         if let target = source?.screenshotTarget {
@@ -213,9 +219,8 @@ struct ScreenContextModel: Codable, Sendable {
             selection = nil
             focusedField = nil
         }
-        if packet.screenshotStatus == "captured", packet.screenshotPath != nil,
-           let width = packet.imageWidth, let height = packet.imageHeight, width > 0, height > 0 {
-            screenshot = Screenshot(scope: "window", path: packet.screenshotPath!, pixels: [width, height])
+        if let captured = packet.capturedScreenshot {
+            screenshot = Screenshot(scope: "window", path: captured.path, pixels: [captured.width, captured.height])
         } else { screenshot = nil }
     }
 

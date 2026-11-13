@@ -176,6 +176,7 @@ actor CodexClient {
         let id: UUID
         let conversationID: UUID?
         let effort: CodexReasoningEffort
+        var acceptsImages = false
         var thread: String?
         var turn: String?
         var buckets: [String: CodexTurnAccumulator] = [:]
@@ -503,11 +504,10 @@ actor CodexClient {
             guard let selectedEffort = active?.effort, model.efforts.contains(selectedEffort) else {
                 throw CodexAgentError.localRequestFailed("The selected model does not support that reasoning level.")
             }
-            let hasImages = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems).contains { $0["type"].string == "localImage" }
-                || attachments.contains { $0.kind == .image }
-            if !model.inputModalities.contains("image"), hasImages {
-                throw CodexAgentError.localRequestFailed("This Codex model does not support images. Remove image context or choose a vision model.")
-            }
+            let media = CodexAttachment.inputItems(attachments) + ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
+            let acceptsImages = model.inputModalities.contains("image")
+            try Self.validateImageInputs(media, acceptsImages: acceptsImages)
+            active?.acceptsImages = acceptsImages
             if let epoch { diagnostics?.allowProcessContent(epoch, true) }
             defer { if let runEpoch { diagnostics?.allowProcessContent(runEpoch, false) } }
             active?.thread = selected
@@ -518,12 +518,11 @@ actor CodexClient {
             try check(runID)
             let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
                 [try AgentInstructions.responseInput(for: instructions)]
-            let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             var turnParams: [String: CodexJSON] = [
                 "model": .string(settings.openAIModel), "effort": .string(selectedEffort.rawValue),
                 "serviceTierForTurn": .string("default"),
                 "clientUserMessageId": diagnosticContext?.submissionID.map { .string($0.uuidString) } ?? .null,
-                "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + CodexAttachment.inputItems(attachments) + sceneInputs),
+                "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + media),
                 "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never")
             ]
             if settings.executionSandbox == .resources {
@@ -866,7 +865,8 @@ actor CodexClient {
                 }
             }
         }
-        let scenes = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
+        let media = CodexAttachment.inputItems(attachments) + ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
+        try Self.validateImageInputs(media, acceptsImages: active?.acceptsImages == true)
         let text: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
             [try AgentInstructions.responseInput(for: instructions)]
         await onDispatched()
@@ -874,11 +874,17 @@ actor CodexClient {
         let response = try await rpc("turn/steer", .object([
             "threadId": .string(thread), "expectedTurnId": .string(expectedTurnID),
             "clientUserMessageId": .string(inputID.uuidString),
-            "input": .array(text + skills.map(\.input) + CodexAttachment.inputItems(attachments) + scenes)
+            "input": .array(text + skills.map(\.input) + media)
         ]))
         // A correlated successful acknowledgement remains valid even if this
         // turn completed while the reply was in flight. Never retarget it.
         guard response["turnId"].string == expectedTurnID else { throw CodexAgentError.invalidResponse }
+    }
+
+    private static func validateImageInputs(_ media: [CodexJSON], acceptsImages: Bool) throws {
+        if !acceptsImages, media.contains(where: { $0["type"].string == "localImage" }) {
+            throw CodexAgentError.localRequestFailed("This Codex model does not support images. Remove image context or choose a vision model.")
+        }
     }
 
     private func check(_ id: UUID) throws {
