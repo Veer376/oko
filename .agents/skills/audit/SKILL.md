@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Audit this Swift/macOS companion's engineering correctness, architectural boundaries, async lifecycles, native behavior, testing, performance evidence, and agent-friendly maintainability. Use when asked to audit/review reliability or design, including $audit or /audit. Do not invoke for ordinary implementation without an audit request.
+description: Audit this Swift/macOS companion's engineering correctness, architectural boundaries, async lifecycles, native behavior, testing, performance evidence, and agent-friendly maintainability.
 ---
 
 # Engineering audit — Oko

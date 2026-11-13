@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Investigate reported application failures, regressions, or missing diagnostic evidence; identify causal mechanisms and design targeted observations when evidence is insufficient. Use for debugging and diagnosis, not routine feature implementation or a broad engineering audit.
+description: Investigate reported application failures, regressions, or missing diagnostic evidence.
 ---
 
 # Diagnose failures and evidence gaps
