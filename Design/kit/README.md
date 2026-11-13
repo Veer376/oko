@@ -15,13 +15,13 @@ node scripts/export-signature-kit.mjs --bundle ../oko-signature-kit
 | File | What it is | Made from |
 | --- | --- | --- |
 | `../tokens.json` | Colours, opacities, eye and name geometry, notch material, type, sizes, spacing, motion durations. | Written by hand. The one source. |
-| `eyes.fixture.json` | The test script for the eye rig, with the expected result of every step. | `node Website/eyes/export-parity.mjs` |
+| `eyes.fixture.json` | The test script for the eye rig, with the expected result of every step. | `node Design/eyes/export-parity.mjs` |
 | `replay.mjs` | Replays the fixture against the reference rig. The model for a port's own test. | Written by hand |
 | `marks.json` | The eyes and the wordmark as outlines, the k, the hello moment's beats, the state and gesture names. | `node scripts/export-signature-kit.mjs` |
 | `eyes.svg`, `wordmark.svg` | The two marks, still, in ink. | same |
-| `icons.json` | All icons on a 16-unit grid, with which part of each one acts. | same, from `Website/island/icons.js` |
-| `Website/eyes/engine.js` | The eye rig. One file, no dependencies. The reference to translate. | Written by hand |
-| `Website/island/icon-motion.json` | Each icon's hover pose and live sequence. | Written by hand |
+| `icons.json` | All icons on a 16-unit grid, with which part of each one acts. | same, from `Design/icons/icons.js` |
+| `Design/eyes/engine.js` | The eye rig. One file, no dependencies. The reference to translate. | Written by hand |
+| `Design/icons/icon-motion.json` | Each icon's hover pose and live sequence. | Written by hand |
 | Geist, Geist Mono | The typeface (SIL Open Font Licence). | `Packages/Island/Sources/IslandUI/Resources/` |
 
 ## Porting, in order
@@ -55,6 +55,6 @@ Reduce Transparency and Increase Contrast (and their equivalents elsewhere) alwa
 ## Changing the design later
 
 1. Change `tokens.json` or `engine.js` (never a port first).
-2. Run `node Website/eyes/export-parity.mjs`, `python3 scripts/generate-design-tokens.py` and `node scripts/export-signature-kit.mjs`.
+2. Run `node Design/eyes/export-parity.mjs`, `python3 scripts/generate-design-tokens.py` and `node scripts/export-signature-kit.mjs`.
 3. Port the change to each platform until its replay test passes again.
 4. `node scripts/export-signature-kit.mjs --check` fails if a file here is stale, if the rig no longer matches its fixture, or if a number that is written in more than one place (eye geometry, name geometry, the notch fall) has drifted from the tokens.

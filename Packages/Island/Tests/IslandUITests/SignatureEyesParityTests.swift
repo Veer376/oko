@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import IslandUI
 
-/// The eye rig is designed and reviewed on the website (Website/eyes/engine.js)
+/// The eye rig is designed and reviewed in the design lab (Design/eyes/engine.js)
 /// and ported to Swift. These tests replay a seeded script through both and
 /// compare every sampled frame, so the two cannot drift apart unnoticed.
 final class SignatureEyesParityTests: XCTestCase {

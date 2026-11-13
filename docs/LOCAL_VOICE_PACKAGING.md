@@ -14,6 +14,8 @@ Onboarding's **Enable voice** action checks each pack, downloads missing data ov
 
 A build with the same manifest reuses its installed packs. The recording and playback workers open only local files and never download. After setup, neither speech operation needs a connection; agent requests still use Codex.
 
+Removing `Oko.app` removes the bundled workers. It leaves the downloaded models in Application Support and the onboarding checkpoint in preferences, so reinstalling can reuse both. Oko does not automatically delete model packs on uninstall. To reclaim the space, quit Oko and remove only `~/Library/Application Support/Oko/VoiceModels`. The next launch will require voice setup again. To test all onboarding steps from scratch, use a fresh macOS account; that also isolates permission grants.
+
 ## Acceptance
 
 Run [the integration runner](INTEGRATION_TESTING.md) for source tests. The opt-in `local-stt` and `local-phonon` modes use the bundled workers and installed model packs (or an isolated prepared cache supplied via `OKO_TEST_VOICE_MODELS`). They exercise WAV-to-transcript and text-to-PCM without a microphone or speaker. Before checking off release acceptance, verify the pinned URLs and hashes in a clean setup, retry an interrupted download, test local speech offline, and confirm the signed app and its update reuse the models. Notarization and the installed-app pass are separate from staging the helpers.

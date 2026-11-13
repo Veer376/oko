@@ -12,7 +12,7 @@
 // translate. Run it from the repository root:
 //   node Design/kit/replay.mjs
 import { readFileSync } from 'node:fs';
-import { Eyes } from '../../Website/eyes/engine.js';
+import { Eyes } from '../eyes/engine.js';
 
 /// The eight numbers for one eye. `points` is the outline as [x, y] pairs.
 export function summary(points, alpha) {

@@ -10,7 +10,7 @@
 //   - It has a one-line composer, and a slash turns the thread into the list
 //     of commands, in the room the thread already had: the notch does not grow.
 //     Copy and Speak are commands, not buttons under each answer.
-import { icon } from './icons.js';
+import { icon } from '../icons/icons.js';
 import { reconcile, h, button, toolRow } from './blocks.js';
 import { TOOLS } from './scenes.js';
 

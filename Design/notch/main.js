@@ -1,8 +1,8 @@
 import { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } from '../eyes/engine.js';
-import { mountIsland } from '../island/island.js';
-import { mountPanel } from '../island/panel.js';
-import { SCENES, GROUPS, EYE_SCENE } from '../island/scenes.js';
-import { icon, ICON_NAMES } from '../island/icons.js';
+import { mountIsland } from './island.js';
+import { mountPanel } from './panel.js';
+import { SCENES, GROUPS, EYE_SCENE } from './scenes.js';
+import { icon, ICON_NAMES } from '../icons/icons.js';
 
 const NOTES = {
   idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',

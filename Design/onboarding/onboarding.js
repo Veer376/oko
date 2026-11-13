@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const button = (label, cls, run) => { const b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', run); return b; };
 const screen = $('screen'), isle = $('isle'), card = $('card'), inner = $('inner'), sys = $('sys'), win = $('win'), doc = $('doc');
-const lip = $('lip'), status = $('status'), whisper = $('whisper'), caption = $('caption');
+const lip = $('lip'), whisper = $('whisper'), caption = $('caption');
 
 const mark = new LiveMark($('stage'), { seed: 5 }), eyes = mark.eyes;
 
@@ -15,8 +15,9 @@ const STEPS = ['wake', 'think', 'speak', 'hear', 'see', 'touch', 'keys', 'rest']
 const LABEL = { wake: 'Wake', think: 'Think', speak: 'Speak', hear: 'Hear', see: 'See', touch: 'Touch', keys: 'Keys', rest: 'Awake' };
 const SENSES = ['think', 'speak', 'hear', 'see', 'touch'];
 const WORD = { closed: 'not yet', now: 'now', open: 'awake', skipped: 'skipped' };
-const CASES = [['plan', 'Plan can’t run Oko'], ['stall', 'Download stops at 41%'], ['nonotch', 'Mac without a notch'], ['intel', 'Intel Mac']];
-const S = { step: 'wake', sense: {}, cases: new Set(), dl: { p: 0, is: 'idle', stalled: false } };
+const CASES = [['plan', 'Plan can’t run Oko'], ['stall', 'Download stops at 41%'], ['granted', 'Permissions already allowed'], ['nonotch', 'Mac without a notch'], ['intel', 'Intel Mac']];
+const fresh = (done = false) => ({ got: +done, p: done * 100, v: 0, is: done ? 'done' : 'idle', stalled: false, quiet: false });
+const S = { step: 'wake', sense: {}, cases: new Set(), dl: fresh() };
 
 // Timers belong to the step that set them: entering another step drops them.
 let run = 0;
@@ -69,28 +70,72 @@ const have = (id) => S.sense[id] === 'open';
 const got = (id) => { S.sense[id] = 'open'; paint(); eyes.poke(); };
 const skip = (id, next) => () => { S.sense[id] = 'skipped'; enter(next); };
 
-// --- the download: a line along the bottom lip ----------------------------------
-let ticking, onVoices = null;
+// --- the download: a line of light along the bottom lip ---------------------------
+// `got` is what the network has reported (0…1) and arrives in uneven bursts.
+// `p` is what the line shows: it follows `got` on a critically damped spring, so
+// it never jumps and never runs ahead. The last tenth is the models warming up.
+// No sizes and no percentages: the line says how far, the card says roughly how long.
+let feed, frame = 0, last = 0, line = null, away;
+const active = () => S.dl.is === 'running' || S.dl.is === 'warming';
+const left = () => S.dl.is === 'warming' ? 'Warming up its voice.' : S.dl.got < 0.3 ? 'A few minutes to go.' : S.dl.got < 0.72 ? 'About a minute to go.' : 'Almost there.';
 function download() {
-  clearInterval(ticking); S.dl.is = 'running'; paintDownload();
-  ticking = setInterval(() => {
-    S.dl.p = Math.min(100, S.dl.p + 1.1 + Math.random());
-    if (S.cases.has('stall') && !S.dl.stalled && S.dl.p >= 41) { S.dl.p = 41; S.dl.stalled = true; S.dl.is = 'stopped'; clearInterval(ticking); eyes.idleGesture(); }
-    if (S.dl.p >= 100) {
-      S.dl.is = 'done'; clearInterval(ticking); S.sense.speak = 'open'; paint(); onVoices?.();
-      setTimeout(() => { S.dl.told = true; paintDownload(); }, 2600); // say it once, then leave
-    }
+  clearTimeout(feed); S.dl.is = 'running';
+  const report = () => {
+    S.dl.got = Math.min(1, S.dl.got + 0.012 + Math.random() * 0.05);
+    if (S.cases.has('stall') && !S.dl.stalled && S.dl.got >= 0.41) { S.dl.got = 0.41; S.dl.stalled = true; stop('dropped'); return; }
+    if (S.dl.got < 1) feed = setTimeout(report, 250 + Math.random() * 900);
+    else { S.dl.is = 'warming'; S.dl.warm = performance.now(); feed = setTimeout(ready, 3400); }
     paintDownload();
-  }, 260);
+  };
+  feed = setTimeout(report, 400);
+  paintDownload();
+}
+function draw(now) {
+  const dl = S.dl, dt = Math.max(0, (now - last) / 1000 || 0); last = now;
+  const goal = dl.is === 'done' ? 100 : dl.is === 'warming' ? 90 + 9 * (1 - Math.exp((dl.warm - now) / 1500)) : dl.got * 90;
+  // Critically damped, solved exactly, so a slow or skipped frame lands where a fast one would.
+  const stiff = 2.4, off = dl.p - goal, push = dl.v + stiff * off, fade = Math.exp(-stiff * dt);
+  dl.p = goal + (off + push * dt) * fade; dl.v = (dl.v - push * stiff * dt) * fade;
+  lip.style.setProperty('--p', dl.p.toFixed(2));
+  frame = active() || Math.abs(goal - dl.p) > 0.02 ? requestAnimationFrame(draw) : 0;
 }
 function paintDownload() {
-  const { p, is } = S.dl, whole = Math.floor(p);
-  lip.style.setProperty('--p', p); lip.dataset.is = is;
-  status.hidden = is === 'idle' || (is === 'done' && S.dl.told);
-  status.disabled = is !== 'stopped'; status.toggleAttribute('data-act', is === 'stopped');
-  status.textContent = { running: `Voices ${whole}%`, stopped: `Stopped at ${whole}% · Resume`, done: 'Voices ready' }[is] ?? '';
+  lip.dataset.is = S.dl.is;
+  if (line?.isConnected && active()) line.textContent = `${left()} Oko opens when it is ready.`;
+  if (!frame) { last = performance.now(); frame = requestAnimationFrame(draw); }
 }
-status.addEventListener('click', () => { if (S.dl.is === 'stopped') download(); });
+
+/// While the voice downloads the notch tucks away. Only the line stays; pointing at it opens the card.
+function progress(title = 'Getting its voice.') {
+  clearTimeout(away);
+  say(title, { sub: `${left()} Oko opens when it is ready.`, actions: [{ label: 'Pause', kind: 'quiet', run: () => stop('paused') }] });
+  line = card.querySelector('.sub');
+}
+function tuck() {
+  if (!active() || S.step !== 'speak') return;
+  if (!S.dl.quiet) tell('You can go back to your work. Oko opens when its voice is ready.', 5200);
+  S.dl.quiet = true; shape('peek'); isle.tabIndex = 0; isle.setAttribute('aria-label', 'Voice download. Open for details.');
+}
+const untuck = () => { S.dl.quiet = false; clearTimeout(away); isle.removeAttribute('tabindex'); isle.removeAttribute('aria-label'); };
+function start() { download(); progress(); later(2600, tuck); }
+function stop(why) {
+  clearTimeout(feed); untuck(); S.dl.is = why; paintDownload();
+  if (why === 'dropped') eyes.idleGesture();
+  say(why === 'dropped' ? 'The download stopped.' : 'Paused.', { tone: why === 'dropped' ? 'warn' : null,
+    sub: why === 'dropped' ? 'The connection dropped. Everything so far is kept, so it carries on from here.' : 'Everything so far is kept.',
+    actions: [{ label: 'Resume', kind: 'solid', run: start }] });
+}
+function ready() {
+  untuck(); S.dl.is = 'done'; paintDownload(); got('speak');
+  const all = S.cases.has('granted');
+  if (all) { for (const id of ['hear', 'see', 'touch']) S.sense[id] = 'open'; paint(); }
+  say('Oko has a voice.', { sub: all ? 'The microphone, Screen Recording and Accessibility are already allowed on this Mac, so there is nothing left to grant.' : 'It lives on this Mac. What you say is turned into words here.',
+    actions: [next(all ? 'keys' : 'hear')] });
+}
+isle.addEventListener('pointerenter', () => { if (S.dl.quiet && active()) progress(); });
+isle.addEventListener('pointerleave', () => { if (S.dl.quiet && active()) away = setTimeout(tuck, 700); });
+isle.addEventListener('focusin', () => { if (S.dl.quiet && active() && isle.dataset.state !== 'open') progress(); });
+isle.addEventListener('focusout', (event) => { if (S.dl.quiet && active() && !isle.contains(event.relatedTarget)) away = setTimeout(tuck, 700); });
 
 // --- stand-ins for macOS and the browser ------------------------------------------
 const APP_ICON = '<svg class="appicon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><rect x="9.2" y="9" width="5" height="14" rx="2.5" fill="#F4F3EE"/><rect x="17.8" y="9" width="5" height="14" rx="2.5" fill="#F4F3EE"/></svg>';
@@ -136,12 +181,12 @@ function browser(finish, close) {
 
 /// The app quits and comes back: the notch goes bare, then the eyes wake again.
 function reopen(then) {
-  const running = S.dl.is === 'running'; clearInterval(ticking);
+  const going = active(); clearTimeout(feed); untuck(); lip.dataset.is = 'idle'; // a quit app shows nothing
   closeSystem(); shape('bare');
   later(1300, () => {
     mark.sleep(); shape('peek');
     later(350, () => mark.wake());
-    later(1000, () => { mark.release(); if (running) download(); then(); });
+    later(1000, () => { mark.release(); if (going) download(); then(); });
   });
 }
 
@@ -182,7 +227,7 @@ const next = (step, label = 'Next') => ({ label, kind: 'solid', run: () => enter
 const FLOW = {
   wake() {
     for (const id of SENSES) S.sense[id] = 'closed';
-    clearInterval(ticking); S.dl = { p: 0, is: 'idle', stalled: false }; paintDownload();
+    clearTimeout(feed); untuck(); S.dl = fresh(); paintDownload();
     seeing = false; shape('bare'); card.replaceChildren(); mark.sleep();
     if (S.cases.has('intel')) {
       later(500, () => shape('peek'));
@@ -211,9 +256,10 @@ const FLOW = {
   speak() {
     if (S.dl.is === 'done') { enter('hear'); return; }
     S.sense.speak = 'now';
-    say('Next, words.', { sub: 'To understand speech and to speak, Oko downloads two voice models, about 770 MB. They stay on this Mac, and so does your voice.',
-      actions: [{ label: S.dl.p ? 'Resume download' : 'Download', kind: 'solid', run: () => { download(); enter('hear'); } },
-        { label: 'Not now, I’ll type', kind: 'quiet', run: () => { S.sense.speak = S.sense.hear = 'skipped'; enter('see'); } }] });
+    if (active()) { progress('Still getting its voice.'); later(2600, tuck); return; }
+    if (S.dl.is !== 'idle') { stop(S.dl.is); return; }
+    say('Next, words.', { sub: 'Oko listens and speaks with a voice that lives on this Mac, so what you say stays here. It takes one download, a few minutes on Wi-Fi.',
+      actions: [{ label: 'Give Oko a voice', kind: 'solid', run: start }] });
   },
   hear() {
     S.sense.hear = 'now';
@@ -271,8 +317,7 @@ const FLOW = {
     say('Hold ⌘ and ⌥, and ask.', { sub: `Try: “${question}” Let go when you are done. The keys on your keyboard work here.`, extra: box });
   },
   rest() {
-    const missing = SENSES.filter((id) => !have(id) && !(id === 'speak' && S.dl.is === 'running')).map((id) => LABEL[id]);
-    paintDownload();
+    const missing = SENSES.filter((id) => !have(id)).map((id) => LABEL[id]);
     say('Your Mac, awake.', { sub: missing.length ? `Not set up: ${missing.join(', ')}. Oko asks again the first time it needs one, and Settings has “Set up again”.` : 'Oko rests in the notch. Hold ⌘ and ⌥ whenever you want it.',
       actions: [{ label: 'Done', kind: 'solid', run: () => {
         run++; shape('peek'); eyes.blink({ hold: 60 }); tell('Hold ⌘ ⌥ to wake Oko', 4200);
@@ -320,14 +365,7 @@ function askMicrophone() {
 function heardYou() {
   closeSystem(); got('hear'); eyes.setState('listening');
   const heard = el('p', 'heard'), sentence = 'Hello Oko, can you hear me?';
-  const result = () => {
-    onVoices = null;
-    if (S.dl.is === 'done') say(`I heard: “${sentence}”`, { sub: 'That became text on this Mac. Nothing was sent anywhere.', actions: [next('see')] });
-    else {
-      say('Oko hears your voice.', { sub: `It will understand the words when the voices finish downloading. ${S.dl.is === 'stopped' ? 'The download has stopped: resume it below.' : 'You can keep going.'}`, actions: [next('see')] });
-      const mine = run; onVoices = () => { if (mine === run) result(); };
-    }
-  };
+  const result = () => say(`I heard: “${sentence}”`, { sub: 'That became text on this Mac. Nothing was sent anywhere.', actions: [next('see')] });
   say('Say something.', { sub: 'This study has no microphone, so the button speaks for you.', extra: heard,
     actions: [{ label: 'Say “Hello, Oko”', run: (event) => { event.currentTarget.disabled = true; stream(heard, sentence, () => later(500, () => { eyes.setState('idle'); result(); })); } }] });
 }
@@ -370,7 +408,7 @@ function touchPane() {
 }
 
 function enter(step) {
-  run++; S.step = step; talk = null; reading = null; onVoices = null;
+  run++; S.step = step; talk = null; reading = null; line = null;
   closeSystem(); win.removeAttribute('data-seen'); eyes.setState('idle');
   for (const b of $('steps').children) b.setAttribute('aria-pressed', String(b.dataset.step === step));
   FLOW[step]();
@@ -382,7 +420,7 @@ function enter(step) {
 function jump(step) {
   const at = STEPS.indexOf(step), voices = at > STEPS.indexOf('speak');
   for (const id of SENSES) S.sense[id] = STEPS.indexOf(id) < at ? 'open' : 'closed';
-  clearInterval(ticking); S.dl = { p: voices ? 100 : 0, is: voices ? 'done' : 'idle', stalled: false, told: voices };
+  clearTimeout(feed); untuck(); S.dl = fresh(voices);
   if (step !== 'wake') { seeing = true; mark.spell(false); mark.wake(); mark.release(); }
   enter(step);
 }
@@ -398,11 +436,15 @@ for (const [id, label] of CASES) {
   b.setAttribute('aria-pressed', 'false'); $('cases').append(b);
 }
 $('again').addEventListener('click', () => jump('wake'));
-$('quit').addEventListener('click', () => {
+/// Quit is always there, as a small cross. Setup picks up at the same step, and a download carries on.
+function quit() {
   const step = S.step;
   if (step === 'wake' || step === 'rest' || isle.dataset.state === 'bare') { jump(step); return; }
   run++; talk = null; reading = null;
-  reopen(() => say('Back where you left off.', { sub: `Next: ${LABEL[step]}.${S.dl.is === 'running' ? ' The download kept its place.' : ''}`, actions: [next(step, 'Continue')] }));
-});
+  const going = active();
+  reopen(() => going ? enter('speak') : say('Back where you left off.', { sub: `Next: ${LABEL[step]}.`, actions: [next(step, 'Continue')] }));
+}
+$('quit').addEventListener('click', quit);
+$('x').addEventListener('click', quit);
 
 jump('wake');

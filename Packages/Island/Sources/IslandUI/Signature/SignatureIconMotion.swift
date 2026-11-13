@@ -1,4 +1,4 @@
-// Generated from Website/island/icon-motion.json. Run scripts/generate-signature-icons.py.
+// Generated from Design/icons/icon-motion.json. Run scripts/generate-signature-icons.py.
 import Foundation
 
 extension SignatureIcon {

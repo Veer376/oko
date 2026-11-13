@@ -264,6 +264,7 @@
 		81B949594E49B8A604FC79D7 /* VoiceModels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = VoiceModels.json; sourceTree = "<group>"; };
 		81DEAB5C0F5B1E59B481D2DF /* InvocationContextLease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvocationContextLease.swift; sourceTree = "<group>"; };
 		825BD8E699EFD873ABF0612F /* ResourcePermissionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePermissionCoordinatorTests.swift; sourceTree = "<group>"; };
+		837546933FEFC01E4EEF9C27 /* Brand.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Brand.xcconfig; sourceTree = "<group>"; };
 		865C92B09BFC74DEC05EF136 /* CodexClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexClientTests.swift; sourceTree = "<group>"; };
 		87D107F6267D905C53D4180D /* Phonon.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Phonon.txt; sourceTree = "<group>"; };
 		8BD4B90DA2175141B552C13E /* VoiceModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelsTests.swift; sourceTree = "<group>"; };
@@ -575,6 +576,14 @@
 			path = Metrics;
 			sourceTree = "<group>";
 		};
+		79963720D111D773C25FF87F /* Configuration */ = {
+			isa = PBXGroup;
+			children = (
+				837546933FEFC01E4EEF9C27 /* Brand.xcconfig */,
+			);
+			path = Configuration;
+			sourceTree = "<group>";
+		};
 		7EDFE180B530BF68AE01CF1D /* Diagnostics */ = {
 			isa = PBXGroup;
 			children = (
@@ -632,6 +641,7 @@
 		B8C8CF0AB7C4C1001408A37B = {
 			isa = PBXGroup;
 			children = (
+				79963720D111D773C25FF87F /* Configuration */,
 				8C4D7A4E1DFC1B345AAB7F9F /* Packages */,
 				10CD83F888B19C656A5B1E59 /* Resources */,
 				141ED56188E0926EE80C66F2 /* Sources */,
@@ -1014,8 +1024,8 @@
 /* Begin XCBuildConfiguration section */
 		48C162FD81386928356E0008 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 837546933FEFC01E4EEF9C27 /* Brand.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = Oko;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
@@ -1113,8 +1123,8 @@
 		};
 		BE229D4F0A88E495236976F7 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 837546933FEFC01E4EEF9C27 /* Brand.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = Oko;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;

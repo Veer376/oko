@@ -1,6 +1,6 @@
 /* The site. The page is a light desktop; the notch is the only black thing on
    it, and the eyes are the only light in the notch. Colours and eye geometry
-   come from ../signature.css (generated from Design/tokens.json). */
+   come from the generated signature stylesheet. */
 :root {
   --paper: var(--ink); --text: #0B0B0A; --soft: rgb(11 11 10 / 0.62); --dim: rgb(11 11 10 / 0.4); --line: rgb(11 11 10 / 0.1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1); --spring: cubic-bezier(0.3, 1.36, 0.45, 1);
@@ -173,7 +173,7 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .legal p + p { margin-top: 12px; }
 .legal .draft { margin: 22px 0 0; padding: 14px 16px; border: 1px solid rgb(11 11 10 / 0.2); border-radius: 12px; color: var(--text); }
 .legal__home { position: fixed; top: 0; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 190px; height: 34px; border-radius: 0 0 13px 13px; background: #000; }
-.legal__home svg { display: block; height: 15px; width: auto; }
+.legal__home img { display: block; height: 15px; width: auto; }
 
 @media (max-width: 820px) {
   .demo, .demo--flip { grid-template-columns: 1fr; align-content: center; gap: 30px; padding: 84px 0 64px; }

@@ -59,11 +59,13 @@ targets:
           "${SRCROOT}/scripts/voice/build-workers.sh" \
             "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers" \
             "${OBJROOT}/OkoVoiceWorkers"
+    configFiles:
+      Debug: Configuration/Brand.xcconfig
+      Release: Configuration/Brand.xcconfig
     settings:
       base:
         # Preserve the development app identity until the launch bundle ID is set.
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype
-        APP_DISPLAY_NAME: Oko
         INFOPLIST_FILE: Configuration/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES

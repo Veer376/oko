@@ -2,7 +2,7 @@
 
 Status: 12 November 2026. The notch and conversation panel use the Oko signature. The panel keeps the native editor and reader, with floating action groups, Geist, shared icons, inline requests, and the composer and command menu from the state study. Native fixtures and signed desktop acceptance are recorded separately.
 
-Review the reference with the `website` configuration in `.claude/launch.json`: `python3 -m http.server 4173 --bind 127.0.0.1 --directory Website`, then open `http://localhost:4173`.
+See the [design index](README.md) for the standalone studies and how to run them.
 
 ## 1. The idea
 
@@ -42,8 +42,8 @@ Two tall rounded eyes, tilted outward at the top, each with a slanted upper lid.
 - **Small sizes.** Under about 20 pt per eye the mark is drawn 20% heavier, with calmer lids, a smaller gaze range and no motion smear. The view picks this on its own.
 - **Lids are gestures, not a resting feature.** The slanted lid no longer sits on the eyes by default; it blurred at small sizes and read as a permanent frown. Working keeps its narrowed look as a state. To try other values: the Lids controls on the brand page, or the tuning panel on the signature page (key T).
 - **Agent and name.** Decided 11 November 2026; the name is Oko. The eyes alone are the agent: the notch, the floating capsule, the app icon, the tab icon, onboarding, and any demo where Oko shows or does something. They never carry letters. The wordmark is the name: the same two eyes, parted and widened into the letter o, with a k between them (shown on the brand page). It goes where the product is named: site header and footer, titles, share cards, the installer, the About window, legal pages. It never appears inside the notch, and the wordmark and the eyes never sit side by side. This replaces the earlier "eyes, then the name" lockup.
-- **Between them.** The eyes part and widen, the k rises last and leaves first, and one blink marks the change. Use it once per place: first launch, the top of the site. Wordmark geometry: `ratio` 0.74, `gap` 1.9, `tilt` 3°, `round` 1; the k is drawn in `Website/brand/shapes.js`.
-- **Hello moment.** The one time Oko introduces itself: dark, closed eyes appear, they open slowly, look left and right, find you, then spell the name, and the line settles under it. Full cut 3.9 s for the top of the site and first launch; short cut 1.4 s (wake, name, settle) for onboarding steps and after an update. Never each time the notch opens. Built on the brand page only (`Website/brand/hello.js` directs the web rig); the app has no hello yet.
+- **Between them.** The eyes part and widen, the k rises last and leaves first, and one blink marks the change. Use it once per place: first launch, the top of the site. Wordmark geometry: `ratio` 0.74, `gap` 1.9, `tilt` 3°, `round` 1; the k is drawn in `Design/brand/shapes.js`.
+- **Hello moment.** The one time Oko introduces itself: dark, closed eyes appear, they open slowly, look left and right, find you, then spell the name, and the line settles under it. Full cut 3.9 s for the top of the site and first launch; short cut 1.4 s (wake, name, settle) for onboarding steps and after an update. Never each time the notch opens. Built on the brand page only (`Design/brand/hello.js` directs the web rig); the app has no hello yet.
 - **Small marks.** Notch and no-notch capsule use the small drawing at about 15 pt. The tab icon is the app icon at 16 px. A pasted link (1200 × 630) carries the wordmark, the line and the address on black. The installer window shows the icon, an arrow and the Applications folder, nothing else. Mock-ups on the brand page; no exported files yet.
 - **Voice.** The line is "Your Mac, awake." Say what happened; name the thing as the person sees it; "I" only for something Oko did, no pronoun in notch status; one question at a time with the answers as buttons; a failure says what failed and what is still safe; no exclamation marks, emoji or hype. Out loud: one or two sentences, the result and not the steps. "Oko" with a capital in sentences, lowercase only as the drawn wordmark, said "OH-ko", referred to as "it". Examples on the brand page.
 - **Never** freeze it as a static logo where it can be alive, recolour it, give it a face or body, or use it as decoration. It is an instrument: it shows state.
@@ -94,7 +94,7 @@ Radii: island and panel 22, cards 12, routine controls 9, composer 17, compact n
 
 ### Every state
 
-One map drives the eyes, the notch and the panel together (`Website/island/scenes.js`). It mirrors the app's phases, cues and requests.
+One map drives the eyes, the notch and the panel together (`Design/notch/scenes.js`). It mirrors the app's phases, cues and requests.
 
 | State | Eyes | Notch, compact | Notch, expanded | Panel |
 | --- | --- | --- | --- | --- |
@@ -127,7 +127,7 @@ Rules that hold across the map:
 - **One primary button in the composer.** Nothing with an empty draft; Send with a draft; Stop during work; Steer during work with a draft; Force Stop while stopping.
 - **Success is silent.** No "Done", no check. The one exception is a typed answer that finished while the panel was hidden.
 - **Failure is one red signal** plus the cause in words, with the request and any partial answer kept. An interruption is not a failure and is never red.
-- **Same pieces on both surfaces.** The request bubble, tool row, answer and request cards are built once (`Website/island/blocks.js`) and drawn in the notch and the panel.
+- **Same pieces on both surfaces.** The request bubble, tool row, answer and request cards are built once (`Design/notch/blocks.js`) and drawn in the notch and the panel.
 
 Not designed yet: Settings (General, Voice, Access, Diagnostics), conversation history, media previews and tool-detail output.
 
@@ -157,7 +157,7 @@ A 16 px grid with rounded 1.5 px outlines. Each icon's acting parts can move ind
 | Copy, compose, send | the sheet line, the pen, the shaft | moves the way the action does |
 | Settings | the two knobs | slide apart |
 
-Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Twenty-seven icons exist in `Website/island/icons.js`. The revised search, pointer, file, tool, skill and scroll motions live in `Website/island/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings retains SF Symbols.
+Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Twenty-seven icons exist in `Design/icons/icons.js`. The revised search, pointer, file, tool, skill and scroll motions live in `Design/icons/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings retains SF Symbols.
 
 Radios and signals use the eye's own shape: a small tilted pill, outlined until chosen, amber when it needs you, red when it failed.
 
@@ -170,11 +170,11 @@ Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% 
 | What | Where |
 | --- | --- |
 | Token source | `Design/tokens.json` → `python3 scripts/generate-design-tokens.py` |
-| Generated | `Packages/Island/Sources/IslandUI/IslandDesignTokens.swift`, `Design/oko.css`, `Website/signature.css` |
-| Eye rig, web (where motion is designed) | `Website/eyes/engine.js` |
+| Generated | `Packages/Island/Sources/IslandUI/IslandDesignTokens.swift`, `Design/oko.css`, `Design/signature.css` |
+| Eye rig, web (where motion is designed) | `Design/eyes/engine.js` |
 | Eye rig, app (a line-for-line port) | `Packages/Island/Sources/IslandUI/Signature/` |
-| Parity guard | `node Website/eyes/export-parity.mjs` regenerates the fixture; `SignatureEyesParityTests` replays it |
-| State map, island, panel, requests, icons | `Website/island/` (`scenes.js`, `island.js`, `panel.js`, `blocks.js`, `icons.js`), `Website/signature/styles.css` |
+| Parity guard | `node Design/eyes/export-parity.mjs` regenerates the fixture; `SignatureEyesParityTests` replays it |
+| State map, island, panel, requests, icons | `Design/notch/` (`scenes.js`, `island.js`, `panel.js`, `blocks.js`, `styles.css`) and `Design/icons/` |
 | Native notch thread, commands and height | `Packages/Island/Sources/IslandUI/Interaction/`, `IslandController.swift` |
 | Native shared draft and requests | `Sources/Presentation/IslandComposer.swift`, `InteractionRequestCard.swift`, `InteractionRequestStore.swift` |
 | Native icon artwork guard | `python3 scripts/generate-signature-icons.py --check` (also runs in automated integration) |
@@ -185,10 +185,10 @@ Change eye behaviour in `engine.js` first, re-export the fixture, then port. The
 ## 10. Open
 
 - **App icon.** Five options on the brand page (Eyes, Name, Paper, Notch, Glance); none chosen, no icon file in the project.
-- **First run.** Proposed 2026-11-12, as a playable study: `Website/signature/onboarding.html`. It happens in the notch, never in the panel: two of the three permissions are granted in System Settings, which buries a window, and the notch stays above it and can answer the moment the switch is turned on. The story is that Oko wakes up one sense at a time: Think (ChatGPT sign-in), Speak (the voice download, which continues as a line along the bottom lip while the next steps go on), Hear (microphone), See (Screen Recording, including the quit and reopen), Touch (Accessibility), then the two keys with one real question, then "Your Mac, awake." Sign-in is first so a plan that cannot run Oko is found before any permission is asked. Each grant is followed by a small true proof (the words heard, the name of the front window, the selection read), and Oko says "I" only then. Five lids at the foot of the card are the progress: a line is a sense not yet given, an open pill is one given, a ring is one skipped. One sentence, at most one more, answers as buttons. Designed answers exist for: denied, skipped, sign-in closed, plan cannot run, download stopped, quit halfway, Intel Mac, and a Mac without a notch. Not in the app. The 770 MB figure and the "asks again the first time it needs one" promise are not verified.
-- **The site.** `Website/index.html` with `Website/site/`. The page is a light desktop and the notch is the only black thing on it: it opens the page as a full black curtain playing the hello moment, shrinks into a notch that stays at the top, acts out three demonstrations on the page's windows, takes the visitor where they ask, and lowers the curtain again at the end, where the eyes spell the name. The demonstrations are simulations and are labelled so. The lab is `Website/signature/`.
-- **Notch material.** Decided 2026-11-12. The band that joins the hardware is always solid black, and so is the notch at rest. When the notch opens over content, the part below the band is smoked glass: one blur for the whole shell under a black tint that eases to 55% at the bottom edge. No rim, no sheen, no grain. Inner surfaces are tints, never a second blur. Reduce Transparency and Increase Contrast keep it solid. Tokens: `signature.notch.blur` (25 px) and `signature.notch.depth` (0.55). On the site (`Website/site/site.css`) both are used exactly. In the app (`NotchBody` in the notch kit) the depth is used, but the blur is the system's own (`NSVisualEffectView`, HUD material, dark): macOS has no public way to set a blur radius, and the system material adds its own darkening, so the app will read darker than the site. Built and compiled, not yet seen on a real notch. The floating capsule for Macs without a notch stays solid. Study with controls: `Website/signature/glass.html`.
-- **Brand in the app.** The brand page (`Website/brand/`) is a design page. The wordmark, the hello moment, the small marks and the voice wording are not in the app, and no assets are exported.
+- **First run.** The [onboarding study](onboarding/README.md) demonstrates waking each sense in the notch, including a simulated background download. See [native setup](../docs/NOTCH_ONBOARDING.md) for required steps, resume behavior, and visual evidence. The study also retains exploratory branches such as skipping; they are not supported by the native setup gate.
+- **The site.** `Website/index.html` with `Website/site/`. The page is a light desktop and the notch is the only black thing on it: it opens the page as a full black curtain playing the hello moment, shrinks into a notch that stays at the top, acts out three demonstrations on the page's windows, takes the visitor where they ask, and lowers the curtain again at the end, where the eyes spell the name. The demonstrations are simulations and are labelled so. The lab is `Design/notch/`.
+- **Notch material.** Decided 2026-11-12. The band that joins the hardware is always solid black, and so is the notch at rest. When the notch opens over content, the part below the band is smoked glass: one blur for the whole shell under a black tint that eases to 55% at the bottom edge. No rim, no sheen, no grain. Inner surfaces are tints, never a second blur. Reduce Transparency and Increase Contrast keep it solid. Tokens: `signature.notch.blur` (25 px) and `signature.notch.depth` (0.55). On the site (`Website/site/site.css`) both are used exactly. In the app (`NotchBody` in the notch kit) the depth is used, but the blur is the system's own (`NSVisualEffectView`, HUD material, dark): macOS has no public way to set a blur radius, and the system material adds its own darkening, so the app will read darker than the site. Built and compiled, not yet seen on a real notch. The floating capsule for Macs without a notch stays solid. Study with controls: `Design/notch/glass.html`.
+- **Brand in the app.** The brand page (`Design/brand/`) is a design page. The wordmark, the hello moment, the small marks and the voice wording are not in the app, and no assets are exported.
 - **Type beyond the notch.** Apply the bundled typefaces when porting the panel and Settings.
 - **Voice light.** Parked; restore from the stash when colour is taken up again.
 - **Speaking level.** The app does not expose a playback level, so speaking eyes use the simulated voice. Listening uses the real input level.

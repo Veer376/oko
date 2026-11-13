@@ -2,7 +2,7 @@
 // Structure follows the app (docs/PANEL_PRESENCE.md): three floating action
 // groups over the transcript, activity above each answer, and a composer with
 // the editor above one action row whose primary button changes meaning.
-import { icon } from './icons.js';
+import { icon } from '../icons/icons.js';
 import { reconcile, h, button, toolRow } from './blocks.js';
 
 const PRIMARY = {

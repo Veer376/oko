@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-phase="hello">
+<html lang="en" data-phase="hello" data-app-name="{{app_name}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Oko — Your Mac, awake.</title>
-  <meta name="description" content="Oko lives in your Mac’s notch. Hold a key and say what you want: it reads what is on screen, writes where your cursor is, and does small jobs in your apps.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7.5'/%3E%3Crect x='9.2' y='9' width='5' height='14' rx='2.5' fill='%23F4F3EE'/%3E%3Crect x='17.8' y='9' width='5' height='14' rx='2.5' fill='%23F4F3EE'/%3E%3C/svg%3E">
+  <title>{{app_name}} — Your Mac, awake.</title>
+  <meta name="description" content="{{app_name}} lives in your Mac’s notch. Hold a key and say what you want: it reads what is on screen, writes where your cursor is, and does small jobs in your apps.">
+  <link rel="icon" href="assets/brand/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
-  <link rel="stylesheet" href="signature.css">
+  <link rel="stylesheet" href="assets/signature.css">
   <link rel="stylesheet" href="site/site.css">
 </head>
 <body>
@@ -18,24 +18,23 @@
        full curtain, lives at the top while you read, and closes the page. -->
   <div class="notch" id="notch" data-state="curtain" data-dark>
     <div class="notch__clip">
-      <button class="notch__face" id="face" type="button" aria-label="Ask Oko where to go" aria-expanded="false" aria-controls="notch-body"></button>
+      <button class="notch__face" id="face" type="button" aria-label="Ask {{app_name}} where to go" aria-expanded="false" aria-controls="notch-body"></button>
       <p class="notch__line" id="line" data-hidden>Your Mac, awake.</p>
       <div class="notch__body" id="notch-body"></div>
       <nav class="notch__end" id="end" aria-label="Footer" inert>
         <a href="privacy/">Privacy</a>
         <a href="terms/">Terms</a>
         <a href="licenses/">Licences</a>
-        <a href="brand/">Brand</a>
-        <span>© 2026 Oko</span>
+        <span>© 2026 {{app_name}}</span>
       </nav>
     </div>
   </div>
-  <p class="hint" id="hint" data-hidden>That’s Oko. Click it, or press <kbd>/</kbd></p>
+  <p class="hint" id="hint" data-hidden>That’s {{app_name}}. Click it, or press <kbd>/</kbd></p>
 
   <main>
     <section class="hero" id="top">
       <h1>Your Mac, awake.</h1>
-      <p class="hero__lede">Oko lives in the notch. Hold a key and say what you want. It reads what’s on screen, writes where your cursor is, and does small jobs in your apps.</p>
+      <p class="hero__lede">{{app_name}} lives in the notch. Hold a key and say what you want. It reads what’s on screen, writes where your cursor is, and does small jobs in your apps.</p>
       <div class="hero__go">
         <a class="button" href="#download">Download for Mac</a>
         <a class="link" href="#explain">See it work</a>
@@ -47,7 +46,7 @@
       <div class="demo__text">
         <p class="kicker">Explain this</p>
         <h2>Ask about what you’re looking at.</h2>
-        <p>Select something, hold the key, ask. Oko reads the window and answers in the notch.</p>
+        <p>Select something, hold the key, ask. {{app_name}} reads the window and answers in the notch.</p>
         <button class="replay" type="button" data-replay="explain">Play again</button>
       </div>
       <figure class="win">
@@ -65,7 +64,7 @@
       <div class="demo__text">
         <p class="kicker">Write this</p>
         <h2>It writes where your cursor is.</h2>
-        <p>Say how you want it. Oko rewrites the draft in place, then stays a moment in case you want it changed or undone.</p>
+        <p>Say how you want it. {{app_name}} rewrites the draft in place, then stays a moment in case you want it changed or undone.</p>
         <button class="replay" type="button" data-replay="write">Play again</button>
       </div>
       <figure class="win">
@@ -83,7 +82,7 @@
       <div class="demo__text">
         <p class="kicker">Do this</p>
         <h2>Small jobs, done in your apps.</h2>
-        <p>Oko asks before it touches an app. You choose: not now, this chat, or always.</p>
+        <p>{{app_name}} asks before it touches an app. You choose: not now, this chat, or always.</p>
         <button class="replay" type="button" data-replay="do">Play again</button>
       </div>
       <figure class="win">
@@ -106,7 +105,7 @@
       <ol class="plain__lines">
         <li><strong>Your voice stays here.</strong><span>Listening and speaking run on your Mac.</span></li>
         <li><strong>The window you ask about goes to ChatGPT.</strong><span>On your own account, and only when you ask.</span></li>
-        <li><strong>Oko keeps no account on you.</strong><span>No sign-up with us. No analytics.</span></li>
+        <li><strong>{{app_name}} keeps no account on you.</strong><span>No sign-up with us. No analytics.</span></li>
       </ol>
       <a class="link" href="privacy/">Read the privacy page</a>
     </section>
@@ -116,7 +115,7 @@
       <ul class="need__list">
         <li><strong>A Mac with Apple silicon</strong><span>With or without a notch.</span></li>
         <li><strong>macOS 15 or later</strong><span>Three permissions, asked one at a time.</span></li>
-        <li><strong>A ChatGPT account</strong><span>Oko uses yours. There is no Oko account.</span></li>
+        <li><strong>A ChatGPT account</strong><span>{{app_name}} uses yours. There is no {{app_name}} account.</span></li>
       </ul>
     </section>
 
@@ -130,7 +129,7 @@
     <div class="end-space" id="end-space" aria-hidden="true"></div>
   </main>
 
-  <noscript><p class="noscript">Oko is a Mac app that lives in the notch. This page needs JavaScript for its demonstrations. See <a href="privacy/">Privacy</a>, <a href="terms/">Terms</a> and <a href="licenses/">Licences</a>.</p></noscript>
+  <noscript><p class="noscript">{{app_name}} is a Mac app that lives in the notch. This page needs JavaScript for its demonstrations. See <a href="privacy/">Privacy</a>, <a href="terms/">Terms</a> and <a href="licenses/">Licences</a>.</p></noscript>
   <script type="module" src="site/site.js"></script>
 </body>
 </html>

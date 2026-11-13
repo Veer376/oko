@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "Packages/Island/Sources/IslandUI/Signature/SignatureIconArtwork.swift"
 MOTION_DEST = DEST.with_name("SignatureIconMotion.swift")
-CSS_DEST = ROOT / "Website/icon-motion.css"
+CSS_DEST = ROOT / "Design/icons/icon-motion.css"
 
 def n(value):
     return f"{float(value):.6f}".rstrip("0").rstrip(".") or "0"
@@ -63,9 +63,9 @@ def path_commands(source):
     return out
 
 def generate():
-    source = (ROOT / "Website/island/icons.js").read_text()
+    source = (ROOT / "Design/icons/icons.js").read_text()
     icons = re.findall(r"^  (\w+): '([^']+)'", source, re.M)
-    lines = ["// Generated from Website/island/icons.js. Run scripts/generate-signature-icons.py.", "import SwiftUI", "", "extension SignatureIcon {", "    static func artwork(_ name: Name) -> [Part] {", "        switch name {"]
+    lines = ["// Generated from Design/icons/icons.js. Run scripts/generate-signature-icons.py.", "import SwiftUI", "", "extension SignatureIcon {", "    static func artwork(_ name: Name) -> [Part] {", "        switch name {"]
     for name, svg in icons:
         lines += [f"        case .{name}:", "            return ["]
         for element in ET.fromstring("<svg>"+svg+"</svg>"):
@@ -90,9 +90,9 @@ def generate():
     return "\n".join(lines)
 
 def generate_motion():
-    motion = json.loads((ROOT / "Website/island/icon-motion.json").read_text())
-    icons = dict(re.findall(r"^  (\w+): '([^']+)'", (ROOT / "Website/island/icons.js").read_text(), re.M))
-    swift = ["// Generated from Website/island/icon-motion.json. Run scripts/generate-signature-icons.py.",
+    motion = json.loads((ROOT / "Design/icons/icon-motion.json").read_text())
+    icons = dict(re.findall(r"^  (\w+): '([^']+)'", (ROOT / "Design/icons/icons.js").read_text(), re.M))
+    swift = ["// Generated from Design/icons/icon-motion.json. Run scripts/generate-signature-icons.py.",
              "import Foundation", "", "extension SignatureIcon {",
              "    static func motion(_ name: Name, part: Int) -> Motion? {", "        switch (name, part) {"]
     css = ["/* Generated from island/icons.js and island/icon-motion.json. */"]

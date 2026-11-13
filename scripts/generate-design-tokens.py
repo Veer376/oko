@@ -88,7 +88,7 @@ site += [f'  --notch-blur: {signature["notch"]["blur"]}px;', f'  --notch-depth: 
 site += [f'  --radius: {data["sizes"]["radius"]}px;', f'  --radius-card: {data["sizes"]["cardRadius"]}px;', f'  --radius-control: {data["sizes"]["controlRadius"]}px;', '}']
 outputs = {'Packages/Island/Sources/IslandUI/IslandDesignTokens.swift': '\n'.join(native) + '\n',
            'Design/oko.css': '\n'.join(css) + '\n',
-           'Website/signature.css': '\n'.join(site) + '\n'}
+           'Design/signature.css': '\n'.join(site) + '\n'}
 check = argparse.ArgumentParser()
 check.add_argument('--check', action='store_true')
 args = check.parse_args()

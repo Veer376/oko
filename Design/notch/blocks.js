@@ -1,7 +1,7 @@
 // The pieces both surfaces are built from. A block is a small spec, like
 // ['say', 'text'] or ['access', {...}], and the same spec draws in the notch
 // and in the panel, so a state can never look like two different products.
-import { icon } from './icons.js';
+import { icon } from '../icons/icons.js';
 import { TOOLS } from './scenes.js';
 
 export const h = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };

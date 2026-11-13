@@ -1,4 +1,4 @@
-// Generated from Website/island/icons.js. Run scripts/generate-signature-icons.py.
+// Generated from Design/icons/icons.js. Run scripts/generate-signature-icons.py.
 import SwiftUI
 
 extension SignatureIcon {

@@ -2,16 +2,17 @@
 // curtain (the hello moment), shrinks into the notch and stays there, acts
 // out three demonstrations on the page's windows, takes you where you ask,
 // and lowers the curtain again at the end. One pair of eyes does all of it.
-import { LiveMark } from '../brand/mark.js';
-import { reduced } from '../brand/shapes.js';
-import { icon } from '../island/icons.js';
+import { LiveMark } from '../assets/brand/mark.js';
+import { reduced } from '../assets/brand/shapes.js';
+import { icon } from '../assets/icons/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
 const root = document.documentElement, notch = $('notch'), face = $('face'), line = $('line'), body = $('notch-body'), end = $('end'), hint = $('hint');
-const mark = new LiveMark(face, { seed: 21 }), eyes = mark.eyes;
+const displayName = root.dataset.appName;
+const mark = new LiveMark(face, { seed: 21, displayName }), eyes = mark.eyes;
 const BAND = 34;
 
 // --- the notch's three shapes ------------------------------------------------
@@ -95,7 +96,7 @@ root.addEventListener('pointerleave', () => eyes.clearPointer());
 
 // --- ask where to go -----------------------------------------------------------
 const PLACES = [['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
-  ['What you need', '#requirements'], ['Download', '#download'], ['The brand', 'brand/']];
+  ['What you need', '#requirements'], ['Download', '#download']];
 
 function ask() {
   stopDemo();
@@ -234,7 +235,7 @@ const DEMOS = {
       const say = await hear('Put the screenshots in a folder called Launch.', t);
       eyes.setState('asking'); notch.dataset.tone = 'warn'; // amber: it needs you
       const choice = await new Promise((decide) => {
-        open(say, answer('Let Oko control Finder?'), actions(['Not now', () => decide(false)], ['Always', () => decide(true)], ['This chat', () => decide(true), true]));
+        open(say, answer(`Let ${displayName} control Finder?`), actions(['Not now', () => decide(false)], ['Always', () => decide(true)], ['This chat', () => decide(true), true]));
         setTimeout(() => decide(true), reduced.matches ? 0 : 4600); // nobody answered: carry on as "This chat"
       });
       if (t.cancelled) throw CANCEL;

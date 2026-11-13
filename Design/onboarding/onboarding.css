@@ -103,12 +103,29 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 22px 96px; }
 .sense[data-is="open"]::before { height: 13px; opacity: 1; }
 .sense[data-is="skipped"]::before { height: 13px; opacity: 1; background: none; box-shadow: inset 0 0 0 1.2px rgb(var(--ink-rgb) / 0.5); }
 @keyframes lid { 50% { height: 6px; } }
-.status { justify-self: end; padding: 3px 0; border: 0; background: none; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.5); white-space: nowrap; }
-.status[data-act] { color: var(--warn); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-/* The download is a line along the bottom lip. It keeps going while you do other things. */
-.lip { position: absolute; left: 0; bottom: 0; width: calc(var(--p, 0) * 1%); height: 2px; background: var(--ink); opacity: 0; transition: width 0.3s linear, opacity 0.5s var(--out), background 0.3s var(--out); }
-.lip[data-is="running"] { opacity: 0.9; }
-.lip[data-is="stopped"] { opacity: 0.9; background: var(--warn); }
+/* Quit is a small cross in the corner of the open notch. */
+.x { position: absolute; top: calc(var(--band) + 8px); right: 10px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgb(var(--ink-rgb) / 0.45); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.2s var(--out), visibility 0s 0.2s, background 0.18s var(--out), color 0.18s var(--out), scale 0.3s var(--spring); }
+.isle[data-state="open"] .x { opacity: 1; visibility: visible; transition-delay: 0.2s, 0s, 0s, 0s, 0s; }
+.x:hover { background: rgb(var(--ink-rgb) / 0.12); color: var(--ink); } .x:active { scale: 0.88; }
+.x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+/* The download is a line of light along the bottom lip, and the only status there is.
+   It shows when the notch is tucked away as well as when it is open. Warm to cool: listening to speaking. */
+.lip { --line: 3px; position: absolute; inset: auto 0 0; height: 16px; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--out);
+  background: linear-gradient(rgb(var(--ink-rgb) / 0.12) 0 0) bottom / 100% var(--line) no-repeat; }
+/* The line, and the same colours fading upward into the black as its light. */
+.lip::before { content: ""; position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p, 0) * 1%) 0 0);
+  background: linear-gradient(90deg, #FFB07A, #FF7CA6, #A283FF, #6CC4FF, #FFB07A, #FF7CA6, #A283FF, #6CC4FF, #FFB07A) 0 0 / 200% 100%; animation: flow 7s linear infinite;
+  -webkit-mask-image: linear-gradient(to top, #000 var(--line), rgb(0 0 0 / 0.26) var(--line), transparent); mask-image: linear-gradient(to top, #000 var(--line), rgb(0 0 0 / 0.26) var(--line), transparent); }
+/* The leading edge glows a little, so the eye can find it. */
+.lip::after { content: ""; position: absolute; bottom: -6px; left: calc(var(--p, 0) * 1%); translate: -74% 0; width: 40px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--ink-rgb) / 0.8), transparent); filter: blur(1.5px); transition: opacity 0.4s var(--out); }
+@keyframes flow { to { background-position: 100% 0; } }
+.lip:is([data-is="running"], [data-is="warming"], [data-is="paused"], [data-is="dropped"]) { opacity: 1; }
+.lip[data-is="warming"]::after { animation: warm 1.4s ease-in-out infinite; }
+@keyframes warm { 50% { opacity: 0.35; } }
+.lip:is([data-is="paused"], [data-is="dropped"])::before { animation-play-state: paused; filter: grayscale(1) brightness(1.5); opacity: 0.55; }
+.lip[data-is="dropped"]::before { filter: none; opacity: 1; background: var(--warn); }
+.lip:is([data-is="paused"], [data-is="dropped"])::after { opacity: 0; }
+.lip[data-is="done"] { transition: opacity 0.9s var(--out) 0.9s; }
 
 /* A Mac without a notch: a capsule under the menu bar. It is solid, as in the app. */
 .screen[data-notch="no"] .isle { --band: 0px; --r: 18px; --et: 5.5px; --el: calc(50% - 21.7px); top: 40px; }
@@ -173,6 +190,6 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 22px 96px; }
   .isle[data-state="open"] .shell::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .desk, .sense::before { animation: none !important; }
+  .desk, .sense::before, .lip::before, .lip::after { animation: none !important; }
   .isle, .isle *, .sys, .card > *, .heard span { transition-duration: 0.01s !important; animation-duration: 0.01s !important; }
 }

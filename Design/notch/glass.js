@@ -1,7 +1,7 @@
 // Notch material study: switch the material and what is behind it, and tune
 // the smoked glass. Nothing here is saved; "Copy values" gives the numbers.
 import { Eyes } from '../eyes/engine.js';
-import { icon } from '../island/icons.js';
+import { icon } from '../icons/icons.js';
 
 const $ = (id) => document.getElementById(id);
 const screen = $('screen'), knobs = $('knobs');

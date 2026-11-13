@@ -49,7 +49,7 @@ Own the interaction and context boundaries. Keep the agent engine replaceable un
 
 The `Oko.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Oko menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Capture, model loading and inference report separate errors. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
 
-The current display name is set by `APP_DISPLAY_NAME` in [project.yml](project.yml). Regenerate with `xcodegen generate --spec project.yml` after changing the default, or override it for a build:
+The native app and [public website](Website/README.md) share the `APP_DISPLAY_NAME` default in [Brand.xcconfig](Configuration/Brand.xcconfig). Override it for a native build:
 
 ```sh
 xcodebuild -project Oko.xcodeproj -scheme Oko -configuration Release \
@@ -57,6 +57,8 @@ xcodebuild -project Oko.xcodeproj -scheme Oko -configuration Release \
 ```
 
 The app and agent use the resulting `CFBundleDisplayName`. Packaging can read that value from the built `Contents/Info.plist` for installer labels and filenames. The build product remains `Oko.app`; its executable, bundle ID, signing settings, preferences, storage paths and wire identifiers stay stable. The [launch checklist](LAUNCH_CHECKLIST.md) tracks the release bundle ID, website and wordmark separately.
+
+The [design index](Design/README.md) links to the onboarding replica, notch and panel studies, and shared artwork.
 
 ### Notch and one conversation panel
 

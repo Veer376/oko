@@ -2,7 +2,7 @@ import Foundation
 
 // The eye rig: the product's mark and its state interface.
 //
-// This is a line-for-line port of Website/eyes/engine.js, which is where the
+// This is a line-for-line port of Design/eyes/engine.js, which is where the
 // motion was designed and reviewed. The two are kept identical on purpose:
 // SignatureEyesParityTests replays frames exported from the JavaScript rig and
 // fails if this file drifts. Change the behaviour there first, then here.

@@ -108,7 +108,7 @@ Done when: a clean Apple Silicon Mac installs from the disk image, with no devel
 
 ## 4. Onboarding
 
-Required native setup is implemented in the notch and floating capsule, with no skip or close-to-chat path. See [the native flow and acceptance cases](docs/NOTCH_ONBOARDING.md). The boxes below track release acceptance on the packaged app. The original study remains at `Website/signature/onboarding.html`.
+Required native setup is implemented in the notch and floating capsule, with no skip or close-to-chat path. See [the native flow and acceptance cases](docs/NOTCH_ONBOARDING.md). The boxes below track release acceptance on the packaged app. The interactive study is in [`Design/onboarding/`](Design/onboarding/README.md).
 
 - [ ] Welcome: the eyes, one sentence, one button.
 - [ ] Unsupported Mac: a clear message, not a crash.

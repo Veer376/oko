@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The signature kit: everything another platform needs, in neutral formats.
-// The sources stay where they are designed (Design/tokens.json and Website/);
+// The sources stay where they are designed (Design/tokens.json and the design labs);
 // this writes the parts that otherwise exist only as web modules or Swift.
 //
 //   node scripts/export-signature-kit.mjs            write Design/kit/
@@ -16,10 +16,10 @@ const read = (...parts) => readFileSync(at(...parts), 'utf8');
 
 // The brand modules are written for a page. They need only this much of one.
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
-const { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } = await import(at('Website/eyes/engine.js'));
-const { AGENT, NAME, NAME_BOX, K_PATH, K_STROKE } = await import(at('Website/brand/shapes.js'));
-const { HELLO } = await import(at('Website/brand/mark.js'));
-const { ICON_NAMES, icon } = await import(at('Website/island/icons.js'));
+const { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } = await import(at('Design/eyes/engine.js'));
+const { AGENT, NAME, NAME_BOX, K_PATH, K_STROKE } = await import(at('Design/brand/shapes.js'));
+const { HELLO } = await import(at('Design/brand/mark.js'));
+const { ICON_NAMES, icon } = await import(at('Design/icons/icons.js'));
 const { replay, referenceRig } = await import(at('Design/kit/replay.mjs'));
 const tokens = JSON.parse(read('Design/tokens.json'));
 
@@ -67,19 +67,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const pick = (object, keys) => Object.fromEntries(keys.map((key) => [key, object[key]]));
 const expect = (ok, message) => { if (!ok) problems.push(message); };
 const eye = tokens.signature.eye, fixturePath = at('Design/kit/eyes.fixture.json');
-expect(same(DEFAULT_GEOMETRY, eye), 'Website/eyes/engine.js DEFAULT_GEOMETRY differs from tokens signature.eye');
-expect(same(AGENT, pick(eye, Object.keys(AGENT))), 'Website/brand/shapes.js AGENT differs from tokens signature.eye');
-expect(same(NAME, tokens.signature.name), 'Website/brand/shapes.js NAME differs from tokens signature.name');
+expect(same(DEFAULT_GEOMETRY, eye), 'Design/eyes/engine.js DEFAULT_GEOMETRY differs from tokens signature.eye');
+expect(same(AGENT, pick(eye, Object.keys(AGENT))), 'Design/brand/shapes.js AGENT differs from tokens signature.eye');
+expect(same(NAME, tokens.signature.name), 'Design/brand/shapes.js NAME differs from tokens signature.name');
 const fall = tokens.signature.notch.fall;
 expect(read('Packages/DynamicNotchKit/Sources/DynamicNotchKit/Utility/WindowGlass.swift').includes(fall.map(([p, w]) => `(${p}, ${w})`).join(', ')), 'WindowGlass.swift does not use tokens signature.notch.fall');
 expect(fall.every(([p, w]) => read('Website/site/site.css').includes(`* ${w})) calc(var(--band) + var(--below) * ${p})`)), 'Website/site/site.css does not use tokens signature.notch.fall');
-if (!existsSync(fixturePath)) problems.push('Design/kit/eyes.fixture.json is missing: run node Website/eyes/export-parity.mjs');
+if (!existsSync(fixturePath)) problems.push('Design/kit/eyes.fixture.json is missing: run node Design/eyes/export-parity.mjs');
 else {
   const text = readFileSync(fixturePath, 'utf8'), fixture = JSON.parse(text);
-  expect(same(fixture.geometry, eye), 'the eye fixture was recorded with other geometry: run node Website/eyes/export-parity.mjs');
-  expect(read('Packages/Island/Tests/IslandUITests/SignatureEyesParityFixture.swift').includes(text.trim()), 'the Swift parity fixture and Design/kit/eyes.fixture.json differ: run node Website/eyes/export-parity.mjs');
+  expect(same(fixture.geometry, eye), 'the eye fixture was recorded with other geometry: run node Design/eyes/export-parity.mjs');
+  expect(read('Packages/Island/Tests/IslandUITests/SignatureEyesParityFixture.swift').includes(text.trim()), 'the Swift parity fixture and Design/kit/eyes.fixture.json differ: run node Design/eyes/export-parity.mjs');
   const result = replay(fixture, referenceRig(fixture));
-  expect(!result.failures.length, `the rig no longer matches its fixture (${result.failures.length} differences): run node Website/eyes/export-parity.mjs, then port the change`);
+  expect(!result.failures.length, `the rig no longer matches its fixture (${result.failures.length} differences): run node Design/eyes/export-parity.mjs, then port the change`);
 }
 
 const [mode, target] = process.argv.slice(2);
@@ -94,10 +94,10 @@ if (mode === '--bundle') {
   if (!target) { console.error('--bundle needs a folder'); process.exit(1); }
   const out = resolve(target), put = (from, to = from.split('/').pop()) => { mkdirSync(dirname(join(out, to)), { recursive: true }); copyFileSync(at(from), join(out, to)); };
   for (const name of ['eyes.fixture.json', ...Object.keys(outputs)]) put(`Design/kit/${name}`);
-  put('Design/SIGNATURE.md'); put('Design/tokens.json'); put('Website/eyes/engine.js'); put('Website/island/icon-motion.json');
+  put('Design/SIGNATURE.md'); put('Design/tokens.json'); put('Design/eyes/engine.js'); put('Design/icons/icon-motion.json');
   for (const font of ['Geist-Regular.ttf', 'Geist-Medium.ttf', 'Geist-SemiBold.ttf', 'GeistMono-Regular.ttf', 'Geist-OFL.txt']) put(`Packages/Island/Sources/IslandUI/Resources/${font}`, `fonts/${font}`);
   // In the bundle the rig sits beside its replayer.
-  writeFileSync(join(out, 'README.md'), read('Design/kit/README.md').replaceAll('](../SIGNATURE.md)', '](SIGNATURE.md)').replaceAll('`../tokens.json`', '`tokens.json`').replaceAll('`Website/eyes/engine.js`', '`engine.js`').replaceAll('`Website/island/icon-motion.json`', '`icon-motion.json`'));
-  writeFileSync(join(out, 'replay.mjs'), read('Design/kit/replay.mjs').replace('../../Website/eyes/engine.js', './engine.js').replace('node Design/kit/replay.mjs', 'node replay.mjs').replace('Run it from the repository root:', 'Run it from this folder:'));
+  writeFileSync(join(out, 'README.md'), read('Design/kit/README.md').replaceAll('](../SIGNATURE.md)', '](SIGNATURE.md)').replaceAll('`../tokens.json`', '`tokens.json`').replaceAll('`Design/eyes/engine.js`', '`engine.js`').replaceAll('`Design/icons/icon-motion.json`', '`icon-motion.json`'));
+  writeFileSync(join(out, 'replay.mjs'), read('Design/kit/replay.mjs').replace('../eyes/engine.js', './engine.js').replace('node Design/kit/replay.mjs', 'node replay.mjs').replace('Run it from the repository root:', 'Run it from this folder:'));
   console.log(`Signature kit bundled to ${out}`);
 } else console.log(mode === '--check' ? 'Signature kit is current.' : `Signature kit written: ${Object.keys(outputs).join(', ')}`);

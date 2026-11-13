@@ -20,8 +20,9 @@ export const HELLO = {
 };
 
 export class LiveMark {
-  constructor(host, { seed = 3 } = {}) {
-    this.svg = node('svg', { viewBox: NAME_BOX.join(' '), class: 'wm', role: 'img', 'aria-label': 'The Oko eyes' }, host);
+  constructor(host, { seed = 3, displayName = 'Oko' } = {}) {
+    this.displayName = displayName;
+    this.svg = node('svg', { viewBox: NAME_BOX.join(' '), class: 'wm', role: 'img', 'aria-label': `The ${displayName} eyes` }, host);
     this.k = kNode(this.svg);
     this.eyes = new Eyes({ seed, geometry: AGENT });
     this.eyes.setReducedMotion(reduced.matches);
@@ -49,8 +50,10 @@ export class LiveMark {
 
   /// Become the name (true) or the agent (false).
   spell(name, { instant = false } = {}) {
-    this.target = name ? 1 : 0;
-    this.svg.setAttribute('aria-label', name ? 'The Oko wordmark' : 'The Oko eyes');
+    // This artwork spells Oko; alternate display names still use the eyes.
+    const wordmark = name && this.displayName === 'Oko';
+    this.target = wordmark ? 1 : 0;
+    this.svg.setAttribute('aria-label', `The ${this.displayName} ${wordmark ? 'wordmark' : 'eyes'}`);
     if (instant || reduced.matches) { this.m = this.target; this.v = 0; this.pose(); }
   }
 
