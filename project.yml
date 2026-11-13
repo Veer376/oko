@@ -28,6 +28,8 @@ targets:
     platform: macOS
     sources:
       - path: Sources
+      - path: Configuration/Assets.xcassets
+        buildPhase: resources
       - path: Resources
         buildPhase: resources
         excludes:
@@ -66,6 +68,7 @@ targets:
       base:
         # Preserve the development app identity until the launch bundle ID is set.
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: Configuration/Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES

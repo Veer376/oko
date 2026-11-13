@@ -71,6 +71,7 @@
 		5F589E60D8B9F7F953DB9465 /* MicrophoneTapCompatibilityTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B7EF78157B8D60E4CD60C007 /* MicrophoneTapCompatibilityTests.m */; };
 		600DA3FCB5C4992A65E79E60 /* computer_use_server.py in Resources */ = {isa = PBXBuildFile; fileRef = DFB22EC4FC017BFA34EF88CF /* computer_use_server.py */; };
 		6207F1946817D6F054A1ED8B /* VoiceDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B099065E39B4C51E74F82848 /* VoiceDisplay.swift */; };
+		6444C43D8AC3B1B54487F456 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D6244BBF22ABCBA66E4E0B8F /* Assets.xcassets */; };
 		69B6159CD236ABB828D059B9 /* SceneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4975D568DE9A6183CF6D5FB0 /* SceneCapture.swift */; };
 		6B5CE398EAB292994E28AF82 /* BoundedSpeechPhrasePlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B05620620174789A01A7C0 /* BoundedSpeechPhrasePlannerTests.swift */; };
 		6CE81B5ABFA48C4B608B34CD /* ComposerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08D95D6F90E2A3E7D0F639CD /* ComposerModel.swift */; };
@@ -308,6 +309,7 @@
 		D33DEA3797B459D2468A0F22 /* PromptDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptDocuments.swift; sourceTree = "<group>"; };
 		D3FCC2BBE4EFC5C8B5E387EA /* SceneCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneCaptureTests.swift; sourceTree = "<group>"; };
 		D43EC974FE148BE2E618C3AA /* VoiceModelInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelInstaller.swift; sourceTree = "<group>"; };
+		D6244BBF22ABCBA66E4E0B8F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D712FA8DE38E7FAED666ABEE /* SpeechLatencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechLatencyTests.swift; sourceTree = "<group>"; };
 		DB30B8C26F8DAD6F5DD41515 /* ResourcePermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePermissionTests.swift; sourceTree = "<group>"; };
 		DC9C96A8BC9BBCB8C12E7EE0 /* AudioDucking */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AudioDucking; path = Packages/AudioDucking; sourceTree = SOURCE_ROOT; };
@@ -579,6 +581,7 @@
 		79963720D111D773C25FF87F /* Configuration */ = {
 			isa = PBXGroup;
 			children = (
+				D6244BBF22ABCBA66E4E0B8F /* Assets.xcassets */,
 				837546933FEFC01E4EEF9C27 /* Brand.xcconfig */,
 			);
 			path = Configuration;
@@ -827,6 +830,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6444C43D8AC3B1B54487F456 /* Assets.xcassets in Resources */,
 				A76DB7C82B69773FB905A540 /* FluidAudio.txt in Resources */,
 				74515519520E889B5C688CEF /* NOTICE.txt in Resources */,
 				1435FAE1834FE4B8D6B4F68E /* Parakeet-Ultra.txt in Resources */,

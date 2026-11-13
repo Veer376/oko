@@ -5,7 +5,7 @@ import SwiftUI
 struct OkoApp: App {
     @StateObject private var coordinator = AppCoordinator()
     var body: some Scene {
-        MenuBarExtra(AppBrand.displayName, systemImage: "waveform") {
+        MenuBarExtra(AppBrand.displayName, image: "MenuBarEyes") {
             if coordinator.setupReady {
                 Button("Open conversation", systemImage: "text.bubble") { coordinator.showConversation() }
                 Button("Settings…", systemImage: "gearshape") { coordinator.showSettings() }.keyboardShortcut(",")
