@@ -1,0 +1,485 @@
+import AVFoundation
+import Foundation
+import XCTest
+@testable import Oko
+
+@MainActor
+final class StreamingVoiceControllerTests: XCTestCase {
+    func testLongRecordingContinuesUntilReleaseOrCancel() async {
+        for cancel in [false, true] {
+            var delivered = [String]()
+            let recorder = CaptureFixture()
+            let controller = StreamingVoiceController(
+                recorder: recorder, provider: TranscriberFixture(channel: FakeLiveChannel()),
+                publish: { _ in }, onFinalTranscript: { text, _ in delivered.append(text) })
+            controller.press()
+            await wait { recorder.didStart }
+            for duration in [119.0, 120.0, 121.0, 3_600.0] {
+                recorder.emit(.frames(duration: duration, rms: 0.3, hasSignal: true))
+                XCTAssertEqual(controller.display.phase, .listening)
+                XCTAssertEqual(controller.display.elapsed, duration)
+                XCTAssertTrue(controller.display.microphoneActive)
+                XCTAssertTrue(recorder.isActive)
+                XCTAssertTrue(delivered.isEmpty)
+            }
+            if cancel {
+                controller.cancel()
+                XCTAssertEqual(controller.display.phase, .idle)
+                XCTAssertTrue(delivered.isEmpty)
+            } else {
+                controller.release()
+                await wait { controller.display.phase == .ready }
+                XCTAssertEqual(delivered, ["Final local transcript"])
+                controller.cancel()
+            }
+            XCTAssertTrue(recorder.halted)
+        }
+    }
+
+    func testNoFrameReleaseCancelsWithoutFinalizationOrSubmissionAndCanRepress() async {
+        let microphone = CaptureFixture()
+        microphone.fixture = WAVEncoding.encode([])
+        let channel = FakeLiveChannel()
+        let emitter = TranscriptEventsFixture()
+        var delivered = [String]()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: TranscriberFixture(channel: channel, events: emitter)) { _ in }
+            onFinalTranscript: { text, _ in delivered.append(text) }
+        voice.press()
+        await wait { microphone.didStart && voice.display.warning == nil }
+        let old = voice.sessionID!
+        voice.release()
+        XCTAssertTrue(microphone.halted)
+        await wait { voice.display.phase == .idle }
+        await emitter.emit(.snapshot(.init(text: "Late text must not submit", provisional: false, revision: 1)), session: old)
+        await Task.yield()
+        XCTAssertTrue(delivered.isEmpty)
+        XCTAssertTrue(voice.display.transcript.isEmpty)
+        let finishes = await channel.finishCount()
+        let bytes = await channel.totalAudioBytes()
+        XCTAssertEqual(finishes, 0)
+        XCTAssertEqual(bytes, 0)
+        microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 5_000))
+        voice.press()
+        await wait { microphone.starts == 2 && voice.display.warning == nil }
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(delivered, ["Final local transcript"])
+        voice.cancel()
+    }
+
+    func testReleaseDuringPendingStartupIsNeutralAndLateStartupCannotReviveIt() async {
+        let microphone = CaptureFixture()
+        microphone.delayStart = true
+        let channel = FakeLiveChannel()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: TranscriberFixture(channel: channel, connectionDelayMillis: 150)) { _ in }
+            onFinalTranscript: { _, _ in XCTFail("Cancelled startup must not submit") }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        XCTAssertEqual(voice.display.phase, .idle)
+        XCTAssertTrue(microphone.halted)
+        microphone.completeStart()
+        try? await Task.sleep(for: .milliseconds(180))
+        XCTAssertEqual(voice.display.phase, .idle)
+        XCTAssertFalse(voice.display.microphoneActive)
+        let finishes = await channel.finishCount()
+        XCTAssertEqual(finishes, 0)
+    }
+
+    func testParakeetShortClipsAreDiscardedAndExactMinimumCanSubmit() async throws {
+        let minimum = try XCTUnwrap(ParakeetTranscriber(runtime: .init()).minimumFinalAudioFrames)
+        XCTAssertEqual(minimum, 4_800)
+        let microphone = CaptureFixture()
+        let channel = FakeLiveChannel(finalText: "Parakeet fixture")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = InteractionTraceStore(writer: TraceFileWriter(directory: directory), persistLegacy: false)
+        var delivered = [String]()
+        let voice = StreamingVoiceController(recorder: microphone, provider: TranscriberFixture(
+            channel: channel, minimumFinalAudioFrames: minimum
+        )) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        for (index, count) in [11, 1_611, minimum - 1, minimum].enumerated() {
+            microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: count))
+            let trace = store.begin(conversationID: UUID(), provider: "parakeet", trigger: .shortcut)
+            voice.setTrace(trace)
+            voice.press()
+            await wait { microphone.starts == index + 1 }
+            voice.release()
+            if count < minimum {
+                await wait { voice.display.phase == .idle }
+                XCTAssertEqual(voice.display, VoiceDisplay())
+                XCTAssertNil(voice.sessionID)
+                XCTAssertEqual(store.records(for: trace.id).last?.event, .transcriptionTooShort)
+                XCTAssertTrue(delivered.isEmpty)
+                let finishes = await channel.finishCount()
+                let bytes = await channel.totalAudioBytes()
+                XCTAssertEqual(finishes, 0)
+                XCTAssertEqual(bytes, 0)
+            } else {
+                await wait { voice.display.phase == .ready }
+                XCTAssertEqual(delivered, ["Parakeet fixture"])
+                let bytes = await channel.totalAudioBytes()
+                XCTAssertEqual(bytes, minimum * 2)
+            }
+        }
+        voice.cancel()
+    }
+
+    func testCaptureReadyWhileTranscriptionConnectionIsStillLoading() async {
+        let microphone = CaptureFixture()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: TranscriberFixture(channel: FakeLiveChannel(), connectionDelayMillis: 60_000)) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        microphone.emit(.captureStarted(frameCount: 160))
+        XCTAssertTrue(voice.display.microphoneActive)
+        XCTAssertEqual(voice.display.phase, .preparing, "Provider is still connecting; capture readiness is independent")
+        voice.cancel()
+    }
+
+    func testCaptureReadyDoesNotRequireSpeechOrHealthBatchAndCannotReviveCancelledSession() async {
+        let microphone = CaptureFixture()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: TranscriberFixture(channel: FakeLiveChannel())) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        XCTAssertFalse(voice.display.microphoneActive)
+        microphone.emit(.captureStarted(frameCount: 160))
+        XCTAssertTrue(voice.display.microphoneActive)
+        XCTAssertEqual(voice.display.elapsed, 0)
+        voice.cancel()
+        microphone.emit(.captureStarted(frameCount: 160))
+        XCTAssertFalse(voice.display.microphoneActive)
+    }
+
+    func testMicrophoneActivityRequiresActualFramesAfterEngineStart() async {
+        let microphone = CaptureFixture()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: TranscriberFixture(channel: FakeLiveChannel())) { _ in }
+        voice.press()
+        await wait { microphone.didStart }
+        XCTAssertFalse(voice.display.microphoneActive)
+        microphone.emit(.frames(duration: 0.2, rms: 0.1, hasSignal: true))
+        XCTAssertTrue(voice.display.microphoneActive)
+        voice.cancel()
+    }
+
+    func testShortRecordingFinalizes() async {
+        let microphone = CaptureFixture()
+        microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 5_000))
+        let channel = FakeLiveChannel()
+        var delivered = [String]()
+        let voice = StreamingVoiceController(
+            recorder: microphone, provider: TranscriberFixture(channel: channel)
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        await wait { voice.display.phase == .ready }
+        XCTAssertEqual(delivered, ["Final local transcript"])
+        let bytes = await channel.totalAudioBytes()
+        let finishes = await channel.finishCount()
+        XCTAssertEqual(bytes, microphone.fixture.frameCount * 2)
+        XCTAssertEqual(finishes, 1)
+        voice.cancel()
+    }
+
+    func testFinalFailuresForShortAndLongRecordingsStayLocal() async {
+        for frames in [16_000, 48_000] {
+            for failure in [TranscriptionError.localTimeout, .localInference, .localBacklog] {
+                let microphone = CaptureFixture()
+                microphone.fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: frames))
+                let channel = FakeLiveChannel(finishFailure: failure)
+                var delivered = [String]()
+                let voice = StreamingVoiceController(
+                    recorder: microphone, provider: TranscriberFixture(channel: channel)
+                ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+                voice.press()
+                await wait { microphone.didStart }
+                voice.release()
+                await wait { voice.display.phase == .failed }
+                XCTAssertTrue(delivered.isEmpty)
+                XCTAssertFalse(voice.display.microphoneActive)
+                XCTAssertEqual(voice.display.warning, failure.userMessage)
+                XCTAssertEqual(voice.display.failureCategory, .localTranscription)
+                let finishes = await channel.finishCount()
+                XCTAssertEqual(finishes, 1)
+                voice.cancel()
+            }
+        }
+    }
+
+    func testLateConnectionFailureAfterReleasePreservesActualError() async {
+        let microphone = CaptureFixture()
+        let channel = FakeLiveChannel()
+        var delivered = [String]()
+        let voice = StreamingVoiceController(
+            recorder: microphone,
+            provider: TranscriberFixture(channel: channel, failing: true, connectionDelayMillis: 120)
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        await wait { voice.display.phase == .failed }
+        XCTAssertEqual(voice.display.warning, TranscriptionError.localModelLoad.userMessage)
+        XCTAssertEqual(voice.display.failureCategory, .localTranscription)
+        XCTAssertTrue(delivered.isEmpty)
+        let finishes = await channel.finishCount()
+        XCTAssertEqual(finishes, 0)
+        voice.cancel()
+    }
+
+    func testCancelledFinalCannotPublishIntoNewSession() async {
+        let microphone = CaptureFixture()
+        let channel = FakeLiveChannel(finishDelayMillis: 150)
+        var delivered = [String]()
+        let voice = StreamingVoiceController(
+            recorder: microphone, provider: TranscriberFixture(channel: channel)
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        await wait { await channel.finishCount() == 1 }
+        let oldSession = voice.sessionID
+        voice.press()
+        XCTAssertNotEqual(voice.sessionID, oldSession)
+        try? await Task.sleep(for: .milliseconds(220))
+        XCTAssertTrue(delivered.isEmpty)
+        XCTAssertTrue(voice.display.transcript.isEmpty)
+        voice.cancel()
+    }
+
+    func testEmptyFinalEndsQuietly() async {
+        let microphone = CaptureFixture()
+        let voice = StreamingVoiceController(recorder: microphone, provider: TranscriberFixture(
+            channel: FakeLiveChannel(finalText: " \n")
+        )) { _ in } onFinalTranscript: { _, _ in XCTFail("Empty final must not submit") }
+        voice.press()
+        await wait { microphone.didStart }
+        voice.release()
+        await wait { voice.display.phase == .idle }
+        XCTAssertEqual(voice.display, VoiceDisplay())
+    }
+
+    func testMissingModelFailsBeforeMicrophoneStarts() {
+        let microphone = CaptureFixture()
+        let voice = StreamingVoiceController(recorder: microphone,
+            provider: TranscriberFixture(channel: FakeLiveChannel(), configurationIssue: .localModelMissing)) { _ in }
+        voice.press()
+        XCTAssertFalse(microphone.didStart)
+        XCTAssertEqual(voice.display.phase, .failed)
+        XCTAssertEqual(voice.display.failureCategory, .localTranscription)
+    }
+
+    func testReleaseStopsMicrophoneAndFinalizesLive() async {
+        let recorder = CaptureFixture()
+        let channel = FakeLiveChannel()
+        var delivered = [String]()
+        let store = InteractionTraceStore(writer: TraceFileWriter(
+            directory: FileManager.default.temporaryDirectory
+                .appendingPathComponent("parakeet-trace-\(UUID().uuidString)")
+        ))
+        let trace = store.begin(conversationID: UUID(), provider: "parakeet", trigger: .shortcut)
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: channel)
+        ) { _ in } onFinalTranscript: { text, _ in delivered.append(text) }
+        controller.setTrace(trace)
+        controller.press()
+        await wait { recorder.didStart }
+        recorder.emit(.frames(duration: 0.4, rms: 0.25, hasSignal: true, pcm: Data(repeating: 7, count: 6_400)))
+        await wait { controller.display.phase == .listening }
+        controller.release()
+        XCTAssertTrue(recorder.halted)
+        XCTAssertFalse(controller.display.microphoneActive)
+        await wait { controller.display.phase == .ready }
+        XCTAssertEqual(controller.display.transcript, "Final local transcript")
+        XCTAssertEqual(delivered, ["Final local transcript"])
+        let timeline = store.records(for: trace.id).map(\.event)
+        XCTAssertTrue(timeline.contains(.voicePreparing))
+        XCTAssertTrue(timeline.contains(.transcriptionConnecting))
+        XCTAssertTrue(timeline.contains(.transcriptionConnected))
+        XCTAssertTrue(timeline.contains(.microphoneFirstFrames))
+        XCTAssertTrue(timeline.contains(.microphoneFirstSignal))
+        XCTAssertTrue(timeline.contains(.transcriptionFinalizing))
+        XCTAssertTrue(timeline.contains(.transcriptionCompleted))
+        let sent = await channel.totalAudioBytes()
+        XCTAssertEqual(sent, recorder.fixture.frameCount * 2)
+        controller.cancel()
+    }
+
+    func testProviderFailureFailsClosedAndMicCanRestart() async {
+        let recorder = CaptureFixture()
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: FakeLiveChannel(), failing: true)
+        ) { _ in }
+        controller.press()
+        await wait { controller.display.phase == .failed }
+        XCTAssertFalse(controller.display.microphoneActive)
+        controller.press()
+        await wait { controller.display.phase == .failed }
+        XCTAssertFalse(recorder.isActive)
+    }
+
+    func testReleaseBeforeWorkerIsReadyFlushesWholeAudio() async {
+        let recorder = CaptureFixture()
+        let channel = FakeLiveChannel()
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: channel, connectionDelayMillis: 420)
+        ) { _ in }
+        controller.press()
+        await wait { recorder.didStart }
+        recorder.emit(.frames(duration: 0.2, rms: 0.2, hasSignal: true,
+                              pcm: Data(repeating: 8, count: 6_400)))
+        controller.release()
+        XCTAssertTrue(recorder.halted)
+        await wait { controller.display.phase == .ready }
+        let uploaded = await channel.totalAudioBytes()
+        XCTAssertEqual(uploaded, recorder.fixture.frameCount * 2,
+                       "Must deliver both early PCM and the unsent resampler tail")
+        controller.cancel()
+    }
+
+    func testWorkerFailureImmediatelyTurnsOffMic() async {
+        let recorder = CaptureFixture()
+        let channel = FakeLiveChannel()
+        let emitter = TranscriptEventsFixture()
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: channel, events: emitter)
+        ) { _ in }
+        controller.press()
+        await wait { recorder.didStart && controller.display.warning == nil }
+        let id = controller.sessionID!
+        recorder.emit(.frames(duration: 0.3, rms: 0.1, hasSignal: true,
+                              pcm: Data(repeating: 1, count: 9_600)))
+        await emitter.emit(.failure(.localInference), session: id)
+        await wait { controller.display.phase == .failed }
+        XCTAssertTrue(recorder.halted)
+        XCTAssertFalse(controller.display.microphoneActive)
+    }
+
+    func testOldWorkerEventsCannotChangeNewSession() async {
+        let recorder = CaptureFixture()
+        let emitter = TranscriptEventsFixture()
+        let controller = StreamingVoiceController(
+            recorder: recorder,
+            provider: TranscriberFixture(channel: FakeLiveChannel(), events: emitter)
+        ) { _ in }
+        controller.press()
+        await wait { recorder.didStart }
+        let old = controller.sessionID!
+        controller.cancel()
+        controller.press()
+        await wait { controller.sessionID != old && controller.display.warning == nil }
+        await emitter.emit(.snapshot(.init(text: "A stale command.", provisional: false, revision: 1)), session: old)
+        try? await Task.sleep(for: .milliseconds(60))
+        XCTAssertFalse(controller.display.transcript.contains("stale"))
+        controller.cancel()
+    }
+
+    private func wait(
+        _ condition: @escaping @MainActor () async -> Bool,
+        file: StaticString = #filePath, line: UInt = #line
+    ) async {
+        for _ in 0..<200 {
+            if await condition() { return }
+            try? await Task.sleep(for: .milliseconds(15))
+        }
+        XCTFail("Timed out", file: file, line: line)
+    }
+}
+
+@MainActor
+private final class CaptureFixture: VoiceCapturing {
+    var didStart = false
+    var halted = false
+    var isActive = false
+    var starts = 0
+    var delayStart = false
+    private var startWaiter: CheckedContinuation<Void, Never>?
+    private var session: UUID?
+    private var callback: (@MainActor @Sendable (MicrophoneEvent) -> Void)?
+    var fixture = WAVEncoding.encode(ArraySlice(repeating: 0.3, count: 16_000))
+
+    func start(sessionID: UUID, onEvent: @escaping @MainActor @Sendable (MicrophoneEvent) -> Void) async throws {
+        starts += 1
+        session = sessionID
+        callback = onEvent
+        didStart = true
+        isActive = true
+        halted = false
+        if delayStart { await withCheckedContinuation { startWaiter = $0 } }
+    }
+    func completeStart() { startWaiter?.resume(); startWaiter = nil }
+    func emit(_ event: MicrophoneEvent) { callback?(event) }
+    func snapshot(lastSeconds: Double?) async -> AudioClip? { fixture }
+    func halt(sessionID: UUID) {
+        if session == sessionID { halted = true; isActive = false }
+    }
+    func stop(sessionID: UUID) async -> AudioClip? {
+        guard session == sessionID else { return nil }
+        isActive = false
+        session = nil
+        return fixture
+    }
+    func abort(sessionID: UUID) {
+        if session == sessionID { halted = true; isActive = false; session = nil }
+    }
+}
+
+private struct TranscriberFixture: LiveTranscriptionProvider {
+    let channel: FakeLiveChannel
+    var failing = false
+    var connectionDelayMillis = 0
+    var events: TranscriptEventsFixture?
+    var minimumFinalAudioFrames: Int? = WAVEncoding.rate * 3 / 10
+    var configurationIssue: TranscriptionError?
+    func connect(sessionID: UUID, onEvent: @escaping @Sendable (LiveTranscriptEvent) -> Void) async throws -> any LiveTranscriptionChannel {
+        if connectionDelayMillis > 0 {
+            try await Task.sleep(for: .milliseconds(connectionDelayMillis))
+        }
+        if failing { throw TranscriptionError.localModelLoad }
+        if let events { await events.register(session: sessionID, callback: onEvent) }
+        return channel
+    }
+}
+
+private actor TranscriptEventsFixture {
+    private var callbacks: [UUID: @Sendable (LiveTranscriptEvent) -> Void] = [:]
+    func register(session: UUID, callback: @escaping @Sendable (LiveTranscriptEvent) -> Void) {
+        callbacks[session] = callback
+    }
+    func emit(_ event: LiveTranscriptEvent, session: UUID) {
+        callbacks[session]?(event)
+    }
+}
+
+private actor FakeLiveChannel: LiveTranscriptionChannel {
+    var bytes = 0
+    private var finishes = 0
+    let finishFailure: TranscriptionError?
+    let finishDelayMillis: Int
+    let finalText: String
+    init(finishFailure: TranscriptionError? = nil, finishDelayMillis: Int = 0,
+         finalText: String = "Final local transcript") {
+        self.finishFailure = finishFailure
+        self.finishDelayMillis = finishDelayMillis
+        self.finalText = finalText
+    }
+    func sendPCM(_ data: Data) { bytes += data.count }
+    func finish() async throws -> LiveTranscriptionResult {
+        finishes += 1
+        // Deliberately return even after cancellation to exercise the controller's guard.
+        if finishDelayMillis > 0 { try? await Task.sleep(for: .milliseconds(finishDelayMillis)) }
+        if let finishFailure { throw finishFailure }
+        return .transcript(finalText)
+    }
+    func cancel() {}
+    func totalAudioBytes() -> Int { bytes }
+    func finishCount() -> Int { finishes }
+}

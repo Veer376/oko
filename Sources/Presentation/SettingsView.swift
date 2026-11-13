@@ -19,8 +19,6 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 struct SettingsView: View {
     @ObservedObject var coordinator: AppCoordinator
     @State private var section = Section.general
-    @State private var showPhononVoicePicker = false
-    @State private var showElevenLabsKeyEditor = false
     @State private var permissions: SettingsPermissionState
     private let permissionSnapshot: SettingsPermissionState?
     private let applicationSnapshot: [String]?
@@ -34,12 +32,11 @@ struct SettingsView: View {
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
     enum Section: String, CaseIterable {
-        case account = "Account", general = "General", voice = "Voice", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
+        case account = "Account", general = "General", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
         var symbol: String {
             switch self {
             case .account: "person.crop.circle"
             case .general: "slider.horizontal.3"
-            case .voice: "waveform"
             case .access: "checkmark.shield"
             case .developer: "key.horizontal"
             case .diagnostics: "waveform.path.ecg"
@@ -78,19 +75,6 @@ struct SettingsView: View {
             if permissionSnapshot == nil { permissions = .read() }
         }
         .onChange(of: coordinator.preferredSettingsSection) { _, value in section = value }
-        .onChange(of: coordinator.selectedSpeechProvider) { _, value in
-            if value == .elevenLabs && !coordinator.elevenLabsAccount.hasKey {
-                showElevenLabsKeyEditor = true
-            }
-        }
-        .sheet(isPresented: $showElevenLabsKeyEditor) {
-            ElevenLabsKeyEditor(account: coordinator.elevenLabsAccount,
-                                onSaved: coordinator.selectedElevenLabsVoiceChanged)
-        }
-        .sheet(isPresented: $showPhononVoicePicker) {
-            PhononVoiceSelectionView(selected: coordinator.selectedPhononVoice,
-                                      onSelect: coordinator.selectPhononVoice)
-        }
     }
     @ViewBuilder private func navigation(horizontal: Bool, compactSidebar: Bool = false) -> some View {
         if horizontal {
@@ -129,35 +113,16 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 19) {
                 Text(section.rawValue)
-                    .font(.system(size: section == .voice ? 27 : 21,
-                                  weight: section == .voice ? .semibold : .medium))
+                    .font(.system(size: 21, weight: .medium))
                     .tracking(-0.6)
                     .accessibilityAddTraits(.isHeader)
                 switch section {
                 case .account: AccountSettingsView(account: coordinator.codexAccount)
                 case .general: general
-                case .voice:
-                    VoiceSettingsPanel(
-                        coordinator: coordinator,
-                        openPhononVoices: { showPhononVoicePicker = true },
-                        manageElevenLabsKey: {
-                            if coordinator.elevenLabsAccount.hasKey {
-                                section = .developer
-                            } else {
-                                showElevenLabsKeyEditor = true
-                            }
-                        }
-                    )
                 case .access: access
                 case .developer:
-                    VStack(alignment: .leading, spacing: 20) {
-                        ElevenLabsAPISettings(account: coordinator.elevenLabsAccount,
-                            openEditor: { showElevenLabsKeyEditor = true },
-                            onRemoval: coordinator.selectedElevenLabsVoiceChanged)
-                        Divider()
-                        APIConnectionsSettings(store: coordinator.apiConnections,
-                                               changesPending: coordinator.apiConfigurationPending)
-                    }
+                    APIConnectionsSettings(store: coordinator.apiConnections,
+                                           changesPending: coordinator.apiConfigurationPending)
                 case .diagnostics: diagnostics
                 }
             }

@@ -258,15 +258,7 @@ extension MicrophoneError {
 extension TranscriptionError {
     var traceFailure: TraceFailure {
         switch self {
-        case .notConfigured: .providerNotConfigured
-        case .unauthorized: .providerUnauthorized
-        case .rateLimited: .providerRateLimited
         case .unsupportedAudio: .providerUnsupportedAudio
-        case .serviceUnavailable: .providerUnavailable
-        case .network: .providerNetwork
-        case .timeout: .providerTimeout
-        case .invalidResponse: .providerInvalidResponse
-        case .empty: .providerEmpty
         case .localModelMissing: .localModelMissing
         case .localModelLoad: .localModelLoad
         case .localInference: .localInference

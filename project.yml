@@ -19,7 +19,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: 6.0
-    MACOSX_DEPLOYMENT_TARGET: 14.0
+    MACOSX_DEPLOYMENT_TARGET: 15.0
+    ARCHS: arm64
     DEVELOPMENT_TEAM: "ZR8V3P2QB6"
 targets:
   Oko:
@@ -51,6 +52,13 @@ targets:
         product: cmark-gfm-extensions
       - package: SwiftMath
         product: SwiftMath
+    postBuildScripts:
+      - name: Embed native voice workers
+        basedOnDependencyAnalysis: false
+        script: |
+          "${SRCROOT}/scripts/voice/build-workers.sh" \
+            "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers" \
+            "${OBJROOT}/OkoVoiceWorkers"
     settings:
       base:
         # Preserve the development app identity until the launch bundle ID is set.

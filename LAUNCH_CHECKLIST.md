@@ -14,7 +14,7 @@ The rule for every item: **the less the better.** Remove or hide before polishin
 - Codex is the only agent runtime.
 - Small private beta before public.
 - Distribution is outside the Mac App Store.
-- The two speech models download on first run. Measured on the development Mac: about 600 MB for Parakeet and 165 MB for Phonon. Too large to put in the installer.
+- The two speech models download when the user enables voice. The current manifest lists about 632 MB for Parakeet and 136 MB for Phonon, including one voice.
 - No Ollama and no API connections.
 - macOS only. Windows is a later, separate build.
 
@@ -40,12 +40,9 @@ These block later steps. Each is one answer.
 Remove from what a user can see. Hide behind a developer flag where our own testing still needs it. "Today" is what the build shows now.
 
 **Speech**
-- [ ] Make Parakeet the default listener. Today the default is Gemini Live, a cloud service.
-- [ ] Remove Qwen 0.6B and 1.7B, their Python worker (`Workers/Qwen`) and the "Vocabulary hints" setting.
-- [ ] Remove Gemini Live and Groq Whisper from the listener choices.
-- [ ] Remove ElevenLabs and its settings.
-- [ ] Remove the voice picker. Ship one voice.
-- [ ] Decide whether "Live transcription" stays a setting or is simply on.
+- [x] Parakeet Ultra is the only listener. Live previews and final transcription use one native worker.
+- [x] Removed Qwen, Gemini Live, Groq Whisper and ElevenLabs from the speech path.
+- [x] Removed Voice settings and all pickers. Phonon speaks in one voice selected by the build.
 
 **Agent**
 - [ ] Remove the Ollama section.
@@ -90,9 +87,8 @@ Today the app only runs on a developer Mac. It expects:
 | Codex | `~/.npm-global`, `~/.local`, Homebrew paths | A pinned version shipped with the app |
 | Computer-use service | `~/Library/Application Support/CompanionComputerUse`, started with `/usr/bin/python3`, needs Node.js 24 | Shipped with the app, no system Python or Node |
 | Computer-use driver | `/Applications/CuaDriverLocal.app`, a separate app with its own permissions | Decide: inside the app or installed beside it; either way signed by us |
-| Parakeet worker | `~/Library/Application Support/Companion/Transcription/LocalASR` | Shipped with the app |
-| Phonon worker | `~/Library/Application Support/Companion/Speech/phonon` | Shipped with the app |
-| Phonon model | `~/.cache/fluidaudio` | Bundled or downloaded on first run |
+| Speech helpers | `Oko.app/Contents/Helpers` (built and embedded) | Verify in the signed release |
+| Speech model packs | `~/Library/Application Support/Oko/VoiceModels` | Verify a clean download, offline speech and reuse on update |
 
 - [ ] **Spike first.** One notarized build that installs on a clean Mac and completes one voice task and one computer-use task. Do this before onboarding; it decides the onboarding steps.
 - [ ] Set the release bundle ID, `APP_DISPLAY_NAME` and version numbering. Read the installer label from the built app's `CFBundleDisplayName`.
@@ -100,8 +96,8 @@ Today the app only runs on a developer Mac. It expects:
 - [ ] Ship Codex at a pinned version. Confirm a ChatGPT account signs in and completes a task through our path, on each plan we name.
 - [ ] Ship the computer-use service without system Python or Node. On a clean Mac `/usr/bin/python3` only offers to install developer tools.
 - [ ] Ship the driver from the pinned `Veer376/cua` fork, signed by us. Work out exactly which app name asks for Accessibility and Screen Recording.
-- [ ] Ship the two speech workers and pin the model revisions. Check each model's licence allows redistribution.
-- [ ] If models download on first run: size and disk check, progress, cancel, retry, integrity check, works offline afterwards.
+- [ ] Verify the two bundled speech workers and pinned model files in a clean signed installation. See [local voice packaging](docs/LOCAL_VOICE_PACKAGING.md).
+- [ ] Accept model setup in the signed build: size, disk check, progress, cancel, retry, integrity check and offline speech.
 - [ ] One release script: build, sign every executable, notarize, staple, make the disk image.
 - [ ] Updates with Sparkle: signed feed, "Check for Updates", and a tested update from build 1 to build 2 that keeps permissions and history.
 - [ ] Start at login: decide, and add the setting if yes.
@@ -117,7 +113,7 @@ Native setup is implemented in the notch and the floating capsule. See [the nati
 - [ ] Welcome: the eyes, one sentence, one button.
 - [ ] Unsupported Mac: a clear message, not a crash.
 - [ ] Sign in to ChatGPT. Handle signed out, expired, limit reached.
-- [ ] Speech: download or verify the models, with progress.
+- [ ] Accept speech setup on a clean Mac: download or verify both models, with progress.
 - [ ] Microphone permission, then a short "say something" test that shows the words.
 - [ ] Accessibility and Screen Recording (both required): asked one at a time, each with the exact app name the user will see in System Settings, a button that opens the right pane, and a re-check on return.
 - [ ] The shortcut: show it, let the user try it.

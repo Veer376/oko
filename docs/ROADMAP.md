@@ -4,7 +4,9 @@
 
 Read-only Codex App Server integration is implemented: authoritative speech transcription → Codex thread/start or resume → streamed answer → completion/error; interrupt, reset and cross-turn context are included. A real Swift protocol probe completed two turns with retained context; live voice-to-answer desktop acceptance remains pending. See [M2 guide](M2_CODEX_INTEGRATION.md). Screen and computer control are deferred.
 
-### M1 live voice milestone (2026-10-10)
+### Historical M1 live voice milestone (2026-10-10)
+
+Superseded by [local speech](LOCAL_VOICE_PACKAGING.md).
 
 **Provider update:** Gemini `gemini-3.5-transcribe-live` is now the default WebSocket streaming transcription engine. Groq chunked-file transcription remains optional. See [Gemini Live implementation](M1_GEMINI_LIVE.md) for architecture, measured synthetic-audio results and physical-device acceptance gate.
 

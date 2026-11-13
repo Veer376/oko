@@ -4,12 +4,11 @@ import Foundation
 struct ResponseStyleContext: Equatable, Sendable {
     enum ResponseMode: String, Codable, Sendable { case conversation, voiceAssistant }
     var responseMode: ResponseMode = .conversation
-    var speechProvider: SpeechProviderChoice?
 
-    static func recording(shortcut: Bool, panelVisible: Bool, speechProvider: SpeechProviderChoice) -> Self {
-        // Freeze presentation intent when capture starts: opening the panel or
-        // changing TTS during transcription must not restyle this same request.
-        .init(responseMode: shortcut && !panelVisible ? .voiceAssistant : .conversation, speechProvider: speechProvider)
+    static func recording(shortcut: Bool, panelVisible: Bool) -> Self {
+        // Freeze presentation intent when capture starts: opening the panel
+        // during transcription must not restyle this same request.
+        .init(responseMode: shortcut && !panelVisible ? .voiceAssistant : .conversation)
     }
 }
 
@@ -43,7 +42,6 @@ enum AgentInstructions {
     private struct Packet: Codable {
         let version: Int
         let responseMode: ResponseStyleContext.ResponseMode
-        let speechProvider: String?
         let sections: [Section]
     }
     // Packet markers stay stable so earlier Codex history is still recognized.
@@ -58,7 +56,7 @@ enum AgentInstructions {
         let resolved = try documents.get()
         let style = context.responseMode == .voiceAssistant ? resolved.voice : resolved.written
         let packet = Packet(version: 1, responseMode: context.responseMode,
-                            speechProvider: context.speechProvider?.rawValue, sections: [.init(id: "responseStyle", text: style)])
+                            sections: [.init(id: "responseStyle", text: style)])
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         let text = responsePrefix + String(decoding: try encoder.encode(packet), as: UTF8.self)
         return .object(["type": .string("text"), "text": .string(text)])

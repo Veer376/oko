@@ -1,5 +1,7 @@
 # M1 Gemini Live transcription — architecture and verification
 
+> Historical implementation. The current app uses [local voice only](LOCAL_VOICE_PACKAGING.md).
+
 **Status (2026-10-10): Implemented as the default provider. Synthetic, authenticated Gemini WebSocket test succeeded. Real macOS microphone / shortcut integration still requires user acceptance testing.**
 
 ## Decision

@@ -45,16 +45,25 @@ final class NotchOnboarding: ObservableObject {
     @Published var busy = false
     @Published var listening = false
     @Published var accessibilityGranted = false
-    @Published var voiceProgress: String?
-    @Published var voiceError: String?
+    @Published private(set) var voiceProgress: VoiceModelProgress?
+    @Published private(set) var voiceError: String?
     private(set) var shown = false
     var recordingID: UUID?
     var typedSubmissionID: UUID?
     var questionID: UUID?
-    private var voiceJob: Task<Void,Never>?
+    private let voiceInstaller: VoiceModelInstaller
+    @Published private var voiceJob: Task<Void, Never>?
+    private var voiceGeneration = UUID()
+    var voicePreparing: Bool { voiceJob != nil }
+    private let voicePaths: VoiceModelPaths
+    var voiceDownloadSize: String? {
+        (try? voicePaths.manifest().bytes).map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
+    }
     private var generation = UUID()
-    init(_ defaults: UserDefaults) {
+    init(_ defaults: UserDefaults, voicePaths: VoiceModelPaths = .bundled, voiceInstaller: VoiceModelInstaller? = nil) {
         self.defaults = defaults
+        self.voicePaths = voicePaths
+        self.voiceInstaller = voiceInstaller ?? VoiceModelInstaller(paths: voicePaths)
         checkpoint = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(SetupCheckpoint.self, from: $0) } ?? .init()
     }
     var step: SetupStep { checkpoint.step }
@@ -63,14 +72,18 @@ final class NotchOnboarding: ObservableObject {
     func show() {
         if checkpoint.finished { checkpoint = .init(); save() }
         shown = true
-        if ![.wake,.think,.speak].contains(step), !checkpoint.open.contains(.speak), !checkpoint.skipped.contains(.speak) {
-            voiceError = "Voice preparation was interrupted. Retry to check the local models."
+        guard ![.wake, .think, .speak].contains(step), !checkpoint.skipped.contains(.speak) else { return }
+        let ready = (try? voicePaths.manifest().packs.allSatisfy { voicePaths.isInstalled($0) }) == true
+        if !ready || !checkpoint.open.contains(.speak) {
+            checkpoint.step = .speak
+            checkpoint.open.subtract([.speak, .hear])
+            save()
         }
     }
     private func save() { defaults.set(try? JSONEncoder().encode(checkpoint), forKey: Self.key) }
     func hide() {
         shown = false; resetTransient()
-        voiceJob?.cancel(); voiceJob = nil; voiceProgress = nil; voiceError = nil
+        cancelVoicePreparation()
     }
     private func resetTransient() {
         generation = UUID(); proof = nil; note = nil; busy = false; listening = false; recordingID = nil; questionID = nil; typedSubmissionID = nil
@@ -80,71 +93,66 @@ final class NotchOnboarding: ObservableObject {
         if [.think,.hear,.see,.touch].contains(step), proof == nil && !skip { return }
         if step == .think && skip { return }
         if step == .keys && !skip && proof == nil { return }
-        if step == .speak && !skip && voiceProgress == nil && !checkpoint.open.contains(.speak) { return }
-        if step == .awake && (voiceProgress != nil || voiceError != nil) { return }
+        if step == .speak {
+            if skip { skipVoice() }
+            else if voicePreparing || !checkpoint.open.contains(.speak) { return }
+        }
         var next = checkpoint
         next.move(skipping: skip)
-        if step == .speak && !skip && !checkpoint.open.contains(.speak) { next.open.remove(.speak) }
         checkpoint = next; resetTransient(); save()
     }
-    func skipVoice() {
-        voiceJob?.cancel(); voiceJob = nil; voiceProgress = nil; voiceError = nil
-        checkpoint.skipped.insert(.speak); save()
+    func cancelVoicePreparation() {
+        voiceGeneration = UUID()
+        voiceJob?.cancel()
+        voiceProgress = nil; voiceError = nil
     }
-    func prepareVoice() {
-        guard shown, voiceJob == nil else { return }
-        voiceError = nil; voiceProgress = "Preparing recognition…"
-        checkpoint.skipped.remove(.speak); save()
-        voiceJob = Task { [weak self] in
-            do {
-                try await SetupVoiceModels.prepare(LocalASRPaths.parakeetWorker, key: "ready")
-                try Task.checkCancellation()
-                self?.voiceProgress = "Preparing speech…"
-                try await SetupVoiceModels.prepare(PhononSpeechSession.installedWorker, key: "type")
-                try Task.checkCancellation()
-                self?.checkpoint.open.insert(.speak); self?.save()
-            } catch {
-                guard !Task.isCancelled else { return }
-                self?.voiceError = error.localizedDescription
-            }
-            self?.voiceProgress = nil; self?.voiceJob = nil
-        }
-    }
-}
 
-/// Both development workers initialize their pinned engine and then read stdin.
-/// EOF makes them exit after readiness. Never synthesize or capture a sample here.
-@MainActor
-enum SetupVoiceModels {
-    static func prepare(_ url: URL, key: String) async throws {
-        func failure(_ message: String) -> NSError { NSError(domain: "Oko.VoiceSetup", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
-        guard FileManager.default.isExecutableFile(atPath: url.path) else {
-            throw failure("The local voice helper is not installed. Install the speech workers for this build, or continue with typing.")
+    func waitForVoicePreparationToStop() async { await voiceJob?.value }
+
+    private func skipVoice() {
+        cancelVoicePreparation()
+        checkpoint.open.remove(.speak)
+        checkpoint.open.remove(.hear)
+        checkpoint.skipped.formUnion([.speak, .hear])
+        save()
+    }
+
+    func prepareVoice() {
+        guard shown, step == .speak, voiceJob == nil else { return }
+        let generation = UUID()
+        voiceGeneration = generation
+        voiceError = nil; voiceProgress = .checking(.parakeet)
+        checkpoint.skipped.subtract([.speak, .hear])
+        save()
+        let installer = voiceInstaller
+        voiceJob = Task { [weak self] in
+            let (updates, continuation) = AsyncStream.makeStream(of: VoiceModelProgress.self,
+                                                                bufferingPolicy: .bufferingNewest(1))
+            let observer = Task { [weak self] in
+                for await progress in updates {
+                    guard let self, self.voiceGeneration == generation else { return }
+                    self.voiceProgress = progress
+                }
+            }
+            let result: Result<Void, Error>
+            do {
+                try await installer.prepare { continuation.yield($0) }
+                result = .success(())
+            } catch { result = .failure(error) }
+            continuation.finish()
+            await observer.value
+            guard let self else { return }
+            self.voiceJob = nil
+            guard self.shown, self.voiceGeneration == generation, !Task.isCancelled else { return }
+            self.voiceProgress = nil
+            switch result {
+            case .success:
+                self.checkpoint.open.insert(.speak)
+                self.save()
+            case .failure(let error):
+                self.voiceError = error.localizedDescription
+            }
         }
-        let process = Process()
-        let log = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try Data().write(to: log, options: .withoutOverwriting)
-        defer { try? FileManager.default.removeItem(at: log) }
-        let output = try FileHandle(forUpdating: log)
-        defer { try? output.close() }
-        process.executableURL = url; process.standardInput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice; process.standardOutput = output
-        try Task.checkCancellation()
-        try process.run()
-        defer { if process.isRunning { process.terminate() } }
-        let deadline = ContinuousClock.now.advanced(by: .seconds(600))
-        while process.isRunning {
-            try await Task.sleep(for: .milliseconds(150))
-            guard ContinuousClock.now < deadline else { throw failure("Preparing voice timed out. Check your connection and retry.") }
-        }
-        try Task.checkCancellation()
-        let count = try output.seekToEnd()
-        try output.seek(toOffset: count > 65536 ? count - 65536 : 0)
-        let data = try output.readToEnd() ?? Data()
-        guard process.terminationStatus == 0, data.split(separator: 10).contains(where: {
-            guard let json = try? JSONSerialization.jsonObject(with: Data($0)) as? [String: Any] else { return false }
-            return key == "type" ? json["type"] as? String == "ready" : json["ready"] as? Bool == true
-        }) else { throw failure("The voice model did not become ready. Check storage and connection, then retry.") }
     }
 }
 
@@ -169,7 +177,12 @@ struct NotchSetupCard: View {
         switch setup.step {
         case .wake: return "\(AppBrand.displayName) lives here, above your windows. Wake its senses one at a time."
         case .think: return account.error ?? (account.isAwaitingLogin ? "Finish signing in in your browser, then come back here." : "Connect your ChatGPT account before granting any permissions.")
-        case .speak: return "Use Parakeet for dictation and Phonon for speech. \(AppBrand.displayName) will prepare their local models and download missing files."
+        case .speak:
+            if setup.checkpoint.open.contains(.speak) { return "Voice is ready. Dictation and speech run on your Mac." }
+            if let size = setup.voiceDownloadSize {
+                return "Enable voice with a one-time \(size) download. You can skip this and keep typing."
+            }
+            return "Voice setup files are missing from this build. You can keep typing."
         case .hear: return setup.listening ? "Say hello, then finish the test." : "Try a short local microphone test. The test phrase is not sent to the agent."
         case .see: return "Allow Screen Recording in System Settings, then switch to a window with a title. This check reads its name."
         case .touch: return "Allow Accessibility, select a few words in another app, then click here to read them."
@@ -182,7 +195,9 @@ struct NotchSetupCard: View {
         switch setup.step {
         case .wake: return "Wake \(AppBrand.displayName)"
         case .think: return account.snapshot?.authType == "chatgpt" ? "Check account" : account.isAwaitingLogin ? "Check sign-in" : "Sign in with ChatGPT"
-        case .speak: return "Use local voice"
+        case .speak:
+            if setup.checkpoint.open.contains(.speak) { return "Continue" }
+            return setup.voiceError == nil ? "Enable voice" : "Retry"
         case .hear: return setup.listening ? "Finish test" : "Test microphone"
         case .see: return CGPreflightScreenCaptureAccess() ? "Check window" : "Allow Screen Recording"
         case .touch: return setup.accessibilityGranted ? "Read selection" : "Open System Settings"
@@ -225,19 +240,24 @@ struct NotchSetupCard: View {
                     if setup.step == .keys && setup.proof == nil && !setup.checkpoint.open.contains(.hear) { typeQuestion(draft) }
                     else { primary() }
                 }.buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
-                    .disabled(setup.busy || (setup.step == .think && account.isChangingAccount) ||
-                        (setup.step == .keys && setup.proof == nil && (setup.checkpoint.open.contains(.hear) || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)) ||
-                        (setup.step == .awake && (setup.voiceProgress != nil || setup.voiceError != nil)))
+                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing) || (setup.step == .think && account.isChangingAccount) ||
+                        (setup.step == .keys && setup.proof == nil && (setup.checkpoint.open.contains(.hear) || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)))
                 if setup.step == .think && account.snapshot?.connected == true && setup.note != nil && !setup.busy && setup.proof == nil {
                     Button("Switch account") { confirmingSwitch = true }.buttonStyle(.plain)
                 }
-                if [.speak,.hear,.see,.touch,.keys].contains(setup.step) && setup.proof == nil { Button("Not now", action: skip).buttonStyle(.plain) }
+                if [.speak,.hear,.see,.touch,.keys].contains(setup.step) && setup.proof == nil
+                    && !(setup.step == .speak && setup.voiceProgress != nil) {
+                    Button("Not now", action: skip).buttonStyle(.plain)
+                }
             }
             Spacer(minLength: 0)
             if let progress = setup.voiceProgress {
-                HStack { Text(progress); Spacer(); Button("Cancel", action: setup.skipVoice) }.font(.caption)
+                HStack {
+                    Text(progress.message); Spacer()
+                    Button("Cancel", action: setup.cancelVoicePreparation)
+                }.font(.caption)
             } else if let error = setup.voiceError {
-                HStack { Text(error).font(.caption); Spacer(); Button("Retry", action: setup.prepareVoice); Button("Skip", action: setup.skipVoice) }
+                Text(error).font(.caption).multilineTextAlignment(.center)
             }
             HStack(spacing: 9) {
                 ForEach([SetupStep.think,.speak,.hear,.see,.touch], id: \.self) { sense in
@@ -254,9 +274,9 @@ struct NotchSetupCard: View {
                 .foregroundStyle(.secondary).help("Resume setup later").accessibilityLabel("Resume setup later").padding(6)
         }
         .overlay(alignment: .bottom) {
-            if setup.voiceProgress != nil {
-                ProgressView(value: setup.voiceProgress == "Preparing speech…" ? 1 : 0, total: 2)
-                    .progressViewStyle(.linear).tint(.white).accessibilityLabel("Voice models ready")
+            if case let .downloading(_, bytes, total)? = setup.voiceProgress {
+                ProgressView(value: Double(bytes), total: Double(total))
+                    .progressViewStyle(.linear).tint(.white).accessibilityLabel("Voice model download")
             }
         }
         .foregroundStyle(.white).environment(\.colorScheme,.dark)

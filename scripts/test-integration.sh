@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|live-groq|local-stt|local-phonon) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-elevenlabs|live-elevenlabs-audio|live-groq|local-stt|local-phonon]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|live-groq|local-stt|local-phonon) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-groq|local-stt|local-phonon]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -31,10 +31,10 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" == live-groq || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
+if [[ "$mode" == live-groq || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
-  # host. Inject only the opt-in flag into a temporary .xctestrun next to its
-  # built products. Never inject API secrets (the app reads its existing env file).
+  # host. Inject the opt-in flag and optional test model directory into a
+  # temporary .xctestrun. Never inject API secrets.
   case "$mode" in
     live-groq)
       flag=COMPANION_RUN_LIVE_GROQ_TEST
@@ -43,23 +43,13 @@ if [[ "$mode" == live-elevenlabs || "$mode" == live-elevenlabs-audio || "$mode" 
       ;;
     local-stt)
       flag=COMPANION_RUN_LOCAL_STT_TEST
-      suite=LocalASRProviderTests
-      echo "Local ASR provider tests (installed Parakeet/Qwen engines, synthetic fixture; no microphone)."
+      suite=ParakeetTranscriberTests
+      echo "Local ASR provider tests (bundled Parakeet worker, synthetic fixture; no microphone)."
       ;;
     local-phonon)
       flag=COMPANION_RUN_PHONON_TEST
       suite=PhononSpeechProviderTests
-      echo "Local Phonon Core ML real synthesis, representative installed voices, PCM discarded without speakers."
-      ;;
-    live-elevenlabs)
-      flag=COMPANION_RUN_LIVE_ELEVENLABS_TEST
-      suite=ElevenLabsLiveSmokeTests
-      echo "Opt-in ElevenLabs network smoke test (one short billed synthesis; audio discarded)."
-      ;;
-    live-elevenlabs-audio)
-      flag=COMPANION_RUN_LIVE_ELEVENLABS_AUDIO_TEST
-      suite=ElevenLabsLiveSmokeTests
-      echo "Opt-in live ElevenLabs speaker test (one short billed and audible response)."
+      echo "Local Phonon Core ML real synthesis, the build voice, PCM discarded without speakers."
       ;;
     native-speech)
       flag=COMPANION_SPEECH_SMOKE
@@ -101,6 +91,10 @@ for configuration in plan["TestConfigurations"]:
     for target in configuration.get("TestTargets", []):
         target.setdefault("EnvironmentVariables", {})[flag] = "1"
         target.setdefault("TestingEnvironmentVariables", {})[flag] = "1"
+        model_root = os.environ.get("OKO_TEST_VOICE_MODELS")
+        if model_root and flag in ("COMPANION_RUN_LOCAL_STT_TEST", "COMPANION_RUN_PHONON_TEST"):
+            target["EnvironmentVariables"]["OKO_TEST_VOICE_MODELS"] = os.path.abspath(model_root)
+            target["TestingEnvironmentVariables"]["OKO_TEST_VOICE_MODELS"] = os.path.abspath(model_root)
 with open(destination, "wb") as handle:
     plistlib.dump(plan, handle)
 PY
@@ -108,11 +102,6 @@ PY
   timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120)
   if [[ "$mode" == live-groq ]]; then
     timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 90 -maximum-test-execution-time-allowance 90)
-  fi
-  if [[ "$mode" == live-elevenlabs-audio ]]; then
-    selector+='/testRealStreamingSpeechIsAudibleAndStopsAfterLastBuffer'
-  elif [[ "$mode" == live-elevenlabs ]]; then
-    selector+='/testRealProviderGeneratesAndFinalizesShortPCMStream'
   fi
   xcodebuild test-without-building \
     -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
@@ -122,7 +111,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in NotchOnboardingTests GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests AgentInstructionTests IslandIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseNativeConfigurationTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests GeminiWireTests VoiceModelsTests VoiceSessionTests GroqProviderTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests LocalASRProviderTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests PhononSpeechProviderTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests ElevenLabsSpeechProviderTests PCM16LittleEndianTests SpeechPlaybackGainTests; do
+    for suite in NotchOnboardingTests VoiceModelInstallerTests GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests AgentInstructionTests IslandIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseNativeConfigurationTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests VoiceModelsTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests ParakeetTranscriberTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests PhononSpeechProviderTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests PCM16LittleEndianTests SpeechPlaybackGainTests; do
       selectors+=("-only-testing:OkoTests/$suite")
     done
   fi

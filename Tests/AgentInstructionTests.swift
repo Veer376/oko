@@ -7,25 +7,21 @@ final class AgentInstructionTests: XCTestCase {
     func testOnlyShortcutRecordingWithClosedConversationUsesVoicePersona() {
         for shortcut in [false, true] {
             for visible in [false, true] {
-                let context = ResponseStyleContext.recording(shortcut: shortcut, panelVisible: visible, speechProvider: .elevenLabs)
+                let context = ResponseStyleContext.recording(shortcut: shortcut, panelVisible: visible)
                 XCTAssertEqual(context.responseMode, shortcut && !visible ? .voiceAssistant : .conversation)
-                XCTAssertEqual(context.speechProvider, .elevenLabs)
             }
         }
     }
 
-    func testCompositionKeepsSharedRulesIndependentOfVoiceAndProvider() throws {
+    func testCompositionKeepsSharedRulesIndependentOfVoice() throws {
         XCTAssertFalse(try AgentInstructions.general.contains(try AgentInstructions.voice))
-        for provider in SpeechProviderChoice.allCases {
-            let context = ResponseStyleContext(responseMode: .voiceAssistant, speechProvider: provider)
-            let input = try AgentInstructions.responseInput(for: context)
-            let text = try XCTUnwrap(input["text"].string)
-            let packet = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(AgentInstructions.responsePrefix.count).utf8))
-            XCTAssertEqual(packet["speechProvider"].string, provider.rawValue)
-            XCTAssertEqual(packet["sections"].array.map { $0["id"].string }, ["responseStyle"], "No provider enables tags yet")
-            XCTAssertEqual(packet["sections"].array.first?["text"].string, try AgentInstructions.voice)
-            XCTAssertEqual(input, try AgentInstructions.responseInput(for: context), "Assembly is deterministic")
-        }
+        let context = ResponseStyleContext(responseMode: .voiceAssistant)
+        let input = try AgentInstructions.responseInput(for: context)
+        let text = try XCTUnwrap(input["text"].string)
+        let packet = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(AgentInstructions.responsePrefix.count).utf8))
+        XCTAssertEqual(packet["sections"].array.map { $0["id"].string }, ["responseStyle"], "No provider enables tags yet")
+        XCTAssertEqual(packet["sections"].array.first?["text"].string, try AgentInstructions.voice)
+        XCTAssertEqual(input, try AgentInstructions.responseInput(for: context), "Assembly is deterministic")
         let normal = try AgentInstructions.responseInput(for: .init())["text"].string ?? ""
         XCTAssertFalse(normal.contains(try AgentInstructions.voice))
         XCTAssertTrue(normal.contains("Use direct written prose"))
@@ -200,13 +196,12 @@ final class AgentInstructionTests: XCTestCase {
 
     func testRecordingBindingFreezesContextAndRejectsWrongOrCancelledCallbacks() {
         let binding = RecordingContextBinding(), recording = UUID(), invocation = UUID()
-        var context = ResponseStyleContext.recording(shortcut: true, panelVisible: false, speechProvider: .elevenLabs)
+        var context = ResponseStyleContext.recording(shortcut: true, panelVisible: false)
         binding.bind(recording, invocationID: invocation, context: nil, trace: nil, instructions: context)
-        context.responseMode = .conversation; context.speechProvider = nil
+        context.responseMode = .conversation
         XCTAssertNil(binding.take(UUID()))
         let accepted = binding.take(recording)
         XCTAssertEqual(accepted?.instructions.responseMode, .voiceAssistant)
-        XCTAssertEqual(accepted?.instructions.speechProvider, .elevenLabs)
         XCTAssertNil(binding.take(recording))
         binding.bind(recording, invocationID: invocation, context: nil, trace: nil, instructions: context)
         binding.cancel(); XCTAssertNil(binding.take(recording))
@@ -308,7 +303,6 @@ final class AgentInstructionTests: XCTestCase {
             let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
             let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent)
             app.attachWindowContext = false
-            let selectedSpeech = app.selectedSpeechProvider
             if visibleAtStart { app.showConversation() }
             if manual { app.toggleManualRecording() } else { app.keyDown() }
             XCTAssertTrue(worker.contexts.isEmpty, "Preparation must not start a model turn")
@@ -318,7 +312,6 @@ final class AgentInstructionTests: XCTestCase {
             app.testVoiceTranscript("Fixture request", recordingID: recording)
             await settle { worker.contexts.count == 1 }
             XCTAssertEqual(worker.contexts.first?.responseMode, !visibleAtStart && !manual ? .voiceAssistant : .conversation)
-            XCTAssertEqual(worker.contexts.first?.speechProvider, selectedSpeech)
             app.testVoiceTranscript("Duplicate", recordingID: recording)
             app.keyDown(); app.keyUp()
             app.testVoiceTranscript("   ", recordingID: try XCTUnwrap(voice.recordingID))

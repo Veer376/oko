@@ -1,6 +1,6 @@
 # Oko
 
-Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes General, Voice, Access and Diagnostics settings. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
+Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes General, Access and Diagnostics settings. Voice setup is part of onboarding. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
 
 ## Purpose
 
@@ -19,7 +19,7 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [Test plan](docs/TEST_PLAN.md)
 - [Integration tests and native Mac acceptance checklist](docs/INTEGRATION_TESTING.md)
 - [Speech synthesis status and Phonon handoff](docs/LOCAL_TTS.md)
-- [M2.5 streaming spoken responses (ElevenLabs)](docs/M2_5_STREAMING_SPEECH.md)
+- [Local voice setup and worker packaging](docs/LOCAL_VOICE_PACKAGING.md)
 - [Shared spoken-text formatting and streaming limits](docs/SPEECH_TEXT_FORMATTING.md)
 - [Voice capture and transcription recovery diagnostics](docs/VOICE_RELIABILITY.md)
 - [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
@@ -30,12 +30,12 @@ Computer use runs through a separately installed MCP backend and signed helper; 
 - [Correlated diagnostics, manual content capture and bounded agent inspection](docs/DIAGNOSTICS.md)
 - [M0 run and manual verification](docs/M0_RUN.md)
 - [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
-- [M1 Gemini Live streaming provider and test evidence](docs/M1_GEMINI_LIVE.md)
+- [Historical M1 Gemini Live experiments](docs/M1_GEMINI_LIVE.md)
 - [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
 - [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
 - [Read the Codex implementation: roles, RPC, lifecycle and streaming](docs/CODEX_IMPLEMENTATION_GUIDE.md)
 - [Memory architecture research: OpenAI, Claude Code and OpenClaw](docs/MEMORY_ARCHITECTURE_RESEARCH.md)
-- [Oko instruction assembly and voice/provider scope](docs/OKO_INSTRUCTIONS.md)
+- [Oko instruction assembly and response styles](docs/OKO_INSTRUCTIONS.md)
 - [Current notch, conversation panel, settings and acceptance](docs/NOTCH_PANEL.md)
 - [Historical Paper & Ink implementation record](docs/SIDE_PANEL.md)
 - [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
@@ -72,7 +72,7 @@ System appearance is the default, with explicit Light/Dark choices; the notch st
 
 ### Voice and reasoning
 
-The source supports Gemini Live, Groq Whisper and local Parakeet Ultra / Qwen3-ASR transcription. Spoken responses use native, on-device **Phonon 31M Core ML** with Default/Zoey voices or ElevenLabs for comparison. Retired Python Kokoro/Chatterbox backends are not bundled; shared speech formatting, PCM playback, and cancellation remain. See [local STT](docs/LOCAL_STT.md), [TTS status](docs/LOCAL_TTS.md) and [speech reliability](docs/VOICE_RELIABILITY.md).
+Voice uses **Parakeet Ultra** for recognition and **Phonon 31M English** for playback on Apple Silicon (macOS 15+). Onboarding prepares the two local models; the app ships both workers and one fixed voice. See [voice setup and packaging](docs/LOCAL_VOICE_PACKAGING.md), [local STT](docs/LOCAL_STT.md), and [local TTS](docs/LOCAL_TTS.md).
 
 Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/PERMISSIONS_IMPLEMENTATION.md). Native Codex uses Oko's own home/login. [API Connections](docs/API_CONNECTIONS.md) in Settings → Developer offer OpenAI, Groq and Custom presets with their own authentication. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
 

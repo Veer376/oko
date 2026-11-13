@@ -37,11 +37,11 @@ final class NotchOnboardingTests: XCTestCase {
         defaults.set(try JSONEncoder().encode(saved), forKey: NotchOnboarding.key)
         let model = NotchOnboarding(defaults)
         model.show()
-        XCTAssertNotNil(model.voiceError)
+        XCTAssertEqual(model.step, .speak)
         model.move()
-        XCTAssertFalse(model.checkpoint.finished)
-        model.skipVoice(); model.move()
-        XCTAssertTrue(model.checkpoint.finished)
+        XCTAssertEqual(model.step, .speak)
+        model.move(skip: true)
+        XCTAssertEqual(model.step, .see)
         XCTAssertTrue(model.checkpoint.skipped.contains(.speak))
         XCTAssertFalse(model.checkpoint.open.contains(.speak))
     }
@@ -55,7 +55,6 @@ final class NotchOnboardingTests: XCTestCase {
             let checkpoint = SetupCheckpoint(step: step, open: [.think, .speak])
             defaults.set(try JSONEncoder().encode(checkpoint), forKey: NotchOnboarding.key)
             let model = NotchOnboarding(defaults)
-            model.show()
             let card = NotchSetupCard(setup: model, account: account, primary: {}, skip: {}, close: {}, observe: {},
                                       typeQuestion: { _ in }, focusEditor: {}, switchAccount: {})
             let host = NSHostingView(rootView: card.background(Color.black))
@@ -74,14 +73,18 @@ final class NotchOnboardingTests: XCTestCase {
         }
     }
 
-    func testReadinessRequiresBothReadyMessageAndSuccessfulExit() async throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: file) }
-        for (json, code, expected) in [("{\"ready\":true}", 0, true), ("{\"ready\":false}", 0, false), ("{\"ready\":true}", 1, false)] {
-            try "#!/bin/sh\necho '\(json)'\nexit \(code)\n".write(to: file, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
-            do { try await SetupVoiceModels.prepare(file, key: "ready"); XCTAssertTrue(expected) }
-            catch { XCTAssertFalse(expected, error.localizedDescription) }
-        }
+    func testVoiceStepCannotAdvanceUntilReadyOrSkipped() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .speak, open: [.think])),
+                     forKey: NotchOnboarding.key)
+        let setup = NotchOnboarding(defaults)
+        setup.show()
+        setup.move()
+        XCTAssertEqual(setup.step, .speak)
+        setup.move(skip: true)
+        XCTAssertEqual(setup.step, .see)
+        XCTAssertEqual(setup.checkpoint.skipped, [.speak, .hear])
     }
 }

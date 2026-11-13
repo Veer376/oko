@@ -3,7 +3,7 @@ import XCTest
 @testable import Oko
 
 /// Crosses the real capture lifecycle, provider controller, Codex coordinator
-/// and presentation selector. Only microphone, cloud and Codex transports are
+/// and presentation selector. Only microphone, the speech worker and Codex transports are
 /// simulated: no TCC prompts, network traffic or agent processes are started.
 @MainActor
 final class VoiceToAgentIntegrationTests: XCTestCase {
@@ -45,15 +45,15 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         agent.newConversation()
     }
 
-    func testGroqPressReleaseTranscriptionStartsCodexAndPublishesAnswer() async {
+    func testPressReleaseTranscriptionStartsCodexAndPublishesAnswer() async {
         let mic = IntegrationMicrophone()
         let worker = IntegrationCodexWorker(reply: "I can explain Swift actors.")
         let defaults = isolatedDefaults()
         let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         var submitted = [String]()
-        let voice = VoiceSessionController(
+        let voice = StreamingVoiceController(
             recorder: mic,
-            provider: IntegrationGroqTranscriber(transcript: "Explain Swift actors"),
+            provider: IntegrationTranscriber(channel: IntegrationLiveChannel(final: "Explain Swift actors")),
             publish: { _ in },
             onFinalTranscript: { text, recordingID in
                 XCTAssertEqual(recordingID, mic.lastStartedID)
@@ -65,7 +65,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         voice.press()
         await wait { mic.started }
         mic.emit(.frames(duration: 1, rms: 0.2, hasSignal: true))
-        XCTAssertEqual(voice.display.phase, .listening)
+        await wait { voice.display.phase == .listening }
         XCTAssertTrue(activityFixture(voice: voice.display,
             agent: agent.display).phase == .listening)
 
@@ -82,7 +82,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         agent.newConversation()
     }
 
-    func testGeminiStreamingReleaseFinalizesIntoCodexWithoutDuplicateSubmission() async {
+    func testStreamingReleaseFinalizesIntoCodexWithoutDuplicateSubmission() async {
         let mic = IntegrationMicrophone()
         let channel = IntegrationLiveChannel(final: "Explain protocol witnesses")
         let worker = IntegrationCodexWorker(reply: "A protocol witness connects conformance to an implementation.")
@@ -90,7 +90,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         var delivered = [String]()
         let voice = StreamingVoiceController(
-            recorder: mic, provider: IntegrationGeminiProvider(channel: channel),
+            recorder: mic, provider: IntegrationTranscriber(channel: channel),
             publish: { _ in },
             onFinalTranscript: { text, recordingID in
                 XCTAssertEqual(recordingID, mic.lastStartedID)
@@ -121,16 +121,16 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let mic = IntegrationMicrophone()
         let original = IntegrationCodexWorker(reply: "Obsolete answer", paused: true)
         let agent = CodexAgentCoordinator(defaults: isolatedDefaults(), makeWorker: { original }) { _ in }
-        let voice = VoiceSessionController(
+        let voice = StreamingVoiceController(
             recorder: mic,
-            provider: IntegrationGroqTranscriber(transcript: "Question"),
+            provider: IntegrationTranscriber(channel: IntegrationLiveChannel(final: "Question")),
             publish: { _ in },
             onFinalTranscript: { text, _ in agent.submit(text) }
         )
 
         voice.press()
         await wait { mic.started }
-        guard let previousID = voice.currentSession else {
+        guard let previousID = voice.sessionID else {
             return XCTFail("Recording must own a session ID")
         }
         mic.emit(.frames(duration: 1, rms: 0.2, hasSignal: true))
@@ -139,7 +139,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
 
         // Recording alone does not mean Stop Codex.
         voice.press()
-        await wait { mic.started && voice.currentSession != previousID }
+        await wait { mic.started && voice.sessionID != previousID }
         XCTAssertFalse(original.wasStopped)
         mic.emit(.failure(.interrupted), for: previousID)
         XCTAssertNotEqual(voice.display.phase, .failed,
@@ -158,12 +158,12 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         agent.newConversation()
     }
 
-    func testGeminiMicrophoneInterruptionNeverSubmitsAQuestion() async {
+    func testMicrophoneInterruptionNeverSubmitsAQuestion() async {
         let mic = IntegrationMicrophone()
         let channel = IntegrationLiveChannel(final: "Should not be submitted")
         var submissions = [String]()
         let voice = StreamingVoiceController(
-            recorder: mic, provider: IntegrationGeminiProvider(channel: channel),
+            recorder: mic, provider: IntegrationTranscriber(channel: channel),
             publish: { _ in },
             onFinalTranscript: { text, _ in submissions.append(text) }
         )
@@ -244,14 +244,7 @@ private final class IntegrationMicrophone: VoiceCapturing {
     }
 }
 
-private struct IntegrationGroqTranscriber: TranscriptionProvider {
-    let transcript: String
-    var configurationIssue: TranscriptionError? { nil }
-    func transcribe(_ clip: AudioClip, purpose: TranscriptPurpose,
-                    language: String?) async throws -> String { transcript }
-}
-
-private struct IntegrationGeminiProvider: LiveTranscriptionProvider {
+private struct IntegrationTranscriber: LiveTranscriptionProvider {
     let channel: IntegrationLiveChannel
     var configurationIssue: TranscriptionError? { nil }
     func connect(sessionID: UUID,

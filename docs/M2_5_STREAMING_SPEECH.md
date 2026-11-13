@@ -1,5 +1,7 @@
 # M2.5 — Real-time spoken responses (ElevenLabs)
 
+> Historical implementation. The current app uses [local voice only](LOCAL_VOICE_PACKAGING.md).
+
 October 26 latency update: local warm retention is now 60 seconds. The initial punctuation-free phrase can start at 160 stable scalars; subsequent forced phrases retain 240-scalar lookahead. New correlated first-phrase, preparation, inference-dispatch and first-packet markers separate the stages. See [controlled timing evidence](evidence/tts-startup-2026-10-26/README.md); signed audible latency remains unverified.
 
 October 27 Kokoro update: complete sentences replace arbitrary clause/length cuts for Kokoro only. The frontend validates the true 510-phoneme context and refuses oversized sentences without emitting their first half. Sentences are forwarded intact through the shared runtime; Turbo/Nano and ElevenLabs keep their existing segmentation. This accepts additional startup text waiting. See [sentence comparison and limits](evidence/kokoro-sentences-2026-10-27/README.md).

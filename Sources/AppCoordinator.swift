@@ -370,14 +370,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var appearanceChoice = AppAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
         didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); sidePanel.setAppearance(appearanceChoice.native) }
     }
-    var canChangeVoiceSettings: Bool { canChangePanelConversation && !speech.isBusy }
     var canStopCurrentInteraction: Bool { isInteractionActive || voiceSubmissionTask != nil }
-    func selectTranscriptionProvider(_ value: VoiceProviderChoice) { if canChangeVoiceSettings { selectedProvider = value } }
-    func selectSpeechProvider(_ value: SpeechProviderChoice) { if canChangeVoiceSettings { selectedSpeechProvider = value } }
-    func selectPhononVoice(_ value: PhononVoice) { if canChangeVoiceSettings { selectedPhononVoice = value } }
-    func selectedElevenLabsVoiceChanged() {
-        if selectedSpeechProvider == .elevenLabs { stopSpeech() }
-    }
     private var playingMessageID: String? {
         switch narrationPolicy.target {
         case .manual(let id): return id
@@ -443,18 +436,6 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private var recordingGesture: RecordingGesture?
     /// Active capture, including latched/manual recording; not physical key state.
     var isRecordingHeld: Bool { recordingGesture != nil }
-    @Published private(set) var selectedProvider: VoiceProviderChoice = VoiceProviderChoice(
-        rawValue: AppCoordinator.preferences.string(forKey: "transcriptionProvider") ?? ""
-    ) ?? .gemini {
-        didSet {
-            guard oldValue != selectedProvider else { return }
-            reset()
-            voiceController = nil
-            let previous = oldValue
-            Task { await localASRWarmRuntime.shutdownIfEngine(previous) }
-            AppCoordinator.preferences.set(selectedProvider.rawValue, forKey: "transcriptionProvider")
-        }
-    }
     private lazy var responseHotkey = ResponseHotkeyMonitor { [weak self] in
         self?.onResponseShortcut()
     }
@@ -508,61 +489,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onDiagnostics: { [weak self] diagnostics in self?.shortcutDiagnostics = diagnostics }
     )
-    private let localASRWarmRuntime = LocalASRWarmRuntime()
-    @Published private(set) var localLiveTranscription = AppCoordinator.preferences.bool(forKey: "localLiveTranscription")
-    func setLocalLiveTranscription(_ enabled: Bool) {
-        guard canChangeVoiceSettings, localLiveTranscription != enabled else { return }
-        localLiveTranscription = enabled
-        Self.preferences.set(enabled, forKey: "localLiveTranscription")
-        voiceController = nil
-        if !enabled { Task { await localASRWarmRuntime.shutdownIfIdle() } }
-    }
-    @Published private(set) var qwenVocabulary: String = AppCoordinator.preferences.string(forKey: "qwenVocabulary") ?? ""
-    func setQwenVocabulary(_ text: String) {
-        guard canChangeVoiceSettings else { return }
-        let bounded = String(text.prefix(2_000))
-        guard qwenVocabulary != bounded else { return }
-        qwenVocabulary = bounded
-        Self.preferences.set(bounded, forKey: "qwenVocabulary")
-        // The provider snapshots hints at construction. Rebuild it before the
-        // next recording; an earlier session must never retain stale hints.
-        if selectedProvider.supportsVocabulary { voiceController = nil }
-    }
-    @Published private(set) var selectedPhononVoice: PhononVoice = PhononVoice.preferred(
-        rawValue: AppCoordinator.preferences.string(forKey: "phononVoice")
-    ) {
-        didSet {
-            guard oldValue != selectedPhononVoice else { return }
-            if selectedSpeechProvider == .phonon { stopSpeech() }
-            AppCoordinator.preferences.set(selectedPhononVoice.rawValue, forKey: "phononVoice")
-        }
-    }
-    @Published private(set) var selectedSpeechProvider: SpeechProviderChoice = SpeechProviderChoice(
-        rawValue: AppCoordinator.preferences.string(forKey: "speechProvider") ?? ""
-    ) ?? .phonon {
-        didSet {
-            guard oldValue != selectedSpeechProvider else { return }
-            stopSpeech()
-            AppCoordinator.preferences.set(selectedSpeechProvider.rawValue, forKey: "speechProvider")
-        }
-    }
-    // Native UI fixtures must never enter Keychain authorization during launch.
-    // Live provider tests construct their explicitly authorized account separately.
-    private struct TestHostSpeechSecrets: ElevenLabsSecretStorage {
-        func readKey() throws -> String? { nil }
-        func saveKey(_ key: String) throws { throw ElevenLabsAccountError.keychain }
-        func deleteKey() throws { throw ElevenLabsAccountError.keychain }
-    }
-    let elevenLabsAccount: ElevenLabsAccount = AppCoordinator.isTestHost
-        ? ElevenLabsAccount(storage: TestHostSpeechSecrets(), preferences: AppCoordinator.preferences, developmentKey: { nil })
-        : ElevenLabsAccount()
+    private let parakeetRuntime = ParakeetWorkerRuntime()
     private lazy var speech = SpeechCoordinator(
-        makeProvider: { [unowned self] in
-            switch selectedSpeechProvider {
-            case .phonon: PhononSpeechProvider(voice: selectedPhononVoice)
-            case .elevenLabs: ElevenLabsSpeechProvider(configuration: elevenLabsAccount.configuration())
-            }
-        },
         makePlayer: { [weak self] gain, onPlaying, onFailure in
             StreamingPCMPlayer(gain: gain, onPlaying: onPlaying, onFailure: onFailure,
                 onNativePlayback: { [weak self] id, active in
@@ -661,26 +589,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         let transcriptReady: @MainActor (String, UUID) -> Void = { [weak self] text, id in
             self?.receiveVoiceTranscript(text, recordingID: id)
         }
-        let controller: any VoiceInteractionHandling
-        switch selectedProvider {
-        case .parakeet, .qwen06, .qwen17:
-            controller = StreamingVoiceController(
-                recorder: makeMicrophoneCapture(),
-                provider: LocalASRProvider(model: selectedProvider, vocabulary: qwenVocabulary,
-                                          live: localLiveTranscription, warmRuntime: localASRWarmRuntime),
-                publish: publish, onFinalTranscript: transcriptReady
-            )
-        case .gemini:
-            controller = StreamingVoiceController(
-                recorder: makeMicrophoneCapture(), provider: GeminiLiveProvider(),
-                publish: publish, onFinalTranscript: transcriptReady
-            )
-        case .groq:
-            controller = VoiceSessionController(
-                recorder: makeMicrophoneCapture(), provider: GroqWhisperProvider(),
-                publish: publish, onFinalTranscript: transcriptReady
-            )
-        }
+        let controller = StreamingVoiceController(
+            recorder: makeMicrophoneCapture(),
+            provider: ParakeetTranscriber(runtime: parakeetRuntime),
+            publish: publish, onFinalTranscript: transcriptReady
+        )
         voiceController = controller
         return controller
     }
@@ -751,8 +664,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             ? .shortcutPollingStarted : .shortcutPollingUnavailable)
         _ = workspaceEvents
         let diagnostics = DiagnosticStore.shared
-        diagnostics.registerSecrets([DevelopmentCredentials.geminiKey(), DevelopmentCredentials.groqKey(),
-                                     DevelopmentCredentials.elevenLabsKey()].compactMap { $0 })
         diagnostics.startHeartbeat()
         diagnosticHeartbeat = Task { [weak self] in
             while !Task.isCancelled {
@@ -810,7 +721,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
         let instructions = ResponseStyleContext.recording(shortcut: !manualRecording,
-            panelVisible: sidePanel.isVisible, speechProvider: selectedSpeechProvider)
+            panelVisible: sidePanel.isVisible)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
         sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
         agent.dismiss()
@@ -821,7 +732,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // One trace spans the shortcut, microphone, transcription and Codex.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
-            conversationID: conversationTraceID, provider: selectedProvider.rawValue,
+            conversationID: conversationTraceID, provider: "parakeet",
             trigger: manualRecording ? .menu : .shortcut
         )
         activeTrace = trace
@@ -1114,7 +1025,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         closeOnboarding(); hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
-        Task { await audioDucking.shutdown(); await agent.shutdown(); await DiagnosticStore.shared.flush(); NSApplication.shared.terminate(nil) }
+        Task {
+            await onboarding.waitForVoicePreparationToStop()
+            await parakeetRuntime.shutdown()
+            await audioDucking.shutdown()
+            await agent.shutdown()
+            await DiagnosticStore.shared.flush()
+            NSApplication.shared.terminate(nil)
+        }
     }
 
     func toggleExpandedResponse() {
@@ -1419,17 +1337,13 @@ extension AppCoordinator {
             if codexAccount.snapshot?.authType == "chatgpt" || codexAccount.isAwaitingLogin { verifySetupAccount() }
             else { codexAccount.signIn() }
         case .speak:
-            guard canChangeVoiceSettings else { session.note = "Finish the current interaction before setting up local voice."; return }
-            selectTranscriptionProvider(.parakeet)
-            if !LocalASRPaths.installed(.parakeet) { setLocalLiveTranscription(true) }
-            selectSpeechProvider(.phonon)
-            session.prepareVoice(); advanceSetup()
+            if session.checkpoint.open.contains(.speak) { advanceSetup() }
+            else { session.prepareVoice() }
         case .hear:
             if session.listening {
                 session.listening = false; session.busy = true; session.note = "Transcribing…"
                 voice.release(); return
             }
-            guard selectedProvider.isLocal else { session.note = "Choose a local transcription provider in Settings for this private test, or skip it."; return }
             guard session.voiceProgress == nil else { session.note = "Wait for voice preparation to finish, then try again."; return }
             session.busy = true
             setupTask = Task {

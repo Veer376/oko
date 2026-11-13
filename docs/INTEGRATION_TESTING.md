@@ -10,7 +10,7 @@ The notch and single resizable panel have a [current contract, fixture gallery a
 
 ## What is actually covered
 
-1. **Voice → Codex (`VoiceToAgentIntegrationTests`)** — Real Groq/Gemini session controllers, shared capture lifecycle, Codex coordinator, and real activity projection run together. Only microphone data, transcription services, and Codex transport are deterministic test doubles. Covers successful handoff, full Gemini audio delivery, new-press cancellation, stale replies, and microphone interruption.
+1. **Voice → Codex (`VoiceToAgentIntegrationTests`)** — The production streaming controller, shared capture lifecycle, Codex coordinator and activity projection run together. Microphone data, the speech-worker channel and Codex transport are fixtures. Covers complete PCM delivery, final-text handoff, new-press cancellation, stale replies and microphone interruption.
 2. **Real NSPanel + SwiftUI (`NativePanelIntegrationTests`)** — One resizable panel retains its window/editor/draft through hide/settings cycles and error updates. Actual native fixtures cover 360/440/640 widths, Light/Dark, long/code/context/queue/error states, all Settings sections and high-contrast appearances. Short-height slash/voice fixtures check overflow. These do not inject pointer events or capture the desktop.
 3. **macOS session notifications (`WorkspaceLifecycleIntegrationTests`)** — Tests the production observer's will-sleep, did-wake, and session-deactivation wiring through an isolated `NotificationCenter`. It **does not** suspend the actual Mac.
 4. **Hardware capture (`NativeMicrophoneSmokeTests`)** — Explicit opt-in only. Requires microphone authorization already granted to the **test host**, checks that the real CoreAudio input delivers frames, then stops and discards the audio. No permission prompt, audio upload, or recorded file.
@@ -41,7 +41,7 @@ Tests do not share the signed application's build directory. The automated run d
 
 - [ ] Run the consistently signed app. Confirm microphone authorization and a held Command+Option recording; release while startup is pending, then immediately record again.
 - [ ] Switch the selected input or unplug/reconnect a headset **during** a held recording; inspect the relevant interaction through the [diagnostic CLI](DIAGNOSTICS.md). Current source bounds recovery before real frames and rejects gaps after recording begins; signed hardware acceptance must verify the route behavior.
-- [ ] Start Gemini transcription, interrupt a response with another press, release, and confirm only the newest Codex answer remains visible.
+- [ ] Start local transcription, interrupt a response with another press, release, and confirm only the newest Codex answer remains visible.
 - [ ] Open the panel, scroll/select/copy a long reply, open/close Settings, hide/reopen and verify editor identity and reading position. Header dragging must not interfere with text selection.
 - [ ] Verify the preferred physical notch, menu-bar collisions, hover approach/re-entry and click during transitions. Remove/change-scale displays; only one activity surface may remain. On notchless hardware, verify stationary active presentation and idle hiding.
 - [ ] Sleep/wake or switch macOS sessions yourself and verify the shortcut re-arms; the automated suite only simulates event dispatch.
@@ -73,10 +73,6 @@ The old compact/pill controls below no longer exist. Current acceptance is in [N
 
 Automated pointer/idle policies, hosted native fixtures and monotonic timing fixtures establish source behavior only. No signed application restart, desktop capture or hardware playback is part of these checks.
 
-## Speech synthesis checks
+## Local speech checks
 
-Phonon 31M and ElevenLabs are selectable. After provisioning native Core ML assets and running `scripts/voice/setup-phonon.sh`, use `scripts/test-integration.sh local-phonon` for both local voices, streamed PCM and process teardown without microphone or speakers. Offline automated speech-coordinator, formatting and audio-player tests remain. `scripts/test-integration.sh live-elevenlabs` makes a billed network request and is opt-in; it is not part of automated tests. See [LOCAL_TTS.md](LOCAL_TTS.md).
-
-## Cached local STT checks
-
-`scripts/test-integration.sh local-stt` opts into cached Parakeet/Qwen file-only ASR verification. No microphone, speaker or paid provider is used. Automated tests cover the local ASR lifecycle and Gemini/Groq/capture regressions. See [LOCAL_STT.md](LOCAL_STT.md).
+After preparing the packs with [voice setup](LOCAL_VOICE_PACKAGING.md), run `scripts/test-integration.sh local-stt` or `scripts/test-integration.sh local-phonon` to exercise the bundled workers without microphone or speakers. The first uses a WAV fixture; the second discards synthesized PCM. Set `OKO_TEST_VOICE_MODELS` for a prepared isolated cache. Automated tests cover capture, worker ownership, playback coordination and cancellation/verification in model setup with deterministic fixtures.

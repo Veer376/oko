@@ -326,9 +326,6 @@ final class IslandIntegrationTests: XCTestCase {
             let voice = StopVoiceFixture()
             let coordinator = AppCoordinator(voiceHandler: voice, display: .init(phase: phase, microphoneActive: phase == .listening))
             XCTAssertTrue(coordinator.canStopCurrentInteraction)
-            let selected = coordinator.selectedProvider
-            coordinator.selectTranscriptionProvider(selected == .groq ? .gemini : .groq)
-            XCTAssertEqual(coordinator.selectedProvider, selected, "Provider changes cannot reset an active recording")
             XCTAssertEqual(voice.cancellations, 0)
             coordinator.stopAnswer()
             XCTAssertEqual(voice.cancellations, 1)

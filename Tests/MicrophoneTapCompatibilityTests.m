@@ -1,5 +1,5 @@
 #import <XCTest/XCTest.h>
-#import "../Sources/Voice/MicrophoneTapCompatibility.h"
+#import "../Sources/Voice/Capture/MicrophoneTapCompatibility.h"
 
 // Exercise the actual Objective-C boundary without accessing any microphone.
 @interface RejectedMicrophoneTapNode : AVAudioMixerNode

@@ -1,0 +1,200 @@
+import CryptoKit
+import Foundation
+import XCTest
+@testable import Oko
+
+enum VoiceModelTestPaths {
+    static var bundled: VoiceModelPaths {
+        let installed = VoiceModelPaths.bundled
+        guard let root = ProcessInfo.processInfo.environment["OKO_TEST_VOICE_MODELS"] else { return installed }
+        return .init(manifestURL: installed.manifestURL, helpers: installed.helpers,
+                     models: URL(fileURLWithPath: root, isDirectory: true))
+    }
+}
+
+@MainActor
+final class VoiceModelInstallerTests: XCTestCase {
+    func testBadBytesAreNotInstalledAndRetryReusesVerifiedPack() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.remove() }
+        let fetcher = ModelFetchFixture([Data("listen".utf8), Data("bad!!".utf8), Data("speak".utf8)], root: fixture.root)
+        let installer = VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) })
+
+        do {
+            try await installer.prepare { _ in }
+            XCTFail("Hash mismatch must fail setup")
+        } catch { XCTAssertEqual(error as? VoiceModelError, .integrity) }
+        XCTAssertNoThrow(try fixture.paths.invocation(for: .parakeet))
+        XCTAssertThrowsError(try fixture.paths.invocation(for: .phonon))
+
+        try await installer.prepare { _ in }
+        XCTAssertNoThrow(try fixture.paths.invocation(for: .phonon))
+        let requests = await fetcher.requests
+        XCTAssertEqual(requests.map(\.lastPathComponent), ["model", "model", "model"])
+        XCTAssertEqual(requests.filter { $0.path.contains("/listen/") }.count, 1)
+        XCTAssertTrue(requests.allSatisfy { $0.path.contains("/resolve/" + fixture.revision + "/") })
+    }
+
+    func testRepairDownloadsOnlyTheDamagedFile() async throws {
+        let fixture = try ModelFixture(extraParakeetFile: true)
+        defer { fixture.remove() }
+        let fetcher = ModelFetchFixture([Data("listen".utf8), Data("vocab".utf8),
+            Data("speak".utf8), Data("listen".utf8)], root: fixture.root)
+        let installer = VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) })
+        try await installer.prepare { _ in }
+        let pack = try XCTUnwrap(fixture.paths.manifest().packs.first)
+        try Data("wrong!".utf8).write(to: fixture.paths.directory(for: pack).appendingPathComponent("model"))
+        try await installer.prepare { _ in }
+        let requests = await fetcher.requests
+        XCTAssertEqual(requests.map(\.lastPathComponent), ["model", "vocab", "model", "model"])
+        XCTAssertNoThrow(try fixture.paths.invocation(for: .parakeet))
+    }
+
+    func testFailedWorkerCheckLeavesNoReceiptAndRetryUsesDownloadedFiles() async throws {
+        let fixture = try ModelFixture(phononExit: 1)
+        defer { fixture.remove() }
+        let fetcher = ModelFetchFixture([Data("listen".utf8), Data("speak".utf8)], root: fixture.root)
+        let installer = VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) })
+        do {
+            try await installer.prepare { _ in }
+            XCTFail("A worker that exits unsuccessfully cannot enable speech")
+        } catch { XCTAssertEqual(error as? VoiceModelError, .couldNotLoad(.phonon)) }
+        XCTAssertThrowsError(try fixture.paths.invocation(for: .phonon))
+        try fixture.writeHelper(.phonon, script: "test \"$2\" = default && test \"$3\" = --check")
+        try await installer.prepare { _ in }
+        XCTAssertNoThrow(try fixture.paths.invocation(for: .phonon))
+        let requests = await fetcher.requests
+        XCTAssertEqual(requests.count, 2)
+    }
+
+    func testCancelDuringFetchCannotMarkPackReady() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.remove() }
+        let gate = VoiceDownloadGate(root: fixture.root)
+        let installer = VoiceModelInstaller(paths: fixture.paths, fetch: { try await gate.fetch($0, progress: $1) })
+        let job = Task { try await installer.prepare { _ in } }
+        await gate.waitUntilStarted()
+        job.cancel()
+        await gate.release()
+        do {
+            try await job.value
+            XCTFail("Expected cancellation")
+        } catch is CancellationError {}
+        XCTAssertThrowsError(try fixture.paths.invocation(for: .parakeet))
+        let fetcher = ModelFetchFixture([Data("listen".utf8), Data("speak".utf8)], root: fixture.root)
+        try await VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) }).prepare { _ in }
+        XCTAssertNoThrow(try fixture.paths.invocation(for: .parakeet))
+    }
+
+    func testCancellingOneStartupDoesNotGiveItsLeaseToTheNextRecording() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.remove() }
+        let listen = Data("listen".utf8), speak = Data("speak".utf8)
+        let fetcher = ModelFetchFixture([listen, speak], root: fixture.root)
+        try await VoiceModelInstaller(paths: fixture.paths, fetch: { try await fetcher.fetch($0, progress: $1) }).prepare { _ in }
+        try fixture.writeHelper(.parakeet, script: """
+        /bin/sleep 0.3
+        echo '{"ready":true}'
+        while IFS= read -r line; do :; done
+        """)
+        let runtime = ParakeetWorkerRuntime(paths: fixture.paths)
+        let obsolete = UUID()
+        let start = Task { try await runtime.acquire(session: obsolete) }
+        for _ in 0..<50 {
+            if await runtime.runningPID() != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let oldPID = await runtime.runningPID()
+        XCTAssertNotNil(oldPID)
+        start.cancel()
+        let current = UUID()
+        try await runtime.acquire(session: current)
+        do { try await start.value; XCTFail("Cancelled startup granted a lease") }
+        catch is CancellationError {}
+        await runtime.release(obsolete, keepWarm: false)
+        let newPID = await runtime.runningPID()
+        XCTAssertNotNil(newPID, "A stale release must not stop the current worker")
+        await runtime.release(current, keepWarm: false)
+        let stoppedPID = await runtime.runningPID()
+        XCTAssertNil(stoppedPID)
+    }
+}
+
+private struct ModelFixture {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("OkoVoiceTest-" + UUID().uuidString)
+    let revision = String(repeating: "1", count: 40)
+    var paths: VoiceModelPaths {
+        .init(manifestURL: root.appendingPathComponent("manifest.json"),
+              helpers: root.appendingPathComponent("Helpers"), models: root.appendingPathComponent("Models"))
+    }
+
+    init(phononExit: Int = 0, extraParakeetFile: Bool = false) throws {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let packs = VoiceModel.allCases.map { model in
+            let data = Data((model == .parakeet ? "listen" : "speak").utf8)
+            let sha = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            var assets = [VoiceModelManifest.Asset(path: "model", bytes: Int64(data.count), sha256: sha)]
+            if extraParakeetFile, model == .parakeet {
+                let vocab = Data("vocab".utf8)
+                assets.append(.init(path: "vocab", bytes: Int64(vocab.count),
+                    sha256: SHA256.hash(data: vocab).map { String(format: "%02x", $0) }.joined()))
+            }
+            return VoiceModelManifest.Pack(id: model, repository: model == .parakeet ? "Fixture/listen" : "Fixture/speak",
+                revision: revision, subdirectory: nil, voice: model == .phonon ? "default" : nil, files: assets)
+        }
+        try JSONEncoder().encode(VoiceModelManifest(version: 1, packs: packs)).write(to: paths.manifestURL)
+        try writeHelper(.parakeet, script: "test \"$2\" = --check")
+        try writeHelper(.phonon, script: "exit \(phononExit)")
+    }
+
+    func writeHelper(_ model: VoiceModel, script: String) throws {
+        let target = paths.helpers.appendingPathComponent("\(model.helper).app/Contents/MacOS/\(model.helper)")
+        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try ("#!/bin/sh\n" + script + "\n").write(to: target, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: target.path)
+    }
+
+    func remove() { try? FileManager.default.removeItem(at: root) }
+}
+
+private actor ModelFetchFixture {
+    private var responses: [Data]
+    private let root: URL
+    private(set) var requests: [URL] = []
+
+    init(_ responses: [Data], root: URL) {
+        self.responses = responses
+        self.root = root
+    }
+
+    func fetch(_ url: URL, progress: @escaping @Sendable (Int64) -> Void) throws -> URL {
+        requests.append(url)
+        guard !responses.isEmpty else { throw VoiceModelError.download }
+        let data = responses.removeFirst()
+        let file = root.appendingPathComponent(UUID().uuidString)
+        try data.write(to: file)
+        progress(Int64(data.count))
+        return file
+    }
+}
+
+private actor VoiceDownloadGate {
+    let root: URL
+    private var started: CheckedContinuation<Void, Never>?
+    private var pause: CheckedContinuation<Void, Never>?
+
+    init(root: URL) { self.root = root }
+
+    func waitUntilStarted() async {
+        if pause == nil { await withCheckedContinuation { started = $0 } }
+    }
+
+    func fetch(_ url: URL, progress: @escaping @Sendable (Int64) -> Void) async throws -> URL {
+        await withCheckedContinuation { pause = $0; started?.resume(); started = nil }
+        let file = root.appendingPathComponent(UUID().uuidString)
+        try Data("listen".utf8).write(to: file)
+        return file
+    }
+
+    func release() { pause?.resume(); pause = nil }
+}

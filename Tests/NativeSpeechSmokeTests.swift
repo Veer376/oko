@@ -4,7 +4,7 @@ import XCTest
 @testable import Oko
 
 /// Manual-only playback test. Synthesizes a short tone using the real output
-/// device, without microphone access, API keys, or ElevenLabs credits.
+/// device, without microphone access or a remote speech service.
 @MainActor
 final class NativeSpeechSmokeTests: XCTestCase {
     func testSyntheticPCMPlaysAndFinishesWithoutResidualAudio() async throws {

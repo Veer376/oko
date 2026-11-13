@@ -18,14 +18,12 @@ def main():
         raise SystemExit('Supply at least one paragraph file')
     root = Path(__file__).resolve().parents[1]
     output.mkdir(parents=True, exist_ok=True)
-    paths = [root / 'Sources/Speech/SpeechContracts.swift',
-             root / 'Sources/Speech/SpeechTextSegmenter.swift',
-             root / 'Sources/Speech/BoundedSpeechPhrasePlanner.swift']
-    contracts, segmenter, planner = [path.read_text() for path in paths]
+    paths = [root / 'Sources/Voice/Speech/SpeechContracts.swift',
+             root / 'Sources/Voice/Speech/BoundedSpeechPhrasePlanner.swift']
+    contracts, planner = [path.read_text() for path in paths]
     phrase = contracts[contracts.index('struct SpeechPhrase:'):
                        contracts.index('@MainActor\nprotocol SpeechAudioPlaying')]
-    sanitizer = 'enum SpeechTextSanitizer {' + segmenter.split('enum SpeechTextSanitizer {', 1)[1]
-    source = 'import Foundation\n' + phrase + sanitizer + '\n' + planner
+    source = 'import Foundation\n' + phrase + planner
     source += r'''
 var result = [String: [[String: String]]]()
 for file in CommandLine.arguments.dropFirst() {

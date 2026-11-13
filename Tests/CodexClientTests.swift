@@ -255,7 +255,7 @@ final class CodexClientTests: XCTestCase {
         let thread = try await client.prepare(conversation: conversation)
         let prepared = try await client.configuration()["requests"].array
         XCTAssertFalse(prepared.contains { $0["method"].string == "turn/start" })
-        let voice = ResponseStyleContext(responseMode: .voiceAssistant, speechProvider: .elevenLabs)
+        let voice = ResponseStyleContext(responseMode: .voiceAssistant)
         _ = try await client.run(prompt: "Voice question", threadID: thread, conversationID: conversation.id, instructions: voice) { _ in }
         _ = try await client.run(prompt: "Typed question", threadID: thread, conversationID: conversation.id) { _ in }
         let requests = try await client.configuration()["requests"].array
@@ -273,7 +273,7 @@ final class CodexClientTests: XCTestCase {
 
     func testResumedThreadGetsSharedRulesAndSteeringCarriesAnIndependentResponseContext() async throws {
         let client = CodexClient(settings: settings()), events = CodexTestEvents(), runID = UUID()
-        let voice = ResponseStyleContext(responseMode: .voiceAssistant, speechProvider: .elevenLabs)
+        let voice = ResponseStyleContext(responseMode: .voiceAssistant)
         let running = Task { try await client.run(prompt: "hold", threadID: "existing", runID: runID, instructions: voice) { await events.record($0) } }
         for _ in 0..<200 { if await events.threads.count == 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
         try await client.steer(runID: runID, expectedTurnID: "turn-1", inputID: UUID(), prompt: "inspect-steer",
