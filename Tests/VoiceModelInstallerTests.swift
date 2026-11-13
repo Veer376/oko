@@ -86,6 +86,33 @@ final class VoiceModelInstallerTests: XCTestCase {
         XCTAssertNoThrow(try fixture.paths.invocation(for: .parakeet))
     }
 
+    func testSetupCancelAndRetryCannotSkipOrPublishLateDownloadSuccess() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.remove() }
+        let gate = VoiceDownloadGate(root: fixture.root, pauseOnce: true)
+        let installer = VoiceModelInstaller(paths: fixture.paths, fetch: { try await gate.fetch($0, progress: $1) })
+        let suite = "SetupDownload." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .speak)), forKey: NotchOnboarding.key)
+        let setup = NotchOnboarding(defaults, voicePaths: fixture.paths, voiceInstaller: installer, readPrerequisites: {
+            var ready = SetupPrerequisites.readyFixture
+            ready.voice = (try? fixture.paths.manifest().packs.allSatisfy { fixture.paths.isInstalled($0) }) == true
+            return ready
+        })
+        setup.show(); setup.prepareVoice()
+        await gate.waitUntilStarted()
+        setup.cancelVoicePreparation(); setup.move()
+        XCTAssertEqual(setup.step, .speak); XCTAssertFalse(setup.isReady)
+        await gate.release(); await setup.waitForVoicePreparationToStop()
+        XCTAssertNil(setup.voiceProgress); XCTAssertNil(setup.voiceError)
+        XCTAssertFalse(setup.prerequisites.voice)
+        setup.prepareVoice(); await setup.waitForVoicePreparationToStop()
+        XCTAssertTrue(setup.prerequisites.voice)
+        XCTAssertEqual(setup.step, .speak, "Download completion does not skip its confirmation")
+        setup.move(); XCTAssertEqual(setup.step, .hear)
+    }
+
     func testCancellingOneStartupDoesNotGiveItsLeaseToTheNextRecording() async throws {
         let fixture = try ModelFixture()
         defer { fixture.remove() }
@@ -182,17 +209,20 @@ private actor VoiceDownloadGate {
     let root: URL
     private var started: CheckedContinuation<Void, Never>?
     private var pause: CheckedContinuation<Void, Never>?
+    private let pauseOnce: Bool
+    private var requests = 0
 
-    init(root: URL) { self.root = root }
+    init(root: URL, pauseOnce: Bool = false) { self.root = root; self.pauseOnce = pauseOnce }
 
     func waitUntilStarted() async {
         if pause == nil { await withCheckedContinuation { started = $0 } }
     }
 
     func fetch(_ url: URL, progress: @escaping @Sendable (Int64) -> Void) async throws -> URL {
-        await withCheckedContinuation { pause = $0; started?.resume(); started = nil }
+        if requests == 0 || !pauseOnce { await withCheckedContinuation { pause = $0; started?.resume(); started = nil } }
+        requests += 1
         let file = root.appendingPathComponent(UUID().uuidString)
-        try Data("listen".utf8).write(to: file)
+        try Data((url.path.contains("/listen/") ? "listen" : "speak").utf8).write(to: file)
         return file
     }
 

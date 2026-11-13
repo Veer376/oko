@@ -1,6 +1,6 @@
 # Oko
 
-Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes Account, General, Access and Diagnostics settings. Voice setup is part of onboarding. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
+Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes Account, General, Access and Diagnostics settings. First-run setup is required: saved ChatGPT sign-in is checked before offering login, and both voice models and the required permissions must be ready before normal interaction. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
 
 ## Purpose
 

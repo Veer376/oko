@@ -895,6 +895,13 @@ actor CodexClient {
         else { await active?.event(event) }
     }
 
+    /// A rejected request asks the existing account owner to revalidate; it
+    /// does not guess that a quota/network rejection means the user signed out.
+    private func notifyAccountRecheck() {
+        guard emitsAccountChangeNotifications else { return }
+        Task { @MainActor in NotificationCenter.default.post(name: .codexAccountChanged, object: nil) }
+    }
+
     private func receive(_ packet: CodexPacket, epoch token: UUID) async {
         // This is bidirectional RPC: id + no method is a reply to our request;
         // id + method is a server request (for example a dynamic tool call);
@@ -912,7 +919,9 @@ actor CodexClient {
                let context = request.context, let text = packet.error?["message"].string {
                 diagnostics?.content(text, kind: .rpcError, context: context)
             }
-            if code == 401 || code == 403 || Self.isAuthenticationFailure(packet.error ?? .null) { invalidatePreparation() }
+            if code == 401 || code == 403 || Self.isAuthenticationFailure(packet.error ?? .null) {
+                invalidatePreparation(); notifyAccountRecheck()
+            }
             if let error = packet.error {
                 let message = error["message"].string ?? "Codex rejected a request. Check configuration, account access and conversation history."
                 // Codex wraps a rejected refresh in a generic RPC error. Match its
@@ -921,6 +930,7 @@ actor CodexClient {
                 if request.method == .accountRead &&
                     (detail.contains("refresh_token_invalidated") ||
                      (detail.contains("access token could not be refreshed") && detail.contains("sign in again"))) {
+                    notifyAccountRecheck()
                     request.waiter.resume(throwing: CodexAgentError.signInRequired)
                 } else {
                     request.waiter.resume(throwing: CodexAgentError.turnFailed(message))
@@ -938,7 +948,9 @@ actor CodexClient {
             if case .integer(let value) = params["requestId"] { serverTasks.removeValue(forKey: .integer(value))?.cancel() }
             return
         }
-        if Self.isAuthenticationFailure(params["error"]) || Self.isAuthenticationFailure(params["turn"]["error"]) { invalidatePreparation() }
+        if Self.isAuthenticationFailure(params["error"]) || Self.isAuthenticationFailure(params["turn"]["error"]) {
+            invalidatePreparation(); notifyAccountRecheck()
+        }
         if method == "account/updated" || method == "account/login/completed" {
             accountNotificationRevision &+= 1
             if preparation != nil {

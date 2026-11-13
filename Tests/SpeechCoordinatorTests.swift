@@ -27,7 +27,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         for voiceOrigin in [false, true] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
             let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
             app.attachWindowContext = false
             if voiceOrigin {
                 app.keyDown(); let recording = try XCTUnwrap(voice.recordingID)
@@ -130,7 +130,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             for running in [false, true] {
                 let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
                 let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-                let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+                let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
                 app.attachWindowContext = false
                 if running { agent.submit("Original"); await wait { worker.started } }
                 let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -173,7 +173,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testSynchronousCaptureFailureCannotLatchOnRelease() async {
         let setup = setupSpeech(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         voice.onPress = { app.testVoiceDisplay(.init(phase: .failed)) }
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -188,7 +188,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testResetCancelsLatchedCaptureAndRejectsItsLateTranscript() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
@@ -207,7 +207,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testToggleTranscriptSteersOnlyAfterSecondPressAndCannotRestartOnRelease() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -242,7 +242,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         for mode in ["audio", "hold", "toggle", "finalizing", "handoff", "manual"] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
             let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
             app.attachWindowContext = false
             agent.submit("Original"); await wait { worker.started }
             setup.speech.begin(); await wait { setup.provider.sessions.count == 1 }
@@ -292,7 +292,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testInvalidChordCancelsCaptureAndControlOptionThenStopsAgent() async {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -313,7 +313,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testFailedCaptureCannotBecomeLatchedOnLaterReleaseAndCanRecover() async {
         let setup = setupSpeech(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
@@ -347,7 +347,7 @@ final class SpeechCoordinatorTests: XCTestCase {
                 await setup.provider.sessions[0].emitAudio()
                 XCTAssertTrue(setup.speech.isPlaying)
             }
-            let coordinator = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+            let coordinator = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
             coordinator.attachWindowContext = false
             let pair = CGEventFlags.maskCommand.rawValue | CGEventFlags.maskAlternate.rawValue
             coordinator.testShortcutSample(flags: 0, at: 0)
@@ -381,7 +381,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
         app.testShortcutSample(flags: 0, at: 0)
@@ -435,7 +435,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testSilentAndCancelledHoldsLeaveAgentRunningAndSendNothing() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
         app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
@@ -459,7 +459,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testVoiceReleasedAfterOriginalTurnEndsStartsNewTurnInSameConversation() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
         let conversation = agent.conversationID
@@ -478,7 +478,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         for stop in [false, true] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
             let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-            let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech)
+            let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
             app.attachWindowContext = false
             agent.submit("Original"); await wait { worker.started }
             app.testVoiceDisplay(.init(phase: .listening)); app.keyDown()
@@ -500,7 +500,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testTapDuringTranscriptHandoffMutesSpeechWithoutDiscardingInput() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         app.keyDown()
         let recording = try XCTUnwrap(voice.recordingID)
@@ -521,7 +521,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testSteeredNarrationKeepsProgressAndFinalItemsInOrder() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
         worker.answerItem("old", text: "Old final.", completed: true)

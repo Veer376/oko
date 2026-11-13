@@ -5,29 +5,13 @@ extension Notification.Name {
 }
 
 /// Read account metadata in its own short-lived Codex app-server process.
-/// The active conversation may run a custom model provider, have an in-flight
+/// The active conversation may have an in-flight
 /// turn, or retire its worker. None of those should change ChatGPT sign-in.
 /// Uses the SAME isolated CODEX_HOME, never the desktop CLI credential home.
 @MainActor
 enum CodexAccountReader {
     static func identity(settings: CodexRuntimeSettings = .standard) async throws -> CodexAccountSnapshot {
         try await withClient(settings: settings) { try await $0.accountIdentity() }
-    }
-
-    static func setupIdentity(settings: CodexRuntimeSettings = .standard) async throws -> CodexAccountSnapshot {
-        try await withClient(settings: settings) { client in
-            let account = try await client.accountSnapshot()
-            guard account.authType == "chatgpt" else { throw CodexAgentError.turnFailed("Connect a ChatGPT account to continue.") }
-            if let balance = account.credits.flatMap(Double.init), balance <= 0,
-               let exhausted = [account.primary, account.secondary].compactMap({ $0 }).first(where: {
-                   $0.usedPercent >= 100 && ($0.resetsAt.map { $0 > Date() } ?? true)
-               }) {
-                let reset = exhausted.resetsAt.map { " Try again " + $0.formatted(date: .abbreviated, time: .shortened) + "." } ?? " Try again after it resets."
-                throw CodexAgentError.turnFailed("Your Codex usage limit has been reached." + reset)
-            }
-            guard !(try await client.listModels()).isEmpty else { throw CodexAgentError.turnFailed("No Codex models are available for this account.") }
-            return account
-        }
     }
 
     static func snapshot(settings: CodexRuntimeSettings = .standard) async throws -> CodexAccountSnapshot {
@@ -42,14 +26,14 @@ enum CodexAccountReader {
         // the account has not changed. Never echo a read into another refresh.
         let client = CodexClient(settings: settings, diagnostics: nil,
                                  emitsAccountChangeNotifications: false)
-        do {
-            let value = try await operation(client)
-            await client.close()
-            return value
-        } catch {
-            await client.close()
-            throw error
-        }
+        return try await withTaskCancellationHandler {
+            do {
+                let value = try await operation(client)
+                await client.close()
+                try Task.checkCancellation()
+                return value
+            } catch { await client.close(); throw error }
+        } onCancel: { Task { await client.close() } }
     }
 }
 

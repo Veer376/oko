@@ -212,7 +212,50 @@ final class AppCoordinator: NSObject, ObservableObject {
         permissionStore.grants.filter { $0.scope == .always || $0.scope == .chat(agent.conversationID) }
     }
     private var isQuitting = false
-    private lazy var onboarding = NotchOnboarding(Self.preferences)
+    private lazy var onboarding: NotchOnboarding = {
+        let setup = NotchOnboarding(Self.preferences, readPrerequisites: { [weak self] in
+            guard let self else { return .init() }
+            let paths = VoiceModelPaths.bundled
+            let voice = (try? paths.manifest().packs.allSatisfy { paths.isInstalled($0) }) == true
+            return .init(account: codexAccount.identityState == .connected, voice: voice,
+                         microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
+                         screen: CGPreflightScreenCaptureAccess(), accessibility: AXIsProcessTrusted())
+        })
+        setup.onChange = { [weak self] in self?.setupReadinessChanged() }
+        return setup
+    }()
+    private var setupObservers: [NSObjectProtocol] = []
+    var setupReady: Bool { onboarding.isReady }
+    @discardableResult private func permitRegularInteraction() -> Bool {
+        guard !isQuitting else { return false }
+        onboarding.refreshPrerequisites()
+        guard onboarding.isReady else {
+            showOnboarding()
+            DiagnosticStore.shared.emit(onboarding.step.diagnosticEvent, subsystem: .ui,
+                details: .init(outcome: .rejected, generation: onboarding.token))
+            return false
+        }
+        return true
+    }
+    private func setupReadinessChanged() {
+        guard !isQuitting else { return }
+        setupTask?.cancel(); setupTask = nil
+        objectWillChange.send()
+        DiagnosticStore.shared.emit(onboarding.step.diagnosticEvent, subsystem: .ui,
+            details: .init(outcome: onboarding.isReady ? .completed : .started,
+                           generation: onboarding.token))
+        if onboarding.isReady { dismissCompletedSetup() }
+        else {
+            if onboarding.step != .keys && isInteractionActive { stopAnswer() }
+            hideConversation()
+            if !onboarding.shown { showOnboarding() }
+        }
+    }
+    private func accountIdentityChanged() {
+        guard !isQuitting else { return }
+        onboarding.refreshPrerequisites()
+        objectWillChange.send()
+    }
     private var setupTask: Task<Void,Never>?
     private let islandModel = IslandActivitySource()
     private var islandInteractionID = UUID().uuidString
@@ -234,6 +277,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             details: .init(durationMS: observation.durationMS, generation: Int(clamping: observation.generation),
                 notchLayout: .init(width: observation.width, contentHeight: observation.height)))
     }) { [weak self] action in
+        if case .stop = action {} else { guard self?.permitRegularInteraction() == true else { return } }
         switch action {
         case .openConversation: self?.expandConversation()
         case .stop: self?.stopAnswer()
@@ -313,7 +357,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onClose: { [weak self] in self?.hideConversation() },
         onOpenPanel: { [weak self] in self?.expandConversation() },
         onPrepareCommands: { [weak self] in
-            guard let self else { return }
+            guard let self, self.permitRegularInteraction() else { return }
             agent.prepare(); agent.loadHistory(); loadPanelSkills()
         }
     )
@@ -355,7 +399,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onPress: { [weak self] in
             guard let self, !self.isQuitting, !self.manualRecording else { return }
-            if self.onboarding.shown && self.onboarding.step != .keys { return }
+            guard self.onboarding.shown && self.onboarding.step == .keys || self.permitRegularInteraction() else { return }
             self.stopSpeech()
             // Sending a latched recording must leave that invocation eligible
             // for narration. Only a separate interruption mutes pending speech.
@@ -446,7 +490,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func receiveAgentDisplay(_ next: CodexAgentDisplay) {
         agentDisplay = next
         if onboarding.shown, onboarding.step == .keys, let identity = next.submissionIdentity,
-           (onboarding.questionID.map { identity.origin == .voice($0) } == true || identity.id == onboarding.typedSubmissionID) {
+           onboarding.questionID.map({ identity.origin == .voice($0) }) == true {
             if next.phase == .completed && !next.answer.isEmpty { onboarding.busy = false; onboarding.proof = String(next.answer.prefix(1000)) }
             else if next.phase == .failed || next.phase == .interrupted { onboarding.busy = false; onboarding.note = next.error ?? "Try asking again." }
             else if next.phase.isRunning { onboarding.note = "Waiting for the answer…" }
@@ -492,10 +536,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// An explicit voice boundary also lets fixture tests exercise the real
     /// Stop path without constructing microphone hardware or registering keys.
     init(voiceHandler: any VoiceInteractionHandling, display: VoiceDisplay,
-         agent: CodexAgentCoordinator? = nil, speech: SpeechCoordinator? = nil) {
+         agent: CodexAgentCoordinator? = nil, speech: SpeechCoordinator? = nil,
+         setup: NotchOnboarding? = nil, account: CodexAccountStore? = nil) {
         super.init()
         voiceController = voiceHandler
         voiceDisplay = display
+        if let setup { onboarding = setup; setup.onChange = { [weak self] in self?.setupReadinessChanged() } }
+        if let account { codexAccount = account; account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() } }
         if let agent { self.agent = agent; agentDisplay = agent.display }
         if let speech {
             self.speech = speech
@@ -510,6 +557,11 @@ final class AppCoordinator: NSObject, ObservableObject {
     func testVoiceDisplay(_ display: VoiceDisplay) { receiveVoiceDisplay(display) }
     func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
     func testAgentDisplay(_ display: CodexAgentDisplay) { receiveAgentDisplay(display) }
+    func testSubmitPanelDraft() { submitPanelDraft() }
+    func testAddPanelContext() { addPanelContext() }
+    func testAddPanelScreenshot() { addPanelScreenshot() }
+    func testSetupPrimary() { setupPrimary() }
+    var testSetup: NotchOnboarding { onboarding }
     var testPanelComposer: ComposerModel { panelComposer }
     var testPanelPresentation: SidePanelPresentation { panelPresentation }
     #endif
@@ -521,8 +573,25 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
         sidePanel.setAppearance(appearanceChoice.native)
+        codexAccount.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
         island.start()
-        if !onboarding.checkpoint.finished { showOnboarding() }
+        showOnboarding()
+        codexAccount.refresh(includeDetails: false)
+        setupObservers.append(NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, !self.isQuitting else { return }
+                    self.onboarding.refreshPrerequisites()
+                    if self.codexAccount.isAwaitingLogin { self.codexAccount.refresh(includeDetails: false) }
+                }
+            })
+        setupObservers.append(NotificationCenter.default.addObserver(forName: .codexAccountChanged,
+            object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, !self.isQuitting else { return }
+                    self.codexAccount.refresh(includeDetails: false)
+                }
+            })
         _ = voice
         _ = agent
         configurePermissions()
@@ -590,7 +659,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     func keyDown() { beginRecording(.hold) }
 
     private func beginRecording(_ gesture: RecordingGesture) {
-        guard !isQuitting, recordingGesture == nil, !(onboarding.shown && onboarding.step != .keys) else { return }
+        guard !isQuitting, recordingGesture == nil else { return }
+        onboarding.refreshPrerequisites()
+        let setupShortcut = onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress
+        guard setupShortcut || permitRegularInteraction() else { return }
         recordingGesture = gesture
         // Stop local audio at the very start of the shortcut callback: overlay
         // layout and other work must never delay audible interruption.
@@ -776,11 +848,16 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func acceptVoiceTranscript(_ text: String, request: RecordingContextBinding.Request) {
+        onboarding.refreshPrerequisites()
+        guard onboarding.isReady || (onboarding.shown && onboarding.step == .keys && onboarding.questionID == request.invocationID) else {
+            request.context?.discard(); panelComposer.cancelVoiceAppend(request.invocationID); return
+        }
         voiceSubmissionTask = Task { [weak self] in
             guard let self else { request.context?.discard(); return }
             let attachment = await request.context?.take()
             let id = request.invocationID
             guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
+                  (onboarding.isReady || (onboarding.shown && onboarding.step == .keys && onboarding.questionID == id)),
                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 attachment?.discard(); panelComposer.cancelVoiceAppend(id)
                 if narrationPolicy.latestVoice == id { voiceSubmissionTask = nil }
@@ -808,7 +885,8 @@ final class AppCoordinator: NSObject, ObservableObject {
             if panelComposer.voiceAppend?.invocationID == id {
                 let draftPreview = panelComposer.context, additional = panelComposer.additionalContext
                 _ = await panelComposer.finishVoiceAppend(id, text: text) { submission in
-                    guard !self.isQuitting, self.narrationPolicy.latestVoice == id else {
+                    guard !self.isQuitting, self.narrationPolicy.latestVoice == id,
+                          (self.onboarding.isReady || (self.onboarding.shown && self.onboarding.step == .keys && self.onboarding.questionID == id)) else {
                         submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }; return
                     }
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
@@ -831,7 +909,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         refreshOverlay()
     }
     private func speakMessage(_ item: CodexTimelineItem) {
-        guard !microphoneBlocksSpeech, item.kind == .assistant, item.status == "completed", !item.text.isEmpty,
+        guard permitRegularInteraction(), !microphoneBlocksSpeech, item.kind == .assistant, item.status == "completed", !item.text.isEmpty,
               panelTimeline.items.contains(where: { $0.id == item.id && $0.text == item.text }) else { return }
         if playingMessageID == item.id { stopSpeech(); return }
         speech.begin(context: agent.currentDiagnosticContext)
@@ -845,6 +923,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         return panelTimeline.items.first { $0.kind == .assistant && $0.id == messageID && $0.text == shown.text }
     }
     private func loadPanelSkills() {
+        guard permitRegularInteraction() else { return }
         skillsTask?.cancel(); skillsToken = UUID()
         let token = skillsToken, selected = agent.conversationID
         sidePanel.updateSkills([], error: nil)
@@ -861,7 +940,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private var canChangePanelConversation: Bool {
-        agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !isRecordingHeld &&
+        onboarding.isReady && agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !isRecordingHeld &&
         ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase)
     }
     private func changePanelDraft(from old: UUID) {
@@ -871,7 +950,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         loadPanelSkills()
     }
     private func selectPanelChat(_ id: UUID) {
-        guard canChangePanelConversation else { return }
+        guard permitRegularInteraction(), canChangePanelConversation else { return }
         let old = agent.conversationID
         guard agent.selectChat(id) else { return }
         conversationTraceID = UUID(); changePanelDraft(from: old)
@@ -901,13 +980,15 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let voiceToCancel, !agentWasActive { islandModel.announceVoiceCancellation(voiceToCancel) }
     }
 
-    func resumeCodexQueue() { agent.resumeQueue(); refreshOverlay() }
+    func resumeCodexQueue() { guard permitRegularInteraction() else { return }; agent.resumeQueue(); refreshOverlay() }
     func clearCodexQueue() { agent.clearQueue(); refreshOverlay() }
     func quit() {
         diagnosticHeartbeat?.cancel()
         isQuitting = true
         computerUseConnectionTask?.cancel(); modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
-        closeOnboarding(); hideConversation(); island.stop()
+        cancelSetupStep(); onboarding.hide(); codexAccount.shutdown()
+        setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
+        hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
         Task {
@@ -933,12 +1014,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         if sidePanel.isVisible { hideConversation() } else { expandConversation() }
     }
     private func expandConversation() {
+        guard permitRegularInteraction() else { return }
         let target = sceneTracker.select()
         sidePanel.show(targetBounds: (try? target.get())?.bounds, focusComposer: true)
         agent.prepare(); agent.loadHistory(); loadPanelSkills()
     }
     private func hideConversation() { sidePanel.hide() }
     func showSettings() {
+        guard permitRegularInteraction() else { return }
         preferredSettingsSection = .general
         expandConversation()
         panelPresentation.settingsPresented = true
@@ -1017,16 +1100,16 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func addPanelContext() {
-        guard panelComposer.canEdit else { return }
+        guard permitRegularInteraction(), panelComposer.canEdit else { return }
         panelComposer.beginContextCapture(sceneTracker.contextSource())
     }
     private func addPanelScreenshot() {
-        guard panelComposer.canEdit else { return }
+        guard permitRegularInteraction(), panelComposer.canEdit else { return }
         panelComposer.setScene(makePanelScene(explicit: true))
     }
 
     private func submitPanelDraft() {
-        guard panelComposer.canEdit else { return }
+        guard permitRegularInteraction(), panelComposer.canEdit else { return }
         let preview = panelComposer.context
         let additionalPreviews = panelComposer.additionalContext
         guard let submission = panelComposer.takeSubmission() else { return }
@@ -1043,7 +1126,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func newConversation() {
-        guard canChangePanelConversation else { return }
+        guard permitRegularInteraction(), canChangePanelConversation else { return }
         let old = agent.conversationID
         islandInteractionID = UUID().uuidString
         stopSpeech(); agent.newConversation()
@@ -1053,7 +1136,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private var isInteractionActive: Bool {
-        if isRecordingHeld || speech.isBusy { return true }
+        if isRecordingHeld || speech.isBusy || voiceSubmissionTask != nil { return true }
         switch voiceDisplay.phase {
         case .preparing, .listening, .finalizing: return true
         case .idle, .ready, .failed: break
@@ -1128,29 +1211,19 @@ final class AppCoordinator: NSObject, ObservableObject {
 
 extension AppCoordinator {
     func showOnboarding() {
-        guard !onboarding.shown, !isQuitting, !isInteractionActive else { return }
+        guard !onboarding.shown, !isQuitting else { return }
         onboarding.show()
-        if panelPresentation.settingsPresented { hideConversation() }
+        guard onboarding.shown else { return }
+        hideConversation()
         island.presentOnboarding(AnyView(NotchSetupCard(setup: onboarding, account: codexAccount,
             primary: { [weak self] in self?.setupPrimary() },
-            skip: { [weak self] in self?.advanceSetup(skip: true) },
-            close: { [weak self] in self?.closeOnboarding() },
+            quit: { [weak self] in self?.quit() },
             observe: { [weak self] in self?.observeSetup() },
-            typeQuestion: { [weak self] in self?.askSetupQuestion($0) },
-            focusEditor: { [weak self] in self?.island.focusOnboardingEditor() },
             switchAccount: { [weak self] in
                 self?.onboarding.note = nil
                 self?.codexAccount.signIn(switching: true)
             })))
-        if onboarding.step == .think { codexAccount.refresh() }
-    }
-
-    private func askSetupQuestion(_ text: String) {
-        guard onboarding.shown, onboarding.step == .keys, !onboarding.busy,
-              !onboarding.checkpoint.open.contains(.hear), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        if let id = agent.submit(text, controlPolicy: nextControlPolicy) {
-            onboarding.typedSubmissionID = id; onboarding.busy = true; onboarding.note = "Waiting for the answer…"
-        } else { onboarding.note = "The agent is busy. Try again when the current turn finishes." }
+        if codexAccount.identityState == .unchecked { codexAccount.refresh(includeDetails: false) }
     }
 
     private func cancelSetupStep() {
@@ -1164,39 +1237,41 @@ extension AppCoordinator {
         }
     }
 
-    private func closeOnboarding() {
-        guard onboarding.shown else { return }
+    private func dismissCompletedSetup() {
+        guard onboarding.isReady, onboarding.shown else { return }
         cancelSetupStep(); onboarding.hide(); island.presentOnboarding(nil)
     }
 
-    private func advanceSetup(skip: Bool = false) {
+    private func advanceSetup() {
         cancelSetupStep()
-        onboarding.move(skip: skip)
-        if onboarding.checkpoint.finished { closeOnboarding() }
-        else if onboarding.step == .think { codexAccount.refresh() }
-        else if onboarding.step == .see { observeSetup() }
+        onboarding.move()
+        dismissCompletedSetup()
+        if onboarding.step == .see { observeSetup() }
     }
 
     private func observeSetup() {
+        onboarding.refreshPrerequisites()
         guard onboarding.shown, !onboarding.busy, onboarding.proof == nil else { return }
-        if onboarding.step == .touch { onboarding.accessibilityGranted = AXIsProcessTrusted() }
         if onboarding.step == .see, case .success(let window) = sceneTracker.select() {
             flashSetupWindow(window.bounds)
             onboarding.proof = "I see " + window.application + ": " + window.title
-        } else if onboarding.step == .think, codexAccount.snapshot?.authType == "chatgpt",
-                  !codexAccount.isRefreshing, !codexAccount.isChangingAccount, onboarding.note == nil {
-            verifySetupAccount()
         }
     }
 
     private func verifySetupAccount() {
         let session = onboarding, token = session.token
-        session.busy = true; session.note = "Checking Codex access…"
+        guard codexAccount.identityState == .connected else { return }
+        session.busy = true; session.note = "Checking Codex model access…"
         setupTask = Task {
             do {
-                let account = try await CodexAccountReader.setupIdentity()
-                guard session.valid(token), !Task.isCancelled else { return }
-                session.proof = account.email.map { "Signed in as " + $0 + "." } ?? "ChatGPT is connected."
+                let models = try await agent.listOpenAIModels()
+                guard session.valid(token), !Task.isCancelled, codexAccount.identityState == .connected else { return }
+                guard models.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) else {
+                    throw CodexAgentError.turnFailed("The selected Codex model is unavailable for this account. Try signing in with another ChatGPT account.")
+                }
+                session.note = nil; session.proof = "ChatGPT is connected."
+                session.busy = false
+                advanceSetup()
             } catch {
                 guard session.valid(token), !Task.isCancelled else { return }
                 session.note = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription
@@ -1217,10 +1292,15 @@ extension AppCoordinator {
             session.note = "\(AppBrand.displayName) needs a Mac with Apple silicon."
             #endif
         case .think:
-            if codexAccount.snapshot?.authType == "chatgpt" || codexAccount.isAwaitingLogin { verifySetupAccount() }
-            else { codexAccount.signIn() }
+            switch codexAccount.identityState {
+            case .connected: verifySetupAccount()
+            case .signedOut: codexAccount.signIn()
+            case .failed: codexAccount.refresh(includeDetails: false)
+            case .unchecked, .checking:
+                if codexAccount.isAwaitingLogin { codexAccount.refresh(includeDetails: false) }
+            }
         case .speak:
-            if session.checkpoint.open.contains(.speak) { advanceSetup() }
+            if session.prerequisites.voice { advanceSetup() }
             else { session.prepareVoice() }
         case .hear:
             if session.listening {
@@ -1234,8 +1314,10 @@ extension AppCoordinator {
                     ? await AVCaptureDevice.requestAccess(for: .audio) : AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
                 guard session.valid(token), !Task.isCancelled else { return }
                 session.busy = false
+                session.refreshPrerequisites()
+                guard session.valid(token), session.step == .hear, !Task.isCancelled else { return }
                 guard granted else {
-                    session.note = "Allow \(AppBrand.displayName) in Privacy & Security → Microphone, then retry. You can also continue by typing."
+                    session.note = "Allow \(AppBrand.displayName) in Privacy & Security → Microphone, then retry."
                     openSetupSettings("Microphone"); return
                 }
                 guard !isRecordingHeld, !voiceDisplay.microphoneActive, voiceDisplay.phase != .finalizing else { session.note = "Finish the current recording first."; return }
@@ -1266,6 +1348,7 @@ extension AppCoordinator {
                 else { session.note = "No readable selection. Select some text in TextEdit or another accessible field, then retry." }
             }
         case .keys, .awake: advanceSetup()
+        case .complete: dismissCompletedSetup()
         }
     }
     private func flashSetupWindow(_ bounds: CGRect) {

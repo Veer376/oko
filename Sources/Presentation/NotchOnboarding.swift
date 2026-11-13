@@ -4,7 +4,7 @@ import ApplicationServices
 import IslandUI
 
 enum SetupStep: String, Codable, CaseIterable {
-    case wake, think, speak, hear, see, touch, keys, awake
+    case wake, think, speak, hear, see, touch, keys, awake, complete
     var title: String {
         switch self {
         case .wake: "This is \(AppBrand.displayName)."
@@ -14,24 +14,64 @@ enum SetupStep: String, Codable, CaseIterable {
         case .see: "A window into your Mac."
         case .touch: "Read what you select."
         case .keys: "Hold ⌘ and ⌥ together."
-        case .awake: "Your Mac, awake."
+        case .awake, .complete: "Your Mac, awake."
         }
     }
 }
 
 struct SetupCheckpoint: Codable, Equatable {
     var step = SetupStep.wake
-    var open: Set<SetupStep> = []
-    var skipped: Set<SetupStep> = []
-    var finished = false
-    mutating func move(skipping: Bool) {
-        if [.think,.speak,.hear,.see,.touch].contains(step) {
-            if skipping { skipped.insert(step) } else { open.insert(step) }
+    var finished: Bool { step == .complete }
+    init(step: SetupStep = .wake) { self.step = step }
+    private enum CodingKeys: String, CodingKey { case step, open, skipped, finished }
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        step = try values.decode(SetupStep.self, forKey: .step)
+        // Old checkpoints could finish with skipped prerequisites. Resume the
+        // first uncompleted requirement instead of grandfathering that bypass.
+        if values.contains(.open) || values.contains(.skipped) || values.contains(.finished) {
+            let completed = try values.decodeIfPresent(Set<SetupStep>.self, forKey: .open) ?? []
+            let requirements: [SetupStep] = [.think, .speak, .hear, .see, .touch]
+            let oldFinished = try values.decodeIfPresent(Bool.self, forKey: .finished) ?? false
+            let cursor = oldFinished ? SetupStep.complete : step
+            step = requirements.first { $0.index < cursor.index && !completed.contains($0) } ?? cursor
         }
-        if step == .speak && skipping { skipped.insert(.hear); step = .see; return }
-        if let i = SetupStep.allCases.firstIndex(of: step), i + 1 < SetupStep.allCases.count {
-            step = SetupStep.allCases[i+1]
-        } else { finished = true }
+    }
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(step, forKey: .step)
+    }
+}
+
+extension SetupStep {
+    var index: Int { Self.allCases.firstIndex(of: self)! }
+    var next: Self { Self.allCases[min(index + 1, Self.allCases.count - 1)] }
+    var diagnosticEvent: String {
+        switch self {
+        case .wake: "setupWake"
+        case .think: "setupThink"
+        case .speak: "setupSpeak"
+        case .hear: "setupHear"
+        case .see: "setupSee"
+        case .touch: "setupTouch"
+        case .keys: "setupKeys"
+        case .awake: "setupAwake"
+        case .complete: "setupComplete"
+        }
+    }
+}
+
+/// Snapshot of actual prerequisite owners, refreshed at launch, activation and
+/// entry points. A persisted tutorial cursor is never proof of current access.
+struct SetupPrerequisites: Equatable {
+    var account = false, voice = false, microphone = false, screen = false, accessibility = false
+    var missing: SetupStep? {
+        if !account { return .think }
+        if !voice { return .speak }
+        if !microphone { return .hear }
+        if !screen { return .see }
+        if !accessibility { return .touch }
+        return nil
     }
 }
 
@@ -40,17 +80,18 @@ final class NotchOnboarding: ObservableObject {
     static let key = "oko.notchOnboarding.v1"
     private let defaults: UserDefaults
     @Published private(set) var checkpoint: SetupCheckpoint
+    @Published private(set) var prerequisites: SetupPrerequisites
     @Published var proof: String?
     @Published var note: String?
     @Published var busy = false
     @Published var listening = false
-    @Published var accessibilityGranted = false
     @Published private(set) var voiceProgress: VoiceModelProgress?
     @Published private(set) var voiceError: String?
-    private(set) var shown = false
+    @Published private(set) var shown = false
     var recordingID: UUID?
-    var typedSubmissionID: UUID?
     var questionID: UUID?
+    var onChange: (() -> Void)?
+    private let readPrerequisites: @MainActor () -> SetupPrerequisites
     private let voiceInstaller: VoiceModelInstaller
     @Published private var voiceJob: Task<Void, Never>?
     private var voiceGeneration = UUID()
@@ -59,75 +100,68 @@ final class NotchOnboarding: ObservableObject {
     var voiceDownloadSize: String? {
         (try? voicePaths.manifest().bytes).map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
     }
-    private var generation = UUID()
-    init(_ defaults: UserDefaults, voicePaths: VoiceModelPaths = .bundled, voiceInstaller: VoiceModelInstaller? = nil) {
-        self.defaults = defaults
+    private var generation = 0
+    init(_ defaults: UserDefaults, voicePaths: VoiceModelPaths = .bundled, voiceInstaller: VoiceModelInstaller? = nil,
+         readPrerequisites: @escaping @MainActor () -> SetupPrerequisites = { .init() }) {
+        self.defaults = defaults; self.readPrerequisites = readPrerequisites
         self.voicePaths = voicePaths
         self.voiceInstaller = voiceInstaller ?? VoiceModelInstaller(paths: voicePaths)
         checkpoint = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(SetupCheckpoint.self, from: $0) } ?? .init()
+        prerequisites = readPrerequisites()
     }
-    var step: SetupStep { checkpoint.step }
-    var token: UUID { generation }
-    func valid(_ token: UUID) -> Bool { shown && generation == token }
+    var step: SetupStep {
+        guard let missing = prerequisites.missing, missing.index < checkpoint.step.index else { return checkpoint.step }
+        return missing
+    }
+    var isReady: Bool { step == .complete }
+    func hasPassed(_ requirement: SetupStep) -> Bool { step.index > requirement.index }
+    var token: Int { generation }
+    func valid(_ token: Int) -> Bool { shown && generation == token }
+    func refreshPrerequisites() {
+        let updated = readPrerequisites()
+        guard updated != prerequisites else { return }
+        let old = step
+        prerequisites = updated
+        if old != step { resetTransient(); cancelVoicePreparation(); onChange?() }
+    }
     func show() {
-        if checkpoint.finished { checkpoint = .init(); save() }
+        refreshPrerequisites()
+        guard !isReady else { return }
         shown = true
-        guard ![.wake, .think, .speak].contains(step), !checkpoint.skipped.contains(.speak) else { return }
-        let ready = (try? voicePaths.manifest().packs.allSatisfy { voicePaths.isInstalled($0) }) == true
-        if !ready || !checkpoint.open.contains(.speak) {
-            checkpoint.step = .speak
-            checkpoint.open.subtract([.speak, .hear])
-            save()
-        }
     }
     private func save() { defaults.set(try? JSONEncoder().encode(checkpoint), forKey: Self.key) }
+    /// Only shutdown and successful completion dismiss setup. Hiding cannot
+    /// grant readiness: every entry point still checks the prerequisite owners.
     func hide() {
-        shown = false; resetTransient()
-        cancelVoicePreparation()
+        shown = false; resetTransient(); cancelVoicePreparation()
     }
     private func resetTransient() {
-        generation = UUID(); proof = nil; note = nil; busy = false; listening = false; recordingID = nil; questionID = nil; typedSubmissionID = nil
+        generation += 1; proof = nil; note = nil; busy = false; listening = false; recordingID = nil; questionID = nil
     }
-    func move(skip: Bool = false) {
-        guard shown else { return }
-        if [.think,.hear,.see,.touch].contains(step), proof == nil && !skip { return }
-        if step == .think && skip { return }
-        if step == .keys && !skip && proof == nil { return }
-        if step == .speak {
-            if skip { skipVoice() }
-            else if voicePreparing || !checkpoint.open.contains(.speak) { return }
-        }
-        var next = checkpoint
-        next.move(skipping: skip)
-        checkpoint = next; resetTransient(); save()
+    func move() {
+        guard shown, !busy else { return }
+        refreshPrerequisites()
+        let current = step
+        if [.think, .hear, .see, .touch, .keys].contains(current), proof == nil { return }
+        if current == .think && !prerequisites.account { return }
+        if current == .speak && (voicePreparing || !prerequisites.voice) { return }
+        guard current != .complete else { return }
+        checkpoint.step = SetupStep.allCases[max(checkpoint.step.index, current.next.index)]
+        resetTransient(); save(); onChange?()
     }
     func cancelVoicePreparation() {
-        voiceGeneration = UUID()
-        voiceJob?.cancel()
+        voiceGeneration = UUID(); voiceJob?.cancel()
         voiceProgress = nil; voiceError = nil
     }
-
     func waitForVoicePreparationToStop() async { await voiceJob?.value }
-
-    private func skipVoice() {
-        cancelVoicePreparation()
-        checkpoint.open.remove(.speak)
-        checkpoint.open.remove(.hear)
-        checkpoint.skipped.formUnion([.speak, .hear])
-        save()
-    }
-
     func prepareVoice() {
         guard shown, step == .speak, voiceJob == nil else { return }
         let generation = UUID()
         voiceGeneration = generation
         voiceError = nil; voiceProgress = .checking(.parakeet)
-        checkpoint.skipped.subtract([.speak, .hear])
-        save()
         let installer = voiceInstaller
         voiceJob = Task { [weak self] in
-            let (updates, continuation) = AsyncStream.makeStream(of: VoiceModelProgress.self,
-                                                                bufferingPolicy: .bufferingNewest(1))
+            let (updates, continuation) = AsyncStream.makeStream(of: VoiceModelProgress.self, bufferingPolicy: .bufferingNewest(1))
             let observer = Task { [weak self] in
                 for await progress in updates {
                     guard let self, self.voiceGeneration == generation else { return }
@@ -135,22 +169,16 @@ final class NotchOnboarding: ObservableObject {
                 }
             }
             let result: Result<Void, Error>
-            do {
-                try await installer.prepare { continuation.yield($0) }
-                result = .success(())
-            } catch { result = .failure(error) }
-            continuation.finish()
-            await observer.value
+            do { try await installer.prepare { continuation.yield($0) }; result = .success(()) }
+            catch { result = .failure(error) }
+            continuation.finish(); await observer.value
             guard let self else { return }
             self.voiceJob = nil
             guard self.shown, self.voiceGeneration == generation, !Task.isCancelled else { return }
             self.voiceProgress = nil
             switch result {
-            case .success:
-                self.checkpoint.open.insert(.speak)
-                self.save()
-            case .failure(let error):
-                self.voiceError = error.localizedDescription
+            case .success: self.refreshPrerequisites()
+            case .failure(let error): self.voiceError = error.localizedDescription
             }
         }
     }
@@ -161,14 +189,10 @@ struct NotchSetupCard: View {
     @ObservedObject var setup: NotchOnboarding
     @ObservedObject var account: CodexAccountStore
     let primary: () -> Void
-    let skip: () -> Void
-    let close: () -> Void
+    let quit: () -> Void
     let observe: () -> Void
-    let typeQuestion: (String) -> Void
-    let focusEditor: () -> Void
     let switchAccount: () -> Void
     @State private var confirmingSwitch = false
-    @State private var draft = ""
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var wakePhase = 0
     private var description: String {
@@ -176,33 +200,47 @@ struct NotchSetupCard: View {
         if let note = setup.note { return note }
         switch setup.step {
         case .wake: return "\(AppBrand.displayName) lives here, above your windows. Wake its senses one at a time."
-        case .think: return account.error ?? (account.isAwaitingLogin ? "Finish signing in in your browser, then come back here." : "Connect your ChatGPT account before granting any permissions.")
-        case .speak:
-            if setup.checkpoint.open.contains(.speak) { return "Voice is ready. Dictation and speech run on your Mac." }
-            if let size = setup.voiceDownloadSize {
-                return "Enable voice with a one-time \(size) download. You can skip this and keep typing."
+        case .think:
+            if account.isAwaitingLogin { return "Finish signing in to ChatGPT in your browser, then return here." }
+            switch account.identityState {
+            case .unchecked, .checking: return "Checking your saved ChatGPT sign-in…"
+            case .signedOut: return "Sign in to ChatGPT to connect Codex."
+            case .connected: return "ChatGPT is connected. Continue to prepare local voice."
+            case .failed(let message): return message
             }
-            return "Voice setup files are missing from this build. You can keep typing."
+        case .speak:
+            if setup.prerequisites.voice { return "Voice is ready. Dictation and speech run on your Mac." }
+            if let size = setup.voiceDownloadSize {
+                return "Enable voice with a one-time \(size) download."
+            }
+            return "Voice setup files are missing from this build. Reinstall Oko to continue."
         case .hear: return setup.listening ? "Say hello, then finish the test." : "Try a short local microphone test. The test phrase is not sent to the agent."
         case .see: return "Allow Screen Recording in System Settings, then switch to a window with a title. This check reads its name."
         case .touch: return "Allow Accessibility, select a few words in another app, then click here to read them."
-        case .keys: return setup.checkpoint.open.contains(.hear) ? "Hold both keys, ask a question, then release. This sends a real request using your current context settings." : "Click the notch and type your question. You can set up voice later."
-        case .awake: return "Click the notch to write, or use your voice shortcut. You can revisit setup from the menu bar."
+        case .keys: return "Hold both keys, ask a question, then release. This sends a real request using your current context settings."
+        case .awake, .complete: return "Click the notch to write, or use your voice shortcut. You can revisit setup from the menu bar."
         }
     }
     private var label: String {
         if setup.proof != nil { return "Continue" }
         switch setup.step {
         case .wake: return "Wake \(AppBrand.displayName)"
-        case .think: return account.snapshot?.authType == "chatgpt" ? "Check account" : account.isAwaitingLogin ? "Check sign-in" : "Sign in with ChatGPT"
+        case .think:
+            if account.isAwaitingLogin { return "Check sign-in" }
+            switch account.identityState {
+            case .unchecked, .checking: return "Checking sign-in…"
+            case .signedOut: return "Sign in with ChatGPT"
+            case .connected: return "Continue"
+            case .failed: return "Retry"
+            }
         case .speak:
-            if setup.checkpoint.open.contains(.speak) { return "Continue" }
+            if setup.prerequisites.voice { return "Continue" }
             return setup.voiceError == nil ? "Enable voice" : "Retry"
         case .hear: return setup.listening ? "Finish test" : "Test microphone"
         case .see: return CGPreflightScreenCaptureAccess() ? "Check window" : "Allow Screen Recording"
-        case .touch: return setup.accessibilityGranted ? "Read selection" : "Open System Settings"
-        case .keys: return setup.checkpoint.open.contains(.hear) ? "Waiting for shortcut…" : "Ask"
-        case .awake: return "Start using \(AppBrand.displayName)"
+        case .touch: return setup.prerequisites.accessibility ? "Read selection" : "Open System Settings"
+        case .keys: return "Waiting for shortcut…"
+        case .awake, .complete: return "Start using \(AppBrand.displayName)"
         }
     }
     var body: some View {
@@ -217,38 +255,31 @@ struct NotchSetupCard: View {
                         .scaleEffect(y: setup.step == .wake && wakePhase == 0 && !reduced ? 0.12 : 1)
                 }
             }.frame(height: 58)
-            Text(setup.step == .keys && !setup.checkpoint.open.contains(.hear) ? "Ask from the notch." : setup.step.title)
+            Text(setup.step.title)
                 .font(SignatureTypography.font(size: 20, weight: .medium))
             ScrollView {
                 Text(description).font(SignatureTypography.font(size: 13.5)).foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center).frame(maxWidth: .infinity)
             }.frame(height: 48)
             if setup.step == .keys && setup.proof == nil {
-                if setup.checkpoint.open.contains(.hear) {
-                    HStack { ForEach(["⌘", "⌥"], id: \.self) { key in
-                        Text(key).font(.system(size: 17)).frame(width: 38, height: 30)
-                            .background(.white.opacity(setup.listening ? 0.25 : 0.09), in: RoundedRectangle(cornerRadius: 8))
-                    } }.accessibilityLabel("Hold Command and Option")
-                } else {
-                    TextField("Ask a question…", text: $draft)
-                        .textFieldStyle(.roundedBorder).onTapGesture(perform: focusEditor)
-                        .onSubmit { if !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { typeQuestion(draft) } }
-                }
+                HStack { ForEach(["⌘", "⌥"], id: \.self) { key in
+                    Text(key).font(.system(size: 17)).frame(width: 38, height: 30)
+                        .background(.white.opacity(setup.listening ? 0.25 : 0.09), in: RoundedRectangle(cornerRadius: 8))
+                } }.accessibilityLabel("Hold Command and Option")
             }
             HStack(spacing: 14) {
-                Button(label) {
-                    if setup.step == .keys && setup.proof == nil && !setup.checkpoint.open.contains(.hear) { typeQuestion(draft) }
-                    else { primary() }
-                }.buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
-                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing) || (setup.step == .think && account.isChangingAccount) ||
-                        (setup.step == .keys && setup.proof == nil && (setup.checkpoint.open.contains(.hear) || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)))
+                Button(action: primary) {
+                    Text(label).padding(.horizontal, 12).padding(.vertical, 5)
+                }
+                    // The notch stays nonactivating; own both colors so an
+                    // inactive native bezel cannot erase the label's contrast.
+                    .buttonStyle(SignatureButtonStyle(.solid))
+                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing) || (setup.step == .think && (account.isChangingAccount || account.identityState == .unchecked || account.identityState == .checking) && !account.isAwaitingLogin) ||
+                        (setup.step == .keys && setup.proof == nil))
                 if setup.step == .think && account.snapshot?.connected == true && setup.note != nil && !setup.busy && setup.proof == nil {
                     Button("Switch account") { confirmingSwitch = true }.buttonStyle(.plain)
                 }
-                if [.speak,.hear,.see,.touch,.keys].contains(setup.step) && setup.proof == nil
-                    && !(setup.step == .speak && setup.voiceProgress != nil) {
-                    Button("Not now", action: skip).buttonStyle(.plain)
-                }
+
             }
             Spacer(minLength: 0)
             if let progress = setup.voiceProgress {
@@ -261,17 +292,17 @@ struct NotchSetupCard: View {
             }
             HStack(spacing: 9) {
                 ForEach([SetupStep.think,.speak,.hear,.see,.touch], id: \.self) { sense in
-                    let skipped = setup.checkpoint.skipped.contains(sense), open = setup.checkpoint.open.contains(sense)
-                    Capsule().fill(skipped ? .clear : Color.white.opacity(open || sense == setup.step ? 1 : 0.45))
-                        .frame(width: 5, height: open || skipped ? 13 : sense == setup.step ? 6 : 2)
-                        .overlay { if skipped { Capsule().stroke(.secondary) } }.rotationEffect(.degrees(3))
-                        .accessibilityLabel("\(sense.rawValue): \(open ? "awake" : skipped ? "skipped" : "pending")")
+                    let open = setup.hasPassed(sense)
+                    Capsule().fill(Color.white.opacity(open || sense == setup.step ? 1 : 0.45))
+                        .frame(width: 5, height: open ? 13 : sense == setup.step ? 6 : 2)
+                        .rotationEffect(.degrees(3))
+                        .accessibilityLabel("\(sense.rawValue): \(open ? "awake" : "pending")")
                 }
             }.frame(height: 16)
         }.padding(.horizontal,26).padding(.vertical,14).frame(width: 448, height: 280)
         .overlay(alignment: .topTrailing) {
-            Button(action: close) { Image(systemName: "xmark").padding(8) }.buttonStyle(.plain)
-                .foregroundStyle(.secondary).help("Resume setup later").accessibilityLabel("Resume setup later").padding(6)
+            Button("Quit", action: quit).buttonStyle(.plain)
+                .foregroundStyle(.white.opacity(0.65)).help("Quit Oko and resume setup next launch").padding(14)
         }
         .overlay(alignment: .bottom) {
             if case let .downloading(_, bytes, total)? = setup.voiceProgress {
@@ -283,6 +314,7 @@ struct NotchSetupCard: View {
         .confirmationDialog("Sign out of this ChatGPT account?", isPresented: $confirmingSwitch) {
             Button("Sign out and switch", role: .destructive, action: switchAccount)
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in observe() }
         .task(id: setup.step) {
             if setup.step == .wake {
                 if !reduced { try? await Task.sleep(for: .milliseconds(240)) }; guard !Task.isCancelled else { return }
@@ -292,8 +324,7 @@ struct NotchSetupCard: View {
                 try? await Task.sleep(for: .seconds(1)); guard !Task.isCancelled else { return }
                 withAnimation(reduced ? nil : .easeOut(duration: 0.2)) { wakePhase = 3 }
             }
-            guard [.think,.see,.touch].contains(setup.step) else { return }
-            while !Task.isCancelled { observe(); do { try await Task.sleep(for: .seconds(1)) } catch { return } }
+            if [.see, .touch].contains(setup.step) { observe() }
         }
     }
 }

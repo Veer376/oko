@@ -222,7 +222,7 @@ final class AgentInstructionTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let worker = InstructionWorker(), voice = InstructionVoice()
         let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
         app.attachWindowContext = false
         app.testPanelComposer.text = "Existing question"
         let draftID = app.testPanelComposer.draftID
@@ -253,7 +253,7 @@ final class AgentInstructionTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let worker = InstructionWorker(), voice = InstructionVoice()
         let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
-        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent)
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
         app.attachWindowContext = false; app.testPanelComposer.text = "Keep me"
         app.toggleComposerVoiceInput()
         let recording = try XCTUnwrap(voice.recordingID)
@@ -301,7 +301,7 @@ final class AgentInstructionTests: XCTestCase {
             defer { defaults.removePersistentDomain(forName: suite) }
             let worker = InstructionWorker(), voice = InstructionVoice()
             let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
-            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent)
+            let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
             app.attachWindowContext = false
             if visibleAtStart { app.showConversation() }
             if manual { app.toggleManualRecording() } else { app.keyDown() }

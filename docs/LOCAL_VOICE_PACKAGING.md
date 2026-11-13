@@ -10,7 +10,7 @@ The installer contains the helpers, the model manifest and attribution. It conta
 
 ## First launch and updates
 
-Onboarding's **Enable voice** action checks each pack, downloads missing data over HTTPS, verifies sizes and digests, and launches each helper in check mode before publishing a readiness receipt. Cache paths live under `~/Library/Application Support/Oko/VoiceModels/<model>/<revision>`; Phonon's directory also includes the voice ID. A cancelled transfer keeps the already verified files. Retry starts the interrupted file again and reuses the completed files. A failed Core ML check leaves the model unavailable and provides a retry. Users can skip or close setup and use text; the same setup is available from the menu bar.
+Onboarding's **Enable voice** action checks each pack, downloads missing data over HTTPS, verifies sizes and digests, and launches each helper in check mode before publishing a readiness receipt. Cache paths live under `~/Library/Application Support/Oko/VoiceModels/<model>/<revision>`; Phonon's directory also includes the voice ID. A cancelled transfer keeps the already verified files. Retry starts the interrupted file again and reuses the completed files. A failed Core ML check leaves the model unavailable and provides a retry. Both packs are required before normal interaction. Cancelling stays on the voice step; Quit preserves progress for the next launch.
 
 A build with the same manifest reuses its installed packs. The recording and playback workers open only local files and never download. After setup, neither speech operation needs a connection; agent requests still use Codex.
 

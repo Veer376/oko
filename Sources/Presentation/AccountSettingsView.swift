@@ -206,14 +206,14 @@ struct AccountSettingsView: View {
     }
 
     private var statusLabel: some View {
-        let connected = !account.requiresSignIn && account.snapshot?.connected == true
-        let unknown = account.snapshot == nil
+        let connected = account.identityState == .connected
+        let unknown = account.identityState == .unchecked || account.identityState == .checking
         let signingIn = account.isChangingAccount || account.isAwaitingLogin
         let tint = account.requiresSignIn && !signingIn ? Color(nsColor: SidePanelTokens.error) : connected ? .green : secondary
         return HStack(spacing: 5) {
             Circle().fill(tint).frame(width: 6, height: 6)
             Text(account.requiresSignIn ? (signingIn ? "Signing in…" : "Sign-in required") :
-                 unknown ? (account.isRefreshing ? "Checking" : "Unknown") : connected ? "Connected" : "Not connected")
+                 unknown ? "Checking" : connected ? "Connected" : "Check required")
         }.font(.system(size: 10, weight: .medium))
             .foregroundStyle(tint)
     }

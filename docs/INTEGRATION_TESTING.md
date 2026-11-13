@@ -73,3 +73,5 @@ Automated pointer/idle policies, hosted native fixtures and monotonic timing fix
 ## Local speech checks
 
 After preparing the packs with [voice setup](LOCAL_VOICE_PACKAGING.md), run `scripts/test-integration.sh local-stt` or `scripts/test-integration.sh local-phonon` to exercise the bundled workers without microphone or speakers. The first uses a WAV fixture; the second discards synthesized PCM. Set `OKO_TEST_VOICE_MODELS` for a prepared isolated cache. Automated tests cover capture, worker ownership, playback coordination and cancellation/verification in model setup with deterministic fixtures.
+
+Required setup fixtures cover cursor migration, hidden-card bypasses, blocked normal entry points without draft consumption, readiness restoration, account coalescing/timeouts, late identity/browser callbacks and voice download cancellation/retry. They use injected prerequisite snapshots and synthetic workers, without account login, permission prompts, microphone capture or speaker output.

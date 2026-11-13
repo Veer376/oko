@@ -324,7 +324,7 @@ final class IslandIntegrationTests: XCTestCase {
     func testStopDuringCaptureAndFinalizationCancelsTheActualVoiceOwner() {
         for phase in [VoicePhase.preparing, .listening, .finalizing] {
             let voice = StopVoiceFixture()
-            let coordinator = AppCoordinator(voiceHandler: voice, display: .init(phase: phase, microphoneActive: phase == .listening))
+            let coordinator = AppCoordinator(voiceHandler: voice, display: .init(phase: phase, microphoneActive: phase == .listening), setup: .completedFixture())
             XCTAssertTrue(coordinator.canStopCurrentInteraction)
             XCTAssertEqual(voice.cancellations, 0)
             coordinator.stopAnswer()

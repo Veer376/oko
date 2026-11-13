@@ -6,11 +6,14 @@ struct OkoApp: App {
     @StateObject private var coordinator = AppCoordinator()
     var body: some Scene {
         MenuBarExtra(AppBrand.displayName, systemImage: "waveform") {
-            Button("Open conversation", systemImage: "text.bubble") { coordinator.showConversation() }
-            Button("Set up \(AppBrand.displayName)…", systemImage: "eye") { coordinator.showOnboarding() }
-            Button("Settings…", systemImage: "gearshape") { coordinator.showSettings() }.keyboardShortcut(",")
-            Divider()
-            Button(coordinator.isRecordingHeld ? "Finish recording" : "Start recording", systemImage: coordinator.isRecordingHeld ? "stop.circle" : "mic") { coordinator.toggleManualRecording() }
+            if coordinator.setupReady {
+                Button("Open conversation", systemImage: "text.bubble") { coordinator.showConversation() }
+                Button("Settings…", systemImage: "gearshape") { coordinator.showSettings() }.keyboardShortcut(",")
+                Divider()
+                Button(coordinator.isRecordingHeld ? "Finish recording" : "Start recording", systemImage: coordinator.isRecordingHeld ? "stop.circle" : "mic") { coordinator.toggleManualRecording() }
+            } else {
+                Button("Continue setup…", systemImage: "eye") { coordinator.showOnboarding() }
+            }
             if coordinator.canStopCurrentInteraction {
                 Button(coordinator.agentDisplay.phase == .stopping ? "Force stop" : "Stop", systemImage: "stop.fill") { coordinator.stopAnswer() }
             }

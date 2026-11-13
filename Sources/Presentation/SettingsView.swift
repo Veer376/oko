@@ -142,7 +142,6 @@ struct SettingsView: View {
                     }
                 }
             }
-            actionRow("Set up \(AppBrand.displayName)…", symbol: "eye", action: coordinator.showOnboarding)
             reasoning
             settingsGroup("Shortcuts") {
                 row("Hold to talk") { keycaps(["⌘", "⌥"]) }
