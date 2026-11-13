@@ -222,6 +222,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                          screen: CGPreflightScreenCaptureAccess(), accessibility: AXIsProcessTrusted())
         })
         setup.onChange = { [weak self] in self?.setupReadinessChanged() }
+        setup.onVoiceChange = { [weak self] in self?.updateSetupDownload() }
         return setup
     }()
     private var setupObservers: [NSObjectProtocol] = []
@@ -239,6 +240,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func setupReadinessChanged() {
         guard !isQuitting else { return }
+        updateSetupDownload()
         setupTask?.cancel(); setupTask = nil
         objectWillChange.send()
         DiagnosticStore.shared.emit(onboarding.step.diagnosticEvent, subsystem: .ui,
@@ -533,7 +535,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         super.init()
         voiceController = voiceHandler
         voiceDisplay = display
-        if let setup { onboarding = setup; setup.onChange = { [weak self] in self?.setupReadinessChanged() } }
+        if let setup {
+            onboarding = setup
+            setup.onChange = { [weak self] in self?.setupReadinessChanged() }
+            setup.onVoiceChange = { [weak self] in self?.updateSetupDownload() }
+        }
         if let account { codexAccount = account; account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() } }
         if let agent { self.agent = agent; agentDisplay = agent.display }
         if let speech {
@@ -1223,13 +1229,18 @@ extension AppCoordinator {
         hideConversation()
         island.presentOnboarding(AnyView(NotchSetupCard(setup: onboarding, account: codexAccount,
             primary: { [weak self] in self?.setupPrimary() },
-            quit: { [weak self] in self?.quit() },
             observe: { [weak self] in self?.observeSetup() },
             switchAccount: { [weak self] in
                 self?.onboarding.note = nil
                 self?.codexAccount.signIn(switching: true)
-            })))
+            })), quit: { [weak self] in self?.quit() })
+        updateSetupDownload()
         if codexAccount.identityState == .unchecked { codexAccount.refresh(includeDetails: false) }
+    }
+
+    private func updateSetupDownload() {
+        guard !isQuitting else { return }
+        island.updateOnboardingDownload(onboarding.voiceDownload)
     }
 
     private func cancelSetupStep() {
@@ -1313,7 +1324,7 @@ extension AppCoordinator {
                 session.listening = false; session.busy = true; session.note = "Transcribing…"
                 voice.release(); return
             }
-            guard session.voiceProgress == nil else { session.note = "Wait for voice preparation to finish, then try again."; return }
+            guard !session.voicePreparing else { session.note = "Wait for voice preparation to finish, then try again."; return }
             session.busy = true
             setupTask = Task {
                 let granted = AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined

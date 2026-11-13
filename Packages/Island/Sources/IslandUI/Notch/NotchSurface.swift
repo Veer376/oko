@@ -22,6 +22,9 @@ final class NotchSurface {
         // Default transitions hide the notch for 250 ms between expanded and
         // compact. A direct morph keeps the hover target stable on re-entry.
         notch.expandedHeader = { size in AnyView(IslandTopBand(controller: controller, cameraWidth: size.width, height: size.height)) }
+        notch.surfaceOverlay = { sideInset in
+            AnyView(IslandSetupShellOverlay(controller: controller, sideInset: sideInset))
+        }
         notch.transitionConfiguration.skipIntermediateHides = true
         notch.backingHeightFraction = IslandLayout.backingHeightFraction
         notch.glassDepth = IslandDesignTokens.notchGlassDepth
@@ -33,12 +36,12 @@ final class NotchSurface {
         }
     }
 
-    func display(_ state: IslandViewState, on screen: NSScreen, pinned: Bool = false) async {
+    func display(_ state: IslandViewState, on screen: NSScreen) async {
         // All agent events update one motion source, keeping both wings in sync.
         // Repeated events during attention replace content without restarting the shape.
         // The controller snapshot is read before the library's async transition.
         update(state)
-        switch pinned ? .details : state.presentation {
+        switch state.presentation {
         case .hidden: await notch.hide()
         case .compact, .attention: await notch.compact(on: screen)
         case .details: await notch.expand(on: screen)
@@ -48,6 +51,8 @@ final class NotchSurface {
     func update(_ state: IslandViewState) {
         // Rest keeps a physical-notch hover target, without empty black wings.
         let width = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
+        let bottomInset = state.setupMode == .background ? IslandLiveActivityProgress.compactExtension : 0
+        if notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
         if notch.compactContentWidth != width {
             withAnimation(CompactWingMotion.shape(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
                 notch.compactContentWidth = width
@@ -122,11 +127,12 @@ struct CompactLeadingWing: View {
         .frame(width: motion.shoulderWidth, alignment: .leading)
         .clipped().contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(motion.cue == nil ? "Open conversation" : motion.title)
+        .accessibilityLabel(motion.activity?.kind == .voiceSetup ? motion.title : motion.cue == nil ? "Open conversation" : motion.title)
         .accessibilityValue(motion.detail)
         .accessibilityHidden(!motion.expanded)
-        .accessibilityHint("Open conversation").accessibilityAddTraits(.isButton)
-        .onTapGesture { controller.dispatch(.interaction(.actionSelected(.openConversation))) }
+        .accessibilityHint(motion.activity?.kind == .voiceSetup ? "Open voice setup" : "Open conversation")
+        .accessibilityAddTraits(.isButton)
+        .onTapGesture { controller.openCompactSurface() }
     }
 }
 
@@ -159,8 +165,9 @@ struct CompactTrailingWing: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(motion.title).accessibilityValue(motion.detail)
         .accessibilityHidden(!motion.expanded)
-        .accessibilityHint("Open conversation").accessibilityAddTraits(.isButton)
-        .onTapGesture { controller.dispatch(.interaction(.actionSelected(.openConversation))) }
+        .accessibilityHint(motion.activity?.kind == .voiceSetup ? "Open voice setup" : "Open conversation")
+        .accessibilityAddTraits(.isButton)
+        .onTapGesture { controller.openCompactSurface() }
     }
 }
 

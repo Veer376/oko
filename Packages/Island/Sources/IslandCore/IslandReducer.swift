@@ -8,8 +8,12 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
     func activate(_ event: IslandNotification) {
         state.attention = event
         let id = token(); state.attentionToken = id
-        if state.presentation != .details { state.presentation = .attention }
+        if state.setupMode == .none && state.presentation != .details { state.presentation = .attention }
         effects.append(.attentionExpiry(token: id, after: timing.attention))
+    }
+    func scheduleExit() {
+        let id = token(); state.exitToken = id
+        effects.append(.hoverCollapse(token: id, after: timing.hoverExitGrace))
     }
     func advance() {
         if let index = state.queuedNotifications.indices.max(by: {
@@ -78,6 +82,29 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         } else { activate(event) }
     case .interaction(let event):
         switch event {
+        case .setupChanged(let mode):
+            guard state.setupMode != mode else { break }
+            state.setupMode = mode; state.setupToken = nil
+            if mode == .background {
+                state.presentation = .details
+                let id = token(); state.setupToken = id
+                effects.append(.setupTuck(token: id, after: timing.setupTuck))
+            } else {
+                state.presentation = mode == .required || state.hovered ? .details : state.defaultPresentation
+            }
+        case .setupTuckDeadlineReached(let id):
+            guard state.setupMode == .background, state.setupToken == id else { break }
+            state.setupToken = nil
+            // The pointer owns an open surface. A background timer may tuck
+            // it only after the person leaves, using the usual exit grace.
+            if !state.hovered, state.exitToken == nil { state.presentation = state.defaultPresentation }
+        case .compactSelected:
+            if state.setupMode != .none {
+                state.presentation = .details
+                if state.setupMode == .background, !state.hovered { scheduleExit() }
+            } else {
+                effects.append(.hostAction(.openConversation))
+            }
         case .pointerEntered:
             guard state.presentation != .hidden, !state.hovered else { break }
             state.hovered = true; state.exitToken = nil
@@ -86,8 +113,7 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         case .pointerExited:
             guard state.hovered else { break }
             state.hovered = false; state.dwellToken = nil
-            let id = token(); state.exitToken = id
-            effects.append(.hoverCollapse(token: id, after: timing.hoverExitGrace))
+            scheduleExit()
         case .hoverDwellDeadlineReached(let id):
             guard state.hovered, state.presentation != .hidden, state.dwellToken == id else { break }
             state.dwellToken = nil; state.presentation = .details
@@ -98,6 +124,10 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         case .hoverGraceDeadlineReached(let id):
             guard !state.hovered, state.exitToken == id else { break }
             state.exitToken = nil
+            if state.setupMode != .none {
+                state.presentation = state.defaultPresentation
+                break
+            }
             if state.attentionToken != nil { state.presentation = .attention }
             else {
                 // Leaving the reader is the only expiry path allowed to close

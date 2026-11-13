@@ -43,13 +43,13 @@ private final class RequestFloatingPanel: NSPanel {
     override var canBecomeKey: Bool { allowsRequestKeyboardFocus }
     override var canBecomeMain: Bool { false }
 }
-private struct FloatingEventView: View {
+struct FloatingEventView: View {
     @ObservedObject var controller: IslandController
     var body: some View {
         Group {
-            if controller.onboardingCard != nil || controller.state.presentation == .details { IslandDetailCard(controller: controller) }
+            if controller.state.presentation == .details { IslandDetailCard(controller: controller) }
             else if let cue = controller.state.headerCue {
-                Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
+                Button { controller.openCompactSurface() } label: {
                     HStack(spacing: 16) {
                         IslandCueLeading(cue: cue, snapshot: controller.state.snapshot)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,15 +59,21 @@ private struct FloatingEventView: View {
                     .contentShape(Rectangle())
                 }.help("Open conversation").accessibilityLabel("Open conversation")
             } else if let activity = controller.state.liveActivity {
-                Button { controller.dispatch(.interaction(.actionSelected(.openConversation))) } label: {
+                let setup = activity.kind == .voiceSetup
+                Button { controller.openCompactSurface() } label: {
                     HStack(spacing: 16) {
                         IslandBrandMark(controller.state.snapshot, activity: activity)
+                        if setup { Spacer(minLength: 0) }
                         IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot)
-                    }.frame(width: 96, height: 36).contentShape(Rectangle())
+                    }.padding(.horizontal, setup ? 18 : 0).frame(width: setup ? 116 : 96, height: 36)
+                        .padding(.bottom, setup ? IslandLiveActivityProgress.compactExtension : 0)
+                        .contentShape(Rectangle())
                 }.help(activity.title).accessibilityLabel(activity.title)
             }
         }.foregroundStyle(.white).buttonStyle(.plain)
             .background(.black, in: RoundedRectangle(cornerRadius: 18))
+            .overlay { IslandSetupShellOverlay(controller: controller) }
+            .clipShape(RoundedRectangle(cornerRadius: 18))
             .onHover { controller.dispatch(.interaction($0 ? .pointerEntered : .pointerExited)) }
     }
 }

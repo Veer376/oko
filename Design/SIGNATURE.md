@@ -18,9 +18,9 @@ One rule protects it: a signature element only counts if it works at product siz
 | --- | --- | --- |
 | Black | The body. The notch, the island and the site's ground. | `signature.colors.ground` `#000000` |
 | Ink | One warm white for the eyes, text and icons. Lower emphasis is the same ink at 56%, 30%, 10% and 8%. | `signature.colors.ink` `#F4F3EE`, `signature.opacity.*` |
-| Signals | The only hues. Red means a real failure, amber means the user is needed. In the notch the eyes themselves take the colour and nothing sits beside them; elsewhere it is one small tilted pill. | `failure` `#FF6A6A`, `attention` `#F2B25C` |
+| Signals | Red means a real failure, amber means the user is needed. In normal interaction the notch eyes take the colour; elsewhere it is one small tilted pill. | `failure` `#FF6A6A`, `attention` `#F2B25C` |
 | Glass | Only for what floats above content: the panel's action groups and command menu, the state dock and the Tune panel on the page. Cards use a tint. The expanded notch and panel share one behind-window glass material: see Notch material. | `signature.notch` |
-| Colour | None yet. Voice light (warm inside the eyes while listening, cool outside while speaking) is designed and parked in git stash "Voice light (signature step 03…)". | — |
+| Setup light | The voice setup download uses one straight 3 pt warm-to-cool line flush to the bottom edge, visible tucked or open. Fill starts at a visible 10%. Paused is muted ink; failure is red. | `signature.colors.downloadWarm`, `downloadRose`, `downloadViolet`, `downloadCool` |
 
 There is no brand hue. The old cobalt accent is retired: `accent` is now the ink itself. System switches and pickers use `controlTint` (graphite) so their own knobs stay visible.
 
@@ -120,6 +120,7 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | Attachments | idle | bare | — | capsules; Send disabled while context prepares |
 | Commands | idle | bare | the thread's room becomes the command list | glass menu above the composer |
 | Dictating | listening | eyes + input level | words in the composer | waveform; writes to the draft, does not send |
+| Preparing voice at setup | idle | eyes left, speech icon right, progress along the bottom | setup card, same bottom progress | — |
 
 Rules that hold across the map:
 

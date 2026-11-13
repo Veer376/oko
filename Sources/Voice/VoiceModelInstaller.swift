@@ -6,12 +6,25 @@ enum VoiceModelProgress: Equatable, Sendable {
     case checking(VoiceModel)
     case downloading(VoiceModel, bytes: Int64, total: Int64)
     case preparing(VoiceModel)
+    case ready
+
+    /// Byte counts cover both packs. Worker readiness occupies the final tenth.
+    var fraction: Double? {
+        switch self {
+        case .checking: nil
+        case .downloading(_, let bytes, let total): total > 0 ? 0.9 * min(1, max(0, Double(bytes) / Double(total))) : 0
+        case .preparing(.parakeet): 0.9
+        case .preparing(.phonon): 0.95
+        case .ready: 1
+        }
+    }
 
     var message: String {
         switch self {
         case .checking(let model): "Checking files for \(model.purpose)…"
         case .downloading(let model, _, _): "Downloading files for \(model.purpose)…"
         case .preparing(let model): "Preparing \(model.purpose)…"
+        case .ready: "Voice is ready."
         }
     }
 }
@@ -21,11 +34,11 @@ enum VoiceModelProgress: Equatable, Sendable {
 actor VoiceModelInstaller {
     typealias Fetch = @Sendable (URL, @escaping @Sendable (Int64) -> Void) async throws -> URL
     private let paths: VoiceModelPaths
-    private let fetch: Fetch
+    private let fetch: Fetch?
     private var installing = false
     private static let log = Logger(subsystem: "app.oko", category: "VoiceModelSetup")
 
-    init(paths: VoiceModelPaths = .bundled, fetch: @escaping Fetch = VoiceModelInstaller.download) {
+    init(paths: VoiceModelPaths = .bundled, fetch: Fetch? = nil) {
         self.paths = paths
         self.fetch = fetch
     }
@@ -36,26 +49,45 @@ actor VoiceModelInstaller {
         defer { installing = false }
         let packs = try paths.manifest().packs
         let commands = try packs.map { try paths.invocation(for: $0, checking: true) }
-        for (pack, command) in zip(packs, commands) {
-            try Task.checkCancellation()
-            do { try await prepare(pack, command: command, progress: progress) }
-            catch is CancellationError { throw CancellationError() }
-            catch let error as VoiceModelError { throw error }
-            catch { throw VoiceModelError.storage }
-        }
+        do {
+            try await installFiles(packs, progress: progress)
+            // Download every pack before warming either worker. Presentation
+            // can now truthfully show one download followed by preparation.
+            for (pack, command) in zip(packs, commands) {
+                try Task.checkCancellation()
+                progress(.preparing(pack.id))
+                do { try await Self.checkWorker(command, model: pack.id) }
+                catch {
+                    try? FileManager.default.removeItem(at: paths.receipt(for: pack))
+                    throw error
+                }
+                try Task.checkCancellation()
+                try JSONEncoder().encode(pack).write(to: paths.receipt(for: pack), options: .atomic)
+            }
+            progress(.ready)
+        } catch is CancellationError { throw CancellationError() }
+        catch let error as VoiceModelError { throw error }
+        catch { throw VoiceModelError.storage }
     }
 
-    private func prepare(_ pack: VoiceModelManifest.Pack, command: VoiceWorkerInvocation,
-                         progress: @escaping @Sendable (VoiceModelProgress) -> Void) async throws {
-        progress(.checking(pack.id))
+    private struct Plan {
+        let pack: VoiceModelManifest.Pack
+        let staging: URL
+        let downloads: [VoiceModelManifest.Asset]
+    }
+
+    private func installFiles(_ packs: [VoiceModelManifest.Pack],
+                              progress: @escaping @Sendable (VoiceModelProgress) -> Void) async throws {
         let files = FileManager.default
-        let directory = paths.directory(for: pack)
-        let receipt = paths.receipt(for: pack)
-        let verifiedPaths = try Set(pack.files.filter { try verified($0, in: directory) }.map(\.path))
-        if verifiedPaths.count != pack.files.count {
-            // Preserve verified staged files on cancel and retry. The current
-            // transfer is disposable; the worker cannot see the partial pack.
-            if files.fileExists(atPath: receipt.path) { try files.removeItem(at: receipt) }
+        let total = packs.reduce(Int64(0)) { $0 + $1.bytes }
+        var plans: [Plan] = []
+        for pack in packs {
+            try Task.checkCancellation()
+            progress(.checking(pack.id))
+            let directory = paths.directory(for: pack)
+            let verifiedPaths = try Set(pack.files.filter { try verified($0, in: directory) }.map(\.path))
+            guard verifiedPaths.count != pack.files.count else { continue }
+            try? files.removeItem(at: paths.receipt(for: pack))
             let staging = directory.appendingPathExtension("partial")
             try files.createDirectory(at: staging, withIntermediateDirectories: true)
             var downloads: [VoiceModelManifest.Asset] = []
@@ -71,23 +103,36 @@ actor VoiceModelInstaller {
                     downloads.append(asset)
                 }
             }
-            let needed = downloads.reduce(Int64(0)) { $0 + $1.bytes }
-            if needed > 0, let available = try staging.resourceValues(forKeys: [.volumeAvailableCapacityKey])
-                .volumeAvailableCapacity, Int64(available) < needed {
-                throw VoiceModelError.notEnoughSpace(needed - Int64(available))
-            }
-            var completed = pack.bytes - needed
-            for asset in downloads {
+            plans.append(.init(pack: pack, staging: staging, downloads: downloads))
+        }
+        let needed = plans.reduce(Int64(0)) { sum, plan in
+            sum + plan.downloads.reduce(Int64(0)) { $0 + $1.bytes - VoiceModelDownload.savedBytes(at: $1.file(in: plan.staging).appendingPathExtension("download"), expected: $1.bytes) }
+        }
+        if let staging = plans.first?.staging, needed > 0,
+           let available = try staging.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity,
+           Int64(available) < needed { throw VoiceModelError.notEnoughSpace(needed - Int64(available)) }
+        var completed = total - plans.reduce(Int64(0)) { $0 + $1.downloads.reduce(Int64(0)) { $0 + $1.bytes } }
+        for plan in plans {
+            for asset in plan.downloads {
                 try Task.checkCancellation()
-                let destination = asset.file(in: staging)
+                let destination = asset.file(in: plan.staging)
                 try files.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
                 let prior = completed
-                progress(.downloading(pack.id, bytes: prior, total: pack.bytes))
+                let model = plan.pack.id
+                let report: @Sendable (Int64) -> Void = { count in
+                    progress(.downloading(model, bytes: prior + min(max(0, count), asset.bytes), total: total))
+                }
                 let temp: URL
                 do {
-                    temp = try await fetch(pack.remoteURL(for: asset)) { count in
-                        progress(.downloading(pack.id, bytes: prior + min(max(0, count), asset.bytes), total: pack.bytes))
+                    let url = plan.pack.remoteURL(for: asset)
+                    if let fetch { temp = try await fetch(url, report) }
+                    else {
+                        temp = try await VoiceModelDownload.download(url, to: destination.appendingPathExtension("download"),
+                                                                     bytes: asset.bytes, progress: report)
                     }
+                } catch let error as VoiceModelError {
+                    try Task.checkCancellation()
+                    throw error
                 } catch let error as URLError where [.cannotCreateFile, .cannotWriteToFile].contains(error.code) {
                     try Task.checkCancellation()
                     throw VoiceModelError.storage
@@ -95,30 +140,22 @@ actor VoiceModelInstaller {
                     try Task.checkCancellation()
                     throw VoiceModelError.download
                 }
-                defer { try? files.removeItem(at: temp) }
+                // Production prefixes survive cancellation. Injected test
+                // fetches retain the old temporary-file ownership contract.
+                defer { if fetch != nil { try? files.removeItem(at: temp) } }
                 try Task.checkCancellation()
                 try files.moveItem(at: temp, to: destination)
-                guard try verified(asset, in: staging) else {
+                guard try verified(asset, in: plan.staging) else {
                     try files.removeItem(at: destination)
                     throw VoiceModelError.integrity
                 }
                 completed += asset.bytes
             }
             try Task.checkCancellation()
+            let directory = paths.directory(for: plan.pack)
             if files.fileExists(atPath: directory.path) { try files.removeItem(at: directory) }
-            try files.moveItem(at: staging, to: directory)
+            try files.moveItem(at: plan.staging, to: directory)
         }
-        // Probe the final path so Core ML can prepare its caches there. Files
-        // survive cancellation, but a new pack is not usable until this passes.
-        progress(.preparing(pack.id))
-        do { try await Self.checkWorker(command, model: pack.id) }
-        catch {
-            try Task.checkCancellation()
-            if files.fileExists(atPath: receipt.path) { try files.removeItem(at: receipt) }
-            throw error
-        }
-        try Task.checkCancellation()
-        try JSONEncoder().encode(pack).write(to: receipt, options: .atomic)
     }
 
     private func verified(_ asset: VoiceModelManifest.Asset, in directory: URL) throws -> Bool {
@@ -131,21 +168,6 @@ actor VoiceModelInstaller {
             hash.update(data: data)
         }
         return hash.finalize().map { String(format: "%02x", $0) }.joined() == asset.sha256
-    }
-
-    static func download(_ url: URL, progress: @escaping @Sendable (Int64) -> Void) async throws -> URL {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.httpCookieStorage = nil
-        configuration.urlCredentialStorage = nil
-        configuration.timeoutIntervalForRequest = 30
-        let session = URLSession(configuration: configuration)
-        defer { session.finishTasksAndInvalidate() }
-        let (file, response) = try await session.download(for: URLRequest(url: url), delegate: DownloadProgress(report: progress))
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200, http.url?.scheme == "https" else {
-            try? FileManager.default.removeItem(at: file)
-            throw VoiceModelError.download
-        }
-        return file
     }
 
     static func checkWorker(_ command: VoiceWorkerInvocation, model: VoiceModel) async throws {
@@ -183,20 +205,5 @@ actor VoiceModelInstaller {
             }
             throw error
         }
-    }
-}
-
-private final class DownloadProgress: NSObject, URLSessionDownloadDelegate, Sendable {
-    let report: @Sendable (Int64) -> Void
-    init(report: @escaping @Sendable (Int64) -> Void) { self.report = report }
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
-                    didFinishDownloadingTo location: URL) {}
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
-                    totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        let step: Int64 = 1_048_576
-        if totalBytesWritten == totalBytesExpectedToWrite ||
-            totalBytesWritten / step > (totalBytesWritten - bytesWritten) / step { report(totalBytesWritten) }
     }
 }

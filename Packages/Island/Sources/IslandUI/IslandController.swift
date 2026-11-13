@@ -56,15 +56,25 @@ public final class IslandController: ObservableObject {
         // after a shared request form settles its asynchronous content height.
         if state.displayKind == .notchless && state.presentation == .details { requestRender() }
     }
-    // A setup card must stay visible while the person works in another app.
     @Published var onboardingCard: AnyView?
-    public func presentOnboarding(_ card: AnyView?) {
+    @Published private(set) var setupDownload: IslandSetupDownload?
+    var quitOnboarding: (() -> Void)?
+    public func presentOnboarding(_ card: AnyView?, quit: (() -> Void)? = nil) {
         if card == nil {
             notch?.setRequestKeyboardFocus(false); floating?.setRequestKeyboardFocus(false)
         }
         onboardingCard = card
+        quitOnboarding = quit
+        if card == nil { setupDownload = nil }
+        dispatch(.interaction(.setupChanged(card == nil ? .none : setupDownload?.isActive == true ? .background : .required)))
         requestRender()
     }
+    public func updateOnboardingDownload(_ download: IslandSetupDownload?) {
+        setupDownload = download
+        guard onboardingCard != nil else { return }
+        dispatch(.interaction(.setupChanged(download?.isActive == true ? .background : .required)))
+    }
+    func openCompactSurface() { dispatch(.interaction(.compactSelected)) }
     private let source: any IslandAgentEventSource
     private let action: @MainActor (IslandHostAction) -> Void
     private let timing: IslandTiming
@@ -126,7 +136,7 @@ public final class IslandController: ObservableObject {
         requestRender()
     }
     public func stop() {
-        running = false; onboardingCard = nil; lifecycle &+= 1; approachFrame = nil
+        running = false; onboardingCard = nil; setupDownload = nil; quitOnboarding = nil; lifecycle &+= 1; approachFrame = nil
         sourceTask?.cancel(); sourceTask = nil; renderTask?.cancel(); renderTask = nil
         timers.values.forEach { $0.cancel() }; timers.removeAll()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }; screenObserver = nil
@@ -161,7 +171,7 @@ public final class IslandController: ObservableObject {
         }
         notch?.update(state)
         if !state.hovered && state.presentation != .details { approachFrame = nil }
-        let valid = Set([state.attentionToken, state.dwellToken, state.exitToken].compactMap { $0 })
+        let valid = Set([state.attentionToken, state.dwellToken, state.exitToken, state.setupToken].compactMap { $0 })
         for id in Array(timers.keys) where !valid.contains(id) { timers.removeValue(forKey: id)?.cancel() }
         for effect in transition.effects { execute(effect) }
         if before.presentation != state.presentation || before.snapshot.canStop != state.snapshot.canStop ||
@@ -173,6 +183,7 @@ public final class IslandController: ObservableObject {
         case .attentionExpiry(let token, let after): schedule(token, after, .attentionDeadlineReached(token: token))
         case .hoverExpansion(let token, let after): schedule(token, after, .hoverDwellDeadlineReached(token: token))
         case .hoverCollapse(let token, let after): schedule(token, after, .hoverGraceDeadlineReached(token: token))
+        case .setupTuck(let token, let after): schedule(token, after, .setupTuckDeadlineReached(token: token))
         }
     }
     private func schedule(_ token: UInt64, _ delay: Duration, _ event: IslandInteraction) {
@@ -182,6 +193,7 @@ public final class IslandController: ObservableObject {
             guard let self, !Task.isCancelled, self.running, self.lifecycle == generation else { return }
             self.timers.removeValue(forKey: token)
             if case .hoverGraceDeadlineReached = event { self.reconcilePointer() }
+            if case .setupTuckDeadlineReached = event { self.reconcilePointer() }
             self.dispatch(.interaction(event))
         }
     }
@@ -194,11 +206,11 @@ public final class IslandController: ObservableObject {
             if self.state.displayKind == .physicalNotch {
                 self.floating?.hide()
                 if self.notch == nil { self.notch = NotchSurface(controller: self) }
-                await self.notch?.display(self.state, on: screen, pinned: self.onboardingCard != nil)
+                await self.notch?.display(self.state, on: screen)
             } else {
                 self.notch?.stop(); self.notch = nil
                 if self.floating == nil { self.floating = FloatingEventSurface(controller: self) }
-                self.floating?.display(self.onboardingCard == nil ? self.state.presentation : .details, on: screen)
+                self.floating?.display(self.state.presentation, on: screen)
             }
             guard self.running, self.lifecycle == generation, !Task.isCancelled else { return }
             self.reconcilePointer()
@@ -216,7 +228,6 @@ public final class IslandController: ObservableObject {
         let frame = state.displayKind == .physicalNotch ? notch?.visibleFrame : floating?.visibleFrame
         let point = NSEvent.mouseLocation, expanded = state.presentation == .details
         notch?.updatePointerLocation(point)
-        guard onboardingCard == nil else { return }
         // A burst can be wider than the expanded card. Retain its measured
         // entry area until the pointer reaches the card, avoiding hover loops.
         if expanded && IslandHoverRegion.contains(point, visibleFrame: frame, expanded: true) { approachFrame = nil }

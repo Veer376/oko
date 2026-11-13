@@ -1,5 +1,6 @@
 import AppKit
 import XCTest
+import SwiftUI
 import IslandCore
 import IslandUI
 @testable import Oko
@@ -11,6 +12,38 @@ func activityFixture(voice: VoiceDisplay, agent: CodexAgentDisplay) -> IslandAct
 
 @MainActor
 final class IslandIntegrationTests: XCTestCase {
+    func testSetupUsesOwnedHoverTimersAndRetiresThemOnStop() async throws {
+        let source = IslandActivitySource()
+        let controller = IslandController(eventSource: source,
+            timing: .init(hoverDwell: .milliseconds(10), hoverExitGrace: .milliseconds(10), setupTuck: .milliseconds(30))) { _ in }
+        controller.start(observeDesktop: false)
+        defer { controller.stop() }
+        controller.presentOnboarding(AnyView(Text("Setup")))
+        controller.updateOnboardingDownload(.init(phase: .downloading, fraction: 0.2, detail: "Downloading"))
+        let deadline = controller.state.setupToken
+        controller.dispatch(.interaction(.pointerEntered))
+        controller.updateOnboardingDownload(.init(phase: .downloading, fraction: 0.4, detail: "Downloading"))
+        XCTAssertEqual(controller.state.setupToken, deadline)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNil(controller.state.setupToken)
+        XCTAssertEqual(controller.state.presentation, .details)
+        controller.dispatch(.interaction(.pointerExited))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(controller.state.presentation, .compact)
+        controller.dispatch(.interaction(.pointerEntered))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(controller.state.presentation, .details)
+        controller.updateOnboardingDownload(.init(phase: .ready, fraction: 1, detail: "Ready"))
+        controller.dispatch(.interaction(.pointerExited))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(controller.state.presentation, .details)
+        controller.updateOnboardingDownload(.init(phase: .downloading, fraction: 0.5, detail: "Downloading"))
+        XCTAssertGreaterThan(controller.pendingTimerCount, 0)
+        controller.stop()
+        XCTAssertEqual(controller.pendingTimerCount, 0)
+        try await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(controller.state.setupMode, .none)
+    }
     func testNotchConversationRetainsAllMessagesAndVoiceInvocationIdentity() {
         let invocation = UUID()
         let rows: [CodexTimelineItem] = [

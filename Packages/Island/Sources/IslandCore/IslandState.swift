@@ -184,7 +184,7 @@ public struct IslandHeaderCue: Equatable, Sendable, Identifiable {
 /// Ongoing activity has the canonical interaction's lifetime, independent of
 /// notification expiry. Views may animate its symbol without owning work state.
 public enum IslandLiveActivityKind: Hashable, Sendable {
-    case preparingMicrophone, working, tool, attention, listening, speaking, stopping
+    case preparingMicrophone, working, tool, attention, listening, speaking, stopping, voiceSetup
 }
 public struct IslandLiveActivity: Equatable, Identifiable, Sendable {
     public let id: String
@@ -217,6 +217,8 @@ public enum IslandHostAction: Equatable, Sendable {
     case copyResponse(messageID: String), speakResponse(messageID: String)
 }
 
+public enum IslandSetupMode: Equatable, Sendable { case none, required, background }
+
 public struct IslandViewState: Equatable, Sendable {
     public var displayKind: IslandDisplayKind
     public var presentation: IslandPresentation
@@ -230,24 +232,30 @@ public struct IslandViewState: Equatable, Sendable {
     public var attentionToken: UInt64?
     public var dwellToken: UInt64?
     public var exitToken: UInt64?
+    public var setupMode: IslandSetupMode = .none
+    public var setupToken: UInt64?
     public init(displayKind: IslandDisplayKind) {
         self.displayKind = displayKind
         self.presentation = displayKind == .physicalNotch ? .compact : .hidden
     }
     public var defaultPresentation: IslandPresentation {
-        displayKind == .physicalNotch || headerCue != nil || liveActivity != nil ? .compact : .hidden
+        if setupMode == .required || (setupMode == .background && setupToken != nil) { return .details }
+        return setupMode == .background || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil ? .compact : .hidden
     }
 
     /// A notification temporarily occupies the header. Its expiry never owns
     /// the lifetime of capture, playback, work or unresolved host requests.
     public var headerCue: IslandHeaderCue? {
-        guard let attention else { return nil }
+        guard setupMode != .background, let attention else { return nil }
         return .init(id: attention.id, title: attention.title, detail: attention.detail,
                      indicator: .symbol(attention.symbol), severity: attention.severity,
                      requiresAttention: attention.requiresAttention)
     }
 
     public var liveActivity: IslandLiveActivity? {
+        if setupMode == .background {
+            return .init(id: "voice-setup", title: "Preparing voice", symbol: "speaker.wave.2", kind: .voiceSetup)
+        }
         if snapshot.microphoneActive {
             return .init(id: "\(snapshot.id):listening", title: "Listening", symbol: "waveform", kind: .listening)
         }

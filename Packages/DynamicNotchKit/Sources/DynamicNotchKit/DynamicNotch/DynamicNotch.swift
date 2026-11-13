@@ -20,6 +20,8 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     public var glassDepth: CGFloat?
     /// Optional host controls in the existing camera band. The center remains excluded.
     public var expandedHeader: ((CGSize) -> AnyView)?
+    /// Host ornament and controls inside the shell's mask, with its side inset.
+    public var surfaceOverlay: ((_ sideInset: CGFloat) -> AnyView)?
     let expandedContent: Expanded
     let compactLeadingContent: CompactLeading
     let compactTrailingContent: CompactTrailing
@@ -33,6 +35,8 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     /// layout. Nil measures the intrinsic content of each shoulder. Keeping
     /// supplied widths explicit avoids a measured-layout animation feedback loop.
     @Published public var compactContentWidth: CGFloat?
+    /// Extend the compact shell below the camera band without moving its contents.
+    @Published public var compactBottomInset: CGFloat = 0
     @Published private(set) var state: DynamicNotchState = .hidden
     @Published private(set) var notchSize: CGSize = .zero
     @Published private(set) var menubarHeight: CGFloat = 0

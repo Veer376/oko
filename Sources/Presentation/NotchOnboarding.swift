@@ -91,11 +91,31 @@ final class NotchOnboarding: ObservableObject {
     var recordingID: UUID?
     var questionID: UUID?
     var onChange: (() -> Void)?
+    var onVoiceChange: (() -> Void)?
     private let readPrerequisites: @MainActor () -> SetupPrerequisites
     private let voiceInstaller: VoiceModelInstaller
     @Published private var voiceJob: Task<Void, Never>?
     private var voiceGeneration = UUID()
+    private enum VoiceIntent: String { case running, paused }
+    private static let voiceIntentKey = "oko.voiceSetup.intent"
+    @Published private var voiceIntent: VoiceIntent?
     var voicePreparing: Bool { voiceJob != nil }
+    var voiceActive: Bool { voicePreparing && voiceIntent == .running }
+    var voicePaused: Bool { voiceIntent == .paused }
+    var voiceDownload: IslandSetupDownload? {
+        guard shown, step == .speak else { return nil }
+        if let voiceError { return .init(phase: .failed, fraction: voiceProgress?.fraction ?? 0, detail: voiceError) }
+        if voicePaused { return .init(phase: .paused, fraction: voiceProgress?.fraction ?? 0, detail: "Everything downloaded so far is kept.") }
+        guard let progress = voiceProgress else { return nil }
+        let phase: IslandSetupDownload.Phase
+        switch progress {
+        case .checking: phase = .checking
+        case .downloading: phase = .downloading
+        case .preparing: phase = .preparing
+        case .ready: phase = .ready
+        }
+        return .init(phase: phase, fraction: progress.fraction ?? 0, detail: progress.message)
+    }
     private let voicePaths: VoiceModelPaths
     var voiceDownloadSize: String? {
         (try? voicePaths.manifest().bytes).map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
@@ -106,6 +126,7 @@ final class NotchOnboarding: ObservableObject {
         self.defaults = defaults; self.readPrerequisites = readPrerequisites
         self.voicePaths = voicePaths
         self.voiceInstaller = voiceInstaller ?? VoiceModelInstaller(paths: voicePaths)
+        voiceIntent = defaults.string(forKey: Self.voiceIntentKey).flatMap(VoiceIntent.init(rawValue:))
         checkpoint = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(SetupCheckpoint.self, from: $0) } ?? .init()
         prerequisites = readPrerequisites()
     }
@@ -122,18 +143,23 @@ final class NotchOnboarding: ObservableObject {
         guard updated != prerequisites else { return }
         let old = step
         prerequisites = updated
-        if old != step { resetTransient(); cancelVoicePreparation(); onChange?() }
+        if old != step {
+            if step != .speak { voiceProgress = nil; voiceError = nil }
+            resetTransient(); stopVoicePreparation(); onChange?()
+        }
+        resumeVoiceIfNeeded()
     }
     func show() {
         refreshPrerequisites()
         guard !isReady else { return }
         shown = true
+        resumeVoiceIfNeeded()
     }
     private func save() { defaults.set(try? JSONEncoder().encode(checkpoint), forKey: Self.key) }
     /// Only shutdown and successful completion dismiss setup. Hiding cannot
     /// grant readiness: every entry point still checks the prerequisite owners.
     func hide() {
-        shown = false; resetTransient(); cancelVoicePreparation()
+        shown = false; resetTransient(); stopVoicePreparation()
     }
     private func resetTransient() {
         generation += 1; proof = nil; note = nil; busy = false; listening = false; recordingID = nil; questionID = nil
@@ -146,18 +172,31 @@ final class NotchOnboarding: ObservableObject {
         if current == .think && !prerequisites.account { return }
         if current == .speak && (voicePreparing || !prerequisites.voice) { return }
         guard current != .complete else { return }
+        if current == .speak { voiceProgress = nil; voiceError = nil; setVoiceIntent(nil) }
         checkpoint.step = SetupStep.allCases[max(checkpoint.step.index, current.next.index)]
         resetTransient(); save(); onChange?()
     }
     func cancelVoicePreparation() {
+        setVoiceIntent(.paused)
+        stopVoicePreparation()
+    }
+    private func setVoiceIntent(_ intent: VoiceIntent?) {
+        voiceIntent = intent
+        defaults.set(intent?.rawValue, forKey: Self.voiceIntentKey)
+    }
+    private func stopVoicePreparation() {
         voiceGeneration = UUID(); voiceJob?.cancel()
-        voiceProgress = nil; voiceError = nil
+        onVoiceChange?()
+    }
+    private func resumeVoiceIfNeeded() {
+        if shown, step == .speak, !prerequisites.voice, voiceIntent == .running, voiceJob == nil { prepareVoice() }
     }
     func waitForVoicePreparationToStop() async { await voiceJob?.value }
     func prepareVoice() {
         guard shown, step == .speak, voiceJob == nil else { return }
         let generation = UUID()
         voiceGeneration = generation
+        setVoiceIntent(.running)
         voiceError = nil; voiceProgress = .checking(.parakeet)
         let installer = voiceInstaller
         voiceJob = Task { [weak self] in
@@ -166,6 +205,7 @@ final class NotchOnboarding: ObservableObject {
                 for await progress in updates {
                     guard let self, self.voiceGeneration == generation else { return }
                     self.voiceProgress = progress
+                    self.onVoiceChange?()
                 }
             }
             let result: Result<Void, Error>
@@ -174,13 +214,19 @@ final class NotchOnboarding: ObservableObject {
             continuation.finish(); await observer.value
             guard let self else { return }
             self.voiceJob = nil
-            guard self.shown, self.voiceGeneration == generation, !Task.isCancelled else { return }
-            self.voiceProgress = nil
-            switch result {
-            case .success: self.refreshPrerequisites()
-            case .failure(let error): self.voiceError = error.localizedDescription
+            guard self.shown, self.voiceGeneration == generation, !Task.isCancelled else {
+                self.onVoiceChange?(); self.resumeVoiceIfNeeded(); return
             }
+            switch result {
+            case .success:
+                self.setVoiceIntent(nil); self.voiceProgress = .ready
+                self.refreshPrerequisites()
+            case .failure(let error):
+                self.setVoiceIntent(.paused); self.voiceError = error.localizedDescription
+            }
+            self.onVoiceChange?()
         }
+        onVoiceChange?()
     }
 }
 
@@ -189,10 +235,10 @@ struct NotchSetupCard: View {
     @ObservedObject var setup: NotchOnboarding
     @ObservedObject var account: CodexAccountStore
     let primary: () -> Void
-    let quit: () -> Void
     let observe: () -> Void
     let switchAccount: () -> Void
     @State private var confirmingSwitch = false
+    @State private var showingRequirements = false
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var wakePhase = 0
     private var description: String {
@@ -209,10 +255,19 @@ struct NotchSetupCard: View {
             case .failed(let message): return message
             }
         case .speak:
-            if setup.prerequisites.voice { return "Voice is ready. Dictation and speech run on your Mac." }
-            if let size = setup.voiceDownloadSize {
-                return "Enable voice with a one-time \(size) download."
+            if let error = setup.voiceError { return error }
+            if setup.prerequisites.voice {
+                let ready = setup.prerequisites
+                if ready.microphone && ready.screen && ready.accessibility {
+                    return "Voice is ready. Microphone, Screen Recording and Accessibility are already allowed. We’ll test them next."
+                }
+                return "Voice is ready. Dictation and speech run on your Mac. We’ll check permissions next."
             }
+            if setup.voicePaused { return "Paused. Everything downloaded so far is kept." }
+            if case .checking? = setup.voiceProgress { return "Checking what’s already on your Mac…" }
+            if case .preparing? = setup.voiceProgress { return "The download is finished. Preparing its voice…" }
+            if setup.voiceActive { return "Carry on working. Oko will open when its voice is ready." }
+            if setup.voiceDownloadSize != nil { return "One download, a few minutes on Wi-Fi.\nDictation and speech stay on your Mac." }
             return "Voice setup files are missing from this build. Reinstall Oko to continue."
         case .hear: return setup.listening ? "Say hello, then finish the test." : "Try a short local microphone test. The test phrase is not sent to the agent."
         case .see: return "Allow Screen Recording in System Settings, then switch to a window with a title. This check reads its name."
@@ -235,7 +290,9 @@ struct NotchSetupCard: View {
             }
         case .speak:
             if setup.prerequisites.voice { return "Continue" }
-            return setup.voiceError == nil ? "Enable voice" : "Retry"
+            if setup.voiceActive { return "Pause" }
+            if setup.voicePreparing { return "Pausing…" }
+            return setup.voicePaused ? "Resume" : "Enable voice"
         case .hear: return setup.listening ? "Finish test" : "Test microphone"
         case .see: return CGPreflightScreenCaptureAccess() ? "Check window" : "Allow Screen Recording"
         case .touch: return setup.prerequisites.accessibility ? "Read selection" : "Open System Settings"
@@ -268,28 +325,31 @@ struct NotchSetupCard: View {
                 } }.accessibilityLabel("Hold Command and Option")
             }
             HStack(spacing: 14) {
-                Button(action: primary) {
+                Button(action: {
+                    if setup.step == .speak && setup.voiceActive { setup.cancelVoicePreparation() }
+                    else { primary() }
+                }) {
                     Text(label).padding(.horizontal, 12).padding(.vertical, 5)
                 }
                     // The notch stays nonactivating; own both colors so an
                     // inactive native bezel cannot erase the label's contrast.
                     .buttonStyle(SignatureButtonStyle(.solid))
-                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing) || (setup.step == .think && (account.isChangingAccount || account.identityState == .unchecked || account.identityState == .checking) && !account.isAwaitingLogin) ||
+                    .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing && !setup.voiceActive) || (setup.step == .think && (account.isChangingAccount || account.identityState == .unchecked || account.identityState == .checking) && !account.isAwaitingLogin) ||
                         (setup.step == .keys && setup.proof == nil))
                 if setup.step == .think && account.snapshot?.connected == true && setup.note != nil && !setup.busy && setup.proof == nil {
                     Button("Switch account") { confirmingSwitch = true }.buttonStyle(.plain)
                 }
 
             }
-            Spacer(minLength: 0)
-            if let progress = setup.voiceProgress {
-                HStack {
-                    Text(progress.message); Spacer()
-                    Button("Cancel", action: setup.cancelVoicePreparation)
-                }.font(.caption)
-            } else if let error = setup.voiceError {
-                Text(error).font(.caption).multilineTextAlignment(.center)
+            if setup.step == .wake {
+                Button("What will it ask for?") { showingRequirements = true }
+                    .buttonStyle(.plain).font(.caption).foregroundStyle(.white.opacity(0.56))
+                    .popover(isPresented: $showingRequirements) {
+                        Text("ChatGPT sign-in, a one-time \(setup.voiceDownloadSize ?? "voice model") download, and Microphone, Screen Recording and Accessibility access. Setup checks each one before Oko is ready.")
+                            .font(.system(size: 13)).padding(18).frame(width: 300)
+                    }
             }
+            Spacer(minLength: 0)
             HStack(spacing: 9) {
                 ForEach([SetupStep.think,.speak,.hear,.see,.touch], id: \.self) { sense in
                     let open = setup.hasPassed(sense)
@@ -300,16 +360,6 @@ struct NotchSetupCard: View {
                 }
             }.frame(height: 16)
         }.padding(.horizontal,26).padding(.vertical,14).frame(width: 448, height: 280)
-        .overlay(alignment: .topTrailing) {
-            Button("Quit", action: quit).buttonStyle(.plain)
-                .foregroundStyle(.white.opacity(0.65)).help("Quit Oko and resume setup next launch").padding(14)
-        }
-        .overlay(alignment: .bottom) {
-            if case let .downloading(_, bytes, total)? = setup.voiceProgress {
-                ProgressView(value: Double(bytes), total: Double(total))
-                    .progressViewStyle(.linear).tint(.white).accessibilityLabel("Voice model download")
-            }
-        }
         .foregroundStyle(.white).environment(\.colorScheme,.dark)
         .confirmationDialog("Sign out of this ChatGPT account?", isPresented: $confirmingSwitch) {
             Button("Sign out and switch", role: .destructive, action: switchAccount)

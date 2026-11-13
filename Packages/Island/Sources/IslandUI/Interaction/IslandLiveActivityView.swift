@@ -61,6 +61,8 @@ struct IslandLiveActivityView: View {
     @ViewBuilder
     private func glyph(_ glyph: IslandLiveGlyph) -> some View {
         switch glyph.kind {
+        case .voiceSetup:
+            SignatureIcon(.speak)
         case .listening, .speaking:
             IslandSignal(snapshot: snapshot)
         case .working where snapshot.phase == .working:

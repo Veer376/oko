@@ -25,6 +25,10 @@ public enum IslandDesignTokens {
     public static let signatureInk = NSColor(srgbRed: 244 / 255, green: 243 / 255, blue: 238 / 255, alpha: 1)
     public static let signatureFailure = NSColor(srgbRed: 255 / 255, green: 106 / 255, blue: 106 / 255, alpha: 1)
     public static let signatureAttention = NSColor(srgbRed: 242 / 255, green: 178 / 255, blue: 92 / 255, alpha: 1)
+    public static let signatureDownloadWarm = NSColor(srgbRed: 255 / 255, green: 176 / 255, blue: 122 / 255, alpha: 1)
+    public static let signatureDownloadRose = NSColor(srgbRed: 255 / 255, green: 124 / 255, blue: 166 / 255, alpha: 1)
+    public static let signatureDownloadViolet = NSColor(srgbRed: 162 / 255, green: 131 / 255, blue: 255 / 255, alpha: 1)
+    public static let signatureDownloadCool = NSColor(srgbRed: 108 / 255, green: 196 / 255, blue: 255 / 255, alpha: 1)
     public static let signatureMute: Double = 0.56
     public static let signatureFaint: Double = 0.3
     public static let signatureHair: Double = 0.1

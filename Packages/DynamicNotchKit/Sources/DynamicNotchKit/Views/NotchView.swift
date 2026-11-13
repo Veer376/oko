@@ -86,6 +86,7 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
                     revealed: dynamicNotch.state == .expanded, overshoot: 50,
                     settleSeconds: dynamicNotch.transitionConfiguration.scaledDuration(0.6))
             }
+            .overlay { dynamicNotch.surfaceOverlay?(topCornerRadius) }
             .mask {
                 NotchShape(
                     topCornerRadius: topCornerRadius,
@@ -124,6 +125,7 @@ struct NotchView<Expanded, CompactLeading, CompactTrailing>: View where Expanded
         .padding(.horizontal, restsAtPhysicalNotch ? 0 : topCornerRadius)
         .fixedSize()
         .frame(minWidth: minWidth, minHeight: dynamicNotch.notchSize.height)
+        .padding(.bottom, dynamicNotch.state == .compact ? dynamicNotch.compactBottomInset : 0)
         .onHover(perform: dynamicNotch.updateHoverState)
     }
 

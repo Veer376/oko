@@ -93,7 +93,8 @@ struct IslandBrandMark: View {
     init() {}
     init(_ snapshot: IslandActivitySnapshot, activity: IslandLiveActivity? = nil, cue: IslandHeaderCue? = nil, active: Bool = true) {
         self.active = active
-        state = cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? .asking : SignatureEyeState(snapshot)
+        state = activity?.kind == .voiceSetup ? .idle :
+            cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? .asking : SignatureEyeState(snapshot)
         color = cue?.severity == .failure ? IslandNotchStyle.error : (cue?.requiresAttention == true || snapshot.requestPrompt != nil) ? IslandNotchStyle.attention : IslandNotchStyle.text
         level = snapshot.microphoneActive ? Double(snapshot.inputLevel) : nil
         gesture = activity.flatMap { $0.kind == .tool ? SignatureEyeGesture(toolSymbol: $0.symbol) : nil }

@@ -10,6 +10,7 @@
 		014943AC8555284CE239ECE8 /* StreamingVoiceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6357FEDC2BC9447809C611A3 /* StreamingVoiceController.swift */; };
 		0164FE06A9082C6ABDEED8A3 /* OkoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C172CDF1C00CE2B099550A38 /* OkoApp.swift */; };
 		066E80A0984C558D29A97463 /* VoiceToAgentIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D58A9608D9176AAC76D2D8D /* VoiceToAgentIntegrationTests.swift */; };
+		070BAB66FF9A5E0273AC15D2 /* VoiceModelDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BFEC82B1473C81F5425845 /* VoiceModelDownload.swift */; };
 		078CEBE959DDBF92FF32B835 /* direct_tool_inventory.py in Resources */ = {isa = PBXBuildFile; fileRef = F9C42DE07FEADB86AB5C41F9 /* direct_tool_inventory.py */; };
 		0892B1429B4BBE020E7BB130 /* SpokenResponseFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E0AFAF12B67C269801463FA /* SpokenResponseFormatterTests.swift */; };
 		095519C71BAFEE476AB9C1ED /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = 7C93D4F989EDF8E0248CF8AC /* SwiftMath */; };
@@ -78,6 +79,7 @@
 		6E61B532F80E57B406267166 /* ComputerUseBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBFA8EC22F42EA280901BAB4 /* ComputerUseBridge.swift */; };
 		6EF0B53EB8633D2F52C13F25 /* PCM16LittleEndianTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69C413FBC8EAA0087243BBF /* PCM16LittleEndianTests.swift */; };
 		70C7FCAAE6BED2BA279D36A8 /* MicrophoneAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91FCD02DC70D2E280465BD76 /* MicrophoneAudioEngine.swift */; };
+		71B304F2E0FE47290E5EE18B /* VoiceModelDownloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56A1C02C37E67091E8039046 /* VoiceModelDownloadTests.swift */; };
 		74515519520E889B5C688CEF /* NOTICE.txt in Resources */ = {isa = PBXBuildFile; fileRef = BB70C26FD874410B0654D445 /* NOTICE.txt */; };
 		7477D161CB438D2178F8C90F /* CodexClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865C92B09BFC74DEC05EF136 /* CodexClientTests.swift */; };
 		753B5F0A27AD29C708AA11BC /* PhononSpeechProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC755E42B3AA06546A0A54A7 /* PhononSpeechProviderTests.swift */; };
@@ -235,6 +237,7 @@
 		53540084E0670AD014E2EB08 /* IslandActivitySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslandActivitySource.swift; sourceTree = "<group>"; };
 		5578DBBEA991FC7843AF6F17 /* NotchOnboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchOnboarding.swift; sourceTree = "<group>"; };
 		5621F4D186B33B6E699EA8BF /* SidePanelNativeComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelNativeComposer.swift; sourceTree = "<group>"; };
+		56A1C02C37E67091E8039046 /* VoiceModelDownloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelDownloadTests.swift; sourceTree = "<group>"; };
 		597354E4160999469F4FDEC5 /* SidePanelActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelActivity.swift; sourceTree = "<group>"; };
 		5BC39A975CFD780936977E42 /* AgentInstructionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentInstructionTests.swift; sourceTree = "<group>"; };
 		5EB50689FEB302D0D33B6555 /* VoiceCaptureLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycleTests.swift; sourceTree = "<group>"; };
@@ -257,6 +260,7 @@
 		7349F05FAAC0B05647C25DA0 /* NotchOnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchOnboardingTests.swift; sourceTree = "<group>"; };
 		741560457241F8A073354DE8 /* Oko.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Oko.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		741863E006204333D3096FED /* AppBrand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBrand.swift; sourceTree = "<group>"; };
+		74BFEC82B1473C81F5425845 /* VoiceModelDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelDownload.swift; sourceTree = "<group>"; };
 		76BEF0B89B3055BAE874091B /* IslandIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslandIntegrationTests.swift; sourceTree = "<group>"; };
 		7766233C73E1025B05EB3738 /* SpeechTextSegmenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechTextSegmenterTests.swift; sourceTree = "<group>"; };
 		79A36053FD546F13000521CF /* DiagnosticStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticStoreTests.swift; sourceTree = "<group>"; };
@@ -354,6 +358,7 @@
 			isa = PBXGroup;
 			children = (
 				6EC425892AD825043E96C6A8 /* AudioDuckingCoordinator.swift */,
+				74BFEC82B1473C81F5425845 /* VoiceModelDownload.swift */,
 				D43EC974FE148BE2E618C3AA /* VoiceModelInstaller.swift */,
 				1C1FF9AC94D7BFCC487B7828 /* VoiceModelManifest.swift */,
 				D17301538DF30F0B0E6081D9 /* Capture */,
@@ -517,6 +522,7 @@
 				2E0AFAF12B67C269801463FA /* SpokenResponseFormatterTests.swift */,
 				05CB940EAD44D20028343097 /* StreamingVoiceControllerTests.swift */,
 				5EB50689FEB302D0D33B6555 /* VoiceCaptureLifecycleTests.swift */,
+				56A1C02C37E67091E8039046 /* VoiceModelDownloadTests.swift */,
 				35C906BF386B76191080E5B5 /* VoiceModelInstallerTests.swift */,
 				8BD4B90DA2175141B552C13E /* VoiceModelsTests.swift */,
 				2D58A9608D9176AAC76D2D8D /* VoiceToAgentIntegrationTests.swift */,
@@ -945,6 +951,7 @@
 				D186A6DE3191732EE1B72230 /* TranscriptionContracts.swift in Sources */,
 				B4735F4C9ED7C87C5187A8E2 /* VoiceCaptureLifecycle.swift in Sources */,
 				6207F1946817D6F054A1ED8B /* VoiceDisplay.swift in Sources */,
+				070BAB66FF9A5E0273AC15D2 /* VoiceModelDownload.swift in Sources */,
 				2F0E4307DE53AAE518C7B5D9 /* VoiceModelInstaller.swift in Sources */,
 				A042943CDE193D77C7CB4E57 /* VoiceModelManifest.swift in Sources */,
 				27159491E0F62DDCDE93696C /* WindowContext.swift in Sources */,
@@ -1007,6 +1014,7 @@
 				0892B1429B4BBE020E7BB130 /* SpokenResponseFormatterTests.swift in Sources */,
 				DB057060ACBAFBBE68DE9A3D /* StreamingVoiceControllerTests.swift in Sources */,
 				FA256BB4E7A00FF6C0174475 /* VoiceCaptureLifecycleTests.swift in Sources */,
+				71B304F2E0FE47290E5EE18B /* VoiceModelDownloadTests.swift in Sources */,
 				33F013AB8D5AA7016D75AB45 /* VoiceModelInstallerTests.swift in Sources */,
 				2C0527EC36A9738855C45D43 /* VoiceModelsTests.swift in Sources */,
 				066E80A0984C558D29A97463 /* VoiceToAgentIntegrationTests.swift in Sources */,

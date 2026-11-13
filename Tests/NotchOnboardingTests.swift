@@ -92,7 +92,7 @@ final class NotchOnboardingTests: XCTestCase {
             let checkpoint = SetupCheckpoint(step: step)
             defaults.set(try JSONEncoder().encode(checkpoint), forKey: NotchOnboarding.key)
             let model = NotchOnboarding(defaults, readPrerequisites: { .readyFixture })
-            let card = NotchSetupCard(setup: model, account: account, primary: {}, quit: {}, observe: {}, switchAccount: {})
+            let card = NotchSetupCard(setup: model, account: account, primary: {}, observe: {}, switchAccount: {})
             let host = NSHostingView(rootView: card.background(Color.black))
             let size = host.fittingSize
             XCTAssertEqual(size.width, 448)
@@ -180,7 +180,7 @@ final class NotchOnboardingTests: XCTestCase {
         let setup = NotchOnboarding(defaults)
         let account = CodexAccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
         for active in [false, true] {
-            let card = NotchSetupCard(setup: setup, account: account, primary: {}, quit: {}, observe: {}, switchAccount: {})
+            let card = NotchSetupCard(setup: setup, account: account, primary: {}, observe: {}, switchAccount: {})
             let host = NSHostingView(rootView: card.background(Color.black).environment(\.appearsActive, active))
             let panel = NSPanel(contentRect: .init(x: 0, y: 0, width: 448, height: 280),
                                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
