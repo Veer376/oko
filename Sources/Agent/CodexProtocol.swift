@@ -8,6 +8,8 @@ enum CodexAgentError: Error, Equatable {
     case responseTooLarge
     case timedOut
     case signInRequired
+    case localRequestFailed(String)
+    /// A rejection or terminal failure reported by the Codex server.
     case turnFailed(String)
     case interrupted
     case unexpectedRequest(String)
@@ -21,6 +23,7 @@ enum CodexAgentError: Error, Equatable {
         case .responseTooLarge: "Codex returned a response larger than \(AppBrand.displayName)’s 64 MiB message limit."
         case .timedOut: "Codex did not respond in time. Try again."
         case .signInRequired: "Your Codex session needs a fresh sign-in. Reconnect to ChatGPT in Settings."
+        case .localRequestFailed(let detail): detail
         case .turnFailed(let detail): "Codex failed: \(String(detail.prefix(240)))"
         case .interrupted: "Codex response interrupted."
         case .unexpectedRequest: "Codex requested an operation this client does not implement."
@@ -62,7 +65,7 @@ struct CodexAgentDisplay: Equatable, Sendable {
         case .stopping: "Stopping Codex"
         case .completed: "Codex answered"
         case .interrupted: "Response interrupted"
-        case .failed: "Codex unavailable"
+        case .failed: "Request failed"
         }
     }
 }

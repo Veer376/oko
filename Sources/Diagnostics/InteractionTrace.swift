@@ -37,6 +37,7 @@ enum TraceFailure: String, Codable, Sendable {
     case localModelMissing, localModelLoad, localInference, localTimeout, localBacklog
     case codexNotInstalled, codexLaunchFailed, codexClosed, codexInvalidResponse
     case codexTimeout, codexFailed, codexInterrupted, codexForbiddenRequest
+    case localRequestFailed
     case shortcutReset, userCancelled, unknown
 }
 
@@ -277,6 +278,7 @@ extension CodexAgentError {
         case .invalidResponse, .responseTooLarge: .codexInvalidResponse
         case .timedOut: .codexTimeout
         case .signInRequired, .turnFailed: .codexFailed
+        case .localRequestFailed: .localRequestFailed
         case .interrupted: .codexInterrupted
         case .unexpectedRequest: .codexForbiddenRequest
         }

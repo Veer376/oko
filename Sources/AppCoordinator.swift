@@ -1267,7 +1267,7 @@ extension AppCoordinator {
                 let models = try await agent.listOpenAIModels()
                 guard session.valid(token), !Task.isCancelled, codexAccount.identityState == .connected else { return }
                 guard models.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) else {
-                    throw CodexAgentError.turnFailed("The selected Codex model is unavailable for this account. Try signing in with another ChatGPT account.")
+                    throw CodexAgentError.localRequestFailed("The selected Codex model is unavailable for this account. Try signing in with another ChatGPT account.")
                 }
                 session.note = nil; session.proof = "ChatGPT is connected."
                 session.busy = false

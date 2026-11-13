@@ -44,7 +44,7 @@ private final class CodexProcessIO: @unchecked Sendable {
                     try child.run()
                     guard getpgid(child.processIdentifier) == child.processIdentifier else {
                         child.terminate(); child.waitUntilExit()
-                        throw CodexAgentError.turnFailed("Codex could not establish an owned process group.")
+                        throw CodexAgentError.localRequestFailed("Codex could not establish an owned process group.")
                     }
                     diagnostics?.emit("processLaunched", subsystem: .process, context: processContext,
                                       details: .init(outcome: .completed, pid: child.processIdentifier, running: true))

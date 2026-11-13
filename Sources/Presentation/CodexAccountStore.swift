@@ -128,7 +128,7 @@ final class CodexAccountStore: ObservableObject {
                 let url = try await login()
                 guard token == revision, !Task.isCancelled else { return }
                 guard openLoginURL(url) else {
-                    throw CodexAgentError.turnFailed("Could not open the Codex sign-in URL.")
+                    throw CodexAgentError.localRequestFailed("Could not open the Codex sign-in URL.")
                 }
                 isAwaitingLogin = true
                 message = "Finish sign-in in your browser. Account details will update here."

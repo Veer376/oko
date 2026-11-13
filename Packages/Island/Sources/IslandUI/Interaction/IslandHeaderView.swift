@@ -13,9 +13,7 @@ struct IslandTopBand: View {
         HStack(spacing: 0) {
             HStack(spacing: 6) {
                 IslandBrandMark(controller.state.snapshot, activity: controller.state.liveActivity, cue: controller.state.headerCue)
-                if let cue = controller.state.headerCue {
-                    Text(cue.title).font(SignatureTypography.font(size: 12, weight: .medium)).lineLimit(1).help(cue.title)
-                }
+                if let cue = controller.state.headerCue { IslandCueTitle(cue: cue) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: cameraWidth)
             Group {
@@ -41,7 +39,7 @@ struct IslandCueLeading: View {
     var body: some View {
         HStack(spacing: 6) {
             IslandBrandMark(snapshot, cue: cue).accessibilityHidden(true)
-            Text(cue.title).lineLimit(1).truncationMode(.tail)
+            IslandCueTitle(cue: cue)
         }
         .font(SignatureTypography.font(size: 12, weight: .medium))
         .foregroundStyle(IslandNotchStyle.text)
@@ -49,6 +47,19 @@ struct IslandCueLeading: View {
         .help(cue.title)
         .accessibilityElement(children: .ignore).accessibilityLabel(cue.title)
         .accessibilityIdentifier("island.cue.leading")
+    }
+}
+
+struct IslandCueTitle: View {
+    let cue: IslandHeaderCue
+    var body: some View {
+        HStack(spacing: 5) {
+            if cue.severity == .failure {
+                Image(systemName: "exclamationmark.circle")
+                    .foregroundStyle(IslandNotchStyle.error).accessibilityHidden(true)
+            }
+            Text(cue.title).lineLimit(1).truncationMode(.tail)
+        }.font(SignatureTypography.font(size: 12, weight: .medium)).help(cue.title)
     }
 }
 

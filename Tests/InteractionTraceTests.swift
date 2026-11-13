@@ -119,6 +119,7 @@ final class InteractionTraceTests: XCTestCase {
 
     func testErrorMappingDoesNotLeakServerMessage() {
         XCTAssertEqual(CodexAgentError.turnFailed("my transcript and credential").traceFailure, .codexFailed)
+        XCTAssertEqual(CodexAgentError.localRequestFailed("Workspace unavailable.").traceFailure, .localRequestFailed)
         XCTAssertEqual(TranscriptionError.localTimeout.traceFailure, .localTimeout)
         XCTAssertEqual(MicrophoneError.noSamples.traceFailure, .microphoneNoSamples)
         XCTAssertEqual(MicrophoneError.denied.traceFailure, .microphoneDenied)

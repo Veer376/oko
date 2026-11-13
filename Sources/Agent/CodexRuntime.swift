@@ -90,7 +90,7 @@ struct CodexRuntimeSettings: Sendable {
             .resolvingSymlinksInPath().standardizedFileURL
         let destination = home.resolvingSymlinksInPath().standardizedFileURL
         guard destination != normalHome, !destination.path.hasPrefix(normalHome.path + "/") else {
-            throw CodexAgentError.turnFailed("\(AppBrand.displayName) needs its own Codex home.")
+            throw CodexAgentError.localRequestFailed("\(AppBrand.displayName) needs its own Codex home.")
         }
         for directory in [home, scratch, scratch.appendingPathComponent("Temporary", isDirectory: true)] {
             try manager.createDirectory(at: directory, withIntermediateDirectories: true,
@@ -127,7 +127,7 @@ struct CodexRuntimeSettings: Sendable {
         let value = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: cache))
         guard value["client_version"].string == expectedVersion,
               case .array(let models) = value["models"], !models.isEmpty else {
-            throw CodexAgentError.turnFailed("Native model metadata is unavailable for this Codex version. Refresh models before submitting.")
+            throw CodexAgentError.localRequestFailed("Native model metadata is unavailable for this Codex version. Refresh models before submitting.")
         }
         nativeToolCatalog = try models.map(Self.directToolModel)
     }

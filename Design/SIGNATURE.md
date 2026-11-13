@@ -112,7 +112,7 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | New direction | working | eyes + tool mark | both messages, "Updating direction…" | follow-up with Sending / Delivered / Ingested |
 | Stopping | loading | eyes + spinner | "Stopping…"; the composer's button is Force Stop | primary button becomes Force Stop |
 | Interrupted | idle | cue, neutral: "Interrupted" | partial answer | partial answer, labelled |
-| Request failed | failing | cue, red, cause | request, cause in words | "Failed", cause, the right recovery |
+| Request failed | failing | cue, red, error icon | request and error row | "Failed", cause, the right recovery |
 | Voice unavailable | failing | cue, red: "Voice unavailable" | cause | notice; typing still works |
 | Couldn't speak | failing | cue, red: "Couldn't speak" | answer kept | answer kept, small notice |
 | Text answer | idle | cue, neutral: title · "Text answer" | request, answer | hidden (that is why the notch says so) |

@@ -509,16 +509,14 @@ struct SidePanelErrorText: View {
     let text: String
     var isWarning = false
     var body: some View {
-        HStack(alignment: .top, spacing: SidePanelTokens.smallGap) {
-            Image(systemName: "exclamationmark.circle")
+        SignatureIssueRow(warning: isWarning, color: Color(nsColor: isWarning ? SidePanelTokens.warning : SidePanelTokens.error)) {
             Markdown(text).markdownTheme(.oko).textSelection(.enabled)
                 .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.openURL, OpenURLAction { url in
                     ["http", "https"].contains(url.scheme ?? "") ? .systemAction : .discarded
                 })
-        }.font(SidePanelTokens.caption).foregroundStyle(Color(nsColor: isWarning ? SidePanelTokens.warning : SidePanelTokens.error))
-            .fixedSize(horizontal: false, vertical: true)
+        }.font(SidePanelTokens.caption)
     }
 }
 

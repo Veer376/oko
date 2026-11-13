@@ -275,7 +275,7 @@ final class AgentInstructionTests: XCTestCase {
                 workspace: URL(fileURLWithPath: "/tmp"), instructions: .init(responseMode: .voiceAssistant), onDelta: { _ in }, onWorking: {})
             XCTFail("Unsupported response instructions were discarded")
         } catch {
-            XCTAssertEqual(error as? CodexAgentError, .turnFailed("This agent does not support response instructions."))
+            XCTAssertEqual(error as? CodexAgentError, .localRequestFailed("This agent does not support response instructions."))
         }
     }
 

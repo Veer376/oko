@@ -37,7 +37,7 @@ extension CodexRunning {
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
                attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
                onDispatched: @escaping @MainActor () -> Void) async throws {
-        throw CodexAgentError.turnFailed("This runtime does not support steering.")
+        throw CodexAgentError.localRequestFailed("This runtime does not support steering.")
     }
     // Legacy test workers may leave eager preparation to run(). Native always
     // returns a thread ID and shares preparation with its actual run path.
@@ -46,21 +46,21 @@ extension CodexRunning {
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard attachments.isEmpty else { throw CodexAgentError.turnFailed("This agent does not support attachments.") }
+        guard attachments.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support attachments.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard skills.isEmpty else { throw CodexAgentError.turnFailed("This agent does not support skills.") }
+        guard skills.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support skills.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, workspace: workspace,
                              onDelta: onDelta, onWorking: onWorking)
     }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard instructions == .init() else { throw CodexAgentError.turnFailed("This agent does not support response instructions.") }
-        guard additionalScenes.isEmpty else { throw CodexAgentError.turnFailed("This agent does not support multiple screenshots.") }
+        guard instructions == .init() else { throw CodexAgentError.localRequestFailed("This agent does not support response instructions.") }
+        guard additionalScenes.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support multiple screenshots.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
     func listSkills(workspace: URL) async throws -> [CodexSkill] { throw CodexAgentError.unexpectedRequest("skills/list") }
@@ -150,7 +150,7 @@ final class CodexAppServer: CodexRunning {
             throw CodexAgentError.invalidResponse
         }
         let runID = diagnosticContext?.runID ?? UUID()
-        guard activeRun == nil else { throw CodexAgentError.turnFailed("A turn is already active in \(AppBrand.displayName).") }
+        guard activeRun == nil else { throw CodexAgentError.localRequestFailed("A turn is already active in \(AppBrand.displayName).") }
         activeRun = runID
         let hostRun = computerUse.map { _ in ComputerUseRun(id: runID) }
         computerUseRun = hostRun
@@ -190,9 +190,9 @@ final class CodexAppServer: CodexRunning {
             if let bridge, let hostRun {
                 hostRun.revoke()
                 do { try await bridge.end(hostRun, reason: "stop") }
-                catch { throw CodexAgentError.turnFailed(error.localizedDescription) }
+                catch { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
             }
-            if error is ComputerUseFailure || error is ComputerUseIssue { throw CodexAgentError.turnFailed(error.localizedDescription) }
+            if error is ComputerUseFailure || error is ComputerUseIssue { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
             throw error
         }
     }
@@ -429,7 +429,7 @@ final class CodexAgentCoordinator {
             defer { if preparationToken == token { preparationTask = nil } }
             await priorCleanup?.value
             try Task.checkCancellation()
-            if let permissionCleanupFailure { throw CodexAgentError.turnFailed(permissionCleanupFailure) }
+            if let permissionCleanupFailure { throw CodexAgentError.localRequestFailed(permissionCleanupFailure) }
             guard preparationToken == token, conversation.id == selected.id else { throw CodexAgentError.interrupted }
             if selected.workspace != settings.scratch.path { try validateWorkspace(selected.workspace) }
             let thread = try await connection.prepare(conversation: selected)
@@ -627,19 +627,20 @@ final class CodexAgentCoordinator {
                 var terminal = display
                 terminal.phase = stopped ? .interrupted : .failed
                 terminal.activity = nil
-                terminal.error = stopped ? nil : ((error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage)
+                let cause = error as? CodexAgentError ?? .localRequestFailed("The request could not be completed. Try again.")
+                terminal.error = stopped ? nil : cause.userMessage
                 display = terminal
                 endTurn(submissionID: submission.id, status: stopped ? "interrupted" : "failed")
                 if !stopped {
                     timeline.items.append(.init(id: submission.id.uuidString + ":failure", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID, itemID: "failure", kind: .notice,
-                        title: "Codex unavailable", text: display.error ?? "", status: "failed", workspace: submission.workspace))
+                        title: "Request failed", text: display.error ?? "", status: "failed", workspace: submission.workspace))
                 }
                 flushTimeline()
                 diagnostics?.emit("runEnded", subsystem: .codex, context: context,
                                   details: .init(outcome: stopped ? .cancelled : .failed, queueCount: queued.count))
                 executionObserver?(.failed(submission.identity))
                 onFailed()
-                if !stopped { submission.trace?.event(.interactionFailed, failure: (error as? CodexAgentError ?? .launchFailed).traceFailure) }
+                if !stopped { submission.trace?.event(.interactionFailed, failure: cause.traceFailure) }
                 scheduleDismissal(after: 20, generation: current)
             }
         }
@@ -953,7 +954,7 @@ final class CodexAgentCoordinator {
     private func validateWorkspace(_ path: String) throws {
         var directory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &directory), directory.boolValue else {
-            throw CodexAgentError.turnFailed("Workspace is unavailable: " + path)
+            throw CodexAgentError.localRequestFailed("Workspace is unavailable: " + path)
         }
     }
     @discardableResult func selectChat(_ id: UUID) -> Bool {
@@ -1149,7 +1150,7 @@ final class CodexAgentCoordinator {
     func disconnectComputerUse() async throws { try await computerUse?.disconnect() }
     func shutdown() async { resetRuntime(); await retiring?.value; try? await computerUse?.shutdown() }
     func signIn() async throws -> URL {
-        guard task == nil && queued.isEmpty else { throw CodexAgentError.turnFailed("Finish queued Codex work before signing in.") }
+        guard task == nil && queued.isEmpty else { throw CodexAgentError.localRequestFailed("Finish queued Codex work before signing in.") }
         let current = generation
         await retiring?.value
         guard generation == current else { throw CodexAgentError.interrupted }
@@ -1160,7 +1161,7 @@ final class CodexAgentCoordinator {
         return url
     }
     func signOut() async throws {
-        guard task == nil && queued.isEmpty else { throw CodexAgentError.turnFailed("Finish queued Codex work before signing out.") }
+        guard task == nil && queued.isEmpty else { throw CodexAgentError.localRequestFailed("Finish queued Codex work before signing out.") }
         let current = generation
         await retiring?.value
         guard generation == current else { throw CodexAgentError.interrupted }

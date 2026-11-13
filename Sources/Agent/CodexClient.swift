@@ -353,7 +353,7 @@ actor CodexClient {
         let versionPattern = "/" + NSRegularExpression.escapedPattern(for: settings.expectedVersion) + "(?:\\s|$)"
         guard result["userAgent"].string?.range(of: versionPattern, options: .regularExpression) != nil,
               result["codexHome"].string.map({ URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }) == settings.home.resolvingSymlinksInPath().path else {
-            throw CodexAgentError.turnFailed("Codex runtime version or home differs from \(AppBrand.displayName)'s tested configuration.")
+            throw CodexAgentError.localRequestFailed("Codex runtime version or home differs from \(AppBrand.displayName)'s tested configuration.")
         }
         try await transport.send(.init(method: "initialized"), generation: token)
         guard epoch == token else { throw CodexAgentError.interrupted }
@@ -408,7 +408,7 @@ actor CodexClient {
               after["config"]["features"]["exec_permission_approvals"] == .bool(false),
               after["config"]["default_permissions"].string == CodexRuntimeSettings.resourceProfileName,
               Self.withoutNullFields(after["config"]["permissions"][CodexRuntimeSettings.resourceProfileName]) == settings.resourceProfile(extraReadRoots: extraSkillRoots, includeSnapshot: false) else {
-            throw CodexAgentError.turnFailed("Command resource permissions could not be established.")
+            throw CodexAgentError.localRequestFailed("Command resource permissions could not be established.")
         }
         resourceConfigurationReady = true
     }
@@ -467,7 +467,7 @@ actor CodexClient {
             stoppedBeforeStart = nil
             throw CodexAgentError.interrupted
         }
-        guard active == nil else { throw CodexAgentError.turnFailed("A Codex turn is already active.") }
+        guard active == nil else { throw CodexAgentError.localRequestFailed("A Codex turn is already active.") }
         var runEpoch: UUID?
         var context = diagnosticContext ?? diagnostics?.context()
         context?.runID = runID; context?.connectionID = epoch
@@ -486,7 +486,7 @@ actor CodexClient {
                 for skill in skills {
                     guard skill.enabled, FileManager.default.isReadableFile(atPath: skill.path),
                           available.contains(where: { $0.path == skill.path && $0.name == skill.name && $0.enabled }) else {
-                        throw CodexAgentError.turnFailed("Selected skill is unavailable or disabled: \(skill.name). Remove it or select it again.")
+                        throw CodexAgentError.localRequestFailed("Selected skill is unavailable or disabled: \(skill.name). Remove it or select it again.")
                     }
                 }
             }
@@ -498,15 +498,15 @@ actor CodexClient {
             let catalog = try await listModels()
             try check(runID)
             guard let model = catalog.first(where: { $0.id == settings.openAIModel }) else {
-                throw CodexAgentError.turnFailed("The selected model is unavailable in Codex's model catalog.")
+                throw CodexAgentError.localRequestFailed("The selected model is unavailable in Codex's model catalog.")
             }
             guard let selectedEffort = active?.effort, model.efforts.contains(selectedEffort) else {
-                throw CodexAgentError.turnFailed("The selected model does not support that reasoning level.")
+                throw CodexAgentError.localRequestFailed("The selected model does not support that reasoning level.")
             }
             let hasImages = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems).contains { $0["type"].string == "localImage" }
                 || attachments.contains { $0.kind == .image }
             if !model.inputModalities.contains("image"), hasImages {
-                throw CodexAgentError.turnFailed("This Codex model does not support images. Remove image context or choose a vision model.")
+                throw CodexAgentError.localRequestFailed("This Codex model does not support images. Remove image context or choose a vision model.")
             }
             if let epoch { diagnostics?.allowProcessContent(epoch, true) }
             defer { if let runEpoch { diagnostics?.allowProcessContent(runEpoch, false) } }
@@ -527,7 +527,7 @@ actor CodexClient {
                 "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never")
             ]
             if settings.executionSandbox == .resources {
-                guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }
+                guard resourceConfigurationReady else { throw CodexAgentError.localRequestFailed("Command permissions are unavailable.") }
                 turnParams["permissions"] = .string(CodexRuntimeSettings.resourceProfileName)
                 turnParams["approvalsReviewer"] = .string("user")
             } else { turnParams["sandboxPolicy"] = settings.executionSandbox.turnPolicy }
@@ -620,7 +620,7 @@ actor CodexClient {
             return prepared.thread
         }
         if let preparation {
-            guard preparation.key == key else { throw CodexAgentError.turnFailed("Another conversation is being prepared.") }
+            guard preparation.key == key else { throw CodexAgentError.localRequestFailed("Another conversation is being prepared.") }
             let revision = preparationRevision
             let result = try await preparation.task.value
             try Task.checkCancellation()
@@ -651,7 +651,7 @@ actor CodexClient {
         }
         try checkPreparation()
         guard !settings.needsNativeToolCatalog || settings.nativeToolCatalog != nil else {
-            throw CodexAgentError.turnFailed("Sign in and refresh native models before submitting. \(AppBrand.displayName) needs native model metadata to apply its direct-tool policy.")
+            throw CodexAgentError.localRequestFailed("Sign in and refresh native models before submitting. \(AppBrand.displayName) needs native model metadata to apply its direct-tool policy.")
         }
         let warm = readyConnection == token
         var completed = false
@@ -669,15 +669,15 @@ actor CodexClient {
             let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
             try checkPreparation()
             guard account["account"] != .null || account["requiresOpenaiAuth"] == .bool(false) else {
-                throw CodexAgentError.turnFailed("Sign in to \(AppBrand.displayName)'s Codex account from the menu, then submit again.")
+                throw CodexAgentError.localRequestFailed("Sign in to \(AppBrand.displayName)'s Codex account from the menu, then submit again.")
             }
             let catalog = try await listModels()
             try checkPreparation()
             guard let model = catalog.first(where: { $0.id == settings.openAIModel }) else {
-                throw CodexAgentError.turnFailed("The selected model is unavailable in Codex's model catalog.")
+                throw CodexAgentError.localRequestFailed("The selected model is unavailable in Codex's model catalog.")
             }
             guard model.efforts.contains(settings.effort) else {
-                throw CodexAgentError.turnFailed("The selected model or reasoning setting is unavailable in Codex's model catalog.")
+                throw CodexAgentError.localRequestFailed("The selected model or reasoning setting is unavailable in Codex's model catalog.")
             }
             readyConnection = token
         }
@@ -690,7 +690,7 @@ actor CodexClient {
             "developerInstructions": .string(try AgentInstructions.general),
             "modelProvider": .string("openai")]
         if settings.executionSandbox == .resources {
-            guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }
+            guard resourceConfigurationReady else { throw CodexAgentError.localRequestFailed("Command permissions are unavailable.") }
             params["permissions"] = .string(CodexRuntimeSettings.resourceProfileName)
             params["approvalsReviewer"] = .string("user")
             params["config"] = .object(["permissions." + CodexRuntimeSettings.resourceProfileName:
@@ -712,10 +712,10 @@ actor CodexClient {
         try checkPreparation()
         if settings.executionSandbox == .resources,
            response["activePermissionProfile"]["id"].string != CodexRuntimeSettings.resourceProfileName {
-            throw CodexAgentError.turnFailed("Codex did not apply \(AppBrand.displayName)'s resource permissions.")
+            throw CodexAgentError.localRequestFailed("Codex did not apply \(AppBrand.displayName)'s resource permissions.")
         }
         guard let thread = response["thread"]["id"].string, key.thread == nil || key.thread == thread else { throw CodexAgentError.invalidResponse }
-        guard !unavailableThreads.contains(thread) else { throw CodexAgentError.turnFailed("The prepared Codex thread became unavailable.") }
+        guard !unavailableThreads.contains(thread) else { throw CodexAgentError.localRequestFailed("The prepared Codex thread became unavailable.") }
         prepared = Prepared(key: key, thread: thread)
         completed = true
         diagnostics?.emit("preparationCompleted", subsystem: .codex, context: context,
@@ -828,7 +828,7 @@ actor CodexClient {
         for entry in response["data"].array {
             guard case .array = entry["skills"] else { throw CodexAgentError.invalidResponse }
             if !entry["errors"].array.isEmpty {
-                throw CodexAgentError.turnFailed("Some skills could not be read. Check their SKILL.md files and refresh skills.")
+                throw CodexAgentError.localRequestFailed("Some skills could not be read. Check their SKILL.md files and refresh skills.")
             }
             for value in entry["skills"].array {
                 guard let name = value["name"].string, let path = value["path"].string,
@@ -862,7 +862,7 @@ actor CodexClient {
             for skill in skills {
                 guard skill.enabled, FileManager.default.isReadableFile(atPath: skill.path),
                       available.contains(where: { $0.path == skill.path && $0.name == skill.name && $0.enabled }) else {
-                    throw CodexAgentError.turnFailed("Selected skill is unavailable. Remove it or select it again.")
+                    throw CodexAgentError.localRequestFailed("Selected skill is unavailable. Remove it or select it again.")
                 }
             }
         }
@@ -1249,7 +1249,7 @@ actor CodexClient {
         defer { retiringResourcePermissions = false }
         guard let token = epoch else {
             await closing?.task.value
-            guard resourceAuthorityEpoch == nil else { throw CodexAgentError.turnFailed(Self.permissionCleanupMessage) }
+            guard resourceAuthorityEpoch == nil else { throw CodexAgentError.localRequestFailed(Self.permissionCleanupMessage) }
             return
         }
         do {
@@ -1272,7 +1272,7 @@ actor CodexClient {
                     let remaining = try await rpc("thread/backgroundTerminals/list", .object(["threadId": .string(thread), "limit": .integer(100)]), seconds: 5)
                     guard epoch == token, case .array = remaining["data"] else { throw CodexAgentError.invalidResponse }
                     if remaining["data"].array.isEmpty, remaining["nextCursor"] == .null { break }
-                    guard ContinuousClock.now < deadline else { throw CodexAgentError.turnFailed("Command cleanup is unconfirmed.") }
+                    guard ContinuousClock.now < deadline else { throw CodexAgentError.localRequestFailed("Command cleanup is unconfirmed.") }
                     try await Task.sleep(for: .milliseconds(25))
                 }
             }
@@ -1281,13 +1281,13 @@ actor CodexClient {
             resourceAuthorityThreads.removeAll()
         } catch {
             await close()
-            throw CodexAgentError.turnFailed(Self.permissionCleanupMessage)
+            throw CodexAgentError.localRequestFailed(Self.permissionCleanupMessage)
         }
     }
 
     private func checkResourceAuthority() throws {
         if let resourceAuthorityEpoch, resourceAuthorityEpoch != epoch {
-            throw CodexAgentError.turnFailed(Self.permissionCleanupMessage)
+            throw CodexAgentError.localRequestFailed(Self.permissionCleanupMessage)
         }
     }
 
@@ -1315,18 +1315,18 @@ actor CodexClient {
     }
 
     func logout() async throws {
-        guard active == nil else { throw CodexAgentError.turnFailed("Stop the current turn before signing out.") }
+        guard active == nil else { throw CodexAgentError.localRequestFailed("Stop the current turn before signing out.") }
         try await connect()
         _ = try await rpc("account/logout", .null)
         invalidatePreparation()
     }
 
     func login() async throws -> URL {
-        guard active == nil else { throw CodexAgentError.turnFailed("Stop the current turn before signing in.") }
+        guard active == nil else { throw CodexAgentError.localRequestFailed("Stop the current turn before signing in.") }
         try await connect()
         let response = try await rpc("account/login/start", .object(["type": .string("chatgpt")]))
         guard let text = response["authUrl"].string, let url = URL(string: text), url.scheme == "https" else {
-            throw CodexAgentError.turnFailed("Codex could not open a supported sign-in URL.")
+            throw CodexAgentError.localRequestFailed("Codex could not open a supported sign-in URL.")
         }
         return url
     }

@@ -82,7 +82,7 @@ enum CompactWingMotion {
         ]).width + 4
         // The physical camera remains fixed: both shoulders share one bounded
         // width, including short audio cues and longer event summaries.
-        return min(148, max(84, ceil(max(title, detail))))
+        return min(148, max(84, ceil(max(title + (cue.severity == .failure ? 18 : 0), detail))))
     }
 
     static func shape(reduceMotion: Bool, opening: Bool = false) -> Animation? {
@@ -111,10 +111,7 @@ struct CompactLeadingWing: View {
                 IslandBrandMark(controller.state.snapshot, activity: motion.activity, cue: motion.cue, active: motion.expanded)
                     .frame(width: CompactWingMotion.liveWidth, height: 20)
             }
-            if let cue = motion.cue {
-                Text(cue.title).font(SignatureTypography.font(size: 12, weight: .medium))
-                    .lineLimit(1).truncationMode(.tail)
-            }
+            if let cue = motion.cue { IslandCueTitle(cue: cue) }
         }
         // Live glyphs reveal through the shell's width clip. Applying another
         // delayed opacity animation to retained TimelineViews can leave their

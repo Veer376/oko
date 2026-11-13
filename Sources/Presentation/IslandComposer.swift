@@ -24,9 +24,8 @@ struct IslandComposer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let error = composer.error {
-                Text(error).font(SignatureTypography.font(size: 11.5))
-                    .foregroundStyle(Color(nsColor: IslandDesignTokens.signatureFailure))
-                    .textSelection(.enabled).padding(.horizontal, 6)
+                SignatureIssueRow { Text(error).textSelection(.enabled) }
+                    .font(SignatureTypography.font(size: 11.5)).padding(.horizontal, 6)
             } else if !composer.attachments.isEmpty || !composer.skills.isEmpty || composer.context != nil || composer.isPreparing {
                 Text(composer.isPreparing ? "Preparing context…" : "Context attached · /panel to review")
                     .font(SignatureTypography.font(size: 11.5)).foregroundStyle(.secondary).padding(.horizontal, 6)

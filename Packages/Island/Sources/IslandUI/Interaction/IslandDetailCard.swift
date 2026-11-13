@@ -13,6 +13,7 @@ struct IslandDetailContent: Equatable {
     let greeting: String?
     let status: String?
     let failure: String?
+    let warning: String?
 
     init(_ snapshot: IslandActivitySnapshot) {
         messages = snapshot.messages
@@ -33,11 +34,12 @@ struct IslandDetailContent: Equatable {
         work = !snapshot.isVoiceDraft && promptID == nil && snapshot.phase.isActive ? snapshot.work.last : nil
         greeting = messages.isEmpty && promptID == nil && !snapshot.phase.isActive ? snapshot.greeting : nil
         status = snapshot.phase == .stopping ? "Stopping…" : snapshot.inputStatus
-        let cause = snapshot.phase == .failed ? snapshot.detail : snapshot.speechFailure ?? snapshot.speechNote
+        let cause = snapshot.phase == .failed ? snapshot.detail : snapshot.speechFailure
         let rows = messages
         failure = cause.flatMap { value in
-            value.isEmpty || rows.contains(where: { $0.kind == .notice && $0.text == value }) ? nil : value
+            value.isEmpty || rows.contains(where: { $0.kind == .failure && $0.text == value }) ? nil : value
         }
+        warning = cause == nil ? snapshot.speechNote : nil
     }
 }
 
@@ -146,6 +148,9 @@ struct IslandDetailCard: View {
                     case .notice:
                         Text(message.text).foregroundStyle(IslandNotchStyle.secondary)
                             .textSelection(.enabled).padding(.horizontal, 4)
+                    case .failure:
+                        SignatureIssueRow { Text(message.text).textSelection(.enabled) }
+                            .padding(.horizontal, 4)
                     }
                 }.padding(.top, index == 0 ? 0 : message.kind == .user ? 26 : 14)
                     .id(message.id).accessibilityIdentifier("island.message." + message.id)
@@ -168,7 +173,13 @@ struct IslandDetailCard: View {
                     .padding(.horizontal, 4).padding(.top, 16).accessibilityIdentifier("island.current-action")
             }
             if let status = content.status { Text(status).foregroundStyle(IslandNotchStyle.secondary).padding(.horizontal, 4).padding(.top, 12) }
-            if let failure = content.failure { Text(failure).foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled).padding(.horizontal, 4).padding(.top, 12) }
+            if let failure = content.failure {
+                SignatureIssueRow { Text(failure).textSelection(.enabled) }
+                    .padding(.horizontal, 4).padding(.top, 12).accessibilityIdentifier("island.failure")
+            } else if let warning = content.warning {
+                SignatureIssueRow(warning: true) { Text(warning).textSelection(.enabled) }
+                    .padding(.horizontal, 4).padding(.top, 12)
+            }
             if let greeting = content.greeting {
                 Text(greeting).font(SignatureTypography.font(size: 19, weight: .medium)).padding(.horizontal, 6).padding(.top, 24).padding(.bottom, 16)
             }

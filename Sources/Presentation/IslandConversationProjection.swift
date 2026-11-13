@@ -27,7 +27,7 @@ struct IslandConversationProjection {
                 return .init(id: item.id, kind: .assistant, text: item.text, canSpeak: item.status == "completed")
             case .notice:
                 guard !item.text.isEmpty else { return nil }
-                return .init(id: item.id, kind: .notice, text: item.text)
+                return .init(id: item.id, kind: item.status == "failed" ? .failure : .notice, text: item.text)
             case .commentary, .tool: return nil
             }
         }

@@ -1034,7 +1034,10 @@ final class CodexClientTests: XCTestCase {
         var config = settings(); config.expectedVersion = "0.157.01"
         let client = CodexClient(settings: config)
         do { _ = try await client.configuration(); XCTFail("Expected a version failure") }
-        catch { guard case .turnFailed = error as? CodexAgentError else { return XCTFail("Unexpected error: \(error)") } }
+        catch {
+            guard case .localRequestFailed = error as? CodexAgentError else { return XCTFail("Unexpected error: \(error)") }
+            XCTAssertFalse((error as? CodexAgentError)?.userMessage.hasPrefix("Codex failed:") ?? true)
+        }
         await client.close()
     }
 
