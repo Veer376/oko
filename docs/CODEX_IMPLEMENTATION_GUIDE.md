@@ -12,7 +12,7 @@ Current source walkthrough, 27 October 2026. This explains existing behavior; th
 | `Sources/Agent/CodexClient.swift` | Connection readiness, requests, events, preparation, turns, steering and server tool requests | Actor isolation does not remove ordering checks across `await`. |
 | `Sources/Agent/CodexTransport.swift` | Child process, pipes, framing and cleanup | Blocking process I/O stays off the main actor and cooperative executor. |
 | `Sources/Agent/CodexProtocol.swift` | Wire decoding, JSON values, frame limits and app errors | Pipe reads can contain partial UTF-8 or several JSON lines. |
-| `Sources/Agent/CodexRuntime.swift` | Executable/configuration, provider routing, catalogs and conversation identity | Codex remains the harness when a proxy or Ollama supplies the model. |
+| `Sources/Agent/CodexRuntime.swift` | Executable/configuration, native model catalog and conversation identity | Codex runs with the user's ChatGPT sign-in. |
 | `Sources/Agent/CodexConversationContent.swift` | Attachments and native skill input values | Skill selection sends identity/path, not a client-generated replacement workflow. |
 | `Sources/Agent/CodexConversationIndex.swift` | App chat metadata | Codex owns full history; Oko's index is not another transcript database. |
 | `Sources/Agent/CodexTimelineReducer.swift` | Structured live/history projection | Activity, reasoning, tool calls and answer text are different item types. |

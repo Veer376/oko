@@ -115,8 +115,7 @@ extension SlashCommand {
     }
     var notchDetail: String {
         switch self {
-        case .conversation: detail
-        case .modelChoice: source ?? ""
+        case .conversation, .modelChoice: detail
         case .thinkingChoice, .notice: ""
         case .skill(let skill): skill.description
         default: "/" + rawValue

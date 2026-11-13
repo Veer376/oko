@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|live-groq|local-stt|local-phonon) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|live-groq|local-stt|local-phonon]" >&2; exit 2 ;;
+  automated|all|native-mic|native-speech|local-stt|local-phonon) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|local-stt|local-phonon]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -31,16 +31,11 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == live-groq || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
+if [[ "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject the opt-in flag and optional test model directory into a
-  # temporary .xctestrun. Never inject API secrets.
+  # temporary .xctestrun.
   case "$mode" in
-    live-groq)
-      flag=COMPANION_RUN_LIVE_GROQ_TEST
-      suite=GroqLiveTests
-      echo "Opt-in Groq inference test with the selected connection; credentials stay in Keychain/in memory."
-      ;;
     local-stt)
       flag=COMPANION_RUN_LOCAL_STT_TEST
       suite=ParakeetTranscriberTests
@@ -63,17 +58,7 @@ if [[ "$mode" == live-groq || "$mode" == native-speech || "$mode" == native-mic 
       ;;
   esac
 
-  signing=(CODE_SIGNING_ALLOWED=NO)
-  if [[ "$mode" == live-groq ]]; then
-    # The existing app identity must be trusted by Keychain. No ACL is changed;
-    # tests fail without prompting if that identity cannot read the saved key.
-    team="$(xcodebuild -project Oko.xcodeproj -scheme Oko \
-      -configuration Debug -showBuildSettings -json CODE_SIGNING_ALLOWED=NO | \
-      python3 -c 'import json,sys; print(next(row["buildSettings"].get("DEVELOPMENT_TEAM", "") for row in json.load(sys.stdin) if row["target"] == "Oko"))')"
-    [[ -n "$team" ]] || { echo "Configure the app development team before signed live Groq tests." >&2; exit 1; }
-    signing=(CODE_SIGNING_ALLOWED=YES 'CODE_SIGN_IDENTITY=Apple Development' "DEVELOPMENT_TEAM=$team")
-  fi
-  xcodebuild build-for-testing "${options[@]}" "${signing[@]}"
+  xcodebuild build-for-testing "${options[@]}" CODE_SIGNING_ALLOWED=NO
   products="$derived/Build/Products"
   original=$(find "$products" -maxdepth 1 -name 'Oko*.xctestrun' -print -quit)
   [[ -n "$original" ]] || { echo "Xcode did not generate an .xctestrun plan." >&2; exit 1; }
@@ -100,9 +85,6 @@ with open(destination, "wb") as handle:
 PY
   selector="OkoTests/$suite"
   timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120)
-  if [[ "$mode" == live-groq ]]; then
-    timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 90 -maximum-test-execution-time-allowance 90)
-  fi
   xcodebuild test-without-building \
     -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
     -parallel-testing-enabled NO \
@@ -111,7 +93,7 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
-    for suite in NotchOnboardingTests VoiceModelInstallerTests GroqResponsesBridgeTests APIConnectionIntegrationTests APIConnectionTests APIResponsesRuntimeTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests AgentInstructionTests IslandIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseNativeConfigurationTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests VoiceModelsTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests ParakeetTranscriberTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests PhononSpeechProviderTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests PCM16LittleEndianTests SpeechPlaybackGainTests; do
+    for suite in NotchOnboardingTests VoiceModelInstallerTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests AgentInstructionTests IslandIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseNativeConfigurationTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexClientTests CodexProtocolTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests VoiceModelsTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests ParakeetTranscriberTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests PhononSpeechProviderTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests PCM16LittleEndianTests SpeechPlaybackGainTests; do
       selectors+=("-only-testing:OkoTests/$suite")
     done
   fi

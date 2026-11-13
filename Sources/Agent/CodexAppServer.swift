@@ -443,27 +443,11 @@ final class CodexAgentCoordinator {
         return pending
     }
 
-    /// Validate the accepted executor before the composer transfers attachment ownership.
-    func canAcceptSubmission() -> Bool {
-        guard settings.apiSelection != nil else { return true }
-        do {
-            guard let snapshot = settings.apiSnapshot else { throw APIConnectionError.unavailable }
-            try snapshot.validate()
-            return true
-        } catch {
-            display.error = (error as? APIConnectionError)?.localizedDescription ?? APIConnectionError.unavailable.localizedDescription
-            display.phase = .failed; flushTimeline(); return false
-        }
-    }
-
     @discardableResult func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil,
                 attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
                 additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
                 origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init(),
                 instructions: ResponseStyleContext = .init()) -> UUID? {
-        guard canAcceptSubmission() else {
-            scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
-        }
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
@@ -487,7 +471,7 @@ final class CodexAgentCoordinator {
             if records[index].preview.isEmpty { records[index].preview = String((text.isEmpty ? "Attachments" : text).prefix(100)) }
             records[index].updatedAt = Date(); persist()
         }
-        if let ctx { diagnostics?.content(settings.apiSnapshot?.redactor.redact(text) ?? text, kind: .prompt, context: ctx) }
+        if let ctx { diagnostics?.content(text, kind: .prompt, context: ctx) }
         diagnostics?.emit("submissionAccepted", subsystem: .codex, context: ctx,
                                     details: .init(outcome: .started, queueCount: queued.count))
         if task != nil || display.phase == .stopping || !queued.isEmpty {
@@ -586,7 +570,7 @@ final class CodexAgentCoordinator {
                 guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
                 preparingScene = nil
                 diagnostics?.emit("contextReady", subsystem: .codex, context: context,
-                                  details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
+                                  details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
                 display.sceneSummary = evidence?.summary
                 if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
                     timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
@@ -613,7 +597,7 @@ final class CodexAgentCoordinator {
                     firstTokenGeneration = current
                     submission.trace?.event(.codexFirstToken)
                     diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                                      details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
+                                      details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
                 }
                 display.phase = wasStopping ? .interrupted : .completed; task = nil
                 for input in pendingSteers { preserveUnconfirmed(input) }; pendingSteers.removeAll()
@@ -643,7 +627,7 @@ final class CodexAgentCoordinator {
                 var terminal = display
                 terminal.phase = stopped ? .interrupted : .failed
                 terminal.activity = nil
-                terminal.error = stopped ? nil : ((error as? CodexAgentError)?.userMessage ?? (error as? APIConnectionError)?.localizedDescription ?? CodexAgentError.launchFailed.userMessage)
+                terminal.error = stopped ? nil : ((error as? CodexAgentError)?.userMessage ?? CodexAgentError.launchFailed.userMessage)
                 display = terminal
                 endTurn(submissionID: submission.id, status: stopped ? "interrupted" : "failed")
                 if !stopped {
@@ -686,7 +670,7 @@ final class CodexAgentCoordinator {
         if let first {
             firstTimelineAnswerSubmission = first
             diagnostics?.emit("firstTimelineAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
+                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
         }
     }
 
@@ -1023,7 +1007,7 @@ final class CodexAgentCoordinator {
         if isFirst {
             flushDeltas()
             diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort)))
+                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
             return
         }
         guard renderTask == nil else { return }
@@ -1132,50 +1116,29 @@ final class CodexAgentCoordinator {
         persist(); display = CodexAgentDisplay(); timeline = CodexTimelineSnapshot(); historyLoaded = false; flushTimeline()
     }
     /// Model selection changes the executor for the next turn, not chat identity.
-    @discardableResult func selectModel(_ localModel: String?, openAIModel: String? = nil, effort: CodexReasoningEffort? = nil, apiSnapshot: APIConnectionSnapshot? = nil, thinking: CodexThinkingSelection? = nil) -> Bool {
+    @discardableResult func selectModel(_ model: String, effort: CodexReasoningEffort) -> Bool {
         guard canNavigate else { return false }
-        var next = settings
-        next.select(localModel)
-        next.apiSnapshot = apiSnapshot; next.apiThinking = thinking
-        if let openAIModel { next.openAIModel = openAIModel }
-        if let effort, next.isOpenAI { next.effort = effort }
-        if let value = next.apiReasoningEffort { next.effort = value }
-        guard settings.selection != next.selection || settings.openAIModel != next.openAIModel || settings.effort != next.effort || settings.apiSnapshot != next.apiSnapshot || settings.apiThinking != next.apiThinking else { return true }
+        guard settings.openAIModel != model || settings.effort != effort else { return true }
         retireWorker()
-        settings = next
+        settings.openAIModel = model; settings.effort = effort
         display = .init(); display.threadID = conversation.threadID
         persist(); flushTimeline()
         return true
     }
 
-    /// Reuse a native worker's connection. Other providers get a short-lived
-    /// native discovery client; its catalog must never be their generated list.
     func listOpenAIModels(refresh: Bool = true) async throws -> [CodexModel] {
         let token = generation
         await retiring?.value
         try Task.checkCancellation()
         guard generation == token else { throw CodexAgentError.interrupted }
-        if settings.isOpenAI {
-            let connection = worker ?? makeCurrentWorker(); worker = connection
-            let models = try await connection.listModels(refresh: refresh)
-            try Task.checkCancellation()
-            guard generation == token else { throw CodexAgentError.interrupted }
-            // Catalog policy is captured at worker startup. Keep accepted turns
-            // immutable; an idle refresh retires through the existing cleanup owner.
-            if refresh, task == nil { retireWorker() }
-            return models
-        }
-        var native = settings; native.select(nil)
-        let client = CodexClient(settings: native)
-        return try await withTaskCancellationHandler {
-            do {
-                let models = try await client.listModels(refresh: refresh)
-                await client.close()
-                try Task.checkCancellation()
-                guard generation == token else { throw CodexAgentError.interrupted }
-                return models
-            } catch { await client.close(); throw error }
-        } onCancel: { Task { await client.close() } }
+        let connection = worker ?? makeCurrentWorker(); worker = connection
+        let models = try await connection.listModels(refresh: refresh)
+        try Task.checkCancellation()
+        guard generation == token else { throw CodexAgentError.interrupted }
+        // Catalog policy is captured at worker startup. Keep accepted turns
+        // immutable; an idle refresh retires through the existing cleanup owner.
+        if refresh, task == nil { retireWorker() }
+        return models
     }
     func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
     func reconnectComputerUse() async throws -> String {

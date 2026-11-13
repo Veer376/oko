@@ -259,7 +259,7 @@ final class SpeechCoordinator {
         firstAudioTimer?.cancel()
         firstAudioTimer = nil
         if player == nil {
-            // Missing credentials or empty responses must not start an audio engine.
+            // Create the audio engine only after the worker delivers PCM.
             player = makePlayer(
                 playbackGain,
                 { [weak self] active in

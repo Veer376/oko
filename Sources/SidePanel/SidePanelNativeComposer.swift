@@ -18,7 +18,6 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
     var title: String {
         switch self { case .conversation(let chat): chat.preview.isEmpty ? "New conversation" : chat.preview; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; default: "/" + rawValue }
     }
-    var source: String? { if case .modelChoice(let choice) = self { choice.source } else { nil } }
     var isSelected: Bool {
         switch self { case .modelChoice(let choice): choice.selected; case .thinkingChoice(let choice): choice.selected; default: false }
     }
@@ -35,7 +34,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         case .model: "Choose the model for the next turn"
         case .thinking: "Choose a supported reasoning level"
         case .refreshSkills: "Refresh available skills"
-        case .refreshModels: "Refresh Codex and Ollama models"
+        case .refreshModels: "Refresh Codex models"
         case .modelChoice(let choice): choice.available ? "" : "Unavailable"
         case .thinkingChoice, .notice: ""
         case .skill(let skill): skill.description + " · " + skill.path
@@ -79,7 +78,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
             return choices.isEmpty ? [.notice("No matching conversations")] : choices
         }
         if parts.first == "/model" {
-            let choices = models.filter { filter.isEmpty || ($0.name + " " + $0.source).lowercased().contains(filter) }.map(Self.modelChoice)
+            let choices = models.filter { filter.isEmpty || $0.name.lowercased().contains(filter) || $0.selection.lowercased().contains(filter) }.map(Self.modelChoice)
             return choices.isEmpty ? [.notice("No matching models. Refresh models in Settings.")] : choices
         }
         if parts.first == "/thinking" {

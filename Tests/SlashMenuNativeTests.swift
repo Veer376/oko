@@ -152,8 +152,8 @@ final class SlashMenuNativeTests: XCTestCase {
     }
 
     func testModelAndThinkingIdentityFilteringAndInlineTokens() throws {
-        let a = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "same")), name: "Shared model", source: "Work API")
-        let b = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "same")), name: "Shared model", source: "Personal API")
+        let a = SidePanelModelChoice(selection: "fixture-work", name: "Shared model")
+        let b = SidePanelModelChoice(selection: "fixture-personal", name: "Shared model")
         XCTAssertNotEqual(a.id, b.id)
         XCTAssertEqual(SlashCommand.matching("/model work", models: [a, b]), [.modelChoice(a)])
         XCTAssertEqual(SlashCommand.matching("/model", models: [a, b]).count, 2)
@@ -172,10 +172,10 @@ final class SlashMenuNativeTests: XCTestCase {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
-        let model = SidePanelModelChoice(selection: .external(APIConnection.selection(UUID(), model: "fixture")), name: "Fixture model", source: "Work API", selected: true)
-        let thinking = SidePanelThinkingChoice(selection: .providerDefault, selected: true)
-        presentation.updateModelChoices([model], thinking: [thinking], source: "Work API", canSelect: true)
-        var selectedModels: [CodexModelSelection] = [], levels: [CodexThinkingSelection] = [], sends = 0
+        let model = SidePanelModelChoice(selection: "fixture-work", name: "Fixture model", selected: true)
+        let thinking = SidePanelThinkingChoice(selection: .medium, selected: true)
+        presentation.updateModelChoices([model], thinking: [thinking], canSelect: true)
+        var selectedModels: [String] = [], levels: [CodexReasoningEffort] = [], sends = 0
         let actions = SidePanelActions(onSend: { sends += 1 }, onSelectModel: { selectedModels.append($0); return true }, onSelectThinking: { levels.append($0); return true })
         let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 700), styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
         let host = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation, actions: actions, onClose: {}))
@@ -188,8 +188,8 @@ final class SlashMenuNativeTests: XCTestCase {
         XCTAssertEqual(selectedModels, [model.selection]); XCTAssertEqual(composer.text, "Review हिन्दी  and keep this")
         input.insertText("/thinking", replacementRange: NSRange(location: 0, length: (input.string as NSString).length)); await settle(host)
         input.keyDown(with: try command(48, in: window)); await settle(host)
-        XCTAssertEqual(levels, [.providerDefault]); XCTAssertTrue(composer.text.isEmpty)
-        presentation.updateModelChoices([model], thinking: [thinking], source: "Work API", canSelect: false)
+        XCTAssertEqual(levels, [.medium]); XCTAssertTrue(composer.text.isEmpty)
+        presentation.updateModelChoices([model], thinking: [thinking], canSelect: false)
         input.insertText("/model work", replacementRange: NSRange(location: NSNotFound, length: 0)); await settle(host)
         input.keyDown(with: try command(36, in: window)); await settle(host)
         XCTAssertEqual(selectedModels.count, 1); XCTAssertEqual(sends, 0); XCTAssertEqual(composer.text, "/model work")
@@ -204,9 +204,9 @@ final class SlashMenuNativeTests: XCTestCase {
                 for command in ["/model", "/thinking"] {
                     let composer = ComposerModel(), presentation = SidePanelPresentation()
                     composer.text = command; presentation.visible = true
-                    let a = SidePanelModelChoice(selection: .openAI("fixture"), name: "Fixture model", source: "Codex", selected: true)
-                    let b = SidePanelModelChoice(selection: .external("fixture"), name: "Fixture model", source: "Work API")
-                    presentation.updateModelChoices([a, b], thinking: [.init(selection: .providerDefault), .init(selection: .effort(.low), selected: true), .init(selection: .effort(.high))], source: "Work API", canSelect: true)
+                    let a = SidePanelModelChoice(selection: "fixture-a", name: "Fixture model A", selected: true)
+                    let b = SidePanelModelChoice(selection: "fixture-b", name: "Fixture model B")
+                    presentation.updateModelChoices([a, b], thinking: [.init(selection: .medium), .init(selection: .low, selected: true), .init(selection: .high)], canSelect: true)
                     let view = SidePanelView(composer: composer, presentation: presentation, actions: .init(), onClose: {})
                         .environment(\.colorScheme, dark ? .dark : .light).frame(width: CGFloat(width), height: 650)
                         .background(Color(nsColor: .windowBackgroundColor))

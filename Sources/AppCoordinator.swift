@@ -34,106 +34,39 @@ final class AppCoordinator: NSObject, ObservableObject {
             if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
         })
     }
-    @Published private(set) var selectedCodexModel = AppCoordinator.preferences.string(forKey: "Codex.localModel")
     @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model
     @Published private(set) var selectedReasoningEffort = AppCoordinator.savedReasoning(
         for: AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model) ?? .low
     @Published private(set) var openAICodexModels: [CodexModel] = []
-    @Published private(set) var localCodexModels: [OllamaLocalModel] = []
     @Published private(set) var modelCatalogMessage: String?
-    @Published private(set) var localModelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
     var canSelectCodexModel: Bool { canChangePanelConversation && !loadingModelCatalog && !isQuitting }
-    let apiConnections: APIConnectionStore
-    private static func makeAPIConnections() -> APIConnectionStore {
-        APIConnectionStore(url: isTestHost ? FileManager.default.temporaryDirectory.appendingPathComponent("APIRegistryFixture-" + UUID().uuidString + ".json") : nil)
-    }
-    @Published private(set) var apiConfigurationPending = false
-    var selectedAPIModel: APIModel? {
-        guard let value = selectedCodexModel, let (id, model) = APIConnection.parseSelection(value) else { return nil }
-        return apiConnections.connections.first { $0.id == id }?.models.first { $0.id == model }
-    }
-    func apiConfigurationChanged() {
-        objectWillChange.send()
-        defer { publishModelChoices() }
-        guard let selection = selectedCodexModel, APIConnection.parseSelection(selection) != nil else { return }
-        guard agent.canNavigate else { apiConfigurationPending = true; return }
-        let snapshot = try? apiConnections.snapshot(selection: selection)
-        _ = agent.selectModel(selection, apiSnapshot: snapshot, thinking: savedAPIThinking(selection))
-        apiConfigurationPending = false
-    }
-    var codexModelSelection: CodexModelSelection {
-        selectedCodexModel.map(CodexModelSelection.external) ?? .openAI(selectedOpenAIModel)
-    }
     var codexReasoningOptions: [CodexReasoningEffort] {
         openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
     }
-    var codexModelLabel: String {
-        if let selectedCodexModel, let (id, model) = APIConnection.parseSelection(selectedCodexModel) {
-            let connection = apiConnections.connections.first { $0.id == id }
-            let available = connection?.enabled == true && selectedAPIModel?.enabled == true && apiConnections.error == nil
-            return (selectedAPIModel?.title ?? model) + " · " + (connection?.sourceLabel ?? "API connection") + (available ? "" : " · Unavailable")
-        }
-        if let selectedCodexModel { return selectedCodexModel.hasPrefix("cliproxyapi:") ? "Previous API connection · Configure in Developer" : selectedCodexModel }
-        let model = openAICodexModels.first { $0.id == selectedOpenAIModel }?.name ?? selectedOpenAIModel
-        return model + " · Codex · " + selectedReasoningEffort.title
-    }
-
-    private func savedAPIThinking(_ selection: String) -> CodexThinkingSelection? {
-        (AppCoordinator.preferences.dictionary(forKey: "Codex.apiThinking")?[selection] as? String).map(CodexThinkingSelection.init(rawValue:))
-    }
-    var currentThinkingSelection: CodexThinkingSelection {
-        if let selectedCodexModel {
-            if APIConnection.parseSelection(selectedCodexModel) != nil {
-                return savedAPIThinking(selectedCodexModel) ?? selectedAPIModel?.defaultReasoning.map { .effort(.init(rawValue: $0)) } ?? .providerDefault
-            }
-            return .effort(.none)
-        }
-        return .effort(selectedReasoningEffort)
-    }
     var thinkingChoices: [SidePanelThinkingChoice] {
-        let choices: [CodexThinkingSelection]
-        if let selectedCodexModel, APIConnection.parseSelection(selectedCodexModel) != nil {
-            choices = [.providerDefault] + (selectedAPIModel?.reasoningLevels ?? []).map { .effort(.init(rawValue: $0)) }
-        } else if selectedCodexModel != nil { choices = [.effort(.none)] }
-        else { choices = codexReasoningOptions.map(CodexThinkingSelection.effort) }
-        return choices.map { .init(selection: $0, selected: $0 == currentThinkingSelection) }
+        codexReasoningOptions.map { .init(selection: $0, selected: $0 == selectedReasoningEffort) }
     }
     var modelChoices: [SidePanelModelChoice] {
-        var result = openAICodexModels.map { SidePanelModelChoice(selection: .openAI($0.id), name: $0.name, source: "Codex", selected: codexModelSelection == .openAI($0.id)) }
-        result += localCodexModels.map { .init(selection: .external($0.name), name: $0.name, source: "Ollama", available: $0.supportsTools, selected: codexModelSelection == .external($0.name)) }
-        for connection in apiConnections.connections where connection.enabled {
-            result += connection.models.filter(\.enabled).map { model in
-                let selection = CodexModelSelection.external(APIConnection.selection(connection.id, model: model.id))
-                return .init(selection: selection, name: model.title, source: connection.sourceLabel, selected: selection == codexModelSelection)
-            }
+        var models = openAICodexModels.map { SidePanelModelChoice(selection: $0.id, name: $0.name, selected: $0.id == selectedOpenAIModel) }
+        if !models.contains(where: \.selected) {
+            models.append(.init(selection: selectedOpenAIModel, name: selectedOpenAIModel, available: false, selected: true))
         }
-        if !result.contains(where: { $0.selection == codexModelSelection }) {
-            result.append(.init(selection: codexModelSelection, name: codexModelLabel, source: "Unavailable", available: false, selected: true))
-        }
-        return result
+        return models
     }
-    @discardableResult func selectComposerModel(_ value: CodexModelSelection) -> Bool {
-        guard canSelectCodexModel, modelChoices.contains(where: { $0.selection == value && $0.available }) else { return false }
-        switch value { case .openAI(let id): selectOpenAIModel(id); case .external(let id): selectCodexModel(id) }
-        return codexModelSelection == value
+    @discardableResult func selectComposerModel(_ value: String) -> Bool {
+        guard canSelectCodexModel, openAICodexModels.contains(where: { $0.id == value }) else { return false }
+        selectOpenAIModel(value)
+        return selectedOpenAIModel == value
     }
-    @discardableResult func selectThinking(_ value: CodexThinkingSelection) -> Bool {
-        guard canSelectCodexModel, thinkingChoices.contains(where: { $0.selection == value }) else { return false }
-        if let selectedCodexModel, APIConnection.parseSelection(selectedCodexModel) != nil {
-            guard let snapshot = try? apiConnections.snapshot(selection: selectedCodexModel),
-                  agent.selectModel(selectedCodexModel, apiSnapshot: snapshot, thinking: value) else { return false }
-            var values = AppCoordinator.preferences.dictionary(forKey: "Codex.apiThinking") ?? [:]
-            values[selectedCodexModel] = value.rawValue
-            AppCoordinator.preferences.set(values, forKey: "Codex.apiThinking")
-            objectWillChange.send(); refreshOverlay()
-        } else if selectedCodexModel == nil, let effort = value.effort { selectReasoningEffort(effort) }
-        return currentThinkingSelection == value
+    @discardableResult func selectThinking(_ value: CodexReasoningEffort) -> Bool {
+        guard canSelectCodexModel, codexReasoningOptions.contains(value) else { return false }
+        selectReasoningEffort(value)
+        return selectedReasoningEffort == value
     }
     private func publishModelChoices() {
-        panelPresentation.updateModelChoices(modelChoices, thinking: thinkingChoices,
-            source: modelChoices.first(where: \.selected)?.source ?? "", canSelect: canSelectCodexModel)
+        panelPresentation.updateModelChoices(modelChoices, thinking: thinkingChoices, canSelect: canSelectCodexModel)
     }
 
     private static func savedReasoning(for model: String) -> CodexReasoningEffort? {
@@ -146,74 +79,41 @@ final class AppCoordinator: NSObject, ObservableObject {
         AppCoordinator.preferences.set(values, forKey: "Codex.reasoningEfforts")
     }
 
-    func refreshLocalCodexModels() {
+    func refreshCodexModels() {
         guard modelCatalogTask == nil, !isQuitting else { return }
         loadingModelCatalog = true
         modelCatalogTask = Task { [weak self] in
             guard let self else { return }
             defer { loadingModelCatalog = false; modelCatalogTask = nil; publishModelChoices() }
-            async let native = agent.listOpenAIModels()
-            async let local = OllamaLocalCatalog.discover()
             do {
-                let models = try await native
+                let models = try await agent.listOpenAIModels()
                 guard !Task.isCancelled, !isQuitting else { return }
                 openAICodexModels = models.filter { !$0.hidden }
                 modelCatalogMessage = openAICodexModels.isEmpty ? "Codex returned no models for the picker." : nil
-                if selectedCodexModel == nil, !openAICodexModels.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) {
+                if !openAICodexModels.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) {
                     modelCatalogMessage = "Selected Codex model or reasoning level is unavailable. Choose an advertised option."
                 }
             } catch {
                 guard !Task.isCancelled, !isQuitting else { return }
                 modelCatalogMessage = "Could not refresh Codex models. " + ((error as? CodexAgentError)?.userMessage ?? "Try refreshing again.")
             }
-            do {
-                let models = try await local
-                guard !Task.isCancelled, !isQuitting else { return }
-                localCodexModels = models
-                localModelCatalogMessage = models.isEmpty ? "No local Ollama models installed." : nil
-                if let selectedCodexModel, APIConnection.parseSelection(selectedCodexModel) == nil, !selectedCodexModel.hasPrefix("cliproxyapi:"), !models.contains(where: { $0.name == selectedCodexModel }) {
-                    localModelCatalogMessage = "Selected model is unavailable locally. Choose another model."
-                }
-            } catch {
-                guard !Task.isCancelled, !isQuitting else { return }
-                localCodexModels = []
-                localModelCatalogMessage = "Cannot reach local Ollama at 127.0.0.1:11434. Start Ollama, then refresh."
-            }
         }
-    }
-
-    func selectCodexModel(_ name: String?) {
-        guard canSelectCodexModel else { return }
-        let snapshot: APIConnectionSnapshot?
-        if let name, APIConnection.parseSelection(name) != nil {
-            guard let value = try? apiConnections.snapshot(selection: name) else { return }
-            snapshot = value
-        } else {
-            guard name == nil || localCodexModels.contains(where: { $0.name == name && $0.supportsTools }) else { return }
-            snapshot = nil
-        }
-        guard agent.selectModel(name, openAIModel: selectedOpenAIModel, effort: name == nil ? selectedReasoningEffort : nil, apiSnapshot: snapshot, thinking: name.flatMap(savedAPIThinking)) else { return }
-        selectedCodexModel = name
-        AppCoordinator.preferences.set(name, forKey: "Codex.localModel")
-        conversationTraceID = UUID(); activeTrace = nil
-        publishModelChoices()
     }
 
     func selectOpenAIModel(_ id: String) {
         guard canSelectCodexModel, let model = openAICodexModels.first(where: { $0.id == id }) else { return }
         let effort = model.preferredEffort(AppCoordinator.savedReasoning(for: id))
-        guard agent.selectModel(nil, openAIModel: id, effort: effort) else { return }
-        selectedCodexModel = nil; selectedOpenAIModel = id; selectedReasoningEffort = effort
-        AppCoordinator.preferences.removeObject(forKey: "Codex.localModel")
+        guard agent.selectModel(id, effort: effort) else { return }
+        selectedOpenAIModel = id; selectedReasoningEffort = effort
         AppCoordinator.preferences.set(id, forKey: "Codex.openAIModel"); saveReasoning()
         modelCatalogMessage = nil; conversationTraceID = UUID(); activeTrace = nil
         agent.prepare(); publishModelChoices()
     }
 
     func selectReasoningEffort(_ effort: CodexReasoningEffort) {
-        guard canSelectCodexModel, selectedCodexModel == nil, codexReasoningOptions.contains(effort),
+        guard canSelectCodexModel, codexReasoningOptions.contains(effort),
               selectedReasoningEffort != effort,
-              agent.selectModel(nil, openAIModel: selectedOpenAIModel, effort: effort) else { return }
+              agent.selectModel(selectedOpenAIModel, effort: effort) else { return }
         selectedReasoningEffort = effort; saveReasoning(); modelCatalogMessage = nil
         agent.prepare(); publishModelChoices()
     }
@@ -405,7 +305,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onOpenSettings: { [weak self] in self?.showSettings() },
         onSelectModel: { [weak self] in self?.selectComposerModel($0) ?? false },
         onSelectThinking: { [weak self] in self?.selectThinking($0) ?? false },
-        onRefreshModels: { [weak self] in self?.refreshLocalCodexModels() },
+        onRefreshModels: { [weak self] in self?.refreshCodexModels() },
         onPermissionDecision: { [weak self] in self?.permissionStore.resolve($0, decision: $1) },
         onRevokePermission: { [weak self] in self?.revokePermission($0) },
         onAddPermission: { [weak self] in self?.addPermission() },
@@ -513,15 +413,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     )
     private var initialAgentSettings: CodexRuntimeSettings {
-            var settings = CodexRuntimeSettings.standard
-            settings.openAIModel = selectedOpenAIModel; settings.select(selectedCodexModel)
-            if let selection = settings.apiSelection {
-                settings.apiSnapshot = try? apiConnections.snapshot(selection: selection)
-                settings.apiThinking = savedAPIThinking(selection)
-                if let level = settings.apiReasoningEffort { settings.effort = level }
-            }
-            if settings.isOpenAI { settings.effort = selectedReasoningEffort }
-            return settings
+        var settings = CodexRuntimeSettings.standard
+        settings.openAIModel = selectedOpenAIModel; settings.effort = selectedReasoningEffort
+        return settings
     }
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         defaults: AppCoordinator.preferences,
@@ -556,9 +450,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             if next.phase == .completed && !next.answer.isEmpty { onboarding.busy = false; onboarding.proof = String(next.answer.prefix(1000)) }
             else if next.phase == .failed || next.phase == .interrupted { onboarding.busy = false; onboarding.note = next.error ?? "Try asking again." }
             else if next.phase.isRunning { onboarding.note = "Waiting for the answer…" }
-        }
-        if apiConfigurationPending, !next.phase.isRunning, next.phase != .stopping {
-            Task { @MainActor [weak self] in await Task.yield(); self?.apiConfigurationChanged() }
         }
         if next.error?.contains("Computer use") == true || next.error?.contains("Computer-use") == true { computerUseStatus = next.error ?? "Unavailable" }
         sidePanel.update(timeline: panelTimeline, agent: next)
@@ -601,10 +492,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// An explicit voice boundary also lets fixture tests exercise the real
     /// Stop path without constructing microphone hardware or registering keys.
     init(voiceHandler: any VoiceInteractionHandling, display: VoiceDisplay,
-         agent: CodexAgentCoordinator? = nil, speech: SpeechCoordinator? = nil, apiConnections: APIConnectionStore? = nil) {
-        self.apiConnections = apiConnections ?? Self.makeAPIConnections()
+         agent: CodexAgentCoordinator? = nil, speech: SpeechCoordinator? = nil) {
         super.init()
-        self.apiConnections.onChange = { [weak self] in self?.apiConfigurationChanged() }
         voiceController = voiceHandler
         voiceDisplay = display
         if let agent { self.agent = agent; agentDisplay = agent.display }
@@ -620,16 +509,13 @@ final class AppCoordinator: NSObject, ObservableObject {
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
     func testVoiceDisplay(_ display: VoiceDisplay) { receiveVoiceDisplay(display) }
     func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
-    func testLocalCatalog(_ models: [OllamaLocalModel]) { localCodexModels = models }
     func testAgentDisplay(_ display: CodexAgentDisplay) { receiveAgentDisplay(display) }
     var testPanelComposer: ComposerModel { panelComposer }
     var testPanelPresentation: SidePanelPresentation { panelPresentation }
     #endif
 
     override init() {
-        apiConnections = Self.makeAPIConnections()
         super.init()
-        apiConnections.onChange = { [weak self] in self?.apiConfigurationChanged() }
         // The XCTest app host must not register live shortcuts, construct voice
         // providers, or migrate the running application's conversation defaults.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
@@ -893,7 +779,6 @@ final class AppCoordinator: NSObject, ObservableObject {
         voiceSubmissionTask = Task { [weak self] in
             guard let self else { request.context?.discard(); return }
             let attachment = await request.context?.take()
-            self.apiConfigurationChanged()
             let id = request.invocationID
             guard !Task.isCancelled, !isQuitting, narrationPolicy.latestVoice == id,
                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -1057,7 +942,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         preferredSettingsSection = .general
         expandConversation()
         panelPresentation.settingsPresented = true
-        refreshLocalCodexModels()
+        refreshCodexModels()
     }
 
     private func configurePermissions() {
@@ -1142,8 +1027,6 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     private func submitPanelDraft() {
         guard panelComposer.canEdit else { return }
-        apiConfigurationChanged()
-        guard agent.canAcceptSubmission() else { return }
         let preview = panelComposer.context
         let additionalPreviews = panelComposer.additionalContext
         guard let submission = panelComposer.takeSubmission() else { return }

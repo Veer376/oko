@@ -1,5 +1,7 @@
 # Developer API Connections
 
+> Historical implementation. The API Connections UI, credential manager and routing have been removed. See [current Codex setup](CODEX_MODELS.md).
+
 Settings → Developer → API Connections configures named OpenAI-compatible Responses endpoints. Companion does not install gateways or manage their upstream accounts. Streaming Responses and function tools are required; Chat Completions-only endpoints are unsupported.
 
 The provider dropdown offers OpenAI, Groq and Custom. OpenAI fills https://api.openai.com/v1; Groq fills https://api.groq.com/openai/v1. Select Custom to edit the URL. Existing registry entries without a provider remain Custom. Provider changes clear the unsaved key, headers and model list; Cancel preserves the saved entry. Keys remain in the same per-connection Keychain store. Model source tags use the provider and connection name, such as Groq · Work. Gemini is deferred.

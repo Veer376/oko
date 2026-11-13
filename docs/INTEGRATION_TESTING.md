@@ -28,14 +28,11 @@ swift test --package-path Packages/Island
 swift test --package-path Packages/DynamicNotchKit
 python3 scripts/generate-design-tokens.py --check
 ./scripts/test-integration.sh native-mic # explicitly opt in to a real mic capture
-./scripts/test-integration.sh live-groq  # selected Groq connection; consumes API quota
 ```
 
 Tests do not share the signed application's build directory. The automated run disables signing and doesn't start any real agent, call external APIs, modify TCC permissions, or move the pointer. Tests use a single runner (`-parallel-testing-enabled NO`) to avoid competing floating windows.
 
 **Test-host permissions:** The running development app and the XCTest host may have different signing identities and microphone permissions. If the host is not already authorized, the opt-in microphone test **skips**, rather than requesting access. This is not evidence that the real app's permission is broken or working. A signed, interactive app test is still needed.
-
-`live-groq` builds the test host with the existing Apple Development identity/team. It reads the selected enabled Groq connection and its saved Keychain item without allowing authentication prompts or changing ACLs. Keys remain in memory; requests use synthetic content, isolated Codex storage and fake dynamic tool handlers. The role matrix covers user/system/developer, top-level instructions and later developer history. A separate production-runtime case checks a tool round trip and same-thread resumption, subject to the account's real quota. Test execution is bounded to 90 seconds per case. These tests skip unless explicitly opted in and are not provider-compatibility evidence when Groq rejects them with HTTP 429.
 
 ## Manual macOS acceptance checklist (still required)
 

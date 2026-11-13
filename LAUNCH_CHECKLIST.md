@@ -45,12 +45,12 @@ Remove from what a user can see. Hide behind a developer flag where our own test
 - [x] Removed Voice settings and all pickers. Phonon speaks in one voice selected by the build.
 
 **Agent**
-- [ ] Remove the Ollama section.
-- [ ] Remove API Connections (custom providers, keys, headers, model lists).
+- [x] Remove Ollama discovery, routing and settings.
+- [x] Remove API Connections, the API key manager and the Groq agent bridge.
 - [ ] Decide whether the model and thinking pickers stay. Proposed: one default, no picker.
 
 **Settings**
-- [ ] Remove the "Oko account · Coming soon" row.
+- [x] Remove the "Oko account · Coming soon" row.
 - [ ] Remove "Diagnostics always on" and captured voice or content. Replace with one opt-in "Send diagnostics" action (step 9).
 - [ ] What remains: preferred name, shortcut, Codex sign-in and usage, window context, computer use and allowed apps, updates, about.
 

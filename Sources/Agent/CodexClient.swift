@@ -187,7 +187,6 @@ actor CodexClient {
         var milestones: Set<String> = []
     }
     private var settings: CodexRuntimeSettings
-    private let discoverLocalModels: @Sendable () async throws -> [OllamaLocalModel]
     private let transport: CodexTransport
     private let tools: [CodexDynamicTool]
     private let extraSkillRoots: [URL]
@@ -241,12 +240,8 @@ actor CodexClient {
          emitsAccountChangeNotifications: Bool = true,
          requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
          permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) },
-         questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) },
-         discoverLocalModels: @escaping @Sendable () async throws -> [OllamaLocalModel] = { try await OllamaLocalCatalog.discover() }) {
+         questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) }) {
         self.settings = settings
-        self.settings.apiToolAliases = Dictionary(tools.flatMap { tool in
-            ((tool.directAlias.map { [$0] } ?? []) + tool.legacyDirectAliases).map { ($0, tool.name) }
-        }, uniquingKeysWith: { first, _ in first })
         self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
         self.tools = tools; self.diagnostics = diagnostics
         self.emitsAccountChangeNotifications = emitsAccountChangeNotifications
@@ -254,7 +249,6 @@ actor CodexClient {
         self.extraSkillRoots = extraSkillRoots
         self.permissionRequest = permissionRequest
         self.questionRequest = questionRequest
-        self.discoverLocalModels = discoverLocalModels
     }
 
     /// Metadata only: no account gate, thread creation, prompt or tools. Shared
@@ -289,7 +283,7 @@ actor CodexClient {
                     try Task.checkCancellation()
                     guard self.epoch == token, case .array = page["data"] else { throw CodexAgentError.invalidResponse }
                     for value in page["data"].array {
-                        let model = try CodexModel(value, allowsEmptyReasoning: self.settings.apiSelection != nil)
+                        let model = try CodexModel(value)
                         guard ids.insert(model.id).inserted, models.count < 5_000 else { throw CodexAgentError.invalidResponse }
                         models.append(model)
                     }
@@ -336,19 +330,6 @@ actor CodexClient {
 
     private func open(_ token: UUID) async throws {
         try settings.captureNativeToolCatalog()
-        if settings.apiSelection != nil {
-            guard let snapshot = settings.apiSnapshot else { throw APIConnectionError.unavailable }
-            try snapshot.validate()
-        }
-        if let name = settings.localModel {
-            let models = try await discoverLocalModels()
-            try Task.checkCancellation()
-            guard epoch == token else { throw CodexAgentError.interrupted }
-            guard models.contains(where: { $0.name == name && $0.supportsTools }) else {
-                throw CodexAgentError.turnFailed("Selected Ollama model is unavailable locally or does not support tools: " + name)
-            }
-            settings.localModels = models
-        }
         let stream = try await transport.open(settings, generation: token, context: active?.context)
         guard epoch == token, !Task.isCancelled else {
             await transport.close(generation: token)
@@ -516,29 +497,16 @@ actor CodexClient {
             // readiness. Use the catalog as their sole source of truth.
             let catalog = try await listModels()
             try check(runID)
-            guard let model = catalog.first(where: { $0.id == settings.selectedModel }) else {
+            guard let model = catalog.first(where: { $0.id == settings.openAIModel }) else {
                 throw CodexAgentError.turnFailed("The selected model is unavailable in Codex's model catalog.")
             }
-            guard let selectedEffort = active?.effort, settings.localModel != nil || settings.omitsReasoning || model.efforts.contains(selectedEffort) else {
+            guard let selectedEffort = active?.effort, model.efforts.contains(selectedEffort) else {
                 throw CodexAgentError.turnFailed("The selected model does not support that reasoning level.")
             }
             let hasImages = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems).contains { $0["type"].string == "localImage" }
                 || attachments.contains { $0.kind == .image }
-            if settings.isOpenAI, !model.inputModalities.contains("image"), hasImages {
+            if !model.inputModalities.contains("image"), hasImages {
                 throw CodexAgentError.turnFailed("This Codex model does not support images. Remove image context or choose a vision model.")
-            }
-            if let snapshot = settings.apiSnapshot, hasImages, !snapshot.model.supportsImages {
-                throw CodexAgentError.turnFailed("Selected API model is configured for text input only. Remove images or enable image input in Developer settings.")
-            }
-            if let name = settings.localModel {
-                let available = try await discoverLocalModels()
-                try check(runID)
-                guard let model = available.first(where: { $0.name == name && $0.supportsTools }) else {
-                    throw CodexAgentError.turnFailed("Selected Ollama model is no longer available locally: " + name)
-                }
-                if (([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems).contains { $0["type"].string == "localImage" } || attachments.contains { $0.kind == .image }) && !model.supportsVision {
-                    throw CodexAgentError.turnFailed("This Ollama model does not support images. Remove screenshot/image context or select a vision model.")
-                }
             }
             if let epoch { diagnostics?.allowProcessContent(epoch, true) }
             defer { if let runEpoch { diagnostics?.allowProcessContent(runEpoch, false) } }
@@ -552,8 +520,8 @@ actor CodexClient {
                 [try AgentInstructions.responseInput(for: instructions)]
             let sceneInputs = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
             var turnParams: [String: CodexJSON] = [
-                "model": .string(settings.selectedModel), "effort": settings.omitsReasoning ? .null : .string(settings.localModel == nil ? selectedEffort.rawValue : "none"),
-                "serviceTierForTurn": settings.isOpenAI ? .string("default") : .null,
+                "model": .string(settings.openAIModel), "effort": .string(selectedEffort.rawValue),
+                "serviceTierForTurn": .string("default"),
                 "clientUserMessageId": diagnosticContext?.submissionID.map { .string($0.uuidString) } ?? .null,
                 "threadId": .string(selected), "input": .array(textInput + skills.map(\.input) + CodexAttachment.inputItems(attachments) + sceneInputs),
                 "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never")
@@ -696,21 +664,19 @@ actor CodexClient {
             }
         }
         diagnostics?.emit("preparationStarted", subsystem: .codex, context: context,
-                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort, warm: warm)))
+                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue, warm: warm)))
         if !warm {
-            if settings.isOpenAI {
-                let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
-                try checkPreparation()
-                guard account["account"] != .null || account["requiresOpenaiAuth"] == .bool(false) else {
-                    throw CodexAgentError.turnFailed("Sign in to \(AppBrand.displayName)'s Codex account from the menu, then submit again.")
-                }
+            let account = try await rpc("account/read", .object(["refreshToken": .bool(false)]))
+            try checkPreparation()
+            guard account["account"] != .null || account["requiresOpenaiAuth"] == .bool(false) else {
+                throw CodexAgentError.turnFailed("Sign in to \(AppBrand.displayName)'s Codex account from the menu, then submit again.")
             }
             let catalog = try await listModels()
             try checkPreparation()
-            guard let model = catalog.first(where: { $0.id == settings.selectedModel }) else {
+            guard let model = catalog.first(where: { $0.id == settings.openAIModel }) else {
                 throw CodexAgentError.turnFailed("The selected model is unavailable in Codex's model catalog.")
             }
-            guard settings.localModel != nil || settings.omitsReasoning || model.efforts.contains(settings.effort) else {
+            guard model.efforts.contains(settings.effort) else {
                 throw CodexAgentError.turnFailed("The selected model or reasoning setting is unavailable in Codex's model catalog.")
             }
             readyConnection = token
@@ -720,9 +686,9 @@ actor CodexClient {
         // a prepared/resumed thread is not itself a running model turn.
         var params: [String: CodexJSON] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
-            "model": .string(settings.selectedModel),
+            "model": .string(settings.openAIModel),
             "developerInstructions": .string(try AgentInstructions.general),
-            "modelProvider": .string(settings.providerID)]
+            "modelProvider": .string("openai")]
         if settings.executionSandbox == .resources {
             guard resourceConfigurationReady else { throw CodexAgentError.turnFailed("Command permissions are unavailable.") }
             params["permissions"] = .string(CodexRuntimeSettings.resourceProfileName)
@@ -753,7 +719,7 @@ actor CodexClient {
         prepared = Prepared(key: key, thread: thread)
         completed = true
         diagnostics?.emit("preparationCompleted", subsystem: .codex, context: context,
-                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.diagnosticEffort, warm: warm)))
+                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue, warm: warm)))
         return thread
     }
 
@@ -790,28 +756,18 @@ actor CodexClient {
             guard let time = bucket.observations[event], active?.milestones.insert(event).inserted == true else { continue }
             var context = active?.context; context?.turnAlias = alias("turn:" + turn)
             diagnostics?.emit(event, subsystem: .codex, context: context,
-                              details: .init(observedElapsedMS: time, codex: .init(model: settings.diagnosticModel, effort: settings.localModel == nil ? (active?.effort ?? settings.effort).diagnosticValue : nil)))
+                              details: .init(observedElapsedMS: time, codex: .init(model: settings.diagnosticModel, effort: (active?.effort ?? settings.effort).diagnosticValue)))
         }
     }
 
     private func milestone(_ event: String, warm: Bool? = nil) {
         guard active != nil, active?.milestones.insert(event).inserted == true else { return }
         diagnostics?.emit(event, subsystem: .codex, context: active?.context,
-                          details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.localModel == nil ? (active?.effort ?? settings.effort).diagnosticValue : nil, warm: warm)))
+                          details: .init(codex: .init(model: settings.diagnosticModel, effort: (active?.effort ?? settings.effort).diagnosticValue, warm: warm)))
     }
 
     /// Reads stored history without resuming, subscribing, or starting a model turn.
     func readHistory(threadID: String) async throws -> [CodexTimelineItem] {
-        // Transcript reads are independent of provider availability, including offline Ollama.
-        // This client performs metadata RPCs only; it cannot dispatch a model turn.
-        if !settings.isOpenAI {
-            var metadata = settings; metadata.select(nil)
-            let reader = CodexClient(settings: metadata, diagnostics: nil)
-            do {
-                let rows = try await reader.readHistory(threadID: threadID)
-                await reader.close(); return rows
-            } catch { await reader.close(); throw error }
-        }
         try await connect()
         let token = epoch
         // Full-history hydration can exceed the bounded JSON line transport.
@@ -910,18 +866,7 @@ actor CodexClient {
                 }
             }
         }
-        let hasImages = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems).contains { $0["type"].string == "localImage" }
-            || attachments.contains { $0.kind == .image }
-        if let snapshot = settings.apiSnapshot, !snapshot.model.supportsImages, hasImages {
-            throw CodexAgentError.turnFailed("Selected API model is configured for text input only.")
-        }
         let scenes = ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
-        if let name = settings.localModel, scenes.contains(where: { $0["type"].string == "localImage" }) || attachments.contains(where: { $0.kind == .image }) {
-            let models = try await discoverLocalModels(); try checkTarget()
-            guard models.contains(where: { $0.name == name && $0.supportsVision }) else {
-                throw CodexAgentError.turnFailed("This model does not support images.")
-            }
-        }
         let text: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
             [try AgentInstructions.responseInput(for: instructions)]
         await onDispatched()
@@ -950,8 +895,6 @@ actor CodexClient {
         else { await active?.event(event) }
     }
 
-    private func redactAPI(_ value: String) -> String { settings.apiSnapshot?.redactor.redact(value) ?? value }
-
     private func receive(_ packet: CodexPacket, epoch token: UUID) async {
         // This is bidirectional RPC: id + no method is a reply to our request;
         // id + method is a server request (for example a dynamic tool call);
@@ -967,7 +910,7 @@ actor CodexClient {
             report(request, outcome: packet.error == nil ? .completed : .rejected, code: code)
             if packet.error != nil, ![.login, .accountRead, .config, .initialize, .unknown].contains(request.method),
                let context = request.context, let text = packet.error?["message"].string {
-                diagnostics?.content(redactAPI(text), kind: .rpcError, context: context)
+                diagnostics?.content(text, kind: .rpcError, context: context)
             }
             if code == 401 || code == 403 || Self.isAuthenticationFailure(packet.error ?? .null) { invalidatePreparation() }
             if let error = packet.error {
@@ -980,7 +923,7 @@ actor CodexClient {
                      (detail.contains("access token could not be refreshed") && detail.contains("sign in again"))) {
                     request.waiter.resume(throwing: CodexAgentError.signInRequired)
                 } else {
-                    request.waiter.resume(throwing: CodexAgentError.turnFailed(redactAPI(message)))
+                    request.waiter.resume(throwing: CodexAgentError.turnFailed(message))
                 }
             }
             else if let result = packet.result { request.waiter.resume(returning: result) }
@@ -1053,8 +996,7 @@ actor CodexClient {
             guard active?.id == packetRun, epoch == token else { return }
             let delta = params["delta"].string ?? ""
             if let context = packetContext {
-                // API secrets could span delta boundaries. Persist only redacted complete messages.
-                if settings.apiSelection == nil { diagnostics?.content(delta, kind: .agentDelta, context: context) }
+                diagnostics?.content(delta, kind: .agentDelta, context: context)
                 diagnostics?.span("AgentFirstOutput", context: context, begin: false)
             }
             bucket.update(itemID, text: delta, phase: nil, append: true)
@@ -1081,7 +1023,7 @@ actor CodexClient {
             guard active?.id == packetRun, epoch == token else { return }
             if item["type"].string == "agentMessage" {
                 if let context = packetContext, method == "item/completed" {
-                    diagnostics?.content(redactAPI(item["text"].string ?? ""), kind: .agentFinal, context: context)
+                    diagnostics?.content(item["text"].string ?? "", kind: .agentFinal, context: context)
                 }
                 bucket.update(itemID, text: item["text"].string ?? "", phase: item["phase"].string, append: false)
                 bucket.messages[itemID]?.asynchronous = item["delivery"] == .string("async")
@@ -1114,7 +1056,7 @@ actor CodexClient {
         switch terminal["status"].string {
         case "completed": waiter.resume(returning: bucket.finalText)
         case "interrupted": waiter.resume(throwing: CodexAgentError.interrupted)
-        default: waiter.resume(throwing: CodexAgentError.turnFailed(redactAPI(terminal["error"]["message"].string ?? "The Codex turn failed. Review its history before retrying actions.")))
+        default: waiter.resume(throwing: CodexAgentError.turnFailed(terminal["error"]["message"].string ?? "The Codex turn failed. Review its history before retrying actions."))
         }
     }
 

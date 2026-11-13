@@ -24,7 +24,7 @@ final class DiagnosticStore: @unchecked Sendable {
     private var admittedCapture: DiagnosticCaptureSummary?
     private var latestCapture: DiagnosticCaptureSummary?
     private var lastCaptureWriteFailure: Date?
-    private var redactor = DiagnosticRedactor()
+    private let redactor = DiagnosticRedactor()
     private var components: [String: DiagnosticComponentSnapshot] = [:]
     private var mainHeartbeat: Date?
     private var processContentEligible: Set<UUID> = []
@@ -76,9 +76,6 @@ final class DiagnosticStore: @unchecked Sendable {
             components[subsystem.rawValue] = .init(observedAt: now(), context: context ?? self.context(), details: details, event: event)
         }
         scheduleStatus()
-    }
-    func registerSecrets(_ values: [String]) {
-        lock.withLock { redactor.secrets = Array(Set(redactor.secrets + values.filter { !$0.isEmpty })) }
     }
     func allowProcessContent(_ connection: UUID, _ allowed: Bool) {
         lock.withLock {
@@ -227,8 +224,8 @@ final class DiagnosticStore: @unchecked Sendable {
     func content(_ text: String, kind: DiagnosticContentKind, context: DiagnosticContext, expectedCaptureID: UUID? = nil,
                  stderrPermit expectedPermit: DiagnosticStderrPermit? = nil) {
         guard !text.isEmpty else { return }
-        let admission = lock.withLock { (admittedCapture?.id, redactor) }
-        guard let expectedID = admission.0, expectedCaptureID == nil || expectedCaptureID == expectedID else { return }
+        guard let expectedID = lock.withLock({ admittedCapture?.id }),
+              expectedCaptureID == nil || expectedCaptureID == expectedID else { return }
         if kind == .stderr, let connection = context.connectionID {
             guard lock.withLock({ processContentEligible.contains(connection) && (sensitiveRequests[connection] ?? 0) == 0 }) else { return }
         }
@@ -243,7 +240,7 @@ final class DiagnosticStore: @unchecked Sendable {
         if kind == .toolCall || kind == .toolResult {
             func sanitized(_ value: Any, depth: Int = 0) -> Any {
                 if depth > 16 { return "[OMITTED deep content]" }
-                if let string = value as? String { return admission.1.redact(string) }
+                if let string = value as? String { return redactor.redact(string) }
                 if let object = value as? [String: Any] {
                     return object.mapValues { sanitized($0, depth: depth + 1) }
                 }
@@ -257,7 +254,7 @@ final class DiagnosticStore: @unchecked Sendable {
             }
             safe = result
         } else {
-            safe = admission.1.redact(text)
+            safe = redactor.redact(text)
         }
         struct Row: Encodable { let timestamp: Date; let kind: DiagnosticContentKind; let context: DiagnosticContext; let text: String }
         guard let data = try? encoder().encode(Row(timestamp: now(), kind: kind, context: context, text: safe)) + Data([10]) else {

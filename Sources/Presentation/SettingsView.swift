@@ -32,13 +32,12 @@ struct SettingsView: View {
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
     enum Section: String, CaseIterable {
-        case account = "Account", general = "General", access = "Access", developer = "APIs", diagnostics = "Diagnostics"
+        case account = "Account", general = "General", access = "Access", diagnostics = "Diagnostics"
         var symbol: String {
             switch self {
             case .account: "person.crop.circle"
             case .general: "slider.horizontal.3"
             case .access: "checkmark.shield"
-            case .developer: "key.horizontal"
             case .diagnostics: "waveform.path.ecg"
             }
         }
@@ -120,9 +119,6 @@ struct SettingsView: View {
                 case .account: AccountSettingsView(account: coordinator.codexAccount)
                 case .general: general
                 case .access: access
-                case .developer:
-                    APIConnectionsSettings(store: coordinator.apiConnections,
-                                           changesPending: coordinator.apiConfigurationPending)
                 case .diagnostics: diagnostics
                 }
             }
@@ -174,28 +170,22 @@ struct SettingsView: View {
             HStack {
                 heading("Reasoning")
                 Spacer(minLength: 8)
-                iconButton("Refresh models", symbol: "arrow.clockwise", action: coordinator.refreshLocalCodexModels)
+                iconButton("Refresh models", symbol: "arrow.clockwise", action: coordinator.refreshCodexModels)
                     .disabled(coordinator.loadingModelCatalog)
             }
             VStack(alignment: .leading, spacing: 0) {
                 row("Model") { modelPicker }
                 row("Reasoning") {
-                    if coordinator.selectedCodexModel == nil {
-                        choiceMenu("Reasoning", title: reasoningTitle, selection: Binding(get: { coordinator.selectedReasoningEffort }, set: coordinator.selectReasoningEffort)) {
-                            ForEach(coordinator.codexReasoningOptions, id: \.self) { effort in Text(effort.title).tag(effort) }
-                            if !coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) {
-                                Text(coordinator.selectedReasoningEffort.title + " · Unavailable")
-                                    .tag(coordinator.selectedReasoningEffort).disabled(true)
-                            }
+                    choiceMenu("Reasoning", title: reasoningTitle, selection: Binding(get: { coordinator.selectedReasoningEffort }, set: coordinator.selectReasoningEffort)) {
+                        ForEach(coordinator.codexReasoningOptions, id: \.self) { effort in Text(effort.title).tag(effort) }
+                        if !coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) {
+                            Text(coordinator.selectedReasoningEffort.title + " · Unavailable")
+                                .tag(coordinator.selectedReasoningEffort).disabled(true)
                         }
-                            .disabled(!coordinator.canSelectCodexModel || coordinator.codexReasoningOptions.isEmpty)
-                    } else {
-                        Text(coordinator.currentThinkingSelection.title)
-                            .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     }
+                    .disabled(!coordinator.canSelectCodexModel || coordinator.codexReasoningOptions.isEmpty)
                 }
                 if let message = coordinator.modelCatalogMessage { note(message) }
-                if let message = coordinator.localModelCatalogMessage { note(message) }
                 note("Switching models keeps this chat and draft. The selected model answers your next request.")
                     .help("Codex checks account access when you send.")
             }
@@ -206,48 +196,13 @@ struct SettingsView: View {
             (coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) ? "" : " · Unavailable")
     }
     private var selectedModelTitle: String {
-        switch coordinator.codexModelSelection {
-        case .openAI(let id):
-            if let model = coordinator.openAICodexModels.first(where: { $0.id == id }) { return model.name + " · Codex" }
-            return id + " · Current Codex model"
-        case .external(let name):
-            if name.hasPrefix("api:") { return coordinator.codexModelLabel }
-            if name.hasPrefix("cliproxyapi:") { return "Previous API connection · Configure in APIs" }
-            return name + (coordinator.localCodexModels.contains(where: { $0.name == name }) ? " · Ollama" : " · Unavailable")
-        }
+        let id = coordinator.selectedOpenAIModel
+        return coordinator.openAICodexModels.first(where: { $0.id == id })?.name ?? (id + " · Unavailable")
     }
     private var modelPicker: some View {
-        choiceMenu("Reasoning model", title: selectedModelTitle, selection: Binding(get: { coordinator.codexModelSelection }, set: { selection in
-            switch selection {
-            case .openAI(let model): coordinator.selectOpenAIModel(model)
-            case .external(let name): coordinator.selectCodexModel(name)
-            }
-        })) {
-            SwiftUI.Section("Codex") {
-                ForEach(coordinator.openAICodexModels) { model in
-                    Text(model.name).tag(CodexModelSelection.openAI(model.id))
-                }
-            }
-            if !coordinator.openAICodexModels.contains(where: { $0.id == coordinator.selectedOpenAIModel }) {
-                Text(coordinator.selectedOpenAIModel + " · Current Codex model")
-                    .tag(CodexModelSelection.openAI(coordinator.selectedOpenAIModel)).disabled(true)
-            }
-            ForEach(coordinator.apiConnections.connections.filter(\.enabled)) { connection in
-                SwiftUI.Section(connection.sourceLabel) {
-                    ForEach(connection.models.filter(\.enabled)) { model in
-                        Text(model.title).tag(CodexModelSelection.external(APIConnection.selection(connection.id, model: model.id)))
-                    }
-                }
-            }
-            if let selected = coordinator.selectedCodexModel,
-               !(APIConnection.parseSelection(selected).map { id, model in coordinator.apiConnections.connections.contains { $0.id == id && $0.enabled && $0.models.contains { $0.id == model && $0.enabled } } } ?? coordinator.localCodexModels.contains { $0.name == selected }) {
-                Text(selected.hasPrefix("cliproxyapi:") ? "Previous API connection · Configure in APIs" : "Selected model · Unavailable")
-                    .tag(CodexModelSelection.external(selected)).disabled(true)
-            }
-            SwiftUI.Section("Ollama") {
-                ForEach(coordinator.localCodexModels) { model in
-                    Text(model.name).tag(CodexModelSelection.external(model.name)).disabled(!model.supportsTools)
-                }
+        choiceMenu("Reasoning model", title: selectedModelTitle, selection: Binding(get: { coordinator.selectedOpenAIModel }, set: coordinator.selectOpenAIModel)) {
+            ForEach(coordinator.modelChoices) { model in
+                Text(model.available ? model.name : selectedModelTitle).tag(model.selection).disabled(!model.available)
             }
         }
             .disabled(!coordinator.canSelectCodexModel)

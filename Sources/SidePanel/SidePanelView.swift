@@ -440,16 +440,10 @@ struct SidePanelView: View {
             .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
     }
     private func commandRow(_ command: SlashCommand, selected: Bool) -> some View {
-        let source = command.source ?? { if case .thinkingChoice = command { return presentation.thinkingSource }; return nil }()
-        return Button { run(command) } label: {
+        Button { run(command) } label: {
             HStack(spacing: SidePanelTokens.gap) {
                 SignatureIcon(command.signatureIcon)
                 Text(command.title).font(SignatureTypography.font(size: 13, weight: .medium)).lineLimit(1)
-                if let source {
-                    Text(source).font(.system(size: 10, weight: .medium)).lineLimit(1)
-                        .padding(.horizontal, 6).padding(.vertical, 3)
-                        .background(Color(nsColor: SidePanelTokens.tint), in: Capsule())
-                }
                 if command.isSelected { Image(systemName: "checkmark").font(.system(size: 10)) }
                 Text(command.detail).font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     .lineLimit(1).frame(maxWidth: .infinity, alignment: .trailing)
@@ -460,7 +454,7 @@ struct SidePanelView: View {
         }.buttonStyle(.plain)
             .disabled(!command.isEnabled(in: presentation))
             .help(command.isEnabled(canSelectModel: presentation.canSelectModel) ? command.title : "Stop the active turn before changing models or thinking.")
-            .accessibilityLabel(command.title + (source.map { " · " + $0 } ?? "") + (command.isSelected ? " · Selected" : ""))
+            .accessibilityLabel(command.title + (command.isSelected ? " · Selected" : ""))
     }
     private var workspaceName: String {
         presentation.timeline.workspace == CodexRuntimeSettings.standard.scratch.path ? "Scratch" : URL(fileURLWithPath: presentation.timeline.workspace).lastPathComponent

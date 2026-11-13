@@ -19,7 +19,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
     let defaultEffort: CodexReasoningEffort?
     let efforts: [CodexReasoningEffort]
     let inputModalities: [String]
-    init(_ value: CodexJSON, allowsEmptyReasoning: Bool = false) throws {
+    init(_ value: CodexJSON) throws {
         guard let id = value["model"].string ?? value["id"].string, !id.isEmpty, id.utf8.count <= 512,
               !id.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
         self.id = id; name = value["displayName"].string ?? id; hidden = value["hidden"] == .bool(true)
@@ -30,7 +30,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
                   !effort.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
             return seen.insert(effort).inserted ? CodexReasoningEffort(rawValue: effort) : nil
         }
-        guard !efforts.isEmpty || allowsEmptyReasoning else { throw CodexAgentError.invalidResponse }
+        guard !efforts.isEmpty else { throw CodexAgentError.invalidResponse }
         inputModalities = value["inputModalities"] == .null ? ["text", "image"] : value["inputModalities"].array.compactMap(\.string)
     }
     func preferredEffort(_ saved: CodexReasoningEffort?) -> CodexReasoningEffort {
@@ -41,8 +41,6 @@ struct CodexModel: Sendable, Equatable, Identifiable {
     }
 }
 
-enum CodexModelSelection: Hashable, Sendable { case openAI(String), external(String) }
-
 enum CodexExecutionSandbox: Sendable {
     case resources, fullAccess, readOnly
     var threadValue: String { self == .fullAccess ? "danger-full-access" : "read-only" }
@@ -50,74 +48,24 @@ enum CodexExecutionSandbox: Sendable {
 }
 
 struct CodexRuntimeSettings: Sendable {
-    // Codex is the execution harness for every provider here. Choosing Ollama or
-    // a configured API changes its model endpoint, not the Swift RPC/tool pipeline.
     static let model = "gpt-6-luna"
-    var localModel: String?
     var openAIModel = Self.model
-    var apiSelection: String?
-    var apiSnapshot: APIConnectionSnapshot?
-    var apiThinking: CodexThinkingSelection?
-    var apiToolAliases: [CodexDynamicTool.DirectAlias: String] = [:]
     // Full native metadata, changed only for Oko's tool-exposure policy.
     // Captured before worker launch; never rewrite Codex's discovery cache.
     var nativeToolCatalog: [CodexJSON]?
     var enforceNativeToolPolicy = true
-    var needsNativeToolCatalog: Bool { enforceNativeToolPolicy && isOpenAI && arguments.first == "app-server" }
-    var localModels: [OllamaLocalModel] = []
-    var selectedModel: String { apiSnapshot?.model.id ?? apiSelection ?? localModel ?? openAIModel }
-    var selection: String? { apiSelection ?? localModel }
-    var providerID: String { apiSelection != nil ? (apiSnapshot?.connection.providerID ?? "companion-api-unavailable") : (localModel == nil ? "openai" : "ollama") }
-    var diagnosticModel: String { apiSelection != nil ? "custom-api" : (localModel == nil ? (openAIModel == Self.model ? Self.model : "openai-native") : "ollama-local") }
-    var diagnosticEffort: CodexReasoningEffort? { localModel == nil ? effort.diagnosticValue : nil }
-    var isOpenAI: Bool { localModel == nil && apiSelection == nil }
-    mutating func select(_ selection: String?) {
-        apiSelection = selection.flatMap { APIConnection.parseSelection($0) != nil || $0.hasPrefix("cliproxyapi:") ? $0 : nil }
-        localModel = apiSelection == nil ? selection : nil
-        apiSnapshot = nil; apiThinking = nil
-        effort = localModel != nil ? .none : .low
-    }
-    var apiReasoningEffort: CodexReasoningEffort? {
-        if let apiThinking { return apiThinking.effort }
-        return apiSnapshot?.model.defaultReasoning.map { .init(rawValue: $0) }
-    }
-    var omitsReasoning: Bool { apiSelection != nil && apiReasoningEffort == nil }
+    var needsNativeToolCatalog: Bool { enforceNativeToolPolicy && arguments.first == "app-server" }
+    var diagnosticModel: String { openAIModel == Self.model ? Self.model : "openai-native" }
     var launchArguments: [String] {
-        if let snapshot = apiSnapshot {
-            let provider = snapshot.connection.providerID
-            var values = arguments + ["-c", "model_provider=" + tomlString(provider), "-c", "model=" + tomlString(snapshot.model.id),
-                "-c", "model_providers.\(provider).name=" + tomlString(snapshot.connection.name),
-                "-c", "model_providers.\(provider).base_url=" + tomlString(snapshot.connection.baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))),
-                "-c", "model_providers.\(provider).wire_api=\"responses\"",
-                "-c", "model_providers.\(provider).requires_openai_auth=false",
-                "-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("api-models.json").path),
-                "-c", "web_search=\"disabled\"", "-c", "model_reasoning_summary=\"none\""]
-            if snapshot.connection.authentication == .bearer { values += ["-c", "model_providers.\(provider).env_key=\"COMPANION_API_KEY\""] }
-            if !snapshot.connection.headerNames.isEmpty {
-                let headers = snapshot.connection.headerNames.enumerated().map { index, name in
-                    tomlString(name) + "=" + tomlString("COMPANION_API_HEADER_\(index)")
-                }.joined(separator: ",")
-                values += ["-c", "model_providers.\(provider).env_http_headers={" + headers + "}"]
-            }
-            if let reasoning = apiReasoningEffort { values += ["-c", "model_reasoning_effort=" + tomlString(reasoning.rawValue)] }
-            return values
-        }
-        guard localModel != nil else {
-            var values = arguments + ["-c", "model_provider=\"openai\"", "-c", "model=" + tomlString(openAIModel),
-                                "-c", "model_reasoning_effort=" + tomlString(effort.rawValue)]
-            if nativeToolCatalog != nil { values += ["-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("companion-native-models.json").path)] }
-            return values
-        }
-        let catalog = home.appendingPathComponent("ollama-models.json").path
-        return arguments + ["-c", "model_provider=\"ollama\"", "-c", "model=" + tomlString(selectedModel),
-                            "-c", "model_reasoning_effort=\"none\"",
-                            "-c", "model_catalog_json=" + tomlString(catalog), "-c", "web_search=\"disabled\""]
+        var values = arguments + ["-c", "model_provider=\"openai\"", "-c", "model=" + tomlString(openAIModel),
+                                  "-c", "model_reasoning_effort=" + tomlString(effort.rawValue)]
+        if nativeToolCatalog != nil { values += ["-c", "model_catalog_json=" + tomlString(home.appendingPathComponent("companion-native-models.json").path)] }
+        return values
     }
     private func tomlString(_ value: String) -> String {
         let encoder = JSONEncoder(); encoder.outputFormatting = .withoutEscapingSlashes
         return String(decoding: try! encoder.encode(value), as: UTF8.self)
     }
-    // Preserve the native Codex Low default; API models use their declared default.
     var effort: CodexReasoningEffort = .low
     var executionSandbox: CodexExecutionSandbox = .resources
     var permissionSnapshot: ResourcePermissionSnapshot?
@@ -151,23 +99,6 @@ struct CodexRuntimeSettings: Sendable {
         if let nativeToolCatalog {
             try JSONEncoder().encode(CodexJSON.object(["models": .array(nativeToolCatalog)]))
                 .write(to: home.appendingPathComponent("companion-native-models.json"), options: .atomic)
-        }
-        if apiSelection != nil {
-            guard let snapshot = apiSnapshot else { throw APIConnectionError.unavailable }
-            try snapshot.validate()
-            if let effort = apiReasoningEffort, !snapshot.model.reasoningLevels.contains(effort.rawValue) {
-                throw CodexAgentError.turnFailed("Selected API model does not support that thinking level. Choose another level with /thinking.")
-            }
-            try JSONEncoder().encode(CodexJSON.object(["models": .array(snapshot.connection.models.filter(\.enabled).map { model in
-                var entry = model.catalogEntry
-                if model.id == snapshot.model.id { entry["default_reasoning_level"] = apiReasoningEffort.map { .string($0.rawValue) } ?? .null }
-                return .object(entry)
-            })]))
-                .write(to: home.appendingPathComponent("api-models.json"), options: .atomic)
-        }
-        if localModel != nil {
-            let catalog = CodexJSON.object(["models": .array(localModels.filter(\.supportsTools).map { .object($0.catalogEntry) })])
-            try JSONEncoder().encode(catalog).write(to: home.appendingPathComponent("ollama-models.json"), options: .atomic)
         }
         let config = home.appendingPathComponent("config.toml")
         if !manager.fileExists(atPath: config.path) {
@@ -235,6 +166,7 @@ struct CodexRuntimeSettings: Sendable {
                 filesystem[path] = .string(access)
             }
         }
+        // Keep old provider registries protected on upgraded installs.
         let protected = [home, home.deletingLastPathComponent().appendingPathComponent("Permissions"),
             home.deletingLastPathComponent().appendingPathComponent("APIConnections"),
             home.deletingLastPathComponent().appendingPathComponent("CLIProxyAPI"),
@@ -255,7 +187,6 @@ struct CodexRuntimeSettings: Sendable {
         var env = original.filter { ["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL"].contains($0.key) }
         env["CODEX_HOME"] = home.path
         env["TMPDIR"] = scratch.appendingPathComponent("Temporary", isDirectory: true).path
-        if let snapshot = apiSnapshot { env.merge(snapshot.environment) { _, new in new } }
         env["PATH"] = [original["PATH"] ?? "", FileManager.default.homeDirectoryForCurrentUser.path + "/.npm-global/bin",
                        "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].joined(separator: ":")
         return env
@@ -268,73 +199,4 @@ struct CodexConversation: Codable, Sendable, Equatable {
     var runtimeHome: String
     var workspace: String
     var modelIdentity: String?
-}
-
-/// Ollama discovery is independent of Codex's OpenAI model catalog.
-struct OllamaLocalModel: Codable, Sendable, Equatable, Identifiable {
-    let name: String
-    let capabilities: [String]
-    let contextWindow: Int
-    var id: String { name }
-    var supportsTools: Bool { capabilities.contains("tools") }
-    var supportsVision: Bool { capabilities.contains("vision") }
-
-    var catalogEntry: [String: CodexJSON] {
-        ["slug": .string(name), "display_name": .string(name), "description": .string("Installed locally in Ollama"),
-         "default_reasoning_level": .string("none"),
-         "supported_reasoning_levels": .array([.object(["effort": .string("none"), "description": .string("Thinking disabled")])]),
-         "shell_type": .string("shell_command"), "visibility": .string("list"), "supported_in_api": .bool(true),
-         "priority": .integer(0), "upgrade": .null,
-         "base_instructions": .string("You are Codex, an AI assistant with access to tools. Follow the user's request and the supplied instructions. Use available tools when needed, verify their results, and report failures and uncertainty honestly."),
-         "supports_reasoning_summaries": .bool(false), "support_verbosity": .bool(false),
-         "default_verbosity": .null, "apply_patch_tool_type": .null,
-         "truncation_policy": .object(["mode": .string("tokens"), "limit": .integer(10000)]),
-         "supports_parallel_tool_calls": .bool(false), "context_window": .integer(contextWindow),
-         "experimental_supported_tools": .array([]),
-         "tool_mode": .string("direct"),
-         "input_modalities": .array((supportsVision ? ["text", "image"] : ["text"]).map(CodexJSON.string))]
-    }
-}
-
-enum OllamaLocalCatalog {
-    static let endpoint = URL(string: "http://127.0.0.1:11434")!
-
-    static func discover(session: URLSession = .shared) async throws -> [OllamaLocalModel] {
-        func request(_ path: String, model: String? = nil) async throws -> CodexJSON {
-            var request = URLRequest(url: endpoint.appendingPathComponent(path), timeoutInterval: 8)
-            if let model {
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                request.httpBody = try JSONEncoder().encode(["model": model])
-            }
-            let (data, response) = try await session.data(for: request)
-            guard let response = response as? HTTPURLResponse, response.statusCode == 200, data.count < 8_000_000 else {
-                throw CodexAgentError.turnFailed("Ollama did not return a valid local model catalog.")
-            }
-            return try JSONDecoder().decode(CodexJSON.self, from: data)
-        }
-        let tags = try await request("api/tags")
-        guard case .array = tags["models"] else { throw CodexAgentError.invalidResponse }
-        var result: [OllamaLocalModel] = []
-        for tag in tags["models"].array {
-            try Task.checkCancellation()
-            guard let name = tag["name"].string, isLocal(tag, name: name) else { continue }
-            let details = try await request("api/show", model: name)
-            guard isLocal(details, name: name) else { continue }
-            let capabilities = details["capabilities"].array.compactMap(\.string)
-            let info = details["model_info"]
-            let architecture = info["general.architecture"].string ?? ""
-            let context: Int
-            if case .integer(let value) = info[architecture + ".context_length"] { context = value }
-            else { context = 65536 }
-            result.append(.init(name: name, capabilities: capabilities, contextWindow: max(2048, context)))
-        }
-        return result.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    static func isLocal(_ metadata: CodexJSON, name: String) -> Bool {
-        let lower = name.lowercased()
-        return !lower.hasSuffix(":cloud") && !lower.hasSuffix("-cloud") &&
-            (metadata["remote_host"].string ?? "").isEmpty && (metadata["remote_model"].string ?? "").isEmpty
-    }
 }

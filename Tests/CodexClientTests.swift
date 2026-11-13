@@ -753,127 +753,14 @@ final class CodexClientTests: XCTestCase {
         await client.close()
     }
 
-    func testLocalOllamaUsesOwnCatalogAndExplicitlyDisablesThinking() async throws {
-        var config = settings(); config.localModel = "local-fixture:4b"
-        let model = OllamaLocalModel(name: "local-fixture:4b", capabilities: ["tools", "vision"], contextWindow: 65536)
-        let client = CodexClient(settings: config, discoverLocalModels: { [model] })
-        _ = try await client.run(prompt: "one", threadID: nil) { _ in }
-        let requests = try await client.configuration()["requests"].array
-        let start = try XCTUnwrap(requests.first { $0["method"].string == "thread/start" })
-        XCTAssertEqual(start["params"]["modelProvider"].string, "ollama")
-        XCTAssertEqual(start["params"]["model"].string, model.name)
-        let turn = try XCTUnwrap(requests.first { $0["method"].string == "turn/start" })
-        XCTAssertEqual(turn["params"]["model"].string, model.name)
-        XCTAssertEqual(turn["params"]["effort"].string, "none")
-        XCTAssertEqual(turn["params"]["serviceTierForTurn"], .null)
-        XCTAssertTrue(config.launchArguments.contains("model_provider=\"ollama\""))
-        XCTAssertTrue(config.launchArguments.contains("model_reasoning_effort=\"none\""))
-        XCTAssertEqual(model.catalogEntry["default_reasoning_level"], .string("none"))
-        XCTAssertEqual(model.catalogEntry["supported_reasoning_levels"]?.array.first?["effort"].string, "none")
-        await client.close()
-    }
-
-    func testAPIConnectionRoutesExactModelWithoutLoginOrSecretArguments() async throws {
-        for level in [String?.none, .some("minimal")] {
-            var config = settings(); let snapshot = apiFixture(reasoning: level)
-            config.select(APIConnection.selection(snapshot.connection.id, model: snapshot.model.id))
-            config.apiSnapshot = snapshot
-            if let level { config.effort = .init(rawValue: level) }
-            config.arguments.append("signed-out")
-            let client = CodexClient(settings: config)
-            let first = try await client.run(prompt: "one", threadID: nil) { _ in }
-            let requests = try await client.configuration()["requests"].array
-            let start = try XCTUnwrap(requests.first { $0["method"].string == "thread/start" })
-            XCTAssertEqual(start["params"]["modelProvider"].string, snapshot.connection.providerID)
-            let turn = try XCTUnwrap(requests.first { $0["method"].string == "turn/start" })
-            XCTAssertEqual(turn["params"]["model"].string, snapshot.model.id)
-            XCTAssertEqual(turn["params"]["effort"], level.map(CodexJSON.string) ?? .null)
-            XCTAssertFalse(requests.contains { $0["method"].string == "account/read" })
-            XCTAssertFalse(config.launchArguments.joined().contains("fixture-secret"))
-            XCTAssertEqual(config.environment["COMPANION_API_KEY"], "fixture-secret")
-            XCTAssertEqual(config.environment["COMPANION_API_HEADER_0"], "fixture-header-secret")
-            let history = try await client.readHistory(threadID: first.1)
-            XCTAssertTrue(history.contains { $0.text == "Earlier question" })
-            try await client.retirePermissions()
-        }
-    }
-    func testTranscriptReadDoesNotRequireCustomConnectionOrOllamaAvailability() async throws {
-        for selection in [APIConnection.selection(UUID(), model: "missing"), "offline-local"] {
-            var config = settings(); config.select(selection); config.arguments.append("signed-out")
-            let client = CodexClient(settings: config, discoverLocalModels: { throw APIConnectionError.unreachable })
-            let rows = try await client.readHistory(threadID: "fixture-thread")
-            XCTAssertTrue(rows.contains { $0.text == "Earlier question" })
-            await client.close()
-        }
-    }
-
-    func testUnavailableAPIConnectionFailsWithoutFallback() async throws {
-        var config = settings(); config.select(APIConnection.selection(UUID(), model: "missing"))
+    func testSavedHistoryIsReadableWhileSignedOut() async throws {
+        var config = settings(); config.arguments.append("signed-out")
         let client = CodexClient(settings: config)
-        do { _ = try await client.run(prompt: "one", threadID: nil) { _ in }; XCTFail("Missing connection must fail") }
-        catch { XCTAssertEqual(error as? APIConnectionError, .unavailable) }
-        XCTAssertNil(config.localModel); XCTAssertFalse(config.isOpenAI)
+        let rows = try await client.readHistory(threadID: "fixture-thread")
+        XCTAssertTrue(rows.contains { $0.text == "Earlier question" })
+        let requests = try await client.configuration()["requests"].array
+        XCTAssertFalse(requests.contains { ["account/read", "thread/start", "thread/resume", "turn/start"].contains($0["method"].string ?? "") })
         await client.close()
-    }
-    func testTextOnlyAPIModelRejectsImagesBeforeDispatch() async throws {
-        var config = settings(); let snapshot = apiFixture()
-        config.select(APIConnection.selection(snapshot.connection.id, model: snapshot.model.id)); config.apiSnapshot = snapshot
-        let client = CodexClient(settings: config), events = CodexTestEvents()
-        let image = CodexAttachment(id: UUID(), name: "fixture.png", path: "/tmp/fixture.png", kind: .image, createdAt: .now)
-        do { _ = try await client.run(prompt: "one", threadID: nil, attachments: [image]) { await events.record($0) }; XCTFail("No images") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("text input only") == true) }
-        let dispatched = await events.events.contains { if case .inputSent = $0 { return true }; return false }
-        XCTAssertFalse(dispatched)
-        await client.close()
-    }
-
-    func testMissingLocalModelDoesNotFallBackToCloudOrDispatch() async throws {
-        var config = settings(); config.localModel = "missing:4b"
-        let client = CodexClient(settings: config, discoverLocalModels: { [] })
-        do { _ = try await client.run(prompt: "one", threadID: nil) { _ in }; XCTFail("Must reject unavailable local model") }
-        catch { XCTAssertTrue(String(describing: error).contains("unavailable locally")) }
-        await client.close()
-    }
-
-    func testLocalModelRemovalAfterPreparationCannotDispatch() async throws {
-        var config = settings(); config.localModel = "local-fixture"
-        let inventory = OllamaFixtureInventory()
-        let client = CodexClient(settings: config, discoverLocalModels: { await inventory.read() })
-        let thread = try await client.prepare(conversation: .init(runtimeHome: config.home.path, workspace: config.scratch.path))
-        await inventory.removeAll()
-        do { _ = try await client.run(prompt: "one", threadID: thread) { _ in }; XCTFail("Removed model must fail") }
-        catch { XCTAssertTrue(String(describing: error).contains("no longer available locally")) }
-        await client.close()
-    }
-
-    func testTextOnlyLocalModelRejectsImageInsteadOfDroppingIt() async throws {
-        var config = settings(); config.localModel = "text-only"
-        let model = OllamaLocalModel(name: "text-only", capabilities: ["tools"], contextWindow: 65536)
-        let client = CodexClient(settings: config, discoverLocalModels: { [model] })
-        let image = CodexAttachment(id: UUID(), name: "image", path: "/fixture/image.png", kind: .image, createdAt: Date())
-        do { _ = try await client.run(prompt: "one", threadID: nil, attachments: [image]) { _ in }; XCTFail("Unsupported images must fail") }
-        catch { XCTAssertTrue(String(describing: error).contains("does not support images")) }
-        await client.close()
-    }
-
-    func testOllamaDiscoveryUsesLocalInventoryAndCapabilities() async throws {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [OllamaCatalogFixtureProtocol.self]
-        let session = URLSession(configuration: configuration)
-        defer { session.invalidateAndCancel() }
-        let models = try await OllamaLocalCatalog.discover(session: session)
-        XCTAssertEqual(models.map(\.name), ["local:4b"])
-        XCTAssertEqual(models.first?.contextWindow, 131072)
-        XCTAssertEqual(models.first?.supportsVision, true)
-        XCTAssertEqual(models.first?.supportsTools, true)
-    }
-
-    func testOllamaCatalogExcludesCloudAndRemoteAliases() {
-        XCTAssertFalse(OllamaLocalCatalog.isLocal(.object([:]), name: "model:cloud"))
-        XCTAssertFalse(OllamaLocalCatalog.isLocal(.object([:]), name: "model:123-cloud"))
-        XCTAssertFalse(OllamaLocalCatalog.isLocal(.object(["remote_host": .string("https://ollama.com")]), name: "alias"))
-        XCTAssertFalse(OllamaLocalCatalog.isLocal(.object(["remote_model": .string("remote")]), name: "alias"))
-        XCTAssertTrue(OllamaLocalCatalog.isLocal(.object([:]), name: "qwen:4b"))
     }
 
     private func settings() -> CodexRuntimeSettings {
@@ -1336,24 +1223,4 @@ final class CodexClientTests: XCTestCase {
 private actor CodexPermissionEvents {
     var requests: [ResourcePermissionRequest] = []
     func record(_ request: ResourcePermissionRequest) { requests.append(request) }
-}
-
-private actor OllamaFixtureInventory {
-    private var models = [OllamaLocalModel(name: "local-fixture", capabilities: ["tools"], contextWindow: 65536)]
-    func read() -> [OllamaLocalModel] { models }
-    func removeAll() { models = [] }
-}
-
-private final class OllamaCatalogFixtureProtocol: URLProtocol, @unchecked Sendable {
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func startLoading() {
-        let body = request.url?.path == "/api/tags"
-            ? #"{"models":[{"name":"local:4b"},{"name":"remote:cloud"},{"name":"alias","remote_model":"remote"}]}"#
-            : #"{"capabilities":["completion","vision","tools"],"model_info":{"general.architecture":"fixture","fixture.context_length":131072}}"#
-        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(body.utf8))
-        client?.urlProtocolDidFinishLoading(self)
-    }
-    override func stopLoading() {}
 }

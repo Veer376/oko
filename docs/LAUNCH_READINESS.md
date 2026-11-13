@@ -1,5 +1,7 @@
 # Launch readiness and execution order
 
+> Historical planning checkpoint. See the [launch checklist](../LAUNCH_CHECKLIST.md) for current scope and status.
+
 Planning checkpoint: 20 October 2026. This is a prioritized backlog, not a claim of release readiness. Source was inspected at Companion `c572bf0` and backend `eb1cbc6`; no new hardware acceptance or performance measurement was performed for this plan.
 
 ## Launch in three steps

@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// Oko identity and third-party Codex identity are intentionally separate.
+/// Shows the ChatGPT account used by the app's isolated Codex runtime.
 struct AccountSettingsView: View {
     @ObservedObject var account: CodexAccountStore
     @State private var page: Page = .overview
     @State private var confirmation: Confirmation?
 
-    private enum Page { case overview, codex, okoSignIn, okoSignUp }
+    private enum Page { case overview, codex }
     init(account: CodexAccountStore, showCodexDetails: Bool = false) {
         self.account = account
         _page = State(initialValue: showCodexDetails ? .codex : .overview)
@@ -26,8 +26,6 @@ struct AccountSettingsView: View {
             switch page {
             case .overview: overview
             case .codex: codexDetails
-            case .okoSignIn: okoForm(signUp: false)
-            case .okoSignUp: okoForm(signUp: true)
             }
         }
         .foregroundStyle(ink)
@@ -54,25 +52,6 @@ struct AccountSettingsView: View {
 
     private var overview: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Your \(AppBrand.displayName) identity is separate from connected services.")
-                .font(.system(size: 12)).foregroundStyle(secondary)
-            heading(AppBrand.displayName.uppercased())
-            pane {
-                HStack(spacing: 12) {
-                    avatar("person.crop.circle", tint: secondary)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(AppBrand.displayName) account").fontWeight(.semibold)
-                        Text("Coming soon · Not configured").font(.system(size: 11)).foregroundStyle(secondary)
-                    }
-                }
-                description("Future cloud features will use this account. The app continues to work locally without one.")
-                HStack(spacing: 9) {
-                    Button("Sign in") { page = .okoSignIn }.buttonStyle(AccountActionStyle(primary: true))
-                    Button("Create account") { page = .okoSignUp }.buttonStyle(AccountActionStyle(primary: false))
-                }
-                description("Preview only · \(AppBrand.displayName) authentication is not yet configured.")
-            }
-            heading("CONNECTED INTEGRATIONS")
             pane {
                 HStack(spacing: 11) {
                     avatar("chevron.left.forwardslash.chevron.right", tint: ink)
@@ -101,7 +80,7 @@ struct AccountSettingsView: View {
                 }
                 if !account.requiresSignIn {
                     HStack {
-                        Button(account.snapshot?.connected == true ? "Manage integration" : "View integration") {
+                        Button("Codex account details") {
                             page = .codex
                             account.refresh()
                         }.buttonStyle(AccountActionStyle(primary: true))
@@ -110,7 +89,6 @@ struct AccountSettingsView: View {
                     }
                 }
             }
-            description("API keys and model providers are managed in APIs, outside your app account.")
         }
     }
 
@@ -227,36 +205,6 @@ struct AccountSettingsView: View {
         }
     }
 
-    private func okoForm(signUp: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Button { page = .overview } label: { Label("Account", systemImage: "chevron.left") }
-                .buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.accent))
-            Text(signUp ? "Create \(AppBrand.displayName) account" : "Sign in to \(AppBrand.displayName)")
-                .font(.system(size: 19, weight: .medium))
-            description("Coming soon · Local features work without this account.")
-            pane {
-                if signUp { placeholderField("Name", placeholder: "Your name") }
-                placeholderField("Email address", placeholder: "you@example.com")
-                placeholderField("Password", placeholder: "••••••••")
-                Button(signUp ? "Create account" : "Sign in") { }
-                    .buttonStyle(AccountActionStyle(primary: true)).disabled(true)
-                Button(signUp ? "Already have an account? Sign in" : "Create an account") {
-                    page = signUp ? .okoSignIn : .okoSignUp
-                }.buttonStyle(.plain)
-                    .foregroundStyle(Color(nsColor: SidePanelTokens.accent))
-            }
-            description("These controls are a nonfunctional preview; no credentials are collected.")
-        }
-    }
-
-    private func placeholderField(_ label: String, placeholder: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(label).font(.system(size: 11, weight: .medium))
-            Text(placeholder).foregroundStyle(secondary).padding(9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(soft, in: RoundedRectangle(cornerRadius: 7))
-        }
-    }
     private var statusLabel: some View {
         let connected = !account.requiresSignIn && account.snapshot?.connected == true
         let unknown = account.snapshot == nil

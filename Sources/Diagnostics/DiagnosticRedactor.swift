@@ -2,13 +2,8 @@ import Foundation
 
 /// Redaction is best effort for user content. Ordinary metadata never accepts text.
 struct DiagnosticRedactor: Sendable {
-    var secrets: [String] = []
-
     func redact(_ input: String) -> String {
         var output = input
-        for secret in secrets where !secret.isEmpty {
-            output = output.replacingOccurrences(of: secret, with: "[REDACTED]")
-        }
         let patterns = [
             #"(?i)(authorization[\"']?\s*[:=]\s*[\"']?)([^\r\n]+)"#,
             #"(?i)((?:api[_-]?key|access[_-]?token|refresh[_-]?token|password|client[_-]?secret)\s*[\"']?\s*[:=]\s*[\"']?)([^\s\"'&,}]+)"#,
@@ -37,9 +32,8 @@ final class DiagnosticStderrReader: @unchecked Sendable {
     private let store: DiagnosticStore?
     private let context: DiagnosticContext
     private var permit: DiagnosticStderrPermit?
-    private let redactor: DiagnosticRedactor
-    init(store: DiagnosticStore?, context: DiagnosticContext, redactor: DiagnosticRedactor = .init()) {
-        self.store = store; self.context = context; self.redactor = redactor
+    init(store: DiagnosticStore?, context: DiagnosticContext) {
+        self.store = store; self.context = context
     }
 
     func append(_ data: Data) {
@@ -73,7 +67,7 @@ final class DiagnosticStderrReader: @unchecked Sendable {
     private func writeLine() {
         guard let text = String(data: pending, encoding: .utf8) else { store?.omitContent(bytes: pending.count, expectedCaptureID: permit?.captureID); return }
         guard let permit else { return }
-        store?.content(redactor.redact(text), kind: .stderr, context: context, expectedCaptureID: permit.captureID, stderrPermit: permit)
+        store?.content(text, kind: .stderr, context: context, expectedCaptureID: permit.captureID, stderrPermit: permit)
     }
 }
 

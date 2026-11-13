@@ -4,15 +4,12 @@ import XCTest
 
 @MainActor
 final class CodexConversationTests: XCTestCase {
-    func testNativeDiscoveryWhileOllamaSelectedDoesNotReturnItsGeneratedCatalogOrChangeChat() async throws {
+    func testModelRefreshDoesNotChangeChatOrStartTurn() async throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }
         let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/codex_app_server.py")
-        var settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"),
+        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"),
                                             executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [fixture.path])
-        settings.select("fixture-local")
-        settings.localModels = [.init(name: "fixture-local", capabilities: ["tools"], contextWindow: 32768)]
-        try settings.prepare()
         let session = CodexAgentCoordinator(defaults: storage(), settings: settings) { _ in }
         let selected = session.conversationID
         let models = try await session.listOpenAIModels()
@@ -26,17 +23,17 @@ final class CodexConversationTests: XCTestCase {
         let defaults = storage(), worker = ConversationWorker()
         let session = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         let luna = session.conversationID
-        XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .ultra))
+        XCTAssertTrue(session.selectModel("gpt-6-sol", effort: .ultra))
         let sol = session.conversationID
         XCTAssertEqual(sol, luna)
-        XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .high))
+        XCTAssertTrue(session.selectModel("gpt-6-sol", effort: .high))
         XCTAssertEqual(session.conversationID, sol, "Effort changes keep conversation history")
-        XCTAssertTrue(session.selectModel(nil, openAIModel: CodexRuntimeSettings.model, effort: .low))
+        XCTAssertTrue(session.selectModel(CodexRuntimeSettings.model, effort: .low))
         XCTAssertEqual(session.conversationID, luna, "Luna's existing nil model identity must survive")
-        XCTAssertTrue(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .ultra))
+        XCTAssertTrue(session.selectModel("gpt-6-sol", effort: .ultra))
         XCTAssertEqual(session.conversationID, sol)
         session.submit("active"); await wait { worker.prompts.count == 1 }
-        XCTAssertFalse(session.selectModel(nil, openAIModel: "gpt-6-sol", effort: .low))
+        XCTAssertFalse(session.selectModel("gpt-6-sol", effort: .low))
         worker.complete(); await wait { session.display.phase == .completed }
         await session.shutdown()
     }
@@ -57,14 +54,13 @@ final class CodexConversationTests: XCTestCase {
         session.submit("one"); await wait { worker.prompts.count == 1 }
         worker.complete(); await wait { session.display.phase == .completed }
         let thread = session.threadID
-        for selection in ["qwen:4b", APIConnection.selection(UUID(), model: "same"), "other:local"] {
-            XCTAssertTrue(session.selectModel(selection))
+        for model in ["gpt-6-sol", "gpt-6-astra", CodexRuntimeSettings.model] {
+            XCTAssertTrue(session.selectModel(model, effort: .low))
             XCTAssertEqual(session.conversationID, original)
             XCTAssertEqual(session.threadID, thread)
             XCTAssertEqual(session.timeline.chats.map(\.id), [original])
             XCTAssertTrue(session.timeline.items.contains { $0.text == "one" })
         }
-        XCTAssertTrue(session.selectModel(nil))
         session.newConversation(); let newChat = session.conversationID
         XCTAssertNotEqual(newChat, original)
         XCTAssertTrue(session.selectChat(original))

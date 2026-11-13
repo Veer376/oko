@@ -128,18 +128,8 @@ for line in sys.stdin:
                                 'nextCursor': 'second' if 'catalog-loop' in sys.argv else None})
             continue
         efforts = ['medium'] if 'unsupported-effort' in sys.argv else ['none', 'minimal', 'low', 'medium']
-        provider = next((arg.split('=', 1)[1].strip('"') for arg in sys.argv if arg.startswith('model_provider=')), 'openai')
-        catalog_path = os.path.join(os.environ['CODEX_HOME'], 'ollama-models.json') if provider == 'ollama' else ''
-        api_catalog = os.path.join(os.environ['CODEX_HOME'], 'api-models.json')
-        if provider.startswith('companion-api-') and os.path.isfile(api_catalog):
-            catalog_path = api_catalog
-        if os.path.isfile(catalog_path):
-            with open(catalog_path) as catalog:
-                models = json.load(catalog)['models']
-            reply(request, {'data': [{'id': model['slug'], 'model': model['slug'], 'supportedReasoningEfforts': [{'reasoningEffort': effort['effort']} for effort in model.get('supported_reasoning_levels', [])]} for model in models], 'nextCursor': None})
-        else:
-            reply(request, {'data': [{'id': 'gpt-6-luna', 'model': 'gpt-6-luna',
-                  'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
+        reply(request, {'data': [{'id': 'gpt-6-luna', 'model': 'gpt-6-luna',
+              'supportedReasoningEfforts': [{'reasoningEffort': effort} for effort in efforts]}], 'nextCursor': None})
     elif method == 'config/read':
         reply(request, {'fixturePID': os.getpid(), 'home': os.environ['CODEX_HOME'], 'activeTurn': active,
                         'requests': request_log, 'config': configuration, 'permissionReplies': permission_replies})

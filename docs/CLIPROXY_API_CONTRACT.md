@@ -1,6 +1,6 @@
 # Historical CLIProxyAPI / Antigravity integration
 
-> Historical snapshot before API Connections. The hardcoded adapter and app installer have been removed. Current manual setup is in [API Connections](API_CONNECTIONS.md). The external service remains in place; do not use the historical installer references as current instructions.
+> Historical snapshot. The hardcoded adapter, installer and subsequent API Connections feature have been removed. Oko now uses [native Codex](CODEX_MODELS.md).
 
 Inspected 30 October 2026. This documents implemented behavior, not the proposed generic provider settings. No inference was started for this inspection. Authenticated model discovery returned HTTP 200; existing service logs also show successful POST /v1/responses traffic. No credentials are included here.
 

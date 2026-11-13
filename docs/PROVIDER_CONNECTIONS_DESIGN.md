@@ -1,5 +1,7 @@
 # Provider connections — proposed next integration
 
+> Historical design. The connection presets and Groq bridge have been removed. See [current Codex setup](CODEX_MODELS.md).
+
 Status: OpenAI/Groq/Custom presets and the Groq Responses compatibility transport are implemented. Gemini remains proposed and is absent from the provider dropdown. Composer model/thinking actions are implemented. No connection is enabled without user configuration.
 
 ## Developer experience

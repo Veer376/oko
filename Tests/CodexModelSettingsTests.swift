@@ -72,40 +72,6 @@ final class CodexModelSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.rawValue, "future-level")
     }
 
-    func testDeveloperSettingsAndEditorFixtures() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("api-settings-" + UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: root) }
-        let store = APIConnectionStore(url: root.appendingPathComponent("connections.json"), secrets: MemoryAPISecrets())
-        var fixture = apiFixture(reasoning: "minimal")
-        var groq = fixture.connection; groq.provider = .groq; groq.baseURL = APIProvider.groq.baseURL
-        fixture = .init(connection: groq, secrets: fixture.secrets, model: fixture.model)
-        try store.save(fixture.connection, credentials: fixture.secrets)
-        let directory = URL(fileURLWithPath: "/private/tmp/companion-developer-evidence")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for width in [360, 680] {
-            for dark in [false, true] {
-                for kind in ["settings", "list", "editor"] {
-                    let view: AnyView
-                    if kind == "settings" { view = AnyView(SettingsView(coordinator: AppCoordinator(), initialSection: .developer)) }
-                    else if kind == "list" { view = AnyView(ScrollView { APIConnectionsSettings(store: store, changesPending: true).padding(20) }) }
-                    else { view = AnyView(APIConnectionEditor(store: store, connection: fixture.connection, onSaved: {})) }
-                    let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light)
-                        .frame(width: CGFloat(width), height: 650).background(Color(nsColor: .windowBackgroundColor)))
-                    let window = NSPanel(contentRect: .init(x: 0, y: 0, width: width, height: 650), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-                    window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                    window.contentView = host; window.orderBack(nil)
-                    for _ in 0..<5 { try await Task.sleep(for: .milliseconds(25)); host.layoutSubtreeIfNeeded() }
-                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                    host.cacheDisplay(in: host.bounds, to: bitmap)
-                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: directory.appendingPathComponent("\(kind)-\(width)-\(dark ? "dark" : "light").png"))
-                    XCTAssertEqual(host.bounds.width, CGFloat(width))
-                    window.orderOut(nil); window.contentView = nil
-                }
-            }
-        }
-    }
-
     func testModelSettingsNativeFixturesStayInsideSmallAndLargeSheets() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let app = AppCoordinator()

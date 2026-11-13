@@ -19,8 +19,8 @@ struct SidePanelActions {
     var onSpeak: (CodexTimelineItem) -> Void = { _ in }
     var onLoadSkills: () -> Void = {}
     var onOpenSettings: () -> Void = {}
-    var onSelectModel: (CodexModelSelection) -> Bool = { _ in false }
-    var onSelectThinking: (CodexThinkingSelection) -> Bool = { _ in false }
+    var onSelectModel: (String) -> Bool = { _ in false }
+    var onSelectThinking: (CodexReasoningEffort) -> Bool = { _ in false }
     var onRefreshModels: () -> Void = {}
     var onPermissionDecision: (UUID, ResourcePermissionDecision) -> Void = { _, _ in }
     var onRevokePermission: (UUID) -> Void = { _ in }
@@ -42,11 +42,9 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var modelChoices: [SidePanelModelChoice] = []
     @Published private(set) var thinkingChoices: [SidePanelThinkingChoice] = []
     @Published private(set) var canSelectModel = false
-    @Published private(set) var thinkingSource = ""
-    func updateModelChoices(_ models: [SidePanelModelChoice], thinking: [SidePanelThinkingChoice], source: String, canSelect: Bool) {
+    func updateModelChoices(_ models: [SidePanelModelChoice], thinking: [SidePanelThinkingChoice], canSelect: Bool) {
         if modelChoices != models { modelChoices = models }
         if thinkingChoices != thinking { thinkingChoices = thinking }
-        if thinkingSource != source { thinkingSource = source }
         if canSelectModel != canSelect { canSelectModel = canSelect }
     }
     @Published private(set) var contentFocus: ConversationContentFocus = .none
