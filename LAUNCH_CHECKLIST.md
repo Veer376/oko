@@ -22,9 +22,10 @@ The rule for every item: **the less the better.** Remove or hide before polishin
 
 These block later steps. Each is one answer.
 
-- [ ] **Choose the public name and domain.** The current build uses Oko as a working name.
+- [x] **Choose the public name and domain.** Oko at [withoko.com](https://withoko.com/).
 - [ ] **Check the final name for trademark conflicts** before public launch.
-- [ ] **Register the domain and choose the release bundle ID.** Keep the bundle ID stable across future display name changes.
+- [x] **Register the domain.** `withoko.com` is registered at GoDaddy and connected to Vercel.
+- [ ] **Choose the release bundle ID.** Keep it stable across future display name changes.
 - [ ] **The three things we promise.** Proposed 11 Nov, not yet confirmed:
   1. *Explain this.* Ask about what is on screen. Reads only.
   2. *Write this.* Rewrite the selection or draft into the field with the cursor. Ends with Refine and Undo.
@@ -58,7 +59,7 @@ Remove from what a user can see. Hide behind a developer flag where our own test
 - [ ] Delete or archive what the cuts leave unused: provider code, tests, benchmark and evaluation scripts, development credentials.
 - [ ] Reconcile the README and setup docs with the cut product.
 - [ ] Decide `evaluations/latency-reviews/` (17 MB, untracked): commit or ignore.
-- [ ] Merge `website-signature` into `main`.
+- [x] Merge the website design and launch work into `main`: `website-signature` and `codex/oko-website-launch` are included.
 
 Done when: a fresh user sees no setting that names a provider, a model or a key.
 
@@ -147,7 +148,7 @@ Done when: the three promised tasks pass on a Mac mini or an external display.
 
 ## 7. Website
 
-A first version exists at `Website/` (12 Nov): one page plus placeholder legal pages. The ticks below mean "on the page", not "true and final": every claim still has to be checked against the build.
+The Vite site is live at [withoko.com](https://withoko.com/), with GitHub Actions checks and Vercel deployments from the private website repository. The demos are simulations and app downloads remain closed. The ticks below mean "on the page", not "true and final": every app claim still has to be checked against the build.
 
 - [x] What it is, in one line.
 - [ ] One real recording of the three promised tasks. Today the page shows three simulations, labelled as such.
@@ -155,8 +156,9 @@ A first version exists at `Website/` (12 Nov): one page plus placeholder legal p
 - [ ] Download button and install steps.
 - [x] What stays on the Mac and what is sent to OpenAI. Wording is a draft.
 - [ ] Known limits, stated plainly. No "it can only touch what you allow" claim until that is proven.
-- [ ] Feedback and support contact.
-- [ ] Host it, connect the domain, host the update feed and the disk image.
+- [x] Feedback and support contact: [contact@withoko.com](mailto:contact@withoko.com), linked in the footer, notch navigation and privacy page.
+- [x] Host the website and connect `withoko.com`; `www` redirects to the main domain.
+- [ ] Host the update feed and the disk image.
 - [ ] Decide analytics: none, or privacy-respecting download counts only.
 
 ## 8. Legal
