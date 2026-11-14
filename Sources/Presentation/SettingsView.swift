@@ -209,11 +209,7 @@ struct SettingsView: View {
     private var access: some View {
         Group {
             settingsGroup("Context", symbol: "macwindow") {
-                row("Window context") {
-                    Toggle("Window context", isOn: $coordinator.attachWindowContext)
-                        .labelsHidden().toggleStyle(.switch).controlSize(.small)
-                }
-                note("When enabled, voice requests send the captured window screenshot and available focused-field context to Codex.")
+                note("Voice requests send the captured window screenshot and available focused-field context to Codex.")
                 if !coordinator.sceneContextMessage.isEmpty { note(coordinator.sceneContextMessage) }
             }
             settingsGroup("\(AppBrand.displayName) permissions", symbol: "checkmark.shield") {

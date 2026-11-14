@@ -186,9 +186,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     func showComputerUsePermissions() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
-    @Published var attachWindowContext = AppCoordinator.preferences.object(forKey: "attachWindowContext") as? Bool ?? true {
-        didSet { AppCoordinator.preferences.set(attachWindowContext, forKey: "attachWindowContext") }
-    }
+    /// Window context is always on in the app: there is no setting and nothing is
+    /// stored. Fixtures switch it off to run a voice request without a capture.
+    var attachWindowContext = true
     @Published private(set) var sceneContextMessage = ""
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
