@@ -98,7 +98,7 @@ root.addEventListener('pointerleave', () => eyes.clearPointer());
 
 // --- ask where to go -----------------------------------------------------------
 const PLACES = [['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
-  ['What you need', '#requirements'], ['Beta availability', '#beta']];
+  ['What you need', '#requirements'], ['Beta availability', '#beta'], ['Contact', 'mailto:contact@withoko.com']];
 
 function ask() {
   stopDemo();
@@ -123,7 +123,7 @@ function ask() {
   input.addEventListener('input', () => { active = 0; draw(); });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); active += event.key === 'ArrowDown' ? 1 : -1; draw(); }
-    else if (event.key === 'Enter' && found[active]) go(found[active][1]);
+    else if (event.key === 'Enter' && found[active]) { event.preventDefault(); go(found[active][1]); }
   });
   open(input, list);
   draw();
