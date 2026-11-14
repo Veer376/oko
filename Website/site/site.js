@@ -32,8 +32,16 @@ function rest() { asking = false; delete notch.dataset.tone; if (phase === 'page
 
 // --- opening: the hello moment, then the black draws up into the notch --------
 let stopHello = () => {}, leave = 0;
-const skip = () => retract();
+const skip = (event) => {
+  if (event.type === 'keydown' && event.key === 'Tab') return;
+  if (event.target instanceof Element && event.target.closest('#skip-intro')) return;
+  retract();
+};
 const SKIPS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+$('skip-intro').addEventListener('click', () => {
+  retract();
+  document.querySelector('.hero__go .button').focus({ preventScroll: true });
+});
 
 function begin() {
   if (reduced.matches || scrollY > 40 || location.hash) { // arriving mid-page, or no motion wanted: no performance
@@ -44,6 +52,9 @@ function begin() {
     return;
   }
   root.dataset.phase = 'hello';
+  face.tabIndex = -1;
+  document.querySelector('main').inert = true;
+  document.querySelector('.site-footer').inert = true;
   stopHello = mark.hello('full', (step) => {
     if (step === 'appear') delete notch.dataset.dark;
     if (step === 'settle') delete line.dataset.hidden;
@@ -54,6 +65,7 @@ function begin() {
 
 function retract() {
   if (phase !== 'hello') return;
+  const skipFocused = document.activeElement === $('skip-intro');
   phase = 'page';
   clearTimeout(leave); stopHello();
   for (const type of SKIPS) removeEventListener(type, skip);
@@ -63,6 +75,10 @@ function retract() {
   mark.spell(false);
   shape('rest', true);
   root.dataset.phase = 'page';
+  face.tabIndex = 0;
+  document.querySelector('main').inert = false;
+  document.querySelector('.site-footer').inert = false;
+  if (skipFocused) document.querySelector('.hero__go .button').focus({ preventScroll: true });
   setTimeout(() => { if (phase === 'page' && scrollY < 200) delete hint.dataset.hidden; }, 1500);
   setTimeout(() => { hint.dataset.hidden = ''; }, 9000);
 }
