@@ -39,26 +39,31 @@ a { color: inherit; }
   transition: width var(--t) var(--ease), height var(--t) var(--ease), --glass var(--t) var(--ease);
 }
 .notch[data-state="rest"]:hover { --w: 204px; }
-.notch[data-state="open"] { --w: min(430px, 100vw - 20px); --h: var(--open-h, 120px); --r: 24px; --glass: var(--notch-depth); --mute: rgb(var(--ink-rgb) / 0.74); }
+.notch[data-state="open"] { --w: min(430px, 100vw - 20px); --h: max(104px, var(--open-h, 104px)); --r: 24px; --glass: var(--notch-depth); --mute: rgb(var(--ink-rgb) / 0.74); }
 .notch[data-state="curtain"] { --w: 100vw; --h: 100dvh; --r: 0px; --face: 84dvh; --eyes: clamp(108px, 17vw, 196px); }
 .notch__clip { position: absolute; inset: 0; overflow: hidden; border-radius: 0 0 var(--r) var(--r); transition: border-radius var(--t) var(--ease), box-shadow 0.4s var(--ease); }
 /* The body. Solid black through the band, where it joins the hardware; when the
    notch opens over the page the rest eases to smoked glass. One blur for the whole
    shell (tokens --notch-blur, --notch-depth); surfaces inside are tints, never a
-   second blur. The blur is dropped only after the notch has closed. */
+   second blur. The undercoat supplies the extra darkening of macOS's material.
+   Keep the blur through compact and expanded shapes; a curtain covers it first. */
 .notch__clip::before { content: ""; position: absolute; inset: 0; border-radius: inherit; --below: calc(100% - var(--band));
   background: linear-gradient(to bottom, #000 0, #000 calc(var(--band) + 4px),
     rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.66)) calc(var(--band) + var(--below) * 0.16),
     rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.3)) calc(var(--band) + var(--below) * 0.42),
     rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.09)) calc(var(--band) + var(--below) * 0.71),
     rgb(0 0 0 / var(--glass)) 100%);
+  background-color: rgb(0 0 0 / 0.4);
   transition: -webkit-backdrop-filter 0s var(--t), backdrop-filter 0s var(--t); }
-.notch[data-state="open"] .notch__clip::before { -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); transition-delay: 0s; }
+.notch:is([data-state="open"], [data-state="rest"]) .notch__clip::before { -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); transition-delay: 0s; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .notch[data-state="open"] { --glass: 1; --mute: rgb(var(--ink-rgb) / 0.56); }
-  .notch[data-state="open"] .notch__clip::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .notch:is([data-state="open"], [data-state="rest"]) .notch__clip::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-.notch[data-state="open"] .notch__clip { box-shadow: 0 26px 60px -12px rgb(0 0 0 / 0.34); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .notch[data-state="open"] { --glass: 1; }
+}
+.notch[data-state="open"] .notch__clip { box-shadow: 0 20px 44px -12px rgb(0 0 0 / 0.24); }
 /* The shoulders curve out of the screen edge, as the hardware notch does. */
 .notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 8px; height: 8px; background: radial-gradient(circle at 0 100%, transparent 7.4px, #000 8px); transition: opacity 0.3s var(--ease); }
 .notch::before { left: -8px; }

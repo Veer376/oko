@@ -26,6 +26,7 @@ function shape(name, slow = false) {
   body.inert = name !== 'open';
 }
 const fit = () => notch.style.setProperty('--open-h', `${BAND + body.offsetHeight}px`);
+new ResizeObserver(fit).observe(body);
 function open(...parts) { body.replaceChildren(...parts.filter(Boolean)); shape('open'); fit(); }
 function rest() { asking = false; delete notch.dataset.tone; if (phase === 'page') shape('rest'); }
 
