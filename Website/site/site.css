@@ -46,7 +46,8 @@ a { color: inherit; }
    notch opens over the page the rest eases to smoked glass. One blur for the whole
    shell (tokens --notch-blur, --notch-depth); surfaces inside are tints, never a
    second blur. The undercoat supplies the extra darkening of macOS's material.
-   Keep the blur through compact and expanded shapes; a curtain covers it first. */
+   Keep blur only through the small shell's closing animation. The opaque
+   curtain never needs a backdrop filter, especially while it grows. */
 .notch__clip::before { content: ""; position: absolute; inset: 0; border-radius: inherit; --below: calc(100% - var(--band));
   background: linear-gradient(to bottom, #000 0, #000 calc(var(--band) + 4px),
     rgb(0 0 0 / calc(var(--glass) + (1 - var(--glass)) * 0.66)) calc(var(--band) + var(--below) * 0.16),
@@ -55,10 +56,11 @@ a { color: inherit; }
     rgb(0 0 0 / var(--glass)) 100%);
   background-color: rgb(0 0 0 / 0.4);
   transition: -webkit-backdrop-filter 0s var(--t), backdrop-filter 0s var(--t); }
-.notch:is([data-state="open"], [data-state="rest"]) .notch__clip::before { -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); transition-delay: 0s; }
+.notch[data-state="open"] .notch__clip::before { -webkit-backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); backdrop-filter: blur(var(--notch-blur)) saturate(1.6) brightness(0.84) contrast(0.92); transition-delay: 0s; }
+.notch[data-state="curtain"] .notch__clip::before { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .notch[data-state="open"] { --glass: 1; --mute: rgb(var(--ink-rgb) / 0.56); }
-  .notch:is([data-state="open"], [data-state="rest"]) .notch__clip::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .notch[data-state="open"] .notch__clip::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .notch[data-state="open"] { --glass: 1; }
