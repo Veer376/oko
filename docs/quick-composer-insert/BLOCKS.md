@@ -1,6 +1,6 @@
 # Agent blocks: architecture for slice 2
 
-**Status:** built on 14 November 2026 and covered by unit tests; not yet run against the real agent. Slice 3 registered the first handler, `insert_here`, and told the agent about it in the shared prompt. This document describes the code as built; where the build differs from the first design, it says so under "Changed while building". The contract it serves is in [README.md](README.md).
+**Status:** built on 14 November 2026 and covered by unit tests; not yet run against the real agent in a structured test, and on hold since then while slice 3 is in daily use (see [PLAN.md](PLAN.md)). Slice 3 registered the first handler, `insert_here`, and told the agent about it in the shared prompt. This document describes the code as built; where the build differs from the first design, it says so under "Changed while building". The contract it serves is in [README.md](README.md).
 
 ## The problem, stated plainly
 

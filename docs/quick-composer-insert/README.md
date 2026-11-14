@@ -1,6 +1,6 @@
 # Quick composer insert
 
-**Status:** design decided on 13 November 2026. The inserter (slice 1 of [PLAN.md](PLAN.md)), the block parser (slice 2, [BLOCKS.md](BLOCKS.md)) and `insert_here` end to end (slice 3) are coded. Slice 3 has not yet been run against the real agent. The buttons and the receipt are not coded. Open items are listed at the end and are not decisions.
+**Status:** design decided on 13 November 2026. The inserter (slice 1 of [PLAN.md](PLAN.md)), the block parser (slice 2, [BLOCKS.md](BLOCKS.md)) and `insert_here` end to end (slice 3) are coded. Slice 3 has not yet been run against the real agent in a structured test. The buttons and the receipt are not coded. The work is on hold since 14 November 2026 while Aryaveer uses slice 3 in his normal conversations; see PLAN.md for what to pick up. Open items are listed at the end and are not decisions.
 
 ## Goal
 

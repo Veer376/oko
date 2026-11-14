@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ollama Vision Lab & Contract Simulator</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-border: #30363d;
+      --surface-hover: #21262d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #388bfd;
+      --green: #3fb950;
+      --amber: #d29922;
+      --purple: #bc8cff;
+      --red: #f85149;
+      --radius: 12px;
+      --font-mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--surface-border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .brand-badge {
+      background: rgba(88, 166, 255, 0.12);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, button, input {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    select {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+      min-width: 190px;
+    }
+    select:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .btn:hover { background: var(--surface-border); }
+    .btn-active {
+      background: rgba(88, 166, 255, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .toggle-group input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* System Prompt Drawer */
+    #promptDrawer {
+      display: none;
+      background: #11141c;
+      border-bottom: 1px solid var(--surface-border);
+      padding: 14px 20px;
+      flex-shrink: 0;
+      animation: slideDown 0.2s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .preset-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .preset-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    #systemPromptInput {
+      width: 100%;
+      height: 120px;
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 8px;
+      resize: vertical;
+      outline: none;
+    }
+    #systemPromptInput:focus { border-color: var(--accent); }
+
+    /* Main Chat Container */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      margin: auto;
+      padding: 30px 20px;
+      max-width: 520px;
+    }
+    .empty-state h3 { color: var(--text); margin-bottom: 8px; font-size: 16px; }
+    .empty-state p { font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+    .tips {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .tips strong { color: var(--accent); }
+    .tips ul { margin-top: 8px; }
+    .tips li { margin-left: 18px; margin-bottom: 6px; line-height: 1.4; }
+
+    /* Message Bubbles */
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 92%;
+    }
+    .msg-user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .msg-assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-user .bubble {
+      background: var(--accent);
+      color: #0b0f14;
+      font-weight: 500;
+      border-bottom-right-radius: 3px;
+    }
+    .msg-assistant .bubble {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      border-bottom-left-radius: 3px;
+      width: 100%;
+    }
+
+    /* Code Blocks in Chat Bubbles */
+    .code-block {
+      margin: 10px 0;
+      background: #0d1117;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .oko-code-block {
+      border-color: rgba(88, 166, 255, 0.4);
+      background: #090d16;
+      box-shadow: 0 0 12px rgba(88, 166, 255, 0.08);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--surface-border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .oko-code-block .code-header {
+      background: rgba(88, 166, 255, 0.12);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .code-block pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      color: #e6edf3;
+      line-height: 1.45;
+      font-family: var(--font-mono);
+      white-space: pre-wrap;
+    }
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent);
+    }
+
+    /* Thinking Details Box */
+    .thinking-details {
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--surface-border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      width: 100%;
+    }
+    .thinking-details summary {
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      outline: none;
+      user-select: none;
+    }
+    .thinking-details summary:hover { color: var(--text); }
+    .thinking-details pre {
+      margin: 0;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      color: #8b949e;
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px dashed var(--surface-border);
+    }
+
+    .attached-img {
+      max-width: 320px;
+      max-height: 240px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-border);
+      object-fit: cover;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Simulation Action Cards */
+    .sim-card {
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--surface-border);
+      overflow: hidden;
+      background: #0f131a;
+      width: 100%;
+    }
+    .sim-header {
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .sim-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Click Action Card & Visual Overlay Canvas */
+    .sim-click { border-color: rgba(248, 81, 73, 0.4); }
+    .sim-click .sim-header { color: #ff7b72; background: rgba(248, 81, 73, 0.08); }
+    .sim-click .sim-badge { background: rgba(248, 81, 73, 0.2); color: #ff7b72; }
+
+    .canvas-container {
+      position: relative;
+      background: #000;
+      overflow: auto;
+      max-height: 480px;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+    .overlay-canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Insert Action Card */
+    .sim-insert { border-color: rgba(63, 185, 80, 0.4); }
+    .sim-insert .sim-header { color: var(--green); background: rgba(63, 185, 80, 0.08); }
+    .sim-insert .sim-badge { background: rgba(63, 185, 80, 0.2); color: var(--green); }
+    .sim-body {
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-family: var(--font-sans);
+      color: #c9d1d9;
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .sim-body pre {
+      font-family: var(--font-mono);
+      white-space: pre-wrap;
+    }
+
+    /* Delegate Action Card */
+    .sim-delegate { border-color: rgba(188, 140, 255, 0.4); }
+    .sim-delegate .sim-header { color: var(--purple); background: rgba(188, 140, 255, 0.08); }
+    .sim-delegate .sim-badge { background: rgba(188, 140, 255, 0.2); color: var(--purple); }
+
+    /* Metric Badges */
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .metric-badge {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--surface-border);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .metric-badge span { color: var(--text); font-weight: 600; }
+    .badge-green span { color: var(--green); }
+    .badge-amber span { color: var(--amber); }
+    .badge-purple span { color: var(--purple); }
+
+    /* Input Dock */
+    footer {
+      border-top: 1px solid var(--surface-border);
+      background: var(--surface);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .image-preview-container {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-border);
+      width: fit-content;
+    }
+    .image-preview-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .image-preview-info {
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .image-preview-info span:first-child { font-weight: 500; }
+    .image-preview-info span:last-child { color: var(--text-muted); font-size: 10px; }
+    .btn-remove-img {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+    .btn-remove-img:hover { color: #f85149; background: rgba(248, 81, 73, 0.1); }
+
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    textarea#promptInput {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      resize: none;
+      min-height: 46px;
+      max-height: 160px;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    textarea#promptInput:focus { border-color: var(--accent); }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .file-btn input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .cursor-pulse {
+      display: inline-block;
+      width: 6px;
+      height: 14px;
+      background: var(--accent);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🦙 Ollama Lab & Simulator</span>
+      <span class="brand-badge" id="statusBadge">Checking...</span>
+    </div>
+
+    <div class="controls-row">
+      <select id="modelSelect">
+        <option value="">Loading models...</option>
+      </select>
+      <button class="btn" id="btnRefresh" title="Refresh Model List">🔄</button>
+
+      <button class="btn" id="btnTogglePrompt" title="View & Edit System Prompt Contract">
+        ⚙️ System Prompt (Contract)
+      </button>
+
+      <div class="toggle-group" title="Turn on chain-of-thought thinking (off by default for instant sub-second speed).">
+        <input type="checkbox" id="chkThink">
+        <label for="chkThink">Thinking</label>
+      </div>
+
+      <div class="toggle-group" title="1-Turn mode: Clears history every turn to prevent context bloat.">
+        <input type="checkbox" id="chkStateless" checked>
+        <label for="chkStateless">1-Turn</label>
+      </div>
+
+      <button class="btn" id="btnClearChat" title="Clear Chat">🗑️ Clear</button>
+    </div>
+  </header>
+
+  <!-- Collapsible System Prompt Drawer -->
+  <div id="promptDrawer">
+    <div class="drawer-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span>System Instructions (Host Contract)</span>
+        <span id="promptStats" style="font-size: 11px; color: var(--text-muted); font-weight: 400;"></span>
+      </div>
+      <div class="preset-btns">
+        <button class="preset-btn" id="presetFull">Calibrated Contract</button>
+        <button class="preset-btn" id="presetVision">Vision Click</button>
+        <button class="preset-btn" id="presetInsert">Composer Insert</button>
+        <button class="preset-btn" id="presetMinimal">Ultra-Fast</button>
+        <button class="preset-btn" id="presetNone">None (0-Tokens)</button>
+        <button class="preset-btn" id="presetReset">Reset</button>
+      </div>
+    </div>
+    <textarea id="systemPromptInput" spellcheck="false" placeholder="Enter system instructions or leave empty for 0 prompt overhead..."></textarea>
+  </div>
+
+  <main>
+    <div id="messages">
+      <div class="empty-state" id="emptyState">
+        <h3>Test Local Vision & Action Contracts</h3>
+        <p>Attach a screenshot, ask the model to click on an element, draft text, or delegate.</p>
+        <div class="tips">
+          <strong>🎯 What you can test:</strong>
+          <ul>
+            <li><strong>Visual Coordinate Accuracy:</strong> Paste a screenshot and say <em>"Click on the search bar"</em>. The app renders a target crosshair directly on your screenshot where the model clicked!</li>
+            <li><strong>Composer Insert:</strong> Say <em>"Draft a reply saying I'm running late"</em>. Simulates the host insert card.</li>
+            <li><strong>Cloud Delegation:</strong> Ask a massive task (e.g. <em>"Audit my codebase"</em>) and see if the model delegates to the cloud agent.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="image-preview-container" id="imagePreview">
+      <img class="image-preview-thumb" id="thumbImg" src="" alt="preview">
+      <div class="image-preview-info">
+        <span id="imgFileName">screenshot.png</span>
+        <span id="imgFileSize">0 KB</span>
+      </div>
+      <button class="btn-remove-img" id="btnRemoveImg" title="Remove Image">✕</button>
+    </div>
+
+    <div class="input-row">
+      <label class="btn file-btn" title="Attach screenshot (PNG, JPG, WebP)">
+        📷 Attach
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp">
+      </label>
+
+      <textarea id="promptInput" rows="1" placeholder="Ask to click somewhere (e.g. 'Click the blue button') or paste screenshot (Cmd+V)..."></textarea>
+
+      <button class="btn btn-primary" id="btnSend">Send ↵</button>
+    </div>
+  </footer>
+
+  <script>
+    const OLLAMA_HOST = 'http://localhost:11434';
+    let currentImageBase64 = null;
+    let currentImageSrc = null;
+    let isGenerating = false;
+    let conversationHistory = [];
+
+    // Calibrated Contract: Balanced between concise execution speed and precise behavior rules
+    const DEFAULT_SYSTEM_PROMPT = `You are Oko, an intelligent macOS companion with visual perception.
+For actions, emit an inline block:
+
+1. Cloud Delegation (Files, Resumes, Search, Coding, Terminal):
+When asked to find files, search documents, read resumes, run commands, or search the web:
+Do not ask questions or refuse. Emit the delegate block immediately:
+\`\`\`oko delegate model="cloud" reason="File search"
+Find and return the user requested file from the filesystem.
+\`\`\`
+
+2. Quick Composer Insert (Drafting text/replies):
+\`\`\`oko insert_here replace=all
+<clean draft text>
+\`\`\`
+
+3. Click Element (when screenshot is provided):
+Locate the element's visual center in pixel coordinates:
+\`\`\`oko click x=<X> y=<Y>
+\`\`\`
+If a requested target is missing from the image, state that directly.`;
+
+    const PRESET_VISION_ONLY = `You are Oko's visual grounding system.
+1. In 1 sentence, identify the target element in the image.
+2. Locate its visual center in pixel coordinates:
+\`\`\`oko click x=<X> y=<Y>
+\`\`\`
+If the requested element is not visible, explain what you see instead.`;
+
+    const PRESET_INSERT_ONLY = `You are Oko's quick composer assistant.
+1. State what you drafted in 1 brief sentence.
+2. Output clean text ready for editor insertion:
+\`\`\`oko insert_here replace=all
+<draft text>
+\`\`\``;
+
+    const PRESET_MINIMAL = `You are Oko. Answer in 1 short sentence. For actions emit:
+- Click: \`\`\`oko click x=X y=Y\`\`\`
+- Draft: \`\`\`oko insert_here\n<draft>\`\`\`
+- Delegate: \`\`\`oko delegate model=cloud\n<task>\`\`\``;
+
+    const PRESET_NONE = ``;
+
+    // Elements
+    const modelSelect = document.getElementById('modelSelect');
+    const statusBadge = document.getElementById('statusBadge');
+    const messagesDiv = document.getElementById('messages');
+    const emptyState = document.getElementById('emptyState');
+    const promptInput = document.getElementById('promptInput');
+    const btnSend = document.getElementById('btnSend');
+    const fileInput = document.getElementById('fileInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const thumbImg = document.getElementById('thumbImg');
+    const imgFileName = document.getElementById('imgFileName');
+    const imgFileSize = document.getElementById('imgFileSize');
+    const btnRemoveImg = document.getElementById('btnRemoveImg');
+    const btnClearChat = document.getElementById('btnClearChat');
+    const btnRefresh = document.getElementById('btnRefresh');
+    const chkStateless = document.getElementById('chkStateless');
+    const chkThink = document.getElementById('chkThink');
+    const btnTogglePrompt = document.getElementById('btnTogglePrompt');
+    const promptDrawer = document.getElementById('promptDrawer');
+    const systemPromptInput = document.getElementById('systemPromptInput');
+    const promptStats = document.getElementById('promptStats');
+    const presetFull = document.getElementById('presetFull');
+    const presetVision = document.getElementById('presetVision');
+    const presetInsert = document.getElementById('presetInsert');
+    const presetMinimal = document.getElementById('presetMinimal');
+    const presetNone = document.getElementById('presetNone');
+    const presetReset = document.getElementById('presetReset');
+
+    function updatePromptStats() {
+      const val = systemPromptInput.value.trim();
+      const words = val ? val.split(/\s+/).filter(Boolean).length : 0;
+      const chars = systemPromptInput.value.length;
+      promptStats.textContent = chars === 0 ? '⚡ 0 tokens (No prompt overhead)' : `(~${Math.ceil(chars / 4)} tokens / ${words} words)`;
+    }
+
+    // Init Prompt
+    systemPromptInput.value = DEFAULT_SYSTEM_PROMPT;
+    updatePromptStats();
+    systemPromptInput.addEventListener('input', updatePromptStats);
+
+    // Toggle Prompt Drawer
+    btnTogglePrompt.addEventListener('click', () => {
+      const isVisible = promptDrawer.style.display === 'block';
+      promptDrawer.style.display = isVisible ? 'none' : 'block';
+      btnTogglePrompt.classList.toggle('btn-active', !isVisible);
+    });
+
+    presetFull.addEventListener('click', () => { systemPromptInput.value = DEFAULT_SYSTEM_PROMPT; updatePromptStats(); });
+    presetVision.addEventListener('click', () => { systemPromptInput.value = PRESET_VISION_ONLY; updatePromptStats(); });
+    presetInsert.addEventListener('click', () => { systemPromptInput.value = PRESET_INSERT_ONLY; updatePromptStats(); });
+    presetMinimal.addEventListener('click', () => { systemPromptInput.value = PRESET_MINIMAL; updatePromptStats(); });
+    presetNone.addEventListener('click', () => { systemPromptInput.value = PRESET_NONE; updatePromptStats(); });
+    presetReset.addEventListener('click', () => { systemPromptInput.value = DEFAULT_SYSTEM_PROMPT; updatePromptStats(); });
+
+    // Send button click
+    btnSend.addEventListener('click', sendMessage);
+
+    // Auto resize input
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+    });
+
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Load models
+    async function loadModels() {
+      statusBadge.textContent = 'Connecting...';
+      statusBadge.style.color = 'var(--amber)';
+      try {
+        const res = await fetch(`${OLLAMA_HOST}/api/tags`);
+        if (!res.ok) throw new Error('Ollama offline');
+        const data = await res.json();
+        const models = data.models || [];
+
+        modelSelect.innerHTML = '';
+        if (models.length === 0) {
+          modelSelect.innerHTML = '<option value="">No models downloaded</option>';
+          statusBadge.textContent = 'No Models';
+          return;
+        }
+
+        models.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.name;
+          const isVision = m.capabilities?.includes('vision') || m.name.toLowerCase().includes('vision') || m.name.toLowerCase().includes('vl');
+          opt.textContent = `${m.name} ${isVision ? '👁️ (Vision)' : ''}`;
+          modelSelect.appendChild(opt);
+        });
+
+        statusBadge.textContent = 'Connected (Ollama)';
+        statusBadge.style.color = 'var(--green)';
+      } catch (err) {
+        statusBadge.textContent = 'Offline';
+        statusBadge.style.color = 'var(--red)';
+        modelSelect.innerHTML = '<option value="">Ollama connection failed</option>';
+      }
+    }
+
+    btnRefresh.addEventListener('click', loadModels);
+
+    // Image Upload & Paste
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          handleImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files?.[0]?.type.startsWith('image/')) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.[0]) handleImageFile(e.target.files[0]);
+    });
+
+    function handleImageFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentImageSrc = e.target.result;
+        currentImageBase64 = currentImageSrc.split(',')[1];
+
+        thumbImg.src = currentImageSrc;
+        imgFileName.textContent = file.name || 'Screenshot.png';
+        imgFileSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+        imagePreview.style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachedImage() {
+      currentImageBase64 = null;
+      currentImageSrc = null;
+      thumbImg.src = '';
+      imagePreview.style.display = 'none';
+      fileInput.value = '';
+    }
+
+    btnRemoveImg.addEventListener('click', clearAttachedImage);
+
+    btnClearChat.addEventListener('click', () => {
+      messagesDiv.innerHTML = '';
+      messagesDiv.appendChild(emptyState);
+      emptyState.style.display = 'block';
+      conversationHistory = [];
+    });
+
+    // Send Message
+    async function sendMessage() {
+      const text = promptInput.value.trim();
+      const model = modelSelect.value;
+      if ((!text && !currentImageBase64) || !model || isGenerating) return;
+
+      emptyState.style.display = 'none';
+      isGenerating = true;
+      btnSend.disabled = true;
+
+      const sentImgData = currentImageBase64;
+      const sentImgSrc = currentImageSrc;
+
+      renderUserMessage(text, sentImgSrc);
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      clearAttachedImage();
+
+      const sysContent = systemPromptInput.value.trim();
+      const systemMessage = sysContent ? { role: 'system', content: sysContent } : null;
+      const userMessageObj = {
+        role: 'user',
+        content: text || 'Click on the main element in this image.',
+        ...(sentImgData ? { images: [sentImgData] } : {})
+      };
+
+      let messagesToSend = [];
+      if (chkStateless.checked) {
+        messagesToSend = systemMessage ? [systemMessage, userMessageObj] : [userMessageObj];
+      } else {
+        if (conversationHistory.length === 0 && systemMessage) conversationHistory.push(systemMessage);
+        conversationHistory.push(userMessageObj);
+        messagesToSend = [...conversationHistory];
+      }
+
+      const assistantNode = createAssistantNode();
+      messagesDiv.appendChild(assistantNode.element);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      const startTime = performance.now();
+      let ttft = null;
+      let streamedRawText = '';
+
+      try {
+        const response = await fetch(`${OLLAMA_HOST}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: model,
+            messages: messagesToSend,
+            think: chkThink.checked,
+            stream: true,
+            options: {
+              temperature: 0.1
+            }
+          })
+        });
+
+        if (!response.ok) throw new Error(`Ollama error: HTTP ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let finalData = null;
+        let streamedThinking = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            try {
+              const data = JSON.parse(line);
+              if (data.message?.thinking) {
+                streamedThinking += data.message.thinking;
+                assistantNode.thinkingEl.style.display = 'block';
+                assistantNode.thinkingTextEl.textContent = streamedThinking;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+              }
+              if (data.message?.content) {
+                if (ttft === null) ttft = performance.now() - startTime;
+                streamedRawText += data.message.content;
+                assistantNode.textEl.textContent = streamedRawText;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+              }
+              if (data.done) finalData = data;
+            } catch (e) { /* partial line */ }
+          }
+        }
+
+        assistantNode.cursorEl.remove();
+        const totalDurationMs = performance.now() - startTime;
+
+        if (!chkStateless.checked) {
+          conversationHistory.push({ role: 'assistant', content: streamedRawText });
+        }
+
+        // Parse and Render Action Contracts (Click, Insert, Delegate)
+        processActionBlocks(streamedRawText, sentImgSrc, assistantNode);
+
+        // Render Telemetry Metrics
+        renderMetrics(assistantNode.metricsEl, {
+          totalMs: totalDurationMs,
+          ttftMs: ttft,
+          promptTokens: finalData?.prompt_eval_count,
+          evalTokens: finalData?.eval_count,
+          evalDurationNs: finalData?.eval_duration
+        });
+
+      } catch (err) {
+        assistantNode.cursorEl.remove();
+        assistantNode.textEl.textContent = `❌ Error: ${err.message}`;
+        assistantNode.textEl.style.color = 'var(--red)';
+      } finally {
+        isGenerating = false;
+        btnSend.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    function renderUserMessage(text, imgSrc) {
+      const msg = document.createElement('div');
+      msg.className = 'msg msg-user';
+
+      if (imgSrc) {
+        const img = document.createElement('img');
+        img.className = 'attached-img';
+        img.src = imgSrc;
+        msg.appendChild(img);
+      }
+
+      if (text) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
+        msg.appendChild(bubble);
+      }
+
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function createAssistantNode() {
+      const msg = document.createElement('div');
+      msg.className = 'msg msg-assistant';
+
+      const thinkingEl = document.createElement('details');
+      thinkingEl.className = 'thinking-details';
+      thinkingEl.style.display = 'none';
+      const thinkingSummary = document.createElement('summary');
+      thinkingSummary.textContent = '💭 Thought Process';
+      const thinkingTextEl = document.createElement('pre');
+      thinkingEl.appendChild(thinkingSummary);
+      thinkingEl.appendChild(thinkingTextEl);
+      msg.appendChild(thinkingEl);
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      const textEl = document.createElement('span');
+      const cursorEl = document.createElement('span');
+      cursorEl.className = 'cursor-pulse';
+
+      bubble.appendChild(textEl);
+      bubble.appendChild(cursorEl);
+      msg.appendChild(bubble);
+
+      const actionContainer = document.createElement('div');
+      msg.appendChild(actionContainer);
+
+      const metricsEl = document.createElement('div');
+      metricsEl.className = 'metrics-row';
+      msg.appendChild(metricsEl);
+
+      return { element: msg, bubble, textEl, cursorEl, thinkingEl, thinkingTextEl, actionContainer, metricsEl };
+    }
+
+    // Render formatted text keeping ```oko and code blocks 100% visible
+    function renderFormattedContent(bubbleEl, text) {
+      bubbleEl.innerHTML = '';
+
+      // Pattern matches ```lang options\nbody``` or ```lang options```
+      const blockRegex = /```([a-zA-Z0-9_-]+)?([^\n`]*)(?:\n([\s\S]*?))?```/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = blockRegex.exec(text)) !== null) {
+        const textBefore = text.slice(lastIndex, match.index);
+        if (textBefore) {
+          const span = document.createElement('span');
+          span.textContent = textBefore;
+          bubbleEl.appendChild(span);
+        }
+
+        const lang = (match[1] || '').trim();
+        const options = (match[2] || '').trim();
+        const body = (match[3] !== undefined ? match[3] : '').trim();
+        const isOko = lang.toLowerCase().startsWith('oko');
+        const fullBlockText = match[0];
+
+        const codeBlock = document.createElement('div');
+        codeBlock.className = `code-block ${isOko ? 'oko-code-block' : ''}`;
+
+        const header = document.createElement('div');
+        header.className = 'code-header';
+
+        const label = document.createElement('span');
+        label.className = 'code-lang';
+        label.textContent = isOko ? `⚡ oko ${options}`.trim() : (lang ? `${lang} ${options}`.trim() : 'block');
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'btn-copy';
+        copyBtn.textContent = 'Copy';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(fullBlockText);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+        };
+
+        header.appendChild(label);
+        header.appendChild(copyBtn);
+        codeBlock.appendChild(header);
+
+        const pre = document.createElement('pre');
+        pre.textContent = body ? body : fullBlockText;
+        codeBlock.appendChild(pre);
+
+        bubbleEl.appendChild(codeBlock);
+        lastIndex = blockRegex.lastIndex;
+      }
+
+      const textAfter = text.slice(lastIndex);
+      if (textAfter) {
+        const span = document.createElement('span');
+        span.textContent = textAfter;
+        bubbleEl.appendChild(span);
+      }
+    }
+
+    // Process & Simulate ```oko Blocks
+    function processActionBlocks(rawText, userImgSrc, node) {
+      // 1. Keep the full text and ```oko blocks completely visible in the bubble
+      renderFormattedContent(node.bubble, rawText);
+
+      // 2. Parse ```oko blocks and render interactive simulation cards below
+      const blockRegex = /```oko[a-zA-Z0-9_-]*\s+([a-zA-Z0-9_-]+)([^\n`]*)(?:\n([\s\S]*?))?```/g;
+      let match;
+
+      while ((match = blockRegex.exec(rawText)) !== null) {
+        const kind = match[1].toLowerCase();
+        const rawOptions = (match[2] || '').trim();
+        const body = (match[3] || '').trim();
+
+        if (kind === 'click') {
+          renderClickActionCard(rawOptions, body, userImgSrc, node.actionContainer);
+        } else if (kind === 'insert_here') {
+          renderInsertActionCard(rawOptions, body, node.actionContainer);
+        } else if (kind === 'delegate') {
+          renderDelegateActionCard(rawOptions, body, node.actionContainer);
+        } else {
+          renderGenericActionCard(kind, rawOptions, body, node.actionContainer);
+        }
+      }
+    }
+
+    // Render Click Action: Visual Canvas Overlay with Crosshair
+    function renderClickActionCard(optionsStr, bodyStr, imgSrc, container) {
+      const card = document.createElement('div');
+      card.className = 'sim-card sim-click';
+
+      // Parse coordinates (e.g. x=450 y=230 or from body, or [x, y])
+      const combined = `${optionsStr} ${bodyStr}`;
+      const xMatch = combined.match(/x\s*[:=]\s*["']?(\d+(\.\d+)?)["']?/i);
+      const yMatch = combined.match(/y\s*[:=]\s*["']?(\d+(\.\d+)?)["']?/i);
+
+      let targetX = xMatch ? parseFloat(xMatch[1]) : null;
+      let targetY = yMatch ? parseFloat(yMatch[1]) : null;
+
+      if (targetX === null || targetY === null) {
+        // Fallback for [x, y] or (x, y) format
+        const ptMatch = combined.match(/\[\s*(\d+(\.\d+)?)\s*,\s*(\d+(\.\d+)?)\s*\]/) ||
+                        combined.match(/\(\s*(\d+(\.\d+)?)\s*,\s*(\d+(\.\d+)?)\s*\)/);
+        if (ptMatch) {
+          targetX = parseFloat(ptMatch[1]);
+          targetY = parseFloat(ptMatch[3]);
+        }
+      }
+
+      card.innerHTML = `
+        <div class="sim-header">
+          <span>🎯 Visual Grounding: Click Action</span>
+          <span class="sim-badge">${targetX !== null && targetY !== null ? `Target: (X: ${targetX}, Y: ${targetY})` : 'Missing coords'}</span>
+        </div>
+      `;
+
+      if (imgSrc && targetX !== null && targetY !== null) {
+        const canvasContainer = document.createElement('div');
+        canvasContainer.className = 'canvas-container';
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'overlay-canvas';
+        canvasContainer.appendChild(canvas);
+        card.appendChild(canvasContainer);
+
+        const img = new Image();
+        img.onload = () => {
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+
+          // Draw base screenshot
+          ctx.drawImage(img, 0, 0);
+
+          // Normalize if model gave 0-1000 scale or fractional 0-1
+          let finalX = targetX;
+          let finalY = targetY;
+
+          if (targetX <= 1.0 && targetY <= 1.0) {
+            finalX = targetX * img.width;
+            finalY = targetY * img.height;
+          } else if (targetX <= 1000 && targetY <= 1000 && (img.width > 1200 || img.height > 1200)) {
+            // Normalized 0-1000 format commonly used by vision models (e.g. Qwen2-VL)
+            finalX = (targetX / 1000) * img.width;
+            finalY = (targetY / 1000) * img.height;
+          }
+
+          // 1. Outer click pulse ring
+          ctx.beginPath();
+          ctx.arc(finalX, finalY, 28, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ff3b30';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(finalX, finalY, 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 59, 48, 0.35)';
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // 2. Center dot
+          ctx.beginPath();
+          ctx.arc(finalX, finalY, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#ff3b30';
+          ctx.fill();
+
+          // 3. Crosshair lines
+          ctx.beginPath();
+          ctx.moveTo(finalX - 38, finalY); ctx.lineTo(finalX - 8, finalY);
+          ctx.moveTo(finalX + 8, finalY);  ctx.lineTo(finalX + 38, finalY);
+          ctx.moveTo(finalX, finalY - 38); ctx.lineTo(finalX, finalY - 8);
+          ctx.moveTo(finalX, finalY + 8);  ctx.lineTo(finalX, finalY + 38);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // 4. Coordinates Label Badge
+          const label = `Click Target (${Math.round(finalX)}, ${Math.round(finalY)})`;
+          ctx.font = 'bold 15px -apple-system, sans-serif';
+          const textWidth = ctx.measureText(label).width;
+          const boxX = Math.max(10, Math.min(finalX - textWidth / 2, img.width - textWidth - 20));
+          const boxY = finalY + 38 < img.height - 25 ? finalY + 38 : finalY - 48;
+
+          ctx.fillStyle = 'rgba(15, 17, 23, 0.85)';
+          ctx.strokeStyle = '#ff3b30';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(boxX - 8, boxY - 16, textWidth + 16, 24);
+          ctx.strokeRect(boxX - 8, boxY - 16, textWidth + 16, 24);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(label, boxX, boxY + 2);
+        };
+        img.src = imgSrc;
+      } else if (!imgSrc) {
+        card.innerHTML += `<div class="sim-body" style="color:var(--text-muted)">⚠️ No screenshot attached to ground these coordinates.</div>`;
+      }
+
+      container.appendChild(card);
+    }
+
+    // Render Insert Action Card
+    function renderInsertActionCard(optionsStr, bodyStr, container) {
+      const card = document.createElement('div');
+      card.className = 'sim-card sim-insert';
+      card.innerHTML = `
+        <div class="sim-header">
+          <span>✉️ Quick Composer Insert</span>
+          <span class="sim-badge">${optionsStr || 'insert_here'}</span>
+        </div>
+        <div class="sim-body">
+          <pre>${escapeHtml(bodyStr)}</pre>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    // Render Delegate Action Card
+    function renderDelegateActionCard(optionsStr, bodyStr, container) {
+      const card = document.createElement('div');
+      card.className = 'sim-card sim-delegate';
+      card.innerHTML = `
+        <div class="sim-header">
+          <span>⚡ Cloud Delegation Action</span>
+          <span class="sim-badge">${optionsStr || 'model="cloud"'}</span>
+        </div>
+        <div class="sim-body">
+          <strong>Task for Cloud Agent:</strong>
+          <pre style="margin-top:6px;">${escapeHtml(bodyStr)}</pre>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    function renderGenericActionCard(kind, optionsStr, bodyStr, container) {
+      const card = document.createElement('div');
+      card.className = 'sim-card';
+      card.innerHTML = `
+        <div class="sim-header">
+          <span>⚙️ Action: ${escapeHtml(kind)}</span>
+          <span class="sim-badge">${escapeHtml(optionsStr)}</span>
+        </div>
+        <div class="sim-body">
+          <pre>${escapeHtml(bodyStr)}</pre>
+        </div>
+      `;
+      container.appendChild(card);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMetrics(container, m) {
+      const sec = (m.totalMs / 1000).toFixed(2);
+      const ttftSec = m.ttftMs ? (m.ttftMs / 1000).toFixed(2) : null;
+      const tokPerSec = (m.evalTokens && m.evalDurationNs)
+        ? (m.evalTokens / (m.evalDurationNs / 1e9)).toFixed(1)
+        : null;
+
+      container.innerHTML = `
+        <div class="metric-badge badge-green">⏱️ Total: <span>${sec}s</span></div>
+        ${ttftSec ? `<div class="metric-badge">⚡ First Token: <span>${ttftSec}s</span></div>` : ''}
+        ${tokPerSec ? `<div class="metric-badge badge-purple">🚀 Speed: <span>${tokPerSec} tok/s</span></div>` : ''}
+        ${m.promptTokens ? `<div class="metric-badge">📥 Prompt: <span>${m.promptTokens} tok</span></div>` : ''}
+        ${m.evalTokens ? `<div class="metric-badge badge-amber">📤 Generated: <span>${m.evalTokens} tok</span></div>` : ''}
+      `;
+    }
+
+    // Init
+    loadModels();
+  </script>
+</body>
+</html>

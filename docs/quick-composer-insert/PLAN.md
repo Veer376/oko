@@ -1,6 +1,8 @@
 # Quick composer insert: implementation plan
 
-**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slice 2 is coded and passes its unit tests (14 November 2026). Slice 3 is coded and passes its unit tests (14 November 2026); neither has been run against the real agent. Slices 4 and 5 are not started.
+**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slice 2 is coded and passes its unit tests (14 November 2026). Slice 3 is coded and passes its unit tests (14 November 2026); neither has been run against the real agent. Slices 1 to 3 are committed on `feat/quick-composer-insert` (slice 3 is `328f54c`) and are in the installed signed build.
+
+**On hold since 14 November 2026 (Aryaveer).** He is using slice 3 in his normal conversations first, and work resumes after he has seen how it behaves. Slices 4 and 5 are not started. What to do on resuming is under "On hold: what to pick up".
 
 ## What the validation settled
 
@@ -231,6 +233,8 @@ Done when "write a reply" inserts into Gmail and Mail by voice, a selection is r
 
 Coded and covered by unit tests: the automated suite ran 696 tests with 8 skipped and 0 failures, and the 6 handler tests, added to the suite list afterwards, pass. The signed build is installed. Not yet run with the real agent, so the "done when" above is still open.
 
+After that run the contract in the agent prompt was cut to about half its length (one lead sentence, the example and three bullets), at Aryaveer's request, and the signed build was rebuilt and installed with it. `AgentInstructionTests` and `CodexClientTests` pass with the shorter text (99 tests, 0 failures); the full suite was not rerun for that change.
+
 - **Contract.** A paragraph, one example and five rules in section 3 of [agent.md](../../Resources/prompts/agent.md). It is part of the shared instructions sent when a chat starts or resumes. The agent learns whether there is a field, a selection or a caret from the window context attached to the request. A chat that is already open keeps its old instructions until it is resumed, which happens when Oko restarts.
 - **Handler.** [InsertHereHandler.swift](../../Sources/ComposerInsert/InsertHereHandler.swift). The target is the composer captured for the voice invocation that the running turn last took in. The target store now records which invocation its composer belongs to, and the handler inserts only when the two match. `replace=all` is the only option read; any other option is ignored and counted.
 - **Outcome.** The answer row shows the draft as plain text in a card, with the host's line and a Copy button, in the panel and in the notch. The notch also shows the line as a notice. Nothing about the outcome is spoken. The outcome is kept in memory only, so a reopened chat shows the draft and Copy without it.
@@ -245,6 +249,15 @@ Not built in this slice:
 - **A reply that is only a block** shows its draft card in the panel and the notch conversation, but has no text for the notch's one-line preview or for speech.
 
 Tests: `InsertHereHandlerTests` in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift) (insert, `replace=all`, typed turn, no composer, new invocation, first block only, follow-ups, refused insert), one wiring test in [CodexAgentCoordinatorTests.swift](../../Tests/CodexAgentCoordinatorTests.swift) from the gate to the handler, the prompt check in `AgentInstructionTests`, and a reducer test for the notch's Copy.
+
+#### On hold: what to pick up
+
+The work stopped here on 14 November 2026 so that slice 3 can be used in ordinary conversations before anything is built on it. No structured voice test was run. On resuming:
+
+- **Read the diagnostics from that use:** `insertHere`, `composerInsert`, `agentBlock` and `composerCapture`. They hold no text.
+- **Check the main unknown:** whether the agent writes the block from the short prompt, or edits the field with computer use, or says the text was inserted. Fix the wording before slice 4, because Refine and Undo depend on the block.
+- **Check for blocks in turns with no composer** (typed requests show "Couldn't insert" with Copy). If they are common, the per-turn offer listed under V2 in README.md moves up.
+- **Record the slice 3 "done when" results** here, then continue with slice 4.
 
 ### Slice 4: buttons and the receipt
 
