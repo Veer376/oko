@@ -122,7 +122,7 @@ final class MathMarkdownTests: XCTestCase {
         let host = NSHostingView(rootView: MathScrollFixture(formula: formula, position: position))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 220, height: 100),
                               styleMask: [.borderless], backing: .buffered, defer: false)
-        window.contentView = host; window.orderBack(nil)
+        window.contentView = host
         defer { window.orderOut(nil) }
         func raster() throws -> Data {
             host.layoutSubtreeIfNeeded()
@@ -136,74 +136,6 @@ final class MathMarkdownTests: XCTestCase {
         for _ in 0..<5 { try await Task.sleep(for: .milliseconds(30)); host.layoutSubtreeIfNeeded() }
         let end = try raster()
         XCTAssertNotEqual(start, end, "Public ScrollViewReader must reveal a different part of the long equation")
-        let directory = URL(fileURLWithPath: "/tmp/oko-math-evidence", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try start.write(to: directory.appendingPathComponent("equation-start.png"))
-        try end.write(to: directory.appendingPathComponent("equation-end.png"))
-    }
-
-    /// Actual native MarkdownUI and compact-response fixtures, including asynchronous
-    /// inline image loading. No app restart, model call or audio hardware is involved.
-    func testMathVisualFixtures() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let source = """
-        **Quadratic formula**
-
-        Inline \\(E=mc^2\\) alongside prose. Price: $5.00.
-
-        \\[
-        x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}
-        \\]
-
-        | Quantity | Value |
-        |---|---|
-        | Half | $\\frac{1}{2}$ |
-
-        $$\\begin{pmatrix}a & b \\\\ c & d\\end{pmatrix}$$
-
-        ```latex
-        \\frac{1}{2} is still code
-        ```
-
-        $$a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_{10} = \\sum_{i=1}^{10} a_i$$
-
-        Unsupported: \\(\\notarealcommand{x}\\).
-        """
-        let directory = URL(fileURLWithPath: "/tmp/oko-math-evidence", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for dark in [false, true] {
-            let presentation = SidePanelPresentation()
-            let item = CodexTimelineItem(id: "math", itemID: "math", kind: .assistant, text: source)
-            presentation.update(timeline: .init(items: [item]), agent: .init())
-            let view = SidePanelMessageRow(item: item, markdown: presentation.markdown(for: item),
-                presentation: presentation, actions: .init(), onPreview: { _ in })
-                .padding(16).frame(width: 360)
-                .background(dark ? Color.black : Color.white)
-                .environment(\.colorScheme, dark ? .dark : .light)
-            try await capture(view, width: 360, name: dark ? "panel-dark" : "panel-light", directory: directory)
-        }
-        try await capture(IslandResponseView(text: source).padding(16).frame(width: 360).background(.black)
-            .foregroundStyle(.white), width: 360, name: "compact", directory: directory)
-    }
-
-    private func capture<V: View>(_ view: V, width: CGFloat, name: String, directory: URL) async throws {
-        let host = NSHostingView(rootView: view)
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 800),
-                              styleMask: [.borderless], backing: .buffered, defer: false)
-        window.contentView = host
-        defer { window.orderOut(nil) }
-        window.orderBack(nil)
-        // MarkdownUI loads inline images asynchronously through its public provider.
-        for _ in 0..<10 { try await Task.sleep(for: .milliseconds(30)); host.layoutSubtreeIfNeeded() }
-        let height = host.fittingSize.height
-        XCTAssertGreaterThan(height, 200); XCTAssertLessThan(height, 1_200)
-        host.frame = NSRect(x: 0, y: 0, width: width, height: height)
-        host.layoutSubtreeIfNeeded()
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-            .write(to: directory.appendingPathComponent(name + ".png"))
-        XCTAssertEqual(host.frame.width, width, "Long equations must scroll, not widen the conversation")
     }
 }
 

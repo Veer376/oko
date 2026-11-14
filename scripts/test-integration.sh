@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-mic|native-speech|local-stt|local-phonon) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-mic|native-speech|local-stt|local-phonon]" >&2; exit 2 ;;
+  automated|all|native-ui|native-mic|native-speech|local-stt|local-phonon) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-ui|native-mic|native-speech|local-stt|local-phonon]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -31,11 +31,16 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
+if [[ "$mode" == native-ui || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject the opt-in flag and optional test model directory into a
   # temporary .xctestrun.
   case "$mode" in
+    native-ui)
+      flag=OKO_RUN_NATIVE_UI_TESTS
+      suite=NativePanelIntegrationTests
+      echo "Opt-in fixture windows: panel focus/persistence, greeting, attachment/copy/bottom buttons, notch fade and teardown."
+      ;;
     local-stt)
       flag=COMPANION_RUN_LOCAL_STT_TEST
       suite=ParakeetTranscriberTests
@@ -83,13 +88,25 @@ for configuration in plan["TestConfigurations"]:
 with open(destination, "wb") as handle:
     plistlib.dump(plan, handle)
 PY
-  selector="OkoTests/$suite"
+  selectors=("-only-testing:OkoTests/$suite")
+  if [[ "$mode" == native-ui ]]; then
+    selectors=(
+      "-only-testing:OkoTests/$suite/testAttachmentPreviewAndVisibleRemoveUseIndependentNativeTargets"
+      "-only-testing:OkoTests/$suite/testNotchSubmissionAndBottomButtonInMountedReader"
+      "-only-testing:OkoTests/$suite/testMovablePanelRetainsWindowEditorAndDraftThroughSettingsAndHide"
+      "-only-testing:OkoTests/$suite/testFreshControllerFirstOpenShowsEmptyGreetingWithMountedSettings"
+    )
+  fi
   timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120)
   xcodebuild test-without-building \
     -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
     -parallel-testing-enabled NO \
     "${timeouts[@]}" \
-    "-only-testing:$selector"
+    "${selectors[@]}"
+  if [[ "$mode" == native-ui ]]; then
+    OKO_RUN_NATIVE_UI_TESTS=1 swift test --package-path Packages/Island \
+      --filter 'testPreparationHostRetainsOpeningFade|testNotchlessTeardownReleasesTheHostedController|testMountedButtonUsesWriteResultAndOwnsResetAcrossPayloadAndRemoval'
+  fi
 else
   selectors=()
   if [[ "$mode" == automated ]]; then

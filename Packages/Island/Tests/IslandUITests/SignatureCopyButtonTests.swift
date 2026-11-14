@@ -64,6 +64,9 @@ final class SignatureCopyButtonTests: XCTestCase {
     }
 
     func testMountedButtonUsesWriteResultAndOwnsResetAcrossPayloadAndRemoval() async throws {
+        guard ProcessInfo.processInfo.environment["OKO_RUN_NATIVE_UI_TESTS"] == "1" else {
+            throw XCTSkip("Run scripts/test-integration.sh native-ui for the mounted copy button check")
+        }
         _ = NSApplication.shared
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let fixture = CopyFixture()
@@ -105,35 +108,6 @@ final class SignatureCopyButtonTests: XCTestCase {
         let count = fixture.writes.count
         try clickCopy(in: host, window: window); await settle(host)
         XCTAssertEqual(fixture.writes.count, count, "Disabled copy must not call its host")
-    }
-
-    func testNativeLightDarkCopyFixtures() async throws {
-        _ = NSApplication.shared
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent(".test-artifacts/copy-controls")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for dark in [false, true] {
-            let fixture = CopyFixture()
-            let host = NSHostingView(rootView: CopyFixtureView(fixture: fixture)
-                .environment(\.colorScheme, dark ? .dark : .light))
-            host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-            let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 220, height: 80),
-                                  styleMask: .borderless, backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false; window.contentView = host; window.orderFrontRegardless()
-            defer { window.close() }
-            await settle(host)
-            for state in ["idle", "copied", "failed"] {
-                if state != "idle" {
-                    fixture.succeeds = state == "copied"
-                    try clickCopy(in: host, window: window)
-                    await settle(host)
-                }
-                let url = directory.appendingPathComponent("native-\(dark ? "dark" : "light")-\(state).png")
-                try bitmap(host).write(to: url)
-            }
-        }
     }
 
     private func clickCopy(in host: NSView, window: NSWindow) throws {

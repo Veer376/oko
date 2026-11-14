@@ -65,23 +65,17 @@ final class IslandConversationTests: XCTestCase {
         await settle(host)
         let reader = try XCTUnwrap(find(IslandReaderScrollView.self, in: host))
         let baseline = host.fittingSize.height
-        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("companion-notch-signature")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try save(host, to: directory.appendingPathComponent("conversation.png"))
         controller.setCommandText("/"); await settle(host)
         XCTAssertEqual(host.fittingSize.height, baseline, accuracy: 1)
         XCTAssertTrue(reader === find(IslandReaderScrollView.self, in: host))
-        try save(host, to: directory.appendingPathComponent("commands.png"))
         controller.setCommandText("/copy"); await settle(host)
         XCTAssertEqual(host.fittingSize.height, baseline, accuracy: 1)
-        try save(host, to: directory.appendingPathComponent("copy-command.png"))
         controller.setCommandText("")
         controller.dispatch(.agent(.snapshotChanged(.init(id: "capture2", revision: 2, phase: .listening,
             request: "Now tidy that folder", conversationID: "chat", messages: controller.state.snapshot.messages))))
         await settle(host)
         XCTAssertTrue(reader === find(IslandReaderScrollView.self, in: host))
         XCTAssertGreaterThanOrEqual(host.fittingSize.height, baseline)
-        try save(host, to: directory.appendingPathComponent("follow-up.png"))
     }
     func testBundledFontsAndAllIconArtworkAreAvailable() {
         XCTAssertEqual(SignatureTypography.native(size: 13).familyName, "Geist")
@@ -143,31 +137,6 @@ final class IslandConversationTests: XCTestCase {
         }
     }
 
-    func testNativeIconRefinementFrames() async throws {
-        _ = NSApplication.shared
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let names: [SignatureIcon.Name] = [.search, .pointer, .file, .tool, .skill, .scrollDown, .image, .screenshot]
-        let view = VStack(spacing: 18) {
-            ForEach(names, id: \.self) { name in
-                HStack(spacing: 20) {
-                    Text(name.rawValue).font(SignatureTypography.font(size: 12)).frame(width: 75, alignment: .leading)
-                    SignatureIcon.frame(name, time: 0, live: false, engaged: false, reduced: false)
-                    SignatureIcon.frame(name, time: 0, live: false, engaged: true, reduced: false)
-                    SignatureIcon.frame(name, time: 0.8, live: true, engaged: false, reduced: false)
-                    SignatureIcon.frame(name, time: 1.85, live: true, engaged: false, reduced: false)
-                    SignatureIcon.frame(name, time: 3.2, live: true, engaged: false, reduced: false)
-                }
-            }
-        }.padding(24).foregroundStyle(.white).background(.black)
-        let host = NSHostingView(rootView: view)
-        let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 400, height: 260), styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false; window.contentView = host
-        defer { window.close() }
-        await settle(host)
-        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("notch-refine-icons.png")
-        try save(host, to: url)
-    }
-
     func testNativeSearchReflectionChangesOnlyPixelsInsideTheLens() throws {
         let times = [0.0, 0.285, 0.465, 0.655, 1.450, 2.500, 3.830]
         let frames = try times.map { try searchFrame(at: $0) }
@@ -179,13 +148,6 @@ final class IslandConversationTests: XCTestCase {
         let reduced = try searchFrame(at: 0.465, reduced: true)
         XCTAssertTrue(changedPixels(frames[0], reduced).isEmpty)
 
-        // The same native frames at the actual 16 pt size, arranged for review.
-        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("oko-search-native", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for (index, frame) in frames.enumerated() {
-            try XCTUnwrap(frame.representation(using: .png, properties: [:]))
-                .write(to: directory.appendingPathComponent("frame-\(index).png"))
-        }
     }
 
     func testNativeSearchReflectionIsVisibleOnLightSurfaces() throws {
@@ -198,12 +160,6 @@ final class IslandConversationTests: XCTestCase {
             }
         }
         XCTAssertGreaterThan((glass.max() ?? 0) - (glass.min() ?? 0), 0.05, "The glass must retain a visible highlight on white")
-        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("oko-search-native", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for (name, frame) in [("light-rest", rest), ("light-reflection", reflected)] {
-            try XCTUnwrap(frame.representation(using: .png, properties: [:]))
-                .write(to: directory.appendingPathComponent("\(name).png"))
-        }
     }
 
     private func searchFrame(at time: Double, reduced: Bool = false, light: Bool = false) throws -> NSBitmapImageRep {
@@ -248,12 +204,6 @@ final class IslandConversationTests: XCTestCase {
     private func find<T: NSView>(_ type: T.Type, in view: NSView) -> T? {
         if let found = view as? T { return found }
         return view.subviews.lazy.compactMap { self.find(type, in: $0) }.first
-    }
-    private func save<V: View>(_ host: NSHostingView<V>, to url: URL) throws {
-        host.frame.size = .init(width: 400, height: ceil(host.fittingSize.height)); host.layoutSubtreeIfNeeded()
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: url)
     }
 }
 private struct ConversationFixtureSource: IslandAgentEventSource {

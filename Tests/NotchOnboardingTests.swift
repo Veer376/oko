@@ -97,15 +97,7 @@ final class NotchOnboardingTests: XCTestCase {
             let size = host.fittingSize
             XCTAssertEqual(size.width, 448)
             XCTAssertEqual(size.height, 280)
-            host.frame.size = size
-            host.layoutSubtreeIfNeeded()
-            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: rep)
-            let image = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
-            let attachment = XCTAttachment(data: image, uniformTypeIdentifier: "public.png")
-            attachment.name = "Oko-setup-" + step.rawValue
-            attachment.lifetime = .keepAlways
-            add(attachment)
+
         }
     }
 
@@ -194,12 +186,6 @@ final class NotchOnboardingTests: XCTestCase {
             XCTAssertFalse(panel.isKeyWindow)
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
-            let image = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-            let attachment = XCTAttachment(data: image, uniformTypeIdentifier: "public.png")
-            attachment.name = "setup-primary-" + (active ? "active" : "inactive")
-            attachment.lifetime = .keepAlways
-            add(attachment)
-
             // The primary action occupies the strip between description and
             // footer in the existing 448 x 280 card. Locate its bright fill,
             // then measure text against that fill, excluding the dark card.
