@@ -177,10 +177,11 @@ Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% 
 | --- | --- |
 | Token source | `Design/tokens.json` → `python3 scripts/generate-design-tokens.py` |
 | Generated | `Packages/Island/Sources/IslandUI/IslandDesignTokens.swift`, `Design/oko.css`, `Design/signature.css` |
-| Eye rig, web (where motion is designed) | `Design/eyes/engine.js` |
+| Eye study and rig, web | `Design/eyes/` (`index.html`, `study.js`, `study.css`, `engine.js`) |
 | Eye rig, app (a line-for-line port) | `Packages/Island/Sources/IslandUI/Signature/` |
 | Parity guard | `node Design/eyes/export-parity.mjs` regenerates the fixture; `SignatureEyesParityTests` replays it |
-| State map, island, panel, requests, icons | `Design/notch/` (`scenes.js`, `island.js`, `panel.js`, `blocks.js`, `styles.css`) and `Design/icons/` |
+| Notch and floating panel study, states and requests | `Design/notch/` (`index.html`, `scenes.js`, `island.js`, `panel.js`, `blocks.js`, `styles.css`) |
+| Icon study, artwork and feedback | `Design/icons/` (`index.html`, `study.js`, `icons.js`, `icons.css`, `icon-motion.json`) |
 | Native notch thread, commands and height | `Packages/Island/Sources/IslandUI/Interaction/`, `IslandController.swift` |
 | Native shared draft and requests | `Sources/Presentation/IslandComposer.swift`, `InteractionRequestCard.swift`, `InteractionRequestStore.swift` |
 | Native icon artwork guard | `python3 scripts/generate-signature-icons.py --check` (also runs in automated integration) |

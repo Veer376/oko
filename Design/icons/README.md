@@ -1,6 +1,8 @@
 # Signature icons
 
-`icons.js` defines the artwork; `icon-motion.json` defines hover and live poses. From the repository root, run `python3 scripts/generate-signature-icons.py` to regenerate the Swift artwork, Swift motion, and `icon-motion.css`. The [notch study](../notch/README.md) shows the icon states.
+Open `/icons/` on the [design preview](../README.md). This independent study owns the icon catalog, hover feedback, live activity, identity/action swaps, and Copy result states. Prototype icon changes here first; the [notch and floating panel study](../notch/README.md) consumes these components in context.
+
+`icons.js` defines the artwork; `icons.css` owns shared glyph rendering and the original hover/live effects; `icon-motion.json` defines the generated poses. `study.js` and `study.css` own only the catalog and inspectable examples. From the repository root, run `python3 scripts/generate-signature-icons.py` to regenerate the Swift artwork, Swift motion, and `icon-motion.css`.
 
 ## Attachment icons
 
@@ -24,7 +26,7 @@ button.append(glyph.element);
 
 Interaction feedback and action state have separate owners. `SignatureIcon` moves a glyph's acting parts on hover or focus; `live` is reserved for actual ongoing activity. `ActionIcon` / `SignatureActionIcon` previews an action by swapping glyphs on hover. `StateIcon` / `SignatureStateIcon` instead displays the state explicitly selected by its caller, crossfading in a fixed 16 px slot. Hover never selects an outcome.
 
-The [Copy study](../notch/#copy-study) uses [CopyButton](copy-button.js) and [copy-button.css](copy-button.css); native surfaces use `SignatureCopyButton`. Copy is two sheet outlines: the rear cap moves 1.2 px up and left on hover or keyboard focus; the front sheet stays fixed. There is no inner mark. `icons.js` and `icon-motion.json` own that artwork and motion.
+The [Copy study](./#copy-study) uses [CopyButton](copy-button.js) and [copy-button.css](copy-button.css); native surfaces use `SignatureCopyButton`. Copy is two sheet outlines: the rear cap moves 1.2 px up and left on hover or keyboard focus; the front sheet stays fixed. There is no inner mark. `icons.js` and `icon-motion.json` own that artwork and motion.
 
 Copy has an 8% ink hover wash, a 94% press scale and a 1.5 px focus ring. The host's write result selects the state: success changes Copy to a checkmark for 1.5 seconds; failure retains Copy in failure color with “Couldn’t copy. Try again.” in its tooltip and accessibility value. A labeled control changes “Copy” to “Copied” without changing width. Reduce Motion removes geometric motion and switches state immediately. Disabled controls remain static.
 

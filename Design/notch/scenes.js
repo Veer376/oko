@@ -197,6 +197,3 @@ export const SCENES = {
     panel: { blocks: [...turn, worked, ['answer', ANSWER, ['copy', 'speak']]], composer: { mode: 'dictate', text: 'Now rename the screenshots by date', live: true } },
   },
 };
-
-/// Which scene a raw eye state selects when chosen from the dock.
-export const EYE_SCENE = { idle: 'rest', loading: 'sending', working: 'tool', listening: 'listening', speaking: 'speaking', asking: 'access', failing: 'failed' };

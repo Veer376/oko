@@ -5,10 +5,10 @@ Start with the [signature contract](SIGNATURE.md). This directory owns the inter
 | Directory | Contents |
 | --- | --- |
 | [onboarding/](onboarding/README.md) | First-run notch replica and simulated voice setup. |
-| [notch/](notch/README.md) | Notch and panel states, control motion, and the glass study. |
+| [notch/](notch/README.md) | Notch and floating panel together: conversation states, layout, requests, attachments, composer, commands, and material. |
 | [brand/](brand/README.md) | Eyes and wordmark, hello animation, app-icon studies, and static web marks. |
-| [eyes/](eyes/README.md) | Eye animation engine and parity fixture generator. |
-| [icons/](icons/README.md) | Icon artwork, motion definitions, generated CSS, and the attachment action-icon study. |
+| [eyes/](eyes/README.md) | Independent eye study: state, expression, motion, geometry tuning, product-size specimens, engine, and parity fixtures. |
+| [icons/](icons/README.md) | Independent icon study: artwork, hover feedback, live motion, action swaps, Copy result states, and attachment icons. |
 | [kit/](kit/README.md) | Portable exports and replay fixtures for other platforms. |
 
 Run the `design` configuration in `.claude/launch.json` or run this from the repository root:
@@ -17,6 +17,14 @@ Run the `design` configuration in `.claude/launch.json` or run this from the rep
 python3 -m http.server 4173 --bind 127.0.0.1 --directory Design
 ```
 
-Open `http://127.0.0.1:4173/onboarding/`, `/notch/`, `/notch/glass.html`, or `/brand/` on that server.
+Open `http://127.0.0.1:4173/` for the design index. The main studies have their own entry points: `/icons/`, `/eyes/`, and `/notch/`. Onboarding, brand, and the notch material study remain at `/onboarding/`, `/brand/`, and `/notch/glass.html`.
+
+## Prototype first
+
+Start a new visual or interaction change in the study that owns it. Implement icon artwork and feedback in `icons/`, eye behavior in `eyes/`, and composed notch or floating panel behavior in `notch/`. Keep the notch and panel scenarios together so a change can be checked on both surfaces.
+
+Exercise the relevant states at product size, including keyboard focus, cancellation, failure and motion preferences. Then port the verified behavior to the native owner, update its contract, and run the affected native tests. Browser studies use synthetic content; `Sources/` remains authoritative for production behavior and signed-app acceptance is separate.
+
+Shared tokens remain in `tokens.json`. `study.css` owns only the common study typography and navigation; each folder owns its page, styles, controls, and documentation. Consumers import the shared icon and eye implementations rather than maintaining local copies.
 
 [tokens.json](tokens.json) is the source for the native tokens, [oko.css](oko.css), and [signature.css](signature.css). After a token change, run `python3 scripts/generate-design-tokens.py` from the repository root. For icon and eye changes, use the commands in their respective READMEs.
