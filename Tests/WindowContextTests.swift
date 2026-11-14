@@ -370,6 +370,24 @@ final class WindowContextTests: XCTestCase {
         XCTAssertGreaterThan(fixture.focusReads, 1)
         XCTAssertFalse(capture.nodes.isEmpty)
     }
+    func testAXReaderKeepsLiveComposerHandleOnlyForAnEditableUnprotectedField() throws {
+        let fixture = FixtureContextAXAccess(), capture = try readAX(fixture)
+        let composer = try XCTUnwrap(capture.composer)
+        XCTAssertTrue(CFEqual(composer.element, fixture.editor))
+        XCTAssertEqual(composer.value, fixture.value); XCTAssertEqual(composer.selection, fixture.range)
+        XCTAssertEqual(composer.signature, capture.packet.focusedField?.signature)
+        XCTAssertEqual(composer.source, fixture.source())
+        XCTAssertFalse(composer.web); XCTAssertNil(capture.composerSkip)
+        let readOnly = FixtureContextAXAccess(); readOnly.editorRole = "AXWebArea"
+        let refused = try readAX(readOnly)
+        XCTAssertNil(refused.composer); XCTAssertEqual(refused.composerSkip, "notEditable:AXWebArea")
+        let secure = FixtureContextAXAccess(); secure.protectedField = true
+        let protected = try readAX(secure)
+        XCTAssertNil(protected.composer); XCTAssertEqual(protected.composerSkip, "protected")
+        let unfocused = FixtureContextAXAccess(); unfocused.focusAvailable = false
+        let none = try readAX(unfocused)
+        XCTAssertNil(none.composer); XCTAssertEqual(none.composerSkip, "noFocus")
+    }
     func testAXReaderCapturesReadOnlyExternalSelectionWithoutFocusedField() throws {
         let fixture = FixtureContextAXAccess()
         fixture.editorRole = "AXWebArea"
@@ -397,9 +415,14 @@ final class WindowContextTests: XCTestCase {
     }
     func testAXReaderRejectsActualInvocationWindowSwitchBeforeOrDuringAcquisition() throws {
         let before = FixtureContextAXAccess(); before.quartzStates = ["changed"]
-        let rejected = try readAX(before).packet
+        let declined = try readAX(before), rejected = declined.packet
         XCTAssertEqual(rejected.axStatus, "windowChanged"); XCTAssertNil(rejected.focusedField)
-        XCTAssertEqual(before.focusReads, 0)
+        XCTAssertTrue(declined.nodes.isEmpty, "The model is shown no field and no tree")
+        // The composer is still the focused editable field of the invoked app.
+        XCTAssertTrue(CFEqual(try XCTUnwrap(declined.composer).element, before.editor)); XCTAssertNil(declined.composerSkip)
+        let readOnly = FixtureContextAXAccess(); readOnly.quartzStates = ["changed"]; readOnly.editorRole = "AXWebArea"
+        let none = try readAX(readOnly)
+        XCTAssertNil(none.composer); XCTAssertEqual(none.composerSkip, "notEditable:AXWebArea")
         XCTAssertEqual(rejected.windowTitle, before.title, "Do not overwrite the AX observation with Quartz metadata")
         let during = FixtureContextAXAccess(); during.quartzStates = ["unchanged", "changed"]
         let changed = try readAX(during)
@@ -407,12 +430,15 @@ final class WindowContextTests: XCTestCase {
     }
     func testAXReaderRejectsBoundsMismatchAndAmbiguousWindowsWithoutInferringFieldMembership() throws {
         let mismatch = FixtureContextAXAccess(); mismatch.bounds.origin.x += 10
-        let packet = try readAX(mismatch).packet
+        let unmatched = try readAX(mismatch), packet = unmatched.packet
         XCTAssertEqual(packet.focusQueryStatus, "notQueried:boundsMismatch"); XCTAssertNil(packet.focusedField)
         XCTAssertEqual(packet.windowBounds?.first, 119); XCTAssertEqual(packet.invocationWindowBounds?.first, 109)
+        // The model is shown no field, but the composer is the app's focused field, not a guess from geometry.
+        XCTAssertTrue(CFEqual(try XCTUnwrap(unmatched.composer).element, mismatch.editor)); XCTAssertTrue(unmatched.nodes.isEmpty)
         let ambiguous = FixtureContextAXAccess(); ambiguous.duplicateWindow = true
-        XCTAssertEqual(try readAX(ambiguous).packet.focusQueryStatus, "notQueried:ambiguousWindow")
-        XCTAssertEqual(ambiguous.focusReads, 0)
+        let twoWindows = try readAX(ambiguous)
+        XCTAssertEqual(twoWindows.packet.focusQueryStatus, "notQueried:ambiguousWindow"); XCTAssertNil(twoWindows.packet.focusedField)
+        XCTAssertNotNil(twoWindows.composer); XCTAssertTrue(twoWindows.nodes.isEmpty)
         let unverified = FixtureContextAXAccess(); unverified.missingWindowRelationship = true; unverified.missingParentRelationship = true
         let noMembership = try readAX(unverified).packet
         XCTAssertNil(noMembership.focusedField); XCTAssertEqual(noMembership.axStatus, "partial")
@@ -562,11 +588,13 @@ final class WindowContextTests: XCTestCase {
     }
     func testVoiceLeaseTransfersOnceAndRejectsCancelledLatePublication() async throws {
         let root = try directory(), store = AttachmentStore(root: root), held = HeldInvocationCapture()
-        var publications = 0
+        var publications = 0, composerReports: [String?] = []
         let lease = InvocationContextLease(source: invocationSource(), store: store, capturer: held) { _, _ in publications += 1 }
+            onComposer: { target, skipped in XCTAssertNil(target); composerReports.append(skipped) }
         await settle { await held.started }
         lease.discard(); try await held.complete()
         let cancelled = await lease.take(); XCTAssertNil(cancelled); XCTAssertEqual(publications, 0)
+        XCTAssertEqual(composerReports, ["captureCancelled"], "A dropped capture still says why no composer was kept")
         await settle { self.contents(root).isEmpty }
         let accepted = InvocationContextLease(source: invocationSource(), store: store, capturer: FixedInvocationCapture())
         let attachment = await accepted.take(); XCTAssertNotNil(attachment)

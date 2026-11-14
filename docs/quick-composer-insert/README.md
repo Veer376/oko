@@ -1,6 +1,6 @@
 # Quick composer insert
 
-**Status:** design decided on 13 November 2026. Nothing here is implemented. Open items are listed at the end and are not decisions.
+**Status:** design decided on 13 November 2026. Only the inserter (slice 1 of [PLAN.md](PLAN.md)) is coded, behind a debug menu; the agent contract and buttons are not. Open items are listed at the end and are not decisions.
 
 ## Goal
 
@@ -31,11 +31,14 @@ Thanks for the notes…
 ### What the host does
 
 - **Owns the target.** The target is the composer the user invoked Oko on. The host keeps a live handle to it for the turn. Today the capture stores only a description (role, label, ancestors); see [WindowContext.swift](../../Sources/Context/WindowContext.swift).
+- **Takes the target from the app's focus.** The composer is the app's focused element, inside its focused window, editable and not protected. It is kept even when that window cannot be tied to the screenshot, in which case the model is shown no field.
 - **Offers the action only when it applies.** The per-turn instructions tell the agent about `insert_here` only when a composer was captured.
 - **Checks at the moment of insertion, not at capture:**
   1. The composer still exists.
   2. It still matches the captured description and is editable.
   3. The selection or text is unchanged since capture.
+
+  After the host's own insert into that composer, the third check compares letters and digits only and does not compare the cursor, because editors tidy inserted text and publish the cursor late.
 - **Refuses safely.** If a check fails, nothing is inserted. The host shows the draft with a Copy button and records the reason.
 - **Picks the method by app.** Native fields are written through the kept handle. Web composers are pasted into, with the paste sent to that app's process and the clipboard restored. A web composer must still be in front and focused.
 - **Runs a block once.** A block runs live, when it closes, from the final message of the current turn. It never runs from history. Only the first `insert_here` in a turn runs.

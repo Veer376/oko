@@ -11,17 +11,21 @@ final class InvocationContextLease {
 
     init(source: WindowContextSource?, invokedAt: Date = Date(), store: any AttachmentStoring,
          capturer: any WindowContextCapturing = NativeWindowContext(),
-         onReady: @escaping @MainActor (CodexAttachment?, String?) -> Void = { _, _ in }) {
+         onReady: @escaping @MainActor (CodexAttachment?, String?) -> Void = { _, _ in },
+         onComposer: @escaping @MainActor (ComposerTarget?, _ skipped: String?) -> Void = { _, _ in }) {
         self.store = store
+        let composer = ComposerTargetBox()
+        let capturer = ComposerRecordingCapturer(base: capturer, composer: composer)
         task = Task {
-            do {
-                let attachment = try await store.stageContext(source, invokedAt: invokedAt, capturer: capturer)
-                if !Task.isCancelled { onReady(attachment, nil) }
-                return attachment
-            } catch {
-                if !Task.isCancelled { onReady(nil, error.localizedDescription) }
-                return nil
-            }
+            var attachment: CodexAttachment?, failure: String?
+            do { attachment = try await store.stageContext(source, invokedAt: invokedAt, capturer: capturer) }
+            catch { failure = error.localizedDescription }
+            // The composer is reported even when the request was dropped: a capture that
+            // finished stays usable, and one that did not says why.
+            let cancelled = Task.isCancelled, target = composer.value
+            onComposer(target, target == nil ? composer.skipped ?? (cancelled ? "captureCancelled" : "captureFailed") : nil)
+            if !cancelled { onReady(attachment, failure) }
+            return attachment
         }
     }
     func take() async -> AttachmentLease? {
@@ -43,6 +47,25 @@ final class InvocationContextLease {
         task.cancel()
         let task = task, store = store
         Task { if let attachment = await task.value { await store.discard(attachment.id) } }
+    }
+}
+
+/// Carries the composer handle past the attachment store, which keeps only files.
+private final class ComposerTargetBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var target: ComposerTarget?, reason: String?
+    var value: ComposerTarget? { lock.withLock { target } }
+    var skipped: String? { lock.withLock { reason } }
+    func set(_ target: ComposerTarget?, skipped: String?) { lock.withLock { self.target = target; reason = skipped } }
+}
+
+private struct ComposerRecordingCapturer: WindowContextCapturing {
+    let base: any WindowContextCapturing
+    let composer: ComposerTargetBox
+    func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
+        let capture = try await base.capture(source, invokedAt: invokedAt)
+        composer.set(capture.composer, skipped: capture.composerSkip)
+        return capture
     }
 }
 

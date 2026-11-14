@@ -1,6 +1,6 @@
 # Quick composer insert: implementation plan
 
-**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Nothing is implemented.
+**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slices 2 to 5 are not started.
 
 ## What the validation settled
 
@@ -45,6 +45,165 @@ This slice answers the remaining unknowns before any contract work.
 - **A debug trigger** that inserts a fixed sentence into the last captured composer.
 
 Done when, in the signed app, the debug trigger works in TextEdit, Notes, Mail and Gmail, including after a 30 second wait, and each refused case inserts nothing and logs its reason (composer closed, text edited meanwhile, another app's text field focused). Record the results, including whether a native composer accepts text after the user has switched away.
+
+#### Slice 1 status
+
+The code is in [Sources/ComposerInsert](../../Sources/ComposerInsert): `ComposerTarget.swift` (handle, pre-checks, store), `ComposerInserter.swift` (method choice, verification, failure record) and `ComposerInsertOS.swift` (accessibility writes, paste key, clipboard). Fixture tests are in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift). They prove the logic, not any real app.
+
+To run the signed-app checks:
+
+1. Turn the debug menu on with `defaults write dev.macvoicecompanion.prototype ComposerInsert.debugMenu -bool YES` and restart Oko.
+2. Click into a composer, press and release the shortcut, then open the Oko menu. Click a command directly in the **Composer insert test** section. Each command waits 3 or 30 seconds before inserting, which leaves time to switch away or edit the field.
+3. Reopen the Oko menu to read the result below **Composer insert test**. It shows the outcome, method, target age and duration, and when no composer was captured, why. The same facts, without any text, are in the diagnostics as the `composerInsert` event.
+4. **Paste key goes to** switches between the app's process and the whole system, to compare the two in Chrome.
+
+The same checks can be run by a script, with no shortcut and no menu. While the debug menu is on, Oko listens for the distributed notification `dev.macvoicecompanion.composerInsert.debug`. Its object is one of four fixed command names and it never carries text:
+
+- `capture` keeps the focused composer of the frontmost app, as an invocation does, with no recording, screenshot or stored attachment. Every capture, by shortcut or by this command, records a `composerCapture` event with the app, the field's role, which readings and writes the field offers, or why no composer was kept.
+- `sentence`, `paragraphs` and `replaceAll` run the matching menu command with no wait.
+
+The script brings a scratch target to the front first (a text file in TextEdit, or a local page with an editable area in Chrome), then posts `capture` and the insert commands about two seconds apart, and reads the `composerInsert` events.
+
+#### Slice 1 results, first signed-app run (14 November 2026)
+
+Read from the `composerInsert` diagnostics of 34 attempts. Mail was not tested; "email" in this run was Gmail in Chrome.
+
+| App | Insert at cursor | Three paragraphs | After 30 s or more | Replace all | Second insert, same invocation | After switching away |
+|---|---|---|---|---|---|---|
+| TextEdit | Inserted, accessibility, 17 to 35 ms | Inserted | Inserted (38 s) | Inserted | Not tried | Not tried |
+| Notes | Inserted, accessibility, 38 ms | Not tried | Not tried | Not tried | Not tried | Not tried |
+| Gmail in Chrome | Inserted, paste to process, 86 to 137 ms | Inserted | Inserted (34 s and 48 s) | Refused 2 of 2, `selectionRefused` | Refused 2 of 2, `textChanged` | Refused 3 of 3, `notFocused` |
+| Codex (`com.openai.codex`) | Inserted, paste after an ignored accessibility write, 388 to 491 ms | Inserted | Not tried | Refused 4 of 4, `selectionRefused` | Refused 7 of 7 after a three-paragraph insert, worked once after a sentence | Not tried |
+| Claude desktop | Refused once, `composerChanged`, 9 s after capture | | | | | |
+
+- **Process-targeted Command-V works in Chrome.** Every paste used it and the clipboard was restored every time. The system-wide key was not needed and not tried.
+- **Refusing a web composer that is not in front is the V1 design.** Retry and queued insert are V2.
+- **Notes captured no composer in the first attempts** and did capture one later, in an existing note and in a new one. The reason for the early misses was not recorded.
+- **Not yet tried:** Mail, a native composer after switching away, composer closed, text edited meanwhile.
+
+#### Changes after the first run
+
+Covered by fixture tests only. Each needs a second signed-app run.
+
+- **Second insert refused in web editors.** The field was read back straight after the paste, before the editor had published its new text and cursor. After a paste the inserter now waits for two readings that agree, up to 0.8 s.
+- **Replace all refused in web editors.** A selection range was set and checked at once. It is now checked for up to 0.3 s. If the composer is in front and focused and still does not report the range, the inserter presses Command-A and then pastes. A replace-all that leaves other text in the field is reported as "please check".
+- **Codex was not recognised as Electron** because its framework has another name. A field captured inside a web area is now pasted into whatever its app, which removes the 300 ms wait.
+- **Refusals now say which part differed.** `textChanged` records value or selection, and `composerChanged` records role, subrole, label, identifier or placeholder. The Claude desktop refusal is not fixed: its cause has to be read from this record first.
+- **A missing composer now says why** in the debug status line (no focus, focus outside the window, not editable with its role, or protected).
+
+#### Slice 1 results, second signed-app run (14 November 2026)
+
+Read from the `composerInsert` diagnostics of 27 attempts after the changes above.
+
+| App | First insert of an invocation | Replace all, when the checks passed | Second insert, same invocation |
+|---|---|---|---|
+| Gmail in Chrome | Inserted 3 of 4, 99 to 506 ms; refused once, `textChanged`, in the first invocation after Oko started | Inserted 2 of 2, once by range and once by Command-A (506 ms) | Refused in the third invocation, inserted in the fourth |
+| Codex | Inserted 2 of 2, 123 to 135 ms | Inserted 1 of 1 by range | Refused in the first invocation, inserted in the second |
+| Claude desktop | Inserted 2 of 3, 130 to 137 ms; refused once, `notFocused` | Inserted 2 of 2 by range | Refused in the first two invocations, inserted four times running in the third |
+| Notes | Inserted 2 of 2, accessibility | Inserted 2 of 2 | Refused in the first invocation (after three paragraphs), inserted four times running in the second |
+
+- **Replace all and the direct paste into Codex work.** Codex dropped from about 400 ms to about 130 ms.
+- **All 7 text refusals are the same one:** `textChanged` with both value and selection different. Six came on the insert after Oko's own insert. They happened only in the first one to three invocations on each app after Oko started, and stopped after that.
+- **The cause is inferred, not measured.** The record said that value and selection differed, not by how much. The likely cause is that the app changed the text or its accessibility reading after Oko read it back: tidied spacing, quotes or line breaks, a cursor published late, or an accessibility tree still being built in the first seconds after Oko first reads an app.
+- **The Claude desktop `composerChanged` refusal did not recur.**
+- **Still not tried:** a second insert in TextEdit, Mail, a native composer after switching away, composer closed, text edited meanwhile.
+
+#### Changes after the second run
+
+Covered by fixture tests only.
+
+- **The check after Oko's own insert is looser.** Against the capture at invocation, text and selection must still match exactly. After Oko's own insert, the check passes while the field holds the same letters and digits, and the cursor is not compared. New words typed by the user still refuse. A moved cursor no longer refuses: the next insert goes where the cursor is now.
+- **The inserter works from the field as it reads at insertion,** not from the kept copy, so a tidied field is selected and compared correctly.
+- **`textChanged` now records sizes and positions,** never content: the change in length, whether the letters are the same, whether a reading failed, and the selection before and after. A tolerated difference is recorded on the successful insert as `tolerated:…`. The next run will show whether the inferred cause is right.
+
+#### Slice 1 results, third run (14 November 2026)
+
+- **The user's run captured nothing.** The Window context setting was off in the installed app, so no invocation captured a composer and no insert was attempted. How it came to be off is not known. Window context is now always on: the setting is removed and nothing is stored (Aryaveer's direction, 14 November).
+- **Scripted run, straight after a relaunch,** using the debug commands above:
+
+| Target | Result |
+|---|---|
+| Scratch text file in TextEdit | Inserted 7 of 7 by accessibility, 5 to 18 ms: sentence, sentence, three paragraphs, sentence, replace all, sentence, replace all, all in one capture |
+| Local page with an editable area in Chrome | Inserted 8 of 8 by paste to the process, 79 to 121 ms, clipboard restored every time: the same sequence plus one more sentence, replace all by range both times |
+
+- **No difference was tolerated in either target,** so this run does not show whether the looser check fixes the refusals seen in Gmail, Codex, Claude desktop and Notes. A plain editable area does not reproduce them. Those four apps have not been rerun since the change.
+- **The scripted run does not cover** the shortcut, the context attachment, Gmail's or an Electron app's own editor, Notes or Mail.
+
+#### Slice 1 results, fourth run (14 November 2026)
+
+Read from the diagnostics of the user's run on the build with the looser check. WhatsApp was added to the scope.
+
+| App | Result |
+|---|---|
+| Gmail in Chrome | Inserted 5 of 5: a second insert 3 s after the first, an insert after 33 s, replace all by Command-A, and an insert after the cursor had moved (tolerated) |
+| Codex | Inserted 5 of 5, including a second insert with a moved cursor and replace all twice; then refused once, `notFocused` |
+| Claude desktop | First insert worked. The next 3 were refused, `composerChanged: placeholder` |
+| Notes | 7 invocations and no insert attempted. Two left a context packet showing an editable text area was read. Four stored no context at all |
+| WhatsApp | 2 inserts reported "inserted, please check" by accessibility in 5 ms; replace all refused, `selectionRefused` |
+| Unknown app | 2 invocations with a very small context and no insert attempted |
+
+- **The looser check fixed the second insert** in Gmail and Codex. Two inserts passed with a cursor that had moved.
+- **Claude desktop:** its placeholder shows only while the composer is empty, so it was gone after Oko's own insert and the composer no longer matched its description.
+- **Notes:** a capture in Notes takes 700 to 950 ms. When the shortcut is released sooner and nothing was said, the request is dropped and the capture is cancelled, so no composer is kept. Nothing recorded this. The two invocations that did keep a context were followed by no insert attempt, and the log does not say why.
+- **WhatsApp:** a read-only capture shows its field does not let its text be read or its selected text be set, but does report a character count and a cursor. The accessibility write reported success without a way to check it, so whether those two inserts landed is not known.
+
+#### Changes after the fourth run
+
+- **A placeholder is not compared after Oko's own insert.** Against the capture at invocation it still is.
+- **Every capture is recorded** as a `composerCapture` event: the app, the field's role, which readings and writes it offers, or why no composer was kept. A cancelled or failed capture now reports `captureCancelled` or `captureFailed`, and a capture that finished keeps its composer even when its request was dropped.
+- **A field that says its selected text cannot be set is pasted into directly,** when it is in front and focused.
+- **A field whose text cannot be read is judged by its character count or cursor.** If neither moves, nothing went in: an ignored accessibility write falls back to paste, and an ignored paste is reported as failed. If the count grows by the length of the text, the insert is confirmed. Otherwise it is "please check".
+- **Replace all in a field with unreadable text** selects by the character count, or presses Command-A when the field is in front and focused.
+- **Capture focused composer in 3 s** is a new debug menu command. It captures without the shortcut, so no recording starts and a quick release cannot cancel it.
+
+Limit: after Oko's own insert into a field with unreadable text, nothing detects that the user has typed since.
+
+Scripted rerun on the final build: the Chrome test page (now with a placeholder that goes when the field has text) inserted 4 of 4, and a scratch TextEdit file inserted 4 of 4. One TextEdit capture reported `focusOutsideWindow` because the script had rewritten the file under the open document; it passed on a fresh file. A read-only capture in Notes kept its composer with everything readable and settable. WhatsApp, Claude desktop, Codex, Gmail and Notes inserts have not been rerun on this build.
+
+#### Slice 1 results, fifth run (14 November 2026)
+
+Read from the `composerCapture` events of the user's run. Gemini's desktop app was added to the scope.
+
+| App | By the shortcut | By the debug capture command |
+|---|---|---|
+| Notes, in a new note | No composer kept: `windowChanged` twice, `captureCancelled` once | Captured; 2 inserts by accessibility in 52 ms and 30 ms |
+| Gemini | No composer kept: `windowAssociationUnavailable` | Captured; insert by accessibility in 57 ms |
+
+- **Cause.** On the shortcut, the capture first ties the app's focused window to the window in the screenshot (same id, bounds and title). When that fails it returned before reading the focused field, so there was no composer. The debug command takes no screenshot, skips that comparison, and so captured.
+- **Not known:** why a new note in Notes reads as a changed window, and why Gemini's window bounds differ between the two readings. In both apps the model still gets no focused-field context, because that part of the rule is unchanged.
+- **`captureCancelled`** is the quick-release case from the fourth run: the shortcut was let go before the capture finished and nothing was said.
+
+#### Changes after the fifth run
+
+- **The composer is kept even when the window cannot be tied to the screenshot.** It is the app's own focused element, checked to be inside the app's focused window, editable and not protected. The context sent to the model still shows no field in that case.
+- A capture that fails for another reason (source changed, no focused window, permission) keeps no composer, as before.
+
+Checks on this build: the full automated run executed 656 tests; the only failures were one panel test that received a real keystroke during the run, and it passed when rerun alone (19 of 19). The scripted rerun inserted 4 of 4 in a scratch TextEdit file and 3 of 3 in the Chrome test page. The shortcut itself cannot be scripted, so Notes, Gemini, Claude desktop and WhatsApp by the shortcut have not been rerun on this build.
+
+#### Slice 1 results, sixth run (14 November 2026)
+
+Read from the diagnostics of the user's run on the build with the fifth-run change. Captures were by the shortcut unless stated.
+
+| App | Capture | Inserts |
+|---|---|---|
+| Notes | Captured; its text was not readable this time, its count and cursor were | 3 of 3 by accessibility, one with a tolerated moved cursor |
+| Gemini | `captureCancelled` once on a quick release, then captured | 4 of 4 by accessibility, replace all twice |
+| WhatsApp | Captured, by the debug command | 3 of 3 by paste, including replace all |
+| Claude desktop | Captured 3 times by the shortcut; `noFocus` twice by the debug command | 4 of 7 by paste. Failed: `writeIgnored` once (paste posted, field unchanged after 1 s), `notFocused` twice |
+
+- **Notes and Gemini now capture by the shortcut.**
+- **Claude desktop is the unreliable one.** The three failures and the two `noFocus` captures have no confirmed cause. The debug commands are clicked in the menu bar, which takes focus from the app, so some of this may come from the test trigger and not from the inserter. That is not established.
+
+#### Robustness pass: after slice 5, before V2
+
+Decided on 14 November 2026 (Aryaveer): slice 1 is committed as it stands and the slices continue. These items are done together after slice 5 and before any V2 work. Slice 3's acceptance inserts into real apps by voice, so it may meet some of them first.
+
+- **Capture the composer apart from the screenshot, as near the shortcut press as possible** (Codex's review). Today it is read inside the same capture, after the window readings.
+- **A deliberate focus switch during capture,** to show the kept composer is the one the user invoked on.
+- **Claude desktop's failures,** rerun without the menu-bar trigger once slice 3 gives a voice path.
+- **Slice 1's own "done when" items not yet run in the signed app:** Mail, composer closed, text edited meanwhile, another app's text field focused, and a native composer after switching away.
+- **Why Notes and Gemini fail the window comparison,** which still leaves the model without focused-field context there.
+- **A quick release cancels a slow capture** (Notes, Gemini), so no composer is kept.
 
 ### Slice 2: the block parser
 

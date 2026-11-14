@@ -193,6 +193,87 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
     private let recordingContext = RecordingContextBinding()
+    private let composerTargets = ComposerTargetStore()
+    @Published private(set) var composerInsertDebugStatus = "No insert run yet"
+    private var composerInsertDebugTask: Task<Void, Never>?
+    private var composerSkipReason: String?
+    /// Enabled with `defaults write <bundle id> ComposerInsert.debugMenu -bool YES`.
+    var composerInsertDebugEnabled: Bool { Self.preferences.bool(forKey: "ComposerInsert.debugMenu") }
+    var composerInsertDebugDelivery: ComposerPasteDelivery {
+        ComposerPasteDelivery(rawValue: Self.preferences.string(forKey: "ComposerInsert.pasteDelivery") ?? "") ?? .process
+    }
+    func toggleComposerInsertDebugDelivery() {
+        Self.preferences.set((composerInsertDebugDelivery == .process ? ComposerPasteDelivery.system : .process).rawValue,
+                             forKey: "ComposerInsert.pasteDelivery")
+        objectWillChange.send()
+    }
+    /// Inserts synthetic text into the composer of the latest shortcut invocation.
+    /// The delay leaves time to close the menu, wait, or switch away.
+    func debugComposerInsert(after seconds: Int, replaceAll: Bool = false, long: Bool = false) {
+        composerInsertDebugTask?.cancel()
+        guard composerTargets.current != nil else {
+            composerInsertDebugStatus = "No composer captured" + (composerSkipReason.map { " (\($0))" } ?? "") + ". Invoke Oko on one first."
+            return
+        }
+        let delivery = composerInsertDebugDelivery
+        composerTargets.makeInserter = { ComposerInserter(delivery: delivery) }
+        composerInsertDebugStatus = "Inserting in \(seconds) s…"
+        composerInsertDebugTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, !Task.isCancelled, !isQuitting else { return }
+            let stamp = Date().formatted(date: .omitted, time: .standard)
+            let text = long ? "Oko insert test \(stamp).\n\nSecond paragraph with \"quotes\", an apostrophe's mark and an emoji 🙂.\n\nThird paragraph ends here."
+                            : "Oko insert test \(stamp)."
+            guard let result = await composerTargets.insert(text, replaceAll: replaceAll) else {
+                composerInsertDebugStatus = "No composer captured."; return
+            }
+            composerInsertDebugStatus = [result.message, result.failure?.rawValue, result.detail, result.method?.rawValue,
+                                         result.fellBack ? "after ignored write" : nil, result.delivery.map { "key to \($0.rawValue)" },
+                                         result.clipboardRestored == false ? "clipboard not restored" : nil,
+                                         "target \(result.targetAgeMS / 1000) s old", "\(result.durationMS) ms"]
+                .compactMap { $0 }.joined(separator: " · ")
+        }
+    }
+    /// Lets a script run the signed-app checks without the shortcut or the menu. It is
+    /// registered only while the debug menu is on, accepts four fixed command names
+    /// and never carries text.
+    private var composerInsertDebugObserver: NSObjectProtocol?
+    private func observeComposerInsertDebugCommands() {
+        guard composerInsertDebugEnabled else { return }
+        composerInsertDebugObserver = DistributedNotificationCenter.default().addObserver(
+            forName: .init("dev.macvoicecompanion.composerInsert.debug"), object: nil, queue: .main) { [weak self] note in
+                let command = note.object as? String
+                MainActor.assumeIsolated {
+                    guard let self, !self.isQuitting else { return }
+                    switch command {
+                    case "capture": self.debugCaptureComposer()
+                    case "sentence": self.debugComposerInsert(after: 0)
+                    case "paragraphs": self.debugComposerInsert(after: 0, long: true)
+                    case "replaceAll": self.debugComposerInsert(after: 0, replaceAll: true)
+                    default: break
+                    }
+                }
+            }
+    }
+    /// Captures the focused composer of the frontmost app as an invocation does, with
+    /// no recording, screenshot or stored attachment.
+    func debugCaptureComposer(after seconds: Int = 0) {
+        composerInsertDebugTask?.cancel()
+        composerInsertDebugStatus = seconds > 0 ? "Capturing in \(seconds) s…" : "Capturing…"
+        composerInsertDebugTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, !Task.isCancelled, !isQuitting else { return }
+            var source = sceneTracker.contextSource()
+            source?.screenshotTarget = nil
+            let capture = try? await NativeWindowContext().capture(source, invokedAt: Date())
+            guard !Task.isCancelled, !isQuitting else { return }
+            composerTargets.replace(capture?.composer)
+            composerSkipReason = capture?.composer == nil ? capture?.composerSkip ?? "captureFailed" : nil
+            composerTargets.recordCapture(bundleID: source?.bundleID, skipped: composerSkipReason)
+            composerInsertDebugStatus = composerSkipReason.map { "No composer captured (\($0))." }
+                ?? "Composer captured in \(source?.application ?? "the app")."
+        }
+    }
     private let panelComposer = ComposerModel()
     private let notchCommands = SlashCommandMenu()
     private var panelDrafts: [UUID: SidePanelDraft] = [:]
@@ -591,6 +672,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                     self.codexAccount.refresh(includeDetails: false)
                 }
             })
+        observeComposerInsertDebugCommands()
         _ = voice
         _ = agent
         configurePermissions()
@@ -683,6 +765,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
         panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
+        composerTargets.replace(nil)
         let invocationID = UUID()
         if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
             onboarding.questionID = invocationID
@@ -715,6 +798,10 @@ final class AppCoordinator: NSObject, ObservableObject {
                   panelPresentation.contentFocus == .voice(invocationID) else { return }
             panelPresentation.updateVoiceContext(attachment)
             sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
+        } onComposer: { [weak self] target, skipped in
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
+            composerTargets.replace(target); composerSkipReason = skipped
+            composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
         } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
@@ -1001,6 +1088,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         computerUseConnectionTask?.cancel(); modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         cancelSetupStep(); onboarding.hide(); codexAccount.shutdown()
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
+        if let observer = composerInsertDebugObserver { DistributedNotificationCenter.default().removeObserver(observer) }
+        composerInsertDebugObserver = nil
         hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()

@@ -20,6 +20,19 @@ struct OkoApp: App {
             Divider()
             if let warning = coordinator.audioDuckingWarning { Text(warning) }
             Divider()
+            if coordinator.composerInsertDebugEnabled {
+                Section("Composer insert test") {
+                    Text(coordinator.composerInsertDebugStatus)
+                    Divider()
+                    Button("Capture focused composer in 3 s") { coordinator.debugCaptureComposer(after: 3) }
+                    Button("Insert sentence in 3 s") { coordinator.debugComposerInsert(after: 3) }
+                    Button("Insert sentence in 30 s") { coordinator.debugComposerInsert(after: 30) }
+                    Button("Insert three paragraphs in 3 s") { coordinator.debugComposerInsert(after: 3, long: true) }
+                    Button("Replace all in 3 s") { coordinator.debugComposerInsert(after: 3, replaceAll: true) }
+                    Divider()
+                    Button("Paste key goes to: \(coordinator.composerInsertDebugDelivery.rawValue)") { coordinator.toggleComposerInsertDebugDelivery() }
+                }
+            }
             Text("Hold ⌘⌥ to talk · ⌃Space for conversation")
             Button("Quit \(AppBrand.displayName)", systemImage: "power") { coordinator.quit() }
         }.menuBarExtraStyle(.menu)
