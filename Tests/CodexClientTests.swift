@@ -707,6 +707,139 @@ final class CodexClientTests: XCTestCase {
         await client.close()
     }
 
+    private static let blockDraft = AgentBlock(kind: "insert_here", options: ["replace": "all"], body: "Hi Priya,\nThanks")
+
+    private struct BlockRun {
+        var result = ""
+        var events: [CodexClientEvent] = []
+        var texts: [String] = []
+        var deltas: [String] { events.compactMap { if case .itemDelta(_, _, "agentMessage", let delta) = $0 { delta } else { nil } } }
+        var blocks: [AgentBlockEvent] { events.compactMap { if case .block(let event) = $0 { event } else { nil } } }
+        /// What speech would receive, in order.
+        var spoken: String {
+            var narration = CodexNarrationAccumulator()
+            return (events.flatMap { narration.receive($0) } + narration.finish()).map(\.delta).joined()
+        }
+        /// Everything a surface is handed as text: streamed pieces, the compact answer and the result.
+        var shown: String { (deltas + texts + [result, spoken]).joined(separator: "\u{1F}") }
+    }
+
+    private func blockRun(_ prompt: String) async throws -> BlockRun {
+        let events = CodexTestEvents(), client = CodexClient(settings: settings())
+        let result = try await client.run(prompt: prompt, threadID: nil) { await events.record($0) }
+        let run = BlockRun(result: result.0, events: await events.events, texts: await events.texts)
+        await client.close()
+        return run
+    }
+
+    func testStreamedBlockNeverReachesTextAndIsAnnouncedOnce() async throws {
+        let run = try await blockRun("block-stream")
+        XCTAssertEqual(run.result, "Here's a draft.\n\n")
+        XCTAssertEqual(run.deltas.joined(), "Here's a draft.\n\n")
+        XCTAssertEqual(run.texts.joined(), "Here's a draft.\n\n")
+        XCTAssertEqual(run.spoken, "Here's a draft.\n\n")
+        for fragment in ["`", "oko", "insert", "replace", "Priya", "Thanks"] { XCTAssertFalse(run.shown.contains(fragment), fragment) }
+        XCTAssertEqual(run.blocks, [
+            .init(turnID: "turn-1", itemID: "answer", position: 0, stage: .opened, source: .answer,
+                  block: .init(kind: "insert_here", options: ["replace": "all"], closed: false)),
+            .init(turnID: "turn-1", itemID: "answer", position: 0, stage: .finished, source: .answer, block: Self.blockDraft),
+        ])
+        // The server's item is passed on as sent; the row built from it carries the block as data.
+        let rows = run.events.compactMap { event -> CodexTimelineItem? in
+            if case .item(let turn, let value, true) = event { return CodexTimelineProjection.item(value, turnID: turn) }
+            return nil
+        }
+        let answer = try XCTUnwrap(rows.first { $0.itemID == "answer" })
+        XCTAssertEqual(answer.text, "Here's a draft.\n\n"); XCTAssertEqual(answer.blocks, [Self.blockDraft])
+    }
+
+    func testBlockInAMessageThatArrivesWholeIsAnnouncedOnceAndHidden() async throws {
+        let run = try await blockRun("block-whole")
+        XCTAssertEqual(run.result, "Here's a draft.\n\n\nLet me know.")
+        XCTAssertEqual(run.spoken, run.result)
+        XCTAssertTrue(run.deltas.isEmpty); XCTAssertTrue(run.texts.isEmpty)
+        XCTAssertFalse(run.shown.contains("Priya"))
+        XCTAssertEqual(run.blocks, [.init(turnID: "turn-1", itemID: "answer", position: 0, stage: .finished,
+                                          source: .answer, block: Self.blockDraft)])
+    }
+
+    func testBlockReceivedBeforeTheTurnIsAcknowledgedIsReplayedInOrder() async throws {
+        let run = try await blockRun("block-early")
+        XCTAssertEqual(run.result, "Here's a draft.\n\n")
+        XCTAssertEqual(run.deltas.joined(), run.result); XCTAssertEqual(run.texts, [run.result])
+        XCTAssertFalse(run.shown.contains("Priya"))
+        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished])
+        XCTAssertEqual(run.blocks.last?.block, Self.blockDraft)
+    }
+
+    func testCommentaryBlockIsHiddenAndMarkedAsCommentary() async throws {
+        let run = try await blockRun("block-commentary")
+        XCTAssertEqual(run.result, "Done.")
+        XCTAssertEqual(run.spoken, "Here's a draft.\n\nDone.")
+        XCTAssertTrue(run.texts.isEmpty, "Commentary is not part of the compact answer")
+        XCTAssertFalse(run.shown.contains("Priya"))
+        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished])
+        XCTAssertEqual(run.blocks.map(\.source), [.commentary, .commentary])
+        XCTAssertEqual(run.blocks.map(\.itemID), ["progress", "progress"])
+    }
+
+    func testFinishedBlockWaitsUntilTheMessageIsKnownToBeAnAnswer() async throws {
+        let run = try await blockRun("block-unclassified")
+        XCTAssertEqual(run.result, "Here's a draft.\n\nAfter.")
+        XCTAssertEqual(run.deltas.joined(), run.result); XCTAssertEqual(run.spoken, run.result)
+        XCTAssertFalse(run.shown.contains("Priya"))
+        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished])
+        XCTAssertEqual(run.blocks.map(\.source), [.unclassified, .answer])
+        let completion = try XCTUnwrap(run.events.firstIndex { if case .item(_, let value, true) = $0 { value["id"].string == "answer" } else { false } })
+        let finished = try XCTUnwrap(run.events.firstIndex { if case .block(let event) = $0 { event.stage == .finished } else { false } })
+        XCTAssertGreaterThan(finished, completion)
+    }
+
+    func testUnterminatedBlockIsAnnouncedUnclosedAndDoesNotSwallowTheNextMessage() async throws {
+        let run = try await blockRun("block-unterminated")
+        XCTAssertEqual(run.result, "Intro\n\n\nSecond.")
+        XCTAssertEqual(run.deltas.joined(), "Intro\nSecond."); XCTAssertEqual(run.spoken, "Intro\nSecond.")
+        XCTAssertFalse(run.shown.contains("writing"))
+        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished])
+        XCTAssertEqual(run.blocks.last, .init(turnID: "turn-1", itemID: "first", position: 0, stage: .finished, source: .answer,
+                                              block: .init(kind: "insert_here", body: "still writing", closed: false)))
+    }
+
+    func testTwoBlocksInOneMessageAreAnnouncedInOrder() async throws {
+        let run = try await blockRun("block-two")
+        XCTAssertEqual(run.result, "Between.\nEnd.")
+        XCTAssertEqual(run.deltas.joined(), run.result); XCTAssertEqual(run.texts.joined(), run.result)
+        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished, .opened, .finished])
+        XCTAssertEqual(run.blocks.map(\.position), [0, 0, 1, 1])
+        XCTAssertEqual(run.blocks.filter { $0.stage == .finished }.map(\.block),
+                       [.init(kind: "insert_here", body: "one"), .init(kind: "actions", body: "[]")])
+    }
+
+    func testCompletedTextThatDisagreesDoesNotAnnounceAStreamedBlockAgain() async throws {
+        let run = try await blockRun("block-mismatch")
+        XCTAssertEqual(run.result, "Final.")
+        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished])
+        XCTAssertEqual(run.blocks.last?.block, .init(kind: "insert_here", body: "streamed"))
+    }
+
+    func testLastLineWithoutALineBreakIsNotLostFromTheStream() async throws {
+        let run = try await blockRun("fence-tail")
+        let whole = "Code:\n```sh\nmake\n```\n```"
+        XCTAssertEqual(run.result, whole)
+        XCTAssertEqual(run.deltas.joined(), whole); XCTAssertEqual(run.texts.joined(), whole); XCTAssertEqual(run.spoken, whole)
+        XCTAssertTrue(run.blocks.isEmpty)
+    }
+
+    func testHistoryRowsCarryBlocksAsData() async throws {
+        let client = CodexClient(settings: settings())
+        let live = try await client.run(prompt: "block-whole", threadID: nil) { _ in }
+        // Reading history returns rows. It has no event callback, so nothing in it can act.
+        let rows = try await client.readHistory(threadID: live.1)
+        let answer = try XCTUnwrap(rows.first { $0.kind == .assistant })
+        XCTAssertEqual(answer.text, "Here's a draft.\n\n\nLet me know."); XCTAssertEqual(answer.blocks, [Self.blockDraft])
+        await client.close()
+    }
+
     func testUsageLimitPreservesProviderMessageAndURLs() async throws {
         let client = CodexClient(settings: settings())
         do {

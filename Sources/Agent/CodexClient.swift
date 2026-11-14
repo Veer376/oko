@@ -127,19 +127,112 @@ struct CodexDynamicTool: Sendable {
 }
 
 enum CodexClientEvent: Sendable {
+    /// `text` and `itemDelta` for an assistant message carry visible text only: blocks
+    /// addressed to the host are removed here and announced as `block`.
     case thread(String), text(String), activity(String)
+    /// The item as the server sent it. Its readers remove blocks with `AgentBlockScanner.scan`.
     case item(turnID: String, value: CodexJSON, completed: Bool)
     case itemDelta(turnID: String, itemID: String, kind: String, delta: String)
+    case block(AgentBlockEvent)
     case turnStarted(String), turnEnded(id: String, status: String)
     case turnInfo(CodexTurnInfo)
     /// Inputs may now be consumed remotely, even if the acknowledgement is lost.
     case inputSent
 }
 
+/// One assistant message of a live turn. It owns the message's scanner, so text leaves the
+/// client already separated from the blocks addressed to the host.
 private struct CodexMessageAccumulator {
-    var text = ""
-    var phase: String?
-    var asynchronous = false
+    struct Announcement {
+        var stage: AgentBlockEvent.Stage
+        var position: Int
+        var source: AgentBlockSource
+        var block: AgentBlock
+    }
+    struct Step {
+        /// Text that may now be shown and spoken.
+        var visible = ""
+        var blocks: [Announcement] = []
+        /// The completed message disagrees with a block the stream already announced.
+        var mismatched = false
+    }
+    /// Visible text only.
+    private(set) var text = ""
+    private(set) var phase: String?
+    private(set) var asynchronous = false
+    /// Item metadata has arrived, so the message is known to be an answer or not.
+    private var classified = false
+    private var scanner = AgentBlockScanner()
+    private var openedInStream = 0
+    private var finishedInStream: [AgentBlock] = []
+    // These two only grow, so no stage of a block is announced twice.
+    private var openedAnnounced = 0
+    private var announced: [AgentBlock] = []
+
+    var isAnswer: Bool { phase != "commentary" && !asynchronous }
+    private var source: AgentBlockSource {
+        !classified ? .unclassified : asynchronous ? .asynchronous : phase == "commentary" ? .commentary : .answer
+    }
+
+    mutating func stream(_ delta: String) -> Step { absorb(scanner.feed(delta)) }
+
+    /// Text the scanner still held when the message completed, such as a last line with no line break.
+    mutating func flush() -> String {
+        let tail = scanner.finish().reduce(into: "") { if case .text(let text) = $1 { $0 += text } }
+        text += tail
+        return tail
+    }
+
+    /// The server stated the message whole. At completion its text is authoritative: blocks the
+    /// stream did not produce are announced now, and one it already announced stands as streamed.
+    mutating func restate(_ whole: String, phase: String?, asynchronous: Bool, completed: Bool) -> Step {
+        if let phase { self.phase = phase }
+        self.asynchronous = asynchronous; classified = true
+        guard completed else {
+            scanner = .init(); text = ""; openedInStream = 0; finishedInStream = []
+            var step = absorb(scanner.feed(whole))
+            step.visible = ""
+            return step
+        }
+        let final = AgentBlockScanner.scan(whole)
+        text = final.visible
+        var step = Step()
+        step.mismatched = openedAnnounced > final.blocks.count
+        for (position, block) in final.blocks.enumerated() {
+            if position < announced.count { step.mismatched = step.mismatched || announced[position] != block; continue }
+            step.blocks.append(.init(stage: .finished, position: position, source: source, block: block))
+            announced.append(block)
+        }
+        openedAnnounced = max(openedAnnounced, announced.count)
+        return step
+    }
+
+    private mutating func absorb(_ outputs: [AgentBlockScanner.Output]) -> Step {
+        var step = Step()
+        for output in outputs {
+            switch output {
+            case .text(let value): step.visible += value
+            case .opened(let kind, let options):
+                if openedInStream >= openedAnnounced {
+                    step.blocks.append(.init(stage: .opened, position: openedInStream, source: source,
+                                             block: .init(kind: kind, options: options, closed: false)))
+                    openedAnnounced = openedInStream + 1
+                }
+                openedInStream += 1
+            case .block(let block):
+                finishedInStream.append(block)
+                // A finished block waits until the message is known to be an answer or not.
+                // If that is still unknown, the completed message announces it.
+                while classified, announced.count < finishedInStream.count {
+                    let next = finishedInStream[announced.count]
+                    step.blocks.append(.init(stage: .finished, position: announced.count, source: source, block: next))
+                    announced.append(next)
+                }
+            }
+        }
+        text += step.visible
+        return step
+    }
 }
 
 private struct CodexTurnAccumulator {
@@ -147,16 +240,14 @@ private struct CodexTurnAccumulator {
     var order: [String] = []
     var terminal: CodexJSON?
     var observations: [String: Int] = [:]
-    mutating func update(_ id: String, text: String, phase: String?, append: Bool) {
+    mutating func update<Result>(_ id: String, _ change: (inout CodexMessageAccumulator) -> Result) -> Result {
         if messages[id] == nil { order.append(id) }
         var message = messages[id] ?? .init()
-        if append { message.text += text } else { message.text = text }
-        if let phase { message.phase = phase }
-        messages[id] = message
+        defer { messages[id] = message }
+        return change(&message)
     }
     var finalText: String {
-        order.compactMap { messages[$0] }.filter { $0.phase != "commentary" && !$0.asynchronous }
-            .map(\.text).joined(separator: "\n\n")
+        order.compactMap { messages[$0] }.filter(\.isAnswer).map(\.text).joined(separator: "\n\n")
     }
 }
 
@@ -1010,16 +1101,21 @@ actor CodexClient {
             await publish(.turnInfo(CodexTimelineProjection.turnInfo(params["turn"])), turnID: turn)
             guard active?.id == packetRun, epoch == token else { return }
         case "item/agentMessage/delta":
-            await publish(.itemDelta(turnID: turn, itemID: itemID, kind: "agentMessage", delta: params["delta"].string ?? ""), turnID: turn)
-            guard active?.id == packetRun, epoch == token else { return }
             let delta = params["delta"].string ?? ""
+            // One event per server delta, carrying the part of it that may be shown.
+            let step = bucket.update(itemID) { $0.stream(delta) }
+            await publish(.itemDelta(turnID: turn, itemID: itemID, kind: "agentMessage", delta: step.visible), turnID: turn)
+            guard active?.id == packetRun, epoch == token else { return }
             if let context = packetContext {
                 diagnostics?.content(delta, kind: .agentDelta, context: context)
                 diagnostics?.span("AgentFirstOutput", context: context, begin: false)
             }
-            bucket.update(itemID, text: delta, phase: nil, append: true)
             active?.buckets[turn] = bucket
-            if active?.turn == turn, active?.drainingEvents == false, bucket.messages[itemID]?.phase != "commentary", bucket.messages[itemID]?.asynchronous != true { await active?.event(.text(delta)) }
+            if !step.visible.isEmpty, active?.turn == turn, active?.drainingEvents == false, bucket.messages[itemID]?.isAnswer == true {
+                await active?.event(.text(step.visible))
+                guard active?.id == packetRun, epoch == token else { return }
+            }
+            guard await announce(step.blocks, turn: turn, item: itemID, run: packetRun, epoch: token) else { return }
         case "item/commandExecution/outputDelta", "item/fileChange/outputDelta", "item/plan/delta", "item/mcpToolCall/progress", "item/reasoning/summaryTextDelta":
             let kind: String
             switch method {
@@ -1037,15 +1133,37 @@ actor CodexClient {
                 "changes": params["changes"], "status": .string("inProgress")]), completed: false), turnID: turn)
             guard active?.id == packetRun, epoch == token else { return }
         case "item/started", "item/completed":
-            await publish(.item(turnID: turn, value: item, completed: method == "item/completed"), turnID: turn)
+            let completed = method == "item/completed", isMessage = item["type"].string == "agentMessage"
+            if isMessage, completed {
+                // Text the scanner still held, such as a last line with no line break.
+                let tail = bucket.update(itemID) { $0.flush() }
+                if !tail.isEmpty {
+                    await publish(.itemDelta(turnID: turn, itemID: itemID, kind: "agentMessage", delta: tail), turnID: turn)
+                    guard active?.id == packetRun, epoch == token else { return }
+                    active?.buckets[turn] = bucket
+                    if active?.turn == turn, active?.drainingEvents == false, phase != "commentary", item["delivery"] != .string("async") {
+                        await active?.event(.text(tail))
+                        guard active?.id == packetRun, epoch == token else { return }
+                    }
+                }
+            }
+            await publish(.item(turnID: turn, value: item, completed: completed), turnID: turn)
             guard active?.id == packetRun, epoch == token else { return }
-            if item["type"].string == "agentMessage" {
-                if let context = packetContext, method == "item/completed" {
+            if isMessage {
+                if let context = packetContext, completed {
                     diagnostics?.content(item["text"].string ?? "", kind: .agentFinal, context: context)
                 }
-                bucket.update(itemID, text: item["text"].string ?? "", phase: item["phase"].string, append: false)
-                bucket.messages[itemID]?.asynchronous = item["delivery"] == .string("async")
+                let step = bucket.update(itemID) {
+                    $0.restate(item["text"].string ?? "", phase: item["phase"].string,
+                               asynchronous: item["delivery"] == .string("async"), completed: completed)
+                }
                 active?.buckets[turn] = bucket
+                if step.mismatched {
+                    // Fixed metadata only. The streamed block stands; nothing is announced twice.
+                    diagnostics?.emit("agentBlockMismatch", subsystem: .codex, context: packetContext,
+                                      details: .init(outcome: .discarded))
+                }
+                guard await announce(step.blocks, turn: turn, item: itemID, run: packetRun, epoch: token) else { return }
             } else if method == "item/started", let type = item["type"].string, type != "userMessage" {
                 active?.buckets[turn] = bucket
                 await publish(.activity(type), turnID: turn)
@@ -1064,6 +1182,17 @@ actor CodexClient {
             completeIfTerminal()
         default: break
         }
+    }
+
+    /// Returns false when the run changed while an observer was awaited.
+    private func announce(_ blocks: [CodexMessageAccumulator.Announcement], turn: String, item: String,
+                          run: UUID, epoch token: UUID) async -> Bool {
+        for block in blocks {
+            await publish(.block(.init(turnID: turn, itemID: item, position: block.position, stage: block.stage,
+                                       source: block.source, block: block.block)), turnID: turn)
+            guard active?.id == run, epoch == token else { return false }
+        }
+        return true
     }
 
     private func completeIfTerminal() {

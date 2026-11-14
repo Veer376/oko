@@ -71,7 +71,9 @@ enum CodexTimelineProjection {
         case "agentMessage":
             row.kind = value["phase"].string == "commentary" ? .commentary : .assistant
             row.title = row.kind == .commentary ? "Progress" : AppBrand.displayName
-            row.text = value["text"].string ?? ""
+            // Blocks addressed to the host are kept on the row as data and never shown as text.
+            let scanned = AgentBlockScanner.scan(value["text"].string ?? "")
+            row.text = scanned.visible; row.blocks = scanned.blocks
         case "commandExecution":
             row.kind = .tool; row.title = value["command"].string ?? "Command"
             row.text = value["aggregatedOutput"].string ?? ""

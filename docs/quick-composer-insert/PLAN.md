@@ -1,6 +1,6 @@
 # Quick composer insert: implementation plan
 
-**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slices 2 to 5 are not started.
+**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slice 2 is coded and passes its unit tests (14 November 2026); it has not been run against the real agent. Slices 3 to 5 are not started.
 
 ## What the validation settled
 
@@ -207,11 +207,16 @@ Decided on 14 November 2026 (Aryaveer): slice 1 is committed as it stands and th
 
 ### Slice 2: the block parser
 
-- A pure, streaming parser for ```` ```oko <kind> <options> ```` blocks: fence opens, kind, options, raw body, fence closes. It honours longer fences and ignores unknown kinds.
-- Hook it where assistant text is accumulated, in [CodexNarrationAccumulator.swift](../../Sources/Agent/CodexNarrationAccumulator.swift) and [CodexTimelineReducer.swift](../../Sources/Agent/CodexTimelineReducer.swift), so a block is never spoken and never shown as raw text.
-- Blocks are acted on only from a live, final-phase message. Commentary and replayed history produce no action.
+The architecture is in [BLOCKS.md](BLOCKS.md). It replaces the first idea of one hook in the speech accumulator and one in the timeline, which would have run separate parsers and missed the compact answer.
 
-Done when unit tests cover a split fence across deltas, an unterminated block, a block inside commentary, two blocks in one turn, a body containing a code fence, and a replayed conversation.
+- **Scanner.** A pure, streaming parser for ```` ```oko <kind> <options> ```` blocks: fence opens, kind, options, raw body, fence closes. It honours longer fences and knows nothing about kinds. Code: [Sources/AgentBlocks](../../Sources/AgentBlocks).
+- **Client.** `CodexClient` keeps one scanner per message and emits visible text only, plus one event per block. Whole-message text is scanned where it becomes a timeline row, which is also the history path.
+- **Gate.** In `CodexAgentCoordinator`. Blocks are forwarded for action only from a live answer of a running turn. Commentary, a stopped turn and replayed history produce no action.
+- **Router.** One handler per kind. Slice 2 registers none, so every block is hidden, recorded and ignored.
+
+Done when the unit tests listed in [BLOCKS.md](BLOCKS.md) pass: every split of a fence across deltas, an unterminated block, a block inside commentary, two blocks in one turn, a body containing a code fence, a replayed conversation, and no surface showing or speaking a block.
+
+**Status, 14 November 2026:** built, and all of those tests pass in the automated suite (695 tests, 8 skipped, 0 failures). The app's behaviour is unchanged, because no handler is registered and the agent prompt does not mention blocks. Not done: a run against the real agent, which first happens in slice 3. What changed from the first design is listed in BLOCKS.md.
 
 ### Slice 3: `insert_here` end to end
 

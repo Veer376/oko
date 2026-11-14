@@ -280,6 +280,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var skillsTask: Task<Void, Never>?
     private var skillsToken = UUID()
     private var narrationPolicy = ConversationSpeechPolicy()
+    /// Runs blocks the agent addressed to the host. No kind is registered yet, so each is ignored.
+    private let agentBlocks = AgentBlockRouter()
     private var voiceSubmissionTask: Task<Void, Never>?
     private let panelPresentation = SidePanelPresentation()
     lazy var permissionStore: ResourcePermissionStore = {
@@ -626,7 +628,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let agent { self.agent = agent; agentDisplay = agent.display }
         if let speech {
             self.speech = speech
-            self.agent.observeExecution { [weak self] event in self?.routeNarration(event) }
+            self.agent.observeExecution { [weak self] event in self?.routeExecution(event) }
         }
     }
 
@@ -676,7 +678,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         _ = voice
         _ = agent
         configurePermissions()
-        agent.observeExecution { [weak self] event in self?.routeNarration(event) }
+        agent.observeExecution { [weak self] event in self?.routeExecution(event) }
         agent.observeTimeline { [weak self] snapshot in
             guard let self else { return }
             panelTimeline = snapshot
@@ -902,7 +904,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var microphoneBlocksSpeech: Bool {
         isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening].contains(voiceDisplay.phase)
     }
-    private func routeNarration(_ event: CodexExecutionEvent) {
+    private func routeExecution(_ event: CodexExecutionEvent) {
         switch event {
         case .started(let identity, let context):
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
@@ -923,6 +925,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
         case .message(let identity, let message):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(message: message) }
+        case .block(let identity, let event): agentBlocks.dispatch(event, identity: identity)
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)

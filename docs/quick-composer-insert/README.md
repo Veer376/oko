@@ -1,6 +1,6 @@
 # Quick composer insert
 
-**Status:** design decided on 13 November 2026. Only the inserter (slice 1 of [PLAN.md](PLAN.md)) is coded, behind a debug menu; the agent contract and buttons are not. Open items are listed at the end and are not decisions.
+**Status:** design decided on 13 November 2026. The inserter (slice 1 of [PLAN.md](PLAN.md)) is coded behind a debug menu, and the block parser (slice 2, [BLOCKS.md](BLOCKS.md)) is coded with no handler registered; the agent contract and buttons are not. Open items are listed at the end and are not decisions.
 
 ## Goal
 
@@ -59,7 +59,7 @@ Thanks for the notes…
 
 Three pieces in one folder, owned by the Swift host:
 
-1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The timeline and speech both use it to hide blocks.
+1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The agent client runs it once per message, so every surface receives text with the blocks already removed. See [BLOCKS.md](BLOCKS.md).
 2. **One handler per kind.** Each validates its block and runs it. A new kind is one new handler.
 3. **Target store.** Holds the live composer handle, runs the checks and produces the receipt.
 
