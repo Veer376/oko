@@ -15,6 +15,7 @@ import { reconcile, h, button, toolRow } from './blocks.js';
 import { TOOLS, EXAMPLE_ATTACHMENTS } from './scenes.js';
 import { mountAttachments } from './attachments.js';
 import { screenshotIcon } from '../icons/attachment-icons.js';
+import { writeClipboard } from '../icons/copy-button.js';
 
 const DWELL = 150, GRACE = 220; // hover intent and exit grace, as in the app
 const PRIMARY = { send: ['send', 'Send'], steer: ['send', 'Steer current request'], stop: ['stop', 'Stop'], force: ['stop', 'Force stop'] };
@@ -147,7 +148,7 @@ export function mountIsland(eyes, root, host) {
   function say(words) { const was = field.placeholder; field.placeholder = words; setTimeout(() => { field.placeholder = was; }, 1500); }
   function run([, label, word, next]) {
     field.value = ''; setCommands(false);
-    if (word === 'copy') { const last = [...turns.querySelectorAll('.response .answer')].at(-1); if (last) navigator.clipboard?.writeText(last.innerText.trim()).catch(() => {}); say(last ? 'Copied the last answer' : 'Nothing to copy yet'); }
+    if (word === 'copy') { const last = [...turns.querySelectorAll('.response .answer')].at(-1); if (last) void writeClipboard(last.innerText); else say('Nothing to copy yet'); }
     else if (word === 'context') { field.focus({ preventScroll: true }); } // Background context has no attachment entry.
     else if (word === 'screenshot') { host.addAttachment(EXAMPLE_ATTACHMENTS[0]); field.focus({ preventScroll: true }); }
     else if (next) host.go(next);

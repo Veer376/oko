@@ -5,6 +5,16 @@ import XCTest
 
 @MainActor
 final class SidePanelTests: XCTestCase {
+    func testExplicitCopyPreservesExactTextOnAnIsolatedPasteboard() {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let source = "  हिन्दी\n\t👁 trailing space  \n"
+        XCTAssertTrue(ClipboardCopy.write(source, to: board))
+        XCTAssertEqual(board.string(forType: .string), source)
+        XCTAssertTrue(ClipboardCopy.write("", to: board))
+        XCTAssertEqual(board.string(forType: .string), "")
+    }
+
     func testJavaScriptSyntaxHighlightPreservesExactSelectableSource() {
         let code = "const app = await cua.getApp(\"ChatGPT\"); // inspect\nawait app.typeText('hello');"
         let highlighted = SidePanelJavaScriptHighlight.render(code)

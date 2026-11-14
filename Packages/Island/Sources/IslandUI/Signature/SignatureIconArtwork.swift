@@ -192,17 +192,14 @@ extension SignatureIcon {
         case .copy:
             return [
                 Part(path: Path { p in
-                    p.addRoundedRect(in: CGRect(x: 5.75, y: 5.75, width: 7.5, height: 7.5), cornerSize: CGSize(width: 2, height: 2))
+                    p.addRoundedRect(in: CGRect(x: 5.25, y: 5.25, width: 8.5, height: 8.5), cornerSize: CGSize(width: 2.15, height: 2.15))
                 }, active: false, filled: false, stroke: 1.5, opacity: 1),
                 Part(path: Path { p in
-                    p.move(to: CGPoint(x: 10.25, y: 3.25))
-                    p.addLine(to: CGPoint(x: 5.25, y: 3.25))
-                    p.addCurve(to: CGPoint(x: 3.25, y: 5.25), control1: CGPoint(x: 4.145431, y: 3.25), control2: CGPoint(x: 3.25, y: 4.145431))
-                    p.addLine(to: CGPoint(x: 3.25, y: 10.25))
-                }, active: false, filled: false, stroke: 1.5, opacity: 1),
-                Part(path: Path { p in
-                    p.addRoundedRect(in: CGRect(x: 7.6, y: 8.65, width: 3.8, height: 1.7), cornerSize: CGSize(width: 0.85, height: 0.85))
-                }, active: true, filled: true, stroke: 0, opacity: 1),
+                    p.move(to: CGPoint(x: 10.25, y: 2.75))
+                    p.addLine(to: CGPoint(x: 4.75, y: 2.75))
+                    p.addCurve(to: CGPoint(x: 2.75, y: 4.75), control1: CGPoint(x: 3.645431, y: 2.75), control2: CGPoint(x: 2.75, y: 3.645431))
+                    p.addLine(to: CGPoint(x: 2.75, y: 10.25))
+                }, active: true, filled: false, stroke: 1.5, opacity: 1),
             ]
         case .compose:
             return [

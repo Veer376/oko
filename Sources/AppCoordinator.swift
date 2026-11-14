@@ -373,6 +373,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             subsystem: .ui, context: self?.activeTrace?.diagnosticContext,
             details: .init(durationMS: observation.durationMS, generation: Int(clamping: observation.generation),
                 notchLayout: .init(width: observation.width, contentHeight: observation.height)))
+    }, copyDraft: { [weak self] messageID in
+        guard let self, permitRegularInteraction() else { return false }
+        return copyNotchDraft(messageID: messageID)
     }) { [weak self] action in
         if case .stop = action {} else { guard self?.permitRegularInteraction() == true else { return } }
         switch action {
@@ -388,10 +391,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             self?.expandConversation(); self?.panelPresentation.historyPresented = true
         case .copyResponse(let messageID):
             guard let item = self?.notchResponse(messageID) else { return }
-            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string)
+            ClipboardCopy.write(item.text)
         case .copyDraft(let messageID):
-            guard let draft = self?.panelTimeline.items.first(where: { $0.id == messageID })?.draft else { return }
-            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(draft, forType: .string)
+            _ = self?.copyNotchDraft(messageID: messageID)
         case .speakResponse(let messageID):
             guard let self, let item = notchResponse(messageID) else { return }
             speakMessage(item)
@@ -879,10 +881,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
             : "Allow \(AppBrand.displayName) in System Settings → Privacy & Security → Screen Recording, then retry."
     }
-    func copyInteractionTrace() {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(InteractionTraceStore.shared.latestTimeline(), forType: .string)
+    private func copyNotchDraft(messageID: String) -> Bool {
+        guard let draft = panelTimeline.items.first(where: { $0.id == messageID })?.draft else { return false }
+        return ClipboardCopy.write(draft)
     }
 
     func revealInteractionTrace() {

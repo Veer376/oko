@@ -122,8 +122,9 @@ def generate_motion():
             swift += ["            ])"]
             base_opacity = float(element.get("opacity", 1))
             if hover:
-                css += [f"button:hover {selector} {{ {style(hover, base_opacity)} }}"]
-                reduced += [f"  button:hover {selector} {{ {style({}, base_opacity)} }}"]
+                interaction = 'button:enabled:is(:hover, :focus-visible)' if name == 'copy' else 'button:hover'
+                css += [f"{interaction} {selector} {{ {style(hover, base_opacity)} }}"]
+                reduced += [f"  {interaction} {selector} {{ {style({}, base_opacity)} }}"]
             if frames:
                 animation = f"signature-{name}-{index}"
                 css += [f'.i.is-live[data-i="{name}"] > :nth-child({int(index)+1}) {{ animation: {animation} {n(spec["duration"])}s var(--out) infinite; }}', f"@keyframes {animation} {{"]

@@ -155,10 +155,11 @@ A 16 px grid with rounded 1.5 px outlines. Each icon's acting parts can move ind
 | Scroll to latest | arrowhead | separates from its stationary stem on hover |
 | Lock | the bolt | turns |
 | Microphone, speaker | the capsule | swells with level |
-| Copy, compose, send | the sheet line, the pen, the shaft | moves the way the action does |
+| Copy | rear sheet cap | moves 1.2 px up and left on hover or focus; front sheet stays fixed |
+| Compose, send | the pen, the shaft | moves the way the action does |
 | Settings | the two knobs | slide apart |
 
-Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Artwork lives in `Design/icons/icons.js`. The revised search, pointer, file, tool, skill, scroll and screenshot motions live in `Design/icons/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings retains SF Symbols.
+Hover poses acknowledge the control; live sequences run while the action is happening in the notch shoulder or current tool row. Pure marks (check, chevron, close) are line only. Artwork lives in `Design/icons/icons.js`. The revised search, pointer, file, tool, skill, scroll, copy and screenshot motions live in `Design/icons/icon-motion.json`; `scripts/generate-signature-icons.py` emits their native paths, poses and CSS keyframes. The notch uses `SignatureIcon` and `SignatureButtonStyle`. The panel shares the signature icons for its chrome, composer, commands and response actions. Settings uses the shared Copy control and retains SF Symbols for its other actions.
 
 Radios and signals use the eye's own shape: a small tilted pill, outlined until chosen, amber when it needs you, red when it failed.
 
@@ -167,6 +168,8 @@ Attachment pills: [the reusable study](icons/attachments.html) and native `Conve
 ## 8. Feedback
 
 Every control answers: a wash on hover (ink at 8%), a spring back from 90–95% scale on press, a 1.5 px ink focus ring. Solid buttons are ink on black with a soft ring on hover. Controls appear when they are needed (the send button springs in when there is text; variation chips arrive with their state).
+
+**Feedback and state compose.** Hover and focus acknowledge an available action; an explicit action result selects its state glyph. `StateIcon` / `SignatureStateIcon` owns the fixed-slot crossfade, while `CopyButton` / `SignatureCopyButton` owns the copy result and its single deadline. Copy's rear cap lifts on hover, the button presses to 94%, and only a successful clipboard write changes the glyph to a checkmark for 1.5 seconds. Failure retains Copy in red with a truthful tooltip and accessibility value. Repeated copying renews confirmation; payload changes and removal clear it. Reduce Motion preserves the result without movement. See the [reusable pattern and example](icons/README.md#state-icons-and-copy). Copy menu items and commands retain their native presentation.
 
 ## 9. Where it lives
 

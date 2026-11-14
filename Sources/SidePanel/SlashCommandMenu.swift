@@ -46,7 +46,7 @@ final class SlashCommandMenu: ObservableObject {
         case .new: actions.onNewConversation()
         case .conversation(let chat): actions.onSelectChat(chat.id)
         case .copy:
-            if let answer { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(answer.text, forType: .string) }
+            if let answer { ClipboardCopy.write(answer.text) }
         case .speak: if let answer { actions.onSpeak(answer) }
         case .stop: actions.onStop()
         case .panel: actions.onOpenPanel()

@@ -114,7 +114,6 @@ public struct SignatureIcon: View {
         case .speak, .mute: p.sy = 1.22
         case .pause: p.sy = 0.62
         case .stop: p.sx = 0.84; p.sy = 0.84
-        case .copy: p.x = -1.7; p.y = -1.7
         case .compose: p.x = -1.3; p.y = 1.3
         case .plus: p.sy = 1.16
         case .history: p.angle = -55
@@ -123,7 +122,7 @@ public struct SignatureIcon: View {
         case .image: p.y = -1.2
         case .hide: p.x = 1.5
         case .settings: p.x = index == 1 ? -3.2 : 3.2
-        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close, .screenshot: break
+        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .copy, .send, .check, .chevron, .close, .screenshot: break
         }
         return p
     }
@@ -156,12 +155,17 @@ public struct SignatureButtonStyle: ButtonStyle {
     var selected: Bool
     var ink: Color
     var ground: Color
+    var focused: Bool
+    var cornerRadius: CGFloat
     public init(_ treatment: Treatment = .quiet, selected: Bool = false,
-                ink: Color = Color(nsColor: IslandDesignTokens.signatureInk), ground: Color = .black) {
+                ink: Color = Color(nsColor: IslandDesignTokens.signatureInk), ground: Color = .black,
+                focused: Bool = false, cornerRadius: CGFloat = 9) {
         self.treatment = treatment; self.selected = selected; self.ink = ink; self.ground = ground
+        self.focused = focused; self.cornerRadius = cornerRadius
     }
     public func makeBody(configuration: Configuration) -> some View {
-        Label(configuration: configuration, treatment: treatment, selected: selected, ink: ink, ground: ground)
+        Label(configuration: configuration, treatment: treatment, selected: selected, ink: ink, ground: ground,
+              focused: focused, cornerRadius: cornerRadius)
     }
     private struct Label: View {
         let configuration: ButtonStyleConfiguration
@@ -172,14 +176,17 @@ public struct SignatureButtonStyle: ButtonStyle {
         @Environment(\.accessibilityReduceMotion) private var reduced
         let ink: Color
         let ground: Color
+        let focused: Bool
+        let cornerRadius: CGFloat
         var body: some View {
             configuration.label
                 .foregroundStyle(treatment == .solid ? ground : treatment == .danger ? Color(nsColor: IslandDesignTokens.signatureFailure) : ink)
-                .background(background, in: RoundedRectangle(cornerRadius: 9))
-                .overlay(RoundedRectangle(cornerRadius: 9).stroke(ink.opacity(hovered && enabled && treatment == .solid ? 0.16 : 0), lineWidth: 3).padding(-1.5))
+                .background(background, in: RoundedRectangle(cornerRadius: cornerRadius))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius).stroke(ink.opacity(hovered && enabled && treatment == .solid ? 0.16 : 0), lineWidth: 3).padding(-1.5))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius + 2).stroke(ink.opacity(focused && enabled ? 1 : 0), lineWidth: 1.5).padding(-2))
                 .opacity(enabled ? 1 : 0.32)
                 .scaleEffect(configuration.isPressed && !reduced ? 0.94 : 1)
-                .environment(\.signatureControlEngaged, enabled && (hovered || configuration.isPressed))
+                .environment(\.signatureControlEngaged, enabled && (hovered || focused || configuration.isPressed))
                 .onHover { hovered = $0 }
                 .animation(reduced ? nil : SignatureMotion.spring(0.3), value: configuration.isPressed)
                 .animation(reduced ? nil : SignatureMotion.arrive(0.18), value: hovered)
@@ -189,7 +196,7 @@ public struct SignatureButtonStyle: ButtonStyle {
             case .solid: ink
             case .secondary: ink.opacity(hovered && enabled ? 0.15 : 0.08)
             case .danger: Color(nsColor: IslandDesignTokens.signatureFailure).opacity(hovered && enabled ? 0.2 : 0.16)
-            case .quiet: ink.opacity(selected || (hovered && enabled) ? 0.08 : 0)
+            case .quiet: ink.opacity(selected || ((hovered || focused) && enabled) ? 0.08 : 0)
             }
         }
     }

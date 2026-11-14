@@ -299,7 +299,13 @@ struct SettingsView: View {
     private var diagnostics: some View {
         Group {
             settingsGroup("Interaction diagnostics") {
-                actionRow("Latest interaction trace", symbol: "square.on.square", action: coordinator.copyInteractionTrace)
+                row("Latest interaction trace") {
+                    let text = InteractionTraceStore.shared.latestTimeline()
+                    SignatureCopyButton("Copy latest interaction trace", text: text, size: 32,
+                                        ink: Color(nsColor: SidePanelTokens.ink)) {
+                        ClipboardCopy.write(text)
+                    }
+                }
                 actionRow("Diagnostic logs", symbol: "folder", action: coordinator.revealInteractionTrace)
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.circle")

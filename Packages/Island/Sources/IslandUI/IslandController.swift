@@ -77,6 +77,7 @@ public final class IslandController: ObservableObject {
     func openCompactSurface() { dispatch(.interaction(.compactSelected)) }
     private let source: any IslandAgentEventSource
     private let action: @MainActor (IslandHostAction) -> Void
+    private let onCopyDraft: @MainActor (String) -> Bool
     private let timing: IslandTiming
     private var sourceTask: Task<Void, Never>?
     private var renderTask: Task<Void, Never>?
@@ -98,13 +99,22 @@ public final class IslandController: ObservableObject {
                 composerContent: @escaping @MainActor (IslandController) -> AnyView = { _ in AnyView(EmptyView()) },
                 commandContent: (@MainActor (IslandController, CGFloat) -> AnyView)? = nil,
                 onReaderLayout: @escaping @MainActor (IslandReaderLayoutObservation) -> Void = { _ in },
+                copyDraft: @escaping @MainActor (String) -> Bool = { _ in false },
                 action: @escaping @MainActor (IslandHostAction) -> Void) {
         self.requestContent = requestContent
         self.composerContent = composerContent
         self.commandContent = commandContent
         self.onReaderLayout = onReaderLayout
+        self.onCopyDraft = copyDraft
         source = eventSource; self.timing = timing; self.action = action; self.responseContent = responseContent
         state = .init(displayKind: IslandDisplayClassifier.kind(on: IslandDisplayClassifier.preferredScreen()))
+    }
+    func copyDraft(messageID: String) -> Bool {
+        guard running else { return false }
+        let action = IslandHostAction.copyDraft(messageID: messageID)
+        let transition = reduce(state: state, input: .interaction(.actionSelected(action)), timing: timing)
+        guard transition.effects.contains(.hostAction(action)) else { return false }
+        return onCopyDraft(messageID)
     }
     public func start(observeDesktop: Bool = true) {
         guard !running else { return }

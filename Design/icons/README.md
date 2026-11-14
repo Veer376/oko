@@ -19,3 +19,21 @@ const glyph = new ActionIcon(identity, action);
 button.setAttribute('data-icon-action', action);
 button.append(glyph.element);
 ```
+
+## State icons and Copy
+
+Interaction feedback and action state have separate owners. `SignatureIcon` moves a glyph's acting parts on hover or focus; `live` is reserved for actual ongoing activity. `ActionIcon` / `SignatureActionIcon` previews an action by swapping glyphs on hover. `StateIcon` / `SignatureStateIcon` instead displays the state explicitly selected by its caller, crossfading in a fixed 16 px slot. Hover never selects an outcome.
+
+The [Copy study](../notch/#copy-study) uses [CopyButton](copy-button.js) and [copy-button.css](copy-button.css); native surfaces use `SignatureCopyButton`. Copy is two sheet outlines: the rear cap moves 1.2 px up and left on hover or keyboard focus; the front sheet stays fixed. There is no inner mark. `icons.js` and `icon-motion.json` own that artwork and motion.
+
+Copy has an 8% ink hover wash, a 94% press scale and a 1.5 px focus ring. The host's write result selects the state: success changes Copy to a checkmark for 1.5 seconds; failure retains Copy in failure color with “Couldn’t copy. Try again.” in its tooltip and accessibility value. A labeled control changes “Copy” to “Copied” without changing width. Reduce Motion removes geometric motion and switches state immediately. Disabled controls remain static.
+
+Each mounted button owns one confirmation deadline. Repeated copies replace it; a changed payload or removal clears it. The native host supplies a main-actor closure returning the clipboard write's `Bool`; the button never infers success from dispatch. Application copies use `ClipboardCopy.write` and preserve exact source text. Menu items and `/copy` keep their native presentation while sharing the checked write operation.
+
+The native Copy button owns its focus binding. A response row uses `onFocusChange` to keep its controls visible during keyboard navigation.
+
+```swift
+SignatureCopyButton("Copy code", text: code, ink: ink) {
+    ClipboardCopy.write(code)
+}
+```

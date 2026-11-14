@@ -148,7 +148,7 @@ struct IslandDetailCard: View {
                             }
                             if let draft = message.draft {
                                 IslandDraftCard(draft: draft) {
-                                    controller.dispatch(.interaction(.actionSelected(.copyDraft(messageID: message.id))))
+                                    controller.copyDraft(messageID: message.id)
                                 }
                             }
                         }.padding(.horizontal, 4)
@@ -200,7 +200,7 @@ struct IslandDetailCard: View {
 /// with it, and Copy. The host owns the outcome wording.
 struct IslandDraftCard: View {
     let draft: IslandDraft
-    let copy: @MainActor () -> Void
+    let copy: @MainActor () -> Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(draft.text).font(SignatureTypography.font(size: 13)).lineSpacing(3)
@@ -213,12 +213,8 @@ struct IslandDraftCard: View {
                     Text(status).accessibilityIdentifier("island.draft.status")
                 }
                 Spacer(minLength: 8)
-                Button(action: copy) {
-                    HStack(spacing: 5) { SignatureIcon(.copy); Text("Copy") }
-                        .padding(.horizontal, 9).frame(height: 24).contentShape(Capsule())
-                        .background(IslandNotchStyle.text.opacity(0.1), in: Capsule())
-                }.buttonStyle(.plain).foregroundStyle(IslandNotchStyle.text)
-                    .help("Copy draft").accessibilityLabel("Copy draft").accessibilityIdentifier("island.draft.copy")
+                SignatureCopyButton("Copy draft", text: draft.text, label: "Copy", size: 24, copy: copy)
+                    .accessibilityIdentifier("island.draft.copy")
             }.font(SignatureTypography.font(size: 11.5))
                 .foregroundStyle(draft.failed ? IslandNotchStyle.error : IslandNotchStyle.secondary)
         }

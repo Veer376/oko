@@ -4,6 +4,8 @@ import { mountPanel } from './panel.js';
 import { SCENES, GROUPS, EYE_SCENE } from './scenes.js';
 import { icon, ICON_NAMES } from '../icons/icons.js';
 import { createAttachmentPreview } from './attachments.js';
+import { CopyButton } from '../icons/copy-button.js';
+import { StateIcon } from '../icons/state-icon.js';
 
 const NOTES = {
   idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',
@@ -231,12 +233,9 @@ function setTune(open) {
 toggle.addEventListener('click', () => setTune(!panel.hasAttribute('data-open')));
 $('reset').addEventListener('click', () => { Object.assign(eyes.geo, TOKEN_GEOMETRY); Object.assign(eyes.idleLid, { depth: 1, pace: 1 }); save(eyes.geo); save(eyes.idleLid, IDLE_LID); Object.values(inputs).forEach((sync) => sync()); });
 $('lid').addEventListener('click', () => eyes.idleGesture()); // shows while the eyes are idle
-$('copy').addEventListener('click', async (event) => {
-  const text = JSON.stringify(eyes.geo);
-  try { await navigator.clipboard.writeText(text); event.target.textContent = 'Copied'; }
-  catch { event.target.textContent = text; }
-  setTimeout(() => { event.target.textContent = 'Copy values'; }, 1600);
-});
+const valuesCopy = new CopyButton(JSON.stringify(eyes.geo), { title: 'Copy values', label: 'Copy values', element: $('copy') });
+panel.addEventListener('input', () => valuesCopy.setText(JSON.stringify(eyes.geo)));
+$('reset').addEventListener('click', () => valuesCopy.setText(JSON.stringify(eyes.geo)));
 // --- the icon set -----------------------------------------------------------
 $('icons').append(...ICON_NAMES.map((name) => {
   const b = document.createElement('button');
@@ -248,6 +247,40 @@ $('live-icons').append(...['search', 'pointer', 'file', 'tool'].map((name) => {
   sample.style.padding = '10px'; sample.title = name; sample.innerHTML = icon(name, true);
   return sample;
 }));
+
+// Feedback and outcome are separate: hovering never means "Copied".
+const study = $('copy-study');
+const studyTitle = document.createElement('p'); studyTitle.className = 'label'; studyTitle.textContent = 'Copy · feedback + state';
+const samples = document.createElement('div'); samples.className = 'copy-study__row';
+for (const [label, pose] of [['Rest', null], ['Hover', 'hover'], ['Focus', 'focus'], ['Press', 'pressed'], ['Copied', 'copied']]) {
+  const figure = document.createElement('figure');
+  if (pose === 'copied') {
+    const slot = document.createElement('span'); slot.className = 'signature-copy';
+    slot.append(new StateIcon(['copy', 'check'], 'check').element); figure.append(slot);
+  } else {
+    const control = new CopyButton('Your Mac, awake.');
+    if (pose) control.element.dataset.feedback = pose;
+    figure.append(control.element);
+  }
+  const caption = document.createElement('figcaption'); caption.textContent = label; figure.append(caption); samples.append(figure);
+}
+const liveCopy = document.createElement('div'); liveCopy.className = 'copy-study__row';
+for (const [label, options, disabled, reduced] of [
+  ['Try copy', { title: 'Copy example' }],
+  ['With label', { title: 'Copy example with label', label: 'Copy' }],
+  ['Simulated failure', { title: 'Simulate copy failure', label: 'Copy', write: async () => { throw new Error('Simulated'); } }],
+  ['Disabled', { title: 'Copy disabled example' }, true],
+  ['Reduce Motion', { title: 'Copy without motion', label: 'Copy' }, false, true],
+]) {
+  const figure = document.createElement('figure'), control = new CopyButton('Your Mac, awake.', options);
+  control.element.disabled = Boolean(disabled);
+  if (reduced) control.element.dataset.feedback = 'reduced';
+  const caption = document.createElement('figcaption'); caption.textContent = label;
+  figure.append(control.element, caption); liveCopy.append(figure);
+}
+const studyNote = document.createElement('p'); studyNote.className = 'copy-study__note';
+studyNote.textContent = 'State samples above; live buttons below. Hover acknowledges the control. A successful write shows a check for 1.5 seconds. Failure keeps Copy available. Motion preferences preserve every result.';
+study.append(studyTitle, samples, liveCopy, studyNote);
 
 function setSlow(on) { eyes.rate = on ? 0.25 : 1; $('slow').setAttribute('aria-pressed', String(on)); }
 $('slow').addEventListener('click', () => setSlow(eyes.rate === 1));

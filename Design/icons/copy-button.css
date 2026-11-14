@@ -1,0 +1,36 @@
+@import url('./state-icon.css');
+
+.signature-copy {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9px;
+  color: var(--ink); background: transparent; font: inherit; cursor: pointer;
+  transition: background 180ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 300ms cubic-bezier(0.3, 1.36, 0.45, 1);
+}
+.signature-copy--labeled { width: auto; height: 26px; padding-inline: 10px; border-radius: 999px; background: color-mix(in srgb, currentColor 8%, transparent); font-size: 12px; }
+.signature-copy:enabled:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 8%, transparent); }
+.signature-copy:enabled:active { transform: scale(0.94); }
+.signature-copy:focus-visible { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.signature-copy:disabled { opacity: 0.32; cursor: default; }
+.signature-copy[data-copy-state="failed"] { color: var(--bad); }
+.signature-copy .i .a { transition: translate 420ms cubic-bezier(0.3, 1.36, 0.45, 1); }
+.signature-copy:disabled .i .a { translate: none; }
+.signature-copy__label { display: grid; }
+.signature-copy__label > span { grid-area: 1 / 1; }
+.signature-copy__label > [aria-hidden] { visibility: hidden; }
+.signature-copy__receipt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.copy-study { display: grid; gap: 18px; width: min(620px, 100%); padding-block: 22px; scroll-margin-top: 24px; }
+.copy-study__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.copy-study figure { margin: 0; display: grid; justify-items: center; align-content: start; gap: 12px; min-width: 72px; }
+.copy-study figcaption, .copy-study__note { margin: 0; color: var(--mute); font-size: 11px; text-align: center; }
+.copy-study__note { max-width: 470px; justify-self: center; line-height: 1.6; }
+.copy-study [data-feedback="hover"], .copy-study [data-feedback="focus"] { background: rgb(var(--ink-rgb) / 0.08); }
+.copy-study [data-feedback="focus"] { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.copy-study [data-feedback="pressed"] { transform: scale(0.94); background: rgb(var(--ink-rgb) / 0.08); }
+.copy-study [data-feedback] .i[data-i="copy"] .a { translate: -1.2px -1.2px; }
+.copy-study [data-feedback="reduced"] .i .a { translate: none !important; }
+.copy-study [data-feedback="reduced"], .copy-study [data-feedback="reduced"] * { transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .signature-copy, .signature-copy * { transition: none !important; transform: none !important; }
+  .signature-copy .i, .signature-copy .i .a { translate: none !important; }
+}

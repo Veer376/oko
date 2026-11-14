@@ -108,6 +108,9 @@ extension SignatureIcon {
                 .init(time: 0.73, pose: .init(angle: 10)),
                 .init(time: 1, pose: .init()),
             ])
+        case (.copy, 1):
+            return Motion(duration: 1, hover: .init(x: -1.2, y: -1.2), frames: [
+            ])
         case (.skill, 0):
             return Motion(duration: 1, hover: .init(sx: 1.08, sy: 1.08, angle: 12), frames: [
             ])

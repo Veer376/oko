@@ -121,7 +121,6 @@ button:hover .i[data-i="mic"] .a { scale: 1 1.12; }
 button:hover .i[data-i="speak"] .a, button:hover .i[data-i="mute"] .a { scale: 1 1.22; }
 button:hover .i[data-i="pause"] .a { scale: 1 0.62; }
 button:hover .i[data-i="stop"] .a { scale: 0.84; }
-button:hover .i[data-i="copy"] .a { translate: -1.7px -1.7px; }
 button:hover .i[data-i="compose"] .a { translate: -1.3px 1.3px; }
 button:hover .i[data-i="send"] { translate: 0 -1.6px; }
 button:hover .i[data-i="plus"] .a { scale: 1 1.16; }
