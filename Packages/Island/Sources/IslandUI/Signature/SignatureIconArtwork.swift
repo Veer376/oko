@@ -31,15 +31,11 @@ extension SignatureIcon {
             return [
                 Part(path: Path { p in
                     p.addEllipse(in: CGRect(x: 2.55, y: 2.55, width: 8.3, height: 8.3))
-                }, active: false, filled: false, stroke: 1.5, opacity: 1),
+                }, active: false, filled: false, stroke: 1.5, opacity: 0.83),
                 Part(path: Path { p in
                     p.move(to: CGPoint(x: 9.65, y: 9.65))
                     p.addLine(to: CGPoint(x: 13.25, y: 13.25))
-                }, active: true, filled: false, stroke: 1.5, opacity: 1, anchor: UnitPoint(x: 0.603125, y: 0.603125)),
-                Part(path: Path { p in
-                    p.move(to: CGPoint(x: 5.8, y: 5.35))
-                    p.addLine(to: CGPoint(x: 7.2, y: 8.05))
-                }, active: true, filled: false, stroke: 1.5, opacity: 0.55),
+                }, active: false, filled: false, stroke: 1.5, opacity: 0.93),
             ]
         case .pointer:
             return [

@@ -39,6 +39,7 @@ struct IslandLiveActivityView: View {
         .frame(width: 20, height: 20)
         .clipped()
         .foregroundStyle(activity.requiresAttention ? IslandNotchStyle.attention : IslandNotchStyle.text)
+        .environment(\.colorScheme, .dark)
         .task(id: desired) {
             guard displayed != desired else { return }
             // Tool chains often publish several intermediate identities in the

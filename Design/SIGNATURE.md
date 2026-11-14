@@ -148,7 +148,7 @@ A 16 px grid with rounded 1.5 px outlines. Each icon's acting parts can move ind
 | --- | --- | --- |
 | Pointer | arrow and attached stem | moves down and clicks, then briefly flicks its stem; hover tilts the pointer |
 | Terminal | the caret | slides; blinks while a command runs |
-| Search | glass reflection and handle | sweeps the lens, then tilts the handle through different angles; hover lifts the handle |
+| Search | light through the glass, then the whole magnifier | a diagonal reflection crosses the lens; the lens and handle look around together and return before the next shine. Hover or focus plays just one reflection |
 | File | two lines inside a folded page | reads the lines in sequence; hover changes their lengths |
 | Tool | open-ended wrench | rocks around its grip; hover lifts it |
 | Skill | sparkle | turns slightly on hover |

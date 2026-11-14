@@ -46,27 +46,38 @@ public struct SignatureIcon: View {
     public init(_ name: Name, live: Bool = false, engaged: Bool? = nil) {
         self.name = name; self.live = live; self.engagedOverride = engaged
     }
+    @ViewBuilder
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
-            let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
-            Self.frame(name, time: time, live: live, engaged: engagedOverride ?? engaged, reduced: reduced)
-        }.frame(width: 16, height: 16)
+        if name == .search {
+            SignatureSearchIcon(live: live, engaged: engagedOverride ?? engaged).accessibilityHidden(true)
+        } else {
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
+                let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
+                Self.frame(name, time: time, live: live, engaged: engagedOverride ?? engaged, reduced: reduced)
+            }
+            .frame(width: 16, height: 16)
             .offset(y: name == .send && (engagedOverride ?? engaged) && !reduced ? -1.6 : 0)
             .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: engagedOverride ?? engaged)
             .onChange(of: live) { _, playing in if playing { start = Date() } }
             .accessibilityHidden(true)
+        }
     }
+    @ViewBuilder
     static func frame(_ name: Name, time: Double, live: Bool, engaged: Bool, reduced: Bool) -> some View {
-        ZStack {
-            ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
-                let pose = pose(name, part: part, index: index, time: time, live: live, engaged: engaged, reduced: reduced)
-                part.path.fill(.primary).opacity(part.filled ? 1 : 0)
-                    .overlay(part.path.stroke(.primary, style: StrokeStyle(lineWidth: part.stroke, lineCap: .round, lineJoin: .round)))
-                    .scaleEffect(x: pose.sx, y: pose.sy, anchor: anchor(part))
-                    .rotationEffect(.degrees(pose.angle), anchor: name == .history ? .center : anchor(part))
-                    .offset(x: pose.x, y: pose.y).opacity(part.opacity * pose.opacity)
-            }
-        }.frame(width: 16, height: 16)
+        if name == .search {
+            SignatureSearchIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        } else {
+            ZStack {
+                ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
+                    let pose = pose(name, part: part, index: index, time: time, live: live, engaged: engaged, reduced: reduced)
+                    part.path.fill(.primary).opacity(part.filled ? 1 : 0)
+                        .overlay(part.path.stroke(.primary, style: StrokeStyle(lineWidth: part.stroke, lineCap: .round, lineJoin: .round)))
+                        .scaleEffect(x: pose.sx, y: pose.sy, anchor: anchor(part))
+                        .rotationEffect(.degrees(pose.angle), anchor: name == .history ? .center : anchor(part))
+                        .offset(x: pose.x, y: pose.y).opacity(part.opacity * pose.opacity)
+                }
+            }.frame(width: 16, height: 16)
+        }
     }
     private static func anchor(_ part: Part) -> UnitPoint {
         if let anchor = part.anchor { return anchor }
@@ -81,9 +92,13 @@ public struct SignatureIcon: View {
         let frames: [Frame]
         func sample(_ time: Double) -> Pose {
             let t = max(0, time).truncatingRemainder(dividingBy: duration) / duration
-            guard let end = frames.firstIndex(where: { $0.time > t }), end > 0 else { return frames.last?.pose ?? .init() }
+            return Self.sample(frames, at: t, curve: SignatureMotion.out)
+        }
+        static func sample(_ frames: [Frame], at time: Double, curve: UnitCurve = .linear) -> Pose {
+            guard let end = frames.firstIndex(where: { $0.time > time }) else { return frames.last?.pose ?? .init() }
+            guard end > 0 else { return frames[0].pose }
             let a = frames[end - 1], b = frames[end]
-            let progress = SignatureMotion.out.value(at: (t - a.time) / (b.time - a.time))
+            let progress = curve.value(at: (time - a.time) / (b.time - a.time))
             func mix(_ x: Double, _ y: Double) -> Double { x + (y - x) * progress }
             return Pose(x: mix(a.pose.x, b.pose.x), y: mix(a.pose.y, b.pose.y),
                         sx: mix(a.pose.sx, b.pose.sx), sy: mix(a.pose.sy, b.pose.sy),

@@ -4,6 +4,12 @@ Open `/icons/` on the [design preview](../README.md). This independent study own
 
 `icons.js` defines the artwork; `icons.css` owns shared glyph rendering and the original hover/live effects; `icon-motion.json` defines the generated poses. `study.js` and `study.css` own only the catalog and inspectable examples. From the repository root, run `python3 scripts/generate-signature-icons.py` to regenerate the Swift artwork, Swift motion, and `icon-motion.css`.
 
+## Search
+
+The [Search study](search.html) uses the shared icon. A soft diagonal reflection with a bright leading edge is clipped to the glass. The camera shoulder, activity rows and other hosts keep their existing 16-point slot. During live search the whole magnifier turns in two directions and returns home before the second reflection; the 4.8-second cycle repeats only while live. Hover or focus plays one 760 ms pass without moving the rim. Reduce Motion shows the plain magnifier.
+
+`icon-motion.json` owns the timing and glass profile. The generator emits the CSS animation and `search-glass.js` for the browser and the corresponding tracks and gradient values for `SignatureSearchIcon` in SwiftUI. The light panel uses a low contrast dark reflection with the same sweep so it stays visible on white.
+
 ## Attachment icons
 
 The [attachment study](attachments.html) uses [attachment-icons.js](attachment-icons.js) and [attachment-icons.css](attachment-icons.css). Each 16 px glyph keeps its identity during hover and keyboard focus. File lines shorten and extend, the image's sun lifts, and the screenshot's capture corners focus inward around a solid signature pill. File and image reuse the canonical artwork. Reduce Motion keeps the geometry still and retains the button's color feedback.

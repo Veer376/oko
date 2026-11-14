@@ -37,23 +37,6 @@ extension SignatureIcon {
                 .init(time: 0.96, pose: .init(sx: 1, sy: 1, angle: 120)),
                 .init(time: 1, pose: .init(sx: 1, sy: 1, angle: 120)),
             ])
-        case (.search, 1):
-            return Motion(duration: 4.8, hover: .init(angle: -20), frames: [
-                .init(time: 0, pose: .init()),
-                .init(time: 0.52, pose: .init()),
-                .init(time: 0.66, pose: .init(angle: -18)),
-                .init(time: 0.79, pose: .init(angle: 12)),
-                .init(time: 0.91, pose: .init(angle: -6)),
-                .init(time: 1, pose: .init()),
-            ])
-        case (.search, 2):
-            return Motion(duration: 4.8, hover: .init(), frames: [
-                .init(time: 0, pose: .init()),
-                .init(time: 0.1, pose: .init(x: -1.5, opacity: 0.6)),
-                .init(time: 0.32, pose: .init(x: 1.5, opacity: 1)),
-                .init(time: 0.46, pose: .init()),
-                .init(time: 1, pose: .init()),
-            ])
         case (.pointer, 0):
             return Motion(duration: 2.8, hover: .init(angle: -12), frames: [
                 .init(time: 0, pose: .init()),
@@ -135,4 +118,56 @@ extension SignatureIcon {
         default: return nil
         }
     }
+}
+
+// Search uses a whole-glyph pose and a separately clipped reflection.
+enum SignatureSearchMotion {
+    struct Stop { let at: Double; let opacity: Double }
+    static let duration: TimeInterval = 4.8
+    static let hoverDuration: TimeInterval = 0.76
+    static let lensCentre = CGPoint(x: 6.7, y: 6.7)
+    static let apertureRadius: CGFloat = 3.3
+    static let beamAngle: Double = -45
+    static let beam = CGRect(x: 4.2, y: -5.3, width: 3.15, height: 24)
+    static let falloffRange: ClosedRange<CGFloat> = 2.9...10.5
+    static let profile: [Stop] = [.init(at: 0, opacity: 0), .init(at: 0.2, opacity: 0.07), .init(at: 0.48, opacity: 0.19), .init(at: 0.68, opacity: 0.34), .init(at: 0.79, opacity: 0.74), .init(at: 0.87, opacity: 0.48), .init(at: 1, opacity: 0)]
+    static let falloff: [Stop] = [.init(at: 0, opacity: 0.3), .init(at: 0.24, opacity: 0.64), .init(at: 0.46, opacity: 1), .init(at: 0.66, opacity: 0.78), .init(at: 1, opacity: 0.22)]
+    static let lookCurve: (Double, Double, Double, Double) = (0.22, 0.8, 0.22, 1)
+    static let look: [SignatureIcon.Motion.Frame] = [
+        .init(time: 0, pose: .init()),
+        .init(time: 0.18, pose: .init()),
+        .init(time: 0.27, pose: .init(x: 1, y: -0.8, angle: 56)),
+        .init(time: 0.36, pose: .init(x: 1, y: -0.8, angle: 56)),
+        .init(time: 0.49, pose: .init(x: -0.65, y: 0.2, angle: -26)),
+        .init(time: 0.56, pose: .init(x: -0.65, y: 0.2, angle: -26)),
+        .init(time: 0.69, pose: .init()),
+        .init(time: 1, pose: .init()),
+    ]
+    static let liveReflection: [SignatureIcon.Motion.Frame] = [
+        .init(time: 0, pose: .init(x: -4, y: 4, opacity: 0)),
+        .init(time: 0.02, pose: .init(x: -4, y: 4, opacity: 0)),
+        .init(time: 0.0479, pose: .init(x: -2.56, y: 2.56, opacity: 0.28)),
+        .init(time: 0.0789, pose: .init(x: -0.96, y: 0.96, opacity: 0.84)),
+        .init(time: 0.10525, pose: .init(x: 0.4, y: -0.4, opacity: 1)),
+        .init(time: 0.1378, pose: .init(x: 2.08, y: -2.08, opacity: 0.64)),
+        .init(time: 0.1626, pose: .init(x: 3.36, y: -3.36, opacity: 0.16)),
+        .init(time: 0.175, pose: .init(x: 4, y: -4, opacity: 0)),
+        .init(time: 0.7, pose: .init(x: -4, y: 4, opacity: 0)),
+        .init(time: 0.7315, pose: .init(x: -2.56, y: 2.56, opacity: 0.28)),
+        .init(time: 0.7665, pose: .init(x: -0.96, y: 0.96, opacity: 0.84)),
+        .init(time: 0.79625, pose: .init(x: 0.4, y: -0.4, opacity: 1)),
+        .init(time: 0.833, pose: .init(x: 2.08, y: -2.08, opacity: 0.64)),
+        .init(time: 0.861, pose: .init(x: 3.36, y: -3.36, opacity: 0.16)),
+        .init(time: 0.875, pose: .init(x: 4, y: -4, opacity: 0)),
+        .init(time: 1, pose: .init(x: 4, y: -4, opacity: 0)),
+    ]
+    static let hoverReflection: [SignatureIcon.Motion.Frame] = [
+        .init(time: 0, pose: .init(x: -4, y: 4, opacity: 0)),
+        .init(time: 0.18, pose: .init(x: -2.56, y: 2.56, opacity: 0.28)),
+        .init(time: 0.38, pose: .init(x: -0.96, y: 0.96, opacity: 0.84)),
+        .init(time: 0.55, pose: .init(x: 0.4, y: -0.4, opacity: 1)),
+        .init(time: 0.76, pose: .init(x: 2.08, y: -2.08, opacity: 0.64)),
+        .init(time: 0.92, pose: .init(x: 3.36, y: -3.36, opacity: 0.16)),
+        .init(time: 1, pose: .init(x: 4, y: -4, opacity: 0)),
+    ]
 }

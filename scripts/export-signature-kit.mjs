@@ -19,7 +19,7 @@ globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 const { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } = await import(at('Design/eyes/engine.js'));
 const { AGENT, NAME, NAME_BOX, K_PATH, K_STROKE } = await import(at('Design/brand/shapes.js'));
 const { HELLO } = await import(at('Design/brand/mark.js'));
-const { ICON_NAMES, icon } = await import(at('Design/icons/icons.js'));
+const { ICON_NAMES, iconArtwork } = await import(at('Design/icons/icons.js'));
 const { replay, referenceRig } = await import(at('Design/kit/replay.mjs'));
 const tokens = JSON.parse(read('Design/tokens.json'));
 
@@ -46,7 +46,7 @@ const outputs = {
       'data-anchor': 'the point the acting part turns or scales about, in grid units',
     },
     motion: 'icon-motion.json holds the hover pose and the live sequence of each icon',
-    icons: Object.fromEntries(ICON_NAMES.map((name) => [name, icon(name).replace(/^<svg[^>]*>|<\/svg>$/g, '')])),
+    icons: Object.fromEntries(ICON_NAMES.map((name) => [name, iconArtwork(name)])),
   }, null, 2)}\n`,
   'marks.json': `${JSON.stringify({
     unit: 'One resting eye is 100 units tall. The pair is centred on 0,0. y grows downward.',
