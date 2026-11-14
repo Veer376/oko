@@ -14,7 +14,7 @@
   font-family: "Geist Mono"; src: url("../assets/fonts/GeistMono-Regular.ttf") format("truetype"); font-weight: 400 500; font-display: swap;
 }
 :root {
-  --paper: var(--ink); --text: #0B0B0A; --soft: rgb(11 11 10 / 0.62); --dim: rgb(11 11 10 / 0.4); --line: rgb(11 11 10 / 0.1);
+  --paper: var(--ink); --text: #0B0B0A; --soft: rgb(11 11 10 / 0.62); --dim: rgb(11 11 10 / 0.59); --line: rgb(11 11 10 / 0.1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1); --spring: cubic-bezier(0.3, 1.36, 0.45, 1);
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
