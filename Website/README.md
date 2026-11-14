@@ -1,14 +1,16 @@
-# Public website
+# Oko website
 
-This directory holds the landing and legal page templates, and the site's scripts and styles. The interactive design studies live in [Design/](../Design/README.md).
-
-Build and preview from the repository root:
+Vite builds the landing page, its simulated demos, and the three information pages from plain HTML, CSS and JavaScript. Run from the repository root with Node 24:
 
 ```sh
-python3 scripts/build-website.py
-python3 -m http.server 4174 --bind 127.0.0.1 --directory build/website
+npm ci --prefix Website
+npm run dev --prefix Website
+npm run check --prefix Website
+npm run preview --prefix Website
 ```
 
-Serve or deploy `build/website/`. The build renders the HTML and copies only the shared design assets the site needs; it does not publish the design studies.
+`Website/dist/` is the static release. Vite uses `APP_DISPLAY_NAME` from [Brand.xcconfig](../Configuration/Brand.xcconfig) and packages just the shared assets listed in [shared-assets.mjs](scripts/shared-assets.mjs). To preview another name, prefix the command with `APP_DISPLAY_NAME="Candidate Name"`.
 
-The native and web builds use `APP_DISPLAY_NAME` from [Brand.xcconfig](../Configuration/Brand.xcconfig). Override it for a preview with `APP_DISPLAY_NAME="Candidate Name" python3 scripts/build-website.py --output build/website-preview`. The site uses that value in its page titles, copy, accessibility labels, and simulated permission prompt. The Oko wordmark is only used with the Oko name.
+The private [website repository](https://github.com/Veer376/oko-website) is the deployment source. GitHub Actions builds and checks the site on pull requests and pushes to `main`; Vercel runs the same checks when building a deployment. Vercel deploys `main` to production.
+
+When copying app branding or design updates into that repo, run `node Website/scripts/export.mjs` from the committed native checkout. It prints a temporary directory containing only the website, the deploy config and the shared files needed to build it. Review the export as a normal change in the website repository; preserve its own Git history.

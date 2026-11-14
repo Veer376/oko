@@ -1,15 +1,12 @@
 <!doctype html>
-<html lang="en" data-phase="hello" data-app-name="{{app_name}}">
+<html lang="en" data-app-name="{{app_name}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>{{app_name}} — Your Mac, awake.</title>
-  <meta name="description" content="{{app_name}} lives in your Mac’s notch. Hold a key and say what you want: it reads what is on screen, writes where your cursor is, and does small jobs in your apps.">
+  <meta name="description" content="{{app_name}} is a voice companion for your Mac. Hold a shortcut to ask a question, and share the active window for context when you want to.">
   <link rel="icon" href="assets/brand/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
   <link rel="stylesheet" href="assets/signature.css">
   <link rel="stylesheet" href="site/site.css">
 </head>
@@ -20,7 +17,7 @@
     <div class="notch__clip">
       <button class="notch__face" id="face" type="button" aria-label="Ask {{app_name}} where to go" aria-expanded="false" aria-controls="notch-body"></button>
       <p class="notch__line" id="line" data-hidden>Your Mac, awake.</p>
-      <div class="notch__body" id="notch-body"></div>
+      <div class="notch__body" id="notch-body" inert></div>
       <nav class="notch__end" id="end" aria-label="Footer" inert>
         <a href="privacy/">Privacy</a>
         <a href="terms/">Terms</a>
@@ -34,19 +31,19 @@
   <main>
     <section class="hero" id="top">
       <h1>Your Mac, awake.</h1>
-      <p class="hero__lede">{{app_name}} lives in the notch. Hold a key and say what you want. It reads what’s on screen, writes where your cursor is, and does small jobs in your apps.</p>
+      <p class="hero__lede">{{app_name}} is a voice companion that lives in your Mac’s notch. Hold a shortcut to ask a question. Attach the active window when you want to ask about what’s on screen.</p>
       <div class="hero__go">
-        <a class="button" href="#download">Download for Mac</a>
-        <a class="link" href="#explain">See it work</a>
+        <a class="button" href="#explain">See the demos</a>
+        <a class="link" href="#beta">Beta availability</a>
       </div>
-      <p class="fine">Apple silicon · macOS 15 or later · Free while in beta</p>
+      <p class="fine">Apple silicon · macOS 15 or later</p>
     </section>
 
     <section class="demo" id="explain" data-demo="explain">
       <div class="demo__text">
         <p class="kicker">Explain this</p>
         <h2>Ask about what you’re looking at.</h2>
-        <p>Select something, hold the key, ask. {{app_name}} reads the window and answers in the notch.</p>
+        <p>Share the window when you ask a question. {{app_name}} can use what’s on screen to answer.</p>
         <button class="replay" type="button" data-replay="explain">Play again</button>
       </div>
       <figure class="win">
@@ -56,15 +53,15 @@
           <p><span class="sel" id="sel">7.3 The tenant shall indemnify the landlord against all claims arising from the tenant’s use of the premises, save where such claims result from the landlord’s negligence.</span></p>
           <p>7.4 Either party may end this agreement by giving two months’ notice in writing.</p>
         </div>
-        <figcaption>Simulated. A real recording replaces this before launch.</figcaption>
+        <figcaption>Simulated demo</figcaption>
       </figure>
     </section>
 
     <section class="demo demo--flip" id="write" data-demo="write">
       <div class="demo__text">
         <p class="kicker">Write this</p>
-        <h2>It writes where your cursor is.</h2>
-        <p>Say how you want it. {{app_name}} rewrites the draft in place, then stays a moment in case you want it changed or undone.</p>
+        <h2>Ask for a better draft.</h2>
+        <p>This concept shows how a spoken request could revise a draft in place and let you refine or undo it.</p>
         <button class="replay" type="button" data-replay="write">Play again</button>
       </div>
       <figure class="win">
@@ -74,15 +71,15 @@
           <p class="mail__row"><span>Subject</span>Friday</p>
           <p class="mail__draft" id="draft">Maya, the deck is late again. I need it by Friday. Don’t miss it.</p>
         </div>
-        <figcaption>Simulated. Refine and Undo in the notch are live: try them.</figcaption>
+        <figcaption>Simulated concept · Try Refine or Undo in the notch</figcaption>
       </figure>
     </section>
 
     <section class="demo" id="do" data-demo="do">
       <div class="demo__text">
         <p class="kicker">Do this</p>
-        <h2>Small jobs, done in your apps.</h2>
-        <p>{{app_name}} asks before it touches an app. You choose: not now, this chat, or always.</p>
+        <h2>Hand off a small task.</h2>
+        <p>This concept shows what it could look like to give {{app_name}} permission to organise a few files for you.</p>
         <button class="replay" type="button" data-replay="do">Play again</button>
       </div>
       <figure class="win">
@@ -96,16 +93,16 @@
           <span class="file" data-shot>Screenshot 4.png</span>
           <span class="file file--folder" id="folder" data-hidden>Launch</span>
         </div>
-        <figcaption>Simulated. Answer the question in the notch yourself, or wait.</figcaption>
+        <figcaption>Simulated concept · Choose whether to continue in the notch</figcaption>
       </figure>
     </section>
 
     <section class="plain" id="privacy">
       <p class="kicker">What leaves your Mac</p>
       <ol class="plain__lines">
-        <li><strong>Your voice stays here.</strong><span>Listening and speaking run on your Mac.</span></li>
-        <li><strong>The window you ask about goes to ChatGPT.</strong><span>On your own account, and only when you ask.</span></li>
-        <li><strong>{{app_name}} keeps no account on you.</strong><span>No sign-up with us. No analytics.</span></li>
+        <li><strong>Voice runs on your Mac.</strong><span>Transcription and speech playback use models downloaded to your Mac.</span></li>
+        <li><strong>Requests go to OpenAI.</strong><span>Submitted text and any attached context are sent through your ChatGPT account.</span></li>
+        <li><strong>No separate account.</strong><span>Sign in with your existing ChatGPT account.</span></li>
       </ol>
       <a class="link" href="privacy/">Read the privacy page</a>
     </section>
@@ -119,17 +116,21 @@
       </ul>
     </section>
 
-    <section class="get" id="download">
-      <h2>Free while in beta.</h2>
-      <p>The private beta is not open yet.</p>
-      <a class="button" aria-disabled="true" role="link">Download for Mac</a>
+    <section class="get" id="beta">
+      <h2>Private beta</h2>
+      <p>Downloads aren’t available yet.</p>
     </section>
 
-    <!-- Reaching this space lowers the curtain again: the eyes spell the name. -->
-    <div class="end-space" id="end-space" aria-hidden="true"></div>
   </main>
 
-  <noscript><p class="noscript">{{app_name}} is a Mac app that lives in the notch. This page needs JavaScript for its demonstrations. See <a href="privacy/">Privacy</a>, <a href="terms/">Terms</a> and <a href="licenses/">Licences</a>.</p></noscript>
+  <footer class="site-footer">
+    <a href="privacy/">Privacy</a>
+    <a href="terms/">Terms</a>
+    <a href="licenses/">Licences</a>
+    <span>© 2026 {{app_name}}</span>
+  </footer>
+  <!-- Reaching this space lowers the curtain again: the eyes spell the name. -->
+  <div class="end-space" id="end-space" aria-hidden="true"></div>
   <script type="module" src="site/site.js"></script>
 </body>
 </html>

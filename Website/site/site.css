@@ -1,6 +1,18 @@
 /* The site. The page is a light desktop; the notch is the only black thing on
    it, and the eyes are the only light in the notch. Colours and eye geometry
    come from the generated signature stylesheet. */
+@font-face {
+  font-family: Geist; src: url("../assets/fonts/Geist-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: Geist; src: url("../assets/fonts/Geist-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap;
+}
+@font-face {
+  font-family: Geist; src: url("../assets/fonts/Geist-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono"; src: url("../assets/fonts/GeistMono-Regular.ttf") format("truetype"); font-weight: 400 500; font-display: swap;
+}
 :root {
   --paper: var(--ink); --text: #0B0B0A; --soft: rgb(11 11 10 / 0.62); --dim: rgb(11 11 10 / 0.4); --line: rgb(11 11 10 / 0.1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1); --spring: cubic-bezier(0.3, 1.36, 0.45, 1);
@@ -9,6 +21,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 html[data-phase="hello"] { overflow: hidden; }
+html:not([data-phase]) :is(.notch, .hint, .replay, .end-space) { display: none; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.5 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
@@ -106,7 +119,6 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .button { display: inline-flex; align-items: center; height: 46px; padding: 0 23px; border-radius: 999px; background: #000; color: var(--ink); font-weight: 500; text-decoration: none; transition: scale 0.3s var(--spring), box-shadow 0.25s var(--ease); }
 .button:hover { box-shadow: 0 0 0 5px rgb(0 0 0 / 0.1); }
 .button:active { scale: 0.96; }
-.button[aria-disabled="true"] { opacity: 0.32; cursor: not-allowed; box-shadow: none; scale: 1; }
 .link { text-decoration: underline; text-decoration-color: rgb(11 11 10 / 0.3); text-underline-offset: 5px; }
 .link:hover { text-decoration-color: currentColor; }
 
@@ -149,8 +161,8 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 
 .plain { min-height: 92dvh; display: grid; align-content: center; justify-items: start; gap: 34px; padding: 96px 0; }
 .plain__lines { display: grid; gap: clamp(26px, 4vw, 48px); margin: 0; padding: 0; list-style: none; }
-.plain__lines li { display: grid; gap: 7px; opacity: 0.16; transition: opacity 0.7s var(--ease); }
-.plain__lines li[data-seen] { opacity: 1; }
+.plain__lines li { display: grid; gap: 7px; transition: opacity 0.7s var(--ease); }
+html[data-phase] .plain__lines li:not([data-seen]) { opacity: 0.16; }
 .plain__lines strong { font-size: clamp(28px, 5.2vw, 66px); font-weight: 600; line-height: 1.04; letter-spacing: -0.036em; text-wrap: balance; }
 .plain__lines span { font-size: 17px; color: var(--soft); }
 
@@ -163,7 +175,7 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); font-weight: 600; line-height: 1.03; l
 .get { min-height: 72dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 64px 0; text-align: center; }
 .get p { color: var(--soft); }
 .end-space { height: 100dvh; }
-.noscript { max-width: 34em; margin: 120px auto; padding: 0 24px; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; padding: 28px 24px; font-size: 14px; }
 
 /* Plain pages: privacy, terms, licences. */
 .legal { max-width: 680px; margin: 0 auto; padding: 120px 24px 96px; }

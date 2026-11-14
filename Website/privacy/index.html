@@ -4,32 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
   <title>Privacy — {{app_name}}</title>
   <link rel="icon" href="../assets/brand/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
   <link rel="stylesheet" href="../assets/signature.css">
   <link rel="stylesheet" href="../site/site.css">
 </head>
 <body>
   <a class="legal__home" href="../" aria-label="{{app_name}}, home"><img src="../assets/brand/eyes-small.svg" alt=""></a>
   <main class="legal">
-    <p class="kicker">Draft · not reviewed</p>
+    <p class="kicker">Website and app preview</p>
     <h1>Privacy</h1>
-    <p class="draft">This is a draft outline written from how the app is designed to work. It is not a finished policy and has not been reviewed by a lawyer. It will be replaced before the public launch.</p>
+    <p class="draft">The app is not available to download yet. The information below describes this site and the current Mac preview.</p>
+    <h2>This website</h2>
+    <p>The demos run in your browser. The site does not ask for an account, use your microphone or include analytics scripts. Vercel hosts the site and handles requests to serve its pages.</p>
     <h2>What stays on your Mac</h2>
-    <p>Listening and speaking. {{app_name}} turns your voice into text, and its answers into speech, with models that run on your Mac. Your audio is not uploaded.</p>
+    <p>{{app_name}} transcribes your voice and plays back spoken answers with models that run on your Mac.</p>
     <h2>What is sent, and to whom</h2>
-    <p>When you ask {{app_name}} something, your request, a picture of the window you are asking about, and any text you selected are sent to ChatGPT, under your own ChatGPT account. OpenAI’s terms and privacy policy apply to that.</p>
-    <h2>What {{app_name}} collects</h2>
-    <p>To be confirmed against the finished build. The intent is: no {{app_name}} account, no analytics, and diagnostics only when you choose to send them.</p>
+    <p>When you submit a request, the transcript or typed text and any attachments or included window context are sent to OpenAI using your ChatGPT account.</p>
+    <h2>Local records</h2>
+    <p>Conversations and diagnostic records may be stored on your Mac. Diagnostic records can include interaction content.</p>
     <h2>Permissions</h2>
-    <p>{{app_name}} asks for Microphone, Screen Recording and Accessibility, one at a time, and says what each is for. It asks again before controlling an app.</p>
-    <h2>Deleting your data</h2>
-    <p>To be written: where conversations and models are kept on your Mac, and how to remove them.</p>
-    <h2>Contact</h2>
-    <p>To be added.</p>
+    <p>{{app_name}} requests Microphone for voice input, Screen Recording for screenshots, and Accessibility for reading window context and interacting with apps.</p>
   </main>
 </body>
 </html>

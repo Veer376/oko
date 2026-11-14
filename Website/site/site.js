@@ -42,6 +42,7 @@ function begin() {
     shape('rest');
     return;
   }
+  root.dataset.phase = 'hello';
   stopHello = mark.hello('full', (step) => {
     if (step === 'appear') delete notch.dataset.dark;
     if (step === 'settle') delete line.dataset.hidden;
@@ -96,7 +97,7 @@ root.addEventListener('pointerleave', () => eyes.clearPointer());
 
 // --- ask where to go -----------------------------------------------------------
 const PLACES = [['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
-  ['What you need', '#requirements'], ['Download', '#download']];
+  ['What you need', '#requirements'], ['Beta availability', '#beta']];
 
 function ask() {
   stopDemo();
@@ -142,8 +143,7 @@ addEventListener('keydown', (event) => {
 addEventListener('pointerdown', (event) => { if (asking && !notch.contains(event.target)) rest(); });
 
 // --- the demonstrations ----------------------------------------------------------
-// Each is a short script acted out by the notch on a window of the page. They
-// are simulations and are labelled so; real recordings replace them later.
+// Each is a short simulation acted out by the notch on a window of the page.
 const CANCEL = Symbol('cancelled');
 let token = null, playing = null;
 
@@ -235,9 +235,10 @@ const DEMOS = {
       const say = await hear('Put the screenshots in a folder called Launch.', t);
       eyes.setState('asking'); notch.dataset.tone = 'warn'; // amber: it needs you
       const choice = await new Promise((decide) => {
-        open(say, answer(`Let ${displayName} control Finder?`), actions(['Not now', () => decide(false)], ['Always', () => decide(true)], ['This chat', () => decide(true), true]));
-        setTimeout(() => decide(true), reduced.matches ? 0 : 4600); // nobody answered: carry on as "This chat"
+        t.dismiss = () => decide(false);
+        open(say, answer(`Let ${displayName} control Finder?`), actions(['Not now', () => decide(false)], ['This chat', () => decide(true), true]));
       });
+      delete t.dismiss;
       if (t.cancelled) throw CANCEL;
       delete notch.dataset.tone;
       if (!choice) { eyes.setState('idle'); open(say, answer('Okay. Nothing was changed.')); return; }
@@ -280,7 +281,10 @@ function play(name) {
   DEMOS[name].run(t).catch((error) => { if (error !== CANCEL) throw error; });
 }
 function stopDemo() {
-  if (token) token.cancelled = true;
+  if (token) {
+    token.cancelled = true;
+    token.dismiss?.();
+  }
   token = null;
   if (playing) DEMOS[playing].reset();
   playing = null;
