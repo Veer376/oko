@@ -64,7 +64,6 @@ Done when: a fresh user sees no setting that names a provider, a model or a key.
 
 ## 2. Fix what blocks a stranger
 
-- [ ] Explain the expanded-notch freeze reported on 11 Nov at 17:14 IST. A hang is a blocker until understood.
 - [ ] Hands-on pass on the signed app: hover, selection and copy, capture and send, interruption, second display, Light and Dark.
 - [ ] Stop always works, and the app stays usable after any failure.
 - [ ] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Today the model gets a file path to the screenshot, not the image; only `/screenshot` sends the image. Change the default so the image is sent each time, with the focused field and any selected text from Accessibility alongside when they are available. The request never waits on, or fails because of, Accessibility. Show a small chip for what was attached. No clipboard tricks, browser extension or Services.
