@@ -91,11 +91,15 @@ struct ComposerCaptureDiagnostic: Codable, Sendable, Equatable {
 final class ComposerTargetStore {
     private static let lane = DispatchQueue(label: "oko.composer-insert.ax", qos: .userInitiated)
     private(set) var current: ComposerTarget?
+    /// The voice invocation the target belongs to. A debug capture has none.
+    private(set) var invocation: UUID?
     private var generation = 0
     var makeInserter: @Sendable () -> ComposerInserter = { ComposerInserter() }
 
     /// A new invocation replaces the target, including with none.
-    func replace(_ target: ComposerTarget?) { generation += 1; current = target }
+    func replace(_ target: ComposerTarget?, invocation: UUID? = nil) {
+        generation += 1; current = target; self.invocation = invocation
+    }
 
     /// Records what the latest capture produced, as the `composerCapture` event.
     func recordCapture(bundleID: String?, skipped: String?) {
@@ -117,8 +121,9 @@ final class ComposerTargetStore {
         }
     }
 
-    func insert(_ text: String, replaceAll: Bool) async -> ComposerInsertResult? {
-        guard let target = current else { return nil }
+    /// With an `invocation`, inserts only into the composer captured for it.
+    func insert(_ text: String, replaceAll: Bool, invocation: UUID? = nil) async -> ComposerInsertResult? {
+        guard let target = current, invocation == nil || invocation == self.invocation else { return nil }
         let inserter = makeInserter(), generation = generation
         let result = await withCheckedContinuation { continuation in
             Self.lane.async { continuation.resume(returning: inserter.insert(text, into: target, replaceAll: replaceAll)) }

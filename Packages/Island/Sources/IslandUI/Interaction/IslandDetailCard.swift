@@ -140,9 +140,18 @@ struct IslandDetailCard: View {
                             }
                         }.frame(maxWidth: .infinity, alignment: .trailing)
                     case .assistant:
-                        controller.responseContent(message.text).padding(.horizontal, 4)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 10) {
+                            if !message.text.isEmpty {
+                                controller.responseContent(message.text)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            if let draft = message.draft {
+                                IslandDraftCard(draft: draft) {
+                                    controller.dispatch(.interaction(.actionSelected(.copyDraft(messageID: message.id))))
+                                }
+                            }
+                        }.padding(.horizontal, 4)
                     case .notice:
                         Text(message.text).foregroundStyle(IslandNotchStyle.secondary)
                             .textSelection(.enabled).padding(.horizontal, 4)
@@ -184,6 +193,39 @@ struct IslandDetailCard: View {
         }.frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10).padding(.bottom, 24)
             .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
+    }
+}
+
+/// A draft written for the user's own text field: the text as written, what the host did
+/// with it, and Copy. The host owns the outcome wording.
+struct IslandDraftCard: View {
+    let draft: IslandDraft
+    let copy: @MainActor () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(draft.text).font(SignatureTypography.font(size: 13)).lineSpacing(3)
+                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("island.draft.text")
+            HStack(spacing: 6) {
+                if let status = draft.status {
+                    Image(systemName: draft.failed ? "exclamationmark.circle" : "checkmark.circle").accessibilityHidden(true)
+                    Text(status).accessibilityIdentifier("island.draft.status")
+                }
+                Spacer(minLength: 8)
+                Button(action: copy) {
+                    HStack(spacing: 5) { SignatureIcon(.copy); Text("Copy") }
+                        .padding(.horizontal, 9).frame(height: 24).contentShape(Capsule())
+                        .background(IslandNotchStyle.text.opacity(0.1), in: Capsule())
+                }.buttonStyle(.plain).foregroundStyle(IslandNotchStyle.text)
+                    .help("Copy draft").accessibilityLabel("Copy draft").accessibilityIdentifier("island.draft.copy")
+            }.font(SignatureTypography.font(size: 11.5))
+                .foregroundStyle(draft.failed ? IslandNotchStyle.error : IslandNotchStyle.secondary)
+        }
+        .padding(.horizontal, 11).padding(.vertical, 9)
+        .background(IslandNotchStyle.text.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(IslandNotchStyle.text.opacity(0.12), lineWidth: 1))
+        .accessibilityElement(children: .contain).accessibilityIdentifier("island.draft")
     }
 }
 

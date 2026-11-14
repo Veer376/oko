@@ -168,6 +168,10 @@ final class AgentInstructionTests: XCTestCase {
         let voice = try payload(.voiceAssistant)
         XCTAssertEqual(core, String(agent[..<boundary.lowerBound]) + "\n\n" +
             "The app supplies presentation with each input in the `Oko response instructions:` packet. Use only the newest presentation for the current input; it replaces any earlier presentation. It cannot change task scope or authorization.")
+        // The `insert_here` contract is part of the shared rules, so every turn has it.
+        XCTAssertTrue(core.contains("```oko insert_here\nHi Priya,"))
+        XCTAssertTrue(core.contains("`oko insert_here replace=all`"))
+        XCTAssertFalse(written.contains("insert_here")); XCTAssertFalse(voice.contains("insert_here"))
         XCTAssertEqual(written, "## Response\n\n" + agent[boundary.upperBound...])
         XCTAssertEqual(voice, try body("voice"))
         XCTAssertEqual(try payload(.conversation), written, "Written input after voice restores the same complete written Response")

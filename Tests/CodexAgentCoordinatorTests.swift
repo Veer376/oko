@@ -297,6 +297,44 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
+    /// The wiring the app uses: execution events feed the router and the `insert_here` handler.
+    func testInsertHereReachesItsHandlerOnlyThroughTheGateAndTheRowKeepsTheDraft() async {
+        let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        let router = AgentBlockRouter(diagnostics: nil)
+        let handler = InsertHereHandler(targets: ComposerTargetStore(), diagnostics: nil)
+        var outcomes: [String] = []
+        handler.onStatus = { row, status in outcomes.append(row + " " + status.message) }
+        router.register(handler)
+        session.observeExecution { event in
+            switch event {
+            case .started(let identity, _): handler.turnStarted(identity)
+            case .steered(let input, let turn, _): handler.turnSteered(turn, by: input)
+            case .block(let identity, let block): router.dispatch(block, identity: identity)
+            default: break
+            }
+        }
+        session.submit("Write a reply", origin: .voice(UUID()))
+        await wait { worker.prompts.count == 1 }
+
+        // Commentary and history never reach the handler, so nothing is reported for them.
+        worker.emit(.block(blockEvent("progress", source: .commentary)))
+        XCTAssertTrue(outcomes.isEmpty)
+
+        // This invocation kept no composer. The draft stays on the row for Copy.
+        worker.emit(.block(blockEvent("answer")))
+        XCTAssertEqual(outcomes, ["mock-turn-1:answer Couldn't insert"])
+        let row = handler.annotated(session.timeline).items.first { $0.itemID == "answer" }
+        XCTAssertEqual(row?.draft, "Hi Priya,"); XCTAssertEqual(row?.insert, .failed)
+
+        // After Stop a closing block is recorded and not run.
+        session.interrupt()
+        worker.emit(.block(blockEvent("late")))
+        XCTAssertEqual(outcomes.count, 1)
+        XCTAssertNil(handler.annotated(session.timeline).items.first { $0.itemID == "late" }?.insert)
+        await wait { session.display.phase == .interrupted }
+        await session.shutdown()
+    }
+
     func testReplayedHistoryKeepsBlocksAsDataAndForwardsNothing() async throws {
         let storage = defaults(), runtime = CodexRuntimeSettings.standard
         storage.set(try JSONEncoder().encode(CodexConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),

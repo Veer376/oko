@@ -1,4 +1,5 @@
 import ApplicationServices
+import IslandCore
 import XCTest
 @testable import Oko
 
@@ -366,5 +367,146 @@ final class ComposerInsertTests: XCTestCase {
         store.replace(nil)
         let dropped = await store.insert("NEW", replaceAll: false)
         XCTAssertNil(dropped)
+    }
+}
+
+/// `insert_here` end to end below the agent: the block, the turn it belongs to and the
+/// composer of the invocation behind that turn.
+@MainActor
+final class InsertHereHandlerTests: XCTestCase {
+    private let os = FixtureComposerOS()
+    private let store = ComposerTargetStore()
+    @MainActor private final class Log { var entries: [(row: String, status: InsertHereStatus)] = [] }
+    private let log = Log()
+    private var reported: [(row: String, status: InsertHereStatus)] { log.entries }
+    private lazy var handler: InsertHereHandler = {
+        let os = os, log = log
+        store.makeInserter = { ComposerInserter(os: os) }
+        let handler = InsertHereHandler(targets: store, diagnostics: nil)
+        handler.onStatus = { row, status in log.entries.append((row, status)) }
+        return handler
+    }()
+
+    /// A voice invocation that kept the fixture field, and the turn started from it.
+    private func voiceTurn(composer: Bool = true) -> (identity: CodexSubmissionIdentity, invocation: UUID) {
+        let invocation = UUID(), identity = CodexSubmissionIdentity(id: UUID(), origin: .voice(invocation))
+        store.replace(composer ? os.target() : nil, invocation: invocation)
+        handler.turnStarted(identity)
+        return (identity, invocation)
+    }
+    private func run(_ identity: CodexSubmissionIdentity, body: String = "Hi Priya,", options: [String: String] = [:],
+                     item: String = "answer", position: Int = 0) {
+        handler.run(.init(kind: "insert_here", options: options, body: body),
+                    context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
+    }
+    private func settle(_ count: Int, file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<200 where reported.count < count { try? await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(reported.count, count, file: file, line: line)
+    }
+
+    func testVoiceTurnInsertsIntoItsComposerAndTheRowCarriesTheOutcome() async {
+        let turn = voiceTurn()
+        run(turn.identity)
+        await settle(1)
+        XCTAssertEqual(os.value, "before Hi Priya, after")
+        XCTAssertEqual(reported.first?.row, "turn:answer")
+        XCTAssertEqual(reported.first?.status, .init(state: .inserted, message: "Inserted in Fixture"))
+
+        var row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Here's a draft.")
+        row.blocks = [.init(kind: "insert_here", body: "Hi Priya,"), .init(kind: "insert_here", body: "Second")]
+        let other = CodexTimelineItem(id: "turn:other", turnID: "turn", itemID: "other", kind: .assistant, text: "Plain answer.")
+        let shown = handler.annotated(.init(items: [row, other])).items
+        XCTAssertEqual(shown[0].insert?.message, "Inserted in Fixture"); XCTAssertEqual(shown[0].draft, "Hi Priya,")
+        XCTAssertNil(shown[1].insert); XCTAssertNil(shown[1].draft)
+        let message = IslandConversationProjection.conversation(shown)
+        XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Inserted in Fixture"))
+        XCTAssertNil(message.last?.draft)
+    }
+
+    func testReplaceAllRewritesTheFieldAndOtherOptionsInsertAtTheCursor() async {
+        run(voiceTurn().identity, options: ["replace": "all"])
+        await settle(1)
+        XCTAssertEqual(os.value, "Hi Priya,")
+
+        os.value = "one two"; os.range = NSRange(location: 4, length: 3)
+        run(voiceTurn().identity, body: "NEW", options: ["replace": "selection", "tone": "warm"])
+        await settle(2)
+        XCTAssertEqual(os.value, "one NEW"); XCTAssertEqual(reported.last?.status.state, .inserted)
+    }
+
+    func testTypedTurnMissingComposerAndEmptyTextInsertNothing() async {
+        // A composer left over from an earlier invocation is not the typed request's target.
+        store.replace(os.target(), invocation: UUID())
+        let typed = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        handler.turnStarted(typed); run(typed)
+        XCTAssertEqual(reported.last?.status, .failed)
+
+        run(voiceTurn(composer: false).identity)
+        XCTAssertEqual(reported.last?.status, .failed)
+
+        run(voiceTurn().identity, body: " \n")
+        XCTAssertEqual(reported.last?.status, .failed)
+
+        // A block of a turn the handler was never told about.
+        _ = voiceTurn()
+        run(.init(id: UUID(), origin: .voice(UUID())))
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(reported.count, 4); XCTAssertEqual(reported.last?.status, .failed)
+        XCTAssertEqual(os.value, "before  after"); XCTAssertEqual(os.writes, 0); XCTAssertTrue(os.pastes.isEmpty)
+    }
+
+    func testNewInvocationBeforeTheBlockClosesInsertsNothing() async {
+        let turn = voiceTurn()
+        // The shortcut is pressed again while the draft is still being written.
+        let next = UUID()
+        store.replace(nil, invocation: next)
+        run(turn.identity)
+        XCTAssertEqual(reported.last?.status, .failed)
+        // Its capture finishing does not hand the new composer to the old turn.
+        store.replace(os.target(), invocation: next)
+        handler.turnSteered(.init(id: UUID(), origin: .composer), by: .init(id: UUID(), origin: .voice(next)))
+        run(turn.identity, item: "later")
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(os.value, "before  after"); XCTAssertEqual(os.writes, 0)
+        XCTAssertEqual(reported.map(\.status.message), ["Couldn't insert", "Not inserted"])
+    }
+
+    func testOnlyTheFirstBlockSinceTheLatestInputRuns() async {
+        let turn = voiceTurn()
+        run(turn.identity, body: "ONE")
+        run(turn.identity, body: "TWO", position: 1)
+        run(turn.identity, body: "THREE", item: "second")
+        await settle(2)
+        XCTAssertEqual(os.value, "before ONE after")
+        XCTAssertEqual(Set(reported.map(\.row)), ["turn:answer", "turn:second"])
+        XCTAssertEqual(reported.first { $0.row == "turn:second" }?.status, .skipped)
+        XCTAssertEqual(reported.first { $0.row == "turn:answer" }?.status.state, .inserted)
+
+        // A spoken follow-up taken into the running turn brings its own capture of the composer.
+        let invocation = UUID()
+        store.replace(os.target(), invocation: invocation)
+        handler.turnSteered(turn.identity, by: .init(id: UUID(), origin: .voice(invocation)))
+        run(turn.identity, body: "Rewritten.", options: ["replace": "all"], item: "third")
+        await settle(3)
+        XCTAssertEqual(os.value, "Rewritten."); XCTAssertEqual(reported.last?.row, "turn:third")
+
+        // A typed follow-up keeps the composer the turn already had.
+        handler.turnSteered(turn.identity, by: .init(id: UUID(), origin: .composer))
+        run(turn.identity, body: " More.", item: "fourth")
+        await settle(4)
+        XCTAssertEqual(os.value, "Rewritten. More."); XCTAssertEqual(reported.last?.status.state, .inserted)
+    }
+
+    func testRefusedInsertReportsCouldNotInsertAndKeepsTheDraftForCopy() async {
+        let turn = voiceTurn()
+        os.value = "the user kept typing"
+        run(turn.identity)
+        await settle(1)
+        XCTAssertEqual(reported.first?.status, .failed)
+        XCTAssertEqual(os.value, "the user kept typing")
+        var row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
+        row.blocks = [.init(kind: "insert_here", body: "Hi Priya,")]
+        let message = IslandConversationProjection.conversation(handler.annotated(.init(items: [row])).items)
+        XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Couldn't insert", failed: true))
     }
 }

@@ -1,6 +1,6 @@
 # Agent blocks: architecture for slice 2
 
-**Status:** built on 14 November 2026 and covered by unit tests; not yet run against the real agent, and not committed. No handler is registered and the agent is not told about blocks, so the app behaves as before. This document describes the code as built; where the build differs from the first design, it says so under "Changed while building". The contract it serves is in [README.md](README.md).
+**Status:** built on 14 November 2026 and covered by unit tests; not yet run against the real agent. Slice 3 registered the first handler, `insert_here`, and told the agent about it in the shared prompt. This document describes the code as built; where the build differs from the first design, it says so under "Changed while building". The contract it serves is in [README.md](README.md).
 
 ## The problem, stated plainly
 
@@ -68,7 +68,7 @@ struct AgentBlockScanner {
 - **Opener:** at the start of a line, up to three spaces, three or more backticks or tildes, then `oko` as the first word, the kind, and options. Words are split on spaces and tabs. The kind is the second word, and is empty when there is none.
 - **Options:** `key` or `key=value`. A bare key has an empty value. A repeated key keeps its last value. A word with an empty key (`=x`) is dropped. Values are never unescaped.
 - **Body:** every line up to the closer, exactly as written, without the final line break. As in CommonMark, an indented opener's spaces are removed from the start of each body line.
-- **Closer:** a line of the same character, at least as long as the opener, and nothing else. A body that contains a code fence therefore needs a longer outer fence; the agent prompt in slice 3 will say so.
+- **Closer:** a line of the same character, at least as long as the opener, and nothing else. A body that contains a code fence therefore needs a longer outer fence; the agent prompt says so.
 - **Ordinary code fences** (backticks or tildes, any other language) are tracked and passed through as text. An `oko` example inside one is not a block.
 - **Top level only.** Quotes and lists are not parsed: a fence line that starts with `>` or a list marker, or is indented by four spaces or a tab, is text.
 - **Any `oko` fence is hidden,** whatever its kind. It is addressed to the host. Whether a kind is known is the router's business.
@@ -97,7 +97,7 @@ The client learns the syntax and nothing about kinds or policy. It is the only p
 
 In `CodexAgentCoordinator.receiveBlock` (the class lives in `CodexAppServer.swift`), next to the timeline and speech handling. On a `.block` event:
 
-1. **Record a finished block on the row.** `CodexTimelineItem` gains `blocks: [AgentBlock]`, filled by position. Slice 3 renders the draft from it. A block from another turn is logged and not recorded.
+1. **Record a finished block on the row.** `CodexTimelineItem` gains `blocks: [AgentBlock]`, filled by position. The panel and the notch render the draft from it. A block from another turn is logged and not recorded.
 2. **Forward it for action only if none of these refuses it,** checked in this order: it belongs to another turn (`otherTurn`), the submission is no longer running (`stopped`), the message is commentary, asynchronous or unclassified, or the message ended inside the block (`unterminated`). The `opened` stage is forwarded under the same checks.
 
 A forwarded block goes out on the existing execution channel as `CodexExecutionEvent.block`, beside `.message`. No new observer.
@@ -120,9 +120,10 @@ A block that fails the gate stays on its row and does nothing. History never rea
 }
 ```
 
-- **Slice 2 registers no handler.** Every block is hidden, recorded and ignored. That is the whole of "ignores unknown kinds". The router records `agentBlockUnhandled` for a forwarded block with no handler.
+- **`insert_here` is the only registered kind.** `AppCoordinator` registers `InsertHereHandler` at start. A block of any other kind is hidden, recorded and ignored, which is the whole of "ignores unknown kinds". The router records `agentBlockUnhandled` for a forwarded block with no handler.
 - **Each handler validates its own options and owns its own rules.** "Only the first `insert_here` in a turn runs" belongs to that handler, not to the gate.
-- **A handler lives with its feature:** `insert_here` in `Sources/ComposerInsert` (slice 3), `actions` with the notch buttons (slice 4).
+- **A handler lives with its feature:** `insert_here` in [InsertHereHandler.swift](../../Sources/ComposerInsert/InsertHereHandler.swift), `actions` with the notch buttons (slice 4).
+- **A handler that needs the turn is told about it.** `AppCoordinator` passes the turn's start and each input the turn takes in to `InsertHereHandler`, from the same execution events that carry blocks. The router and the gate know nothing about composers.
 
 ## What a later change costs
 
@@ -167,10 +168,10 @@ The `opened` stage is not recorded. The body and option values are never logged.
 
 ## Not decided here
 
-- **What the row shows for a block.** Slice 2 leaves a reply that is only a block as an empty answer row. Slice 3 renders the draft there. The agent is not told about blocks until slice 3, so no user sees the gap.
-- **Blocks from messages before a steer.** Speech excludes them. Whether an action should is a slice 3 cancellation question.
-- **A stream and final text that disagree.** The forwarded block is the streamed one, while the row is rebuilt from the final text. Slice 3 must pick which one the draft row shows.
+- **A stream and final text that disagree.** The forwarded block is the streamed one, while the row is rebuilt from the final text. The draft card shows the row's block, so in that case it would not be the text that was inserted. The `agentBlockMismatch` event records it; it has not been seen.
 - **The real server.** The tests run against the fixture server, which is a model of Codex. Nothing here has been observed with the real agent emitting a block; slice 3's signed-app check is the first time that happens.
+
+Settled in slice 3: a row shows the body of its first `insert_here` block as a draft card, and a block written before the turn took in a later input does not stop the block written after it from running. Both are described in [PLAN.md](PLAN.md).
 
 ## Done when
 

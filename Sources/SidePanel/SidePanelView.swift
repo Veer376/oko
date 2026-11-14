@@ -767,6 +767,7 @@ struct SidePanelMessageRow: View {
                         if url.isFileURL { onPreview(.init(path: url.path, title: url.lastPathComponent, isImage: false)); return .handled }
                         return ["https", "http", "mailto"].contains(url.scheme ?? "") ? .systemAction : .discarded
                     })
+                if let draft = item.draft { SidePanelDraftCard(text: draft, status: item.insert) }
             }
             if !item.scenes.isEmpty || item.attachments.contains(where: { $0.context == nil }) || !item.skills.isEmpty {
                 SidePanelPillLayout(spacing: 6) {
@@ -824,6 +825,42 @@ struct SidePanelMessageRow: View {
     private func copy() { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string) }
 }
 
+
+/// A draft written for the user's own text field: the text as written, what the app did
+/// with it, and Copy. It is plain text, so it is never rendered as Markdown.
+struct SidePanelDraftCard: View {
+    let text: String
+    let status: InsertHereStatus?
+    private var failed: Bool { status?.state == .failed }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(text).font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.ink))
+                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("panel.draft.text")
+            HStack(spacing: 6) {
+                if let status {
+                    Image(systemName: failed ? "exclamationmark.circle" : "checkmark.circle").accessibilityHidden(true)
+                    Text(status.message).accessibilityIdentifier("panel.draft.status")
+                }
+                Spacer(minLength: 8)
+                Button {
+                    NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
+                } label: {
+                    HStack(spacing: 5) { SignatureIcon(.copy); Text("Copy") }
+                        .padding(.horizontal, 10).frame(height: 26).contentShape(Capsule())
+                        .background(Color(nsColor: SidePanelTokens.control), in: Capsule())
+                }.buttonStyle(.plain).foregroundStyle(Color(nsColor: SidePanelTokens.ink))
+                    .help("Copy draft").accessibilityLabel("Copy draft").accessibilityIdentifier("panel.draft.copy")
+            }.font(SidePanelTokens.caption)
+                .foregroundStyle(Color(nsColor: failed ? SidePanelTokens.error : SidePanelTokens.secondary))
+        }
+        .padding(12)
+        .background(Color(nsColor: SidePanelTokens.tint), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
+        .accessibilityElement(children: .contain).accessibilityIdentifier("panel.draft")
+    }
+}
 
 extension Theme {
     static var oko: Theme {

@@ -1,6 +1,6 @@
 # Quick composer insert: implementation plan
 
-**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slice 2 is coded and passes its unit tests (14 November 2026); it has not been run against the real agent. Slices 3 to 5 are not started.
+**Status:** plan written on 13 November 2026 from the design in [README.md](README.md) and the measurements in [VALIDATION_RESULTS.md](VALIDATION_RESULTS.md). Slice 1 is coded and passes its fixture tests (14 November 2026). Its signed-app checks have been run six times and are recorded below; the items left open are listed under "Robustness pass: after slice 5, before V2". Slice 2 is coded and passes its unit tests (14 November 2026). Slice 3 is coded and passes its unit tests (14 November 2026); neither has been run against the real agent. Slices 4 and 5 are not started.
 
 ## What the validation settled
 
@@ -220,12 +220,31 @@ Done when the unit tests listed in [BLOCKS.md](BLOCKS.md) pass: every split of a
 
 ### Slice 3: `insert_here` end to end
 
-- **Contract.** Describe `insert_here` in the agent prompt. The per-turn packet built in [AgentInstructions.swift](../../Sources/Agent/AgentInstructions.swift) offers it only when an editable composer was captured, and marks the selection.
-- **Handler.** Parser output goes to the `insert_here` handler, which calls the inserter when the block closes. Only the first block in a turn runs.
+- **Contract.** Describe `insert_here` in the agent prompt, for every turn. Offering it only in a turn that captured a composer is V2 (decided 14 November 2026, Aryaveer).
+- **Handler.** Parser output goes to the `insert_here` handler, which calls the inserter when the block closes. Only the first block since the turn's latest input runs.
 - **Outcome.** The host shows "Inserted in <app>", "Couldn't insert" with Copy, or "Inserted, please check". The draft is shown in the timeline in place of the block.
 - **Cancellation.** Stop, a new invocation, or a superseded turn before the block closes means no insert.
 
 Done when "write a reply" inserts into Gmail and Mail by voice, a selection is replaced, `replace=all` rewrites a draft, and a cancelled turn inserts nothing.
+
+#### Slice 3 status (14 November 2026)
+
+Coded and covered by unit tests: the automated suite ran 696 tests with 8 skipped and 0 failures, and the 6 handler tests, added to the suite list afterwards, pass. The signed build is installed. Not yet run with the real agent, so the "done when" above is still open.
+
+- **Contract.** A paragraph, one example and five rules in section 3 of [agent.md](../../Resources/prompts/agent.md). It is part of the shared instructions sent when a chat starts or resumes. The agent learns whether there is a field, a selection or a caret from the window context attached to the request. A chat that is already open keeps its old instructions until it is resumed, which happens when Oko restarts.
+- **Handler.** [InsertHereHandler.swift](../../Sources/ComposerInsert/InsertHereHandler.swift). The target is the composer captured for the voice invocation that the running turn last took in. The target store now records which invocation its composer belongs to, and the handler inserts only when the two match. `replace=all` is the only option read; any other option is ignored and counted.
+- **Outcome.** The answer row shows the draft as plain text in a card, with the host's line and a Copy button, in the panel and in the notch. The notch also shows the line as a notice. Nothing about the outcome is spoken. The outcome is kept in memory only, so a reopened chat shows the draft and Copy without it.
+- **Cancellation.** Stop and a superseded turn are refused by the gate from slice 2. Pressing the shortcut again gives up the earlier composer at once, so a draft still being written for it is not inserted and is shown with Copy.
+- **A follow-up taken into a running turn** lets a block run again. A spoken one moves the turn to the composer captured for it; a typed one keeps the composer the turn had.
+- **Every block that reaches the handler is recorded** as an `insertHere` event: ran, duplicate, empty, no composer or superseded, with no text. The insert itself is recorded as `composerInsert`, as before.
+
+Not built in this slice:
+
+- **A "Drafting…" line while the block is being written.** The answer's own words show, then the draft appears when the block closes.
+- **A typed request never inserts,** as in the V1 scope above. The agent now knows the block in every turn, so it may write one there; the draft is then shown with "Couldn't insert" and Copy.
+- **A reply that is only a block** shows its draft card in the panel and the notch conversation, but has no text for the notch's one-line preview or for speech.
+
+Tests: `InsertHereHandlerTests` in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift) (insert, `replace=all`, typed turn, no composer, new invocation, first block only, follow-ups, refused insert), one wiring test in [CodexAgentCoordinatorTests.swift](../../Tests/CodexAgentCoordinatorTests.swift) from the gate to the handler, the prompt check in `AgentInstructionTests`, and a reducer test for the notch's Copy.
 
 ### Slice 4: buttons and the receipt
 

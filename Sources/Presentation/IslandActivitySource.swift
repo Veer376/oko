@@ -138,6 +138,13 @@ final class IslandActivitySource: IslandAgentEventSource {
             title: title ?? snapshot.title, detail: DiagnosticRedactor().redact(snapshot.detail), severity: severity)))
     }
 
+    /// The outcome of an `insert_here` draft, said by the host and not by the agent.
+    func announceInsert(_ message: String, failed: Bool) {
+        guard let last else { return }
+        continuation?.yield(.notificationReceived(.init(id: "\(last.id):insert:\(UUID().uuidString)", interactionID: last.id,
+            title: message, detail: "", severity: failed ? .failure : .completion, symbol: failed ? nil : "checkmark.circle")))
+    }
+
     /// An explicit Stop before agent submission has no terminal agent phase.
     /// Announce the real cancelled invocation without inventing a display state.
     func announceVoiceCancellation(_ invocationID: String) {

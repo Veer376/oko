@@ -119,6 +119,7 @@
 		A36DA5296B04C9E1D635F9CB /* CodexTimelineReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD69ABF557F26FFE6CAC40F1 /* CodexTimelineReducer.swift */; };
 		A76DB7C82B69773FB905A540 /* FluidAudio.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0363505443D0A9D65BFD5547 /* FluidAudio.txt */; };
 		A7AEA2FB8BAF6FE60656407F /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = A4EA755D6A713068D90F59B7 /* MarkdownUI */; };
+		A88F7140B3FB0BAA30B196BB /* InsertHereHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CE8AAB1BE624D0F33D3BFB /* InsertHereHandler.swift */; };
 		A8A1823E8CB53068B467E6AB /* InteractionTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AF872CB6499CBD70981CDB3 /* InteractionTraceTests.swift */; };
 		A9CEDA98207FC54A18F94F32 /* ComposerInserter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9706A2B5721267D12D4926 /* ComposerInserter.swift */; };
 		A9FC68B4A7BA1921D4A9B5D2 /* DiagnosticModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1627428287B512CC699EA8F2 /* DiagnosticModels.swift */; };
@@ -225,6 +226,7 @@
 		26FC167B87A11BCEF5DD9B1F /* NativeWindowCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWindowCapture.swift; sourceTree = "<group>"; };
 		27896E4142D20C51A2E0714D /* MicrophoneTapCompatibility.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MicrophoneTapCompatibility.h; sourceTree = "<group>"; };
 		288B671E575665631E67B706 /* ParakeetWorkerRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParakeetWorkerRuntime.swift; sourceTree = "<group>"; };
+		28CE8AAB1BE624D0F33D3BFB /* InsertHereHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsertHereHandler.swift; sourceTree = "<group>"; };
 		28ED78654BFFABB92EC46BBC /* NativeMicrophoneSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMicrophoneSmokeTests.swift; sourceTree = "<group>"; };
 		2C5C47318AE53E93A17042CB /* prompts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = prompts; path = Resources/prompts; sourceTree = SOURCE_ROOT; };
 		2D58A9608D9176AAC76D2D8D /* VoiceToAgentIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceToAgentIntegrationTests.swift; sourceTree = "<group>"; };
@@ -467,6 +469,7 @@
 				1E9706A2B5721267D12D4926 /* ComposerInserter.swift */,
 				B624C306D3319348A669C0DD /* ComposerInsertOS.swift */,
 				5E61B1F21329DD3D206DEA00 /* ComposerTarget.swift */,
+				28CE8AAB1BE624D0F33D3BFB /* InsertHereHandler.swift */,
 			);
 			path = ComposerInsert;
 			sourceTree = "<group>";
@@ -956,6 +959,7 @@
 				AD5F8161AA94A91EF33E30F9 /* DiagnosticRedactor.swift in Sources */,
 				92F325D5A7325FE84A6209B1 /* DiagnosticStore.swift in Sources */,
 				B5BB08A5502A8F213428C0E7 /* IconButtonStyle.swift in Sources */,
+				A88F7140B3FB0BAA30B196BB /* InsertHereHandler.swift in Sources */,
 				E3E00BDC771A82AB37149CF8 /* InteractionRequestCard.swift in Sources */,
 				933CFAFFDEA95D561070CDB9 /* InteractionRequestStore.swift in Sources */,
 				2A40B5554EAE78BE98EBB712 /* InteractionTrace.swift in Sources */,

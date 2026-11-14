@@ -280,8 +280,20 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var skillsTask: Task<Void, Never>?
     private var skillsToken = UUID()
     private var narrationPolicy = ConversationSpeechPolicy()
-    /// Runs blocks the agent addressed to the host. No kind is registered yet, so each is ignored.
+    /// Runs blocks the agent addressed to the host. A kind with no handler is ignored.
     private let agentBlocks = AgentBlockRouter()
+    /// Puts an `insert_here` draft into the composer of the voice invocation behind the turn.
+    private lazy var insertHere: InsertHereHandler = {
+        let handler = InsertHereHandler(targets: composerTargets)
+        handler.onStatus = { [weak self] _, status in
+            guard let self, !isQuitting else { return }
+            // The host reports the outcome itself. It is shown, never spoken.
+            showTimeline(panelTimeline)
+            // A later block that was skipped is marked on its row and not announced.
+            if status != .skipped { islandModel.announceInsert(status.message, failed: status.state == .failed) }
+        }
+        return handler
+    }()
     private var voiceSubmissionTask: Task<Void, Never>?
     private let panelPresentation = SidePanelPresentation()
     lazy var permissionStore: ResourcePermissionStore = {
@@ -377,6 +389,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .copyResponse(let messageID):
             guard let item = self?.notchResponse(messageID) else { return }
             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string)
+        case .copyDraft(let messageID):
+            guard let draft = self?.panelTimeline.items.first(where: { $0.id == messageID })?.draft else { return }
+            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(draft, forType: .string)
         case .speakResponse(let messageID):
             guard let self, let item = notchResponse(messageID) else { return }
             speakMessage(item)
@@ -675,19 +690,12 @@ final class AppCoordinator: NSObject, ObservableObject {
                 }
             })
         observeComposerInsertDebugCommands()
+        agentBlocks.register(insertHere)
         _ = voice
         _ = agent
         configurePermissions()
         agent.observeExecution { [weak self] event in self?.routeExecution(event) }
-        agent.observeTimeline { [weak self] snapshot in
-            guard let self else { return }
-            panelTimeline = snapshot
-            var shown = snapshot
-            shown.canNavigate = canChangePanelConversation
-            sidePanel.update(timeline: shown, agent: agentDisplay)
-            sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
-            refreshOverlay()
-        }
+        agent.observeTimeline { [weak self] snapshot in self?.showTimeline(snapshot) }
         shortcut.start()
         _ = responseHotkey
         responseShortcutRegistered = responseHotkey.isRegistered
@@ -767,8 +775,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         voiceSubmissionTask?.cancel(); voiceSubmissionTask = nil
         panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
-        composerTargets.replace(nil)
         let invocationID = UUID()
+        // The composer of an earlier invocation is given up now: a draft that is still
+        // being written for it is not inserted.
+        composerTargets.replace(nil, invocation: invocationID)
         if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
             onboarding.questionID = invocationID
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
@@ -802,7 +812,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
         } onComposer: { [weak self] target, skipped in
             guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
-            composerTargets.replace(target); composerSkipReason = skipped
+            composerTargets.replace(target, invocation: invocationID); composerSkipReason = skipped
             composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
         } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
@@ -907,6 +917,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func routeExecution(_ event: CodexExecutionEvent) {
         switch event {
         case .started(let identity, let context):
+            insertHere.turnStarted(identity)
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
@@ -916,6 +927,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             if case .composer = input.origin { stopSpeech() }
             else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
         case .steered(let input, let turn, let context):
+            insertHere.turnSteered(turn, by: input)
             let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
             if case .composer = input.origin { stopSpeech(); return }
             guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
@@ -1254,6 +1266,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .connecting, .working, .awaitingInput, .stopping: return true
         case .idle, .completed, .interrupted, .failed: return false
         }
+    }
+
+    /// Every surface shows the agent's timeline with the host's insert outcomes written on it.
+    private func showTimeline(_ snapshot: CodexTimelineSnapshot) {
+        panelTimeline = insertHere.annotated(snapshot)
+        var shown = panelTimeline
+        shown.canNavigate = canChangePanelConversation
+        sidePanel.update(timeline: shown, agent: agentDisplay)
+        sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+        refreshOverlay()
     }
 
     private func refreshOverlay() {

@@ -253,6 +253,18 @@ final class IslandReducerTests: XCTestCase {
         XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(.settings))).effects, [.hostAction(.settings)])
     }
 
+    func testDraftCopyRequiresAShownMessageThatCarriesADraft() {
+        var state = IslandViewState(displayKind: .physicalNotch)
+        state.snapshot = .init(id: "a", revision: 1, phase: .completed, messages: [
+            .init(id: "plain", kind: .assistant, text: "An answer"),
+            .init(id: "drafted", kind: .assistant, text: "Here's a draft.", draft: .init(text: "Hi Priya,", status: "Inserted in Mail"))
+        ])
+        let copy = IslandHostAction.copyDraft(messageID: "drafted")
+        XCTAssertEqual(reduce(state: state, input: .interaction(.actionSelected(copy))).effects, [.hostAction(copy)])
+        XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(.copyDraft(messageID: "plain")))).effects.isEmpty)
+        XCTAssertTrue(reduce(state: state, input: .interaction(.actionSelected(.copyDraft(messageID: "gone")))).effects.isEmpty)
+    }
+
     func testResponseActionsRequireTheDisplayedMessageAndCannotInterruptNewCapture() {
         let response = IslandResponse(id: "answer-a", requestID: "request-a", request: "Original question", text: "Original answer")
         var state = IslandViewState(displayKind: .physicalNotch)
