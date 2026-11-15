@@ -16,7 +16,7 @@ const read = (...parts) => readFileSync(at(...parts), 'utf8');
 
 // The brand modules are written for a page. They need only this much of one.
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
-const { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES } = await import(at('Design/eyes/engine.js'));
+const { Eyes, DEFAULT_GEOMETRY, STATE_NAMES, GESTURE_NAMES, ACT_NAMES, TONES, eyePath } = await import(at('Design/eyes/engine.js'));
 const { AGENT, NAME, NAME_BOX, K_PATH, K_STROKE } = await import(at('Design/brand/shapes.js'));
 const { HELLO } = await import(at('Design/brand/mark.js'));
 const { ICON_NAMES, iconArtwork } = await import(at('Design/icons/icons.js'));
@@ -25,10 +25,9 @@ const tokens = JSON.parse(read('Design/tokens.json'));
 
 /// One settled frame of the rig, as path data.
 function still(geometry) {
-  const rig = new Eyes({ seed: 7, geometry }), stub = { setAttribute() {} };
-  rig.views.push({ paths: [stub, stub], optical: 'display' }, { paths: [stub, stub], optical: 'micro' });
+  const rig = new Eyes({ seed: 7, geometry });
   rig.advance(0.3);
-  return { display: rig.paths.display.d, micro: rig.paths.micro.d };
+  return { display: rig.frame('display').eyes.map(eyePath), micro: rig.frame('micro').eyes.map(eyePath) };
 }
 const rest = still(tokens.signature.eye), word = still({ ...tokens.signature.eye, ...tokens.signature.name });
 const ink = `#${tokens.signature.colors.ink}`;
@@ -53,9 +52,11 @@ const outputs = {
     agent: { use: 'Oko itself: notch, capsule, app icon, tab icon, onboarding.', geometry: tokens.signature.eye, box: EYES_BOX, display: rest.display, micro: rest.micro, microUse: 'the small drawing: use it when the eyes are about 15 px tall or less' },
     name: { use: 'The name: headers, titles, share cards, installer, About, legal.', geometry: { ...tokens.signature.eye, ...tokens.signature.name }, box: NAME_BOX, eyes: word.display, k: { path: K_PATH, stroke: K_STROKE, join: 'round' } },
     rule: 'The eyes alone are the agent; the wordmark is the name. They never sit side by side.',
-    between: 'One rig draws both: geometry moves from agent to name on a spring (omega 7.2, zeta 0.72). The k rises over the last 42% of the way and leaves first.',
+    between: 'One rig draws both: geometry moves from agent to name on a spring (omega 7.2, zeta 0.72). The k rises over the last 42% of the way and leaves first. As the name the eyes glance only 22% as far and play no idle bits.',
     hello: { note: 'Beats as [milliseconds, label or null, step].', ...HELLO },
-    states: STATE_NAMES, gestures: GESTURE_NAMES,
+    states: STATE_NAMES, gestures: GESTURE_NAMES, acts: ACT_NAMES,
+    light: { note: 'The signal light: a gradient fixed to the surface and seen through both eyes. Colours repeat down its axis one band apart; drift is bands per second, negative rises.', axis: Eyes.lightAxis.map((v) => Math.round(v * 100) / 100),
+      ...Object.fromEntries(Object.entries(TONES).map(([name, tone]) => [name, { colors: tone.colors.map((c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()), drift: tone.drift, rises: tone.rises }])) },
   }, null, 2)}\n`,
   'eyes.svg': svg(EYES_BOX, rest.display.map((d) => `<path d="${d}"/>`).join('')),
   'wordmark.svg': svg(NAME_BOX, `<path d="${K_PATH}" stroke="${ink}" stroke-width="${K_STROKE}" stroke-linejoin="round"/>${word.display.map((d) => `<path d="${d}"/>`).join('')}`),

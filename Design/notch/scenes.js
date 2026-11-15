@@ -24,17 +24,16 @@ export const EXAMPLE_ATTACHMENTS = [
   { id: 'file', kind: 'file', name: 'build.log', previewText: "Build target OkoDemo\nCompile StatusView.swift\n\nStatusView.swift:5:14\nerror: Cannot find 'status' in scope\n\n    Text(status)\n         ^~~~~~\n\nBuild failed — 1 error" },
 ];
 
-// In the app the running tool picks the gesture; on the page the gesture picks a tool.
+// The running tool picks how the eyes work, here as in the app. Keys are the rig's gestures.
 export const TOOLS = {
   read: ['file', 'Reading', 'Downloads · 214 items'],
+  search: ['search', 'Searching', 'installers older than 30 days'],
   type: ['terminal', 'Running', 'ls -la ~/Downloads'],
-  sweep: ['search', 'Searching', 'installers older than 30 days'],
   compare: ['file', 'Comparing', 'invoice-0412.pdf · invoice-0412 (1).pdf'],
-  dive: ['pointer', 'Using Finder', 'Move 14 items'],
+  point: ['pointer', 'Using Finder', 'Move 14 items'],
+  write: ['file', 'Writing', 'Tidy-up notes.md'],
+  run: ['terminal', 'Running', 'mv *.dmg Installers/'],
   think: ['tool', 'Thinking', ''],
-  turn: ['search', 'Looking around', '~/Downloads/Archive'],
-  doubleTake: ['file', 'Found', 'draft-v3.key'],
-  crunch: ['terminal', 'Running', 'mv *.dmg Installers/'],
 };
 
 const ACCESS = { title: 'Downloads', detail: 'Oko wants to move 14 files into three folders.', reason: 'You asked it to tidy this folder.', resource: 'Folder · ~/Downloads · read and write', command: 'mv ~/Downloads/*.dmg ~/Downloads/Installers/', pending: 2 };
@@ -49,9 +48,9 @@ const insertionRequest = ['say', 'Put a short recap into my open note.'];
 const insertionDraft = 'Grouped 14 downloads into Images, Invoices, and Installers. Left two unfinished files where they were.';
 const noteIcon = new URL('./fixtures/note-app.svg', import.meta.url).href;
 
-function insertion(label, eyes, cue, status, note) {
+function insertion(label, eyes, cue, status, note, act) {
   const blocks = [insertionRequest, ['draft', { text: insertionDraft, status, tone: cue.tone, icon: cue.tone === 'info' ? 'check' : cue.icon }]];
-  return { group: 'insert', label, eyes, note, island: { mode: 'cue', cue, blocks }, panel: { blocks } };
+  return { group: 'insert', label, eyes, act, note, island: { mode: 'cue', cue, blocks }, panel: { blocks } };
 }
 
 export const GROUPS = [
@@ -88,7 +87,7 @@ export const SCENES = {
     panel: { blocks: past },
   },
   preparing: {
-    group: 'turn', label: 'Mic opening', eyes: 'loading',
+    group: 'turn', label: 'Mic opening', eyes: 'perk',
     note: 'The shortcut is down and the microphone is starting. It lasts a fraction of a second, but it is never blank.',
     island: { mode: 'live', glyph: 'spin', primary: 'stop', blocks: [...past, ['say', '', { live: true }]] },
     panel: { blocks: past, composer: { mode: 'dictate', text: '', pending: true } },
@@ -107,12 +106,12 @@ export const SCENES = {
   },
   working: {
     group: 'turn', label: 'Working', eyes: 'working',
-    note: 'Thinking with no tool in hand. The eyes read; the notch stays small.',
+    note: 'Thinking with no tool in hand. The eyes look up and away; the notch stays small.',
     island: { primary: 'stop', mode: 'live', glyph: 'thinking', blocks: turn },
     panel: { blocks: [...turn, ['activity', { state: 'working', time: '3s', rows: [] }]], composer: { primary: 'stop' } },
   },
   tool: {
-    group: 'turn', label: 'Using a tool', eyes: 'working', follows: true,
+    group: 'turn', label: 'Using a tool', eyes: 'working', tool: 'read', follows: true,
     note: 'The right shoulder names the tool in use, and the eyes work the way that tool does. Only the current action is shown in the notch; the panel keeps the whole list.',
     island: { primary: 'stop', mode: 'live', glyph: 'file', blocks: [...turn, ['tool', 'read']] },
     panel: { blocks: [...turn, ['activity', { state: 'working', time: '8s', rows: done, current: 'read' }]], composer: { primary: 'stop' } },
@@ -124,7 +123,7 @@ export const SCENES = {
     panel: { blocks: [...turn, worked, ['answer', ANSWER, ['copy', 'speaking']]] },
   },
   done: {
-    group: 'turn', label: 'Done', eyes: 'idle',
+    group: 'turn', label: 'Done', eyes: 'idle', act: 'done',
     note: 'No success badge and no "Done". It simply goes quiet, and the answer stays where you can read it.',
     island: { mode: 'rest', blocks: [...turn, ['answer', ANSWER, ['copy', 'speak']]] },
     panel: { blocks: [...turn, worked, ['answer', ANSWER, ['copy', 'speak']]] },
@@ -132,13 +131,13 @@ export const SCENES = {
 
   // --- it needs you ----------------------------------------------------------
   access: {
-    group: 'needs', label: 'Access request', eyes: 'asking',
+    group: 'needs', label: 'Access request', eyes: 'access',
     note: 'Work is paused on your decision. The amber stays until you answer; it never times out into a yes. "This chat" is the prominent choice because it is the narrowest.',
     island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Access', icon: 'lock', detail: 'Oko needs access to Downloads.' }, blocks: [...turn, ['access', ACCESS, true]] },
     panel: { blocks: [...turn, ['activity', { state: 'waiting', time: '6s', rows: done }], ['access', ACCESS]], composer: { primary: 'stop' } },
   },
   question: {
-    group: 'needs', label: 'Question', eyes: 'asking',
+    group: 'needs', label: 'Question', eyes: 'question',
     note: 'It asks instead of guessing. Options first, your own words always allowed, and Skip is a real answer.',
     island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Question', icon: 'question', detail: QUESTION.title }, blocks: [...turn, ['question', QUESTION, true]] },
     panel: { blocks: [...turn, ['activity', { state: 'waiting', time: '9s', rows: done }], ['question', QUESTION]], composer: { primary: 'stop' } },
@@ -146,19 +145,19 @@ export const SCENES = {
 
   // --- changing course -------------------------------------------------------
   steering: {
-    group: 'steer', label: 'New direction', eyes: 'working',
+    group: 'steer', label: 'New direction', eyes: 'working', tool: 'type', act: 'steer',
     note: 'You can correct it mid-task. Your words join the same turn, and the badge says exactly how far they got: Sending, Delivered, then Ingested.',
     island: { primary: 'stop', mode: 'live', glyph: 'tool', blocks: [...turn, ['say', FOLLOW_UP], ['status', 'Updating direction…']] },
     panel: { blocks: [...turn, ['activity', { state: 'working', time: '9s', rows: done }], ['say', FOLLOW_UP, { badge: 'Delivered' }]], composer: { primary: 'stop' } },
   },
   stopping: {
-    group: 'steer', label: 'Stopping', eyes: 'loading',
+    group: 'steer', label: 'Stopping', eyes: 'stopping',
     note: 'You pressed Stop and it is winding down. If it takes too long, the same button becomes Force Stop.',
     island: { primary: 'force', mode: 'live', glyph: 'spin', blocks: [...turn, ['status', 'Stopping…']] },
     panel: { blocks: [...turn, ['activity', { state: 'stopping', time: '9s', rows: done }]], composer: { primary: 'force' } },
   },
   interrupted: {
-    group: 'steer', label: 'Interrupted', eyes: 'idle',
+    group: 'steer', label: 'Interrupted', eyes: 'idle', act: 'interrupted',
     note: 'The same neutral cue appears when you stop a turn or cancel a recording. Any partial answer stays available.',
     island: { mode: 'cue', cue: { tone: 'info', title: 'Interrupted', icon: 'stop' }, blocks: [...turn, ['answer', PARTIAL, ['copy', 'speak']]] },
     panel: { blocks: [...turn, ['activity', { state: 'worked', time: '9s', rows: done }], ['answer', PARTIAL, ['copy', 'speak']], ['notice', 'info', 'Interrupted', 'This answer is partial.']] },
@@ -186,7 +185,7 @@ export const SCENES = {
 
   // --- quiet arrivals --------------------------------------------------------
   arrived: {
-    group: 'quiet', label: 'Answer ready', eyes: 'idle',
+    group: 'quiet', label: 'Answer ready', eyes: 'idle', act: 'done',
     note: 'A typed request finished silently while the panel was hidden. Open the notch to read the reply.',
     island: { mode: 'cue', cue: { tone: 'info', title: 'Answer ready', icon: 'bubble', detail: 'Downloads tidied.' }, blocks: [...turn, ['answer', ANSWER, ['copy', 'speak']]] },
     panel: { hidden: true, blocks: [...turn, worked, ['answer', ANSWER, ['copy', 'speak']]] },
@@ -195,10 +194,10 @@ export const SCENES = {
   // --- insertion outcomes --------------------------------------------------
   inserted: insertion('Inserted', 'idle',
     { tone: 'info', title: 'Inserted', icon: 'arrow-down', appIcon: noteIcon, detail: 'Destination: Notes.' },
-    'Inserted in Notes', 'The app icon identifies the destination. This Notes icon is illustrative.'),
+    'Inserted in Notes', 'The app icon identifies the destination. This Notes icon is illustrative. The eyes look down at what they placed.', 'lookDown'),
   'inserted-fallback': insertion('Inserted · fallback', 'idle',
     { tone: 'info', title: 'Inserted', icon: 'arrow-down', detail: 'Destination: Notes.' },
-    'Inserted in Notes', 'Show a down arrow when the app icon is unavailable. The result and destination stay the same.'),
+    'Inserted in Notes', 'Show a down arrow when the app icon is unavailable. The result and destination stay the same.', 'lookDown'),
   'insert-unconfirmed': insertion('Check insertion', 'idle',
     { tone: 'warn', title: 'Check insertion', icon: 'warning', detail: 'Oko couldn’t verify the text in Notes.' },
     'Inserted in Notes, please check', 'Amber asks you to verify the field. There is no pending question, and work is not blocked.'),

@@ -1,16 +1,14 @@
 import { createPreviewEyes, startPreview } from '../eyes/preview.js';
 import { mountIsland } from './island.js';
 import { mountPanel } from './panel.js';
-import { SCENES, GROUPS } from './scenes.js';
+import { SCENES, GROUPS, TOOLS } from './scenes.js';
 import { icon } from '../icons/icons.js';
 import { createAttachmentPreview } from './attachments.js';
 import { mountBurstGallery } from './bursts.js';
 
 const $ = id => document.getElementById(id);
 let island, pane, scene = null, draftAttachments = [];
-const eyes = createPreviewEyes({ onGesture(name) {
-  if (name && scene?.follows) { island?.setTool(name); pane?.setTool(name); }
-} });
+const eyes = createPreviewEyes();
 eyes.addView($('island-eyes'), { optical: 'micro' });
 // The panel's empty state carries the mark too; one element, moved in and out.
 const paneMark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -33,7 +31,11 @@ pane = mountPanel($('pane'), host);
 
 // Product scenarios drive both surfaces.
 const map = $('map'), sceneButtons = {};
-let live = [], lastWord = 0, tour = 0;
+let live = [], lastWord = 0, tour = 0, toolTimer = 0;
+const SIGNALS = { warn: 'attention', bad: 'failure' };
+const FOLLOWED = Object.keys(TOOLS).filter((key) => key !== 'think');
+/// The tool in use changes; the eyes and both surfaces follow it, as in the app.
+function useTool(key) { eyes.setTool(key); island.setTool(key); pane.setTool(key); }
 const TOUR = [['rest', 900], ['preparing', 600], ['listening', 3600], ['sending', 1000], ['working', 2000], ['tool', 5200], ['speaking', 4600], ['done', 0]];
 function setScene(key, touring = false) {
   if (!Object.hasOwn(SCENES, key)) return;
@@ -47,7 +49,14 @@ function setScene(key, touring = false) {
   // A message already half-said keeps its place; progress lives on the element.
   live = [...document.querySelectorAll('[data-live]')];
   lastWord = performance.now() + 250;
+  // The eyes are told what the app would tell them: the state, the tool in use,
+  // a signal the cue carries, and an outcome that has just happened.
+  clearInterval(toolTimer);
+  eyes.setTool(scene.tool ?? null);
   eyes.setState(scene.eyes);
+  eyes.setSignal(SIGNALS[scene.island.cue?.tone] ?? null);
+  if (scene.act) eyes.act(scene.act);
+  if (scene.follows) { let at = 0; toolTimer = setInterval(() => useTool(FOLLOWED[(at += 1) % FOLLOWED.length]), 3200); }
   if (key === 'context') island.open();
 }
 function playTour(step = 0) {

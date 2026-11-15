@@ -3,20 +3,22 @@
 // into letters, and a k rises between them. One rig draws both, so the change
 // is continuous and can be interrupted anywhere.
 import { Eyes } from '../eyes/engine.js';
-import { node, reduced, AGENT, NAME, NAME_BOX, kNode } from './shapes.js';
+import { node, reduced, AGENT, NAME, NAME_REACH, NAME_BOX, kNode } from './shapes.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const smooth = (u) => { const t = clamp(u, 0, 1); return t * t * (3 - 2 * t); };
 
-const NEVER = 1e12;
 /// The hello moment, as beats: [milliseconds, name on the track or null, step].
 /// "appear" and "settle" also belong to the page: it reveals the stage on the
-/// first and shows the line on the second.
+/// first and shows the line on the second. "wake" is the rig's own wake act: it
+/// tries, falls back, opens wide, looks each way and finds you, so the beats
+/// named "looks" and "sees" only mark where that act has got to. "open" is the
+/// short way up: straight from asleep to rest.
 export const HELLO = {
-  full: [[0, 'Dark', 'sleep'], [300, 'Closed', 'appear'], [750, 'Wakes', 'wakeSlowly'], [1350, 'Looks around', 'lookLeft'], [1750, null, 'lookRight'],
-    [2150, 'Sees you', 'see'], [2600, 'Says its name', 'name'], [3500, 'Settles', 'settle'], [3900, null, 'release']],
-  short: [[0, 'Closed', 'sleep'], [1, null, 'appear'], [200, 'Wakes', 'wake'], [600, 'Says its name', 'name'], [1250, 'Settles', 'settle'], [1400, null, 'release']],
+  full: [[0, 'Dark', 'sleep'], [300, 'Closed', 'appear'], [750, 'Wakes', 'wake'], [2050, 'Looks around', 'looks'],
+    [2890, 'Sees you', 'sees'], [3350, 'Says its name', 'name'], [4250, 'Settles', 'settle'], [4650, null, 'release']],
+  short: [[0, 'Closed', 'sleep'], [1, null, 'appear'], [200, 'Wakes', 'open'], [600, 'Says its name', 'name'], [1250, 'Settles', 'settle'], [1400, null, 'release']],
 };
 
 export class LiveMark {
@@ -53,28 +55,26 @@ export class LiveMark {
     // This artwork spells Oko; alternate display names still use the eyes.
     const wordmark = name && this.displayName === 'Oko';
     this.target = wordmark ? 1 : 0;
+    // A letter holds still: the name blinks and glances, and leaves the small idle bits to the agent.
+    this.eyes.idleBits = !wordmark;
+    if (wordmark) this.eyes.bit = null;
     this.svg.setAttribute('aria-label', `The ${this.displayName} ${wordmark ? 'wordmark' : 'eyes'}`);
     if (instant || reduced.matches) { this.m = this.target; this.v = 0; this.pose(); }
   }
 
   // --- the hello moment ------------------------------------------------------
-  /// Closed, and with its idle life held still until release().
+  /// Asleep: closed, low and dim, until it is woken or released.
   sleep() {
-    const { eyes } = this;
     this.spell(false, { instant: true });
-    eyes.nextBlink = eyes.nextGaze = eyes.nextLid = NEVER;
-    eyes.openTarget = [0, 0]; eyes.E.forEach((e) => { e.open.x = 0; e.open.v = 0; });
-    eyes.look(0, 0, false);
+    this.eyes.setState('sleep');
   }
-  wake(slowly = false) { this.eyes.openRate = [46, slowly ? 7 : 24]; this.eyes.openTarget = [1, 1]; }
-  /// Hand the eyes back to their own idle life.
-  release() { const { eyes } = this; eyes.openRate = [46, 24]; eyes.openTarget = [1, 1]; eyes.nextBlink = eyes.t + 2600; eyes.nextGaze = eyes.t + 1500; eyes.nextLid = eyes.t + 4200; }
+  /// Awake and at rest, whatever it was in the middle of.
+  release() { this.eyes.setState('idle'); }
   /// Play a cut. `on(step, ms)` is called at every beat. Returns a function that stops it.
   hello(cut, on = () => {}) {
     const { eyes } = this, steps = {
-      sleep: () => this.sleep(), appear: () => {}, wake: () => this.wake(), wakeSlowly: () => this.wake(true),
-      lookLeft: () => eyes.look(-0.7, 0, false), lookRight: () => eyes.look(0.7, -0.05, false),
-      see: () => { eyes.look(0, 0, false); eyes.G.fs.v += 0.45; }, // the small pop every acknowledgement gets
+      sleep: () => this.sleep(), appear: () => {}, wake: () => eyes.act('wake'), open: () => eyes.setState('idle'),
+      looks: () => {}, sees: () => {},
       name: () => { eyes.blink({ hold: 30 }); this.spell(true); },
       settle: () => eyes.blink({ hold: 60 }), release: () => this.release(),
     };
@@ -92,7 +92,7 @@ export class LiveMark {
     eyes.geo.ratio = lerp(AGENT.ratio, NAME.ratio, t);
     eyes.geo.gap = Math.min(1.97, lerp(AGENT.gap, NAME.gap, t));
     eyes.geo.tilt = lerp(AGENT.tilt, NAME.tilt, t);
-    eyes.geo.round = lerp(AGENT.round, NAME.round, clamp(t, 0, 1));
+    eyes.reach = lerp(1, NAME_REACH, clamp(t, 0, 1)); // as the name, the eyes stay clear of the k
     // The k waits until the eyes have made room, and leaves before they close in.
     const rise = smooth((m - 0.58) / 0.42);
     k.setAttribute('transform', `translate(0 50) scale(${(0.92 + 0.08 * rise).toFixed(3)} ${Math.max(0.001, rise).toFixed(3)}) translate(0 -50)`);

@@ -29,6 +29,7 @@ const fit = () => isle.style.setProperty('--inner', `${inner.offsetHeight}px`);
 addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
 
+const SIGNALS = { warn: 'attention', bad: 'failure' };
 /// One sentence, at most one more, and the answers as buttons.
 function say(text, { sub, extra, actions = [], tone } = {}) {
   const keep = card.contains(document.activeElement);
@@ -40,7 +41,7 @@ function say(text, { sub, extra, actions = [], tone } = {}) {
     for (const action of actions) row.append(button(action.label, action.kind ?? 'soft', action.run));
     card.append(row);
   }
-  if (tone) isle.dataset.tone = tone; else delete isle.dataset.tone;
+  eyes.setSignal(SIGNALS[tone] ?? null); // the eyes carry the signal themselves
   shape('open'); fit();
   if (keep) card.querySelector('button')?.focus();
 }
@@ -120,7 +121,7 @@ const untuck = () => { S.dl.quiet = false; clearTimeout(away); isle.removeAttrib
 function start() { download(); progress(); later(2600, tuck); }
 function stop(why) {
   clearTimeout(feed); untuck(); S.dl.is = why; paintDownload();
-  if (why === 'dropped') eyes.idleGesture();
+  if (why === 'dropped') eyes.playBit('doubt');
   say(why === 'dropped' ? 'The download stopped.' : 'Paused.', { tone: why === 'dropped' ? 'warn' : null,
     sub: why === 'dropped' ? 'The connection dropped. Everything so far is kept, so it carries on from here.' : 'Everything so far is kept.',
     actions: [{ label: 'Resume', kind: 'solid', run: start }] });
@@ -185,8 +186,8 @@ function reopen(then) {
   closeSystem(); shape('bare');
   later(1300, () => {
     mark.sleep(); shape('peek');
-    later(350, () => mark.wake());
-    later(1000, () => { mark.release(); if (going) download(); then(); });
+    later(350, () => mark.release());
+    later(1000, () => { if (going) download(); then(); });
   });
 }
 
@@ -231,7 +232,7 @@ const FLOW = {
     seeing = false; shape('bare'); card.replaceChildren(); mark.sleep();
     if (S.cases.has('intel')) {
       later(500, () => shape('peek'));
-      later(900, () => { mark.wake(); mark.release(); });
+      later(900, () => mark.release());
       later(1500, () => {
         eyes.setState('failing');
         say('Oko needs a Mac with Apple silicon.', { tone: 'bad', sub: 'This Mac has an Intel chip, so Oko can’t run on it. Nothing was installed.',
@@ -241,12 +242,10 @@ const FLOW = {
     }
     // Dark, closed, wakes, looks around, sees you, says its name.
     later(500, () => shape('peek'));
-    later(1100, () => mark.wake(true));
-    later(1900, () => eyes.look(-0.7, 0, false));
-    later(2350, () => eyes.look(0.7, -0.05, false));
-    later(2850, () => { eyes.look(0, 0, false); eyes.G.fs.v += 0.45; seeing = true; });
-    later(3500, () => { mark.spell(true); hello(false); });
-    later(5100, () => { mark.spell(false); mark.release(); });
+    later(1100, () => eyes.act('wake')); // it looks each way and finds you on its own
+    later(3250, () => { seeing = true; });
+    later(3900, () => { mark.spell(true); hello(false); });
+    later(5500, () => { mark.spell(false); mark.release(); });
   },
   think() {
     S.sense.think = 'now';
@@ -356,7 +355,7 @@ function signIn() {
 function askMicrophone() {
   say('macOS is asking for the microphone.', { sub: 'Choose Allow to let Oko hear you.' });
   ask('“Oko” would like to access the microphone.', 'Oko listens only while you hold its keys or after you tap them. Your voice is turned into text on this Mac.', heardYou, () => {
-    closeSystem(); eyes.idleGesture();
+    closeSystem(); eyes.playBit('doubt');
     say('Oko can’t hear you.', { tone: 'warn', sub: 'The microphone was not allowed. You can still type to Oko, and allow it later in System Settings.',
       actions: [{ label: 'Open System Settings', run: () => { say('Turn on Oko in the list.', { sub: 'Oko is watching for the switch.' }); pane('Microphone', 'Allow the apps below to access your microphone.', () => later(500, heardYou)); } },
         { label: 'Type instead', kind: 'quiet', run: skip('hear', 'see') }] });
@@ -401,7 +400,7 @@ function touchPane() {
     closeSystem(); got('touch');
     say('Select any text in the window below.', { sub: 'This shows Oko reading a selection. It works in any app.', actions: [{ label: 'Skip the test', kind: 'quiet', run: () => enter('keys') }] });
     reading = (text) => {
-      reading = null; eyes.play('read'); later(1500, () => eyes.setState('idle'));
+      reading = null; eyes.setTool('read'); eyes.setState('working'); later(1500, () => eyes.setState('idle'));
       say(`I read: “${text.length > 70 ? `${text.slice(0, 67)}…` : text}”`, { sub: 'That is how Oko knows what “this” means when you say “explain this”.', actions: [next('keys')] });
     };
   }));
@@ -421,7 +420,7 @@ function jump(step) {
   const at = STEPS.indexOf(step), voices = at > STEPS.indexOf('speak');
   for (const id of SENSES) S.sense[id] = STEPS.indexOf(id) < at ? 'open' : 'closed';
   clearTimeout(feed); untuck(); S.dl = fresh(voices);
-  if (step !== 'wake') { seeing = true; mark.spell(false); mark.wake(); mark.release(); }
+  if (step !== 'wake') { seeing = true; mark.spell(false); mark.release(); }
   enter(step);
 }
 for (const step of STEPS) { const b = button(LABEL[step], '', () => jump(step)); b.dataset.step = step; $('steps').append(b); }

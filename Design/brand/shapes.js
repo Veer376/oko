@@ -19,9 +19,11 @@ export const html = (tag, cls, parent, text) => {
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /// The agent: the eyes as they sit in the notch (Design/tokens.json).
-export const AGENT = { ratio: 0.43, gap: 0.92, tilt: 3, round: 1 };
+export const AGENT = { ratio: 0.43, gap: 0.92, tilt: 3 };
 /// The name: the same eyes parted and widened into the letter o.
-export const NAME = { ratio: 0.74, gap: 1.9, tilt: 3, round: 1 };
+export const NAME = { ratio: 0.74, gap: 1.9, tilt: 3 };
+/// How far the name's eyes may glance, as a share of the agent's: they stay clear of the k.
+export const NAME_REACH = 0.22;
 /// The wordmark's frame in rig units: x, y, width, height.
 export const NAME_BOX = [-146, -106, 292, 168];
 

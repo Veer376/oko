@@ -1,9 +1,10 @@
 // The wordmark at work: large, at small sizes, on paper and in a site header.
 // One rig draws every copy, so they blink and glance together.
 import { Eyes } from '../eyes/engine.js';
-import { node, html, reduced, NAME, NAME_BOX, kNode } from './shapes.js';
+import { node, html, reduced, NAME, NAME_REACH, NAME_BOX, kNode } from './shapes.js';
 
 const eyes = new Eyes({ seed: 11, geometry: NAME });
+eyes.reach = NAME_REACH; eyes.idleBits = false; // a letter holds still and stays clear of the k
 eyes.setReducedMotion(reduced.matches);
 reduced.addEventListener('change', () => eyes.setReducedMotion(reduced.matches));
 
@@ -18,10 +19,10 @@ function mount(host) {
 
 const hero = document.getElementById('wordmark');
 mount(hero);
-// Hovering wakes it; clicking makes it blink. The gaze is kept short so the eyes stay clear of the k.
+// Hovering wakes it; clicking makes it blink.
 hero.addEventListener('pointermove', (event) => {
   const box = hero.getBoundingClientRect();
-  eyes.setPointer((((event.clientX - box.left) / box.width) * 2 - 1) * 0.3, (((event.clientY - box.top) / box.height) * 2 - 1) * 0.5);
+  eyes.setPointer(((event.clientX - box.left) / box.width) * 2 - 1, ((event.clientY - box.top) / box.height) * 2 - 1);
 });
 hero.addEventListener('pointerleave', () => eyes.clearPointer());
 hero.addEventListener('click', () => eyes.poke());

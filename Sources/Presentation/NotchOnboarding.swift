@@ -307,9 +307,11 @@ struct NotchSetupCard: View {
                     Text(AppBrand.displayName.lowercased()).font(SignatureTypography.font(size: 42, weight: .semibold))
                         .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 } else {
-                    SignatureEyes(state: setup.listening ? .listening : setup.busy ? .loading : .idle)
+                    // Asleep until the notch opens, then the eyes wake on their own.
+                    SignatureEyes(state: setup.step == .wake && wakePhase == 0 && !reduced ? .sleep :
+                                      setup.listening ? .listening : setup.busy ? .loading : .idle,
+                                  outcome: setup.step == .wake && wakePhase == 1 ? .init(.wake, id: "wake") : nil)
                         .frame(width: 93, height: 56)
-                        .scaleEffect(y: setup.step == .wake && wakePhase == 0 && !reduced ? 0.12 : 1)
                 }
             }.frame(height: 58)
             Text(setup.step.title)
@@ -368,8 +370,9 @@ struct NotchSetupCard: View {
         .task(id: setup.step) {
             if setup.step == .wake {
                 if !reduced { try? await Task.sleep(for: .milliseconds(240)) }; guard !Task.isCancelled else { return }
-                withAnimation(reduced ? nil : .easeOut(duration: 0.3)) { wakePhase = 1 }
-                if !reduced { try? await Task.sleep(for: .milliseconds(450)) }; guard !Task.isCancelled else { return }
+                wakePhase = 1
+                // The wake itself: a failed try, wide open, a look to each side, then it finds you.
+                if !reduced { try? await Task.sleep(for: .milliseconds(2600)) }; guard !Task.isCancelled else { return }
                 withAnimation(reduced ? nil : .easeIn(duration: 0.2)) { wakePhase = 2 }
                 try? await Task.sleep(for: .seconds(1)); guard !Task.isCancelled else { return }
                 withAnimation(reduced ? nil : .easeOut(duration: 0.2)) { wakePhase = 3 }

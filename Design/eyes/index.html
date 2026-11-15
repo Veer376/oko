@@ -11,32 +11,29 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
   <link rel="stylesheet" href="../signature.css">
   <link rel="stylesheet" href="../study.css">
-  <link rel="stylesheet" href="../icons/icons.css">
-  <link rel="stylesheet" href="../icons/icon-motion.css">
-  <link rel="stylesheet" href="../icons/copy-button.css">
   <link rel="stylesheet" href="study.css">
 </head>
 <body>
   <nav class="study-nav" aria-label="Design studies"><a class="study-nav__home" href="../">Oko / Design</a><div><a href="../icons/">Icons</a><a href="../eyes/" aria-current="page">Eyes</a><a href="../notch/">Notch &amp; panel</a></div></nav>
-  <header class="bar">
-    <p class="bar__title">
-      <span class="lockup" title="Oko"><svg id="mark-eyes" class="eyes" viewBox="-82 -66 164 132" aria-hidden="true"></svg><span>Oko</span></span>
-      <span class="bar__step">Eyes · State · Motion · Geometry</span>
-    </p>
-    <button class="icon-button" id="tune-toggle" type="button" aria-label="Tune geometry" aria-expanded="false" aria-controls="tune" title="Tune geometry (T)">
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6.5h6.5M14 6.5h3M3 13.5h3M10.5 13.5H17" /><circle cx="11.75" cy="6.5" r="2.25" /><circle cx="8.25" cy="13.5" r="2.25" /></svg>
-    </button>
-  </header>
-  <main>
+
+  <main class="next">
+    <header class="next__intro">
+      <h1>Eyes</h1>
+      <p class="study-lede">One eye in the notch is about 7 × 14 px, so every state is a different silhouette or a different path through space, and is judged at that size first.</p>
+    </header>
+
     <section class="stage" aria-label="Eyes">
-      <svg id="hero" class="eyes eyes--hero" viewBox="-125 -92 250 184" role="img" aria-label="The eyes, animated"></svg>
-      <p class="caption" id="caption" aria-live="polite"><span class="caption__name" id="state-name">Idle</span><span class="caption__note" id="state-note"></span></p>
+      <svg id="hero" class="eyes eyes--hero" viewBox="-150 -112 300 224" role="img" aria-label="The eyes, animated"></svg>
+      <p class="caption" id="caption" aria-live="polite"><span class="caption__name" id="scene-name">Idle</span><span class="caption__note" id="scene-note"></span></p>
     </section>
 
-    <section class="proof" aria-label="The same eyes at product scale">
+    <section class="compare" aria-label="The same moment at product scale">
       <figure>
-        <div class="screen"><div class="notch"><svg id="notch-eyes" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg><i class="camera"></i></div></div>
-        <figcaption>Notch · true size</figcaption>
+        <div class="shoulders">
+          <div class="shoulder shoulder--x3"><svg id="notch-x3" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+          <div class="shoulder"><svg id="notch-true" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+        </div>
+        <figcaption>Notch · 3× and true size</figcaption>
       </figure>
       <figure>
         <div class="tab"><span class="tab__icon"><svg id="tab-eyes" class="eyes" viewBox="-85 -85 170 170" aria-hidden="true"></svg></span><span>Oko</span><span class="tab__close">×</span></div>
@@ -48,23 +45,29 @@
       </figure>
     </section>
 
-    <div class="dock">
-      <div class="options" id="options" role="group" aria-label="Variations"></div>
-      <nav class="states" id="states" aria-label="State">
-        <span class="states__thumb" id="thumb" aria-hidden="true"></span>
-      </nav>
-    </div>
+    <section class="board" aria-label="States">
+      <div class="board__bar">
+        <button type="button" class="pill pill--solid" id="story" aria-pressed="false">Play a whole turn</button>
+        <button type="button" class="pill" id="slow" aria-pressed="false" title="Quarter speed (S)">Slow motion</button>
+      </div>
+      <div class="board__groups" id="groups"></div>
+    </section>
+
+    <section class="study-section" aria-labelledby="wall-title">
+      <div class="section-head">
+        <h2 id="wall-title">Every state at once</h2>
+        <div class="seg" role="group" aria-label="Wall size"><button type="button" data-wall="1" aria-pressed="true">True size</button><button type="button" data-wall="3" aria-pressed="false">3×</button></div>
+      </div>
+      <p>The test: at true size, without reading the labels, can you tell them apart? Outcomes replay on a loop.</p>
+      <div class="wall" id="wall" data-size="1"></div>
+    </section>
+
+    <section class="study-section" aria-labelledby="shapes-title">
+      <h2 id="shapes-title">Expressions</h2>
+      <p>The shapes the states are built from, still. Each is drawn the way the notch draws it, at 3× and at true size.</p>
+      <div class="sheet" id="sheet"></div>
+    </section>
   </main>
-  <aside class="tune" id="tune" aria-label="Geometry" inert>
-    <div class="tune__rows" id="tune-rows"></div>
-    <div class="tune__actions">
-      <button type="button" id="slow" aria-pressed="false">Slow motion</button>
-      <button type="button" id="lid">Lid gesture</button>
-      <button type="button" id="reset">Reset</button>
-      <button type="button" id="copy">Copy values</button>
-    </div>
-    <p class="tune__hint">Keys 1–7 change state · S slows time · click the eyes</p>
-  </aside>
   <script type="module" src="study.js"></script>
 </body>
 </html>

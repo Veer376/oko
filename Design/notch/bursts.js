@@ -66,17 +66,19 @@ export function mountBurstGallery(root, template) {
       sample.querySelector('.burst-sample__caption').append(caption);
       sample.querySelector('.burst-sample__caption').insertAdjacentHTML('beforeend', icon('chevron'));
       renderBurst(sample.querySelector('.island'), cue);
-      if (!poses.has(state)) {
+      const pose = `${state} ${cue.tone}`;
+      if (!poses.has(pose)) {
         const eyes = createPreviewEyes();
         eyes.setReducedMotion(true);
         eyes.setState(state);
-        poses.set(state, eyes);
+        eyes.setSignal({ warn: 'attention', bad: 'failure' }[cue.tone] ?? null);
+        poses.set(pose, eyes);
       }
-      poses.get(state).addView(sample.querySelector('.eyes'), { optical: 'micro' });
+      poses.get(pose).addView(sample.querySelector('.eyes'), { optical: 'micro' });
       list.append(sample);
     }
     group.append(heading, list);
     root.append(group);
   }
-  for (const eyes of poses.values()) eyes.advance(0.35);
+  for (const eyes of poses.values()) eyes.advance(1.2); // long enough for the signal light to arrive
 }

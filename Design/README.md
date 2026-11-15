@@ -7,7 +7,7 @@ Start with the [signature contract](SIGNATURE.md). This directory owns the inter
 | [onboarding/](onboarding/README.md) | First-run notch replica and simulated voice setup. |
 | [notch/](notch/README.md) | Notch and floating panel together: conversation states, event bursts, requests, attachments, composer, commands, and material. |
 | [brand/](brand/README.md) | Eyes and wordmark, hello animation, app-icon studies, and static web marks. |
-| [eyes/](eyes/README.md) | Independent eye study: state, expression, motion, geometry tuning, product-size specimens, engine, and parity fixtures. |
+| [eyes/](eyes/README.md) | Independent eye study: states, tool gestures, acts, expressions, the signal light, product-size specimens, engine, and parity fixtures. |
 | [icons/](icons/README.md) | Independent icon study: artwork, hover feedback, live motion, action swaps, Copy result states, and attachment icons. |
 | [kit/](kit/README.md) | Portable exports and replay fixtures for other platforms. |
 

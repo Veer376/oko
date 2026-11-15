@@ -1,7 +1,7 @@
 // App icon options. An icon is a still picture, so each one is drawn from a
 // single settled frame of the eye rig, on the 1024 macOS grid (824 body).
 // At 32 px and below every option switches to heavier, larger artwork.
-import { Eyes } from '../eyes/engine.js';
+import { Eyes, eyePath } from '../eyes/engine.js';
 import { node, html, NAME, K_PATH, K_STROKE } from './shapes.js';
 
 const INK = '#F4F3EE', BLACK = '#0A0A09';
@@ -9,10 +9,9 @@ const BODY = { x: 100, y: 100, size: 824, radius: 186 }, MID = 512;
 
 /// One settled frame of the rig, as path data for the normal and the small drawing.
 function still(geometry, settle = (rig) => rig.advance(0.3)) {
-  const rig = new Eyes({ seed: 7, geometry }), stub = { setAttribute() {} };
-  rig.views.push({ paths: [stub, stub], optical: 'display' }, { paths: [stub, stub], optical: 'micro' });
+  const rig = new Eyes({ seed: 7, geometry });
   settle(rig);
-  return { display: rig.paths.display.d, micro: rig.paths.micro.d };
+  return { display: rig.frame('display').eyes.map(eyePath), micro: rig.frame('micro').eyes.map(eyePath) };
 }
 const REST = still({});
 const GLANCE = still({}, (rig) => { rig.advance(0.2); rig.look(0.95, -0.18, false); rig.advance(0.55); });
