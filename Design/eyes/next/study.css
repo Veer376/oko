@@ -5,8 +5,8 @@
 .eyes { display: block; overflow: visible; color: var(--ink); transition: color 0.3s var(--out); }
 .eyes[data-tone="attention"] { color: var(--warn); }
 .eyes[data-tone="failure"] { color: var(--bad); }
-/* The current rig fills its paths; the proposed one strokes them. */
-.eyes > path:not([stroke]) { fill: currentColor; }
+/* The current rig leaves fill to the page; the proposed one sets its own, so its signal light can show. */
+.eyes > path:not([fill]) { fill: currentColor; }
 
 .stage { display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
 .eyes--hero { height: clamp(200px, 38vh, 340px); max-width: 100%; cursor: pointer; touch-action: manipulation; }

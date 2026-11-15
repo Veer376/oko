@@ -22,6 +22,20 @@ const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) 
 const span = (s, from, to, edge = 0.12) => smooth((s - from) / edge) * (1 - smooth((s - (to - edge)) / edge));
 const once = (w, key, fn) => { if (!w.done[key]) { w.done[key] = true; fn(); } };
 
+// Signal colour is light behind the eyes, not paint on them: one slow field of
+// colour fixed to the notch and seen through both eyes, so an eye that moves,
+// hops or looks down passes through it. Each signal stays inside one hue
+// family (amber needs you, red failed); the gradient is the light in it.
+const INK = [244, 243, 238];
+const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+const blend = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const LIGHT = { top: -1.3 * UNIT, bottom: 1.3 * UNIT, band: 0.9 * UNIT, lean: (16 * Math.PI) / 180, reach: 0.8 * UNIT };
+/// `colors` repeat down the field one band apart. `drift` is bands per second, negative rises.
+export const TONES = {
+  attention: { colors: ['#FFE08F', '#F5B04C', '#FF8B4A', '#F5B04C'].map(rgb), drift: -0.4, rises: true },
+  failure: { colors: ['#FFA48C', '#FF5A62', '#EE4468', '#FF5A62'].map(rgb), drift: 0.22, rises: false },
+};
+
 function seeded(seed) {
   let a = seed >>> 0;
   return () => {
@@ -611,6 +625,7 @@ export class Eyes {
     this.views = []; this.frames = {};
     this.override = null; this.theta = 0; this.shakeAt = null; this.alerting = false; this.zs = [];
     this.state = 'idle'; this.tone = null;
+    this.light = { phase: 0 }; for (const name in TONES) this.light[name] = S(0, 8, 1);
     this._apply('idle', true);
   }
 
@@ -618,6 +633,10 @@ export class Eyes {
   addView(svg, { optical = 'display' } = {}) {
     const ns = 'http://www.w3.org/2000/svg', id = `eye-clip-${Eyes.serial = (Eyes.serial ?? 0) + 1}`;
     const defs = svg.appendChild(document.createElementNS(ns, 'defs'));
+    const field = defs.appendChild(document.createElementNS(ns, 'linearGradient')); field.id = `${id}-light`;
+    const sin = Math.sin(LIGHT.lean), cos = Math.cos(LIGHT.lean);
+    for (const [key, value] of Object.entries({ gradientUnits: 'userSpaceOnUse', x1: LIGHT.top * sin, y1: LIGHT.top * cos, x2: LIGHT.bottom * sin, y2: LIGHT.bottom * cos })) field.setAttribute(key, value);
+    const stops = Array.from({ length: Math.ceil((LIGHT.bottom - LIGHT.top) / LIGHT.band) + 2 }, () => field.appendChild(document.createElementNS(ns, 'stop')));
     const eyes = [0, 1].map((i) => {
       const clipNode = defs.appendChild(document.createElementNS(ns, 'clipPath')); clipNode.id = `${id}-${i}`;
       const clipPath = clipNode.appendChild(document.createElementNS(ns, 'path'));
@@ -631,7 +650,7 @@ export class Eyes {
       path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
       return path;
     });
-    this.views.push({ svg, eyes, marks, optical });
+    this.views.push({ svg, eyes, marks, optical, stops, lightRef: `url(#${id}-light)`, lit: false });
   }
   setState(name) {
     if (!STATES[name] || (name === this.state && !STATES[name].oneShot && !this.playing)) return;
@@ -762,6 +781,13 @@ export class Eyes {
       if (job.epoch === null || job.epoch === this.epoch) job.fn();
     }
     if (this.zs.length && this.t - this.zs[0].born >= 1900) this.zs.shift();
+    // The light eases in and out with the signal. While it arrives the field
+    // runs ahead, so the colour sweeps through the eyes and then settles to a drift.
+    for (const name in TONES) {
+      const level = this.light[name], was = level.x, tone = TONES[name];
+      level.target = this.tone === name ? 1 : 0; level.step(dt);
+      if (!this.reduced) this.light.phase += tone.drift * clamp(level.x, 0, 1) * dt + Math.sign(tone.drift) * 1.0 * Math.max(0, level.x - was);
+    }
     const { add, raw } = this;
     add.h = add.w = add.rot = add.lid = add.slant = add.px = add.py = add.roll = add.scale = add.gap = add.dim = 0;
     raw.h = raw.w = raw.px = raw.py = 0;
@@ -930,9 +956,39 @@ export class Eyes {
     return { eyes, marks };
   }
 
+  /// The field of light as gradient stops down its axis, or null when the eyes are plain ink.
+  _light() {
+    const levels = Object.keys(TONES).map((name) => [TONES[name], clamp(this.light[name].x, 0, 1)]).filter(([, level]) => level > 0.003);
+    if (!levels.length) return null;
+    const shift = Math.floor(this.light.phase), frac = this.light.phase - shift, length = LIGHT.bottom - LIGHT.top;
+    // Band k sits at `where(k)`; its colour is the ink, taken over by each signal
+    // that is on. A signal arrives as a front: amber rises from below, red falls from above.
+    const where = (k) => LIGHT.top + (k - 1 + frac) * LIGHT.band;
+    const color = (k) => {
+      const y = where(k), across = clamp((y + LIGHT.reach) / (2 * LIGHT.reach), 0, 1);
+      let c = INK;
+      for (const [tone, level] of levels) {
+        const local = this.reduced ? level : smooth((level * 1.7 - (tone.rises ? 1 - across : across)) / 0.7);
+        c = blend(c, tone.colors[(((k - shift) % 4) + 4) % 4], local);
+      }
+      return c;
+    };
+    const stop = (y, c) => ({ at: ((y - LIGHT.top) / length).toFixed(4), color: `rgb(${c.map(Math.round).join(' ')})` });
+    const last = Math.ceil(length / LIGHT.band) + 1, stops = [];
+    for (let k = 0; k <= last; k++) {
+      const y = where(k);
+      if (y <= LIGHT.top) { if (where(k + 1) > LIGHT.top) stops.push(stop(LIGHT.top, blend(color(k), color(k + 1), (LIGHT.top - y) / LIGHT.band))); }
+      else if (y < LIGHT.bottom) stops.push(stop(y, color(k)));
+      else { stops.push(stop(LIGHT.bottom, blend(color(k - 1), color(k), (LIGHT.bottom - where(k - 1)) / LIGHT.band))); break; }
+    }
+    return stops;
+  }
+
   _render() {
-    const built = {};
+    const built = {}, light = this._light();
     for (const view of this.views) {
+      if (!!light !== view.lit) { view.lit = !!light; for (const node of view.eyes) node.path.setAttribute('fill', light ? view.lightRef : 'currentColor'); }
+      if (light) view.stops.forEach((node, k) => { const s = light[Math.min(k, light.length - 1)]; node.setAttribute('offset', s.at); node.setAttribute('stop-color', s.color); });
       const frame = built[view.optical] ?? (built[view.optical] = this._build(view.optical));
       for (let i = 0; i < 2; i++) {
         const eye = frame.eyes[i], node = view.eyes[i];

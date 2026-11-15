@@ -30,8 +30,8 @@ const SCENES = [
   { id: 'run', group: 'Work', label: 'Running', note: 'Something is running. It winds up, goes all the way round, and holds the frown.', go: work('run'), now: currentWork('type') },
   { id: 'compare', group: 'Work', label: 'Comparing', note: 'Weighing two things: the eyes are the pans of a scale.', go: work('compare'), now: currentWork('compare') },
 
-  { id: 'access', group: 'Needs you', label: 'Access', note: 'It jumps to get you, then one thing on repeat: down at what it wants, back up at you.', go: state('access'), now: state('asking') },
-  { id: 'question', group: 'Needs you', label: 'Question', note: 'The same jump, then a tilted head with one eye larger. It changes sides while it waits.', go: state('question'), now: state('asking') },
+  { id: 'access', group: 'Needs you', label: 'Access', note: 'It jumps to get you, then one thing on repeat: down at what it wants, back up at you. Amber light rises through the eyes.', go: state('access'), now: state('asking') },
+  { id: 'question', group: 'Needs you', label: 'Question', note: 'The same jump, then a tilted head with one eye larger. It changes sides while it waits. The same rising amber.', go: state('question'), now: state('asking') },
 
   { id: 'approved', group: 'Outcomes', label: 'Allowed', note: 'Two quick nods, smiling through them, straight back to work.', lead: ['access', 1500], go: (e) => { work('type')(e); e.act('approved'); }, now: currentWork('type') },
   { id: 'denied', group: 'Outcomes', label: 'Not now', note: 'A small shake with lowered eyes. It accepts it and carries on.', lead: ['access', 1500], go: (e) => { work(null)(e); e.act('denied'); }, now: currentWork() },
@@ -41,7 +41,7 @@ const SCENES = [
   { id: 'done', group: 'Outcomes', label: 'Done', note: 'A crouch, a jump, and the eyes smile on the way up.', lead: ['type', 1500], go: (e) => e.act('done'), now: state('idle') },
   { id: 'stopping', group: 'Outcomes', label: 'Stopping', note: 'Stop was pressed and it has not let go yet: two upright bars, pulsing.', lead: ['run', 1400], hold: 2600, go: state('stopping'), now: state('loading') },
   { id: 'interrupted', group: 'Outcomes', label: 'Interrupted', note: 'You stopped it. Not red and not a failure: two upright bars, dead still, then back to you.', lead: ['read', 1500], go: (e) => e.act('interrupted'), now: state('idle') },
-  { id: 'failing', group: 'Outcomes', label: 'Failed', note: 'A flinch, a wince, the drop. One look back up at you.', lead: ['think', 1300], hold: 5200, go: state('failing'), now: state('failing') },
+  { id: 'failing', group: 'Outcomes', label: 'Failed', note: 'A flinch, a wince, the drop. One look back up at you. Red falls in from above and sinks.', lead: ['think', 1300], hold: 5200, go: state('failing'), now: state('failing') },
 ];
 const BY_ID = Object.fromEntries(SCENES.map((scene) => [scene.id, scene]));
 const GROUP_NOTES = { Outcomes: 'play once' };
@@ -209,13 +209,10 @@ for (const name of SHAPE_NAMES) {
 function applyMotion() { for (const rig of rigs) { rig.next.setReducedMotion(reduce.matches); rig.now?.setReducedMotion(reduce.matches); } }
 reduce.addEventListener('change', applyMotion); applyMotion();
 for (const rig of rigs) { rig.next.start(); rig.now?.start(); }
-// The signal colour belongs to the state, so the page reads it from the rig.
+// The proposed rig lights its own eyes. Today's rig takes a flat signal colour from the page.
 const NOW_TONE = { asking: 'attention', failing: 'failure' };
 (function tones() {
   requestAnimationFrame(tones);
-  for (const rig of rigs) {
-    for (const svg of rig.svgs) if (svg.dataset.tone !== (rig.next.tone ?? '')) svg.dataset.tone = rig.next.tone ?? '';
-    for (const svg of rig.nowSvgs) if (svg.dataset.tone !== (NOW_TONE[rig.now.state] ?? '')) svg.dataset.tone = NOW_TONE[rig.now.state] ?? '';
-  }
+  for (const rig of rigs) for (const svg of rig.nowSvgs) if (svg.dataset.tone !== (NOW_TONE[rig.now.state] ?? '')) svg.dataset.tone = NOW_TONE[rig.now.state] ?? '';
 })();
 window.study = { main, rigs, show, select, SCENES }; // Inspection handle for deterministic frames.
