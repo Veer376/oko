@@ -77,7 +77,6 @@ a { color: inherit; }
 .notch__face:focus-visible .wm { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 8px; }
 .notch__face .wm { height: var(--eyes); transition: height var(--t) var(--ease), opacity 0.35s var(--ease); }
 .notch[data-dark] .wm { opacity: 0; transition: none; }
-.notch[data-tone="warn"] .notch__face { color: var(--warn); }
 .notch[data-state="curtain"] .notch__face { cursor: default; }
 
 .notch__line { position: absolute; left: 0; right: 0; top: calc(var(--face) / 2 + var(--eyes) / 2 + 16px); margin: 0; text-align: center; font-size: clamp(16px, 2.1vw, 21px); font-weight: 500; letter-spacing: -0.012em; transition: opacity 0.6s var(--ease), translate 0.6s var(--ease); }

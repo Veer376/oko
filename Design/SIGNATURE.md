@@ -18,7 +18,7 @@ One rule protects it: a signature element only counts if it works at product siz
 | --- | --- | --- |
 | Black | The body. The notch, the island and the site's ground. | `signature.colors.ground` `#000000` |
 | Ink | One warm white for the eyes, text and icons. Lower emphasis is the same ink at 56%, 30%, 10% and 8%. | `signature.colors.ink` `#F4F3EE`, `signature.opacity.*` |
-| Signals | Red means a real failure, amber means the user is needed. In normal interaction the notch eyes take the colour; elsewhere it is one small tilted pill. | `failure` `#FF6A6A`, `attention` `#F2B25C` |
+| Signals | Red means a real failure, amber means the user is needed. In normal interaction the notch eyes carry it as light, not as a flat fill: one slow gradient fixed to the notch and seen through both eyes, amber rising from below for a request or warning, red sinking from above for a failure (`TONES` in `Design/eyes/engine.js`). Elsewhere it is one small tilted pill. | `failure` `#FF6A6A`, `attention` `#F2B25C` |
 | Glass | Only for what floats above content: the panel's action groups and command menu, the state dock and the Tune panel on the page. Cards use a tint. The expanded notch and panel share one behind-window glass material: see Notch material. | `signature.notch` |
 | Setup light | The voice setup download uses one straight 3 pt warm-to-cool line flush to the bottom edge, visible tucked or open. Fill starts at a visible 10%. Paused is muted ink; failure is red. | `signature.colors.downloadWarm`, `downloadRose`, `downloadViolet`, `downloadCool` |
 
@@ -28,22 +28,21 @@ The app keeps its Light and Dark setting. Dark is the signature (black canvas, i
 
 ## 3. The mark
 
-Two tall rounded eyes, tilted outward at the top, each with a slanted upper lid. No body, no outline, no second colour. Drawn from parameters, not from a fixed path.
+Two tall rounded eyes, tilted outward at the top. No body, no outline, no second colour. Each eye is one thick curve drawn from parameters, not a fixed path, so it can become a pill, a round, a slit, a dot, an arc or a chevron and still be the same eye.
 
 | Parameter | Value | Meaning |
 | --- | --- | --- |
 | `ratio` | 0.43 | eye width ÷ height |
 | `gap` | 0.92 | centre-to-centre distance, in eye heights |
 | `tilt` | 3° | each eye leans outward at the top |
-| `brow` | 0 | resting lid cut, share of eye height. Zero since 11 November 2026: at rest the eyes are whole |
-| `slant` | 30° | the lid descends toward the centre |
-| `round` | 1 | 1 is a pill, lower is a rounded rectangle |
+| `slant` | 30° | a lid, when one visits, descends toward the centre |
 
-- **Small sizes.** Under about 20 pt per eye the mark is drawn 20% heavier, with calmer lids, a smaller gaze range and no motion smear. The view picks this on its own.
-- **Lids are gestures, not a resting feature.** The slanted lid no longer sits on the eyes by default; it blurred at small sizes and read as a permanent frown. Working keeps its narrowed look as a state. To try other values: the Lids controls on the brand page, or the tuning panel on the signature page (key T).
+- **Small sizes.** Under about 20 pt per eye the mark is drawn 20% heavier, with calmer lids and a slightly smaller gaze range. The view picks this on its own.
+- **On a ball.** The eyes sit on a sphere. A glance turns it: the near eye thins at the rim, the far eye fattens, and a look down flattens both against the bottom edge. The curvature is fixed (80% of a full ball) and is not a control.
+- **Whole at rest.** No lid sits on the eyes by default. Expressions are shapes (neutral, wide, round, dot, slit, closed, happy, wince, sad, fierce, sleepy, pause) and states choose them; idle only visits a few (focus, doubt, a look around, a stretch, a tilt). The brand page plays each one.
 - **Agent and name.** Decided 11 November 2026; the name is Oko. The eyes alone are the agent: the notch, the floating capsule, the app icon, the tab icon, onboarding, and any demo where Oko shows or does something. They never carry letters. The wordmark is the name: the same two eyes, parted and widened into the letter o, with a k between them (shown on the brand page). It goes where the product is named: site header and footer, titles, share cards, the installer, the About window, legal pages. It never appears inside the notch, and the wordmark and the eyes never sit side by side. This replaces the earlier "eyes, then the name" lockup.
-- **Between them.** The eyes part and widen, the k rises last and leaves first, and one blink marks the change. Use it once per place: first launch, the top of the site. Wordmark geometry: `ratio` 0.74, `gap` 1.9, `tilt` 3°, `round` 1; the k is drawn in `Design/brand/shapes.js`.
-- **Hello moment.** The one time Oko introduces itself: dark, closed eyes appear, they open slowly, look left and right, find you, then spell the name, and the line settles under it. Full cut 3.9 s for the top of the site and first launch; short cut 1.4 s (wake, name, settle) for onboarding steps and after an update. Never each time the notch opens. Built on the brand page only (`Design/brand/hello.js` directs the web rig); the app has no hello yet.
+- **Between them.** The eyes part and widen, the k rises last and leaves first, and one blink marks the change. Use it once per place: first launch, the top of the site. Wordmark geometry: `ratio` 0.74, `gap` 1.9, `tilt` 3°; the k is drawn in `Design/brand/shapes.js`. As a name the eyes stay letters: no idle bits, and glances reach 22% as far.
+- **Hello moment.** The one time Oko introduces itself: dark, closed eyes appear, they try to open and fall back, then they are suddenly here: wide, a double blink, a look left and right, they find you, then spell the name, and the line settles under it. The waking is the rig's own `wake` act. Full cut 4.7 s for the top of the site and first launch; short cut 1.4 s (open, name, settle) for onboarding steps and after an update. Never each time the notch opens. Built on the brand page (`Design/brand/mark.js` directs the web rig); native setup plays the wake alone, and the app has no full hello yet.
 - **Small marks.** Notch and no-notch capsule use the small drawing at about 15 pt. The tab icon is the app icon at 16 px. A pasted link (1200 × 630) carries the wordmark, the line and the address on black. The installer window shows the icon, an arrow and the Applications folder, nothing else. Mock-ups on the brand page; no exported files yet.
 - **Voice.** The line is "Your Mac, awake." Say what happened; name the thing as the person sees it; "I" only for something Oko did, no pronoun in notch status; one question at a time with the answers as buttons; a failure says what failed and what is still safe; no exclamation marks, emoji or hype. Out loud: one or two sentences, the result and not the steps. "Oko" with a capital in sentences, lowercase only as the drawn wordmark, said "OH-ko", referred to as "it". Examples on the brand page.
 - **Never** freeze it as a static logo where it can be alive, recolour it, give it a face or body, or use it as decoration. It is an instrument: it shows state.
@@ -54,13 +53,29 @@ The eyes are the state interface. They say what is actually happening, taken fro
 
 | State | App phases | What the eyes do |
 | --- | --- | --- |
-| Idle | idle, completed, interrupted, waiting | Fierce resting tilt, whole eyes with no lid, slow breath, uneven blinks (2.6–6.2 s), small glances, follows the pointer. Lids only visit, then the eyes open fully again: both lower to focus or one lowers in doubt (0.8–1.5 s, every 4–8 s), and both dip during a glance. |
-| Loading | preparing, preparing microphone, transcribing, connecting, preparing speech, stopping | Shrink to dots and trade places once per beat, standing back up into eyes between swaps. |
-| Working | working | Narrowed, reading. Every 3.4–5.4 s one short gesture: turn, sweep, think, double-take, type, compare, dive, crunch. The running tool picks it: terminal → type, search → sweep, pointer → dive. |
-| Listening | microphone capturing | The voice never stretches these eyes. Either wide and still, or turned to offer an ear, chosen at random each time. Leans in while you talk, nods on your pauses. |
-| Speaking | playback | Each syllable is a volume-preserving stretch; the right eye trails by 18 ms. |
-| Asking | awaiting input | Upright and open, head tipped like a question. Every 3.4–5.2 s it glances at what it is asking about, then straight back at you. |
-| Failing | failed | Flinch, shake, the left eye drops first, a sad droop at 62% brightness, one look back up. Recovers after 4 s. |
+| Idle | idle, completed, interrupted, waiting | Whole eyes, slow breath, uneven blinks (2.6–6.2 s), glances, follows the pointer, and one small bit every several seconds. |
+| Asleep | none yet (setup, before the notch wakes) | Two lines, low and dim, breathing. |
+| Mic opening | preparing microphone | The eyes close to a point and open like an aperture; listening is the same motion, finished. |
+| Listening | microphone capturing | Round means receiving. The rounds open with the voice, lean in, and nod on pauses. |
+| Transcribing | transcribing | Two dots hop in turn. |
+| Loading | preparing, connecting, preparing speech | Two dots trade places once per beat. |
+| Working | working | A gesture that loops until the tool changes, each with its own silhouette. No tool: thinking, up and away. Terminal: the eyes become a prompt and a cursor. Search: one eye shut, the other a lens. Pointer: goes to a place and presses it. Files: tilted like a pen, drawing loops. Any other tool: winds up and goes round. The rig also has reading and comparing, which no app tool selects yet. |
+| Speaking | playback | Every syllable is a stretch, the right eye a beat behind. |
+| Access | awaiting input, an access request | It jumps to get you, then one thing on repeat: down at what it wants, back up at you. Amber rises through the eyes. |
+| Question | awaiting input, a question | The same jump, then a tilted head with one eye larger; it changes sides while it waits. The same amber. |
+| Waited too long | a request unanswered for 45 s | Like someone asleep on a bus: heavy lids, the head slides down, a z or two, a jolt awake, a look both ways, and again. The amber stays. |
+| Stopping | stopping | Two upright bars, pulsing. |
+| Failing | failed | A flinch, a wince, the drop, one look back up. Red falls in from above. Recovers after 4.4 s. |
+
+Things that happen once are acts. They play over the state and leave it as it was, or leave idle behind.
+
+| Act | When | What the eyes do |
+| --- | --- | --- |
+| Wake | setup, the hello moment | A failed try, then wide open, a double blink, a look each way. |
+| Done | a turn completes | A crouch, a jump, and the eyes smile on the way up. |
+| Interrupted | you stopped it | Two upright bars, dead still, then back to you. Never red. |
+| Look down | "Inserted" | Leans over the edge of the notch and looks down at what it just placed. Free for anything else that lands on the Mac. |
+| Allowed, Not now, New direction, Found it | not sent by the app yet | Two nods; a small shake; a double-take; one bright wide moment. |
 
 Rules:
 
@@ -68,7 +83,9 @@ Rules:
 - Lids close faster than they open. Expression changes hide behind a blink.
 - Listening and failing are truthful on the first frame: no blink, no waiting.
 - Every state change gets a small acknowledging pop.
-- Reduce Motion keeps every state readable with no bounce, no blinks and no gestures.
+- An act plays once, where it can be seen. Eyes that appear after a turn has finished do not celebrate it again.
+- The host can light a calm state: a warning beside finished work is amber eyes at rest, not an invented state.
+- Reduce Motion keeps every state readable with no bounce, no blinks, no gestures and no acts; the light does not travel.
 
 ## 5. The island
 
@@ -76,7 +93,7 @@ It follows [the notch contract](../docs/NOTCH_PANEL.md); this section only says 
 
 - **Rest:** the bare notch. No mark, no shoulders.
 - **Live:** two 24 pt shoulders. Left: the eyes. Right: one fact (real input level, playback, or the current tool).
-- **Cue:** equal shoulders, 84–148 pt each. Left: eyes only. Right: a short status and one icon at the outer edge. The eyes take the signal colour (amber: request or warning; red: failure). More context is available on hover, to VoiceOver, and in the conversation.
+- **Cue:** equal shoulders, 84–148 pt each. Left: eyes only. Right: a short status and one icon at the outer edge. The eyes carry the signal as light (amber: request or warning; red: failure). More context is available on hover, to VoiceOver, and in the conversation.
 - **Expanded** (150 ms hover dwell, 220 ms exit grace): the conversation and a growing native composer.
 
 The [event burst gallery](notch/#event-bursts) compares every cue, including the destination app icon and down-arrow fallback for “Inserted.”
@@ -102,24 +119,24 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | --- | --- | --- | --- | --- |
 | New conversation | idle | bare | greeting, composer | mark, greeting, empty draft |
 | Rest | idle | bare | the conversation so far, composer | the conversation so far |
-| Mic opening | loading | eyes + spinner | composer in voice mode | composer in voice mode |
+| Mic opening | mic opening | eyes + spinner | composer in voice mode | composer in voice mode |
 | Listening | listening | eyes + input level | live words in the composer | live words in the composer |
 | Sending | loading | eyes + spinner | the request | request, "Working" |
 | Working | working | eyes + tool mark | the request | request, "Working · 3s" |
-| Using a tool | working + gesture | eyes + the tool's icon, live | request, current tool and target | request, the full list of steps |
+| Using a tool | working, the tool's gesture | eyes + the tool's icon, live | request, current tool and target | request, the full list of steps |
 | Speaking | speaking | eyes + playback level | answer under the request; the composer's button is Stop | "Worked · 12s", answer, actions shown |
-| Done | idle | bare | request, answer | answer; actions on hover |
-| Access request | asking | amber: "Access" + lock | Allow access to X? Not now / Always / **This chat** | the same card, inline |
-| Question | asking | amber: "Question" + question bubble | options, answer field with Send at its right, quiet Skip | the same card, inline |
-| New direction | working | eyes + tool mark | both messages, "Updating direction…" | follow-up with Sending / Delivered / Ingested |
-| Stopping | loading | eyes + spinner | "Stopping…"; the composer's button is Force Stop | primary button becomes Force Stop |
-| Interrupted | idle | neutral: "Interrupted" + stop square | partial answer | partial answer, labelled |
+| Done | idle, after the done act | bare | request, answer | answer; actions on hover |
+| Access request | access | amber: "Access" + lock | Allow access to X? Not now / Always / **This chat** | the same card, inline |
+| Question | question | amber: "Question" + question bubble | options, answer field with Send at its right, quiet Skip | the same card, inline |
+| New direction | working (the new-direction act in the study) | eyes + tool mark | both messages, "Updating direction…" | follow-up with Sending / Delivered / Ingested |
+| Stopping | stopping | eyes + spinner | "Stopping…"; the composer's button is Force Stop | primary button becomes Force Stop |
+| Interrupted | idle, after the interrupted act | neutral: "Interrupted" + stop square | partial answer | partial answer, labelled |
 | Request failed | failing | red: "Request failed" + error icon | request and error row | "Failed", cause, the right recovery |
 | Voice unavailable | failing | red: "Voice unavailable" + muted mic | cause | notice; typing still works |
 | Couldn't speak | failing | red: "Couldn’t speak" + muted speaker | answer kept | answer kept, small notice |
-| Text answer | idle | neutral: "Answer ready" + message bubble | request, answer | hidden |
-| Inserted | current activity | neutral: "Inserted" + app icon or down arrow | draft, destination, Copy | same draft card |
-| Unconfirmed insert | current activity | amber: "Check insertion" + warning | draft, verification note, Copy | same draft card |
+| Text answer | idle, after the done act | neutral: "Answer ready" + message bubble | request, answer | hidden |
+| Inserted | current activity, plus the look-down act | neutral: "Inserted" + app icon or down arrow | draft, destination, Copy | same draft card |
+| Unconfirmed insert | current activity, lit amber | amber: "Check insertion" + warning | draft, verification note, Copy | same draft card |
 | Failed insert | failing | red: "Couldn’t insert" + error icon | draft, failure status, Copy | same draft card |
 | Draft | idle | bare | draft in the notch composer; Send appears | Send appears with the first character |
 | Attachments | idle | bare | icon + name previews; visible × removes | same pills and draft owner; Send waits for input preparation |
@@ -129,7 +146,7 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 
 Rules that hold across the map:
 
-- **Requests.** Work pauses and the amber stays until you answer; it never times out into a yes. The narrowest grant ("This chat") is the solid button; "Always" is secondary; "Not now" is quiet text. Each choice explains itself on hover. An explicit decision becomes a one-line receipt while that execution remains current. Cancelled, expired or failed grants never show an approval receipt; question receipts do not retain answer contents.
+- **Requests.** Work pauses and the amber stays until you answer; it never times out into a yes. After 45 s unanswered the eyes doze beside it, still amber. The narrowest grant ("This chat") is the solid button; "Always" is secondary; "Not now" is quiet text. Each choice explains itself on hover. An explicit decision becomes a one-line receipt while that execution remains current. Cancelled, expired or failed grants never show an approval receipt; question receipts do not retain answer contents.
 - **One primary button in the composer.** Nothing with an empty draft; Send with a draft; Stop during work; Steer during work with a draft; Force Stop while stopping.
 - **Ordinary completion is silent.** A typed answer completed while the panel was hidden and an explicit text insertion have their own cues.
 - **Failure is one red signal** plus the cause in words, with the request and any partial answer kept. An interruption is not a failure and is never red.
@@ -204,4 +221,5 @@ Change eye behaviour in `engine.js` first, re-export the fixture, then port. The
 - **Type beyond the notch.** Apply the bundled typefaces when porting the panel and Settings.
 - **Voice light.** Parked; restore from the stash when colour is taken up again.
 - **Speaking level.** The app does not expose a playback level, so speaking eyes use the simulated voice. Listening uses the real input level.
+- **Acts the app cannot send yet.** Allowed, Not now, New direction and Found it exist in the rig and the studies, but the app has no event for them: a decision is only a text receipt, and steering and search results carry no signal to the notch. Asleep has no app phase either.
 - **Not verified on hardware.** The app changes are built and unit-tested; nobody has looked at them in the running, signed app.

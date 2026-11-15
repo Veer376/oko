@@ -1,7 +1,7 @@
 /* Notch and floating conversation panel. Shared glyph styles live in ../icons/. */
 :root { --voice: var(--ui); --voice-stretch: 100%; --voice-size: 13.5px; }
 main { display: flex; flex-direction: column; align-items: center; padding: 32px 16px 40px; min-width: 0; }
-.eyes { display: block; overflow: visible; fill: var(--ink); }
+.eyes { display: block; overflow: visible; color: var(--ink); }
 .camera { display: block; width: 6px; height: 6px; border-radius: 50%; background: #0d0d10; box-shadow: 0 0 0 1px #17171b; }
 .spin { display: inline-block; flex: none; width: 11px; height: 11px; border: 1.5px solid rgb(var(--ink-rgb) / 0.22); border-top-color: currentColor; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
@@ -64,9 +64,6 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
 button.island__mark:hover { background: var(--wash); }
 button.island__mark:active { transform: scale(0.9); }
 /* Amber calls for attention; red means the operation failed. */
-.island__mark .eyes { transition: fill 0.35s var(--out); }
-.island[data-tone="warn"] .island__mark .eyes { fill: var(--warn); }
-.island[data-tone="bad"] .island__mark .eyes { fill: var(--bad); }
 .island__glyph, .island__cue { position: absolute; right: 10px; top: 50%; translate: 0 -50%; }
 .island__cue { display: flex; align-items: center; gap: 7px; max-width: calc(100% - 16px); font-size: 12px; font-weight: 550; }
 .island__cue[hidden], .island[data-mode="cue"] .island__glyph { display: none; }

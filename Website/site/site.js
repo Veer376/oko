@@ -28,7 +28,7 @@ function shape(name, slow = false) {
 const fit = () => notch.style.setProperty('--open-h', `${BAND + body.offsetHeight}px`);
 new ResizeObserver(fit).observe(body);
 function open(...parts) { body.replaceChildren(...parts.filter(Boolean)); shape('open'); fit(); }
-function rest() { asking = false; delete notch.dataset.tone; if (phase === 'page') shape('rest'); }
+function rest() { asking = false; if (phase === 'page') shape('rest'); }
 
 // --- opening: the hello moment, then the black draws up into the notch --------
 let stopHello = () => {}, leave = 0;
@@ -106,8 +106,8 @@ new IntersectionObserver(([entry]) => {
 // --- the eyes watch the pointer ----------------------------------------------
 addEventListener('pointermove', (event) => {
   if (event.pointerType === 'touch') return;
-  const box = face.getBoundingClientRect(), reach = 0.9 - 0.6 * clamp(mark.m, 0, 1); // as the name, they stay clear of the k
-  eyes.setPointer(clamp((event.clientX - innerWidth / 2) / (innerWidth / 2), -1, 1) * reach,
+  const box = face.getBoundingClientRect();
+  eyes.setPointer(clamp((event.clientX - innerWidth / 2) / (innerWidth / 2), -1, 1) * 0.9,
     clamp((event.clientY - (box.top + box.height / 2)) / (innerHeight * 0.6), -1, 1));
 }, { passive: true });
 root.addEventListener('pointerleave', () => eyes.clearPointer());
@@ -180,6 +180,8 @@ const actions = (...list) => {
   for (const [label, run, primary] of list) { const b = el('button', primary ? 'is-primary' : '', label); b.type = 'button'; b.addEventListener('click', run); row.append(b); }
   return row;
 };
+/// The tool in hand picks how the eyes work.
+const work = (tool) => { eyes.setTool(tool); eyes.setState('working'); };
 /// The person speaks: the eyes listen while the words arrive.
 async function hear(words, t) {
   eyes.setState('listening');
@@ -213,10 +215,10 @@ const DEMOS = {
       sel.classList.add('is-selected');
       await wait(900, t);
       const say = await hear('What does this mean?', t);
-      eyes.setState('working'); eyes.play('sweep');
+      work('read');
       open(say, status('Reading · Lease agreement.pdf'));
       await wait(1900, t);
-      eyes.setState('idle');
+      eyes.act('done');
       open(say, answer('If someone makes a claim because of how you used the flat, you pay for it, not the landlord. Unless the landlord was careless.'));
     },
   },
@@ -226,10 +228,10 @@ const DEMOS = {
       await wait(800, t);
       const say = await hear('Make this friendlier.', t);
       const write = async (text, done) => {
-        eyes.setState('working'); eyes.play('type');
+        work('write');
         open(say, status('Writing · Mail'));
         await rewrite(text, t);
-        eyes.setState('idle');
+        eyes.setState('idle'); eyes.act('lookDown'); // down at what it just placed in your draft
         offer(done, text);
       };
       const offer = (done, text) => open(say, answer(done), actions(
@@ -250,16 +252,15 @@ const DEMOS = {
     async run(t) {
       await wait(800, t);
       const say = await hear('Put the screenshots in a folder called Launch.', t);
-      eyes.setState('asking'); notch.dataset.tone = 'warn'; // amber: it needs you
+      eyes.setState('access'); // amber light: it needs you
       const choice = await new Promise((decide) => {
         t.dismiss = () => decide(false);
         open(say, answer(`Let ${displayName} control Finder?`), actions(['Not now', () => decide(false)], ['This chat', () => decide(true), true]));
       });
       delete t.dismiss;
       if (t.cancelled) throw CANCEL;
-      delete notch.dataset.tone;
-      if (!choice) { eyes.setState('idle'); open(say, answer('Okay. Nothing was changed.')); return; }
-      eyes.setState('working'); eyes.play('dive');
+      if (!choice) { eyes.setState('idle'); eyes.act('denied'); open(say, answer('Okay. Nothing was changed.')); return; }
+      work('point'); eyes.act('approved');
       open(say, status('Working · Finder'));
       delete folder.dataset.hidden;
       await wait(520, t);
@@ -283,7 +284,7 @@ const DEMOS = {
         file.style.transition = ''; file.style.translate = '';
       });
       await wait(650, t);
-      eyes.setState('idle');
+      eyes.act('done');
       open(say, answer('Done. 4 screenshots are in Launch.'));
     },
   },
@@ -324,7 +325,7 @@ const lines = new IntersectionObserver((entries) => {
     if (!entry.isIntersecting) continue;
     entry.target.dataset.seen = '';
     lines.unobserve(entry.target);
-    if (phase === 'page' && !playing) eyes.idleGesture();
+    if (phase === 'page' && !playing) eyes.playBit('focus');
   }
 }, { threshold: 0.9, rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('.plain__lines li').forEach((item) => lines.observe(item));

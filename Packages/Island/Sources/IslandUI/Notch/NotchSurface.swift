@@ -121,7 +121,8 @@ struct CompactLeadingWing: View {
         .animation(motion.activity != nil ? nil : CompactWingMotion.text(isAttention: motion.expanded, reduceMotion: reduceMotion), value: motion.expanded)
         .font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
         .frame(width: motion.shoulderWidth, alignment: .leading)
-        .clipped().contentShape(Rectangle())
+        // Eye motion can cross the mark's layout box. The notch shell clips the reveal.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(motion.activity?.kind == .voiceSetup ? motion.title : "Open conversation")
         .accessibilityHidden(!motion.expanded || motion.cue != nil)

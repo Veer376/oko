@@ -3,59 +3,112 @@ import Foundation
 // The eye rig: the product's mark and its state interface.
 //
 // This is a line-for-line port of Design/eyes/engine.js, which is where the
-// motion was designed and reviewed. The two are kept identical on purpose:
+// motion is designed and reviewed. The two are kept identical on purpose:
 // SignatureEyesParityTests replays frames exported from the JavaScript rig and
 // fails if this file drifts. Change the behaviour there first, then here.
 //
+// At notch size one eye is about 7 x 14 pt, so an eye changes shape class
+// instead of only its lid: pill, round, slit, dot, arc, chevron. Each eye is a
+// thick curve (a spine with round ends), so every shape morphs into every other.
+//
 // Layering per simulated step (1/120 s, seeded, replayable):
-//   state pose -> behaviour offsets -> springs -> contour -> lids -> projection
-// A state never writes geometry directly; it only moves spring targets, so any
-// interruption continues from the current pose instead of popping.
+//   state pose -> act or gesture override -> offsets -> springs -> projection
+// A state never writes geometry directly; it moves spring targets, so any
+// interruption continues from the current pose.
 
 public enum SignatureEyeState: String, CaseIterable, Sendable {
-    case idle, loading, working, listening, speaking, asking, failing
+    case idle, sleep, perk, listening, transcribing, loading, working, speaking, access, question, stopping, drowsy, failing
 }
 
-/// Short breaks from reading while working. The running tool picks one.
+/// What the hands are doing while working. The running tool picks one; with no tool it thinks.
 public enum SignatureEyeGesture: String, CaseIterable, Sendable {
-    case read, turn, sweep, think, doubleTake, type, compare, dive, crunch
+    case think, read, search, type, point, write, run, compare
 }
 
-/// Under about 20 points the eyes are drawn heavier, with calmer lids and no smear.
+/// Things that happen once: an outcome or an acknowledgement, played over the current state.
+public enum SignatureEyeAct: String, CaseIterable, Sendable {
+    case wake, done, interrupted, approved, denied, lookDown, steer, found
+}
+
+/// The two signals. Amber means the user is needed, red means a real failure.
+public enum SignatureEyeSignal: String, CaseIterable, Sendable { case attention, failure }
+
+/// Under about 20 points the eyes are drawn heavier, with flatter lids.
 public enum SignatureEyeOptical: Sendable { case display, micro }
 
-public enum SignatureListening: String, Sendable { case auto, still, ear }
-
 public struct SignatureEyeGeometry: Equatable, Sendable {
-    public var ratio, gap, tilt, brow, slant, round: Double
+    public var ratio, gap, tilt, slant: Double
     public init(ratio: Double = IslandDesignTokens.eyeRatio, gap: Double = IslandDesignTokens.eyeGap,
-                tilt: Double = IslandDesignTokens.eyeTilt, brow: Double = IslandDesignTokens.eyeBrow,
-                slant: Double = IslandDesignTokens.eyeSlant, round: Double = IslandDesignTokens.eyeRound) {
-        self.ratio = ratio; self.gap = gap; self.tilt = tilt; self.brow = brow; self.slant = slant; self.round = round
+                tilt: Double = IslandDesignTokens.eyeTilt, slant: Double = IslandDesignTokens.eyeSlant) {
+        self.ratio = ratio; self.gap = gap; self.tilt = tilt; self.slant = slant
     }
 }
 
 public struct SignatureEyePoint: Equatable, Sendable { public var x, y: Double }
 
-/// One drawn instant, in rig units: a resting eye is 100 units tall and the
-/// pair is centred on the origin. An empty outline means that eye is hidden.
-public struct SignatureEyeFrame: Sendable {
-    public var outlines: [[SignatureEyePoint]] = [[], []]
-    public var alpha: [Double] = [1, 1]
-    var centres: [SignatureEyePoint?] = [nil, nil]
+/// One closed piece of an eye's outline. A round loop is drawn as a curve
+/// through the midpoints of its points; the others are straight polygons.
+public struct SignatureEyeLoop: Equatable, Sendable {
+    public var points: [SignatureEyePoint]
+    public var round: Bool
 }
+
+/// One eye of a drawn instant: fill every loop with the nonzero rule, at
+/// `alpha`, seen through `window` (the lid's clip) when there is one.
+public struct SignatureEyeShape: Equatable, Sendable {
+    public var loops: [SignatureEyeLoop]
+    public var alpha: Double
+    public var window: [SignatureEyePoint]?
+}
+
+/// A small mark that is not an eye: the z of a doze, as an open stroke.
+public struct SignatureEyeMark: Equatable, Sendable {
+    public var points: [SignatureEyePoint]
+    public var width, alpha: Double
+}
+
+/// One drawn instant, in rig units: a resting eye is 100 units tall and the
+/// pair is centred on the origin. A nil eye is hidden.
+public struct SignatureEyeFrame: Sendable {
+    public var eyes: [SignatureEyeShape?] = [nil, nil]
+    public var marks: [SignatureEyeMark] = []
+}
+
+/// One stop of the signal light's gradient: `at` runs 0...1 down the light's
+/// axis; the colour is 0...255 per channel.
+public struct SignatureEyeLightStop: Equatable, Sendable { public var at, red, green, blue: Double }
 
 private let step120 = 1.0 / 120
 private let unit = 100.0
-private let orbitMove = 0.56, orbitDwell = 0.24
+private let tau = 2 * Double.pi
+/// The geometry the shapes are written for (Design/tokens.json, signature.eye).
+private enum Rest { static let ratio = 0.43, gap = 0.92, tilt = 3.0 }
 
 private func clamp(_ v: Double, _ lo: Double, _ hi: Double) -> Double { min(hi, max(lo, v)) }
 private func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
 private func easeInOut(_ u: Double) -> Double { u < 0.5 ? 4 * u * u * u : 1 - pow(-2 * u + 2, 3) / 2 }
 private func smooth(_ value: Double) -> Double { let u = clamp(value, 0, 1); return u * u * (3 - 2 * u) }
 /// Envelope that rises over `edge` seconds after `from` and falls before `to`.
-private func window(_ s: Double, _ from: Double, _ to: Double, _ edge: Double = 0.16) -> Double {
+private func span(_ s: Double, _ from: Double, _ to: Double, _ edge: Double = 0.12) -> Double {
     smooth((s - from) / edge) * (1 - smooth((s - (to - edge)) / edge))
+}
+
+// Signal colour is light behind the eyes, not paint on them: one slow field of
+// colour fixed to the notch and seen through both eyes, so an eye that moves,
+// hops or looks down passes through it. Each signal stays inside one hue family.
+private typealias RGB = (Double, Double, Double)
+private func blend(_ a: RGB, _ b: RGB, _ t: Double) -> RGB { (lerp(a.0, b.0, t), lerp(a.1, b.1, t), lerp(a.2, b.2, t)) }
+private let ink: RGB = (244, 243, 238)
+private enum Light {
+    static let top = -1.3 * unit, bottom = 1.3 * unit, band = 0.9 * unit, lean = 16 * Double.pi / 180, reach = 0.8 * unit
+}
+/// `colors` repeat down the field one band apart. `drift` is bands per second, negative rises.
+private struct Tone { let colors: [RGB], drift: Double, rises: Bool }
+private func palette(_ signal: SignatureEyeSignal) -> Tone {
+    switch signal {
+    case .attention: Tone(colors: [(255, 224, 143), (245, 176, 76), (255, 139, 74), (245, 176, 76)], drift: -0.4, rises: true)
+    case .failure: Tone(colors: [(255, 164, 140), (255, 90, 98), (238, 68, 104), (255, 90, 98)], drift: 0.22, rises: false)
+    }
 }
 
 private struct Seeded {
@@ -80,18 +133,16 @@ private final class Spring {
 }
 
 /// Phrases, pauses and stressed syllables. With no real level it simulates a
-/// voice (as the website does); `external` feeds it a real capture or playback
-/// level instead, and the same events are derived from that.
+/// voice; given one (capture or playback, 0...1) the same events come from that.
 private struct Voice {
-    struct Out { var env = 0.0, syllable = false, stressed = false, phraseEnd = false, phraseStart = false }
-    var clock = 0.0, env = 0.0, speaking = false, until = 0.22, nextSyllable = 0.0, attackUntil = 0.0, peak = 0.0
-    var external: Double?
-    private var silence = 0.0, previous = 0.0
-    mutating func reset() { let level = external; self = Voice(); external = level }
-    mutating func step(_ dt: Double, _ rng: inout Seeded) -> Out {
+    struct Out { var env = 0.0, speaking = false, syllable = false, stressed = false, phraseEnd = false, phraseStart = false }
+    var clock = 0.0, env = 0.0, speaking = false, until = 0.25, nextSyllable = 0.0, attackUntil = 0.0, peak = 0.0
+    var silence = 0.0, previous = 0.0
+    mutating func reset() { self = Voice() }
+    mutating func step(_ dt: Double, level: Double?, _ rng: inout Seeded) -> Out {
         var out = Out()
         clock += dt
-        if let level = external {
+        if let level {
             silence = level > (speaking ? 0.05 : 0.12) ? 0 : silence + dt
             if !speaking && silence == 0 { speaking = true; out.phraseStart = true }
             else if speaking && silence > 0.35 { speaking = false; out.phraseEnd = true }
@@ -100,50 +151,29 @@ private struct Voice {
             }
             previous = level
             env += (level - env) * (1 - exp(-dt / (level > env ? 0.022 : 0.11)))
-            out.env = env
+            out.env = env; out.speaking = speaking
             return out
         }
         if clock >= until {
             speaking.toggle()
-            if speaking { until = clock + 1.3 + rng.next() * (3.4 - 1.3); nextSyllable = clock; out.phraseStart = true }
-            else { until = clock + 0.42 + rng.next() * (0.95 - 0.42); out.phraseEnd = true }
+            if speaking { until = clock + 1.3 + rng.next() * (3.2 - 1.3); nextSyllable = clock; out.phraseStart = true }
+            else { until = clock + 0.45 + rng.next() * (0.95 - 0.45); out.phraseEnd = true }
         }
         if speaking && clock >= nextSyllable {
             out.syllable = true
-            out.stressed = rng.next() < 0.22
-            peak = out.stressed ? 1 : 0.45 + rng.next() * (0.8 - 0.45)
-            attackUntil = clock + 0.04
-            nextSyllable = clock + 0.14 + rng.next() * (0.26 - 0.14)
+            out.stressed = rng.next() < 0.24
+            peak = out.stressed ? 1 : 0.5 + rng.next() * (0.82 - 0.5)
+            attackUntil = clock + 0.045
+            nextSyllable = clock + 0.15 + rng.next() * (0.27 - 0.15)
         }
         let target = clock < attackUntil ? peak : 0
         env += (target - env) * (1 - exp(-dt / (target > env ? 0.022 : 0.11)))
-        out.env = env
+        out.env = env; out.speaking = speaking
         return out
     }
 }
 
 private typealias Pt = SignatureEyePoint
-
-/// Clockwise loop that starts at the top centre. Sampled points (not a rounded
-/// rectangle) so lids, foreshortening and motion smear can reshape the outline.
-private func contour(_ w: Double, _ h: Double, _ radius: Double) -> [Pt] {
-    let hw = w / 2, hh = h / 2
-    let r = max(0.01, min(radius, hw, hh))
-    let corners: [(Double, Double, Double)] = [(hw - r, -hh + r, -90), (hw - r, hh - r, 0), (-hw + r, hh - r, 90), (-hw + r, -hh + r, 180)]
-    var pts: [Pt] = []
-    for c in 0..<4 {
-        let (cx, cy, a0) = corners[c]
-        for i in 0...10 {
-            let a = (a0 + 9 * Double(i)) * .pi / 180
-            pts.append(Pt(x: cx + r * cos(a), y: cy + r * sin(a)))
-        }
-        let (nx, ny, na) = corners[(c + 1) % 4]
-        let from = pts[pts.count - 1]
-        let to = Pt(x: nx + r * cos(na * .pi / 180), y: ny + r * sin(na * .pi / 180))
-        for j in 1..<6 { pts.append(Pt(x: lerp(from.x, to.x, Double(j) / 6), y: lerp(from.y, to.y, Double(j) / 6))) }
-    }
-    return pts
-}
 
 /// Keep the part of a convex loop where f(p) >= 0.
 private func clip(_ poly: [Pt], _ f: (Pt) -> Double) -> [Pt] {
@@ -156,105 +186,113 @@ private func clip(_ poly: [Pt], _ f: (Pt) -> Double) -> [Pt] {
     return out
 }
 
-/// Grow a convex clockwise loop by rho with round joins. Cutting an inset
-/// outline and growing it back gives a lid the same soft corner as the rest of
-/// the eye, instead of the hard edge a clip shape would leave.
-private func inflate(_ poly: [Pt], _ rho: Double) -> [Pt] {
-    let loop = poly.indices.compactMap { i -> Pt? in
-        let p = poly[i], q = poly[(i + poly.count - 1) % poly.count]
-        return hypot(p.x - q.x, p.y - q.y) > 1e-3 ? p : nil
-    }
-    let n = loop.count
-    if n < 3 { return poly }
-    let angles = (0..<n).map { i -> Double in let p = loop[i], q = loop[(i + 1) % n]; return atan2(-(q.x - p.x), q.y - p.y) }
-    var out: [Pt] = []
-    for i in 0..<n {
-        let from = angles[(i + n - 1) % n]
-        var turn = angles[i] - from
-        while turn > .pi { turn -= 2 * .pi }
-        while turn < -.pi { turn += 2 * .pi }
-        turn = max(0, turn)
-        let steps = turn < 0.03 ? 0 : Int((turn / 0.2).rounded(.up))
-        for k in 0...steps {
-            let a = steps > 0 ? from + (turn * Double(k)) / Double(steps) : from + turn / 2
-            out.append(Pt(x: loop[i].x + rho * cos(a), y: loop[i].y + rho * sin(a)))
-        }
-    }
-    return out
+// One eye. `rot`, `bend` and `dx` are mirrored between the two eyes:
+// rot > 0 leans the top outward, bend > 0 points a tall eye's corner at the
+// centre (or lifts a wide eye into an arch), dx > 0 moves outward.
+private struct Pose {
+    var h = 1.0, w = Rest.ratio, rot = Rest.tilt, bend = 0.0, kink = 0.0, lid = 0.0, slant = 0.0, dx = 0.0, dy = 0.0
 }
 
-private struct Pose {
-    var tilt = 1.0, brow = 1.0, lid = 0.0, slant = 1.0, h = 1.0, w = 1.0, fy = 0.0, dim = 1.0
-    var round: Double?
-    var dot = false
+/// The expressions. Each one is a different silhouette at 14 pt, not a
+/// different lid on the same pill.
+private enum Expression {
+    static let neutral = Pose()
+    static let wide = Pose(h: 1.16, w: 0.5, rot: 1)                              // alert, taking it in
+    static let round = Pose(h: 0.76, w: 0.76, rot: 0)                            // open, receiving
+    static let dot = Pose(h: 0.34, w: 0.34, rot: 0)                              // not a face right now: busy
+    static let slit = Pose(h: 0.3, w: 0.58, rot: 0)                              // narrowed to the line being read
+    static let closed = Pose(h: 0.09, w: 0.54, rot: 0)
+    static let happy = Pose(h: 0.2, w: 0.68, rot: 0, bend: 0.44)                 // arches
+    static let wince = Pose(h: 0.76, w: 0.2, rot: 0, bend: 0.44, kink: 1)        // > <
+    static let sad = Pose(h: 0.84, rot: -14, lid: 0.2, slant: -0.6, dy: 0.1)     // tops fall inward
+    static let fierce = Pose(h: 0.96, rot: 8, lid: 0.3, slant: 1)                // the signature frown, as a visit
+    static let pause = Pose(h: 0.94, w: 0.36, rot: 0)                            // two upright bars: stopped
+    static let startled = Pose(h: 1.22, w: 0.52, rot: 0)
 }
+private func pair(_ pose: Pose) -> [Pose?] { [pose, pose] }
 
 private final class EyeSprings {
-    let h = Spring(1, 20, 0.55), w = Spring(1, 20, 0.55), lid = Spring(0, 14, 1), slant = Spring(1, 10, 0.9)
-    let tilt = Spring(1, 9, 0.7), open = Spring(1, 24, 1), dy = Spring(0, 14, 0.7), round: Spring
-    init(round value: Double) { round = Spring(value, 14, 1) }
-    var all: [Spring] { [h, w, lid, slant, tilt, open, dy, round] }
+    let h = Spring(1, 21, 0.55), w: Spring, rot: Spring, bend = Spring(0, 19, 0.7), kink = Spring(0, 19, 1)
+    let lid = Spring(0, 14, 1), slant = Spring(0, 10, 0.9), dx = Spring(0, 16, 0.65), dy = Spring(0, 16, 0.65), open = Spring(1, 24, 1)
+    init(_ geometry: SignatureEyeGeometry) { w = Spring(geometry.ratio, 21, 0.55); rot = Spring(geometry.tilt, 12, 0.7) }
+    var all: [Spring] { [h, w, rot, bend, kink, lid, slant, dx, dy, open] }
 }
 
 private struct Offsets {
-    struct Eye { var h = 0.0, w = 0.0, lid = 0.0, dy = 0.0, alpha = 0.0 }
-    var h = 0.0, w = 0.0, lid = 0.0, tilt = 0.0, round = 0.0, fy = 0.0, fr = 0.0, fs = 0.0
+    struct Eye { var h = 0.0, w = 0.0, rot = 0.0, bend = 0.0, lid = 0.0, dx = 0.0, dy = 0.0, alpha = 0.0 }
+    var h = 0.0, w = 0.0, rot = 0.0, lid = 0.0, slant = 0.0, px = 0.0, py = 0.0, roll = 0.0, scale = 0.0, gap = 0.0, dim = 0.0
     var eye = [Eye(), Eye()]
 }
 
-private final class Work {
-    let name: SignatureEyeGesture, start: Double
+/// What a gesture, an act or an idle bit remembers while it plays.
+private final class Beat {
+    let start: Double
     var done = Set<String>()
-    var i = 0, line = 0, every = 3
-    var next = 0.0, check = 0.0, until = 0.0, dir = 0.0
-    init(name: SignatureEyeGesture, start: Double) { self.name = name; self.start = start }
+    var dir = 0.0, side = 0.0, flip = 0.0, next = 0.0, from = 0.0, ping = 0.0, until = 0.0
+    var i = 0, line = 0, count = 0
+    var phase = "aim", aimed = false
+    var index: Int?, lean: Double?
+    init(start: Double) { self.start = start }
     func once(_ key: String, _ body: () -> Void) { if done.insert(key).inserted { body() } }
+}
+
+private enum IdleBit: CaseIterable { case focus, doubt, around, stretch, tilt }
+
+private struct Doze {
+    enum Phase { case heavy, going, gone, jolt }
+    var phase = Phase.heavy, from = 0.0, wait = 1300.0, side = 0.0
+    var done = Set<String>()
+    mutating func once(_ key: String, _ body: () -> Void) { if done.insert(key).inserted { body() } }
 }
 
 public final class SignatureEyesEngine {
     public var geometry: SignatureEyeGeometry
-    public var listeningVariant = SignatureListening.auto
+    /// How far a glance may travel; the wordmark keeps its eyes clear of the k.
+    public var reach = 1.0
+    /// Rest plays a small bit every several seconds.
+    public var idleBits = true
     /// 0.25 for slow-motion review.
     public var rate = 1.0
-    /// A failure recovers to idle on its own after four seconds.
+    /// A failure recovers to idle on its own.
     public var autoRecover = true
     public var onState: ((SignatureEyeState) -> Void)?
-    public var onGesture: ((SignatureEyeGesture?) -> Void)?
+    public var onAct: ((SignatureEyeAct?) -> Void)?
     public private(set) var state = SignatureEyeState.idle
     public private(set) var reduced = false
-    /// The listening variant in use; `auto` resolves each time listening begins.
-    public private(set) var listening = SignatureListening.still
-    /// How far idle lids lower, and how often. 1 is the designed amount.
-    public var idleLid = (depth: 1.0, pace: 1.0)
+    public private(set) var tool: SignatureEyeGesture?
+    public private(set) var signal: SignatureEyeSignal?
+    /// The act playing over the state, if any.
+    public var act: SignatureEyeAct? { playing?.name }
     /// Simulated milliseconds.
     public private(set) var t = 0.0
 
     private var rng: Seeded
     private var voice = Voice()
-    private var behavior: SignatureEyeState?
-    private var heldPose = Pose()
-    private var pending: SignatureEyeState?
-    private var epoch = 0
+    private var level: Double?
+    private var epoch = 0, entries = 0
     private var queue: [(at: Double, epoch: Int?, run: (SignatureEyesEngine) -> Void)] = []
-    private let gx = Spring(0, 24, 0.8), gy = Spring(0, 24, 0.8), fx = Spring(0, 16, 0.6), fy = Spring(0, 16, 0.6)
-    private let fr = Spring(0, 9, 0.8), fs = Spring(1, 18, 0.5), dim = Spring(1, 7, 1), orbit = Spring(0, 12, 1)
-    private let yaw = Spring(0, 11, 0.85), dive = Spring(0, 14, 0.75)
-    private var global: [Spring] { [gx, gy, fx, fy, fr, fs, dim, orbit, yaw, dive] }
+    private let gx = Spring(0, 24, 0.8), gy = Spring(0, 24, 0.8), px = Spring(0, 16, 0.58), py = Spring(0, 16, 0.58)
+    private let roll = Spring(0, 11, 0.7), scale = Spring(1, 18, 0.5), gap = Spring(1, 14, 0.8), dim = Spring(1, 7, 1)
+    private let orbit = Spring(0, 12, 1), yaw = Spring(0, 11, 0.85), dive = Spring(0, 14, 0.75)
+    private var global: [Spring] { [gx, gy, px, py, roll, scale, gap, dim, orbit, yaw, dive] }
     private var eye: [EyeSprings]
     private var openTarget = [1.0, 1.0], openRate = [46.0, 24.0] // lids close faster than they open
     private var add = Offsets()
+    /// Offsets that skip the springs: fast periodic motion (keys, syllables, a shake) that a spring would smear.
+    private var raw = Offsets()
     private var override: [Pose?] = [nil, nil]
     private var pointer = (x: 0.0, y: 0.0, at: -1e9, active: false)
-    private var theta = 0.0, shake = 0.0, lean = 0.0, lag = 0.0
+    private var theta = 0.0, lean = 0.0, lag = 0.0
     private var shakeAt: Double?
-    private var last: [Pt?] = [nil, nil]
-    private var vel = [Pt(x: 0, y: 0), Pt(x: 0, y: 0)]
-    private var nextBlink = 0.0, nextGaze = 0.0, nextLid = 0.0, lidUntil = 0.0, lidSide = 0.0, glanceLid = 0.0, nextNudge = 0.0, glanceUntil = 0.0
-    private var orb = (moving: false, u: 0.0, until: 0.0)
-    private var work: Work?
-    private var request: SignatureEyeGesture?
-    private var bag: [SignatureEyeGesture] = []
-    private var lastGesture: SignatureEyeGesture?
+    private var alerting = false
+    private var zs: [Double] = []
+    private var nextBlink = 0.0, nextGaze = 0.0, nextBit = 0.0, from = 0.0, cycle = 0.0, flip = 0.0, side = 0.0, orbFrom = 0.0
+    private var down = false
+    private var doze = Doze()
+    private var work: (name: SignatureEyeGesture, beat: Beat)?
+    private var playing: (name: SignatureEyeAct, beat: Beat)?
+    private var bit: (name: IdleBit, beat: Beat)?
+    private var field = (phase: 0.0, levels: [Spring(0, 8, 1), Spring(0, 8, 1)])
     private var frames: [SignatureEyeFrame] = [SignatureEyeFrame(), SignatureEyeFrame()]
     private var clock: TimeInterval?
     private var carry = 0.0
@@ -262,38 +300,45 @@ public final class SignatureEyesEngine {
     public init(seed: UInt32 = 7, geometry: SignatureEyeGeometry = SignatureEyeGeometry()) {
         self.geometry = geometry
         rng = Seeded(a: seed)
-        eye = [EyeSprings(round: geometry.round), EyeSprings(round: geometry.round)]
+        eye = [EyeSprings(geometry), EyeSprings(geometry)]
         apply(.idle, silent: true)
-        frames = [build(.display), build(.micro)] // drawable before the first step, without counting as travel
+        render() // drawable before the first step
     }
 
     // MARK: Public surface
 
     public func setState(_ name: SignatureEyeState) {
-        if name == state && name != .failing { return } // a failure can be struck again
-        // States that must be truthful on the first frame never wait for a gate.
-        let urgent = name == .listening || name == .failing || reduced
-        if let current = behavior, current == .loading, orb.moving, !urgent { pending = name; announce(name); return }
+        if name == state && name != .failing && playing == nil { return } // a failure can be struck again
         enter(name)
     }
 
-    /// Feed a real capture or playback level (0...1); nil returns to the simulated voice.
-    public func setLevel(_ level: Double?) { voice.external = level.map { clamp($0, 0, 1) } }
-    public func setPointer(x: Double, y: Double) { pointer = (clamp(x, -1, 1), clamp(y, -1, 1), t, true) }
-    public func clearPointer() { pointer.active = false }
-    public func poke() { blink(hold: 70, depth: 0.22); fs.v -= 1.5 }
-    /// One idle lid gesture now: both lids (focus) or one (doubt). It leaves by itself and the eyes open whole again.
-    public func idleGesture() {
-        lidSide = chance(0.55) ? 0 : sign()
-        lidUntil = t + range(800, 1500)
-        nextLid = lidUntil + range(4200, 8200) / idleLid.pace
+    /// Play a one-shot act over the current state.
+    public func play(_ name: SignatureEyeAct) {
+        let then = Self.leaves(name)
+        if reduced { if let then { setState(then) }; return }
+        endAct(); settle()
+        if let then, then != state { // the act plays over the state it leaves behind
+            epoch += 1; exitBehavior(state); override = [nil, nil]; alerting = false
+            apply(then, silent: true)
+        }
+        let beat = Beat(start: t)
+        playing = (name, beat)
+        bit = nil
+        enterAct(name)
+        pop(0.45)
+        onAct?(name)
     }
 
-    /// Play one working gesture now (entering Working if needed).
-    public func play(_ gesture: SignatureEyeGesture) {
-        request = gesture
-        if state != .working { setState(.working) }
-    }
+    /// The running tool, or nil. Working picks its gesture from it.
+    public func setTool(_ name: SignatureEyeGesture?) { tool = name }
+    /// Light the eyes for something the state does not say itself: a warning
+    /// beside an otherwise calm state. It wins over the state's own signal.
+    public func setSignal(_ name: SignatureEyeSignal?) { signal = name }
+    /// A real 0...1 level from capture or playback, or nil to use the stand-in voice.
+    public func setLevel(_ level: Double?) { self.level = level.map { clamp($0, 0, 1) } }
+    public func setPointer(x: Double, y: Double) { pointer = (clamp(x, -1, 1), clamp(y, -1, 1), t, true) }
+    public func clearPointer() { pointer.active = false }
+    public func poke() { blink(hold: 70, depth: 0.22); scale.v -= 1.5 }
 
     public func setReducedMotion(_ flag: Bool) {
         reduced = flag
@@ -311,22 +356,22 @@ public final class SignatureEyesEngine {
         guard real > 0 else { return }
         carry += real * rate
         while carry >= step120 { step(step120); carry -= step120 }
-        render(max(real * rate, 1e-4))
+        render()
     }
 
     /// Deterministic review and tests: advance exact simulated time.
     public func advance(_ seconds: Double) {
         var left = seconds
-        while left > 1e-9 {
-            let slice = min(1.0 / 60, left)
-            var acc = slice
-            while acc > 1e-9 { step(min(step120, acc)); acc -= step120 }
-            render(slice)
-            left -= 1.0 / 60
-        }
+        while left > 1e-9 { step(min(step120, left)); left -= step120 }
+        render()
     }
 
     public func frame(_ optical: SignatureEyeOptical) -> SignatureEyeFrame { frames[optical == .display ? 0 : 1] }
+
+    /// The line the signal light runs along, in rig units.
+    public static let lightAxis: (from: SignatureEyePoint, to: SignatureEyePoint) = (
+        Pt(x: Light.top * sin(Light.lean), y: Light.top * cos(Light.lean)),
+        Pt(x: Light.bottom * sin(Light.lean), y: Light.bottom * cos(Light.lean)))
 
     // MARK: Helpers used by states
 
@@ -344,9 +389,9 @@ public final class SignatureEyesEngine {
     }
 
     private func look(_ x: Double, _ y: Double, _ mayBlink: Bool = true) {
-        let far = hypot(x - gx.target, y - gy.target) > 0.5
-        gx.target = x; gy.target = y
-        if mayBlink && far && chance(0.4) { blink(hold: 15) } // people blink across big saccades
+        let far = hypot(x * reach - gx.target, y * reach - gy.target) > 0.5
+        gx.target = x * reach; gy.target = y * reach
+        if mayBlink && far && chance(0.4) { blink(hold: 15) }
     }
 
     private func blink(hold: Double = 40, depth: Double = 0, slow: Bool = false) {
@@ -357,306 +402,459 @@ public final class SignatureEyesEngine {
         if slow { at(900 + hold, scoped: false) { $0.openRate = [46, 24] } }
     }
 
-    private func chooseListening() {
-        listening = listeningVariant == .auto ? (chance(0.5) ? .still : .ear) : listeningVariant
+    /// One z, drifting up from a doze.
+    private func z() { if !reduced { zs.append(t) } }
+    private func hop(_ k: Double) { if !reduced { py.v -= k } }
+    private func nod(_ k: Double) { if !reduced { py.v += k } }
+    private func pop(_ k: Double) { if !reduced { scale.v += k } }
+
+    /// The jump that asks for you: up, wide and round for a moment.
+    private func alert() {
+        if reduced { return }
+        alerting = true; override = pair(Expression.round); hop(1.7); pop(0.9); look(0, 0, false)
+        at(300) { $0.alerting = false; $0.override = [nil, nil] }
     }
 
-    // MARK: Working gestures
-
-    private func gesture(_ name: SignatureEyeGesture) {
-        settleGesture()
-        let w = Work(name: name, start: t)
-        work = w
-        switch name {
-        case .read: w.i = 0; w.line = 0; w.every = 3; w.next = t + 200; w.check = 0; w.until = t + range(3400, 5400)
-        case .turn: w.dir = sign(); look(w.dir * 0.4, 0.06, false)
-        case .think: w.dir = sign(); look(w.dir * 0.55, -0.8)
-        default: break
-        }
-        onGesture?(name)
-    }
-
-    /// A gesture can be cut off anywhere: unwind the turn the short way round
-    /// and surface from a dive, on springs, instead of snapping home.
-    private func settleGesture() {
-        yaw.x = atan2(sin(yaw.x), cos(yaw.x))
-        yaw.target = 0
+    /// A gesture can be cut off anywhere: unwind a turn the short way and surface from a dive.
+    private func settle() {
+        yaw.x = atan2(sin(yaw.x), cos(yaw.x)); yaw.target = 0
         dive.target = 0
     }
 
-    /// Shuffled bag: every gesture appears before any repeats, never twice running.
-    private func nextGesture() -> SignatureEyeGesture {
-        if bag.isEmpty {
-            bag = SignatureEyeGesture.allCases.filter { $0 != .read }
-            var i = bag.count - 1
-            while i > 0 { let j = Int((rng.next() * Double(i + 1)).rounded(.down)); bag.swapAt(i, j); i -= 1 }
-            if bag.last == lastGesture { bag.reverse() }
+    /// The voice the eyes react to: the real level when the host has it.
+    private func hear(_ dt: Double) -> Voice.Out { voice.step(dt, level: level, &rng) }
+
+    private func playBit(_ name: IdleBit) { if state == .idle { bit = (name, Beat(start: t)) } }
+
+    // MARK: Working gestures
+    // Each loops until the tool changes, and each has its own silhouette and its
+    // own path through space, so two tools never look alike.
+
+    private func gesture(_ name: SignatureEyeGesture) {
+        settle(); override = [nil, nil]
+        let w = Beat(start: t)
+        work = (name, w)
+        switch name {
+        case .think: w.dir = sign(); w.flip = t + range(2200, 3400)
+        case .read: w.i = 0; w.line = 0; w.next = t + 120
+        case .search: w.side = sign(); w.from = t; w.ping = range(0.3, 0.8)
+        case .type, .write: w.from = t
+        case .point: w.phase = "aim"; w.until = t; w.count = 0
+        case .run: w.from = t; w.dir = sign()
+        case .compare: break
         }
-        let next = bag.removeLast()
-        lastGesture = next
-        return next
     }
 
-    /// Each gesture is a pure function of its own elapsed seconds and returns
-    /// true when finished, so it can be replayed, slowed or interrupted mid-way.
-    private func tick(_ w: Work, _ s: Double) -> Bool {
-        switch w.name {
-        case .read: // Home: fixations along a line, a return sweep, a glance up at you.
-            let stops = [-0.58, -0.2, 0.18, 0.55]
-            if t < w.check { add.lid -= 0.12; add.h += 0.05 }
-            if t < w.next { return false }
-            if t >= w.until { return true } // only ever leaves on a fixation boundary
-            let y = 0.2 + Double(w.line % 2) * 0.1 + range(-0.02, 0.02)
+    private func tick(_ name: SignatureEyeGesture, _ w: Beat, _ s: Double) {
+        switch name {
+        case .think: // No tool: looking up and away, one eye smaller, changing its mind now and then.
+            let near = Pose(h: 1.04, w: 0.45, rot: 2), far = Pose(h: 0.78, w: 0.38, rot: 2)
+            override = w.dir > 0 ? [far, near] : [near, far]
+            look(w.dir * 0.62, -0.78, false)
+            add.roll += w.dir * 8 + 2 * sin((t / 1000) * (tau / 3.1))
+            add.py -= 0.05
+            if t >= w.flip { w.dir = -w.dir; w.flip = t + range(2200, 3400); blink(hold: 30); nod(0.5) }
+
+        case .read: // Slits that travel a line in fixations, snap back, and drop to the next line.
+            override = pair(Expression.slit)
+            add.py += -0.08 + 0.09 * Double(w.line % 3)
+            if t < w.next { return }
+            let stops = [-1, -0.36, 0.3, 1]
             if w.i < stops.count {
-                let x = stops[w.i] + range(-0.05, 0.05)
-                look(x, y, false)
-                fy.v += 0.22 // each fixation lands with a small nod
-                w.next = t + range(190, 340); w.i += 1
-            } else if (w.line + 1) % w.every == 0 {
-                w.line += 1; w.i = 0; w.every = 3 + Int((rng.next() * 3).rounded(.down))
-                look(0, -0.05); w.check = t + range(480, 720); w.next = w.check
+                look(stops[w.i] + range(-0.05, 0.05), 0, false)
+                w.next = t + range(170, 250); w.i += 1
             } else {
-                w.line += 1; w.i = 1
-                look(stops[0], y, false)
-                if chance(0.4) { blink(hold: 20) } // blink hides the return sweep
-                w.next = t + range(260, 380)
+                w.i = 1; w.line += 1
+                look(stops[0], 0, false); blink(hold: 12) // the blink hides the return sweep
+                w.next = t + range(260, 340)
             }
-            return false
 
-        case .turn: // Looks round the back of the problem: off one edge, back from the other.
-            let wind = 0.2, spin = 1.15
-            if s < wind + spin { // wind up against the turn, then go all the way round
-                yaw.x = w.dir * (s < wind ? -0.22 * sin((s / wind) * (.pi / 2)) : lerp(-0.22, 2 * .pi, (1 - cos(((s - wind) / spin) * .pi)) / 2))
+        case .search: // One eye shut, the other wide: a lens passed slowly over the ground.
+            let lens = Pose(h: 0.9, w: 0.9, rot: 0), shut = Pose(h: 0.1, w: 0.5, rot: 0, dy: 0.04)
+            override = w.side > 0 ? [shut, lens] : [lens, shut]
+            let u = (t - w.from) / 1500
+            look(w.side * lerp(-0.95, 0.95, easeInOut(clamp(u, 0, 1))), 0.1, false)
+            add.roll += w.side * 5
+            if u > w.ping { w.once("ping") { pop(0.7) } } // something caught its eye
+            if u >= 1.12 { w.side = -w.side; w.from = t; w.ping = range(0.3, 0.8); w.done = []; blink(hold: 10) }
+
+        case .type: // The eyes become the prompt: a chevron and a cursor.
+            let c = (t - w.from) / 1000, typing = c < 1.05
+            override = [Pose(h: 0.62, w: 0.19, rot: 0, bend: 0.72, kink: 1), Pose(h: 0.17, w: 0.5, rot: 0, dy: 0.3)]
+            look(0, 0, false)
+            if typing { raw.eye[1].dx += 0.05 * (c / 0.15).rounded(.down) }                              // one character at a time
+            else if (c - 1.05).truncatingRemainder(dividingBy: 0.5) > 0.28 { add.eye[1].alpha -= 1 }     // a hard blink, like a real cursor
+            if !typing { w.once("return") { nod(0.6); pop(0.5) } }
+            if c > 2.4 { w.from = t; w.done = [] }
+
+        case .point: // Moves to a place and presses it. Every few presses it goes under, into the window it is driving.
+            if w.phase == "under" {
+                let u = (t - w.from) / 1000
+                if u > 0.1 { w.once("sink") { dive.target = 1.4 } }
+                if u > 0.9 { w.once("peek") { dive.target = 0.62; look(-0.6, 0, false) } }
+                if u > 1.3 { w.once("right") { look(0.6, 0, false) } }
+                if u > 1.7 { w.once("rise") { dive.target = 0; look(0, 0, false) } }
+                if u > 2.2 { w.phase = "aim"; w.until = t; w.done = [] }
+                return
+            }
+            if w.phase == "press" {
+                let u = (t - w.from) / 1000, press = span(u, 0, 0.16, 0.04)
+                raw.h -= 0.42 * press; raw.w += 0.14 * press; raw.py += 0.12 * press
+                if u > 0.16 { w.once("release") { pop(0.8) } }
+                if u > 0.5 { w.phase = "aim"; w.until = t; w.done = [] }
+                return
+            }
+            if t >= w.until && !w.aimed { // travel to a new place
+                look(sign() * range(0.4, 1), range(-0.5, 0.8), false)
+                w.aimed = true; w.until = t + range(380, 520)
+            } else if t >= w.until {
+                w.aimed = false; w.count += 1; w.from = t
+                if w.count % 3 == 0 { w.phase = "under"; hop(0.7) } else { w.phase = "press" }
+            }
+
+        case .write: // Tilted like a hand holding a pen, drawing loops along a line.
+            let u = (t - w.from) / 1700
+            override = pair(Pose(h: 0.78, w: 0.42, rot: 0))
+            add.roll += 13
+            look(lerp(-0.8, 0.8, clamp(u, 0, 1)), 0.4, false)
+            let inked = span(u, 0, 1, 0.08)
+            raw.px += 0.17 * cos(tau * 3.1 * s) * inked; raw.py += 0.17 * sin(tau * 3.1 * s) * inked
+            if u >= 1.1 { w.from = t; blink(hold: 10) }
+
+        case .run: // Something is running. It winds up and goes all the way round, then holds the frown.
+            let u = (t - w.from) / 1000, wind = 0.2, spin = 1.1
+            override = pair(Expression.fierce)
+            if u < wind + spin {
+                yaw.x = w.dir * (u < wind ? -0.22 * sin((u / wind) * (.pi / 2)) : lerp(-0.22, tau, (1 - cos(((u - wind) / spin) * .pi)) / 2))
                 yaw.target = yaw.x; yaw.v = 0
-            } else { w.once("land") { yaw.x = 0; yaw.target = 0; fx.v += w.dir * 0.55; look(0, 0.2, false) } }
-            return s >= wind + spin + 0.3
+            } else { w.once("land") { yaw.x = 0; yaw.target = 0; px.v += w.dir * 0.55 } }
+            if u > 2.5 { w.from = t; w.dir = sign(); w.done = [] }
 
-        case .sweep: // One slow pass through narrowed slits.
-            let slit = window(s, 0, 2.4, 0.26)
-            add.lid += 0.3 * slit; add.w += 0.3 * slit // wider than tall, or a slit reads as a dot
-            look(lerp(-0.85, 0.85, easeInOut(clamp((s - 0.34) / 1.55, 0, 1))), 0.12, false)
-            if s > 2.05 { w.once("home") { look(0, 0.2, false) } }
+        case .compare: // Weighing two things: the eyes are the two pans of a scale.
+            let side = Int((s / 0.6).rounded(.down)) % 2 != 0 ? 1.0 : -1.0
+            look(side * 0.85, 0, false)
+            add.eye[side > 0 ? 1 : 0].dy -= 0.24; add.eye[side > 0 ? 0 : 1].dy += 0.24
+            add.roll += side * 5
+        }
+    }
+
+    // MARK: One-shot acts
+    // An act plays over the current state and returns true when finished;
+    // `leaves` names the state it leaves behind.
+
+    private static func leaves(_ name: SignatureEyeAct) -> SignatureEyeState? {
+        switch name {
+        case .wake, .done, .interrupted: .idle
+        case .approved, .denied, .lookDown, .steer, .found: nil
+        }
+    }
+
+    private func enterAct(_ name: SignatureEyeAct) {
+        switch name {
+        case .wake: override = pair(Expression.closed); look(0, 0, false)
+        case .interrupted: override = pair(Expression.pause); look(0, 0, false); hop(0.6); settle()
+        default: break
+        }
+    }
+
+    private func tick(_ name: SignatureEyeAct, _ w: Beat, _ s: Double) -> Bool {
+        switch name {
+        case .wake: // Closed, a failed try, then it is suddenly here: wide, a double blink, a look to each side, and it finds you.
+            if s < 0.5 { add.py += 0.1 }
+            if s > 0.14 { w.once("try") { override = pair(Pose(h: 0.3, w: 0.52, rot: 0)) } }
+            if s > 0.32 { w.once("fall") { override = pair(Expression.closed) } }
+            if s > 0.52 { w.once("open") { override = pair(Pose(h: 1.24, w: 0.54, rot: 0)); hop(1.6); pop(0.9) } }
+            if s > 0.98 { w.once("b1") { blink(hold: 12) } }
+            if s > 1.2 { w.once("b2") { blink(hold: 12) } }
+            if s > 1.3 { w.once("ease") { override = [nil, nil]; look(-0.85, 0, false) } }
+            if s > 1.72 { w.once("right") { look(0.85, -0.05, false) } }
+            if s > 2.14 { w.once("you") { look(0, 0, false); nod(0.8); pop(0.5) } }
             return s >= 2.5
 
-        case .think: // Away and up, one eye narrowed: recalling something.
-            let hold = window(s, 0, 1.6, 0.2), far = w.dir > 0 ? 0 : 1
-            add.eye[far].lid += 0.12 * hold; add.eye[1 - far].lid -= 0.1 * hold; add.eye[1 - far].h += 0.04 * hold
-            add.fr += w.dir * 3 * hold
-            if s > 1.6 { w.once("back") { look(0, 0.2) } }
-            return s >= 2
+        case .done: // Finished. A crouch, a jump, and the eyes smile on the way up.
+            let crouch = span(s, 0, 0.14, 0.05)
+            raw.py += 0.1 * crouch; raw.h -= 0.18 * crouch
+            if s > 0.13 { w.once("up") { override = pair(Expression.happy); hop(1.9); look(0, 0, false) } }
+            if s > 0.95 { w.once("land") { override = [nil, nil]; blink(hold: 25) } }
+            return s >= 1.35
 
-        case .doubleTake: // Reads past something, snaps back, widens: found it.
-            w.once("on") { look(0.6, 0.2, false) }
-            if s > 0.2 { w.once("past") { look(0.84, 0.22, false) } }
-            if s > 0.38 { w.once("snap") { look(0.16, 0.12, false) } }
-            let wide = window(s, 0.4, 1.2, 0.1)
-            add.lid -= 0.26 * wide; add.h += 0.1 * wide; add.fs += 0.04 * wide
-            if s > 0.64 { w.once("blink1") { blink(hold: 10) } }
-            if s > 0.9 { w.once("blink2") { blink(hold: 10) } }
-            if s > 1.2 { w.once("resume") { look(0.4, 0.2, false) } }
-            return s >= 1.45
+        case .interrupted: // You stopped it. Not a failure and not red: two upright bars, dead still, then back to you.
+            add.gap -= 0.07 * span(s, 0, 1.0, 0.1); add.dim -= 0.2 * span(s, 0, 1.0, 0.1)
+            if s > 1.0 { w.once("back") { override = [nil, nil]; blink(hold: 110, slow: true) } }
+            return s >= 1.7
 
-        case .type: // Two keys: the eyes press down in alternation, in two bursts.
-            w.once("down") { look(0, 0.55, false) }
-            let burst = max(window(s, 0.2, 0.88, 0.06), window(s, 1.1, 1.72, 0.06))
-            for i in 0..<2 {
-                let press = max(0, sin(2 * .pi * 6 * s + Double(i) * .pi)) * burst
-                add.eye[i].dy += 0.075 * press; add.eye[i].h -= 0.05 * press
-            }
-            if s > 1.75 { w.once("up") { look(0, 0.2, false) } }
-            return s >= 1.95
+        case .approved: // Allowed: two quick nods, smiling through them, straight back to work.
+            override = s < 0.62 ? pair(Expression.happy) : [nil, nil]
+            raw.py += 0.24 * max(0, sin(tau * (s / 0.34))) * (s < 0.68 ? 1 : 0)
+            return s >= 0.85
 
-        case .compare: // Weighs two things: hard left, hard right, twice.
-            for (i, x) in [-0.9, 0.9, -0.9, 0.9, 0].enumerated() where s >= Double(i) * 0.44 {
-                w.once("stop\(i)") { look(x, 0.1, false); fy.v += 0.3 }
-            }
-            return s >= 2.1
+        case .denied: // Not now: a small shake with lowered eyes. It accepts it and moves on.
+            override = s < 0.7 ? pair(Pose(h: 0.6, w: 0.46, rot: 0, dy: 0.08)) : [nil, nil]
+            raw.px += 0.24 * sin(tau * 3.6 * s) * exp(-s / 0.3)
+            return s >= 0.95
 
-        case .dive: // Goes under into the work, peeks over the edge, comes back up.
-            w.once("hop") { fy.v -= 0.7; look(0, 0.3, false) }
-            if s > 0.12 { w.once("sink") { dive.target = 1.4 } }
-            if s > 0.95 { w.once("peek") { dive.target = 0.62; look(0, 0, false) } }
-            if s > 1.25 { w.once("left") { look(-0.6, 0, false) } }
-            if s > 1.62 { w.once("right") { look(0.6, 0, false) } }
-            if s > 2.0 { w.once("rise") { dive.target = 0; look(0, 0.2, false) } }
-            return s >= 2.55
+        case .lookDown: // It leans over the edge of the notch and looks down at the Mac: at what it just placed, opened or changed.
+            w.once("lift") { hop(0.45) }
+            if s > 0.1 { w.once("down") { look(-0.3, 1.1, false) } }
+            add.py += 0.1 * span(s, 0.1, 1.05, 0.16)
+            if s > 0.58 { w.once("across") { look(0.3, 1.1, false) } }
+            if s > 1.05 { w.once("up") { look(0, 0, false); hop(0.8); blink(hold: 20) } }
+            return s >= 1.5
 
-        case .crunch: // Bears down on something hard, then lets go.
-            let grip = window(s, 0, 1.3, 0.14)
-            add.lid += 0.33 * grip; add.h -= 0.1 * grip; add.w += 0.2 * grip
-            shake = 0.006 * (sin(2 * .pi * 19 * s) + 0.6 * sin(2 * .pi * 31 * s)) * grip
-            if s > 1.3 { w.once("release") { fs.v += 0.9 } }
-            let relief = window(s, 1.3, 1.75, 0.12)
-            add.lid -= 0.15 * relief; add.h += 0.06 * relief
-            return s >= 1.9
+        case .steer: // A new instruction arrived mid-task: a double-take at it, a nod, back to work.
+            w.once("see") { look(-0.5, 0.8, false); override = pair(Expression.round); pop(0.8) }
+            if s > 0.42 { w.once("nod") { override = [nil, nil]; nod(1.1) } }
+            if s > 0.8 { w.once("back") { look(0, 0, false) } }
+            return s >= 1.0
+
+        case .found: // Found it: one bright wide moment in the middle of the work.
+            w.once("pop") { override = pair(Expression.round); hop(1.1); pop(1) }
+            if s > 0.5 { w.once("b") { override = [nil, nil]; blink(hold: 10) } }
+            return s >= 0.8
+        }
+    }
+
+    /// Small things idle does between glances, so rest is alive without being busy.
+    private func tick(_ name: IdleBit, _ w: Beat, _ s: Double) -> Bool {
+        switch name {
+        case .focus:
+            let k = span(s, 0, 1.2, 0.16); add.lid += 0.3 * k; add.slant += k; add.rot += 5 * k
+            return s >= 1.2
+        case .doubt:
+            if w.index == nil { w.index = sign() > 0 ? 1 : 0 }
+            let k = span(s, 0, 1.3, 0.16), i = w.index ?? 0
+            add.eye[i].h -= 0.5 * k; add.eye[i].w += 0.08 * k; add.eye[1 - i].h += 0.1 * k; add.roll += (i == 1 ? -7 : 7) * k
+            return s >= 1.3
+        case .around:
+            w.once("l") { look(-0.85, -0.05) }
+            if s > 0.7 { w.once("r") { look(0.85, -0.05) } }
+            if s > 1.4 { w.once("c") { look(0, 0) } }
+            return s >= 1.7
+        case .stretch:
+            let k = span(s, 0, 0.7, 0.2); add.h += 0.2 * k; add.w -= 0.04 * k; add.py -= 0.06 * k
+            if s > 0.7 { w.once("b") { blink(hold: 60) } }
+            return s >= 1.0
+        case .tilt:
+            if w.lean == nil { w.lean = sign() }
+            add.roll += (w.lean ?? 1) * 10 * span(s, 0, 1.4, 0.3)
+            return s >= 1.4
         }
     }
 
     // MARK: States
 
-    private func pose(_ name: SignatureEyeState) -> Pose {
+    private func pose(_ name: SignatureEyeState) -> [Pose?] {
         switch name {
-        case .idle: Pose() // Resting is still fierce, and whole: no lid sits on the eyes by default.
-        case .loading: Pose(tilt: 0, brow: 0, slant: 0, h: 0.34, round: 1, dot: true)
-        case .working: Pose(tilt: 1.15, lid: 0.27, slant: 1.2, h: 0.94)
-        case .listening: Pose(tilt: 0.25, brow: 0, slant: 0, h: 1.12, w: 1.06, fy: -0.035)
-        case .speaking: Pose(tilt: 0.6, brow: 0.35, slant: 0.6)
-        case .asking: Pose(tilt: 0.45, brow: 0.35, slant: 0.5, h: 1.05, w: 1.02, fy: -0.02)
-        case .failing: Pose(tilt: -0.75, brow: 0, lid: 0.3, slant: -0.9, h: 0.88, fy: 0.09, dim: 0.62)
+        case .idle, .working, .question, .drowsy: pair(Expression.neutral)
+        case .sleep: pair(Expression.closed)
+        case .perk: pair(Pose(h: 0.44, w: 0.44, rot: 0))
+        case .listening: pair(Expression.round)
+        case .transcribing, .loading: pair(Expression.dot)
+        case .speaking: pair(Pose(h: 0.92, w: 0.45, rot: 2))
+        case .access: pair(Expression.wide)
+        case .stopping: pair(Expression.pause)
+        case .failing: [Pose(h: 0.84, rot: -14, lid: 0.2, slant: -0.6, dy: 0.15), Expression.sad]
         }
     }
 
     private func blinkRange(_ name: SignatureEyeState) -> (Double, Double)? {
         switch name {
         case .idle: (2600, 6200)
+        case .listening: (5200, 9000)
         case .working: (5200, 9500)
-        case .listening: (6500, 11000)
         case .speaking: (3800, 7000)
-        case .asking: (4200, 7600)
-        case .loading, .failing: nil
+        case .access, .question: (4200, 7600)
+        case .sleep, .perk, .transcribing, .loading, .stopping, .drowsy, .failing: nil
+        }
+    }
+
+    private func ownSignal(_ name: SignatureEyeState) -> SignatureEyeSignal? {
+        switch name {
+        case .access, .question: .attention
+        case .failing: .failure
+        default: nil
+        }
+    }
+
+    private func brightness(_ name: SignatureEyeState) -> Double {
+        switch name {
+        case .sleep: 0.5
+        case .failing: 0.66
+        default: 1
         }
     }
 
     private func enterBehavior(_ name: SignatureEyeState) {
         switch name {
-        case .idle:
-            nextGaze = t + range(900, 2200); nextLid = t + range(3200, 5600) / idleLid.pace; lidUntil = 0; lidSide = 0; glanceLid = 0
-        case .loading:
-            orb = (false, 0, t + 180); theta = 0; look(0, 0, false)
-        case .working:
-            gesture(.read)
-        case .listening:
-            voice.reset(); lean = 0; chooseListening()
-        case .speaking:
-            voice.reset(); lag = 0; look(0, 0, false)
-        case .asking:
-            nextNudge = t + range(900, 1400); glanceUntil = 0; look(0, 0, false)
-        case .failing: // Flinch, shake, drop. Then one look back up at you.
-            let flinch = Pose(tilt: 0.4, brow: 0, slant: 0, h: 1.15, w: 1.04, fy: -0.04)
-            let brace = Pose(tilt: 0.8, lid: 0.22, h: 0.78, w: 1.06)
-            at(4000) { if $0.autoRecover { $0.setState(.idle) } }
+        case .idle: // Rest. Whole eyes, uneven blinks, glances, the pointer, and one small bit every several seconds.
+            nextGaze = t + range(900, 2200); nextBit = t + range(3800, 6500); bit = nil
+        case .sleep: break
+        case .perk: from = t; look(0, 0, false)
+        case .listening: voice.reset(); lean = 0; hop(0.8); look(0, 0, false)
+        case .transcribing, .stopping: look(0, 0, false)
+        case .loading: orbFrom = t + 160; theta = 0; look(0, 0, false)
+        case .working: gesture(tool ?? .think)
+        case .speaking: voice.reset(); lag = 0; look(0, 0, false)
+        case .access: alert(); cycle = t + 1100; down = false
+        case .question: alert(); side = sign(); flip = t + range(3200, 4600)
+        case .drowsy:
+            doze = Doze(phase: .heavy, from: t, wait: 1300, side: sign())
+            look(0, 0, false)
+        case .failing: // A flinch, a wince, then the drop. One look back up at you.
+            at(4400) { if $0.autoRecover { $0.setState(.idle) } }
             if reduced { return }
-            override = [flinch, flinch]
-            at(120) { $0.override = [brace, brace]; $0.shakeAt = $0.t }
-            at(640) { $0.override[0] = nil; $0.look(0, 0.4, false) } // the left eye gives up first
-            at(740) { $0.override[1] = nil }
-            at(1500) { $0.blink(hold: 150, slow: true) }
-            at(2350) { $0.look(0, -0.08, false); $0.at(560) { $0.look(0, 0.36, false) } }
+            override = pair(Expression.startled); hop(1.3); look(0, 0, false)
+            at(120) { $0.override = pair(Expression.wince); $0.shakeAt = $0.t }
+            at(700) { $0.override = [nil, Expression.wince]; $0.look(0, 0.5, false) } // the left eye gives up first
+            at(820) { $0.override = [nil, nil] }
+            at(1750) { $0.blink(hold: 150, slow: true) }
+            at(2600) { $0.look(0, -0.25, false); $0.at(650) { $0.look(0, 0.45, false) } }
         }
     }
 
     private func tickBehavior(_ name: SignatureEyeState, _ dt: Double) {
         switch name {
         case .idle:
-            let breath = sin((t / 1000) * ((2 * .pi) / 4.8))
-            add.h += 0.014 * breath; add.fy -= 0.006 * breath
+            let breath = sin((t / 1000) * (tau / 4.8))
+            add.h += 0.02 * breath; add.py -= 0.008 * breath
+            if let current = bit {
+                if tick(current.name, current.beat, (t - current.beat.start) / 1000) { bit = nil; nextBit = t + range(4500, 8500) }
+                return
+            }
             if pointerFresh {
                 look(pointer.x * 0.9, pointer.y * 0.8, false)
                 nextGaze = t + range(1200, 2400)
             } else if t >= nextGaze {
-                if chance(0.24) { // a real glance, then back
-                    let hold = range(520, 950)
-                    let side = sign(), x = side * range(0.45, 0.8), y = range(-0.3, 0.15)
+                if chance(0.24) {
+                    let x = sign() * range(0.5, 0.85), y = range(-0.3, 0.15)
                     look(x, y)
-                    at(hold) { $0.look(0, 0) }
-                    glanceLid = t + hold
+                    at(range(520, 950)) { $0.look(0, 0) }
                     nextGaze = t + range(2600, 5200)
-                } else { // fixation drift
+                } else {
                     let x = range(-0.16, 0.16), y = range(-0.1, 0.08)
                     look(x, y, false)
                     nextGaze = t + range(1400, 3600)
                 }
             }
-            // At rest the eyes are whole. Lids only visit: both lower to focus,
-            // one lowers in doubt, both dip while glancing away.
-            if t >= nextLid { idleGesture() }
-            let depth = idleLid.depth
-            if t < glanceLid { add.lid += 0.1 * depth }
-            if t < lidUntil {
-                if lidSide == 0 { add.lid += 0.2 * depth; add.h -= 0.03 } // focus
-                else { // doubt
-                    let i = lidSide < 0 ? 0 : 1
-                    add.eye[i].lid += 0.26 * depth; add.eye[1 - i].h += 0.05; add.fr += 1.2 * lidSide
-                }
+            if idleBits && t >= nextBit {
+                let all = IdleBit.allCases
+                playBit(all[Int((rng.next() * Double(all.count)).rounded(.down))])
             }
 
-        case .loading: // The eyes shed their shape and trade places once per beat.
-            if reduced {
-                theta = 0
-                for i in 0..<2 { add.eye[i].alpha = -0.6 * (0.5 + 0.5 * sin((t / 1000) * 5.2 + Double(i) * .pi)) }
-                return
-            }
-            if !orb.moving {
-                add.h += 0.22; add.tilt += 0.5; add.round -= 0.12 // glimpse: dots stand up into eyes
-                if let next = pending { enter(next); return }
-                if t >= orb.until { orb.moving = true; orb.u = 0 }
-            } else {
-                orb.u += dt / (orbitMove * (pending != nil ? 0.42 : 1)) // a requested exit finishes the swap, faster
-                if orb.u >= 1 { // the dots are identical here: relabel so the left eye is always on the left at rest
-                    orb.moving = false; orb.u = 0; orb.until = t + orbitDwell * 1000
-                    vel.reverse(); last.reverse()
-                }
-            }
-            theta = orb.moving ? easeInOut(orb.u) * .pi : 0
+        case .sleep: // Asleep: two lines, low and dim, breathing.
+            let b = sin((t / 1000) * (tau / 5)); add.w += 0.05 * b; add.py += 0.1 + 0.02 * b
 
-        case .working: // Reading is home; every few seconds it breaks into one short gesture.
-            if let name = request { request = nil; gesture(name) }
-            guard let w = work else { return }
-            if tick(w, (t - w.start) / 1000) { gesture(w.name == .read ? nextGesture() : .read) }
+        case .perk: // The microphone is opening: the eyes close to a point and open like an aperture.
+            let u = (t - from) / 1000, wide = 0.22 * smooth((u - 0.12) / 0.7)
+            let pulse = 0.03 * sin(u * tau * 1.6)
+            add.h += wide; add.w += wide; raw.h += pulse; raw.w += pulse
+            add.py -= 0.03
 
-        case .listening: // Speaking emits, listening receives: the voice never stretches these eyes.
-            let v = voice.step(dt, &rng)
-            lean += ((voice.speaking ? 1 : 0) - lean) * (1 - exp(-dt / 0.45)) // slow: follows phrases, not syllables
-            if v.phraseEnd { fy.v += 0.9; if chance(0.6) { at(120) { $0.blink() } } } // nod on your pause
-            if listening == .ear {
-                // The head turns left and tips, offering an ear; it leans further in
-                // while you talk and eases back when you pause.
-                look(-0.52 - 0.33 * lean, -0.04, false)
-                add.fr -= 4 + 2.5 * lean; add.fs += 0.015 + 0.035 * lean
-                add.eye[1].h += 0.08; add.eye[1].w += 0.03   // the near eye opens
-                add.eye[0].h -= 0.07; add.eye[0].lid += 0.14 // the far eye narrows with effort
-            } else {
-                // Stillness is the signal: wide, locked on, barely breathing.
-                add.fs += 0.035 * lean
-                add.h += 0.005 * sin((t / 1000) * ((2 * .pi) / 5.5))
-                if pointerFresh { look(pointer.x * 0.22, pointer.y * 0.18, false) } else { look(0, 0, false) }
+        case .listening: // Round means receiving. The rounds open with your voice, lean in while you talk, and nod when you pause.
+            let v = hear(dt)
+            lean += ((v.speaking ? 1 : 0) - lean) * (1 - exp(-dt / 0.4))
+            let swell = 0.2 * v.env + 0.04 * lean
+            raw.h += swell; raw.w += swell
+            add.gap += 0.12 * lean // they part as they open, so two rounds never merge into one
+            add.py -= 0.04 + 0.05 * lean
+            add.roll += 5 * sin((t / 1000) * (tau / 6.5))
+            if v.phraseEnd { nod(1); if chance(0.6) { at(150) { $0.blink() } } }
+            if pointerFresh { look(pointer.x * 0.25, pointer.y * 0.2, false) } else { look(0, 0, false) }
+
+        case .transcribing: // Your words are being written down: two dots hopping in turn.
+            for i in 0..<2 {
+                let phase = ((t / 1000) * 2.5 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1)
+                let up = phase < 0.6 ? sin((phase / 0.6) * .pi) : 0
+                let land = phase >= 0.6 && phase < 0.78 ? sin(((phase - 0.6) / 0.18) * .pi) : 0
+                raw.eye[i].dy -= 0.46 * up; raw.eye[i].h += 0.12 * up - 0.12 * land; raw.eye[i].w += 0.14 * land
             }
 
-        case .speaking: // The eyes carry the voice: every syllable is a volume-preserving stretch.
-            let v = voice.step(dt, &rng)
-            lag += (v.env - lag) * (1 - exp(-dt / 0.018)) // the right eye trails by a few ms
-            add.eye[0].h += 0.17 * v.env; add.eye[1].h += 0.155 * lag
-            add.eye[0].w -= 0.07 * v.env; add.eye[1].w -= 0.065 * lag
-            add.fy -= 0.028 * v.env
-            add.fr += 1.3 * sin((t / 1000) * ((2 * .pi) / 3.7))
-            if v.syllable && v.stressed { fs.v += 0.35; add.lid -= 0.04 }
-            if v.phraseEnd {
-                if chance(0.65) { blink() }
-                if chance(0.3) { look(sign() * 0.5, -0.2, false) } // finding the next words
-            }
+        case .loading: // Connecting, preparing: the dots trade places once per beat.
+            let beat = 0.8, u = max(0, (t - orbFrom) / 1000)
+            let lap = (u / beat).rounded(.down), within = clamp((u - lap * beat) / 0.56, 0, 1)
+            theta = (lap + easeInOut(within)) * .pi
+            if within >= 1 { add.h += 0.2; add.w -= 0.12 } // the face is glimpsed between swaps
+
+        case .working: // The running tool picks the gesture; with no tool it thinks.
+            let want = tool ?? .think
+            if work?.name != want { gesture(want) }
+            if let current = work { tick(current.name, current.beat, (t - current.beat.start) / 1000) }
+
+        case .speaking: // The eyes carry the voice: every syllable is a stretch, the right eye a beat behind the left.
+            let v = hear(dt)
+            lag += (v.env - lag) * (1 - exp(-dt / 0.03))
+            raw.eye[0].h += 0.5 * v.env; raw.eye[1].h += 0.46 * lag; raw.eye[0].w -= 0.1 * v.env; raw.eye[1].w -= 0.09 * lag
+            raw.py -= 0.05 * v.env
+            add.roll += 2.4 * sin((t / 1000) * (tau / 3.7))
+            if v.syllable && v.stressed { pop(0.4) }
+            if v.phraseEnd { if chance(0.65) { blink() }; if chance(0.3) { look(sign() * 0.5, -0.2, false) } }
             if v.phraseStart { look(0, 0, false) }
-            if pointerFresh && voice.speaking { look(pointer.x * 0.5, pointer.y * 0.4, false) }
 
-        case .asking: // It needs you: head tipped like a question, watching you.
-            add.fr += 4 + 0.8 * sin((t / 1000) * ((2 * .pi) / 5.2))
-            if t >= nextNudge {
-                look(0.72, 0.04, false); fy.v -= 0.4                       // look at it
-                at(560) { $0.look(0, 0, false); $0.fs.v += 0.3 }           // then straight back at you
-                glanceUntil = t + 560; nextNudge = t + range(3400, 5200)
-            } else if t >= glanceUntil && pointerFresh { look(pointer.x * 0.7, pointer.y * 0.6, false) }
+        case .access: // It needs permission: it looks down at what it wants, and back up at you.
+            add.gap -= 0.05
+            if t >= cycle {
+                down.toggle()
+                if down { look(0, 0.95, false); cycle = t + range(800, 1050) }
+                else { look(0, -0.1, false); hop(0.7); cycle = t + range(2200, 3000) }
+            }
+            if down { add.h -= 0.16; add.py += 0.06 }
+
+        case .question: // It has a question: the tilted head with one eye larger, changing sides while it waits.
+            let big = Pose(h: 1.14, w: 0.47, rot: 0), small = Pose(h: 0.78, w: 0.41, rot: 0)
+            if !alerting { override = side > 0 ? [small, big] : [big, small] }
+            add.roll -= side * 15 + 1.5 * sin((t / 1000) * (tau / 5.2))
+            if t >= flip { side = -side; flip = t + range(3200, 4600); blink(hold: 25); hop(0.5) }
+            if pointerFresh { look(pointer.x * 0.6, pointer.y * 0.5, false) } else { look(0, 0, false) }
+
+        case .stopping: // Stop was pressed and it has not let go yet: the bars, pulsing.
+            let k = 0.5 + 0.5 * sin((t / 1000) * tau * 1.3)
+            for i in 0..<2 { add.eye[i].alpha -= 0.5 * k }
+
+        case .drowsy:
+            // Waiting on you for a long time, like someone asleep on a bus: heavy lids,
+            // the head slides down and to one side, a z or two, then it jolts awake,
+            // looks both ways, and pretends nothing happened. Then it starts again.
+            let u = (t - doze.from) / 1000
+            switch doze.phase {
+            case .heavy: // still up, barely
+                add.lid += 0.24; add.py += 0.03
+                if u * 1000 >= doze.wait { doze.phase = .going; doze.from = t; doze.side = sign() }
+            case .going: // the lids, then the whole head
+                let k = smooth(u / 2)
+                add.lid += 0.24 + 0.46 * k; add.py += 0.03 + 0.2 * k; add.roll += doze.side * 10 * k
+                if u > 2 { doze.phase = .gone; doze.from = t; at(200) { $0.z() }; at(1150) { $0.z() } }
+            case .gone: // asleep: two lines and a z
+                let breath = sin(u * (tau / 2.6))
+                override = pair(Expression.closed)
+                add.py += 0.24 + 0.02 * breath; add.roll += doze.side * 10; add.w += 0.04 * breath; add.dim -= 0.25
+                if u > 2.7 {
+                    doze.phase = .jolt; doze.from = t; doze.done = []; zs = []
+                    override = pair(Expression.startled); hop(1.9); pop(0.9)
+                }
+            case .jolt: // awake, all at once
+                if u > 0.3 { doze.once("left") { look(-0.85, 0, false) } }
+                if u > 0.62 { doze.once("right") { look(0.85, 0, false) } }
+                if u > 0.96 { doze.once("you") { look(0, 0, false); override = [nil, nil]; blink(hold: 15) } }
+                if u > 1.22 { doze.once("again") { blink(hold: 15) } }
+                if u > 1.6 { doze.phase = .heavy; doze.from = t; doze.wait = range(2400, 3600) }
+            }
 
         case .failing:
             if let began = shakeAt {
                 let s = (t - began) / 1000
-                if s < 0.6 { shake = 0.17 * sin(2 * .pi * 5.4 * s) * exp(-s / 0.17) } else { shakeAt = nil }
+                if s < 0.6 { raw.px += 0.2 * sin(tau * 6 * s) * exp(-s / 0.2) } else { shakeAt = nil }
             }
-            if override[0] == nil { add.eye[0].dy += 0.022; add.eye[0].lid += 0.05 }
+            add.py += 0.12
         }
     }
 
     private func exitBehavior(_ name: SignatureEyeState) {
         switch name {
-        case .working: settleGesture(); work = nil; onGesture?(nil)
+        case .loading: // the dots are identical: whichever is on the left becomes the left eye, and the rest of the swap eases out
+            theta = atan2(sin(theta), cos(theta))
+            if abs(theta) > .pi / 2 { eye.reverse(); theta -= (theta < 0 ? -1 : 1) * .pi }
+        case .working: settle(); work = nil
+        case .drowsy: zs = []
         case .failing: shakeAt = nil
         default: break
         }
@@ -664,34 +862,22 @@ public final class SignatureEyesEngine {
 
     // MARK: State machine
 
-    private func announce(_ name: SignatureEyeState) { state = name; onState?(name) }
+    private func endAct() { if playing != nil { playing = nil; override = [nil, nil]; settle() } }
 
     private func enter(_ name: SignatureEyeState) {
-        let previous = behavior
-        pending = nil
+        let previous = state
         epoch += 1
-        if let previous { exitBehavior(previous) }
-        if previous == .loading && theta > .pi / 2 {
-            // Interrupted past the halfway point: the dots are identical, so trade
-            // their identities instead of letting them cross back through the centre.
-            eye.reverse(); vel.reverse(); last.reverse()
-            theta -= .pi
-        }
-        override = [nil, nil]
-        announce(name)
-        let direct = reduced || name == .listening || name == .failing
-        if !direct { // change expression behind closed lids
-            if let previous { heldPose = pose(previous) }
-            behavior = nil
-            blink(hold: 45)
-            at(80) { $0.apply(name) }
-        } else { apply(name) }
+        endAct()
+        exitBehavior(previous)
+        override = [nil, nil]; alerting = false
+        apply(name)
     }
 
     private func apply(_ name: SignatureEyeState, silent: Bool = false) {
-        behavior = name
+        state = name; entries += 1
+        onState?(name)
         enterBehavior(name)
-        if !silent && !reduced { fs.v += 0.45 } // every state change is acknowledged
+        if !silent { pop(0.45) } // every state change is acknowledged
         if let (lo, hi) = blinkRange(name) { nextBlink = t + range(lo, hi) }
     }
 
@@ -701,13 +887,28 @@ public final class SignatureEyesEngine {
             queue.removeFirst()
             if job.epoch == nil || job.epoch == epoch { job.run(self) }
         }
-        add = Offsets()
-        shake = 0
+        if let born = zs.first, t - born >= 1900 { zs.removeFirst() }
+        // The light eases in and out with the signal. While it arrives the field
+        // runs ahead, so the colour sweeps through the eyes and then settles to a drift.
+        let lit = signal ?? ownSignal(state)
+        for (index, name) in SignatureEyeSignal.allCases.enumerated() {
+            let level = field.levels[index], was = level.x, tone = palette(name)
+            level.target = lit == name ? 1 : 0; level.step(dt)
+            if !reduced { field.phase += tone.drift * clamp(level.x, 0, 1) * dt + (tone.drift < 0 ? -1 : 1) * 1.0 * max(0, level.x - was) }
+        }
+        add = Offsets(); raw = Offsets()
 
-        let b = behavior
-        if let b {
-            if !reduced || b == .loading { tickBehavior(b, dt) }
-            if behavior != b { return } // the tick handed over to a pending state
+        let b = state
+        if let act = playing {
+            if tick(act.name, act.beat, (t - act.beat.start) / 1000) {
+                playing = nil; override = [nil, nil]
+                onAct?(nil)
+                if Self.leaves(act.name) != nil { epoch += 1; enterBehavior(b) } // fresh timers for the state it left behind
+            }
+        } else if !reduced || b == .loading {
+            let entered = entries
+            tickBehavior(b, dt)
+            if entries != entered { return }
             if let (lo, hi) = blinkRange(b), t >= nextBlink, !reduced {
                 blink()
                 if chance(0.16) { at(230) { $0.blink(hold: 20) } }
@@ -716,23 +917,27 @@ public final class SignatureEyesEngine {
         }
         if reduced { gx.target = 0; gy.target = 0 }
 
-        let base = b.map(pose) ?? heldPose
+        let base = pose(b), wide = geometry.ratio / Rest.ratio, tilted = geometry.tilt / Rest.tilt
         for i in 0..<2 {
-            let p = override[i] ?? base, e = eye[i], a = add.eye[i]
+            let p = override[i] ?? base[i] ?? Expression.neutral, e = eye[i], a = add.eye[i]
             e.h.target = p.h + add.h + a.h
-            e.w.target = (p.dot ? p.h / geometry.ratio : p.w) + add.w + a.w
-            e.lid.target = geometry.brow * p.brow + p.lid + add.lid + a.lid
-            e.slant.target = p.slant
-            e.tilt.target = p.tilt + add.tilt
-            e.dy.target = a.dy
-            e.round.target = (p.round ?? geometry.round) + add.round
+            e.w.target = p.w * wide + add.w + a.w
+            e.rot.target = p.rot * tilted + add.rot + a.rot
+            e.bend.target = p.bend + a.bend
+            e.kink.target = p.kink
+            e.lid.target = p.lid + add.lid + a.lid
+            e.slant.target = p.slant + add.slant
+            e.dx.target = p.dx + a.dx
+            e.dy.target = p.dy + a.dy
             e.open.target = openTarget[i]
             e.open.omega = openRate[e.open.target < e.open.x ? 0 : 1]
             for spring in e.all { spring.step(dt) }
         }
-        let g = override[0] ?? base
-        fy.target = g.fy + add.fy; dim.target = g.dim; fr.target = add.fr; fs.target = 1 + add.fs
-        orbit.target = b == .loading && !reduced ? 1 : 0
+        px.target = add.px; py.target = add.py; roll.target = add.roll
+        scale.target = 1 + add.scale; gap.target = 1 + add.gap
+        dim.target = (playing != nil ? 1 : brightness(b)) + add.dim
+        orbit.target = b == .loading && !reduced && playing == nil ? 1 : 0
+        if b != .loading { theta *= exp(-dt / 0.07) }
         for spring in global { spring.step(dt) }
     }
 
@@ -740,75 +945,154 @@ public final class SignatureEyesEngine {
 
     private func build(_ optical: SignatureEyeOptical) -> SignatureEyeFrame {
         let micro = optical == .micro
-        // Optical sizing: under ~20 pt a slanted lid turns to mush and thin pills
-        // vanish, so small views get heavier eyes, calmer lids and no smear.
-        let weight = micro ? 1.2 : 1.0, slantK = micro ? 0.6 : 1.0, gazeK = micro ? 0.6 : 1.0
+        // Small views get heavier eyes and flatter lids; a slanted cut on a 7 pt eye is mush.
+        let weight = micro ? 1.2 : 1.0, slantK = micro ? 0.5 : 1.0
         let geo = geometry
-        let gazeX = gx.x, gazeY = gy.x, orbiting = clamp(orbit.x, 0, 1)
-        let roll = (fr.x * .pi) / 180, scale = fs.x
-        // The eyes sit on an invisible ball. Turning it slides them to its edge,
-        // where they thin to nothing, pass behind and return from the far side.
-        let ball = unit * (micro ? 0.78 : 1.05)
-        let rest = asin(clamp((geo.gap * unit) / (2 * ball), -0.95, 0.95))
-        let floor = 0.6 * unit, diving = dive.x > 0.002 // the edge a dive goes under
+        let orbiting = clamp(orbit.x, 0, 1), scaled = scale.x
+        let rolled = (roll.x * .pi) / 180, cr = cos(rolled), sr = sin(rolled)
+        // The eyes are drawn on a ball. A glance turns the ball, so the eye on the
+        // side being looked at slides to the rim and thins, the other crosses the
+        // middle and fattens, and a look down flattens both against the bottom
+        // edge. Turn it far enough and they pass behind and return from the far
+        // side. At rest the ball does nothing: the mark is exactly the flat mark.
+        // The ball grows with the spacing and turns less, so a wider mark (the
+        // name) travels as far as the agent does and bends less on the way.
+        let spread = geo.gap / Rest.gap
+        let ball = unit * 0.95 * spread, rim = 0.97 * ball
+        // A glance turns the ball and carries the eyes a little way with it.
+        let turnX = (gx.x * (micro ? 0.4 : 0.432)) / spread + yaw.x, turnY = (gy.x * (micro ? 0.416 : 0.464)) / spread
+        let slideX = gx.x * (micro ? 0.06 : 0.068) * unit, slideY = gy.x * (micro ? 0.04 : 0.044) * unit
+        let turning = abs(turnX) > 1e-3 || abs(turnY) > 1e-3
+        let cyw = cos(turnX), syw = sin(turnX), cp = cos(turnY), sp = sin(turnY)
+        /// Where a point of the resting face goes when the ball turns: x, y, and how much it faces us.
+        func turn(_ x: Double, _ y: Double) -> (x: Double, y: Double, facing: Double) {
+            if !turning { return (x, y, 1) }
+            let d = hypot(x, y), k = d > rim ? rim / d : 1, qx = x * k, qy = y * k
+            let z = (ball * ball - qx * qx - qy * qy).squareRoot()
+            let y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp          // nod
+            var x2 = qx * cyw + z1 * syw; let z2 = -qx * syw + z1 * cyw // then turn
+            var y2 = y1
+            if z2 < 0 { let m = hypot(x2, y2), length = m == 0 ? 1 : m; x2 *= ball / length; y2 *= ball / length } // past the edge it lies on the rim
+            return (x + x2 - qx, y + y2 - qy, z2 / ball)
+        }
+        let half = (geo.gap * gap.x * unit) / 2
+        let floor = 0.6 * unit, diving = dive.x > 0.002
         var out = SignatureEyeFrame()
         for i in 0..<2 {
-            let s = i == 1 ? 1.0 : -1.0, e = eye[i]
+            let s = i == 1 ? 1.0 : -1.0, e = eye[i], r = raw.eye[i]
             let open = clamp(e.open.x, 0, 1.08)
-            let bearing = s * rest + yaw.x, facing = cos(bearing)
-            let turned = clamp(facing / cos(rest), 0, 1.25) // 1 at rest, 0 at the edge
-            if facing <= 0.03 { continue }
-            let toward = gazeX * s // > 0: this eye is on the side being looked at, so it turns away from the viewer
-            let fore = lerp(1 - 0.15 * max(0, toward) * gazeK + 0.03 * max(0, -toward) * gazeK, 1, orbiting)
             let depth = lerp(1, 1 + s * 0.14 * sin(theta), orbiting) // the lower dot passes in front
-            let h = unit * max(0.04, e.h.x) * (0.07 + 0.93 * open) * (1 - 0.05 * abs(gazeY) * gazeK) * depth * lerp(0.9, 1, min(1, turned))
-            let w = unit * geo.ratio * max(0.05, e.w.x) * weight * (1 + 0.16 * (1 - open)) * fore * depth * turned
-            let r = (min(w, h) / 2) * clamp(e.round.x, 0, 1)
-            let rho = min(r, 0.2 * w, h / 2 - 0.01) // lid corners are tighter than the base corners
-            // At lid 0 the line only touches the outline, so the brow enters without a jump.
-            let lid = clamp(e.lid.x, 0, 0.9)
-            let slope = tan((geo.slant * e.slant.x * slantK * .pi) / 180)
-            let top = -h / 2 - abs(slope) * (w / 2) + lid * (h + abs(slope) * w) + rho * (1 + slope * slope).squareRoot()
-            let inner = clip(contour(w - 2 * rho, h - 2 * rho, r - rho)) { $0.y - (top - slope * $0.x * s) }
-            let pts = inflate(inner.count >= 3 ? inner : contour(0.02, 0.02, 0.01), rho)
+            var h = unit * max(0.04, e.h.x + raw.h + r.h) * (0.07 + 0.93 * open) * depth
+            var w = unit * max(0.04, e.w.x + raw.w + r.w) * (1 + 0.16 * (1 - open)) * depth
+            // Heavier at small sizes: thicken the thin dimension, never past a circle.
+            if h >= w { w = min(h, w * weight) } else { h = min(w, h * weight) }
 
-            var cx = ball * sin(bearing) * (1 - 0.1 * gazeX * gazeX * gazeK) + gazeX * 30 * gazeK
-            var cy = gazeY * 20 * gazeK + e.dy.x * unit + 0.1 * unit * e.h.x * (1 - open) + dive.x * unit // lids meet below centre
-            let radius = (geo.gap * unit) / 2
-            cx = lerp(cx, s * cos(theta) * radius, orbiting)
-            cy = lerp(cy, s * sin(theta) * radius * 0.6, orbiting)
-            cx += (fx.x + shake) * unit; cy += fy.x * unit
-            let fcx = (cx * cos(roll) - cy * sin(roll)) * scale, fcy = (cx * sin(roll) + cy * cos(roll)) * scale
-            out.centres[i] = Pt(x: fcx, y: fcy)
-
-            let angle = ((s * geo.tilt * e.tilt.x * .pi) / 180) + roll
-            let ca = cos(angle), sa = sin(angle)
-            let speed = hypot(vel[i].x, vel[i].y)
-            let stretch = micro ? 1 : 1 + clamp(speed * 0.00035, 0, 0.3) // smear along the direction of travel
-            let ux = speed > 1 ? vel[i].x / speed : 1, uy = speed > 1 ? vel[i].y / speed : 0
-            let squeeze = 1 / stretch.squareRoot()
-            var placed = pts.map { p -> Pt in
-                let x = (p.x * ca - p.y * sa) * scale, y = (p.x * sa + p.y * ca) * scale
-                let along = x * ux + y * uy, across = -x * uy + y * ux
-                return Pt(x: fcx + along * stretch * ux - across * squeeze * uy, y: fcy + along * stretch * uy + across * squeeze * ux)
+            // Where the eye sits on the face, and how it gets from its own frame to the screen.
+            var hx = s * (half + (e.dx.x + r.dx) * unit), hy = e.dy.x * unit
+            hx = lerp(hx, s * cos(theta) * half, orbiting)
+            hy = lerp(hy, s * sin(theta) * half * 0.6, orbiting)
+            if turn(hx, hy).facing <= 0.03 { continue }
+            let angle = ((s * e.rot.x * .pi) / 180) * (1 - orbiting), ca = cos(angle), sa = sin(angle)
+            let after = r.dy * unit + 0.1 * unit * e.h.x * (1 - open) + dive.x * unit // lids meet below centre
+            let offsetX = (px.x + raw.px) * unit, offsetY = (py.x + raw.py) * unit
+            func place(_ x: Double, _ y: Double) -> Pt {
+                let turned = turn(hx + x * ca - y * sa, hy + x * sa + y * ca)
+                let fx = turned.x + slideX, fy = turned.y + slideY + after
+                return Pt(x: (fx * cr - fy * sr) * scaled + offsetX, y: (fx * sr + fy * cr) * scaled + offsetY)
             }
-            if diving { placed = clip(placed) { floor - $0.y } }
-            if placed.count >= 3 { out.outlines[i] = placed }
+
+            // The spine runs along the long dimension, bent or kinked sideways.
+            let tall = h >= w, radius = (tall ? w : h) / 2, a = abs(h - w) / 2
+            let offset = e.bend.x * 2 * a, kink = clamp(e.kink.x, 0, 1)
+            let bent = abs(offset) > 0.05, n = a < 0.01 ? 0 : bent ? 12 : 8
+            var spine: [(Double, Double)] = []
+            for k in 0...n {
+                let u = n > 0 ? -1 + (2 * Double(k)) / Double(n) : 0
+                let bulge = offset * lerp(1 - u * u, 1 - abs(u), kink)
+                spine.append(tall ? (-s * bulge, a * u) : (a * u, -bulge))
+            }
+            // The outline is a union of discs and slabs, each carried through the
+            // turn point by point, so the ball reshapes the eye and not only moves it.
+            // Discs are round loops, with more points the larger they are, so a
+            // round eye has a smooth rim at hero size and after the ball has bent it.
+            var loops: [SignatureEyeLoop] = []
+            let points = Int(clamp((radius * 0.6).rounded(.up) + 12, 20, 48))
+            func disc(_ c: (Double, Double)) {
+                var pts: [Pt] = []
+                pts.reserveCapacity(points)
+                for k in 0..<points { let angle = (Double(k) / Double(points)) * tau; pts.append(place(c.0 + radius * cos(angle), c.1 + radius * sin(angle))) }
+                loops.append(.init(points: pts, round: true))
+            }
+            for k in 0...n {
+                if k == 0 || k == n || bent { disc(spine[k]) }
+                if k == n { break }
+                let p = spine[k], q = spine[k + 1], length = hypot(q.0 - p.0, q.1 - p.1)
+                if length < 1e-3 { continue }
+                let nx = (-(q.1 - p.1) / length) * radius, ny = ((q.0 - p.0) / length) * radius
+                loops.append(.init(points: [place(p.0 - nx, p.1 - ny), place(q.0 - nx, q.1 - ny), place(q.0 + nx, q.1 + ny), place(p.0 + nx, p.1 + ny)], round: false)) // wound like the discs
+            }
+
+            // Lid and floor: one convex window the eye is seen through, in the eye's own (linearised) frame.
+            let lid = clamp(e.lid.x, 0, 0.9)
+            var opening: [Pt]?
+            if lid > 0.004 || diving {
+                let far = 4 * unit, c = place(0, 0), ex = place(1, 0), ey = place(0, 1)
+                var poly = [Pt(x: -far, y: -far), Pt(x: far, y: -far), Pt(x: far, y: far), Pt(x: -far, y: far)]
+                if lid > 0.004 {
+                    let slope = tan((geo.slant * e.slant.x * slantK * .pi) / 180)
+                    let top = -h / 2 - abs(slope) * (w / 2) + lid * (h + abs(slope) * w)
+                    poly = clip(poly) { $0.y - (top - slope * $0.x * s) }
+                }
+                poly = poly.map { Pt(x: c.x + $0.x * (ex.x - c.x) + $0.y * (ey.x - c.x), y: c.y + $0.x * (ex.y - c.y) + $0.y * (ey.y - c.y)) }
+                if diving { poly = clip(poly) { floor - $0.y } }
+                if poly.count < 3 { continue } // wholly under the lid or the floor
+                opening = poly
+            }
+            out.eyes[i] = .init(loops: loops, alpha: clamp(dim.x + add.eye[i].alpha, 0.05, 1), window: opening)
         }
-        out.alpha = (0..<2).map { clamp(dim.x + add.eye[$0].alpha, 0.05, 1) }
+
+        // Small marks that are not eyes: the z of a doze, drifting up and away.
+        out.marks = zs.map { born in
+            let u = (t - born) / 1900, size = unit * lerp(0.08, 0.17, u)
+            let x = unit * (0.45 + 0.7 * u + 0.03 * sin(u * 7)), y = unit * (-0.38 - 0.72 * u)
+            return .init(points: [Pt(x: x - size, y: y - size), Pt(x: x + size, y: y - size), Pt(x: x - size, y: y + size), Pt(x: x + size, y: y + size)],
+                         width: unit * (micro ? 0.11 : 0.075), alpha: 0.8 * span(u, 0, 1, 0.22))
+        }
         return out
     }
 
-    private func render(_ dt: Double) {
-        frames = [build(.display), build(.micro)]
-        for i in 0..<2 {
-            // An eye that went behind the ball reappears elsewhere: that is not travel.
-            guard let c = frames[0].centres[i] else { last[i] = nil; vel[i] = Pt(x: 0, y: 0); continue }
-            if let prev = last[i] {
-                vel[i].x = lerp(vel[i].x, (c.x - prev.x) / dt, 0.5)
-                vel[i].y = lerp(vel[i].y, (c.y - prev.y) / dt, 0.5)
+    /// The signal light as gradient stops down its axis, or nil when the eyes are plain ink.
+    public func light() -> [SignatureEyeLightStop]? {
+        let levels = SignatureEyeSignal.allCases.enumerated()
+            .map { (palette($0.element), clamp(field.levels[$0.offset].x, 0, 1)) }.filter { $0.1 > 0.003 }
+        if levels.isEmpty { return nil }
+        let shift = field.phase.rounded(.down), frac = field.phase - shift, length = Light.bottom - Light.top
+        // Band k sits at `place(k)`; its colour is the ink, taken over by each signal
+        // that is on. A signal arrives as a front: amber rises from below, red falls from above.
+        func place(_ k: Int) -> Double { Light.top + (Double(k) - 1 + frac) * Light.band }
+        func color(_ k: Int) -> RGB {
+            let y = place(k), across = clamp((y + Light.reach) / (2 * Light.reach), 0, 1)
+            var c = ink
+            for (tone, level) in levels {
+                let local = reduced ? level : smooth((level * 1.7 - (tone.rises ? 1 - across : across)) / 0.7)
+                c = blend(c, tone.colors[(((k - Int(shift)) % 4) + 4) % 4], local)
             }
-            last[i] = c
+            return c
         }
+        func stop(_ y: Double, _ c: RGB) -> SignatureEyeLightStop { .init(at: (y - Light.top) / length, red: c.0, green: c.1, blue: c.2) }
+        let last = Int((length / Light.band).rounded(.up)) + 1
+        var stops: [SignatureEyeLightStop] = []
+        for k in 0...last {
+            let y = place(k)
+            if y <= Light.top {
+                if place(k + 1) > Light.top { stops.append(stop(Light.top, blend(color(k), color(k + 1), (Light.top - y) / Light.band))) }
+            } else if y < Light.bottom { stops.append(stop(y, color(k))) } else {
+                stops.append(stop(Light.bottom, blend(color(k - 1), color(k), (Light.bottom - place(k - 1)) / Light.band)))
+                break
+            }
+        }
+        return stops
     }
+
+    private func render() { frames = [build(.display), build(.micro)] }
 }

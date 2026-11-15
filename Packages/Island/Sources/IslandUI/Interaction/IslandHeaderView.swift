@@ -119,26 +119,31 @@ enum IslandNotchStyle {
     static let attention = Color(nsColor: IslandDesignTokens.signatureAttention)
 }
 
-/// The mark is the eyes, and the eyes report what is actually happening.
+/// The mark is the eyes, and the eyes report what is actually happening: the
+/// state, the running tool, a warning or failure as light, and what just ended.
 struct IslandBrandMark: View {
     var state = SignatureEyeState.idle
     var level: Double?
-    var gesture: SignatureEyeGesture?
-    var color = IslandNotchStyle.text
+    var tool: SignatureEyeGesture?
+    var signal: SignatureEyeSignal?
+    var outcome: SignatureEyeOutcome?
     var active = true
 
     init() {}
     init(_ snapshot: IslandActivitySnapshot, activity: IslandLiveActivity? = nil, cue: IslandHeaderCue? = nil, active: Bool = true) {
         self.active = active
+        let asks: SignatureEyeState = snapshot.requestPrompt?.kind == .question ? .question : .access
         state = activity?.kind == .voiceSetup ? .idle :
-            cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? .asking : SignatureEyeState(snapshot)
-        color = cue?.severity == .failure ? IslandNotchStyle.error : (cue?.requiresAttention == true || cue?.warns == true || snapshot.requestPrompt != nil) ? IslandNotchStyle.attention : IslandNotchStyle.text
+            cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? asks : SignatureEyeState(snapshot)
+        signal = cue?.severity == .failure ? .failure :
+            cue?.requiresAttention == true || cue?.warns == true || snapshot.requestPrompt != nil ? .attention : nil
         level = snapshot.microphoneActive ? Double(snapshot.inputLevel) : nil
-        gesture = activity.flatMap { $0.kind == .tool ? SignatureEyeGesture(toolSymbol: $0.symbol) : nil }
+        tool = activity.flatMap { $0.kind == .tool ? SignatureEyeGesture(toolSymbol: $0.symbol) : nil }
+        outcome = cue.flatMap(SignatureEyeOutcome.init) ?? SignatureEyeOutcome(snapshot)
     }
 
     var body: some View {
-        SignatureEyes(state: state, level: level, gesture: gesture, color: color, active: active)
+        SignatureEyes(state: state, level: level, tool: tool, signal: signal, outcome: outcome, active: active)
             .frame(width: 23, height: 16)
     }
 }

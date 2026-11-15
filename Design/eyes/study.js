@@ -1,148 +1,204 @@
-import { STATE_NAMES, GESTURE_NAMES } from './engine.js';
-import { STORAGE, canonicalGeometry, createPreviewEyes, saveSetting, startPreview } from './preview.js';
-import { CopyButton } from '../icons/copy-button.js';
+// Study page for the eye rig. One scene map drives the board, the story and
+// the wall, so every view tells the same moment.
+import { SHAPE_NAMES, drawStill } from './engine.js';
+import { createPreviewEyes, startPreview } from './preview.js';
 
-const NOTES = {
-  idle: 'Resting, still fierce. Uneven blinks, small glances, follows your cursor.',
-  loading: 'Getting ready. The eyes trade places, once per beat.',
-  working: 'Locked in. Reads, then breaks into a short gesture every few seconds.',
-  'listening.auto': 'Still or One ear, chosen at random each time. Your voice never moves these eyes. Simulated voice.',
-  'listening.still': 'Wide and motionless. Your voice does not move it; your pauses get a nod. Simulated voice.',
-  'listening.ear': 'Turns an ear to you, leans in while you talk, eases back when you pause. Simulated voice.',
-  speaking: 'The eyes carry the voice. Every syllable is a stretch. Simulated voice.',
-  asking: 'It needs you. Head tipped like a question; it glances at what it is asking about, then back at you.',
-  failing: 'Flinch, shake, drop. Then one look back up at you.',
-};
-const GESTURE_LABELS = { read: 'Read', turn: 'Turn', sweep: 'Sweep', think: 'Think', doubleTake: 'Double-take', type: 'Type', compare: 'Compare', dive: 'Dive', crunch: 'Crunch' };
-// Variations a state offers: a persistent choice, or gestures to play on demand.
-const OPTIONS = {
-  listening: { choice: true, items: [['auto', 'Either'], ['still', 'Still'], ['ear', 'One ear']] },
-  working: { choice: false, items: GESTURE_NAMES.map((name) => [name, GESTURE_LABELS[name] ?? name]) },
-};
-const CONTROLS = [
-  ['ratio', 'Proportion', 0.24, 0.62, 0.01, (v) => v.toFixed(2)],
-  ['gap', 'Spacing', 0.6, 1.5, 0.01, (v) => v.toFixed(2)],
-  ['tilt', 'Tilt', 0, 22, 0.5, (v) => `${v.toFixed(1)}°`],
-  ['brow', 'Resting lid', 0, 0.32, 0.01, (v) => v.toFixed(2)],
-  ['slant', 'Lid slant', 0, 30, 0.5, (v) => `${v.toFixed(1)}°`],
-  ['round', 'Corner', 0.25, 1, 0.01, (v) => v.toFixed(2)],
+const work = (tool) => (e) => { e.setTool(tool); e.setState('working'); };
+const state = (name) => (e) => e.setState(name);
+
+// go: what the rig is told. lead: the scene that plays first, and for how long.
+const SCENES = [
+  { id: 'sleep', group: 'Rest', label: 'Asleep', note: 'Two lines, low and dim, breathing.', go: state('sleep') },
+  { id: 'wake', group: 'Rest', label: 'Wake', note: 'It tries, falls back, then it is suddenly here: wide, a double blink, a look each way, and it finds you.', lead: ['sleep', 800], hold: 3200, go: (e) => e.act('wake') },
+  { id: 'idle', group: 'Rest', label: 'Idle', note: 'Whole eyes. Uneven blinks, glances, your pointer, and one small bit every several seconds.', go: state('idle') },
+  { id: 'drowsy', group: 'Rest', label: 'Waited too long', note: 'Like someone asleep on a bus: heavy lids, the head slides down, a z or two, then it jolts awake, looks both ways, and starts again.', go: state('drowsy') },
+
+  { id: 'perk', group: 'Voice', label: 'Mic opening', note: 'The shortcut is down. The eyes close to a point and open like an aperture; listening is the same motion, finished.', go: state('perk') },
+  { id: 'listening', group: 'Voice', label: 'Listening', note: 'Round means receiving. The rounds open with your voice, lean in, and nod on your pauses. Simulated voice.', go: state('listening') },
+  { id: 'transcribing', group: 'Voice', label: 'Transcribing', note: 'Your words are being written down: two dots hop in turn.', go: state('transcribing') },
+  { id: 'speaking', group: 'Voice', label: 'Speaking', note: 'Every syllable is a stretch, the right eye a beat behind. Simulated voice.', go: state('speaking') },
+
+  { id: 'loading', group: 'Work', label: 'Connecting', note: 'The dots trade places once per beat.', go: state('loading') },
+  { id: 'think', group: 'Work', label: 'Thinking', note: 'No tool yet. Up and away, one eye smaller, changing its mind.', go: work(null) },
+  { id: 'read', group: 'Work', label: 'Reading', note: 'Slits travel the line in fixations, snap back, and drop to the next line.', go: work('read') },
+  { id: 'search', group: 'Work', label: 'Searching', note: 'One eye shut, the other a lens passed over the ground. It swaps eyes at each end.', go: work('search') },
+  { id: 'type', group: 'Work', label: 'Terminal', note: 'The eyes become the prompt: a chevron and a cursor. The cursor types across, Return lands, and it blinks while the command runs.', go: work('type') },
+  { id: 'point', group: 'Work', label: 'Pointer', note: 'Goes to a place and presses it. Every third press it goes under, into the window it is driving.', go: work('point') },
+  { id: 'write', group: 'Work', label: 'Writing', note: 'Tilted like a hand with a pen, drawing loops along a line.', go: work('write') },
+  { id: 'run', group: 'Work', label: 'Running', note: 'Something is running. It winds up, goes all the way round, and holds the frown.', go: work('run') },
+  { id: 'compare', group: 'Work', label: 'Comparing', note: 'Weighing two things: the eyes are the pans of a scale.', go: work('compare') },
+
+  { id: 'access', group: 'Needs you', label: 'Access', note: 'It jumps to get you, then one thing on repeat: down at what it wants, back up at you. Amber light rises through the eyes.', go: state('access') },
+  { id: 'question', group: 'Needs you', label: 'Question', note: 'The same jump, then a tilted head with one eye larger. It changes sides while it waits. The same rising amber.', go: state('question') },
+
+  { id: 'approved', group: 'Outcomes', label: 'Allowed', note: 'Two quick nods, smiling through them, straight back to work.', lead: ['access', 1500], go: (e) => { work('type')(e); e.act('approved'); } },
+  { id: 'denied', group: 'Outcomes', label: 'Not now', note: 'A small shake with lowered eyes. It accepts it and carries on.', lead: ['access', 1500], go: (e) => { work(null)(e); e.act('denied'); } },
+  { id: 'found', group: 'Outcomes', label: 'Found it', note: 'One bright wide moment in the middle of the work.', lead: ['search', 1600], go: (e) => e.act('found') },
+  { id: 'steer', group: 'Outcomes', label: 'New direction', note: 'You sent a new direction mid-task: a double-take at it, a nod, back to work.', lead: ['type', 1500], go: (e) => e.act('steer') },
+  { id: 'lookDown', group: 'Outcomes', label: 'Look down', note: 'It leans over the edge of the notch and looks down at the Mac, across what it just placed, opened or changed. Used for Inserted; free for anything else.', lead: ['idle', 800], go: (e) => e.act('lookDown') },
+  { id: 'done', group: 'Outcomes', label: 'Done', note: 'A crouch, a jump, and the eyes smile on the way up.', lead: ['type', 1500], go: (e) => e.act('done') },
+  { id: 'stopping', group: 'Outcomes', label: 'Stopping', note: 'Stop was pressed and it has not let go yet: two upright bars, pulsing.', lead: ['run', 1400], hold: 2600, go: state('stopping') },
+  { id: 'interrupted', group: 'Outcomes', label: 'Interrupted', note: 'You stopped it. Not red and not a failure: two upright bars, dead still, then back to you.', lead: ['read', 1500], go: (e) => e.act('interrupted') },
+  { id: 'failing', group: 'Outcomes', label: 'Failed', note: 'A flinch, a wince, the drop. One look back up at you. Red falls in from above and sinks.', lead: ['think', 1300], hold: 5200, go: state('failing') },
 ];
-const { geometry: STORE, variants: VARIANTS, idleLid: IDLE_LID } = STORAGE;
-const IDLE_CONTROLS = [
-  ['depth', 'Idle lids: how far', 0, 2, 0.05, (v) => `${v.toFixed(2)}×`],
-  ['pace', 'Idle lids: how often', 0.4, 3, 0.1, (v) => `${v.toFixed(1)}×`],
-];
+const BY_ID = Object.fromEntries(SCENES.map((scene) => [scene.id, scene]));
+const GROUP_NOTES = { Outcomes: 'play once' };
+
+// A whole turn: [scene, seconds]. Leads are skipped; the story is its own lead.
+const STORY = [['sleep', 0.9], ['wake', 2.7], ['idle', 2.2], ['perk', 0.5], ['listening', 4.2], ['transcribing', 1.4], ['loading', 1.3],
+  ['think', 2.6], ['search', 3.3], ['found', 0.9], ['read', 2.8], ['access', 3.8], ['approved', 1.0], ['type', 2.6], ['steer', 1.1],
+  ['write', 2.8], ['point', 5.4], ['run', 3.0], ['speaking', 4.6], ['done', 1.6], ['idle', 1.6],
+  ['think', 1.8], ['stopping', 1.4], ['interrupted', 1.9], ['idle', 1.2], ['think', 1.8], ['failing', 4.8]];
+
 const $ = (id) => document.getElementById(id);
-const title = (name) => name[0].toUpperCase() + name.slice(1);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const rigs = [];
+function makeRig(seed) {
+  const rig = { eyes: createPreviewEyes({ seed }), timer: 0 };
+  rigs.push(rig);
+  return rig;
+}
+/// Show a scene on a rig. `lead` plays the scene's lead-in first.
+function show(rig, id, { lead = true } = {}) {
+  const scene = BY_ID[id];
+  clearTimeout(rig.timer);
+  if (lead && scene.lead) {
+    BY_ID[scene.lead[0]].go(rig.eyes);
+    rig.timer = setTimeout(() => scene.go(rig.eyes), scene.lead[1] / (rig.eyes.rate || 1));
+  } else scene.go(rig.eyes);
+}
+/// How long a scene takes before it can loop.
+const span = (scene) => (scene.lead ? scene.lead[1] : 0) + (scene.hold ?? (scene.lead ? 2400 : 0));
 
-const save = (value, key = STORE) => saveSetting(value, key);
-const TOKEN_GEOMETRY = canonicalGeometry();
-const eyes = createPreviewEyes({ onState: showState, onGesture: markOption });
+// --- the main rig ------------------------------------------------------------
+const main = makeRig(7);
 const hero = $('hero');
-eyes.addView(hero);
-for (const id of ['icon-eyes', 'mark-eyes']) eyes.addView($(id));
-for (const id of ['notch-eyes', 'tab-eyes']) eyes.addView($(id), { optical: 'micro' });
+main.eyes.addView(hero);
+for (const id of ['notch-x3', 'notch-true', 'tab-eyes']) main.eyes.addView($(id), { optical: 'micro' });
+main.eyes.addView($('icon-eyes'));
 
-const nav = $('states'), thumb = $('thumb'), caption = $('caption');
-const buttons = Object.fromEntries(STATE_NAMES.map((name, index) => {
-  const button = document.createElement('button');
-  button.type = 'button'; button.textContent = title(name); button.title = `${title(name)} (${index + 1})`;
-  button.addEventListener('click', () => eyes.setState(name));
-  nav.append(button);
-  return [name, button];
-}));
-const options = $('options');
+const caption = $('caption');
 let captionTimer;
-const noteFor = (name) => NOTES[name] ?? NOTES[`${name}.${eyes.variant[name]}`];
-function showCaption(name) {
+function showCaption(scene) {
   caption.dataset.swap = '';
   clearTimeout(captionTimer);
-  captionTimer = setTimeout(() => {
-    $('state-name').textContent = title(name); $('state-note').textContent = noteFor(name);
-    delete caption.dataset.swap;
-  }, 170);
+  captionTimer = setTimeout(() => { $('scene-name').textContent = scene.label; $('scene-note').textContent = scene.note; delete caption.dataset.swap; }, 150);
 }
-function showState(name) {
-  for (const [key, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', String(key === name));
-  moveThumb(name);
-  showCaption(name);
-  showOptions(name);
-}
+const chips = {};
+function mark(id) { for (const [key, chip] of Object.entries(chips)) chip.setAttribute('aria-pressed', String(key === id)); }
+function select(id, options) { show(main, id, options); mark(id); showCaption(BY_ID[id]); }
 
-function showOptions(name) {
-  const spec = OPTIONS[name];
-  options.replaceChildren(...(spec?.items ?? []).map(([key, label], index) => {
-    const button = document.createElement('button');
-    button.type = 'button'; button.textContent = label; button.dataset.key = key; button.style.setProperty('--i', index);
-    button.addEventListener('click', () => {
-      if (!spec.choice) { eyes.play(key); return; }
-      eyes.setVariant(name, key); save(eyes.variant, VARIANTS);
-      markOption(key); showCaption(name);
-    });
-    return button;
-  }));
-  if (spec?.choice) markOption(eyes.variant[name]);
+const groups = $('groups');
+for (const name of [...new Set(SCENES.map((scene) => scene.group))]) {
+  const row = groups.appendChild(Object.assign(document.createElement('div'), { className: 'group' }));
+  const title = row.appendChild(Object.assign(document.createElement('span'), { className: 'group__name', textContent: name }));
+  if (GROUP_NOTES[name]) title.appendChild(Object.assign(document.createElement('small'), { textContent: GROUP_NOTES[name] }));
+  const list = row.appendChild(Object.assign(document.createElement('div'), { className: 'chips', role: 'group' }));
+  list.setAttribute('aria-label', name);
+  for (const scene of SCENES.filter((item) => item.group === name)) {
+    const chip = list.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: scene.label }));
+    chip.addEventListener('click', () => { stopStory(); select(scene.id); });
+    chips[scene.id] = chip;
+  }
 }
-/// Also called by the engine, so the chip follows whichever gesture is playing.
-function markOption(key) {
-  for (const button of options.children) button.setAttribute('aria-pressed', String(button.dataset.key === key));
-}
-function moveThumb(name = eyes.state) {
-  const b = buttons[name];
-  thumb.style.width = `${b.offsetWidth}px`; thumb.style.height = `${b.offsetHeight}px`;
-  thumb.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
-}
-$('state-note').textContent = NOTES.idle;
-buttons.idle.setAttribute('aria-pressed', 'true');
-moveThumb();
-addEventListener('resize', () => moveThumb());
-document.fonts?.ready.then(() => moveThumb()); // widths settle once the face has loaded
+$('scene-note').textContent = BY_ID.idle.note;
+mark('idle');
 
-// --- pointer: the eyes notice you -------------------------------------------
+// --- the story ---------------------------------------------------------------
+const storyButton = $('story');
+let storyTimer = 0, storyIndex = -1;
+function stopStory() {
+  clearTimeout(storyTimer); storyIndex = -1;
+  storyButton.setAttribute('aria-pressed', 'false'); storyButton.textContent = 'Play a whole turn';
+}
+function stepStory() {
+  storyIndex += 1;
+  if (storyIndex >= STORY.length) { stopStory(); select('idle'); return; }
+  const [id, seconds] = STORY[storyIndex];
+  select(id, { lead: false });
+  storyTimer = setTimeout(stepStory, (seconds * 1000) / main.eyes.rate);
+}
+storyButton.addEventListener('click', () => {
+  if (storyIndex >= 0) { stopStory(); select('idle'); return; }
+  storyButton.setAttribute('aria-pressed', 'true'); storyButton.textContent = 'Stop';
+  stepStory();
+});
+
+function setSlow(on) {
+  for (const rig of rigs) rig.eyes.rate = on ? 0.25 : 1;
+  $('slow').setAttribute('aria-pressed', String(on));
+}
+$('slow').addEventListener('click', () => setSlow(main.eyes.rate === 1));
+addEventListener('keydown', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key.toLowerCase() === 's') setSlow(main.eyes.rate === 1);
+});
+
+// --- pointer: the eyes notice you --------------------------------------------
 addEventListener('pointermove', (event) => {
   const box = hero.getBoundingClientRect();
-  eyes.setPointer((event.clientX - (box.left + box.width / 2)) / (box.width * 0.9), (event.clientY - (box.top + box.height / 2)) / (box.height * 1.1));
+  const x = (event.clientX - (box.left + box.width / 2)) / (box.width * 0.9), y = (event.clientY - (box.top + box.height / 2)) / (box.height * 1.1);
+  main.eyes.setPointer(x, y);
 });
-document.documentElement.addEventListener('pointerleave', () => eyes.clearPointer());
-addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') eyes.clearPointer(); });
-hero.addEventListener('pointerdown', () => eyes.poke());
+document.documentElement.addEventListener('pointerleave', () => main.eyes.clearPointer());
+hero.addEventListener('pointerdown', () => main.eyes.poke());
 
-// --- tuning -----------------------------------------------------------------
-const panel = $('tune'), toggle = $('tune-toggle'), rows = $('tune-rows');
-const inputs = {};
-function tuneRow(target, key, label, min, max, step, format, persist) {
-  const row = document.createElement('label');
-  const name = document.createElement('span'); name.textContent = label;
-  const value = document.createElement('output');
-  const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step });
-  const sync = () => { input.value = target[key]; value.textContent = format(target[key]); };
-  input.addEventListener('input', () => { target[key] = Number(input.value); value.textContent = format(target[key]); persist(); });
-  row.append(name, value, input); rows.append(row);
-  inputs[label] = sync; sync();
+// --- the wall: every state at once -------------------------------------------
+const ns = 'http://www.w3.org/2000/svg';
+const eyeSvg = () => { const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'eyes'); svg.setAttribute('viewBox', '-78 -62 156 124'); svg.setAttribute('aria-hidden', 'true'); return svg; };
+function specimen(label, k = 1) {
+  const figure = document.createElement('figure');
+  const shoulder = figure.appendChild(Object.assign(document.createElement('div'), { className: 'shoulder' }));
+  if (k !== 1) shoulder.style.setProperty('--k', k);
+  const svg = shoulder.appendChild(eyeSvg());
+  figure.appendChild(Object.assign(document.createElement('figcaption'), { textContent: label }));
+  return { figure, svg };
 }
-for (const control of CONTROLS) tuneRow(eyes.geo, ...control, () => save(eyes.geo));
-for (const control of IDLE_CONTROLS) tuneRow(eyes.idleLid, ...control, () => save(eyes.idleLid, IDLE_LID));
-function setTune(open) {
-  panel.toggleAttribute('data-open', open); panel.inert = !open;
-  toggle.setAttribute('aria-expanded', String(open));
-}
-toggle.addEventListener('click', () => setTune(!panel.hasAttribute('data-open')));
-$('reset').addEventListener('click', () => { Object.assign(eyes.geo, TOKEN_GEOMETRY); Object.assign(eyes.idleLid, { depth: 1, pace: 1 }); save(eyes.geo); save(eyes.idleLid, IDLE_LID); Object.values(inputs).forEach((sync) => sync()); });
-$('lid').addEventListener('click', () => eyes.idleGesture()); // shows while the eyes are idle
-const valuesCopy = new CopyButton(JSON.stringify(eyes.geo), { title: 'Copy values', label: 'Copy values', element: $('copy') });
-panel.addEventListener('input', () => valuesCopy.setText(JSON.stringify(eyes.geo)));
-$('reset').addEventListener('click', () => valuesCopy.setText(JSON.stringify(eyes.geo)));
-function setSlow(on) { eyes.rate = on ? 0.25 : 1; $('slow').setAttribute('aria-pressed', String(on)); }
-$('slow').addEventListener('click', () => setSlow(eyes.rate === 1));
-
-addEventListener('keydown', (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input')) return;
-  const index = Number(event.key) - 1;
-  if (STATE_NAMES[index]) eyes.setState(STATE_NAMES[index]);
-  else if (event.key.toLowerCase() === 't') setTune(!panel.hasAttribute('data-open'));
-  else if (event.key.toLowerCase() === 's') setSlow(eyes.rate === 1);
-  else if (event.key === 'Escape') setTune(false);
+const wall = $('wall'), wallRigs = [];
+let lastGroup;
+SCENES.forEach((scene, index) => {
+  if (scene.group !== lastGroup) { lastGroup = scene.group; wall.appendChild(Object.assign(document.createElement('p'), { className: 'wall__group', textContent: scene.group })); }
+  const { figure, svg } = specimen(scene.label);
+  wall.appendChild(figure);
+  const rig = makeRig(31 + index * 17);
+  rig.eyes.addView(svg, { optical: 'micro' });
+  rig.eyes.paused = true;
+  const loop = span(scene);
+  const play = () => { show(rig, scene.id); if (loop) rig.loop = setTimeout(play, (loop + 900) / rig.eyes.rate); };
+  rig.play = play; wallRigs.push(rig);
+  figure.addEventListener('click', () => { stopStory(); select(scene.id); hero.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' }); });
+});
+// The wall only runs while it is on screen.
+new IntersectionObserver((entries) => {
+  const on = entries.some((entry) => entry.isIntersecting);
+  for (const rig of wallRigs) {
+    if (on === !rig.eyes.paused) continue;
+    rig.eyes.paused = !on; clearTimeout(rig.loop); clearTimeout(rig.timer);
+    if (on) rig.play();
+  }
+}).observe(wall);
+for (const button of document.querySelectorAll('[data-wall]')) button.addEventListener('click', () => {
+  wall.dataset.size = button.dataset.wall;
+  for (const other of document.querySelectorAll('[data-wall]')) other.setAttribute('aria-pressed', String(other === button));
 });
 
-startPreview(eyes, $('favicon'));
-window.eyes = eyes; // Inspection handle for deterministic frames.
+// --- the expression sheet ----------------------------------------------------
+const sheet = $('sheet');
+for (const name of SHAPE_NAMES) {
+  const figure = document.createElement('figure');
+  const row = figure.appendChild(Object.assign(document.createElement('div'), { className: 'shoulders' }));
+  for (const k of [3, 1]) {
+    const shoulder = row.appendChild(Object.assign(document.createElement('div'), { className: 'shoulder' }));
+    shoulder.style.setProperty('--k', k);
+    drawStill(shoulder.appendChild(eyeSvg()), name, 'micro');
+  }
+  figure.appendChild(Object.assign(document.createElement('figcaption'), { textContent: name }));
+  sheet.appendChild(figure);
+}
+
+// --- run ---------------------------------------------------------------------
+function applyMotion() { for (const rig of rigs) rig.eyes.setReducedMotion(reduce.matches); }
+reduce.addEventListener('change', applyMotion); applyMotion();
+for (const rig of rigs) if (rig !== main) rig.eyes.start();
+startPreview(main.eyes, $('favicon'));
+window.study = { main, rigs, show, select, SCENES }; // Inspection handle for deterministic frames.

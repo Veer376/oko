@@ -59,8 +59,6 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 22px 96px; }
 /* The eyes: small in the left shoulder, large on the stage when the notch opens. One rig. */
 .stage .wm { position: absolute; top: var(--et); left: var(--el); height: var(--eh); width: calc(var(--eh) * 1.738); overflow: visible; transition: top var(--t) var(--out), left var(--t) var(--out), height var(--t) var(--out), width var(--t) var(--out), opacity 0.3s var(--out), color 0.3s var(--out); }
 .isle[data-state="bare"] .wm { opacity: 0; }
-.isle[data-tone="warn"] .wm { color: var(--warn); }
-.isle[data-tone="bad"] .wm { color: var(--bad); }
 
 .inner { position: absolute; top: calc(var(--band) + 94px); left: 50%; translate: -50% 0; width: min(448px, 100cqw - 20px); opacity: 0; transition: opacity 0.16s var(--out); }
 .isle[data-state="open"] .inner { opacity: 1; transition: opacity 0.3s var(--out) 0.14s; }
