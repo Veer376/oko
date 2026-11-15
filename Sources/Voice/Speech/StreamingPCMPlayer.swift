@@ -87,6 +87,8 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     private var stopped = false
     private var generation = 0
     private var diagnosticContext: DiagnosticContext?
+    /// Totals for this playback, recorded once with `playbackStopped`.
+    private(set) var stats = PlaybackDiagnostic()
     func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
 
     init(
@@ -126,7 +128,7 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         // Apply backpressure to the WebSocket receive loop rather than dropping
         // sentences when synthesis outruns real-time audio playback.
         while queuedFrames + bufferedFrames > Self.maxQueuedFrames {
-            diagnostic("playbackBackpressure")
+            stats.backpressureWaits += 1
             guard !stopped else { throw CancellationError() }
             try await Task.sleep(for: .milliseconds(40))
         }
@@ -181,7 +183,9 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         }
         hasScheduledAudio = true
         queuedFrames += frames
-        diagnostic("playbackBuffered")
+        stats.buffers += 1; stats.frames += frames
+        stats.peakQueuedFrames = max(stats.peakQueuedFrames, queuedFrames)
+        observeQueue("playbackBuffered")
         let current = generation
         // An offline engine has no device playback clock. Native completion
         // still waits for dataPlayedBack, including downstream output latency.
@@ -192,10 +196,11 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             Task { @MainActor [weak self] in
                 guard let self, self.generation == current, !self.stopped else { return }
                 self.queuedFrames = max(0, self.queuedFrames - frames)
-                self.diagnostic("playbackBufferDrained")
+                self.observeQueue("playbackBufferDrained")
                 if self.queuedFrames == 0 {
                     if self.finishedInput { self.stop() }
                     else if self.played {
+                        self.stats.gaps += 1
                         self.played = false
                         self.onNativePlayback(self.playbackID, false)
                         self.onPlaying(false)
@@ -219,7 +224,10 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         queuedFrames = 0
         player.stop() // unschedules all old audio before next recording starts
         engine.stop()
-        diagnostic("playbackStopped")
+        if let diagnosticContext {
+            DiagnosticStore.shared.emit("playbackStopped", subsystem: .playback, context: diagnosticContext,
+                                        details: .init(frameCount: 0, running: engine.isRunning, playback: stats))
+        }
         if played {
             played = false
             onNativePlayback(playbackID, false)
@@ -230,10 +238,12 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     deinit {
         if let configurationToken { NotificationCenter.default.removeObserver(configurationToken) }
     }
-    private func diagnostic(_ event: String) {
+    /// Keeps the live status current without a record per 100 ms buffer.
+    /// `playbackStopped` carries the totals.
+    private func observeQueue(_ event: String) {
         if let diagnosticContext {
-            DiagnosticStore.shared.emit(event, subsystem: .playback, context: diagnosticContext,
-                                        details: .init(frameCount: queuedFrames, running: engine.isRunning))
+            DiagnosticStore.shared.observe(event, subsystem: .playback, context: diagnosticContext,
+                                           details: .init(frameCount: queuedFrames, running: engine.isRunning))
         }
     }
 }

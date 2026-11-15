@@ -240,6 +240,7 @@ private struct CodexTurnAccumulator {
     var order: [String] = []
     var terminal: CodexJSON?
     var observations: [String: Int] = [:]
+    var usage = CodexTurnUsage()
     mutating func update<Result>(_ id: String, _ change: (inout CodexMessageAccumulator) -> Result) -> Result {
         if messages[id] == nil { order.append(id) }
         var message = messages[id] ?? .init()
@@ -277,6 +278,12 @@ actor CodexClient {
         let event: @Sendable (CodexClientEvent) async -> Void
         var context: DiagnosticContext?
         var milestones: Set<String> = []
+        /// For the turn summary. Times are the diagnostic store's elapsed milliseconds.
+        var startedMS = 0
+        var dispatchedMS: Int?
+        var input = CodexTurnDiagnostic.Input()
+        var warnings = 0
+        var summarized = false
     }
     private var settings: CodexRuntimeSettings
     private let transport: CodexTransport
@@ -563,7 +570,8 @@ actor CodexClient {
         var runEpoch: UUID?
         var context = diagnosticContext ?? diagnostics?.context()
         context?.runID = runID; context?.connectionID = epoch
-        active = Active(id: runID, conversationID: conversationID, effort: effort ?? settings.effort, event: event, context: context)
+        active = Active(id: runID, conversationID: conversationID, effort: effort ?? settings.effort, event: event, context: context,
+                        startedMS: diagnostics?.elapsedMilliseconds ?? 0)
         milestone("clientRunStarted")
         if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: true) }
         defer { if let context { diagnostics?.span("AgentFirstOutput", context: context, begin: false) } }
@@ -627,6 +635,8 @@ actor CodexClient {
                 resourceAuthorityEpoch = epoch
                 resourceAuthorityThreads.insert(selected)
             }
+            active?.input.add(textInput + skills.map(\.input) + media)
+            active?.dispatchedMS = diagnostics?.elapsedMilliseconds
             let started = try await rpc("turn/start", .object(turnParams))
             try check(runID)
             guard let turn = started["turn"]["id"].string else { throw CodexAgentError.invalidResponse }
@@ -659,11 +669,11 @@ actor CodexClient {
                     completeIfTerminal()
                 }
             } onCancel: { Task { await self.close(error: .interrupted) } }
-            if active?.id == runID { active = nil }
+            if active?.id == runID { summarize(); active = nil }
             return (answer, selected)
         } catch {
             let terminalConfirmed = active?.id == runID && active?.turn.flatMap { active?.buckets[$0]?.terminal } != nil
-            if active?.id == runID { active = nil }
+            if active?.id == runID { summarize(error: error); active = nil }
             // Failed start acknowledgement or cancellation may leave a remote
             // turn executing. Close the owned process; never blindly replay it.
             if !terminalConfirmed, epoch == runEpoch { await close(error: error as? CodexAgentError ?? .interrupted) }
@@ -970,6 +980,7 @@ actor CodexClient {
         // A correlated successful acknowledgement remains valid even if this
         // turn completed while the reply was in flight. Never retarget it.
         guard response["turnId"].string == expectedTurnID else { throw CodexAgentError.invalidResponse }
+        if active?.id == runID { active?.input.add(text + skills.map(\.input) + media) }
     }
 
     private static func validateImageInputs(_ media: [CodexJSON], acceptsImages: Bool) throws {
@@ -1069,6 +1080,17 @@ actor CodexClient {
         // Do not refetch here: doing so creates a feedback loop that keeps the
         // Account UI perpetually refreshing. Manual/app activation reads remain.
         if method == "account/rateLimits/updated" { return }
+        if let kind = Self.noticeKinds[method] {
+            // Not tied to a turn. Only a warning's text is kept: it is written for the user,
+            // while a configuration warning can quote a file.
+            if active != nil { active?.warnings += 1 }
+            var context = active?.context ?? diagnostics?.context(); context?.connectionID = token
+            diagnostics?.emit("codexSignal", subsystem: .codex, context: context, details: .init(signal: .init(kind: kind)))
+            if kind == .warning, let context, let text = params["message"].string {
+                diagnostics?.content(text, kind: .codexNotice, context: context)
+            }
+            return
+        }
         if method == "thread/closed" || method == "thread/archived" ||
            (method == "thread/status/changed" && ["notLoaded", "systemError"].contains(params["status"]["type"].string ?? "")) {
             if let thread = params["threadId"].string {
@@ -1081,6 +1103,10 @@ actor CodexClient {
               let turn = params["turnId"].string ?? params["turn"]["id"].string else { return }
         guard active?.turn == nil || active?.turn == turn, let packetRun = active?.id else { return }
         var bucket = active?.buckets[turn] ?? CodexTurnAccumulator()
+        if method == "thread/tokenUsage/updated" {
+            // Counted even after the turn's terminal event, while its run is still open.
+            bucket.usage.record(usage: params["tokenUsage"]); active?.buckets[turn] = bucket; return
+        }
         guard bucket.terminal == nil else { return }
         var packetContext = active?.context
         packetContext?.turnAlias = alias("turn:" + turn)
@@ -1165,6 +1191,7 @@ actor CodexClient {
                 }
                 guard await announce(step.blocks, turn: turn, item: itemID, run: packetRun, epoch: token) else { return }
             } else if method == "item/started", let type = item["type"].string, type != "userMessage" {
+                if bucket.usage.record(itemStarted: type) { signal(.init(kind: .contextCompacted), context: packetContext) }
                 active?.buckets[turn] = bucket
                 await publish(.activity(type), turnID: turn)
                 guard active?.id == packetRun, epoch == token else { return }
@@ -1180,8 +1207,66 @@ actor CodexClient {
             bucket.terminal = params["turn"]
             active?.buckets[turn] = bucket
             completeIfTerminal()
+        case "error":
+            let value = bucket.usage.record(error: params["error"], willRetry: params["willRetry"] == .bool(true))
+            active?.buckets[turn] = bucket
+            signal(value, context: packetContext)
+            if let context = packetContext, let text = params["error"]["message"].string {
+                diagnostics?.content(text, kind: .rpcError, context: context)
+            }
+        case "model/rerouted":
+            bucket.usage.recordReroute(); active?.buckets[turn] = bucket
+            signal(.init(kind: .modelRerouted), context: packetContext)
+        case "thread/compacted":
+            let unreported = bucket.usage.recordCompactionNotice()
+            active?.buckets[turn] = bucket
+            if unreported { signal(.init(kind: .contextCompacted), context: packetContext) }
         default: break
         }
+    }
+
+    private static let noticeKinds: [String: CodexSignalDiagnostic.Kind] = [
+        "warning": .warning, "configWarning": .configWarning, "deprecationNotice": .deprecationNotice
+    ]
+
+    private func signal(_ value: CodexSignalDiagnostic, context: DiagnosticContext?) {
+        // Only an error Codex will not retry is a failure. The rest are observations.
+        diagnostics?.emit("codexSignal", subsystem: .codex, context: context,
+                          details: .init(outcome: value.kind == .error && value.willRetry != true ? .failed : nil, signal: value))
+    }
+
+    /// One record for the run, on whichever path ends it: completion, failure, Stop or a
+    /// closed connection. Call it while the run is still `active`.
+    private func summarize(error: Error? = nil) {
+        guard let run = active, !run.summarized, let diagnostics else { return }
+        active?.summarized = true
+        let bucket = run.turn.flatMap { run.buckets[$0] }
+        var turn = CodexTurnDiagnostic(input: run.input)
+        bucket?.usage.fill(&turn)
+        turn.warnings = run.warnings
+        turn.preparationMS = run.dispatchedMS.map { max(0, $0 - run.startedMS) }
+        turn.firstAnswerMS = bucket?.observations["firstAnswerReceived"].map { max(0, $0 - run.startedMS) }
+        let terminal = bucket?.terminal
+        let outcome: DiagnosticOutcome
+        switch terminal?["status"].string {
+        case "completed": outcome = .completed
+        case "interrupted": outcome = .cancelled
+        case .some: outcome = .failed
+        case nil:
+            let stopped = error is CancellationError || error as? CodexAgentError == .interrupted
+            outcome = error == nil ? .completed : stopped ? .cancelled : .failed
+        }
+        if outcome != .failed {
+            turn.failure = nil; turn.httpStatus = nil
+        } else if let failure = terminal.flatMap({ CodexFailureCategory.classify($0["error"]) }) {
+            turn.failure = failure.category; turn.httpStatus = failure.httpStatus
+        } else if turn.failure == nil {
+            turn.failure = error.flatMap(CodexFailureCategory.client)
+        }
+        diagnostics.emit("turnSummary", subsystem: .codex, context: run.context,
+                         details: .init(outcome: outcome, durationMS: max(0, diagnostics.elapsedMilliseconds - run.startedMS),
+                                        codex: .init(model: settings.diagnosticModel, effort: run.effort.diagnosticValue),
+                                        turn: turn))
     }
 
     /// Returns false when the run changed while an observer was awaited.
@@ -1489,6 +1574,7 @@ actor CodexClient {
         pending.removeAll()
         diagnostics?.emit("rpcPendingCleared", subsystem: .rpc, context: active?.context,
                           details: .init(outcome: .cancelled, pendingCount: 0))
+        summarize(error: error)
         active?.waiter?.resume(throwing: error); active = nil
         serverTasks.values.forEach { $0.cancel() }; serverTasks.removeAll()
         let cleanup = Task { await transport.close(generation: token) }

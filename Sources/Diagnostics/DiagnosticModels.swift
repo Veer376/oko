@@ -89,6 +89,20 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var composerCapture: ComposerCaptureDiagnostic?
     var agentBlock: AgentBlockDiagnostic?
     var insertHere: InsertHereDiagnostic?
+    var turn: CodexTurnDiagnostic?
+    var signal: CodexSignalDiagnostic?
+    var playback: PlaybackDiagnostic?
+}
+
+/// One playback from first buffer to stop. Recorded once, when it stops.
+struct PlaybackDiagnostic: Codable, Sendable, Equatable {
+    var buffers = 0
+    var frames = 0
+    var peakQueuedFrames = 0
+    /// 40 ms waits because the queue was full.
+    var backpressureWaits = 0
+    /// Times the queue emptied while more audio was still expected, such as between phrases.
+    var gaps = 0
 }
 
 /// Native ducking control metadata only. No audio, device names or stable UIDs.

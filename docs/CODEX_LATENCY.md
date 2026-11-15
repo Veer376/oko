@@ -46,6 +46,8 @@ Existing monotonic elapsed timestamps and local IDs correlate the following:
 | clientRunStarted, inputDispatched, turnAcknowledged | Client run, queuing turn/start for transport, matching RPC acknowledgement |
 | firstReasoningEvent, firstToolActivity, firstAnswerReceived | Once per accepted run; answer text excludes known commentary |
 | firstCompactAnswerPublished, firstTimelineAnswerPublished | UI state handed to consumers, not proof that pixels have appeared |
+| turnSummary | One per run when it ends: tokens, input sizes, tool counts, preparation and first-answer times, outcome and failure category. See [DIAGNOSTICS.md](DIAGNOSTICS.md) |
+| codexSignal | A Codex error, warning, model reroute or context compaction, as fixed labels |
 
 `details.codex` contains only the fixed model, allowlisted Low/Medium effort, and
 optional connection warmth. Ordinary diagnostics contain no prompts, summaries,

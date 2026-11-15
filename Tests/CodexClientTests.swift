@@ -482,6 +482,143 @@ final class CodexClientTests: XCTestCase {
         XCTAssertNotNil(answer.context.connectionID)
     }
 
+    /// Every diagnostic record a client wrote for one run, in order.
+    private func records(in root: URL, run: UUID) throws -> [DiagnosticRecord] {
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        return try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }.flatMap {
+                try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+            }.filter { $0.context.runID == run }.sorted { $0.sequence < $1.sequence }
+    }
+
+    func testTurnSummaryCountsTokensToolsSignalsAndInput() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), run = UUID()
+        let picture = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).png")
+        try Data(repeating: 7, count: 1_234).write(to: picture)
+        defer { try? FileManager.default.removeItem(at: picture) }
+        let image = CodexAttachment(id: UUID(), name: "image.png", path: picture.path, kind: .image, createdAt: Date())
+        let client = CodexClient(settings: settings(), diagnostics: store)
+        _ = try await client.run(prompt: "usage", threadID: nil, attachments: [image], runID: run,
+                                 diagnosticContext: store.context()) { _ in }
+        await client.close(); await store.flush()
+        let all = try records(in: root, run: run)
+        let summaries = all.filter { $0.event == "turnSummary" }
+        XCTAssertEqual(summaries.count, 1)
+        let summary = try XCTUnwrap(summaries.first), turn = try XCTUnwrap(summary.details.turn)
+        XCTAssertEqual(summary.details.outcome, .completed)
+        XCTAssertNotNil(summary.details.durationMS)
+        XCTAssertEqual(summary.details.codex?.effort, .low)
+        XCTAssertNotNil(summary.context.turnAlias)
+
+        // The thread held 1,000 input and 100 output tokens before this turn.
+        XCTAssertEqual(turn.tokens, .init(input: 4_600, cachedInput: 3_500, output: 100, reasoningOutput: 5, total: 4_700))
+        XCTAssertEqual(turn.lastRequest, .init(input: 2_600, cachedInput: 2_000, output: 60, reasoningOutput: 5, total: 2_660))
+        XCTAssertEqual(turn.largestRequestInput, 2_600)
+        XCTAssertEqual(turn.threadTotal, 5_800)
+        XCTAssertEqual(turn.contextWindow, 400_000)
+        XCTAssertEqual(turn.usageUpdates, 2)
+
+        XCTAssertEqual(turn.tools, .init(total: 2, command: 1, mcp: 1))
+        XCTAssertEqual(turn.input.messages, 1)
+        XCTAssertEqual(turn.input.images, 1)
+        XCTAssertEqual(turn.input.imageBytes, 1_234)
+        XCTAssertGreaterThan(turn.input.textBytes, "usage".utf8.count)
+
+        XCTAssertEqual(turn.errors, 1)
+        XCTAssertEqual(turn.retries, 1)
+        XCTAssertEqual(turn.warnings, 1)
+        XCTAssertEqual(turn.reroutes, 1)
+        // One compaction, reported as an item and again by the older notice.
+        XCTAssertEqual(turn.compactions, 1)
+        XCTAssertNil(turn.failure)
+        XCTAssertNotNil(turn.preparationMS)
+        XCTAssertNotNil(turn.firstAnswerMS)
+
+        let signals = all.filter { $0.event == "codexSignal" }.compactMap(\.details.signal)
+        XCTAssertEqual(signals.map(\.kind), [.warning, .error, .modelRerouted, .contextCompacted])
+        let error = try XCTUnwrap(signals.first { $0.kind == .error })
+        XCTAssertEqual(error.failure, .responseStreamDisconnected)
+        XCTAssertEqual(error.httpStatus, 502)
+        XCTAssertEqual(error.willRetry, true)
+        // A retried error is an observation, not a failure.
+        XCTAssertNil(all.first { $0.details.signal?.kind == .error }?.details.outcome)
+
+        // Metadata never carries the message text, model names or the image path.
+        let written = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" && $0.lastPathComponent.hasPrefix("events-") }
+            .map { try String(contentsOf: $0, encoding: .utf8) }.joined()
+        for secret in ["fixture warning text", "fixture stream text", "fixture-a", "fixture-b", picture.lastPathComponent] {
+            XCTAssertFalse(written.contains(secret), secret)
+        }
+    }
+
+    func testTurnSummaryNamesTheFailureOfAFailedTurn() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), run = UUID()
+        let client = CodexClient(settings: settings(), diagnostics: store)
+        do {
+            _ = try await client.run(prompt: "usage-failed", threadID: nil, runID: run, diagnosticContext: store.context()) { _ in }
+            XCTFail("Expected failed turn")
+        } catch { }
+        await client.close(); await store.flush()
+        let all = try records(in: root, run: run)
+        let summaries = all.filter { $0.event == "turnSummary" }
+        XCTAssertEqual(summaries.count, 1)
+        let summary = try XCTUnwrap(summaries.first), turn = try XCTUnwrap(summary.details.turn)
+        XCTAssertEqual(summary.details.outcome, .failed)
+        XCTAssertEqual(turn.failure, .usageLimitExceeded)
+        XCTAssertEqual(turn.errors, 1)
+        XCTAssertEqual(turn.retries, 0)
+        XCTAssertNil(turn.tokens)
+        XCTAssertEqual(all.first { $0.event == "codexSignal" }?.details.outcome, .failed)
+    }
+
+    func testTurnSummaryIsWrittenOnceWhenTheRunIsStoppedOrRejected() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root), stopped = UUID(), rejected = UUID()
+        let client = CodexClient(settings: settings(), diagnostics: store)
+        let events = CodexTestEvents()
+        let running = Task { try await client.run(prompt: "hold", threadID: nil, runID: stopped, diagnosticContext: store.context()) { await events.record($0) } }
+        for _ in 0..<200 { if await events.threads.count == 1 { break }; try await Task.sleep(for: .milliseconds(10)) }
+        await client.close()
+        do { _ = try await running.value; XCTFail("Expected interruption") } catch { }
+        // A client whose run was closed mid-turn refuses the next one, so use another.
+        let other = CodexClient(settings: settings(), diagnostics: store)
+        do {
+            _ = try await other.run(prompt: "reject", threadID: nil, runID: rejected, diagnosticContext: store.context()) { _ in }
+            XCTFail("Expected rejection")
+        } catch { }
+        await other.close(); await store.flush()
+        let first = try records(in: root, run: stopped).filter { $0.event == "turnSummary" }
+        XCTAssertEqual(first.count, 1)
+        XCTAssertEqual(first.first?.details.outcome, .cancelled)
+        XCTAssertNil(first.first?.details.turn?.failure)
+        XCTAssertEqual(first.first?.details.turn?.input.messages, 1)
+        let second = try records(in: root, run: rejected).filter { $0.event == "turnSummary" }
+        XCTAssertEqual(second.count, 1)
+        XCTAssertEqual(second.first?.details.outcome, .failed)
+        XCTAssertEqual(second.first?.details.turn?.failure, .clientRequestRejected)
+    }
+
+    func testFailureCategoriesReadCodexErrorShapes() {
+        XCTAssertNil(CodexFailureCategory.classify(.null))
+        XCTAssertEqual(CodexFailureCategory.classify(.object(["message": .string("x")]))?.category, .uncategorized)
+        XCTAssertEqual(CodexFailureCategory.classify(.object(["codexErrorInfo": .string("contextWindowExceeded")]))?.category, .contextWindowExceeded)
+        // A client label is never accepted from the server, and new server values stay visible.
+        XCTAssertEqual(CodexFailureCategory.classify(.object(["codexErrorInfo": .string("clientTimedOut")]))?.category, .unrecognized)
+        XCTAssertEqual(CodexFailureCategory.classify(.object(["codexErrorInfo": .object(["futureKind": .object([:])])]))?.category, .unrecognized)
+        let nested = CodexFailureCategory.classify(.object(["codexErrorInfo": .object([
+            "responseTooManyFailedAttempts": .object(["httpStatusCode": .integer(429)])])]))
+        XCTAssertEqual(nested?.category, .responseTooManyFailedAttempts)
+        XCTAssertEqual(nested?.httpStatus, 429)
+        XCTAssertNil(CodexFailureCategory.client(CodexAgentError.interrupted))
+        XCTAssertEqual(CodexFailureCategory.client(CodexAgentError.timedOut), .clientTimedOut)
+    }
+
     func testUnsupportedEffortAndSignedOutPreparationNeverDispatchInput() async throws {
         for mode in ["unsupported-effort", "signed-out"] {
             var config = settings(); config.arguments.append(mode)

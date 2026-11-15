@@ -295,6 +295,33 @@ for line in sys.stdin:
             event('item/reasoning/summaryTextDelta', active, itemId='reason', delta='Checking.')
             event('item/agentMessage/delta', active, itemId='answer', delta='answer')
             finish(active, 'answer')
+        elif prompt == 'usage':
+            def usage(last_input, last_cached, last_output, total_input, total_cached, total_output):
+                def part(i, c, o): return {'inputTokens': i, 'cachedInputTokens': c, 'cacheWriteInputTokens': 0,
+                                           'outputTokens': o, 'reasoningOutputTokens': 5, 'totalTokens': i + o}
+                event('thread/tokenUsage/updated', active, tokenUsage={
+                    'last': part(last_input, last_cached, last_output),
+                    'total': part(total_input, total_cached, total_output), 'modelContextWindow': 400000})
+            send({'method': 'warning', 'params': {'threadId': current_thread, 'message': 'fixture warning text'}})
+            event('error', active, willRetry=True, error={'message': 'fixture stream text',
+                  'codexErrorInfo': {'responseStreamDisconnected': {'httpStatusCode': 502}}})
+            event('model/rerouted', active, fromModel='fixture-a', toModel='fixture-b', reason='highRiskCyberActivity')
+            # The thread already held 1,000 input and 100 output tokens before this turn.
+            usage(2000, 1500, 40, 3000, 1500, 140)
+            event('item/started', active, item={'type': 'commandExecution', 'id': 'cmd', 'command': 'pwd', 'cwd': '/fixture', 'status': 'inProgress'})
+            event('item/completed', active, item={'type': 'commandExecution', 'id': 'cmd', 'command': 'pwd', 'cwd': '/fixture', 'status': 'completed', 'aggregatedOutput': '/fixture\n', 'exitCode': 0})
+            event('item/started', active, item={'type': 'mcpToolCall', 'id': 'mcp', 'server': 'fixture', 'tool': 'look', 'status': 'inProgress'})
+            event('item/started', active, item={'type': 'contextCompaction', 'id': 'compact'})
+            event('thread/compacted', active)
+            usage(2600, 2000, 60, 5600, 3500, 200)
+            event('item/agentMessage/delta', active, itemId='answer', delta='counted')
+            finish(active, 'counted')
+        elif prompt == 'usage-failed':
+            usage_turn = active
+            event('error', usage_turn, willRetry=False, error={'message': 'fixture limit text', 'codexErrorInfo': 'usageLimitExceeded'})
+            event('turn/completed', usage_turn, turn={'id': usage_turn, 'status': 'failed',
+                  'error': {'message': 'fixture limit text', 'codexErrorInfo': 'usageLimitExceeded'}})
+            active = None
         elif prompt == 'hold':
             event('item/agentMessage/delta', active, itemId='answer', delta='partial')
         elif prompt in ('large-image', 'failed-image'):
