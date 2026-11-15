@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "Packages/Island/Sources/IslandUI/Signature/SignatureIconArtwork.swift"
 MOTION_DEST = DEST.with_name("SignatureIconMotion.swift")
 CSS_DEST = ROOT / "Design/icons/icon-motion.css"
+SEARCH_WEB_DEST = ROOT / "Design/icons/search-glass.js"
 
 def n(value):
     return f"{float(value):.6f}".rstrip("0").rstrip(".") or "0"
@@ -89,13 +90,12 @@ def generate():
     lines += ["        }", "    }", "}", ""]
     return "\n".join(lines)
 
-def generate_motion():
-    motion = json.loads((ROOT / "Design/icons/icon-motion.json").read_text())
+def generate_motion(motion):
     icons = dict(re.findall(r"^  (\w+): '([^']+)'", (ROOT / "Design/icons/icons.js").read_text(), re.M))
     swift = ["// Generated from Design/icons/icon-motion.json. Run scripts/generate-signature-icons.py.",
              "import Foundation", "", "extension SignatureIcon {",
              "    static func motion(_ name: Name, part: Int) -> Motion? {", "        switch (name, part) {"]
-    css = ["/* Generated from island/icons.js and island/icon-motion.json. */"]
+    css = ["/* Generated from Design/icons/icons.js and icon-motion.json. */"]
     reduced = []
     defaults = dict(x=0, y=0, sx=1, sy=1, angle=0, opacity=1)
     def pose(values):
@@ -104,6 +104,7 @@ def generate_motion():
         v = defaults | values
         return f"translate: {n(v['x'])}px {n(v['y'])}px; rotate: {n(v['angle'])}deg; scale: {n(v['sx'])} {n(v['sy'])}; opacity: {n(v['opacity'] * opacity)};"
     for name, spec in motion.items():
+        if name == "search": continue
         elements = list(ET.fromstring("<svg>"+icons[name]+"</svg>"))
         for index, part in spec["parts"].items():
             element = elements[int(index)]
@@ -122,21 +123,95 @@ def generate_motion():
             swift += ["            ])"]
             base_opacity = float(element.get("opacity", 1))
             if hover:
-                css += [f"button:hover {selector} {{ {style(hover, base_opacity)} }}"]
-                reduced += [f"  button:hover {selector} {{ {style({}, base_opacity)} }}"]
+                interaction = 'button:enabled:is(:hover, :focus-visible)' if name == 'copy' else 'button:hover'
+                css += [f"{interaction} {selector} {{ {style(hover, base_opacity)} }}"]
+                reduced += [f"  {interaction} {selector} {{ {style({}, base_opacity)} }}"]
             if frames:
                 animation = f"signature-{name}-{index}"
                 css += [f'.i.is-live[data-i="{name}"] > :nth-child({int(index)+1}) {{ animation: {animation} {n(spec["duration"])}s var(--out) infinite; }}', f"@keyframes {animation} {{"]
                 css += [f"  {n(frame['t']*100)}% {{ {style(frame, base_opacity)} }}" for frame in frames]
                 css += ["}"]
     swift += ["        default: return nil", "        }", "    }", "}", ""]
+    search_swift, search_css, search_web = generate_search(motion["search"], icons["search"], pose)
+    swift += search_swift
+    css += search_css
     css += ["@media (prefers-reduced-motion: reduce) {"] + reduced + ["}"]
-    return "\n".join(swift), "\n".join(css) + "\n"
+    return "\n".join(swift), "\n".join(css) + "\n", search_web
+
+def generate_search(spec, artwork, pose):
+    # The two timed tracks share the ordinary magnifier's centre; only the lens
+    # interior needs a separate paint operation in each renderer.
+    rim = ET.fromstring(f"<svg>{artwork}</svg>")[0]
+    cx, cy = float(rim.attrib["cx"]), float(rim.attrib["cy"])
+    glass = spec["reflection"]
+    assert 0 < glass["apertureRadius"] <= float(rim.attrib["r"]) - 0.75
+    look = spec["look"]
+    assert look[0] == {"t": 0} and look[-1] == {"t": 1}
+    assert all(a["t"] < b["t"] for a, b in zip(look, look[1:]))
+    stops = glass["exposure"]
+    assert stops[0] == [0, 0] and stops[-1] == [1, 0]
+    travel = glass["travel"]
+    def reflection(start, end):
+        return [{"t": start+(end-start)*progress, "x": travel*(2*progress-1),
+                 "y": -travel*(2*progress-1), "opacity": opacity} for progress, opacity in stops]
+    def dark(t, x): return {"t": t, "x": x, "y": -x, "opacity": 0}
+    live = [dark(0, -travel)] + [frame for span in glass["passes"] for frame in reflection(*span)] + [dark(1, travel)]
+    hover = reflection(0, 1)
+    duration, hover_duration = n(spec["duration"]), n(spec["hoverDuration"])
+    def gradient(values):
+        return "[" + ", ".join(f".init(at: {n(at)}, opacity: {n(value)})" for at, value in values) + "]"
+    def frames(values):
+        return [f"        .init(time: {n(frame['t'])}, pose: {pose(frame)})," for frame in values]
+    x, y, width, height = map(n, glass["band"])
+    start, end = map(n, glass["falloffRange"])
+    xa, ya, xb, yb = map(n, spec["lookCurve"])
+    swift = [
+        "// Search uses a whole-glyph pose and a separately clipped reflection.",
+        "enum SignatureSearchMotion {",
+        "    struct Stop { let at: Double; let opacity: Double }",
+        f"    static let duration: TimeInterval = {duration}",
+        f"    static let hoverDuration: TimeInterval = {hover_duration}",
+        f"    static let lensCentre = CGPoint(x: {n(cx)}, y: {n(cy)})",
+        f"    static let apertureRadius: CGFloat = {n(glass['apertureRadius'])}",
+        f"    static let beamAngle: Double = {n(glass['angle'])}",
+        f"    static let beam = CGRect(x: {x}, y: {y}, width: {width}, height: {height})",
+        f"    static let falloffRange: ClosedRange<CGFloat> = {start}...{end}",
+        f"    static let profile: [Stop] = {gradient(glass['profile'])}",
+        f"    static let falloff: [Stop] = {gradient(glass['falloff'])}",
+        f"    static let lookCurve: (Double, Double, Double, Double) = ({xa}, {ya}, {xb}, {yb})",
+        "    static let look: [SignatureIcon.Motion.Frame] = [", *frames(look), "    ]",
+        "    static let liveReflection: [SignatureIcon.Motion.Frame] = [", *frames(live), "    ]",
+        "    static let hoverReflection: [SignatureIcon.Motion.Frame] = [", *frames(hover), "    ]",
+        "}", "",
+    ]
+    css = [
+        f'.i[data-i="search"] .search-pose {{ transform-box: view-box; transform-origin: {n(cx)}px {n(cy)}px; }}',
+        f'.i.is-live[data-i="search"] .search-pose {{ animation: signature-search-look {duration}s cubic-bezier({xa}, {ya}, {xb}, {yb}) infinite; }}',
+        f'.i.is-live[data-i="search"] .search-light {{ animation: signature-search-light {duration}s linear infinite; }}',
+        f':is(button:enabled:is(:hover, :focus-visible), [data-search-preview]:is(:hover, :focus-within)) .i[data-i="search"]:not(.is-live) .search-light {{ animation: signature-search-hover {hover_duration}s linear; }}',
+    ]
+    for name, values in [("look", look), ("light", live), ("hover", hover)]:
+        css += [f"@keyframes signature-search-{name} {{"]
+        for frame in values:
+            x, y = n(frame.get("x", 0)), n(frame.get("y", 0))
+            transform = f"translate({x}px, {y}px)"
+            if name == "look": transform += f" rotate({n(frame.get('angle', 0))}deg)"
+            alpha = "" if name == "look" else f" opacity: {n(frame['opacity'])};"
+            css += [f"  {n(100*frame['t'])}% {{ transform: {transform};{alpha} }}"]
+        css += ["}"]
+    css += ['@media (prefers-reduced-motion: reduce) {',
+            '  .i[data-i="search"] :is(.search-pose, .search-light) { animation: none !important; }', '}']
+    data = dict(centre=[cx, cy], **{key: glass[key] for key in ("apertureRadius", "angle", "band", "profile", "falloffRange", "falloff")})
+    web = ("// Generated from Design/icons/icon-motion.json. Run scripts/generate-signature-icons.py.\n"
+           + "export const searchGlass = " + json.dumps(data, separators=(",", ":"), indent=None) + ";\n"
+           + f"export const searchDuration = {duration};\n")
+    return swift, css, web
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(); parser.add_argument("--check", action="store_true"); args = parser.parse_args()
-    motion, css = generate_motion()
-    for destination, output in [(DEST, generate()), (MOTION_DEST, motion), (CSS_DEST, css)]:
+    spec = json.loads((ROOT / "Design/icons/icon-motion.json").read_text())
+    motion, css, search_web = generate_motion(spec)
+    for destination, output in [(DEST, generate()), (MOTION_DEST, motion), (CSS_DEST, css), (SEARCH_WEB_DEST, search_web)]:
         if args.check:
             if not destination.exists() or destination.read_text() != output:
                 raise SystemExit(f"{destination.name} is out of date")

@@ -3,11 +3,13 @@
 // Rounded outlines and acting parts (class "a") share native SwiftUI paths.
 // Anchors are in view-box coordinates. icon-motion.json owns the revised
 // hover poses and live sequences; the generator emits their native and CSS forms.
+import { searchGlass } from './search-glass.js';
+
 const PATHS = {
   thinking: '<circle class="a" data-anchor="8 8.3" cx="8" cy="3.7" r="1.4"/><circle class="a" data-anchor="8 8.3" cx="4.0163" cy="10.6" r="1.4"/><circle class="a" data-anchor="8 8.3" cx="11.9837" cy="10.6" r="1.4"/>',
   // tools
   terminal: '<path d="M3.25 5.25 6.5 8l-3.25 2.75"/><rect class="a" x="8.25" y="9.9" width="4.75" height="1.8" rx=".9"/>',
-  search: '<circle cx="6.7" cy="6.7" r="4.15"/><path class="a l" data-anchor="9.65 9.65" d="m9.65 9.65 3.6 3.6"/><path class="a l" d="m5.8 5.35 1.4 2.7" opacity=".55"/>',
+  search: '<circle cx="6.7" cy="6.7" r="4.15" opacity=".83"/><path d="m9.65 9.65 3.6 3.6" opacity=".93"/>',
   pointer: '<path class="a r" data-anchor="7.8 7.8" d="M3.7 2.8 12 7.4 7.5 8.2 5.1 11.5z"/><path class="a s" data-anchor="7.8 7.8" d="m7.5 8.2 2.2 4.6"/>',
   file: '<path d="M8.9 2.2H4.6a1.3 1.3 0 0 0-1.3 1.3v9a1.3 1.3 0 0 0 1.3 1.3h6.8a1.3 1.3 0 0 0 1.3-1.3V6zM8.9 2.2v2.5A1.3 1.3 0 0 0 10.2 6h2.5"/><path class="a l" data-anchor="5.4 8.4" d="M5.4 8.4h5.2"/><path class="a l" data-anchor="5.4 10.8" d="M5.4 10.8h3.7"/>',
   tool: '<path class="a l" data-anchor="4.3 11.7" d="M9.1 2.5a3.1 3.1 0 0 0-3.2 4.1L2.8 9.8a2 2 0 0 0 2.8 2.8l3.1-3.2a3.1 3.1 0 0 0 4.2-3.2l-2.3 1-1.9-1.9z"/><circle class="a" data-anchor="4.3 11.7" cx="4.2" cy="11.2" r=".7"/>',
@@ -20,7 +22,7 @@ const PATHS = {
   pause: '<rect class="a" x="4.9" y="4.2" width="2.2" height="7.6" rx="1.1"/><rect class="a" x="8.9" y="4.2" width="2.2" height="7.6" rx="1.1"/>',
   stop: '<rect class="a" x="4.4" y="4.4" width="7.2" height="7.2" rx="2.2"/>',
   // conversation
-  copy: '<rect x="5.75" y="5.75" width="7.5" height="7.5" rx="2"/><path d="M10.25 3.25h-5a2 2 0 0 0-2 2v5"/><rect class="a" x="7.6" y="8.65" width="3.8" height="1.7" rx=".85"/>',
+  copy: '<rect x="5.25" y="5.25" width="8.5" height="8.5" rx="2.15"/><path class="a l" d="M10.25 2.75h-5.5a2 2 0 0 0-2 2v5.5"/>',
   compose: '<path d="M7.5 3.25H5.25a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h5.5a2 2 0 0 0 2-2V8.5"/><path class="a s" d="M12.4 3.6 8.7 7.3"/>',
   send: '<path d="M4.6 7.4 8 4l3.4 3.4"/><rect class="a" x="7.05" y="4.4" width="1.9" height="8.2" rx=".95"/>',
   plus: '<path d="M3.75 8h8.5"/><rect class="a" x="7.05" y="3.6" width="1.9" height="8.8" rx=".95"/>',
@@ -42,6 +44,25 @@ const PATHS = {
 };
 
 export const ICON_NAMES = Object.keys(PATHS);
+export function iconArtwork(name) { return PATHS[name] ?? ''; }
+
+let searchID = 0;
+function magnifier(artwork) {
+  const id = `signature-search-${++searchID}`;
+  const { centre: [cx, cy], apertureRadius, angle, band: [x, y, width, height], profile, falloffRange, falloff } = searchGlass;
+  const rect = `x="${x}" y="${y}" width="${width}" height="${height}"`;
+  const stops = values => values.map(([at, opacity]) => `<stop offset="${at}" stop-color="white" stop-opacity="${opacity}"/>`).join('');
+  return `<defs>
+    <clipPath id="${id}-lens"><circle cx="${cx}" cy="${cy}" r="${apertureRadius}"/></clipPath>
+    <linearGradient id="${id}-light" x1="${x}" x2="${x + width}" y1="0" y2="0" gradientUnits="userSpaceOnUse">${stops(profile)}</linearGradient>
+    <linearGradient id="${id}-falloff" x1="0" x2="0" y1="${falloffRange[0]}" y2="${falloffRange[1]}" gradientUnits="userSpaceOnUse">${stops(falloff)}</linearGradient>
+    <mask id="${id}-beam" maskUnits="userSpaceOnUse" ${rect}><rect ${rect} fill="url(#${id}-falloff)" stroke="none"/></mask>
+  </defs><g class="search-pose">${artwork}<g clip-path="url(#${id}-lens)">
+    <g class="search-light" opacity="0"><rect ${rect} transform="rotate(${angle} ${cx} ${cy})" fill="url(#${id}-light)" stroke="none" mask="url(#${id}-beam)"/></g>
+  </g></g>`;
+}
+
 export function icon(name, live = false) {
-  return `<svg class="i${live ? ' is-live' : ''}" data-i="${name}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${PATHS[name] ?? ''}</svg>`;
+  const artwork = iconArtwork(name);
+  return `<svg class="i${live ? ' is-live' : ''}" data-i="${name}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${name === 'search' ? magnifier(artwork) : artwork}</svg>`;
 }

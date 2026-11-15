@@ -65,23 +65,17 @@ final class IslandConversationTests: XCTestCase {
         await settle(host)
         let reader = try XCTUnwrap(find(IslandReaderScrollView.self, in: host))
         let baseline = host.fittingSize.height
-        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("companion-notch-signature")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try save(host, to: directory.appendingPathComponent("conversation.png"))
         controller.setCommandText("/"); await settle(host)
         XCTAssertEqual(host.fittingSize.height, baseline, accuracy: 1)
         XCTAssertTrue(reader === find(IslandReaderScrollView.self, in: host))
-        try save(host, to: directory.appendingPathComponent("commands.png"))
         controller.setCommandText("/copy"); await settle(host)
         XCTAssertEqual(host.fittingSize.height, baseline, accuracy: 1)
-        try save(host, to: directory.appendingPathComponent("copy-command.png"))
         controller.setCommandText("")
         controller.dispatch(.agent(.snapshotChanged(.init(id: "capture2", revision: 2, phase: .listening,
             request: "Now tidy that folder", conversationID: "chat", messages: controller.state.snapshot.messages))))
         await settle(host)
         XCTAssertTrue(reader === find(IslandReaderScrollView.self, in: host))
         XCTAssertGreaterThanOrEqual(host.fittingSize.height, baseline)
-        try save(host, to: directory.appendingPathComponent("follow-up.png"))
     }
     func testBundledFontsAndAllIconArtworkAreAvailable() {
         XCTAssertEqual(SignatureTypography.native(size: 13).familyName, "Geist")
@@ -92,13 +86,41 @@ final class IslandConversationTests: XCTestCase {
             for part in parts { XCTAssertFalse(part.path.isEmpty); XCTAssertTrue(part.path.boundingRect.width.isFinite) }
         }
     }
-    func testIconMotionSeparatesSearchPhasesAndHonorsReducedMotion() throws {
-        let handle = try XCTUnwrap(SignatureIcon.motion(.search, part: 1))
-        let glass = try XCTUnwrap(SignatureIcon.motion(.search, part: 2))
-        XCTAssertEqual(handle.sample(1).angle, 0)
-        XCTAssertNotEqual(glass.sample(1).x, 0)
-        XCTAssertNotEqual(handle.sample(3.2).angle, 0)
-        XCTAssertEqual(glass.sample(3.2).x, 0)
+    func testSearchShinesBeforeAndAfterTheWholeGlyphLooksAround() {
+        XCTAssertEqual(SignatureIcon.artwork(.search).count, 2, "Resting artwork is only the lens and its handle")
+        func live(_ time: Double) -> SignatureSearchIcon.Sample {
+            SignatureSearchIcon.sample(time: time, live: true, engaged: true, reduced: false)
+        }
+        XCTAssertEqual(live(0.465).pose, .init())
+        XCTAssertGreaterThan(live(0.465).light.opacity, 0.9)
+        XCTAssertGreaterThan(live(0.655).light.x, live(0.285).light.x)
+        XCTAssertLessThan(live(0.655).light.y, live(0.285).light.y)
+        XCTAssertEqual(live(1.45).pose.angle, 56)
+        XCTAssertEqual(live(2.50).pose.angle, -26)
+        XCTAssertEqual(live(1.45).light.opacity, 0)
+        XCTAssertEqual(live(2.50).light.opacity, 0)
+        XCTAssertEqual(live(3.83).pose, .init())
+        XCTAssertGreaterThan(live(3.83).light.opacity, 0.9)
+        XCTAssertEqual(live(4.8).pose, live(0).pose)
+        XCTAssertEqual(live(4.8).light, live(0).light)
+    }
+
+    func testSearchHoverIsOnePassAndReducedMotionIsStill() {
+        func hover(_ time: Double) -> SignatureSearchIcon.Sample {
+            SignatureSearchIcon.sample(time: time, live: false, engaged: true, reduced: false)
+        }
+        XCTAssertEqual(hover(0.4).pose, .init())
+        XCTAssertGreaterThan(hover(0.4).light.opacity, 0.9)
+        XCTAssertEqual(hover(0.76).light.opacity, 0)
+        XCTAssertEqual(hover(1.5).light.opacity, 0, "Hover must not wrap into another pass")
+        let idle = SignatureSearchIcon.sample(time: 0.4, live: false, engaged: false, reduced: false)
+        let reduced = SignatureSearchIcon.sample(time: 1.45, live: true, engaged: true, reduced: true)
+        XCTAssertEqual(idle.light.opacity, 0)
+        XCTAssertEqual(reduced.pose, idle.pose)
+        XCTAssertEqual(reduced.light, idle.light)
+    }
+
+    func testIconMotionKeepsPointerPartsTogetherAndHonorsReducedMotion() throws {
         let arrow = try XCTUnwrap(SignatureIcon.motion(.pointer, part: 0))
         let stem = try XCTUnwrap(SignatureIcon.motion(.pointer, part: 1))
         XCTAssertEqual(arrow.sample(0.8), stem.sample(0.8), "The attached pointer parts click together")
@@ -115,29 +137,61 @@ final class IslandConversationTests: XCTestCase {
         }
     }
 
-    func testNativeIconRefinementFrames() async throws {
-        _ = NSApplication.shared
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let names: [SignatureIcon.Name] = [.search, .pointer, .file, .tool, .skill, .scrollDown, .image, .screenshot]
-        let view = VStack(spacing: 18) {
-            ForEach(names, id: \.self) { name in
-                HStack(spacing: 20) {
-                    Text(name.rawValue).font(SignatureTypography.font(size: 12)).frame(width: 75, alignment: .leading)
-                    SignatureIcon.frame(name, time: 0, live: false, engaged: false, reduced: false)
-                    SignatureIcon.frame(name, time: 0, live: false, engaged: true, reduced: false)
-                    SignatureIcon.frame(name, time: 0.8, live: true, engaged: false, reduced: false)
-                    SignatureIcon.frame(name, time: 1.85, live: true, engaged: false, reduced: false)
-                    SignatureIcon.frame(name, time: 3.2, live: true, engaged: false, reduced: false)
-                }
+    func testNativeSearchReflectionChangesOnlyPixelsInsideTheLens() throws {
+        let times = [0.0, 0.285, 0.465, 0.655, 1.450, 2.500, 3.830]
+        let frames = try times.map { try searchFrame(at: $0) }
+        for index in [1, 2, 3, 6] {
+            XCTAssertGreaterThan(changedGlassPixels(frames[0], frames[index]), 0)
+        }
+        XCTAssertFalse(changedPixels(frames[0], frames[4]).isEmpty)
+        XCTAssertFalse(changedPixels(frames[4], frames[5]).isEmpty)
+        let reduced = try searchFrame(at: 0.465, reduced: true)
+        XCTAssertTrue(changedPixels(frames[0], reduced).isEmpty)
+
+    }
+
+    func testNativeSearchReflectionIsVisibleOnLightSurfaces() throws {
+        let rest = try searchFrame(at: 0, light: true), reflected = try searchFrame(at: 0.465, light: true)
+        XCTAssertGreaterThan(changedGlassPixels(rest, reflected), 0)
+        // Pure white glass over a white panel has no visible reflection.
+        let glass = try (10...16).flatMap { y in
+            try (10...16).map { x in
+                try XCTUnwrap(reflected.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)).redComponent
             }
-        }.padding(24).foregroundStyle(.white).background(.black)
-        let host = NSHostingView(rootView: view)
-        let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 400, height: 260), styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false; window.contentView = host
-        defer { window.close() }
-        await settle(host)
-        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("notch-refine-icons.png")
-        try save(host, to: url)
+        }
+        XCTAssertGreaterThan((glass.max() ?? 0) - (glass.min() ?? 0), 0.05, "The glass must retain a visible highlight on white")
+    }
+
+    private func searchFrame(at time: Double, reduced: Bool = false, light: Bool = false) throws -> NSBitmapImageRep {
+        let renderer = ImageRenderer(content: SignatureIcon.frame(.search, time: time, live: true, engaged: false, reduced: reduced)
+            .foregroundStyle(light ? Color.black : Color(nsColor: IslandDesignTokens.signatureInk))
+            .background(light ? Color.white : Color.black).environment(\.colorScheme, light ? .light : .dark))
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.cgImage)
+        XCTAssertEqual(image.width, 32)
+        XCTAssertEqual(image.height, 32)
+        return NSBitmapImageRep(cgImage: image)
+    }
+
+    private func changedGlassPixels(_ rest: NSBitmapImageRep, _ reflected: NSBitmapImageRep) -> Int {
+        let changes = changedPixels(rest, reflected)
+        for (x, y) in changes {
+            let distance = hypot((Double(x) + 0.5) / 2 - 6.7, (Double(y) + 0.5) / 2 - 6.7)
+            XCTAssertLessThan(distance, 3.8, "The sweep must leave the rim and handle untouched")
+        }
+        return changes.count
+    }
+
+    private func changedPixels(_ rest: NSBitmapImageRep, _ reflected: NSBitmapImageRep) -> [(Int, Int)] {
+        var pixels: [(Int, Int)] = []
+        for y in 0..<rest.pixelsHigh {
+            for x in 0..<rest.pixelsWide {
+                guard let a = rest.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                      let b = reflected.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { XCTFail("Expected sRGB pixels"); return [] }
+                if abs(a.redComponent - b.redComponent) > 1 / 255 { pixels.append((x, y)) }
+            }
+        }
+        return pixels
     }
 
     private func settle(_ host: NSView) async {
@@ -150,12 +204,6 @@ final class IslandConversationTests: XCTestCase {
     private func find<T: NSView>(_ type: T.Type, in view: NSView) -> T? {
         if let found = view as? T { return found }
         return view.subviews.lazy.compactMap { self.find(type, in: $0) }.first
-    }
-    private func save<V: View>(_ host: NSHostingView<V>, to url: URL) throws {
-        host.frame.size = .init(width: 400, height: ceil(host.fittingSize.height)); host.layoutSubtreeIfNeeded()
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: url)
     }
 }
 private struct ConversationFixtureSource: IslandAgentEventSource {

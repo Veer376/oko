@@ -186,19 +186,114 @@ final class AppCoordinator: NSObject, ObservableObject {
     func showComputerUsePermissions() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
-    @Published var attachWindowContext = AppCoordinator.preferences.object(forKey: "attachWindowContext") as? Bool ?? true {
-        didSet { AppCoordinator.preferences.set(attachWindowContext, forKey: "attachWindowContext") }
-    }
+    /// Window context is always on in the app: there is no setting and nothing is
+    /// stored. Fixtures switch it off to run a voice request without a capture.
+    var attachWindowContext = true
     @Published private(set) var sceneContextMessage = ""
     private let sceneTracker = SceneTargetTracker()
     private let sceneStore = SceneArtifactStore()
     private let recordingContext = RecordingContextBinding()
+    private let composerTargets = ComposerTargetStore()
+    @Published private(set) var composerInsertDebugStatus = "No insert run yet"
+    private var composerInsertDebugTask: Task<Void, Never>?
+    private var composerSkipReason: String?
+    /// Enabled with `defaults write <bundle id> ComposerInsert.debugMenu -bool YES`.
+    var composerInsertDebugEnabled: Bool { Self.preferences.bool(forKey: "ComposerInsert.debugMenu") }
+    var composerInsertDebugDelivery: ComposerPasteDelivery {
+        ComposerPasteDelivery(rawValue: Self.preferences.string(forKey: "ComposerInsert.pasteDelivery") ?? "") ?? .process
+    }
+    func toggleComposerInsertDebugDelivery() {
+        Self.preferences.set((composerInsertDebugDelivery == .process ? ComposerPasteDelivery.system : .process).rawValue,
+                             forKey: "ComposerInsert.pasteDelivery")
+        objectWillChange.send()
+    }
+    /// Inserts synthetic text into the composer of the latest shortcut invocation.
+    /// The delay leaves time to close the menu, wait, or switch away.
+    func debugComposerInsert(after seconds: Int, replaceAll: Bool = false, long: Bool = false) {
+        composerInsertDebugTask?.cancel()
+        guard composerTargets.current != nil else {
+            composerInsertDebugStatus = "No composer captured" + (composerSkipReason.map { " (\($0))" } ?? "") + ". Invoke Oko on one first."
+            return
+        }
+        let delivery = composerInsertDebugDelivery
+        composerTargets.makeInserter = { ComposerInserter(delivery: delivery) }
+        composerInsertDebugStatus = "Inserting in \(seconds) s…"
+        composerInsertDebugTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, !Task.isCancelled, !isQuitting else { return }
+            let stamp = Date().formatted(date: .omitted, time: .standard)
+            let text = long ? "Oko insert test \(stamp).\n\nSecond paragraph with \"quotes\", an apostrophe's mark and an emoji 🙂.\n\nThird paragraph ends here."
+                            : "Oko insert test \(stamp)."
+            guard let result = await composerTargets.insert(text, replaceAll: replaceAll) else {
+                composerInsertDebugStatus = "No composer captured."; return
+            }
+            composerInsertDebugStatus = [result.message, result.failure?.rawValue, result.detail, result.method?.rawValue,
+                                         result.fellBack ? "after ignored write" : nil, result.delivery.map { "key to \($0.rawValue)" },
+                                         result.clipboardRestored == false ? "clipboard not restored" : nil,
+                                         "target \(result.targetAgeMS / 1000) s old", "\(result.durationMS) ms"]
+                .compactMap { $0 }.joined(separator: " · ")
+        }
+    }
+    /// Lets a script run the signed-app checks without the shortcut or the menu. It is
+    /// registered only while the debug menu is on, accepts four fixed command names
+    /// and never carries text.
+    private var composerInsertDebugObserver: NSObjectProtocol?
+    private func observeComposerInsertDebugCommands() {
+        guard composerInsertDebugEnabled else { return }
+        composerInsertDebugObserver = DistributedNotificationCenter.default().addObserver(
+            forName: .init("dev.macvoicecompanion.composerInsert.debug"), object: nil, queue: .main) { [weak self] note in
+                let command = note.object as? String
+                MainActor.assumeIsolated {
+                    guard let self, !self.isQuitting else { return }
+                    switch command {
+                    case "capture": self.debugCaptureComposer()
+                    case "sentence": self.debugComposerInsert(after: 0)
+                    case "paragraphs": self.debugComposerInsert(after: 0, long: true)
+                    case "replaceAll": self.debugComposerInsert(after: 0, replaceAll: true)
+                    default: break
+                    }
+                }
+            }
+    }
+    /// Captures the focused composer of the frontmost app as an invocation does, with
+    /// no recording, screenshot or stored attachment.
+    func debugCaptureComposer(after seconds: Int = 0) {
+        composerInsertDebugTask?.cancel()
+        composerInsertDebugStatus = seconds > 0 ? "Capturing in \(seconds) s…" : "Capturing…"
+        composerInsertDebugTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard let self, !Task.isCancelled, !isQuitting else { return }
+            var source = sceneTracker.contextSource()
+            source?.screenshotTarget = nil
+            let capture = try? await NativeWindowContext().capture(source, invokedAt: Date())
+            guard !Task.isCancelled, !isQuitting else { return }
+            composerTargets.replace(capture?.composer)
+            composerSkipReason = capture?.composer == nil ? capture?.composerSkip ?? "captureFailed" : nil
+            composerTargets.recordCapture(bundleID: source?.bundleID, skipped: composerSkipReason)
+            composerInsertDebugStatus = composerSkipReason.map { "No composer captured (\($0))." }
+                ?? "Composer captured in \(source?.application ?? "the app")."
+        }
+    }
     private let panelComposer = ComposerModel()
     private let notchCommands = SlashCommandMenu()
     private var panelDrafts: [UUID: SidePanelDraft] = [:]
     private var skillsTask: Task<Void, Never>?
     private var skillsToken = UUID()
     private var narrationPolicy = ConversationSpeechPolicy()
+    /// Runs blocks the agent addressed to the host. A kind with no handler is ignored.
+    private let agentBlocks = AgentBlockRouter()
+    /// Puts an `insert_here` draft into the composer of the voice invocation behind the turn.
+    private lazy var insertHere: InsertHereHandler = {
+        let handler = InsertHereHandler(targets: composerTargets)
+        handler.onStatus = { [weak self] _, status in
+            guard let self, !isQuitting else { return }
+            // The host reports the outcome itself. It is shown, never spoken.
+            showTimeline(panelTimeline)
+            // A later block that was skipped is marked on its row and not announced.
+            if status != .skipped { islandModel.announceInsert(status.message, failed: status.state == .failed) }
+        }
+        return handler
+    }()
     private var voiceSubmissionTask: Task<Void, Never>?
     private let panelPresentation = SidePanelPresentation()
     lazy var permissionStore: ResourcePermissionStore = {
@@ -278,6 +373,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             subsystem: .ui, context: self?.activeTrace?.diagnosticContext,
             details: .init(durationMS: observation.durationMS, generation: Int(clamping: observation.generation),
                 notchLayout: .init(width: observation.width, contentHeight: observation.height)))
+    }, copyDraft: { [weak self] messageID in
+        guard let self, permitRegularInteraction() else { return false }
+        return copyNotchDraft(messageID: messageID)
     }) { [weak self] action in
         if case .stop = action {} else { guard self?.permitRegularInteraction() == true else { return } }
         switch action {
@@ -293,7 +391,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             self?.expandConversation(); self?.panelPresentation.historyPresented = true
         case .copyResponse(let messageID):
             guard let item = self?.notchResponse(messageID) else { return }
-            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string)
+            ClipboardCopy.write(item.text)
+        case .copyDraft(let messageID):
+            _ = self?.copyNotchDraft(messageID: messageID)
         case .speakResponse(let messageID):
             guard let self, let item = notchResponse(messageID) else { return }
             speakMessage(item)
@@ -545,7 +645,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let agent { self.agent = agent; agentDisplay = agent.display }
         if let speech {
             self.speech = speech
-            self.agent.observeExecution { [weak self] event in self?.routeNarration(event) }
+            self.agent.observeExecution { [weak self] event in self?.routeExecution(event) }
         }
     }
 
@@ -591,19 +691,13 @@ final class AppCoordinator: NSObject, ObservableObject {
                     self.codexAccount.refresh(includeDetails: false)
                 }
             })
+        observeComposerInsertDebugCommands()
+        agentBlocks.register(insertHere)
         _ = voice
         _ = agent
         configurePermissions()
-        agent.observeExecution { [weak self] event in self?.routeNarration(event) }
-        agent.observeTimeline { [weak self] snapshot in
-            guard let self else { return }
-            panelTimeline = snapshot
-            var shown = snapshot
-            shown.canNavigate = canChangePanelConversation
-            sidePanel.update(timeline: shown, agent: agentDisplay)
-            sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
-            refreshOverlay()
-        }
+        agent.observeExecution { [weak self] event in self?.routeExecution(event) }
+        agent.observeTimeline { [weak self] snapshot in self?.showTimeline(snapshot) }
         shortcut.start()
         _ = responseHotkey
         responseShortcutRegistered = responseHotkey.isRegistered
@@ -684,6 +778,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelComposer.cancelVoiceAppend()
         recordingContext.cancel()
         let invocationID = UUID()
+        // The composer of an earlier invocation is given up now: a draft that is still
+        // being written for it is not inserted.
+        composerTargets.replace(nil, invocation: invocationID)
         if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
             onboarding.questionID = invocationID
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
@@ -715,6 +812,10 @@ final class AppCoordinator: NSObject, ObservableObject {
                   panelPresentation.contentFocus == .voice(invocationID) else { return }
             panelPresentation.updateVoiceContext(attachment)
             sceneContextMessage = error ?? attachment?.context?.summary ?? "Context unavailable"
+        } onComposer: { [weak self] target, skipped in
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
+            composerTargets.replace(target, invocation: invocationID); composerSkipReason = skipped
+            composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
         } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
@@ -780,10 +881,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         sceneContextMessage = granted ? "Screen Recording allowed. Add window context or start a new voice recording."
             : "Allow \(AppBrand.displayName) in System Settings → Privacy & Security → Screen Recording, then retry."
     }
-    func copyInteractionTrace() {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(InteractionTraceStore.shared.latestTimeline(), forType: .string)
+    private func copyNotchDraft(messageID: String) -> Bool {
+        guard let draft = panelTimeline.items.first(where: { $0.id == messageID })?.draft else { return false }
+        return ClipboardCopy.write(draft)
     }
 
     func revealInteractionTrace() {
@@ -815,9 +915,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var microphoneBlocksSpeech: Bool {
         isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening].contains(voiceDisplay.phase)
     }
-    private func routeNarration(_ event: CodexExecutionEvent) {
+    private func routeExecution(_ event: CodexExecutionEvent) {
         switch event {
         case .started(let identity, let context):
+            insertHere.turnStarted(identity)
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
@@ -827,6 +928,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             if case .composer = input.origin { stopSpeech() }
             else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
         case .steered(let input, let turn, let context):
+            insertHere.turnSteered(turn, by: input)
             let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
             if case .composer = input.origin { stopSpeech(); return }
             guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
@@ -836,6 +938,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
         case .message(let identity, let message):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(message: message) }
+        case .block(let identity, let event): agentBlocks.dispatch(event, identity: identity)
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)
@@ -1001,6 +1104,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         computerUseConnectionTask?.cancel(); modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         cancelSetupStep(); onboarding.hide(); codexAccount.shutdown()
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
+        if let observer = composerInsertDebugObserver { DistributedNotificationCenter.default().removeObserver(observer) }
+        composerInsertDebugObserver = nil
         hideConversation(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
@@ -1162,6 +1267,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .connecting, .working, .awaitingInput, .stopping: return true
         case .idle, .completed, .interrupted, .failed: return false
         }
+    }
+
+    /// Every surface shows the agent's timeline with the host's insert outcomes written on it.
+    private func showTimeline(_ snapshot: CodexTimelineSnapshot) {
+        panelTimeline = insertHere.annotated(snapshot)
+        var shown = panelTimeline
+        shown.canNavigate = canChangePanelConversation
+        sidePanel.update(timeline: shown, agent: agentDisplay)
+        sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+        refreshOverlay()
     }
 
     private func refreshOverlay() {

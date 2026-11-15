@@ -7,6 +7,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.5 "
 :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 .bar { display: flex; align-items: baseline; gap: 18px; padding: 18px 22px; }
 .bar b { font-size: 16px; font-weight: 600; letter-spacing: -0.012em; }
+.bar a { color: inherit; text-underline-offset: 3px; }
 .bar span, .label { font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
 main { max-width: 1040px; margin: 0 auto; padding: 0 22px 96px; }
 .lede { max-width: 54ch; margin: 22px 0 24px; color: var(--mute); text-wrap: pretty; }

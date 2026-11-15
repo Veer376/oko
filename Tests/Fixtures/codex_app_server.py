@@ -52,6 +52,19 @@ def finish(turn, text, status='completed'):
     if active == turn:
         active = None
 
+BLOCK_DRAFT = "Here's a draft.\n\n```oko insert_here replace=all\nHi Priya,\nThanks\n```"
+BLOCK_PIECES = ["Here's a ", "draft.\n\n``", "`oko insert", "_here replace=all\nHi Pri", "ya,\nThanks\n`", "``"]
+
+def stream_message(turn, item_id, pieces, phase='final_answer', started=True, final=None):
+    """One assistant message: optional start, its deltas, and unless final is False its completion."""
+    if started:
+        event('item/started', turn, item={'type': 'agentMessage', 'id': item_id, 'text': '', 'phase': phase})
+    for piece in pieces:
+        event('item/agentMessage/delta', turn, itemId=item_id, delta=piece)
+    if final is not False:
+        event('item/completed', turn, item={'type': 'agentMessage', 'id': item_id, 'phase': phase,
+                                            'text': ''.join(pieces) if final is None else final})
+
 extra_skill_roots = []
 for line in sys.stdin:
     request = json.loads(line)
@@ -251,6 +264,12 @@ for line in sys.stdin:
             finish(current_turn, 'Your file is open.')
             reply(request, {'turn': {'id': current_turn}})
             continue
+        if prompt == 'block-early':
+            current_turn = active
+            stream_message(current_turn, 'answer', BLOCK_PIECES, final=False)
+            finish(current_turn, BLOCK_DRAFT)
+            reply(request, {'turn': {'id': current_turn}})
+            continue
         if prompt == 'early-tool':
             tool_turn = active
             send({'id': 'early-tool-call', 'method': 'item/tool/call',
@@ -358,6 +377,33 @@ for line in sys.stdin:
             event('item/started', active, item={'type': 'agentMessage', 'id': 'answer', 'text': '', 'phase': 'final_answer'})
             event('item/agentMessage/delta', active, itemId='answer', delta='Partial reply')
             finish(active, 'Final reply')
+        elif prompt == 'block-stream':
+            stream_message(active, 'answer', BLOCK_PIECES, final=False)
+            finish(active, BLOCK_DRAFT)
+        elif prompt == 'block-whole':
+            finish(active, BLOCK_DRAFT + '\n\nLet me know.')
+        elif prompt == 'block-commentary':
+            stream_message(active, 'progress', BLOCK_PIECES, phase='commentary')
+            finish(active, 'Done.')
+        elif prompt == 'block-unclassified':
+            # No item/started: the message cannot be told from commentary until it completes.
+            stream_message(active, 'answer', BLOCK_PIECES + ['\nAfter.'], started=False, final=False)
+            finish(active, BLOCK_DRAFT + '\nAfter.')
+        elif prompt == 'block-unterminated':
+            stream_message(active, 'first', ['Intro\n```oko insert_here\nstill wri', 'ting'])
+            stream_message(active, 'answer', ['Second.'], final=False)
+            finish(active, 'Second.')
+        elif prompt == 'block-two':
+            two = ['```oko insert_here\none\n```\nBetween.\n```oko actions\n', '[]\n```\nEnd.']
+            stream_message(active, 'answer', two, final=False)
+            finish(active, ''.join(two))
+        elif prompt == 'block-mismatch':
+            stream_message(active, 'answer', ['```oko insert_here\nstreamed\n```\nShown.'], final=False)
+            finish(active, '```oko insert_here\nrewritten\n```\nFinal.')
+        elif prompt == 'fence-tail':
+            # The last line is a fence with no line break, which a scanner holds until the message ends.
+            stream_message(active, 'answer', ['Code:\n```sh\nmake\n', '```', '\n``', '`'], final=False)
+            finish(active, 'Code:\n```sh\nmake\n```\n```')
         elif prompt == 'mixed':
             event('item/started', active, item={'type': 'agentMessage', 'id': 'comment', 'text': '', 'phase': 'commentary'})
             event('item/agentMessage/delta', active, itemId='comment', delta='planning')

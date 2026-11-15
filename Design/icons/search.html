@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Search motion — Oko</title>
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="icons.css">
+  <link rel="stylesheet" href="icon-motion.css">
+  <link rel="stylesheet" href="search-study.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies"><a class="study-nav__home" href="../">Oko / Design</a><div><a href="./" aria-current="page">Icons</a><a href="../eyes/">Eyes</a><a href="../notch/">Notch &amp; panel</a></div></nav>
+  <main class="study-main search-study">
+    <p class="search-kicker">Search · shared icon</p>
+    <h1>A glint. A look around. Home.</h1>
+    <p class="study-lede">A soft reflection sweeps diagonally through the glass. The whole magnifier looks around, settles back, then the reflection crosses the glass again.</p>
+    <div class="search-stage" id="search-stage">
+      <div class="search-hero" id="search-hero" role="img" aria-label="Animated magnifier with a diagonal reflection passing through the glass"></div>
+      <ol class="search-beats" aria-label="Animation sequence">
+        <li><span>01</span> Shine</li><li><span>02</span> Look around</li><li><span>03</span> Return + shine</li>
+      </ol>
+    </div>
+    <div class="search-controls" role="group" aria-label="Animation playback">
+      <button type="button" id="replay">Replay</button>
+      <button type="button" id="pause" aria-pressed="false">Pause</button>
+      <button type="button" id="slow" aria-pressed="false">Slow motion</button>
+      <p id="playback-status" role="status">Playing · 4.8 seconds</p>
+    </div>
+    <section class="search-at-size" aria-label="At product size">
+      <h2>At 16 px</h2>
+      <div class="search-contexts">
+        <div class="search-context">
+          <button class="search-hover" id="hover-preview" type="button" aria-label="Preview the search hover shine" title="Hover or focus to catch the light"><span id="hover-icon"></span></button>
+          <p>Hover / focus<br><span>One glint; the frame stays still.</span></p>
+        </div>
+        <div class="search-context">
+          <span class="search-control-slot" id="working-icon" aria-hidden="true"></span>
+          <p>Searching<br><span>The lens and handle move together.</span></p>
+        </div>
+        <div class="search-context">
+          <span class="search-control-slot" id="rest-icon" aria-hidden="true"></span>
+          <p>Reduce Motion<br><span>A clear, stationary magnifier.</span></p>
+        </div>
+      </div>
+      <label class="search-field" data-search-preview><span id="field-icon" aria-hidden="true"></span><input type="search" placeholder="Search conversations" aria-label="Search field appearance preview"></label>
+      <p class="search-note">Field appearance preview. Hover or focus to try the reflection.</p>
+    </section>
+  </main>
+  <script type="module" src="search-study.js"></script>
+</body>
+</html>

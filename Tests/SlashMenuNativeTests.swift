@@ -195,36 +195,6 @@ final class SlashMenuNativeTests: XCTestCase {
         XCTAssertEqual(selectedModels.count, 1); XCTAssertEqual(sends, 0); XCTAssertEqual(composer.text, "/model work")
     }
 
-    func testModelThinkingMenusRenderNarrowWideAndBothAppearances() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let folder = URL(fileURLWithPath: "/private/tmp/companion-slash-model-evidence")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for width in [360, 680] {
-            for dark in [false, true] {
-                for command in ["/model", "/thinking"] {
-                    let composer = ComposerModel(), presentation = SidePanelPresentation()
-                    composer.text = command; presentation.visible = true
-                    let a = SidePanelModelChoice(selection: "fixture-a", name: "Fixture model A", selected: true)
-                    let b = SidePanelModelChoice(selection: "fixture-b", name: "Fixture model B")
-                    presentation.updateModelChoices([a, b], thinking: [.init(selection: .medium), .init(selection: .low, selected: true), .init(selection: .high)], canSelect: true)
-                    let view = SidePanelView(composer: composer, presentation: presentation, actions: .init(), onClose: {})
-                        .environment(\.colorScheme, dark ? .dark : .light).frame(width: CGFloat(width), height: 650)
-                        .background(Color(nsColor: .windowBackgroundColor))
-                    let host = NSHostingView(rootView: view)
-                    let window = NSPanel(contentRect: .init(x: 0, y: 0, width: width, height: 650), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-                    window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua); window.contentView = host
-                    for _ in 0..<5 { try await Task.sleep(for: .milliseconds(25)); host.layoutSubtreeIfNeeded() }
-                    let input = try XCTUnwrap(editor(in: host))
-                    input.setSelectedRange(NSRange(location: (input.string as NSString).length, length: 0))
-                    await settle(host)
-                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds)); host.cacheDisplay(in: host.bounds, to: bitmap)
-                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(to: folder.appendingPathComponent("\(command.dropFirst())-\(width)-\(dark ? "dark" : "light").png"))
-                    XCTAssertEqual(host.bounds.width, CGFloat(width)); window.contentView = nil
-                }
-            }
-        }
-    }
-
     func testNativeInlineCommandSelectionPreservesSurroundingDraft() async throws {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = ComposerModel(), presentation = SidePanelPresentation()

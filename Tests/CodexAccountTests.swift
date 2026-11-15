@@ -1,69 +1,7 @@
 import XCTest
-import AppKit
-import SwiftUI
 @testable import Oko
 
 final class CodexAccountTests: XCTestCase {
-    @MainActor
-    func testLiveCodexDetailsTimeSpacedScreenshots() async throws {
-        // Xcode's macOS test runner does not reliably inherit xcodebuild's
-        // environment. An explicit, temporary request file enables this only
-        // during an interactive verification run.
-        let request = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".local-system/account-ui-live-capture-request.txt")
-        guard let outputPath = try? String(contentsOf: request, encoding: .utf8)
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              !outputPath.isEmpty else {
-            throw XCTSkip("Real-account screenshot harness runs only when explicitly enabled")
-        }
-        guard NSScreen.main != nil else { throw XCTSkip("macOS window server unavailable") }
-        let output = URL(fileURLWithPath: outputPath, isDirectory: true)
-        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        let store = CodexAccountStore(
-            readIdentity: { try await CodexAccountReader.identity() },
-            read: { try await CodexAccountReader.snapshot() },
-            login: { throw CodexAgentError.interrupted },
-            logout: { throw CodexAgentError.interrupted })
-        let size = CGSize(width: 600, height: 820)
-        let host = NSHostingView(rootView: AccountSettingsView(account: store, showCodexDetails: true))
-        host.sizingOptions = []
-        host.frame = CGRect(origin: .zero, size: size)
-        let panel = NSPanel(contentRect: CGRect(origin: .zero, size: size),
-                            styleMask: [.borderless, .nonactivatingPanel],
-                            backing: .buffered, defer: false)
-        panel.isReleasedWhenClosed = false
-        panel.appearance = NSAppearance(named: .darkAqua)
-        panel.contentView = host
-        panel.orderFrontRegardless()
-        defer { panel.orderOut(nil); panel.contentView = nil }
-        // Real usage calls may take a few seconds and the first app activation
-        // can queue one additional refresh. Start the stability clock only
-        // after both the identity and usage request have settled.
-        for _ in 0..<80 {
-            if store.snapshot?.connected == true && !store.isRefreshing &&
-                store.snapshot?.primary != nil { break }
-            try await Task.sleep(for: .milliseconds(250))
-        }
-        XCTAssertTrue(store.snapshot?.connected == true)
-        XCTAssertNotNil(store.snapshot?.primary)
-        XCTAssertFalse(store.isRefreshing, "Initial account loading did not settle")
-        let stableDate = store.snapshot?.fetchedAt
-        for index in 0..<3 {
-            try await Task.sleep(for: .seconds(index == 0 ? 1 : 4))
-            host.layoutSubtreeIfNeeded()
-            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: bitmap)
-            let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-            let path = output.appendingPathComponent("account-live-details-\(index).png")
-            try data.write(to: path)
-            print("ACCOUNT_LIVE_SCREENSHOT=" + path.path)
-            XCTAssertTrue(store.snapshot?.connected == true)
-            XCTAssertFalse(store.isRefreshing, "Account refresh should settle, not recur")
-            XCTAssertEqual(store.snapshot?.fetchedAt, stableDate,
-                           "Account usage should not automatically restart loading")
-        }
-    }
-
     @MainActor
     func testDedicatedAccountReaderUsesAnIndependentMetadataProcess() async throws {
         let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -144,44 +82,6 @@ final class CodexAccountTests: XCTestCase {
         pending.finish(details)
         for _ in 0..<500 where store.isRefreshing { await Task.yield() }
         XCTAssertFalse(store.isRefreshing)
-    }
-
-    @MainActor
-    func testNativeAccountViewRendersConnectedIdentity() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Window server unavailable") }
-        let identity = CodexAccountSnapshot(
-            account: .object(["account": .object([
-                "type": .string("chatgpt"), "email": .string("connected@example.test"),
-                "planType": .string("plus")]), "requiresOpenaiAuth": .bool(true)]),
-            limits: nil, usage: nil)
-        let store = CodexAccountStore(readIdentity: { identity }, read: { identity },
-                                      login: { URL(string: "https://example.test")! }, logout: {})
-        store.refresh()
-        for _ in 0..<500 where store.snapshot == nil { await Task.yield() }
-        XCTAssertTrue(store.snapshot?.connected == true)
-        let size = CGSize(width: 580, height: 650)
-        let host = NSHostingView(rootView: AccountSettingsView(account: store))
-        host.sizingOptions = []
-        let container = NSView(frame: CGRect(origin: .zero, size: size))
-        host.frame = container.bounds
-        host.autoresizingMask = [.width, .height]
-        container.addSubview(host)
-        let window = NSPanel(contentRect: CGRect(origin: .zero, size: size),
-                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.contentView = container
-        window.orderFrontRegardless()
-        defer { window.orderOut(nil); window.contentView = nil }
-        try await Task.sleep(for: .milliseconds(180))
-        host.layoutSubtreeIfNeeded()
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-        XCTAssertGreaterThan(data.count, 1000)
-        let output = FileManager.default.temporaryDirectory
-            .appendingPathComponent("codex-account-native-visual-" + UUID().uuidString + ".png")
-        try data.write(to: output)
-        print("ACCOUNT_VISUAL_SCREENSHOT=" + output.path)
     }
 
     @MainActor

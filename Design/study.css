@@ -1,0 +1,34 @@
+/* Shared study typography and navigation. Color and geometry live in signature.css. */
+:root {
+  --spring: cubic-bezier(0.3, 1.36, 0.45, 1);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui: "Geist"; --ui-stretch: 100%;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; background: var(--ground); color: var(--ink); font: 14px/1.45 var(--ui), system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.label { margin: 0; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); text-align: center; }
+.study-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; border-bottom: 1px solid var(--hair); }
+.study-nav a { text-decoration: none; color: var(--mute); font-size: 12px; padding-block: 4px; }
+.study-nav .study-nav__home { color: var(--ink); font-size: 14px; font-weight: 500; }
+.study-nav > div { display: flex; flex-wrap: wrap; gap: 18px; }
+.study-nav a:hover, .study-nav a[aria-current="page"] { color: var(--ink); }
+.study-main { width: min(1080px, 100%); margin: 0 auto; padding: 42px 24px 64px; }
+.study-intro { width: 100%; max-width: 1180px; padding: 0 0 10px; }
+.study-intro h1, .study-main h1 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; font-weight: 500; letter-spacing: -0.035em; }
+.study-intro p, .study-lede { max-width: 66ch; margin: 0; color: var(--mute); line-height: 1.65; }
+.study-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 18px; color: var(--mute); font-size: 12px; }
+.study-section { margin-top: 48px; }
+.study-section h2 { font-size: 15px; font-weight: 500; margin: 0 0 10px; }
+.study-section > p { color: var(--mute); max-width: 64ch; }
+.study-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 36px; }
+.study-card { padding: 22px; border: 1px solid var(--hair); border-radius: var(--radius-card); text-decoration: none; }
+.study-card:hover { background: var(--wash); }
+.study-card h2 { margin: 0 0 8px; font-size: 17px; font-weight: 500; }
+.study-card p { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.65; }
+@keyframes arrive { from { opacity: 0; transform: translateY(5px) scale(0.94); } }
+@media (max-width: 520px) { .study-nav { padding: 16px; } .study-main { padding: 30px 16px 48px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; } }

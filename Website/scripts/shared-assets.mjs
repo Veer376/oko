@@ -9,6 +9,7 @@ export const sharedAssets = {
   'assets/brand/eyes-small.svg': 'Design/brand/eyes-small.svg',
   'assets/eyes/engine.js': 'Design/eyes/engine.js',
   'assets/icons/icons.js': 'Design/icons/icons.js',
+  'assets/icons/search-glass.js': 'Design/icons/search-glass.js',
   ...Object.fromEntries(
     ['Geist-Regular.ttf', 'Geist-Medium.ttf', 'Geist-SemiBold.ttf', 'GeistMono-Regular.ttf']
       .map((file) => [`assets/fonts/${file}`, `${fonts}/${file}`]),

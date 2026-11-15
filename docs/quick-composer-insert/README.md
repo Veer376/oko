@@ -1,6 +1,6 @@
 # Quick composer insert
 
-**Status:** design decided on 13 November 2026. Nothing here is implemented. Open items are listed at the end and are not decisions.
+**Status:** design decided on 13 November 2026. The inserter (slice 1 of [PLAN.md](PLAN.md)), the block parser (slice 2, [BLOCKS.md](BLOCKS.md)) and `insert_here` end to end (slice 3) are coded. Slice 3 has not yet been run against the real agent in a structured test. The buttons and the receipt are not coded. The work is on hold since 14 November 2026 while Aryaveer uses slice 3 in his normal conversations; see PLAN.md for what to pick up. Open items are listed at the end and are not decisions.
 
 ## Goal
 
@@ -31,16 +31,20 @@ Thanks for the notes…
 ### What the host does
 
 - **Owns the target.** The target is the composer the user invoked Oko on. The host keeps a live handle to it for the turn. Today the capture stores only a description (role, label, ancestors); see [WindowContext.swift](../../Sources/Context/WindowContext.swift).
-- **Offers the action only when it applies.** The per-turn instructions tell the agent about `insert_here` only when a composer was captured.
+- **Takes the target from the app's focus.** The composer is the app's focused element, inside its focused window, editable and not protected. It is kept even when that window cannot be tied to the screenshot, in which case the model is shown no field.
+- **Tells the agent about the action in every turn.** The contract is a short part of the shared agent prompt, so the agent has it for the whole chat. The agent sees whether there is a field from the window context attached to the request. Offering it only in turns that captured a composer is V2 (decided 14 November 2026, Aryaveer, to keep V1 simple).
+- **Inserts only into the composer of the invocation behind the turn.** A request typed in Oko's panel has none, so a block in that turn inserts nothing and the draft is shown with Copy.
 - **Checks at the moment of insertion, not at capture:**
   1. The composer still exists.
   2. It still matches the captured description and is editable.
   3. The selection or text is unchanged since capture.
+
+  After the host's own insert into that composer, the third check compares letters and digits only and does not compare the cursor, because editors tidy inserted text and publish the cursor late.
 - **Refuses safely.** If a check fails, nothing is inserted. The host shows the draft with a Copy button and records the reason.
 - **Picks the method by app.** Native fields are written through the kept handle. Web composers are pasted into, with the paste sent to that app's process and the clipboard restored. A web composer must still be in front and focused.
-- **Runs a block once.** A block runs live, when it closes, from the final message of the current turn. It never runs from history. Only the first `insert_here` in a turn runs.
+- **Runs a block once.** A block runs live, when it closes, from the final message of the current turn. It never runs from history. Only the first `insert_here` since the turn's latest input runs.
 - **Hides the block** from the timeline and from speech as soon as the fence opens.
-- **Reports the outcome itself** ("Inserted in Gmail" or "Couldn't insert").
+- **Reports the outcome itself** ("Inserted in Gmail", "Inserted in Gmail, please check" or "Couldn't insert"), on the draft in the panel and the notch and as a notch notice. It is shown and not spoken.
 - **Feeds a receipt into the next turn** so Refine and Undo know what was inserted and where.
 - **Refuses password fields.**
 
@@ -56,7 +60,7 @@ Thanks for the notes…
 
 Three pieces in one folder, owned by the Swift host:
 
-1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The timeline and speech both use it to hide blocks.
+1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The agent client runs it once per message, so every surface receives text with the blocks already removed. See [BLOCKS.md](BLOCKS.md).
 2. **One handler per kind.** Each validates its block and runs it. A new kind is one new handler.
 3. **Target store.** Holds the live composer handle, runs the checks and produces the receipt.
 
@@ -109,6 +113,7 @@ HeyClicky's drawing program is for marks on the user's screen timed to speech. B
 - **Background insertion in web composers.** V1 needs a web composer in front and focused. Test whether a paste sent to the browser's process lands while the browser is in the background, and what Chrome does with it.
 - **Retry and queued insert.** When an insert fails because the composer is not focused, the host keeps the text. A host-run Retry button brings the app forward and inserts the same text, or the insert is queued and runs as soon as the user returns to that composer. No model turn is needed.
 - **Send to the page, not just the browser.** Once a browser extension exists, insert into the exact page and field through it.
+- **Offer the action per turn.** Send the `insert_here` contract with a turn only when that turn captured a composer, and say whether there is a selection. This needs the per-turn instruction packet to carry more than the response style, and to be put together after the capture finishes and not when the shortcut is pressed. Try it if the agent writes blocks in turns with no composer, or misses them in apps where the window context shows no field.
 - **Move to a tool call if failures grow.** If the V1 failure log shows inserts failing often, give the agent the result so it can react. This does not make the insert itself more reliable.
 
 ## Open, not decided

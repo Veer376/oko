@@ -17,6 +17,24 @@ final class CodexTimelineTests: XCTestCase {
         XCTAssertTrue(rows.contains { $0.kind == .tool && $0.status == "completed" })
     }
 
+    func testAssistantRowsHideBlocksAndKeepThemAsDataWhileOtherRowsAreUntouched() throws {
+        let fenced = "Here's a draft.\n\n```oko insert_here replace=all\nHi Priya,\n```\nLet me know."
+        let rows = CodexTimelineProjection.history(.object(["turns": .array([.object(["id": .string("turn"), "status": .string("completed"), "items": .array([
+            .object(["id": .string("progress"), "type": .string("agentMessage"), "phase": .string("commentary"), "text": .string(fenced)]),
+            .object(["id": .string("command"), "type": .string("commandExecution"), "status": .string("completed"), "aggregatedOutput": .string(fenced)]),
+            .object(["id": .string("answer"), "type": .string("agentMessage"), "phase": .string("final_answer"), "text": .string(fenced)]),
+            .object(["id": .string("plain"), "type": .string("agentMessage"), "text": .string("```swift\nlet oko = 1\n```")])])])])]))
+        let block = AgentBlock(kind: "insert_here", options: ["replace": "all"], body: "Hi Priya,")
+        for id in ["progress", "answer"] {
+            let row = try XCTUnwrap(rows.first { $0.itemID == id })
+            XCTAssertEqual(row.text, "Here's a draft.\n\nLet me know."); XCTAssertEqual(row.blocks, [block])
+        }
+        let command = try XCTUnwrap(rows.first { $0.itemID == "command" })
+        XCTAssertEqual(command.text, fenced); XCTAssertTrue(command.blocks.isEmpty)
+        let plain = try XCTUnwrap(rows.first { $0.itemID == "plain" })
+        XCTAssertEqual(plain.text, "```swift\nlet oko = 1\n```"); XCTAssertTrue(plain.blocks.isEmpty)
+    }
+
     func testStoredImageMetadataDeduplicatesLocalImageAndKeepsStableIdentity() throws {
         let attachment = CodexAttachment(id: UUID(), name: "Original.png", path: "/private/tmp/immutable.png", kind: .image, createdAt: Date())
         let value: CodexJSON = .object(["id": .string("user"), "type": .string("userMessage"),

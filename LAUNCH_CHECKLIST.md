@@ -69,7 +69,7 @@ Done when: a fresh user sees no setting that names a provider, a model or a key.
 - [ ] Stop always works, and the app stays usable after any failure.
 - [ ] **Send the window screenshot with every request** (Aryaveer's direction, 11 Nov). Today the model gets a file path to the screenshot, not the image; only `/screenshot` sends the image. Change the default so the image is sent each time, with the focused field and any selected text from Accessibility alongside when they are available. The request never waits on, or fails because of, Accessibility. Show a small chip for what was attached. No clipboard tricks, browser extension or Services.
   - Screen Recording becomes a required permission, so it moves into onboarding.
-  - Every request now sends a picture of the window to OpenAI. The privacy page says so, and the "Window context" switch turns it off.
+  - Every request now sends a picture of the window to OpenAI. The privacy page says so. There is no switch to turn it off (Aryaveer's direction, 14 Nov).
   - Keep the Accessibility text: a long selection that runs off the visible window is not in the picture.
   - Measure the added delay per request before and after.
   - This changes what the agent reads, not how it acts. Actions stay on the current driver for launch.

@@ -1,0 +1,17 @@
+/* The icon catalog and inspectable state examples. */
+.icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 18px; max-width: min(620px, 100vw - 32px); }
+.icons button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--mute); transition: background 0.18s var(--out), color 0.18s var(--out), transform 0.3s var(--spring); }
+.icons button:hover { background: var(--wash); color: var(--ink); }
+.icons button:active { transform: scale(0.9); }
+
+.copy-study { display: grid; gap: 18px; width: min(680px, 100%); margin-top: 40px; padding-block: 22px; scroll-margin-top: 24px; }
+.copy-study__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.copy-study figure { margin: 0; display: grid; justify-items: center; align-content: start; gap: 12px; min-width: 72px; }
+.copy-study figcaption, .copy-study__note { margin: 0; color: var(--mute); font-size: 11px; text-align: center; }
+.copy-study__note { max-width: 470px; justify-self: center; line-height: 1.6; }
+.copy-study [data-feedback="hover"], .copy-study [data-feedback="focus"] { background: rgb(var(--ink-rgb) / 0.08); }
+.copy-study [data-feedback="focus"] { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.copy-study [data-feedback="pressed"] { transform: scale(0.94); background: rgb(var(--ink-rgb) / 0.08); }
+.copy-study [data-feedback] .i[data-i="copy"] .a { translate: -1.2px -1.2px; }
+.copy-study [data-feedback="reduced"] .i .a { translate: none !important; }
+.copy-study [data-feedback="reduced"], .copy-study [data-feedback="reduced"] * { transition: none !important; transform: none !important; }

@@ -146,6 +146,8 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             case .openConversation: effects.append(.hostAction(action))
             case .copyResponse(let messageID):
                 if state.snapshot.lastAnswer?.id == messageID { effects.append(.hostAction(action)) }
+            case .copyDraft(let messageID):
+                if state.snapshot.messages.contains(where: { $0.id == messageID && $0.draft != nil }) { effects.append(.hostAction(action)) }
             case .speakResponse(let messageID):
                 if !state.snapshot.isVoiceDraft, !state.snapshot.playbackActive,
                    state.snapshot.lastAnswer?.id == messageID,

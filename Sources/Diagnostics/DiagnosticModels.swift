@@ -85,6 +85,10 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var control: ControlExecutionDiagnostic?
     var computerUse: ComputerUseExecutionDiagnostic?
     var ducking: AudioDuckingDiagnostic?
+    var composerInsert: ComposerInsertDiagnostic?
+    var composerCapture: ComposerCaptureDiagnostic?
+    var agentBlock: AgentBlockDiagnostic?
+    var insertHere: InsertHereDiagnostic?
 }
 
 /// Native ducking control metadata only. No audio, device names or stable UIDs.

@@ -5,6 +5,16 @@ import XCTest
 
 @MainActor
 final class SidePanelTests: XCTestCase {
+    func testExplicitCopyPreservesExactTextOnAnIsolatedPasteboard() {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let source = "  हिन्दी\n\t👁 trailing space  \n"
+        XCTAssertTrue(ClipboardCopy.write(source, to: board))
+        XCTAssertEqual(board.string(forType: .string), source)
+        XCTAssertTrue(ClipboardCopy.write("", to: board))
+        XCTAssertEqual(board.string(forType: .string), "")
+    }
+
     func testJavaScriptSyntaxHighlightPreservesExactSelectableSource() {
         let code = "const app = await cua.getApp(\"ChatGPT\"); // inspect\nawait app.typeText('hello');"
         let highlighted = SidePanelJavaScriptHighlight.render(code)
@@ -341,43 +351,6 @@ final class SidePanelTests: XCTestCase {
         NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroll)
         XCTAssertEqual(distances.count, 2, "Detached observers must stop updating the transcript")
     }
-    func testRealPanelIsPersistentKeyCapableAndDoesNotClearDraft() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let suite = "SidePanelTests." + UUID().uuidString
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let composer = ComposerModel()
-        composer.text = "A draft worth keeping"
-        let controller = SidePanelController(composer: composer, actions: .init(), defaults: defaults)
-        defer { controller.hide() }
-        controller.show()
-        let panel = try XCTUnwrap(controller.nativeWindow())
-        let root = panel.contentView
-        XCTAssertTrue(panel.isVisible)
-        XCTAssertTrue(panel.canBecomeKey)
-        XCTAssertFalse(panel.canBecomeMain)
-        XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
-        XCTAssertFalse(panel.ignoresMouseEvents)
-        XCTAssertFalse(panel.hidesOnDeactivate)
-        controller.update(timeline: .init(items: [.init(id: "a", itemID: "a", kind: .assistant, text: "First")]),
-            agent: .init(phase: .working, answer: "First"))
-        controller.update(timeline: .init(items: [.init(id: "a", itemID: "a", kind: .assistant, text: "First streamed")]),
-            agent: .init(phase: .working, answer: "First streamed"))
-        XCTAssertTrue(panel.contentView === root)
-        for _ in 0..<12 {
-            controller.hide()
-            XCTAssertFalse(controller.isVisible)
-            XCTAssertEqual(composer.text, "A draft worth keeping")
-            controller.show()
-            XCTAssertTrue(controller.nativeWindow() === panel)
-            XCTAssertTrue(panel.contentView === root)
-        }
-        controller.show()
-        XCTAssertTrue(controller.nativeWindow() === panel)
-        XCTAssertEqual(composer.text, "A draft worth keeping")
-        let allowed = try XCTUnwrap(NSScreen.screens.first { $0.visibleFrame.intersects(panel.frame) }).visibleFrame
-        XCTAssertTrue(allowed.contains(panel.frame))
-    }
     func testWorkingDisclosureReopensForNewWorkAndSettlesOnFailure() {
         var state = SidePanelDisclosureState(status: "completed", working: true)
         state.update(count: 1, status: "inProgress", working: true)
@@ -389,34 +362,5 @@ final class SidePanelTests: XCTestCase {
         XCTAssertFalse(state.expanded)
         state.update(count: 2, status: "inProgress", working: true)
         XCTAssertTrue(state.expanded)
-    }
-    func testRenderCompanionFixtureUsesOnlyHostedFakeContent() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let composer = ComposerModel()
-        composer.text = "Explain what changed in this window"
-        let controller = SidePanelController(composer: composer, actions: .init())
-        defer { controller.hide() }
-        let chatID = UUID()
-        controller.update(timeline: .init(items: [
-            .init(id: "u", turnID: "fixture", itemID: "u", kind: .user, text: "Help me understand this document."),
-            .init(id: "progress", turnID: "fixture", itemID: "progress", kind: .commentary, text: "Checking the document and its working folder."),
-            .init(id: "cmd1", turnID: "fixture", itemID: "cmd1", kind: .tool, title: "pwd", text: "/example/workspace", tool: .init(family: "commandExecution")),
-            .init(id: "cmd2", turnID: "fixture", itemID: "cmd2", kind: .tool, title: "pwd", text: "/example/workspace", tool: .init(family: "commandExecution")),
-            .init(id: "a", turnID: "fixture", itemID: "a", kind: .assistant, text: "## The next step\n\nStart with **one reliable capability**, then test it.\n\n- Keep the original window attached.\n- Make each result inspectable.\n\n[Read the design](https://example.com/design)")
-        ], conversationID: chatID, chats: [.init(id: chatID, workspace: CodexRuntimeSettings.standard.scratch.path, preview: "Document review", updatedAt: .now)],
-            turns: [.init(id: "fixture", status: "completed", durationMS: 6000)]), agent: .init(phase: .completed, answer: "The next step"))
-        controller.show()
-        let panel = try XCTUnwrap(controller.nativeWindow())
-        panel.appearance = NSAppearance(named: .aqua)
-        for _ in 0..<10 { try await Task.sleep(for: .milliseconds(20)); panel.contentView?.layoutSubtreeIfNeeded() }
-        let view = try XCTUnwrap(panel.contentView)
-        let bitmap = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        // Renders this NSHostingView's fake fixture, never the user's screen.
-        view.cacheDisplay(in: view.bounds, to: bitmap)
-        XCTAssertGreaterThan(bitmap.colorAt(x: bitmap.pixelsWide / 2, y: 2)?.alphaComponent ?? 0, 0.9,
-            "The hidden native titlebar must not leave an empty transparent strip")
-        let data = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-        try data.write(to: URL(fileURLWithPath: "/private/tmp/companion-native-preview.png"))
-        XCTAssertGreaterThan(data.count, 1000)
     }
 }

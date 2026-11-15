@@ -1,4 +1,4 @@
-/* Generated from island/icons.js and island/icon-motion.json. */
+/* Generated from Design/icons/icons.js and icon-motion.json. */
 .i[data-i="thinking"] > :nth-child(1) { transform-box: view-box; transform-origin: 8px 8.3px; }
 .i.is-live[data-i="thinking"] > :nth-child(1) { animation: signature-thinking-0 2.05s var(--out) infinite; }
 @keyframes signature-thinking-0 {
@@ -34,25 +34,6 @@
   85% { translate: 0px 0px; rotate: 120deg; scale: 1.04 1.04; opacity: 1; }
   96% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
   100% { translate: 0px 0px; rotate: 120deg; scale: 1 1; opacity: 1; }
-}
-.i[data-i="search"] > :nth-child(2) { transform-box: view-box; transform-origin: 9.65px 9.65px; }
-button:hover .i[data-i="search"] > :nth-child(2) { translate: 0px 0px; rotate: -20deg; scale: 1 1; opacity: 1; }
-.i.is-live[data-i="search"] > :nth-child(2) { animation: signature-search-1 4.8s var(--out) infinite; }
-@keyframes signature-search-1 {
-  0% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
-  52% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
-  66% { translate: 0px 0px; rotate: -18deg; scale: 1 1; opacity: 1; }
-  79% { translate: 0px 0px; rotate: 12deg; scale: 1 1; opacity: 1; }
-  91% { translate: 0px 0px; rotate: -6deg; scale: 1 1; opacity: 1; }
-  100% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
-}
-.i.is-live[data-i="search"] > :nth-child(3) { animation: signature-search-2 4.8s var(--out) infinite; }
-@keyframes signature-search-2 {
-  0% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 0.55; }
-  10% { translate: -1.5px 0px; rotate: 0deg; scale: 1 1; opacity: 0.33; }
-  32% { translate: 1.5px 0px; rotate: 0deg; scale: 1 1; opacity: 0.55; }
-  46% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 0.55; }
-  100% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 0.55; }
 }
 .i[data-i="pointer"] > :nth-child(1) { transform-box: view-box; transform-origin: 7.8px 7.8px; }
 button:hover .i[data-i="pointer"] > :nth-child(1) { translate: 0px 0px; rotate: -12deg; scale: 1 1; opacity: 1; }
@@ -120,6 +101,7 @@ button:hover .i[data-i="tool"] > :nth-child(2) { translate: 0px 0px; rotate: -14
   73% { translate: 0px 0px; rotate: 10deg; scale: 1 1; opacity: 1; }
   100% { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
 }
+button:enabled:is(:hover, :focus-visible) .i[data-i="copy"] > :nth-child(2) { translate: -1.2px -1.2px; rotate: 0deg; scale: 1 1; opacity: 1; }
 button:hover .i[data-i="skill"] > :nth-child(1) { translate: 0px 0px; rotate: 12deg; scale: 1.08 1.08; opacity: 1; }
 button:hover .i[data-i="scrollDown"] > :nth-child(2) { translate: 0px 2.3px; rotate: 0deg; scale: 1 1; opacity: 1; }
 .i[data-i="screenshot"] > :nth-child(1) { transform-box: view-box; transform-origin: 8px 8px; }
@@ -132,14 +114,58 @@ button:hover .i[data-i="screenshot"] > :nth-child(3) { translate: -0.65px -0.65p
 button:hover .i[data-i="screenshot"] > :nth-child(4) { translate: 0.65px -0.65px; rotate: 0deg; scale: 1 1; opacity: 1; }
 .i[data-i="screenshot"] > :nth-child(5) { transform-box: view-box; transform-origin: 8px 8px; }
 button:hover .i[data-i="screenshot"] > :nth-child(5) { translate: 0px 0px; rotate: 0deg; scale: 1 0.78; opacity: 1; }
+.i[data-i="search"] .search-pose { transform-box: view-box; transform-origin: 6.7px 6.7px; }
+.i.is-live[data-i="search"] .search-pose { animation: signature-search-look 4.8s cubic-bezier(0.22, 0.8, 0.22, 1) infinite; }
+.i.is-live[data-i="search"] .search-light { animation: signature-search-light 4.8s linear infinite; }
+:is(button:enabled:is(:hover, :focus-visible), [data-search-preview]:is(:hover, :focus-within)) .i[data-i="search"]:not(.is-live) .search-light { animation: signature-search-hover 0.76s linear; }
+@keyframes signature-search-look {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  18% { transform: translate(0px, 0px) rotate(0deg); }
+  27% { transform: translate(1px, -0.8px) rotate(56deg); }
+  36% { transform: translate(1px, -0.8px) rotate(56deg); }
+  49% { transform: translate(-0.65px, 0.2px) rotate(-26deg); }
+  56% { transform: translate(-0.65px, 0.2px) rotate(-26deg); }
+  69% { transform: translate(0px, 0px) rotate(0deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+@keyframes signature-search-light {
+  0% { transform: translate(-4px, 4px); opacity: 0; }
+  2% { transform: translate(-4px, 4px); opacity: 0; }
+  4.79% { transform: translate(-2.56px, 2.56px); opacity: 0.28; }
+  7.89% { transform: translate(-0.96px, 0.96px); opacity: 0.84; }
+  10.525% { transform: translate(0.4px, -0.4px); opacity: 1; }
+  13.78% { transform: translate(2.08px, -2.08px); opacity: 0.64; }
+  16.26% { transform: translate(3.36px, -3.36px); opacity: 0.16; }
+  17.5% { transform: translate(4px, -4px); opacity: 0; }
+  70% { transform: translate(-4px, 4px); opacity: 0; }
+  73.15% { transform: translate(-2.56px, 2.56px); opacity: 0.28; }
+  76.65% { transform: translate(-0.96px, 0.96px); opacity: 0.84; }
+  79.625% { transform: translate(0.4px, -0.4px); opacity: 1; }
+  83.3% { transform: translate(2.08px, -2.08px); opacity: 0.64; }
+  86.1% { transform: translate(3.36px, -3.36px); opacity: 0.16; }
+  87.5% { transform: translate(4px, -4px); opacity: 0; }
+  100% { transform: translate(4px, -4px); opacity: 0; }
+}
+@keyframes signature-search-hover {
+  0% { transform: translate(-4px, 4px); opacity: 0; }
+  18% { transform: translate(-2.56px, 2.56px); opacity: 0.28; }
+  38% { transform: translate(-0.96px, 0.96px); opacity: 0.84; }
+  55% { transform: translate(0.4px, -0.4px); opacity: 1; }
+  76% { transform: translate(2.08px, -2.08px); opacity: 0.64; }
+  92% { transform: translate(3.36px, -3.36px); opacity: 0.16; }
+  100% { transform: translate(4px, -4px); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  button:hover .i[data-i="search"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  .i[data-i="search"] :is(.search-pose, .search-light) { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
   button:hover .i[data-i="pointer"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="pointer"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="file"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="file"] > :nth-child(3) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="tool"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="tool"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
+  button:enabled:is(:hover, :focus-visible) .i[data-i="copy"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="skill"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="scrollDown"] > :nth-child(2) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }
   button:hover .i[data-i="screenshot"] > :nth-child(1) { translate: 0px 0px; rotate: 0deg; scale: 1 1; opacity: 1; }

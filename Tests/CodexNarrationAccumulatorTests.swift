@@ -22,6 +22,21 @@ final class CodexNarrationAccumulatorTests: XCTestCase {
         XCTAssertTrue(state.finish().isEmpty)
         XCTAssertTrue(state.hasFinalMessage)
     }
+    func testCompletedTextIsComparedAndDeliveredWithoutItsBlocks() {
+        let whole = "Here's a draft.\n\n```oko insert_here\nHi Priya,\n```\nLet me know."
+        // Streamed: the client's deltas already carry no block, and completion adds only the visible rest.
+        var streamed = CodexNarrationAccumulator()
+        _ = streamed.receive(item("f", ""))
+        XCTAssertEqual(streamed.receive(delta("f", "Here's a draft.\n\n")).map(\.delta), ["Here's a draft.\n\n"])
+        XCTAssertEqual(streamed.receive(item("f", whole, done: true)).map(\.delta), ["Let me know."])
+        // Whole: a message with no deltas is delivered without its block.
+        var arrived = CodexNarrationAccumulator()
+        XCTAssertEqual(arrived.receive(item("f", whole, done: true)).map(\.delta), ["Here's a draft.\n\nLet me know."])
+        // A message that is only a block completes with nothing to say.
+        var silent = CodexNarrationAccumulator()
+        let only = silent.receive(item("f", "```oko insert_here\nHi Priya,\n```", done: true))
+        XCTAssertEqual(only.map(\.delta), [""]); XCTAssertEqual(only.map(\.completed), [true])
+    }
     func testLateClassificationReleasesBufferedDeltasOnce() {
         var state = CodexNarrationAccumulator()
         XCTAssertTrue(state.receive(delta("p", "Checking.")).isEmpty)

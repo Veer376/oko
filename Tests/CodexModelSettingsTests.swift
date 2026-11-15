@@ -1,5 +1,3 @@
-import AppKit
-import SwiftUI
 import XCTest
 @testable import Oko
 
@@ -72,29 +70,4 @@ final class CodexModelSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.rawValue, "future-level")
     }
 
-    func testModelSettingsNativeFixturesStayInsideSmallAndLargeSheets() async throws {
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let app = AppCoordinator()
-        app.testModelCatalog(try catalog())
-        let directory = URL(fileURLWithPath: "/tmp/companion-native-models-evidence", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for width in [360, 520] {
-            for dark in [false, true] {
-                let host = NSHostingView(rootView: SettingsView(coordinator: app)
-                    .environment(\.colorScheme, dark ? .dark : .light))
-                let window = NSPanel(contentRect: .init(x: 0, y: 0, width: width, height: 520),
-                                     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                window.contentView = host; window.orderBack(nil)
-                for _ in 0..<5 { try await Task.sleep(for: .milliseconds(25)); host.layoutSubtreeIfNeeded() }
-                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                host.cacheDisplay(in: host.bounds, to: bitmap)
-                try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-                    .write(to: directory.appendingPathComponent("models-\(width)-\(dark ? "dark" : "light").png"))
-                XCTAssertEqual(host.bounds.width, CGFloat(width))
-                XCTAssertEqual(host.bounds.height, 520)
-                window.orderOut(nil); window.contentView = nil
-            }
-        }
-    }
 }

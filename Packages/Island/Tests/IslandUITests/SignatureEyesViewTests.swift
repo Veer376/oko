@@ -7,8 +7,7 @@ import XCTest
 @MainActor
 final class SignatureEyesViewTests: XCTestCase {
     /// The mark must actually draw at the sizes the product uses it: the 23 pt
-    /// notch mark and the 62 pt panel mark. Set SIGNATURE_EYES_SNAPSHOT_DIR to
-    /// keep the rendered images for a visual check.
+    /// notch mark and the 62 pt panel mark.
     func testMarkDrawsTwoEyesAtNotchAndPanelSize() throws {
         for (name, size) in [("notch", CGSize(width: 23, height: 16)), ("panel", CGSize(width: 62, height: 40))] {
             let view = SignatureEyes().frame(width: size.width, height: size.height).padding(8).background(.black)
@@ -25,9 +24,7 @@ final class SignatureEyesViewTests: XCTestCase {
                 if let last = runs.last?.last, x - last <= 2 { runs[runs.count - 1].append(x) } else { runs.append([x]) }
             }
             XCTAssertEqual(runs.count, 2, "\(name): expected two eyes, found \(runs.count) lit runs")
-            if let directory = ProcessInfo.processInfo.environment["SIGNATURE_EYES_SNAPSHOT_DIR"], let png = bitmap.representation(using: .png, properties: [:]) {
-                try png.write(to: URL(fileURLWithPath: directory).appendingPathComponent("signature-eyes-\(name).png"))
-            }
+
         }
     }
 

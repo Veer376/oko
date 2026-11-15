@@ -202,6 +202,9 @@ final class IslandNativeLifecycleTests: XCTestCase {
     }
 
     func testNotchlessTeardownReleasesTheHostedController() async throws {
+        guard ProcessInfo.processInfo.environment["OKO_RUN_NATIVE_UI_TESTS"] == "1" else {
+            throw XCTSkip("Run scripts/test-integration.sh native-ui for visible window lifecycle checks")
+        }
         _ = NSApplication.shared
         guard let screen = NSScreen.screens.first else { throw XCTSkip("Native window server unavailable") }
         var controller: IslandController? = IslandController(eventSource: IdleIslandSource()) { _ in }

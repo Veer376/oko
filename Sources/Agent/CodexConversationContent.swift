@@ -17,6 +17,8 @@ enum CodexExecutionEvent {
     case steered(input: CodexSubmissionIdentity, turn: CodexSubmissionIdentity, context: DiagnosticContext?)
     case delta(CodexSubmissionIdentity, String)
     case message(CodexSubmissionIdentity, CodexNarrationMessage)
+    /// A block in a live answer of the running turn. Nothing else is allowed to act.
+    case block(CodexSubmissionIdentity, AgentBlockEvent)
     case completed(CodexSubmissionIdentity, String)
     case failed(CodexSubmissionIdentity)
 }
@@ -143,6 +145,10 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var controlForegroundAllowed: Bool?
     var tool: CodexToolDetails?
     var turn: CodexTurnInfo?
+    /// Blocks the agent addressed to the host in this message. Data only: a row never acts.
+    var blocks: [AgentBlock] = []
+    /// What the host did with this message's `insert_here` block. Set by the app, never by Codex.
+    var insert: InsertHereStatus?
 }
 
 struct CodexTimelineSnapshot: Equatable, Sendable {

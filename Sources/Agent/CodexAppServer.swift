@@ -894,18 +894,13 @@ final class CodexAgentCoordinator {
                 // Preserve staged input identity and image identity across partial/completed payloads.
                 row.id = timeline.items[index].id
                 if !completed, row.text.isEmpty { row.text = timeline.items[index].text }
+                if !completed, row.blocks.isEmpty { row.blocks = timeline.items[index].blocks }
                 timeline.items[index] = row
             } else { timeline.items.append(row) }
         case .itemDelta(let turn, let itemID, let kind, let delta):
-            let index: Int
-            if let found = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == itemID }) { index = found }
-            else {
-                timeline.items.append(.init(id: CodexTimelineProjection.identity(turn, itemID), turnID: turn, itemID: itemID,
-                    kind: kind == "agentMessage" ? .assistant : kind == "plan" || kind == "reasoning" ? .commentary : .tool,
-                    title: kind == "agentMessage" ? AppBrand.displayName : kind, status: "inProgress", workspace: submission.workspace))
-                index = timeline.items.count - 1
-            }
+            let index = liveRow(turn: turn, itemID: itemID, kind: kind, submission: submission)
             timeline.items[index].text += delta
+        case .block(let event): receiveBlock(event, submission: submission)
         case .turnInfo(let info):
             if let index = timeline.turns.firstIndex(where: { $0.id == info.id }) {
                 var merged = info
@@ -919,6 +914,40 @@ final class CodexAgentCoordinator {
             finishLiveItems(status: status, turnID: turn); flushTimeline()
         default: break
         }
+    }
+
+    private func liveRow(turn: String, itemID: String, kind: String, submission: Submission) -> Int {
+        if let found = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == itemID }) { return found }
+        timeline.items.append(.init(id: CodexTimelineProjection.identity(turn, itemID), turnID: turn, itemID: itemID,
+            kind: kind == "agentMessage" ? .assistant : kind == "plan" || kind == "reasoning" ? .commentary : .tool,
+            title: kind == "agentMessage" ? AppBrand.displayName : kind, status: "inProgress", workspace: submission.workspace))
+        return timeline.items.count - 1
+    }
+
+    /// The gate for blocks. A finished block of this submission's turn is recorded on its row
+    /// whatever happens next. It is forwarded for action only from a live answer while the turn
+    /// is still running. Replayed history builds rows without events, so it never gets here.
+    private func receiveBlock(_ event: AgentBlockEvent, submission: Submission) {
+        let turn = timeline.items.first { $0.id == submission.id.uuidString }?.turnID
+        let refusal: AgentBlockDiagnostic.Disposition?
+        if event.turnID != turn { refusal = .otherTurn }
+        else if !display.phase.isRunning { refusal = .stopped }
+        else if event.source == .commentary { refusal = .commentary }
+        else if event.source == .asynchronous { refusal = .asynchronous }
+        else if event.source == .unclassified { refusal = .unclassified }
+        else if event.stage == .finished, !event.block.closed { refusal = .unterminated }
+        else { refusal = nil }
+        if event.stage == .finished {
+            if event.turnID == turn {
+                let index = liveRow(turn: event.turnID, itemID: event.itemID, kind: "agentMessage", submission: submission)
+                if event.position < timeline.items[index].blocks.count { timeline.items[index].blocks[event.position] = event.block }
+                else { timeline.items[index].blocks.append(event.block) }
+            }
+            var details = DiagnosticDetails()
+            details.agentBlock = .init(event.block, position: event.position, disposition: refusal ?? .forwarded)
+            diagnostics?.emit("agentBlock", subsystem: .codex, context: currentDiagnosticContext, details: details)
+        }
+        if refusal == nil { executionObserver?(.block(submission.identity, event)) }
     }
 
     private func publishFirstTimelineAnswer(_ submission: Submission) {

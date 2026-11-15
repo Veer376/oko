@@ -41,6 +41,18 @@ public struct IslandResponse: Equatable, Sendable, Identifiable {
     }
 }
 
+/// Text an answer carries for the field the user was typing in, with what the host did with it.
+/// It is plain text, shown as written and never spoken.
+public struct IslandDraft: Equatable, Sendable {
+    public let text: String
+    /// The host's outcome, for example "Inserted in Mail". Nil when the host did nothing.
+    public let status: String?
+    public let failed: Bool
+    public init(text: String, status: String? = nil, failed: Bool = false) {
+        self.text = text; self.status = status; self.failed = failed
+    }
+}
+
 /// Read-only conversation rows. IDs come from the host's submitted timeline.
 public struct IslandMessage: Equatable, Sendable, Identifiable {
     public enum Kind: Equatable, Sendable { case user, assistant, notice, failure }
@@ -50,8 +62,11 @@ public struct IslandMessage: Equatable, Sendable, Identifiable {
     public var detail: String?
     public var canSpeak: Bool
     public var status: IslandMessageStatus?
-    public init(id: String, kind: Kind, text: String, detail: String? = nil, canSpeak: Bool = false, status: IslandMessageStatus? = nil) {
-        self.id = id; self.kind = kind; self.text = text; self.detail = detail; self.canSpeak = canSpeak; self.status = status
+    public var draft: IslandDraft?
+    public init(id: String, kind: Kind, text: String, detail: String? = nil, canSpeak: Bool = false,
+                status: IslandMessageStatus? = nil, draft: IslandDraft? = nil) {
+        self.id = id; self.kind = kind; self.text = text; self.detail = detail; self.canSpeak = canSpeak
+        self.status = status; self.draft = draft
     }
 }
 
@@ -215,6 +230,7 @@ public enum IslandHostAction: Equatable, Sendable {
     case addContext, history, clearNotchCommand
     case permissionDecision(requestID: String, choice: IslandPermissionChoice)
     case copyResponse(messageID: String), speakResponse(messageID: String)
+    case copyDraft(messageID: String)
 }
 
 public enum IslandSetupMode: Equatable, Sendable { case none, required, background }

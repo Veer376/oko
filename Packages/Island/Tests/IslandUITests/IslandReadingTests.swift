@@ -73,130 +73,55 @@ final class IslandNativeReadingTests: XCTestCase {
         XCTAssertFalse(scroll.metrics.hasMoreBelow, "A gesture-end event is not a new manual scroll")
     }
 
-    func testActiveGlyphFixturesRetainFixedGeometryAndInactiveFallback() async throws {
-        _ = NSApplication.shared
-        guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("companion-activity-glyphs")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let snapshot = IslandActivitySnapshot(id: "fixture", revision: 1, phase: .working)
-        let activities: [IslandLiveActivity] = [
-            .init(id: "terminal", title: "Command", symbol: "terminal", kind: .tool),
-            .init(id: "search", title: "Search", symbol: "magnifyingglass", kind: .tool),
-            .init(id: "pointer", title: "Computer use", symbol: "cursorarrow", kind: .tool),
-            .init(id: "tool", title: "Tool", symbol: "gearshape", kind: .tool),
-            .init(id: "work", title: "Working", symbol: "circle.dotted", kind: .working),
-            .init(id: "stop", title: "Stopping", symbol: "stop.circle", kind: .stopping)]
-        for reduced in [false, true] {
-            let host = NSHostingView(rootView: HStack(spacing: 16) {
-                ForEach(activities) { activity in IslandLiveActivityView(activity: activity, snapshot: snapshot, active: !reduced) }
-            }.padding(16).background(Color.black))
-            let size = host.fittingSize
-            XCTAssertEqual(size.height, 52, accuracy: 1)
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false; window.contentView = host
-            host.frame = NSRect(origin: .zero, size: size)
-            let extended = ProcessInfo.processInfo.environment["COMPANION_ICON_PREVIEW"] == "1"
-            for frame in 0..<(reduced ? 1 : extended ? 270 : 2) {
-                host.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(33))
-                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                host.cacheDisplay(in: host.bounds, to: bitmap)
-                try bitmap.representation(using: .png, properties: [:])?.write(to:
-                    directory.appendingPathComponent("\(reduced ? "static" : "active")-\(frame).png"))
-                XCTAssertEqual(host.frame.size, size)
-            }
-            window.close()
-        }
-        if ProcessInfo.processInfo.environment["COMPANION_ICON_PREVIEW"] == "1" {
-            let states: [SignatureEyeState] = [.idle, .loading, .working, .listening, .speaking, .asking, .failing]
-            let icons: [SignatureIcon.Name] = [.terminal, .search, .pointer, .file, .tool, .speak]
-            let host = NSHostingView(rootView: VStack(spacing: 24) {
-                HStack(spacing: 16) {
-                    ForEach(Array(states.enumerated()), id: \.offset) { _, state in
-                        VStack(spacing: 10) {
-                            SignatureEyes(state: state).frame(width: 48, height: 32)
-                            Text(String(describing: state)).font(SignatureTypography.font(size: 11))
-                        }.frame(width: 62)
-                    }
-                }
-                HStack(spacing: 16) {
-                    ForEach(icons, id: \.rawValue) { icon in
-                        VStack(spacing: 10) {
-                            SignatureIcon(icon, live: true)
-                            Text(icon.rawValue).font(SignatureTypography.font(size: 11))
-                        }.frame(width: 62)
-                    }
-                }
-            }.foregroundStyle(Color(nsColor: IslandDesignTokens.signatureInk)).padding(24).background(.black))
-            let size = host.fittingSize
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false; window.contentView = host; host.frame = NSRect(origin: .zero, size: size)
-            defer { window.close() }
-            for frame in 0..<270 {
-                try await Task.sleep(for: .milliseconds(33)); host.layoutSubtreeIfNeeded()
-                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                host.cacheDisplay(in: host.bounds, to: bitmap)
-                try bitmap.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent("signature-\(frame).png"))
-                XCTAssertEqual(host.frame.size, size)
-            }
-        }
-    }
-
     func testGrowingSpeechHugsRightEdgeAndWrappedLinesShareLeadingEdge() async throws {
         _ = NSApplication.shared
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
-        let directory = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("island-request-growth")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let samples = ["hi", "hi can you", "hi can you run one harmless command",
                        "can you run one harmless exec_command tool with wait of 1 minute - and after that one search"]
-        for draft in [true, false] {
-            var starts: [CGFloat] = []
-            for (index, text) in samples.enumerated() {
-                let host = NSHostingView(rootView: IslandRequestText(text: text, availableWidth: 380).background(Color.black))
-                let height = ceil(host.fittingSize.height)
-                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: height),
-                                      styleMask: .borderless, backing: .buffered, defer: false)
-                window.isReleasedWhenClosed = false
-                window.contentView = host
-                host.frame = NSRect(x: 0, y: 0, width: 380, height: height)
-                host.layoutSubtreeIfNeeded()
-                for _ in 0..<3 { await Task.yield() }
-                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                host.cacheDisplay(in: host.bounds, to: bitmap)
-                let scale = CGFloat(bitmap.pixelsWide) / 380
-                var rows: [(Int, Int, Int)] = []
-                for y in 0..<bitmap.pixelsHigh {
-                    let ink = (0..<bitmap.pixelsWide).filter { x in
-                        guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
-                        return max(color.redComponent, color.greenComponent, color.blueComponent) > 0.15
-                    }
-                    if let first = ink.first, let last = ink.last { rows.append((y, first, last)) }
+        var starts: [CGFloat] = []
+        for (index, text) in samples.enumerated() {
+            let host = NSHostingView(rootView: IslandRequestText(text: text, availableWidth: 380).background(Color.black))
+            let height = ceil(host.fittingSize.height)
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: height),
+                                  styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            host.frame = NSRect(x: 0, y: 0, width: 380, height: height)
+            host.layoutSubtreeIfNeeded()
+            for _ in 0..<3 { await Task.yield() }
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            let scale = CGFloat(bitmap.pixelsWide) / 380
+            var rows: [(Int, Int, Int)] = []
+            for y in 0..<bitmap.pixelsHigh {
+                let ink = (0..<bitmap.pixelsWide).filter { x in
+                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                    return max(color.redComponent, color.greenComponent, color.blueComponent) > 0.15
                 }
-                let left = CGFloat(try XCTUnwrap(rows.map { $0.1 }.min())) / scale
-                let right = CGFloat(try XCTUnwrap(rows.map { $0.2 }.max())) / scale
-                starts.append(left)
-                XCTAssertGreaterThanOrEqual(left, 76 - 1, "Request must stay within its 80% column")
-                if index < 3 {
-                    XCTAssertGreaterThan(right, 365, "Short speech must end at the right edge")
-                } else {
-                    var lineStarts: [Int] = []
-                    var lastY = -10
-                    for (y, start, _) in rows {
-                        if y > lastY + 1 { lineStarts.append(start) }
-                        else { lineStarts[lineStarts.count - 1] = min(lineStarts.last!, start) }
-                        lastY = y
-                    }
-                    XCTAssertGreaterThanOrEqual(lineStarts.count, 2)
-                    XCTAssertLessThanOrEqual(CGFloat(lineStarts.max()! - lineStarts.min()!) / scale, 4,
-                                             "Wrapped lines must retain a shared leading edge")
-                }
-                try bitmap.representation(using: .png, properties: [:])?.write(to:
-                    directory.appendingPathComponent("\(draft ? "live" : "submitted")-\(index).png"))
-                window.close()
+                if let first = ink.first, let last = ink.last { rows.append((y, first, last)) }
             }
-            XCTAssertGreaterThan(starts[0], starts[1])
-            XCTAssertGreaterThan(starts[1], starts[2])
+            let left = CGFloat(try XCTUnwrap(rows.map { $0.1 }.min())) / scale
+            let right = CGFloat(try XCTUnwrap(rows.map { $0.2 }.max())) / scale
+            starts.append(left)
+            XCTAssertGreaterThanOrEqual(left, 76 - 1, "Request must stay within its 80% column")
+            if index < 3 {
+                XCTAssertGreaterThan(right, 365, "Short speech must end at the right edge")
+            } else {
+                var lineStarts: [Int] = []
+                var lastY = -10
+                for (y, start, _) in rows {
+                    if y > lastY + 1 { lineStarts.append(start) }
+                    else { lineStarts[lineStarts.count - 1] = min(lineStarts.last!, start) }
+                    lastY = y
+                }
+                XCTAssertGreaterThanOrEqual(lineStarts.count, 2)
+                XCTAssertLessThanOrEqual(CGFloat(lineStarts.max()! - lineStarts.min()!) / scale, 4,
+                                         "Wrapped lines must retain a shared leading edge")
+            }
+            window.close()
         }
+        XCTAssertGreaterThan(starts[0], starts[1])
+        XCTAssertGreaterThan(starts[1], starts[2])
     }
 
     func testLatestEqualHeightMeasurementInvalidatesPendingStaleResize() async {

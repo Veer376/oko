@@ -6,12 +6,12 @@ Resource-permission tests are also included: conversation/Always scopes, read/wr
 
 Window-context stage 1 has a separate [signed-app checklist](SCENE_CAPTURE.md#signed-app-acceptance-checklist). `automated` includes simulated scene lifecycle/geometry/privacy tests; it does not exercise Screen Recording, real screenshots or model vision.
 
-The notch and single resizable panel have a [current contract, fixture gallery and flow checklist](NOTCH_PANEL.md). Package reducers, hosted native input/windows, service doubles and signed hardware prove different boundaries.
+The notch and single resizable panel have a [current contract and flow checklist](NOTCH_PANEL.md). Package reducers, hosted native input/windows, service doubles and signed hardware prove different boundaries.
 
 ## What is actually covered
 
 1. **Voice → Codex (`VoiceToAgentIntegrationTests`)** — The production streaming controller, shared capture lifecycle, Codex coordinator and activity projection run together. Microphone data, the speech-worker channel and Codex transport are fixtures. Covers complete PCM delivery, final-text handoff, new-press cancellation, stale replies and microphone interruption.
-2. **Real NSPanel + SwiftUI (`NativePanelIntegrationTests`)** — One resizable panel retains its window/editor/draft through hide/settings cycles and error updates. Actual native fixtures cover 360/440/640 widths, Light/Dark, long/code/context/queue/error states, all Settings sections and high-contrast appearances. Short-height slash/voice fixtures check overflow. These do not inject pointer events or capture the desktop.
+2. **Hosted AppKit + SwiftUI (`NativePanelIntegrationTests`)** — Default checks keep fixture windows off screen while exercising menu clipping, request resolution, IME, wrapping and empty-history transitions. Seven explicit `native-ui` checks retain native attachment/copy/bottom-button behavior, panel focus/persistence/preview/error behavior, first-open greeting, notch opening fade and floating-panel teardown. Screenshot galleries and repeated window-opening loops have been removed; these tests do not capture the desktop.
 3. **macOS session notifications (`WorkspaceLifecycleIntegrationTests`)** — Tests the production observer's will-sleep, did-wake, and session-deactivation wiring through an isolated `NotificationCenter`. It **does not** suspend the actual Mac.
 4. **Hardware capture (`NativeMicrophoneSmokeTests`)** — Explicit opt-in only. Requires microphone authorization already granted to the **test host**, checks that the real CoreAudio input delivers frames, then stops and discards the audio. No permission prompt, audio upload, or recorded file.
 5. **Panel → Codex (`SidePanelSubmissionIntegrationTests`)** — Production composer, artifact store, queue, adapter and actor client against a real deterministic stdio process. Checks preview-to-wire identity, no implicit follow-up capture, immutable file copies and queued-file cleanup without stopping the active turn. Current cases add ordinary-chat migration and fixed queue/origin bindings, multiple scene inputs, combined voice drafts, native skill inputs and stale navigation rejection. Opening must not capture. Screenshots use synthetic image bytes; no native screen acquisition or agent inference.
@@ -22,15 +22,16 @@ The notch and single resizable panel have a [current contract, fixture gallery a
 From the project root, with Xcode and XcodeGen installed:
 
 ```sh
-./scripts/test-integration.sh automated  # fast cross-component and native panel tests
-./scripts/test-integration.sh all        # entire XCTest suite; opt-in service/hardware tests skip
+./scripts/test-integration.sh automated  # cross-component tests; hosted UI stays off screen
+./scripts/test-integration.sh all        # entire XCTest suite; visible UI/service/hardware checks skip
+./scripts/test-integration.sh native-ui  # seven opt-in visible control/window/lifecycle checks
 swift test --package-path Packages/Island
 swift test --package-path Packages/DynamicNotchKit
 python3 scripts/generate-design-tokens.py --check
 ./scripts/test-integration.sh native-mic # explicitly opt in to a real mic capture
 ```
 
-Tests do not share the signed application's build directory. The automated run disables signing and doesn't start any real agent, call external APIs, modify TCC permissions, or move the pointer. Tests use a single runner (`-parallel-testing-enabled NO`) to avoid competing floating windows.
+Tests do not share the signed application's build directory. The automated run disables signing and doesn't start any real agent, call external APIs, modify TCC permissions, or move the pointer. Hosted controls receive synthetic events directly in their fixture windows. Normal runs never order those windows on screen. Visible UI checks require `native-ui`, which injects `OKO_RUN_NATIVE_UI_TESTS=1` into the isolated test host and runs the three package control/lifecycle checks serially.
 
 **Test-host permissions:** The running development app and the XCTest host may have different signing identities and microphone permissions. If the host is not already authorized, the opt-in microphone test **skips**, rather than requesting access. This is not evidence that the real app's permission is broken or working. A signed, interactive app test is still needed.
 
@@ -40,6 +41,7 @@ Tests do not share the signed application's build directory. The automated run d
 - [ ] Switch the selected input or unplug/reconnect a headset **during** a held recording; inspect the relevant interaction through the [diagnostic CLI](DIAGNOSTICS.md). Current source bounds recovery before real frames and rejects gaps after recording begins; signed hardware acceptance must verify the route behavior.
 - [ ] Start local transcription, interrupt a response with another press, release, and confirm only the newest Codex answer remains visible.
 - [ ] Open the panel, scroll/select/copy a long reply, open/close Settings, hide/reopen and verify editor identity and reading position. Header dragging must not interfere with text selection.
+- [ ] Check Copy beneath responses, on drafts in both surfaces, code blocks, tool details and the diagnostic trace. Only the rear sheet cap moves on hover/focus; successful writes show a check for 1.5 seconds. Repeat Copy before expiry, change the payload, remove/reopen the surface, and verify reset ownership. Check keyboard focus, Light/Dark, Reduce Motion and truthful failure feedback with an injected rejected write. Menu items and `/copy` retain native presentation.
 - [ ] Verify the preferred physical notch, menu-bar collisions, hover approach/re-entry and click during transitions. Remove/change-scale displays; only one activity surface may remain. On notchless hardware, verify stationary active presentation and idle hiding.
 - [ ] Sleep/wake or switch macOS sessions yourself and verify the shortcut re-arms; the automated suite only simulates event dispatch.
 - [ ] Toggle the one panel from another app and relaunch after explicit authorization. Verify remembered position/size and Ctrl–Shift–P. Notch click opens/focuses without closing. Voice does not focus/open the panel. Check 150 ms hover dwell, 220 ms exit grace, two-second horizontal bursts, Reduce Motion/Transparency, Increase Contrast and VoiceOver.

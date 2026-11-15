@@ -95,8 +95,7 @@ struct SidePanelView: View {
             } else {
                 SidePanelGlassGroup {
                     Menu { Text(workspaceName); Button("Copy workspace path") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(presentation.timeline.workspace, forType: .string)
+                        ClipboardCopy.write(presentation.timeline.workspace)
                     }.disabled(presentation.timeline.workspace.isEmpty) } label: {
                         SignatureIcon(.folder).frame(width: 28, height: 26)
                     }.menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
@@ -690,12 +689,10 @@ struct SidePanelToolDetails: View {
                             Text("JAVASCRIPT").font(.system(size: 10, weight: .semibold, design: .monospaced))
                                 .foregroundStyle(.secondary)
                             Spacer(minLength: 12)
-                            Button {
-                                NSPasteboard.general.clearContents()
-                                NSPasteboard.general.setString(javascript, forType: .string)
-                            } label: { Label("Copy code", systemImage: "square.on.square") }
-                                .buttonStyle(.plain).font(SidePanelTokens.caption)
-                                .accessibilityLabel("Copy JavaScript tool code")
+                            SignatureCopyButton("Copy JavaScript tool code", text: javascript, label: "Copy code", size: 26,
+                                                ink: Color(nsColor: SidePanelTokens.ink)) {
+                                ClipboardCopy.write(javascript)
+                            }.font(SidePanelTokens.caption)
                         }
                         Text(SidePanelJavaScriptHighlight.render(javascript)).font(SidePanelTokens.mono)
                             .textSelection(.enabled)
@@ -724,12 +721,10 @@ struct SidePanelToolDetails: View {
                          bottomHeight: IslandDesignTokens.scrollActionFadeHeight)
         .overlay(alignment: .bottomLeading) {
             SidePanelGlassGroup {
-                Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString([javascript, text].compactMap { $0 }.joined(separator: "\n\n"), forType: .string)
-                } label: { Image(systemName: "square.on.square") }
-                    .buttonStyle(SidePanelToolbarButtonStyle(size: 28))
-                    .help("Copy tool details").accessibilityLabel("Copy tool details")
+                let content = [javascript, text].compactMap { $0 }.joined(separator: "\n\n")
+                SignatureCopyButton("Copy tool details", text: content, ink: Color(nsColor: SidePanelTokens.ink)) {
+                    ClipboardCopy.write(content)
+                }
             }.padding(.vertical, IslandDesignTokens.floatingPillInset)
         }
         .accessibilityIdentifier("panel.tool-details")
@@ -744,6 +739,7 @@ struct SidePanelMessageRow: View {
     let onPreview: @MainActor (SidePanelPreview) -> Void
     var availableWidth: CGFloat? = nil
     @State private var hovered = false
+    @State private var copyFocused = false
     @FocusState private var actionFocused: Bool
     private var user: Bool { item.kind == .user }
     var body: some View {
@@ -767,6 +763,7 @@ struct SidePanelMessageRow: View {
                         if url.isFileURL { onPreview(.init(path: url.path, title: url.lastPathComponent, isImage: false)); return .handled }
                         return ["https", "http", "mailto"].contains(url.scheme ?? "") ? .systemAction : .discarded
                     })
+                if let draft = item.draft { SidePanelDraftCard(text: draft, status: item.insert) }
             }
             if !item.scenes.isEmpty || item.attachments.contains(where: { $0.context == nil }) || !item.skills.isEmpty {
                 SidePanelPillLayout(spacing: 6) {
@@ -797,15 +794,14 @@ struct SidePanelMessageRow: View {
         }
     }
     private var controlsVisible: Bool {
-        hovered || actionFocused || presentation.playingMessageID == item.id ||
+        hovered || actionFocused || copyFocused || presentation.playingMessageID == item.id ||
         presentation.timeline.items.last(where: { $0.kind == .assistant })?.id == item.id
     }
     private var controls: some View {
         HStack(spacing: 6) {
             if !item.text.isEmpty {
-                Button(action: copy) { SignatureIcon(.copy) }
-                    .help("Copy response").accessibilityLabel("Copy response")
-                    .focused($actionFocused)
+                SignatureCopyButton("Copy response", text: item.text, ink: Color(nsColor: SidePanelTokens.ink),
+                                    onFocusChange: { copyFocused = $0 }, copy: copy)
                     .opacity(controlsVisible ? 1 : 0)
             }
             if item.kind == .assistant, item.status == "completed", !item.text.isEmpty {
@@ -821,9 +817,42 @@ struct SidePanelMessageRow: View {
         .font(.system(size: 12)).buttonStyle(SidePanelToolbarButtonStyle(size: 28))
         .foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
     }
-    private func copy() { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.text, forType: .string) }
+    @discardableResult
+    private func copy() -> Bool { ClipboardCopy.write(item.text) }
 }
 
+
+/// A draft written for the user's own text field: the text as written, what the app did
+/// with it, and Copy. It is plain text, so it is never rendered as Markdown.
+struct SidePanelDraftCard: View {
+    let text: String
+    let status: InsertHereStatus?
+    private var failed: Bool { status?.state == .failed }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(text).font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.ink))
+                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("panel.draft.text")
+            HStack(spacing: 6) {
+                if let status {
+                    Image(systemName: failed ? "exclamationmark.circle" : "checkmark.circle").accessibilityHidden(true)
+                    Text(status.message).accessibilityIdentifier("panel.draft.status")
+                }
+                Spacer(minLength: 8)
+                SignatureCopyButton("Copy draft", text: text, label: "Copy", size: 26,
+                                    ink: Color(nsColor: SidePanelTokens.ink)) {
+                    ClipboardCopy.write(text)
+                }.accessibilityIdentifier("panel.draft.copy")
+            }.font(SidePanelTokens.caption)
+                .foregroundStyle(Color(nsColor: failed ? SidePanelTokens.error : SidePanelTokens.secondary))
+        }
+        .padding(12)
+        .background(Color(nsColor: SidePanelTokens.tint), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
+        .accessibilityElement(children: .contain).accessibilityIdentifier("panel.draft")
+    }
+}
 
 extension Theme {
     static var oko: Theme {
@@ -869,10 +898,10 @@ extension Theme {
                     HStack {
                         Text(language ?? "Code").font(SidePanelTokens.caption)
                         Spacer()
-                        Button {
-                            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(content, forType: .string)
-                        } label: { Image(systemName: "square.on.square") }
-                        .font(SidePanelTokens.caption).buttonStyle(IconButtonStyle()).help("Copy code").accessibilityLabel("Copy code")
+                        SignatureCopyButton("Copy code", text: content, size: SidePanelTokens.controlSize,
+                                            ink: Color(nsColor: SidePanelTokens.ink)) {
+                            ClipboardCopy.write(content)
+                        }.font(SidePanelTokens.caption)
                     }
                     ScrollView(.horizontal) { label.content.markdownTextStyle { FontFamilyVariant(.monospaced); FontSize(SidePanelTokens.captionSize) }.fixedSize(horizontal: true, vertical: false) }
                 }

@@ -1,6 +1,28 @@
-# Notch and panel study
+# Notch and floating panel study
 
-Open `/notch/` on the [design preview](../README.md) to inspect interaction states, icons, and the eye rig. `scenes.js` defines the scenarios; `island.js`, `panel.js`, and `blocks.js` render them. `main.js` wires up the lab controls.
+Open `/notch/` on the [design preview](../README.md). This folder owns the notch and floating conversation panel together: composed states, conversation layout, requests, attachments, the composer, commands, and surface material. Icon artwork and feedback live in the independent [icon study](../icons/); eye behavior and tuning live in the independent [eyes study](../eyes/).
+
+## Ownership and workflow
+
+Prototype new notch or floating panel behavior here first. Add the relevant scenarios to `scenes.js`, implement the behavior in its existing surface or shared component, and inspect both surfaces before porting it to the native app. Keep state changes, cancellation, failures, keyboard interaction, motion preferences and product-size layout reviewable. Browser fixtures are simulations; [the native notch/panel contract](../../docs/NOTCH_PANEL.md) and `Sources/` establish production behavior.
+
+| Owner | Responsibility |
+| --- | --- |
+| `scenes.js` | Scenario content and product states shared by both surfaces. |
+| `island.js` | Notch shoulders, expansion, retained reader, composer, and command viewport. |
+| `panel.js` | Floating panel transcript, toolbar groups, composer, and command presentation. |
+| `blocks.js` | Shared messages, activity rows, permission cards, questions, and response actions. |
+| `attachments.js`, `attachments.css`, `fixtures/` | Attachment rows, one click-open preview, and synthetic preview content. |
+| `styles.css`, `glass.html`, `glass.css`, `glass.js` | Surface layout and the notch material study. |
+| `main.js` | Scenario selection, turn playback, shared attachment ownership, and composition of the two surfaces. |
+
+## Notch and floating panel
+
+The notch preview keeps its shoulders, expanded conversation, and composer in one surface. Hover or click to expand; `/` switches the conversation viewport to commands. The panel preview keeps the full transcript, floating toolbar groups, response actions, and its own composer. The same scenario drives both, so requests and state changes can be compared directly.
+
+Use the scenario map to inspect ordinary conversation, active work, voice, access requests, questions, interruption, failure, attachments and commands. “Play a turn” sequences a simulated interaction. Preserve stable message elements and shared content owners as the scenarios change. Eye and icon implementations are imported from their own folders.
+
+## Attachments
 
 Open [Attachments](./?scene=context#product) to try the shared attachment row. Each explicit file, image, or screenshot has a stable signature icon, filename, and always-visible ×. Hovering or focusing the preview target moves the icon's acting parts. Clicking the icon or name opens a preview; clicking × removes the attachment from both surfaces and preserves the draft. `/screenshot` adds a sample explicit screenshot. Background context has no row entry, thumbnail, metadata, or preview.
 

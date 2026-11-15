@@ -377,6 +377,10 @@ struct WindowContextCapture: Sendable {
     var packet: WindowContextPacket
     var nodes: [ContextAXNode] = []
     var image: SceneImage?
+    /// Live handle to the focused editable field. Never serialized.
+    var composer: ComposerTarget? = nil
+    /// Why no composer was kept: a capture status or a role, never content.
+    var composerSkip: String? = nil
 }
 
 protocol WindowContextCapturing: Sendable {

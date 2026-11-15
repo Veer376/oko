@@ -48,7 +48,8 @@ struct NativeContextAXAccess: ContextAXAccess {
     func waitForAccessibility() { Thread.sleep(forTimeInterval: 0.05) }
 }
 
-/// Captures evidence without activation, editing, permission prompts or retained AX handles.
+/// Captures evidence without activation, editing or permission prompts. The only AX handle
+/// that outlives a capture is the focused editable composer, kept as a `ComposerTarget`.
 struct NativeWindowContext: WindowContextCapturing {
     private static let lane = DispatchQueue(label: "oko.invocation-context.ax", qos: .userInitiated)
     var screenshots: any WindowScreenshotCapturing = NativeWindowCapture()
@@ -92,12 +93,14 @@ struct ContextAXCaptureReader {
         var packet = WindowContextPacket(source: source, invokedAt: invokedAt)
         packet.axStartedAt = WindowContextPacket.timestamp(Date())
         var nodes: [ContextAXNode] = []
+        var composer: ComposerTarget?, composerSkip: String?
         func finish() -> WindowContextCapture {
             packet.axEndedAt = WindowContextPacket.timestamp(Date()); packet.nodeCount = nodes.count
             let excerpt = ContextTextFormatting.excerpt(nodes)
             packet.compactAX = excerpt.0
             if excerpt.1 { packet.warnings.append("Inline AX excerpt is truncated; saved nodes are also bounded.") }
-            return .init(packet: packet, nodes: nodes)
+            return .init(packet: packet, nodes: nodes, composer: composer,
+                         composerSkip: composer == nil ? composerSkip ?? packet.axStatus : nil)
         }
         try cancellation.check()
         guard let source else { packet.axStatus = "sourceUnavailable"; return finish() }
@@ -127,6 +130,12 @@ struct ContextAXCaptureReader {
         guard let window = element(windowRead.value) else {
             packet.axStatus = "focusedWindowUnavailable"; packet.focusQueryStatus = "notQueried:windowUnavailable"; return finish()
         }
+        // Tying the accessibility window to the screenshot decides only what the model is
+        // shown. The composer is the focused editable field of the invoked app either way.
+        func declineField() -> WindowContextCapture {
+            (composer, composerSkip) = composerOnly(app: app, window: window, source: source)
+            return finish()
+        }
         let title = text(window, kAXTitleAttribute), document = text(window, kAXDocumentAttribute), bounds = frame(window)
         packet.windowTitle = title.map { String($0.prefix(2000)) }; packet.document = document.map { String($0.prefix(2000)) }
         packet.windowBounds = bounds.map { [$0.minX, $0.minY, $0.width, $0.height] }
@@ -137,7 +146,7 @@ struct ContextAXCaptureReader {
             if packet.invocationWindowStatus == "changed" {
                 packet.axStatus = "windowChanged"; packet.focusQueryStatus = "notQueried:invocationWindowChanged"
                 packet.warnings.append("The invocation's Quartz window is no longer current; no substitute field captured.")
-                return finish()
+                return declineField()
             }
         }
         let association = ContextTextFormatting.matchesInvocationWindow(source.screenshotTarget, title: title, bounds: bounds)
@@ -145,7 +154,7 @@ struct ContextAXCaptureReader {
             packet.axStatus = "windowAssociationUnavailable"; packet.focusQueryStatus = "notQueried:boundsMismatch"
             packet.screenshotWindowAssociation = "boundsDiffer"
             packet.warnings.append("AX and invocation screenshot bounds differ; their window association is unverified. Both observations are retained locally.")
-            return finish()
+            return declineField()
         }
         if association == true { packet.screenshotWindowAssociation = "titleAndBoundsMatch" }
         else if let target = source.screenshotTarget, bounds == target.bounds {
@@ -159,7 +168,7 @@ struct ContextAXCaptureReader {
                 packet.axStatus = "windowAssociationUnavailable"; packet.focusQueryStatus = "notQueried:windowInventoryLimit"
                 packet.screenshotWindowAssociation = "unverified"
                 packet.warnings.append("AX window inventory exceeds the bounded association check; no field chosen.")
-                return finish()
+                return declineField()
             }
             for candidate in windows {
                 try cancellation.check()
@@ -167,7 +176,7 @@ struct ContextAXCaptureReader {
                     packet.axStatus = "windowAssociationUnavailable"; packet.focusQueryStatus = "notQueried:windowInventoryDeadline"
                     packet.screenshotWindowAssociation = "unverified"
                     packet.warnings.append("AX window association check exceeded its cooperative budget; no field chosen.")
-                    return finish()
+                    return declineField()
                 }
                 if frame(candidate) == target.bounds && !matching.contains(where: { CFEqual($0, candidate) }) { matching.append(candidate) }
             }
@@ -175,7 +184,7 @@ struct ContextAXCaptureReader {
                 packet.axStatus = "windowAssociationUnavailable"; packet.focusQueryStatus = "notQueried:ambiguousWindow"
                 packet.screenshotWindowAssociation = "ambiguousBounds"
                 packet.warnings.append("Multiple AX windows share the invocation bounds; no field was chosen using geometry alone.")
-                return finish()
+                return declineField()
             }
         }
         var focusRead = focusedElement(app, window: window)
@@ -306,6 +315,14 @@ struct ContextAXCaptureReader {
             packet.warnings.append("The focused element exposes neither readable field text nor a selection; editor compatibility is unknown.")
         }
         if packet.truncated { packet.warnings.append("AX traversal is partial; omitted content is unknown.") }
+        // The focused editable field is the insertion target. Its full text and selection
+        // stay in memory, for the unchanged check made at insertion.
+        if let focus, focusBelongs, let field = packet.focusedField, !field.protectedContent {
+            composer = composerTarget(focus, field, window: window, source: source)
+        } else {
+            composerSkip = focus == nil ? "noFocus" : !focusBelongs ? "focusOutsideWindow"
+                : packet.focusedField == nil ? "notEditable:\(originalField?.signature.role ?? "unknown")" : "protected"
+        }
         return finish()
     }
     private func focusedElement(_ app: AXUIElement, window: AXUIElement) -> (element: AXUIElement?, status: String, source: String, retryable: Bool) {
@@ -317,6 +334,29 @@ struct ContextAXCaptureReader {
         let localStatus = local.error == .success ? "invalidType" : status(local.error)
         return (nil, "application:\(directStatus);window:\(localStatus)", "applicationAndWindow",
                 [.noValue, .attributeUnsupported].contains(direct.error))
+    }
+    private func composerTarget(_ focus: AXUIElement, _ field: ContextFocusedField, window: AXUIElement,
+                                source: WindowContextSource) -> ComposerTarget {
+        .init(element: focus, source: source, signature: field.signature, value: text(focus, kAXValueAttribute),
+              selection: selection(focus), capturedAt: Date(), web: insideWebArea(focus, window: window))
+    }
+    /// Reads only the focused field, for a capture that shows the model no field.
+    private func composerOnly(app: AXUIElement, window: AXUIElement, source: WindowContextSource) -> (ComposerTarget?, String?) {
+        guard let focus = focusedElement(app, window: window).element else { return (nil, "noFocus") }
+        guard membership(focus, window: window).belongs else { return (nil, "focusOutsideWindow") }
+        let candidate = field(focus, window: window)
+        if candidate.protectedContent { return (nil, "protected") }
+        guard isEditableTextField(candidate) else { return (nil, "notEditable:\(candidate.signature.role)") }
+        return (composerTarget(focus, candidate, window: window, source: source), nil)
+    }
+    private func insideWebArea(_ node: AXUIElement, window: AXUIElement) -> Bool {
+        var current = element(attribute(node, kAXParentAttribute).value)
+        for _ in 0..<32 {
+            guard let parent = current, !CFEqual(parent, window) else { return false }
+            if text(parent, kAXRoleAttribute) == "AXWebArea" { return true }
+            current = element(attribute(parent, kAXParentAttribute).value)
+        }
+        return false
     }
     private func field(_ node: AXUIElement, window: AXUIElement) -> ContextFocusedField {
         var ancestors: [ContextElementSignature] = [], parent = element(attribute(node, kAXParentAttribute).value)
@@ -393,13 +433,18 @@ struct ContextAXCaptureReader {
         return (false, "unverified:" + status(read.error))
     }
     private func signature(_ node: AXUIElement, protected: Bool) -> ContextElementSignature {
-        .init(role: text(node, kAXRoleAttribute) ?? "AXUnknown", subrole: text(node, kAXSubroleAttribute),
-              label: protected ? "Protected field" : [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute].compactMap { text(node, $0) }.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }).map { String($0.prefix(500)) },
-              identifier: protected ? nil : text(node, kAXIdentifierAttribute).map { String($0.prefix(500)) },
-              placeholder: protected ? nil : text(node, kAXPlaceholderValueAttribute).map { String($0.prefix(500)) })
+        Self.signature(protected: protected) { text(node, $0) }
     }
-    private func isProtected(_ node: AXUIElement) -> Bool {
-        [text(node, kAXRoleAttribute), text(node, kAXSubroleAttribute)].compactMap { $0 }.contains { $0.localizedCaseInsensitiveContains("secure") || $0.localizedCaseInsensitiveContains("password") }
+    private func isProtected(_ node: AXUIElement) -> Bool { Self.isProtected { text(node, $0) } }
+    /// Shared with insertion, which must describe a field exactly as capture did.
+    static func signature(protected: Bool, text: (String) -> String?) -> ContextElementSignature {
+        .init(role: text(kAXRoleAttribute) ?? "AXUnknown", subrole: text(kAXSubroleAttribute),
+              label: protected ? "Protected field" : [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute].compactMap { text($0) }.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }).map { String($0.prefix(500)) },
+              identifier: protected ? nil : text(kAXIdentifierAttribute).map { String($0.prefix(500)) },
+              placeholder: protected ? nil : text(kAXPlaceholderValueAttribute).map { String($0.prefix(500)) })
+    }
+    static func isProtected(text: (String) -> String?) -> Bool {
+        [text(kAXRoleAttribute), text(kAXSubroleAttribute)].compactMap { $0 }.contains { $0.localizedCaseInsensitiveContains("secure") || $0.localizedCaseInsensitiveContains("password") }
     }
     private func attribute(_ node: AXUIElement, _ name: String) -> (value: CFTypeRef?, error: AXError) {
         let read = access.attribute(node, name)

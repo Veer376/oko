@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The two easing curves used by the signature page (Design/notch/styles.css).
+/// The two easing curves shared by the design studies (Design/study.css).
 public enum SignatureMotion {
     public static func arrive(_ seconds: Double) -> Animation { .timingCurve(0.2, 0.8, 0.2, 1, duration: seconds) }
     public static func spring(_ seconds: Double) -> Animation { .timingCurve(0.3, 1.36, 0.45, 1, duration: seconds) }
@@ -46,27 +46,38 @@ public struct SignatureIcon: View {
     public init(_ name: Name, live: Bool = false, engaged: Bool? = nil) {
         self.name = name; self.live = live; self.engagedOverride = engaged
     }
+    @ViewBuilder
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
-            let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
-            Self.frame(name, time: time, live: live, engaged: engagedOverride ?? engaged, reduced: reduced)
-        }.frame(width: 16, height: 16)
+        if name == .search {
+            SignatureSearchIcon(live: live, engaged: engagedOverride ?? engaged).accessibilityHidden(true)
+        } else {
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
+                let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
+                Self.frame(name, time: time, live: live, engaged: engagedOverride ?? engaged, reduced: reduced)
+            }
+            .frame(width: 16, height: 16)
             .offset(y: name == .send && (engagedOverride ?? engaged) && !reduced ? -1.6 : 0)
             .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: engagedOverride ?? engaged)
             .onChange(of: live) { _, playing in if playing { start = Date() } }
             .accessibilityHidden(true)
+        }
     }
+    @ViewBuilder
     static func frame(_ name: Name, time: Double, live: Bool, engaged: Bool, reduced: Bool) -> some View {
-        ZStack {
-            ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
-                let pose = pose(name, part: part, index: index, time: time, live: live, engaged: engaged, reduced: reduced)
-                part.path.fill(.primary).opacity(part.filled ? 1 : 0)
-                    .overlay(part.path.stroke(.primary, style: StrokeStyle(lineWidth: part.stroke, lineCap: .round, lineJoin: .round)))
-                    .scaleEffect(x: pose.sx, y: pose.sy, anchor: anchor(part))
-                    .rotationEffect(.degrees(pose.angle), anchor: name == .history ? .center : anchor(part))
-                    .offset(x: pose.x, y: pose.y).opacity(part.opacity * pose.opacity)
-            }
-        }.frame(width: 16, height: 16)
+        if name == .search {
+            SignatureSearchIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        } else {
+            ZStack {
+                ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
+                    let pose = pose(name, part: part, index: index, time: time, live: live, engaged: engaged, reduced: reduced)
+                    part.path.fill(.primary).opacity(part.filled ? 1 : 0)
+                        .overlay(part.path.stroke(.primary, style: StrokeStyle(lineWidth: part.stroke, lineCap: .round, lineJoin: .round)))
+                        .scaleEffect(x: pose.sx, y: pose.sy, anchor: anchor(part))
+                        .rotationEffect(.degrees(pose.angle), anchor: name == .history ? .center : anchor(part))
+                        .offset(x: pose.x, y: pose.y).opacity(part.opacity * pose.opacity)
+                }
+            }.frame(width: 16, height: 16)
+        }
     }
     private static func anchor(_ part: Part) -> UnitPoint {
         if let anchor = part.anchor { return anchor }
@@ -81,9 +92,13 @@ public struct SignatureIcon: View {
         let frames: [Frame]
         func sample(_ time: Double) -> Pose {
             let t = max(0, time).truncatingRemainder(dividingBy: duration) / duration
-            guard let end = frames.firstIndex(where: { $0.time > t }), end > 0 else { return frames.last?.pose ?? .init() }
+            return Self.sample(frames, at: t, curve: SignatureMotion.out)
+        }
+        static func sample(_ frames: [Frame], at time: Double, curve: UnitCurve = .linear) -> Pose {
+            guard let end = frames.firstIndex(where: { $0.time > time }) else { return frames.last?.pose ?? .init() }
+            guard end > 0 else { return frames[0].pose }
             let a = frames[end - 1], b = frames[end]
-            let progress = SignatureMotion.out.value(at: (t - a.time) / (b.time - a.time))
+            let progress = curve.value(at: (time - a.time) / (b.time - a.time))
             func mix(_ x: Double, _ y: Double) -> Double { x + (y - x) * progress }
             return Pose(x: mix(a.pose.x, b.pose.x), y: mix(a.pose.y, b.pose.y),
                         sx: mix(a.pose.sx, b.pose.sx), sy: mix(a.pose.sy, b.pose.sy),
@@ -114,7 +129,6 @@ public struct SignatureIcon: View {
         case .speak, .mute: p.sy = 1.22
         case .pause: p.sy = 0.62
         case .stop: p.sx = 0.84; p.sy = 0.84
-        case .copy: p.x = -1.7; p.y = -1.7
         case .compose: p.x = -1.3; p.y = 1.3
         case .plus: p.sy = 1.16
         case .history: p.angle = -55
@@ -123,7 +137,7 @@ public struct SignatureIcon: View {
         case .image: p.y = -1.2
         case .hide: p.x = 1.5
         case .settings: p.x = index == 1 ? -3.2 : 3.2
-        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .send, .check, .chevron, .close, .screenshot: break
+        case .thinking, .search, .pointer, .file, .tool, .skill, .scrollDown, .copy, .send, .check, .chevron, .close, .screenshot: break
         }
         return p
     }
@@ -156,12 +170,17 @@ public struct SignatureButtonStyle: ButtonStyle {
     var selected: Bool
     var ink: Color
     var ground: Color
+    var focused: Bool
+    var cornerRadius: CGFloat
     public init(_ treatment: Treatment = .quiet, selected: Bool = false,
-                ink: Color = Color(nsColor: IslandDesignTokens.signatureInk), ground: Color = .black) {
+                ink: Color = Color(nsColor: IslandDesignTokens.signatureInk), ground: Color = .black,
+                focused: Bool = false, cornerRadius: CGFloat = 9) {
         self.treatment = treatment; self.selected = selected; self.ink = ink; self.ground = ground
+        self.focused = focused; self.cornerRadius = cornerRadius
     }
     public func makeBody(configuration: Configuration) -> some View {
-        Label(configuration: configuration, treatment: treatment, selected: selected, ink: ink, ground: ground)
+        Label(configuration: configuration, treatment: treatment, selected: selected, ink: ink, ground: ground,
+              focused: focused, cornerRadius: cornerRadius)
     }
     private struct Label: View {
         let configuration: ButtonStyleConfiguration
@@ -172,14 +191,17 @@ public struct SignatureButtonStyle: ButtonStyle {
         @Environment(\.accessibilityReduceMotion) private var reduced
         let ink: Color
         let ground: Color
+        let focused: Bool
+        let cornerRadius: CGFloat
         var body: some View {
             configuration.label
                 .foregroundStyle(treatment == .solid ? ground : treatment == .danger ? Color(nsColor: IslandDesignTokens.signatureFailure) : ink)
-                .background(background, in: RoundedRectangle(cornerRadius: 9))
-                .overlay(RoundedRectangle(cornerRadius: 9).stroke(ink.opacity(hovered && enabled && treatment == .solid ? 0.16 : 0), lineWidth: 3).padding(-1.5))
+                .background(background, in: RoundedRectangle(cornerRadius: cornerRadius))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius).stroke(ink.opacity(hovered && enabled && treatment == .solid ? 0.16 : 0), lineWidth: 3).padding(-1.5))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius + 2).stroke(ink.opacity(focused && enabled ? 1 : 0), lineWidth: 1.5).padding(-2))
                 .opacity(enabled ? 1 : 0.32)
                 .scaleEffect(configuration.isPressed && !reduced ? 0.94 : 1)
-                .environment(\.signatureControlEngaged, enabled && (hovered || configuration.isPressed))
+                .environment(\.signatureControlEngaged, enabled && (hovered || focused || configuration.isPressed))
                 .onHover { hovered = $0 }
                 .animation(reduced ? nil : SignatureMotion.spring(0.3), value: configuration.isPressed)
                 .animation(reduced ? nil : SignatureMotion.arrive(0.18), value: hovered)
@@ -189,7 +211,7 @@ public struct SignatureButtonStyle: ButtonStyle {
             case .solid: ink
             case .secondary: ink.opacity(hovered && enabled ? 0.15 : 0.08)
             case .danger: Color(nsColor: IslandDesignTokens.signatureFailure).opacity(hovered && enabled ? 0.2 : 0.16)
-            case .quiet: ink.opacity(selected || (hovered && enabled) ? 0.08 : 0)
+            case .quiet: ink.opacity(selected || ((hovered || focused) && enabled) ? 0.08 : 0)
             }
         }
     }

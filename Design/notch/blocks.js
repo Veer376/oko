@@ -3,6 +3,7 @@
 // and in the panel, so a state can never look like two different products.
 import { icon } from '../icons/icons.js';
 import { TOOLS } from './scenes.js';
+import { CopyButton, disposeCopyButtons } from '../icons/copy-button.js';
 
 export const h = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 export const button = (cls, label, html) => { const b = h('button', cls, html); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; return b; };
@@ -14,14 +15,6 @@ export function toolRow(key, live = true) {
   const row = h('p', 'tool', `${icon(name, live)}<span>${label}</span>${target ? `<code>${target}</code>` : ''}`);
   row.dataset.tool = key;
   return row;
-}
-
-/// Copy, and say so: the icon becomes a check for a moment.
-export async function copy(control, words) {
-  try { await navigator.clipboard.writeText(words.trim()); } catch { /* blocked: the selection still works */ }
-  const was = control.innerHTML;
-  control.innerHTML = icon('check'); control.title = 'Copied';
-  setTimeout(() => { control.innerHTML = was; control.title = 'Copy'; }, 1300);
 }
 
 const ACTIONS = { copy: ['copy', 'Copy'], speak: ['speak', 'Speak'], speaking: ['speak', 'Stop speaking', true] };
@@ -109,9 +102,12 @@ const BLOCKS = {
     // In the notch an answer is only its words; Copy and Speak are commands there.
     if (ctx.surface === 'island') return response;
     for (const key of actions) {
+      if (key === 'copy') {
+        row.append(new CopyButton(() => answer.innerText, { title: 'Copy response' }).element);
+        continue;
+      }
       const [name, label, live] = ACTIONS[key];
       const b = button('plain', label, icon(name, live));
-      if (key === 'copy') b.addEventListener('click', () => copy(b, answer.innerText));
       row.append(b);
     }
     response.append(row);
@@ -166,7 +162,7 @@ export function reconcile(container, specs, ctx) {
     }
     return node;
   });
-  for (const gone of old.values()) gone.remove();
+  for (const gone of old.values()) { disposeCopyButtons(gone); gone.remove(); }
   nodes.forEach((node, index) => { if (container.children[index] !== node) container.insertBefore(node, container.children[index] ?? null); });
   const answers = container.querySelectorAll('.response');
   answers.forEach((answer, index) => answer.classList.toggle('is-latest', index === answers.length - 1));

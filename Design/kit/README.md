@@ -21,7 +21,7 @@ node scripts/export-signature-kit.mjs --bundle ../oko-signature-kit
 | `eyes.svg`, `wordmark.svg` | The two marks, still, in ink. | same |
 | `icons.json` | All icons on a 16-unit grid, with which part of each one acts. | same, from `Design/icons/icons.js` |
 | `Design/eyes/engine.js` | The eye rig. One file, no dependencies. The reference to translate. | Written by hand |
-| `Design/icons/icon-motion.json` | Each icon's hover pose and live sequence. | Written by hand |
+| `Design/icons/icon-motion.json` | Hover and live motion, including Search's whole icon pose and clipped glass reflection. | Written by hand |
 | Geist, Geist Mono | The typeface (SIL Open Font Licence). | `Packages/Island/Sources/IslandUI/Resources/` |
 
 ## Porting, in order
@@ -32,7 +32,7 @@ node scripts/export-signature-kit.mjs --bundle ../oko-signature-kit
 4. **Prove the eyes.** Translate `replay.mjs`. Build the rig with the fixture's `seed` and `geometry`, replay the steps, and compare eight numbers per eye per step within `tolerance`. A port is not done until this passes; the Swift port's worst difference is 0.005 units.
 5. **Feed the eyes the truth.** The host gives the rig four things: the state (from whatever really owns the microphone, playback and the agent, never from a label), the pointer as −1…1 across the screen, the voice level while listening or speaking, and the system's reduce-motion setting.
 6. **The marks.** The eyes alone are Oko; the wordmark is the name; they never sit side by side. Still versions are the two SVG files. The living version is one rig whose geometry moves between `agent` and `name` in `marks.json`, with the k rising last.
-7. **Icons.** Stroke 1.5, round caps and joins, in the text colour. The part marked `a` is filled and is the part that moves, on hover and when live.
+7. **Icons.** Stroke 1.5, round caps and joins, in the text colour. The part marked `a` can move; its stroke and fill follow the classes documented in `icons.json`. Search moves the whole glyph and clips the moving reflection to the glass using the separate tracks in `icon-motion.json`.
 8. **The surface.** See the table below. Inside it: one sentence, at most one more, answers as buttons, and the eyes as the only light.
 9. **Voice.** Section 3 of the contract, under Voice. It applies to every string, including system permission text.
 

@@ -23,8 +23,9 @@ struct IslandConversationProjection {
                 return .init(id: id, kind: .user, text: item.text,
                              detail: detail.isEmpty ? nil : detail, status: statuses[item.id])
             case .assistant:
-                guard !item.text.isEmpty else { return nil }
-                return .init(id: item.id, kind: .assistant, text: item.text, canSpeak: item.status == "completed")
+                let draft = item.draft.map { IslandDraft(text: $0, status: item.insert?.message, failed: item.insert?.state == .failed) }
+                guard !item.text.isEmpty || draft != nil else { return nil }
+                return .init(id: item.id, kind: .assistant, text: item.text, canSpeak: item.status == "completed", draft: draft)
             case .notice:
                 guard !item.text.isEmpty else { return nil }
                 return .init(id: item.id, kind: item.status == "failed" ? .failure : .notice, text: item.text)
