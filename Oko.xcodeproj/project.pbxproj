@@ -112,6 +112,7 @@
 		9A4A43113D7DD2BE180A1022 /* CodexProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF3FC336888DD47601AEF1 /* CodexProtocolTests.swift */; };
 		9A71706175B6BD1DAC91F7F7 /* MicrophoneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3985A9DB84415B6229810D /* MicrophoneCapture.swift */; };
 		9B9DE3F6BE51FE99CEB12B59 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9C2FACE9C716962EEF71BD /* AppCoordinator.swift */; };
+		9BF7599EED1F4036DF4FD0FF /* CodexTurnDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85D730C253CDD59D35A59143 /* CodexTurnDiagnostics.swift */; };
 		9CDAB66205A9A0CE3E75CAD1 /* NotchOnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7349F05FAAC0B05647C25DA0 /* NotchOnboardingTests.swift */; };
 		9DDCC361771B27757B39D6DC /* ResponseHotkeyMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1489E3A710AB3B8E72B069C3 /* ResponseHotkeyMonitor.swift */; };
 		A042943CDE193D77C7CB4E57 /* VoiceModelManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1FF9AC94D7BFCC487B7828 /* VoiceModelManifest.swift */; };
@@ -288,6 +289,7 @@
 		81DEAB5C0F5B1E59B481D2DF /* InvocationContextLease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvocationContextLease.swift; sourceTree = "<group>"; };
 		825BD8E699EFD873ABF0612F /* ResourcePermissionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePermissionCoordinatorTests.swift; sourceTree = "<group>"; };
 		837546933FEFC01E4EEF9C27 /* Brand.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Brand.xcconfig; sourceTree = "<group>"; };
+		85D730C253CDD59D35A59143 /* CodexTurnDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexTurnDiagnostics.swift; sourceTree = "<group>"; };
 		865C92B09BFC74DEC05EF136 /* CodexClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexClientTests.swift; sourceTree = "<group>"; };
 		87D107F6267D905C53D4180D /* Phonon.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Phonon.txt; sourceTree = "<group>"; };
 		8942E08A29A75F24F680B863 /* AgentBlockScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBlockScanner.swift; sourceTree = "<group>"; };
@@ -610,6 +612,7 @@
 				3B297F796C8CB117345FAF5E /* CodexRuntime.swift */,
 				FD69ABF557F26FFE6CAC40F1 /* CodexTimelineReducer.swift */,
 				028D2A514587324D18918BC3 /* CodexTransport.swift */,
+				85D730C253CDD59D35A59143 /* CodexTurnDiagnostics.swift */,
 				D33DEA3797B459D2468A0F22 /* PromptDocuments.swift */,
 			);
 			path = Agent;
@@ -949,6 +952,7 @@
 				575C75D1CC56AF4B783A9459 /* CodexRuntime.swift in Sources */,
 				A36DA5296B04C9E1D635F9CB /* CodexTimelineReducer.swift in Sources */,
 				187B0544CBEBBD625C982399 /* CodexTransport.swift in Sources */,
+				9BF7599EED1F4036DF4FD0FF /* CodexTurnDiagnostics.swift in Sources */,
 				59525AE3DC37EBAF7F43BDD6 /* ComposerInsertOS.swift in Sources */,
 				A9CEDA98207FC54A18F94F32 /* ComposerInserter.swift in Sources */,
 				6CE81B5ABFA48C4B608B34CD /* ComposerModel.swift in Sources */,

@@ -136,6 +136,12 @@ final class SpeechPlaybackGainTests: XCTestCase {
             }
             XCTAssertEqual(states, [true, false])
             XCTAssertTrue(failures.isEmpty)
+            // Two appends, plus the limiter's drain buffer when the input finishes.
+            XCTAssertEqual(player.stats.buffers, cancel ? 2 : 3)
+            XCTAssertEqual(player.stats.peakQueuedFrames, cancel ? 2_400 : player.stats.frames)
+            XCTAssertGreaterThanOrEqual(player.stats.frames, 2_400)
+            XCTAssertEqual(player.stats.backpressureWaits, 0)
+            XCTAssertEqual(player.stats.gaps, 0)
         }
     }
 

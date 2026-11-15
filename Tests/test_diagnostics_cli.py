@@ -29,6 +29,71 @@ class DiagnosticsCLI(unittest.TestCase):
             self.assertEqual(self.invoke('interactions')['records'][0]['outcome'], 'discarded')
             self.assertEqual(self.invoke('timeline')['records'][0]['details']['frameCount'], 11)
 
+    def testTurnsListsSummariesNewestFirstWithOnlyAllowlistedFields(self):
+        self.rows(1)
+        base = json.loads(self.file.read_text())
+        def summary(sequence, stamp, outcome, turn):
+            return dict(base, event='turnSummary', subsystem='codex', sequence=sequence, timestamp=stamp,
+                        details={'outcome': outcome, 'durationMS': 4200,
+                                 'codex': {'model': 'openai-native', 'effort': 'medium'}, 'turn': turn})
+        first = summary(1, '2026-11-15T10:00:00Z', 'completed', {
+            'tokens': {'input': 4600, 'cachedInput': 3500, 'output': 100, 'reasoningOutput': 5, 'total': 4700,
+                       'prompt': 'private text'},
+            'lastRequest': {'input': 2600, 'cachedInput': 2000, 'output': 60, 'reasoningOutput': 5, 'total': 2660},
+            'input': {'messages': 1, 'textBytes': 900, 'images': 1, 'imageBytes': 1234, 'skills': 0,
+                      'path': '/private/image.png'},
+            'tools': {'total': 2, 'command': 1, 'mcp': 1, 'dynamic': 0, 'webSearch': 0, 'fileChange': 0},
+            'largestRequestInput': 2600, 'threadTotal': 5800, 'contextWindow': 400000, 'usageUpdates': 2,
+            'preparationMS': 120, 'firstAnswerMS': 900, 'errors': 1, 'retries': 1, 'warnings': 1,
+            'compactions': 1, 'reroutes': 0, 'model': 'private-model', 'usageUpdatesText': 'x'})
+        second = summary(2, '2026-11-15T10:05:00Z', 'failed', {
+            'input': {'messages': 1, 'textBytes': 40}, 'errors': 1, 'failure': 'usageLimitExceeded',
+            'httpStatus': 429})
+        forged = summary(3, '2026-11-15T10:06:00Z', 'failed', {'failure': 'You hit your limit, private text'})
+        signal = dict(base, event='codexSignal', subsystem='codex', sequence=4, timestamp='2026-11-15T10:07:00Z',
+                      details={'signal': {'kind': 'error', 'failure': 'responseStreamDisconnected',
+                                          'httpStatus': 502, 'willRetry': True, 'message': 'private text'}})
+        stopped = dict(base, event='playbackStopped', subsystem='playback', sequence=5, timestamp='2026-11-15T10:08:00Z',
+                       details={'running': False, 'playback': {'buffers': 30, 'frames': 72000,
+                                'peakQueuedFrames': 9600, 'backpressureWaits': 0, 'gaps': 2, 'text': 'private'}})
+        self.file.write_bytes(b''.join(diagnostics.encode(v) + b'\n' for v in (base, first, second, forged, signal, stopped)))
+
+        turns = self.invoke('turns')['records']
+        self.assertEqual([r['outcome'] for r in turns], ['failed', 'failed', 'completed'])
+        self.assertEqual(turns[0]['turn'], {})
+        self.assertEqual(turns[1]['turn'], {'input': {'messages': 1, 'textBytes': 40}, 'errors': 1,
+                                            'failure': 'usageLimitExceeded', 'httpStatus': 429})
+        completed = turns[2]
+        self.assertEqual(completed['durationMS'], 4200)
+        self.assertEqual(completed['codex'], {'model': 'openai-native', 'effort': 'medium'})
+        self.assertEqual(completed['turn']['tokens'],
+                         {'input': 4600, 'cachedInput': 3500, 'output': 100, 'reasoningOutput': 5, 'total': 4700})
+        self.assertEqual(completed['turn']['input']['imageBytes'], 1234)
+        self.assertEqual(completed['turn']['tools']['total'], 2)
+        self.assertEqual(completed['context']['interactionID'], self.interaction)
+        self.assertNotIn('private', json.dumps(turns))
+
+        timeline = self.invoke('timeline', '--subsystem', 'codex')['records']
+        self.assertEqual(timeline[-1]['details']['signal'],
+                         {'kind': 'error', 'failure': 'responseStreamDisconnected', 'httpStatus': 502, 'willRetry': True})
+        playback = self.invoke('timeline', '--subsystem', 'playback')['records'][0]['details']['playback']
+        self.assertEqual(playback, {'buffers': 30, 'frames': 72000, 'peakQueuedFrames': 9600,
+                                    'backpressureWaits': 0, 'gaps': 2})
+
+        # Many launches make a long file list. A turns page must still hold more than one turn.
+        for _ in range(48):
+            (self.root / f'events-{str(uuid.uuid4()).upper()}-00000.jsonl').write_bytes(diagnostics.encode(base) + b'\n')
+        self.assertEqual(len(self.invoke('turns')['records']), 3)
+        page = self.invoke('turns', '--limit', '2')
+        self.assertEqual([r['outcome'] for r in page['records']], ['failed', 'failed'])
+        self.assertLess(len(page['nextCursor']), 512)
+        rest = self.invoke('turns', '--limit', '2', '--cursor', page['nextCursor'])
+        self.assertEqual([r['outcome'] for r in rest['records']], ['completed'])
+        self.assertFalse(rest['hasMore'])
+        self.file.write_bytes(self.file.read_bytes() + diagnostics.encode(dict(second, sequence=6)) + b'\n')
+        with self.assertRaisesRegex(diagnostics.EvidenceError, 'snapshot changed'):
+            self.invoke('turns', '--limit', '2', '--cursor', page['nextCursor'])
+
     def testToolCorrelationAndFailureMetadataSurviveInspectionAndBundle(self):
         self.rows(1)
         tool, span, parent, run, failure = [str(uuid.uuid4()).upper() for _ in range(5)]

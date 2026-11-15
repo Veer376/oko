@@ -18,6 +18,31 @@ Recording rolls over automatically at one hour or 64 MiB per session; it does no
 
 `status.json` updates after 250 ms coalescing and at five-second heartbeats. Its build identity includes Mach-O UUID and runtime defaults, not account credentials. Per-component timestamps, writer/main-actor heartbeats and collection health support stale-state interpretation. Ten seconds is the CLI freshness threshold, not a turn or microphone timeout.
 
+## Turn summary and Codex signals (November 15, 2026)
+
+Each agent run writes one `turnSummary` record when it ends: on completion, failure, Stop or a closed connection. A run that is refused before it starts writes none. The record holds counts, sizes, durations and fixed labels only. It never holds prompt or answer text, model names, paths or server identifiers.
+
+| Field in `details.turn` | Meaning |
+| --- | --- |
+| `tokens` | This turn's usage: the thread total at its end, less the total before its first request. Input, cached input, output, reasoning output and total, as Codex reports them. |
+| `lastRequest` | The latest model request. Its input is the size of the context that was sent. |
+| `largestRequestInput`, `threadTotal`, `contextWindow`, `usageUpdates` | The largest request input in the turn, the thread's running total, the model's context window, and how many usage reports arrived. |
+| `input` | What the app sent, summed over the first message and any added to the running turn: messages, text bytes, image count, image bytes and skills. Text bytes include the response-style packet and attachment metadata. Instructions and tool definitions sent when the thread started are not in this number; they show up in the tokens. |
+| `tools` | Tool items the agent started: total, command, MCP, dynamic, web search and file change. |
+| `preparationMS`, `firstAnswerMS` | From the start of the run to sending the turn, and to the first answer text. `details.durationMS` is the whole run. |
+| `errors`, `retries`, `warnings`, `compactions`, `reroutes` | Counts of the signals below during the turn. |
+| `failure`, `httpStatus` | Set only when the turn failed. `failure` is Codex's own error category, or a `client…` label when the app saw the failure itself. |
+
+Codex notifications that are not part of the answer write a `codexSignal` record with `details.signal`: an error (with its category, HTTP status and whether Codex will retry), a warning, a configuration warning, a deprecation notice, a model reroute or a context compaction. Only an error that Codex will not retry has the outcome `failed`. The text of an error and of a warning goes to content capture, redacted like other text. The text of a configuration warning or deprecation notice is not kept, because it can quote a file.
+
+`python3 scripts/diagnostics.py turns` lists the summaries, newest first.
+
+Its cursor names the snapshot by fingerprint, so a page holds about eight turns however many launches are on disk. A cursor expires when a new turn is recorded.
+
+Token counts come from `thread/tokenUsage/updated`. Five real turns on 15 November 2026 confirmed the token counts, input sizes, web search count, times and playback totals: each turn's tokens equalled the change in the thread total. Not yet seen in a real record: a computer-use turn (whether its tool call arrives as a `dynamicToolCall` item), a failed turn, a retry and a compaction.
+
+Speech playback writes its totals once, on `playbackStopped`, in `details.playback`: buffers, frames, peak queued frames, backpressure waits and gaps. A gap is the queue emptying while more audio is expected, which also happens between phrases. Before this change every 100 ms buffer wrote two records, and those were about half of all recorded bytes. The live `status.json` playback state is still updated per buffer, without a record.
+
 ## Agent and menu access
 
 Start with `python3 scripts/diagnostics.py summary`; drill down with `inspect`, `timeline`, `sessions` and `artifact`. [Command reference](../.agents/skills/diagnose/references/inspection.md) describes pagination, output bounds, selectors and content flags. The implementation lives with `$diagnose`; the repository CLI delegates to it. JSON defaults to 20 records/8 KiB, with explicit limits up to 64 KiB.

@@ -5,9 +5,10 @@ The skill owns `scripts/diagnostics.py`; the repository's `scripts/diagnostics.p
 ## Select evidence
 
 1. Run `python3 scripts/diagnostics.py summary`. Check freshness and collection health before interpreting recent issues.
-2. Use `inspect --interaction ID` or `inspect --rpc ID` to find linked IDs, event outcomes and artifact references.
-3. Follow only relevant links with `timeline --interaction ID`, `--connection ID`, `--recording ID` or `--playback ID`; combine with `--subsystem`, `--outcome`, `--since` and `--until` when useful.
-4. Continue using the returned `--cursor`. Keep selectors unchanged. An expired cursor means the source changed or rotated; narrow the scope and restart that query. `hasMore=true` means the page is not the whole result.
+2. Run `python3 scripts/diagnostics.py turns` to see what each agent turn cost and how it ended: tokens, input sizes, tool counts, times, outcome and failure category, newest first. Narrow it with `--interaction ID`, `--since` or `--outcome failed`.
+3. Use `inspect --interaction ID` or `inspect --rpc ID` to find linked IDs, event outcomes and artifact references.
+4. Follow only relevant links with `timeline --interaction ID`, `--connection ID`, `--recording ID` or `--playback ID`; combine with `--subsystem`, `--outcome`, `--since` and `--until` when useful.
+5. Continue using the returned `--cursor`. Keep selectors unchanged. An expired cursor means the source changed or rotated; narrow the scope and restart that query. `hasMore=true` means the page is not the whole result.
 
 Defaults are metadata-only JSON, at most 20 records and 8 KiB. Use `--limit` and `--max-bytes` only when the next page cannot answer the question; maximum output is 64 KiB. `--format text` uses readable indentation when it fits the budget. `--root` selects another authorized evidence directory, including deterministic fixtures.
 

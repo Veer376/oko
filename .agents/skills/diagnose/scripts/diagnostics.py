@@ -25,6 +25,26 @@ METHODS = {'initialize', 'account/read', 'account/login/start', 'config/read', '
 OUTCOMES = {'started', 'completed', 'rejected', 'cancelled', 'failed', 'timedOut', 'discarded', 'incomplete', 'dropped'}
 SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection', 'scene', 'control', 'ducking'}
 COMPUTER_USE_OPERATIONS = {'tool', 'bootstrap', 'initialize', 'begin', 'js', 'reset', 'end', 'status', 'close', 'unknown'}
+# Fixed labels the app writes for a failed turn. Message text is never recorded.
+# `openai-native` is the app's label for any model other than its default. The others are older builds' labels.
+CODEX_MODELS = {'gpt-6-luna', 'openai-native', 'cliproxyapi'}
+CODEX_EFFORTS = {'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'}
+FAILURES = {'contextWindowExceeded', 'sessionBudgetExceeded', 'usageLimitExceeded', 'rateLimitExceeded',
+            'serverOverloaded', 'cyberPolicy', 'misalignmentPolicyViolation', 'internalServerError',
+            'unauthorized', 'badRequest', 'threadRollbackFailed', 'sandboxError', 'other',
+            'httpConnectionFailed', 'responseStreamConnectionFailed', 'responseStreamDisconnected',
+            'responseTooManyFailedAttempts', 'activeTurnNotSteerable', 'uncategorized', 'unrecognized',
+            'clientNotInstalled', 'clientLaunchFailed', 'clientServerClosed', 'clientInvalidResponse',
+            'clientTimedOut', 'clientSignInRequired', 'clientRequestFailed', 'clientRequestRejected',
+            'clientUnexpectedRequest'}
+SIGNALS = {'error', 'warning', 'configWarning', 'deprecationNotice', 'modelRerouted', 'contextCompacted'}
+TURN_INTS = {'largestRequestInput', 'threadTotal', 'contextWindow', 'usageUpdates', 'preparationMS',
+             'firstAnswerMS', 'errors', 'retries', 'warnings', 'compactions', 'reroutes', 'httpStatus'}
+TURN_GROUPS = {'tokens': {'input', 'cachedInput', 'output', 'reasoningOutput', 'total'},
+               'lastRequest': {'input', 'cachedInput', 'output', 'reasoningOutput', 'total'},
+               'input': {'messages', 'textBytes', 'images', 'imageBytes', 'skills'},
+               'tools': {'total', 'command', 'mcp', 'dynamic', 'webSearch', 'fileChange'}}
+PLAYBACK_INTS = {'buffers', 'frames', 'peakQueuedFrames', 'backpressureWaits', 'gaps'}
 
 
 class EvidenceError(Exception):
@@ -106,6 +126,21 @@ def audio_metadata(raw):
     return result
 
 
+def integers(raw, allowed):
+    return {k: v for k, v in raw.items() if k in allowed and type(v) is int} if isinstance(raw, dict) else {}
+
+
+def turn_metadata(raw):
+    # A turn summary holds only counts, sizes, durations and one fixed failure label.
+    result = integers(raw, TURN_INTS)
+    for group, allowed in TURN_GROUPS.items():
+        if isinstance(raw.get(group), dict):
+            result[group] = integers(raw[group], allowed)
+    if raw.get('failure') in FAILURES:
+        result['failure'] = raw['failure']
+    return result
+
+
 def details(raw):
     if not isinstance(raw, dict):
         return {}
@@ -118,7 +153,7 @@ def details(raw):
     if raw.get('phase') in {'idle', 'demo', 'preparing', 'listening', 'finalizing', 'ready', 'failed', 'connecting', 'working', 'stopping', 'interrupted', 'completed', 'buffering', 'playing', 'draining', 'cancelled'}:
         result['phase'] = raw['phase']
     codex = raw.get('codex')
-    if isinstance(codex, dict) and ((codex.get('model') in {'gpt-6-luna', 'cliproxyapi'} and codex.get('effort') in {'none', 'minimal', 'low', 'medium'}) or (codex.get('model') == 'ollama-local' and codex.get('effort') is None)):
+    if isinstance(codex, dict) and ((codex.get('model') in CODEX_MODELS and codex.get('effort') in CODEX_EFFORTS) or (codex.get('model') == 'ollama-local' and codex.get('effort') is None)):
         result['codex'] = {'model': codex['model'], 'effort': codex.get('effort')}
         if type(codex.get('warm')) is bool:
             result['codex']['warm'] = codex['warm']
@@ -154,6 +189,16 @@ def details(raw):
         correlation = identifier(computer_use.get('failureCorrelationID'))
         if correlation: safe['failureCorrelationID'] = correlation
         result['computerUse'] = safe
+    if isinstance(raw.get('turn'), dict):
+        result['turn'] = turn_metadata(raw['turn'])
+    signal = raw.get('signal')
+    if isinstance(signal, dict) and signal.get('kind') in SIGNALS:
+        safe = {'kind': signal['kind'], **integers(signal, {'httpStatus'})}
+        if signal.get('failure') in FAILURES: safe['failure'] = signal['failure']
+        if type(signal.get('willRetry')) is bool: safe['willRetry'] = signal['willRetry']
+        result['signal'] = safe
+    if isinstance(raw.get('playback'), dict):
+        result['playback'] = integers(raw['playback'], PLAYBACK_INTS)
     return result
 
 
@@ -211,7 +256,8 @@ def query_identity(args):
 
 def load_events(root, args, warnings):
     cutoff = None
-    if args.cursor:
+    # A turns cursor names its snapshot by fingerprint and is read by page().
+    if args.cursor and args.command != 'turns':
         try:
             cursor = json.loads(base64.urlsafe_b64decode(args.cursor))
             if not isinstance(cursor, dict): raise EvidenceError('invalid cursor')
@@ -565,7 +611,7 @@ def bundle(root, args, rows, files, warnings):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('command', nargs='?', default='summary', choices=['summary', 'status', 'interactions', 'inspect', 'timeline', 'sessions', 'artifact', 'bundle', 'replay'])
+    p.add_argument('command', nargs='?', default='summary', choices=['summary', 'status', 'interactions', 'turns', 'inspect', 'timeline', 'sessions', 'artifact', 'bundle', 'replay'])
     p.add_argument('--root', type=Path, default=DEFAULT_ROOT)
     for name in ('launch', 'interaction', 'run', 'rpc', 'tool', 'span', 'operation', 'connection', 'recording', 'playback', 'subsystem', 'outcome', 'since', 'until', 'session', 'artifact', 'cursor', 'output', 'bundle'):
         p.add_argument('--' + name)
@@ -616,6 +662,15 @@ def run(args):
     if args.command == 'bundle':
         if not args.output: raise EvidenceError('bundle requires --output')
         return page([bundle(root, args, rows, files, warnings)], args, [], [])
+    if args.command == 'turns':
+        # One row per agent turn, newest first: what it cost and how it ended.
+        turns = [{'timestamp': r.get('timestamp'), 'outcome': r['details'].get('outcome'),
+                  'durationMS': r['details'].get('durationMS'), 'codex': r['details'].get('codex'),
+                  'turn': r['details'].get('turn', {}),
+                  'context': {k: v for k, v in r['context'].items() if k in ('launchID', 'interactionID', 'runID')}}
+                 for r in reversed(rows) if r['event'] == 'turnSummary']
+        # The file list would fill a default page, so the cursor carries a fingerprint instead.
+        return page(turns, args, [], warnings, fingerprint=hashlib.sha256(encode(turns)).hexdigest())
     if args.command in ('interactions', 'summary'):
         grouped = {}
         for row in rows:
