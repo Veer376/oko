@@ -23,7 +23,7 @@ struct IslandLiveActivityView: View {
                 // Capture/playback follow their actual owners directly. A
                 // TimelineView must not inherit an outgoing tool's transition
                 // opacity when audio starts after a hidden finalization gap.
-                IslandSignal(snapshot: snapshot)
+                IslandSignal(snapshot: snapshot, active: active)
                     .id(desired.kind)
                     .transition(.identity)
             } else if desired.kind == .preparingMicrophone {
@@ -65,7 +65,7 @@ struct IslandLiveActivityView: View {
         case .voiceSetup:
             SignatureIcon(.speak)
         case .listening, .speaking:
-            IslandSignal(snapshot: snapshot)
+            IslandSignal(snapshot: snapshot, active: active)
         case .working where snapshot.phase == .working:
             SignatureIcon(.thinking, live: active)
         case .working, .preparingMicrophone, .stopping:

@@ -108,12 +108,11 @@ enum IslandApplicationIcons {
     }
 }
 
-/// The notch is the product's body: black, with one warm-white ink on it.
-/// The only hues are the two signals. Values come from Design/tokens.json.
+/// The notch's chrome uses warm-white ink and the semantic alert colors.
+/// Values come from Design/tokens.json.
 enum IslandNotchStyle {
     static let text = Color(nsColor: IslandDesignTokens.signatureInk)
     static let secondary = text.opacity(0.56)
-    static let accent = text
     static let error = Color(nsColor: IslandDesignTokens.signatureFailure)
     static let attention = Color(nsColor: IslandDesignTokens.signatureAttention)
 }
@@ -170,35 +169,6 @@ private struct IslandIconButtonStyle: ButtonStyle {
                             in: RoundedRectangle(cornerRadius: 8))
                 .animation(reduceMotion ? nil : .easeOut(duration: IslandDesignTokens.feedback), value: hovered)
                 .onHover { hovered = $0 }
-        }
-    }
-}
-
-/// Animation runs only for a real playback snapshot. Input bars use actual
-/// capture level; a finalization operation never keeps the microphone moving.
-public struct IslandSignal: View {
-    let snapshot: IslandActivitySnapshot
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    public init(snapshot: IslandActivitySnapshot) { self.snapshot = snapshot }
-    public var body: some View {
-        Group {
-            if snapshot.playbackActive && !snapshot.microphoneActive && !reduceMotion {
-                TimelineView(.animation(minimumInterval: 1.0 / 20)) { context in
-                    bars(time: context.date.timeIntervalSinceReferenceDate)
-                }
-            } else { bars(time: 0) }
-        }
-        .frame(width: 16, height: 18)
-        .foregroundStyle(snapshot.microphoneActive ? IslandNotchStyle.accent : IslandNotchStyle.text)
-        .accessibilityHidden(true)
-    }
-    private func bars(time: Double) -> some View {
-        HStack(spacing: 2) {
-            ForEach(0..<4) { index in
-                let level = reduceMotion ? 0 : snapshot.microphoneActive ? Double(snapshot.inputLevel) :
-                    snapshot.playbackActive ? (sin(time * 8 + Double(index) * 1.7) + 1) / 2 : 0
-                Capsule().frame(width: 2, height: 4 + CGFloat(level) * CGFloat([7, 12, 9, 5][index]))
-            }
         }
     }
 }

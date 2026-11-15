@@ -52,28 +52,6 @@ struct SidePanelToolbarButtonStyle: ButtonStyle {
     }
 }
 
-/// Input-derived bars run only during actual microphone capture. No idle loop.
-struct SidePanelInputWaveform: View {
-    let level: Double
-    let capturing: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let heights: [CGFloat] = [6, 10, 17, 9, 20, 13, 17, 8, 15, 10, 6]
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !capturing || reduceMotion)) { context in
-            let tick = context.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 2.5) {
-                ForEach(Array(heights.enumerated()), id: \.offset) { index, height in
-                    let movement = reduceMotion ? 1 : 0.55 + 0.45 * abs(sin(tick * 8 + Double(index) * 0.8))
-                    let amplitude = capturing ? max(0.25, min(1, level * 3)) : 0.25
-                    Capsule().fill(Color(nsColor: SidePanelTokens.accent))
-                        .frame(width: 2, height: max(3, height * movement * amplitude))
-                }
-            }.frame(width: 46, height: 22)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// Keep Stop/Send decisions testable and independent of view reconstruction.
 enum SidePanelPrimaryAction: Equatable {
     case send, steer, stop, forceStop

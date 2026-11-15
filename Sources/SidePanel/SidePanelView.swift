@@ -341,7 +341,7 @@ struct SidePanelView: View {
                     Spacer(minLength: 0)
                     Button(action: actions.onToggleComposerVoice) {
                         Group {
-                            if capturing { SidePanelInputWaveform(level: Double(presentation.voice.signalLevel), capturing: presentation.visible && !presentation.settingsPresented) }
+                            if capturing { IslandSignal(surface: .composer) }
                             else if voiceBusy { ProgressView().controlSize(.mini) }
                             else { SignatureIcon(.mic) }
                         }.frame(width: voiceBusy ? 64 : 30, height: 30)

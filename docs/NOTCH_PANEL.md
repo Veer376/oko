@@ -18,7 +18,7 @@ The initial 65 ms rendered-frame staging, 70 ms tool-glyph coalescing, hover-int
 | --- | --- |
 | Idle physical notch | No added marker or shoulders. The measured physical-notch region remains available for hover. Idle and diagnostic capture alone add no constant notch chrome. |
 | Shared event band | Equal shoulders around the physical camera: eyes only on the left; short status and one icon on the right. Red eyes signal failure, amber eyes signal a request or warning. The same cue appears in the expanded band and on notchless displays. Resolving a request removes its cue immediately. |
-| Compact live activity | Two 24-point shoulders: eyes, then actual microphone level, playback activity, a current tool or preparation. Tool artwork and motion match the signature page. Unresolved requests remain amber until resolved. |
+| Compact live activity | Two 24-point shoulders: eyes, then Citrus Tide audio bars, a current tool or preparation. The four bars stay short during capture and animate during actual playback. Unresolved requests remain amber until resolved. |
 | Brief events | Access, Question, failures, interruption, eligible silent-answer completion, and insertion outcomes use bounded notifications. Expiry never resolves an input request, discards an answer, expands the notch or takes focus. |
 | Hover expansion | The conversation's human/assistant messages and notices, with one current tool, request card or decision receipt. Speech uses its invocation ID through submission. A user bubble never folds; selectable Markdown stays with its original turn. One cancellable animation follows the moving bottom during streaming; the first upward movement detaches it. Unchanged layout passes never rewrite its clip origin. Vertical scroll gestures over nested Markdown blocks route to the reader; horizontal gestures remain with the block. A down arrow appears during manual scrolling above the bottom and fades after 850 ms of stillness, remaining available while hovered. Clicking restores following; Reduce Motion follows immediately. |
 | Reader and composer | 448-point content width; one retained reader, 144–360 points (also bounded by screen height). While hovered or active the viewport can grow; spare space remains below the top-aligned thread. A slash token at the caret overlays the shared command list in exactly that clipped viewport, including skills, model/thinking choices and nested history search. Short result lists sit above the composer in standard order; keyboard scrolling stays inside the reader. `/copy` and `/speak` target the last answer. The native editor grows from 28 to 132 points plus 12 points of padding and supplies Send/Steer/Stop/Force Stop when applicable. Its background stays at 8% ink on hover. There are no header or under-answer buttons. |
@@ -208,6 +208,10 @@ Shoulder collapse and width changes while open retain the smooth spring.
 The right-hand loading ring becomes Listening when the first nonempty converted
 microphone buffer has been retained, including silence. Model/transport readiness
 never gates that cue; ongoing audio delivery keeps its existing cadence.
+
+Listening and Speaking use the same [Citrus Tide glyph](../Design/icons/listen/README.md).
+Listening holds the quiet pose until microphone metering is added. Speaking
+keeps the playback animation, with a still pose under Reduce Motion.
 
 Microphone preparation has its own projected phase; post-recording submission
 preparation does not show this loader. Capture activity keeps the same shoulder

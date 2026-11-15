@@ -15,7 +15,7 @@ Portable color/geometry/motion values are in `Design/tokens.json`; `scripts/gene
 
 ## Recording and action ownership
 
-The composer microphone starts dictation bound to that draft generation. The waveform runs only while the microphone is actually capturing, using the current input level; finalization shows a progress indicator. Provisional transcription appears in the native editor, without overwriting its base draft. Clicking the capsule finishes capture and commits final text/context into the same draft, preserving attachments and pending imports. It does not submit to the agent. Cancellation, silence and failure retain the base draft; stale/duplicate results cannot fall through into submission.
+The composer microphone starts dictation bound to that draft generation. The short Citrus Tide bars appear while the microphone is capturing; finalization shows a progress indicator. Provisional transcription appears in the native editor, without overwriting its base draft. Clicking the capsule finishes capture and commits final text/context into the same draft, preserving attachments and pending imports. It does not submit to the agent. Cancellation, silence and failure retain the base draft; stale/duplicate results cannot fall through into submission.
 
 Command–Option and the existing manual-recording flow retain their original submission policy. Their immutable recording destination is captured at invocation. Clicking the waveform during an already active shortcut/manual recording finishes that existing route; presentation changes cannot reclassify it. With Settings open, shortcut voice still submits separately and preserves the hidden draft.
 
