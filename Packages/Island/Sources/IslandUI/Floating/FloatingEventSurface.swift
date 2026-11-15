@@ -63,7 +63,8 @@ struct FloatingEventView: View {
                     HStack(spacing: 16) {
                         IslandBrandMark(controller.state.snapshot, activity: activity)
                         if setup { Spacer(minLength: 0) }
-                        IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot)
+                        IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
+                                               gradientEnabled: controller.gradientAudioBars)
                     }.padding(.horizontal, setup ? 18 : 0).frame(width: setup ? 116 : 96, height: 36)
                         .padding(.bottom, setup ? IslandLiveActivityProgress.compactExtension : 0)
                         .contentShape(Rectangle())

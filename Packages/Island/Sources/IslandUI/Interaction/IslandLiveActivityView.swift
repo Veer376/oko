@@ -8,11 +8,13 @@ struct IslandLiveActivityView: View {
     let activity: IslandLiveActivity
     let snapshot: IslandActivitySnapshot
     var active = true
+    let gradientEnabled: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayed: IslandLiveGlyph
 
-    init(activity: IslandLiveActivity, snapshot: IslandActivitySnapshot, active: Bool = true) {
+    init(activity: IslandLiveActivity, snapshot: IslandActivitySnapshot, active: Bool = true, gradientEnabled: Bool) {
         self.activity = activity; self.snapshot = snapshot; self.active = active
+        self.gradientEnabled = gradientEnabled
         _displayed = State(initialValue: IslandLiveGlyph(activity))
     }
 
@@ -23,7 +25,7 @@ struct IslandLiveActivityView: View {
                 // Capture/playback follow their actual owners directly. A
                 // TimelineView must not inherit an outgoing tool's transition
                 // opacity when audio starts after a hidden finalization gap.
-                IslandSignal(snapshot: snapshot, active: active)
+                IslandSignal(snapshot: snapshot, active: active, gradientEnabled: gradientEnabled)
                     .id(desired.kind)
                     .transition(.identity)
             } else if desired.kind == .preparingMicrophone {
@@ -65,7 +67,7 @@ struct IslandLiveActivityView: View {
         case .voiceSetup:
             SignatureIcon(.speak)
         case .listening, .speaking:
-            IslandSignal(snapshot: snapshot, active: active)
+            IslandSignal(snapshot: snapshot, active: active, gradientEnabled: gradientEnabled)
         case .working where snapshot.phase == .working:
             SignatureIcon(.thinking, live: active)
         case .working, .preparingMicrophone, .stopping:

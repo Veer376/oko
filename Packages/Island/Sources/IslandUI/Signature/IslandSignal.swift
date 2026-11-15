@@ -8,17 +8,20 @@ public struct IslandSignal: View {
 
     private let surface: Surface
     private let animatesPlayback: Bool
+    private let gradientEnabled: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(snapshot: IslandActivitySnapshot, active: Bool = true) {
+    public init(snapshot: IslandActivitySnapshot, active: Bool = true, gradientEnabled: Bool = true) {
         surface = .notch
         animatesPlayback = active && snapshot.playbackActive && !snapshot.microphoneActive
+        self.gradientEnabled = gradientEnabled
     }
 
-    public init(surface: Surface) {
+    public init(surface: Surface, gradientEnabled: Bool = true) {
         self.surface = surface
         animatesPlayback = false
+        self.gradientEnabled = gradientEnabled
     }
 
     public var body: some View {
@@ -75,6 +78,10 @@ public struct IslandSignal: View {
             var silhouette = Path()
             for bar in bars {
                 silhouette.addRoundedRect(in: bar, cornerSize: .init(width: width / 2, height: width / 2))
+            }
+            guard gradientEnabled else {
+                context.fill(silhouette, with: .color(light ? Color(nsColor: IslandDesignTokens.text) : IslandNotchStyle.text))
+                return
             }
             var ink = context
             ink.clip(to: silhouette)

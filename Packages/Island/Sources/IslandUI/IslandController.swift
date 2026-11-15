@@ -7,6 +7,7 @@ import IslandCore
 @MainActor
 public final class IslandController: ObservableObject {
     @Published public private(set) var state: IslandViewState
+    @Published public var gradientAudioBars = true
     let requestContent: @MainActor (String) -> AnyView
     let responseContent: @MainActor (String) -> AnyView
     let composerContent: @MainActor (IslandController) -> AnyView

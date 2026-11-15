@@ -141,6 +141,11 @@ struct SettingsView: View {
                         ForEach(AppAppearance.allCases) { Text($0.title).tag($0) }
                     }
                 }
+                row("Gradient audio bars") {
+                    Toggle("Gradient audio bars", isOn: $coordinator.gradientAudioBars)
+                        .labelsHidden().toggleStyle(.switch).controlSize(.small)
+                        .help("Use color for the Listening and Speaking bars.")
+                }
             }
             reasoning
             settingsGroup("Shortcuts") {

@@ -212,6 +212,8 @@ never gates that cue; ongoing audio delivery keeps its existing cadence.
 Listening and Speaking use the same [Citrus Tide glyph](../Design/icons/listen/README.md).
 Listening holds the quiet pose until microphone metering is added. Speaking
 keeps the playback animation, with a still pose under Reduce Motion.
+Settings → General → Gradient audio bars is on by default. Turning it off
+uses solid ink for the same bars in the notch and composer.
 
 Microphone preparation has its own projected phase; post-recording submission
 preparation does not show this loader. Capture activity keeps the same shoulder

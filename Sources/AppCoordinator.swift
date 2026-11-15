@@ -415,6 +415,18 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var appearanceChoice = AppAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
         didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); sidePanel.setAppearance(appearanceChoice.native) }
     }
+    private static let gradientAudioBarsKey = "Companion.gradientAudioBars"
+    @Published var gradientAudioBars = AppCoordinator.preferences.object(forKey: AppCoordinator.gradientAudioBarsKey) as? Bool ?? true {
+        didSet {
+            guard oldValue != gradientAudioBars else { return }
+            Self.preferences.set(gradientAudioBars, forKey: Self.gradientAudioBarsKey)
+            applyAudioBarAppearance()
+        }
+    }
+    private func applyAudioBarAppearance() {
+        island.gradientAudioBars = gradientAudioBars
+        panelPresentation.gradientAudioBars = gradientAudioBars
+    }
     var canStopCurrentInteraction: Bool { isInteractionActive || voiceSubmissionTask != nil }
     private var playingMessageID: String? {
         switch narrationPolicy.target {
@@ -671,6 +683,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
         sidePanel.setAppearance(appearanceChoice.native)
+        applyAudioBarAppearance()
         codexAccount.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
         island.start()
         showOnboarding()

@@ -144,7 +144,8 @@ struct CompactTrailingWing: View {
                     .padding(.trailing, CompactWingMotion.cueInset)
             case .activity(let activity):
                 IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
-                                       active: motion.expanded && controller.state.presentation != .details)
+                                       active: motion.expanded && controller.state.presentation != .details,
+                                       gradientEnabled: controller.gradientAudioBars)
                     .frame(width: CompactWingMotion.liveWidth, height: 20)
             case nil: EmptyView()
             }

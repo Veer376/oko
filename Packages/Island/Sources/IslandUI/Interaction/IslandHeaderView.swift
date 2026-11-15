@@ -18,7 +18,8 @@ struct IslandTopBand: View {
                 if let cue = controller.state.headerCue { IslandCueTrailing(cue: cue) }
                 else if let activity = controller.state.liveActivity {
                     IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
-                                           active: controller.state.presentation == .details)
+                                           active: controller.state.presentation == .details,
+                                           gradientEnabled: controller.gradientAudioBars)
                 }
             }.frame(width: wingWidth, alignment: .trailing)
         }

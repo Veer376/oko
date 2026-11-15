@@ -57,6 +57,7 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var permissionGrants: [ResourcePermissionGrant] = []
     @Published private(set) var permissionError: String?
     @Published var activity = IslandActivitySnapshot()
+    @Published var gradientAudioBars = true
     @Published var settingsPresented = false
     @Published var historyPresented = false
     @Published var canStop = false
