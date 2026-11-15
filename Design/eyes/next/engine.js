@@ -157,17 +157,18 @@ const GESTURES = {
     },
   },
 
-  // Two keys. The eyes are the fingers: pressed in alternation, in bursts,
-  // with a look up at the output between them.
+  // The eyes become the prompt: a chevron and a cursor. The cursor types
+  // across the line, Return lands, and it blinks while the command runs.
   type: {
+    enter(e, w) { w.from = e.t; },
     tick(e, s, w) {
-      const c = s % 1.3, burst = span(c, 0, 0.85, 0.05);
-      e.override = pair({ h: 0.9, w: 0.45, rot: 0 });
-      e.look(0, c < 0.88 ? 0.55 : -0.3, false);
-      for (let i = 0; i < 2; i++) {
-        const press = Math.max(0, Math.sin(TAU * 7 * s + i * Math.PI)) * burst;
-        e.raw.eye[i].dy += 0.3 * press; e.raw.eye[i].h -= 0.32 * press; e.raw.eye[i].w += 0.1 * press;
-      }
+      const c = (e.t - w.from) / 1000, typing = c < 1.05;
+      e.override = [one({ h: 0.62, w: 0.19, rot: 0, bend: 0.72, kink: 1 }), one({ h: 0.17, w: 0.5, rot: 0, dy: 0.3 })];
+      e.look(0, 0, false);
+      if (typing) e.raw.eye[1].dx += 0.05 * Math.floor(c / 0.15);   // one character at a time
+      else if ((c - 1.05) % 0.5 > 0.28) e.add.eye[1].alpha -= 1;      // a hard blink, like a real cursor
+      if (!typing) once(w, 'return', () => { e.nod(0.6); e.pop(0.5); });
+      if (c > 2.4) { w.from = e.t; w.done = {}; }
     },
   },
 
@@ -309,13 +310,16 @@ const ACTS = {
     },
   },
 
-  // Text went into another app: it looks down, sets it there, and comes back.
-  inserted: {
+  // It leans over the edge of the notch and looks down at the Mac: at what it
+  // just placed, opened or changed. Generic on purpose; "Inserted" is one use.
+  lookDown: {
     tick(e, s, w) {
-      once(w, 'down', () => e.look(0, 0.95, false));
-      e.raw.py += 0.26 * span(s, 0.05, 0.5, 0.12);
-      if (s > 0.5) once(w, 'up', () => { e.look(0, 0, false); e.hop(0.9); e.blink({ hold: 20 }); });
-      return s >= 0.95;
+      once(w, 'lift', () => e.hop(0.45));
+      if (s > 0.1) once(w, 'down', () => e.look(-0.3, 1.1, false));
+      e.add.py += 0.1 * span(s, 0.1, 1.05, 0.16);
+      if (s > 0.58) once(w, 'across', () => e.look(0.3, 1.1, false));
+      if (s > 1.05) once(w, 'up', () => { e.look(0, 0, false); e.hop(0.8); e.blink({ hold: 20 }); });
+      return s >= 1.5;
     },
   },
 
@@ -401,14 +405,16 @@ const STATES = {
     tick(e) { const b = Math.sin((e.t / 1000) * (TAU / 5)); e.add.w += 0.05 * b; e.add.py += 0.1 + 0.02 * b; },
   },
 
-  // The shortcut is down and the microphone is opening. Truthful on the first
-  // frame: it stands up tall before it can hear anything.
+  // The shortcut is down and the microphone is opening. The eyes close to a
+  // point and open like an aperture; listening is the same motion, finished.
   perk: {
-    pose: { h: 1.2, w: 0.46, rot: 0 }, direct: true, blink: null,
-    enter(e) { e.hop(1.1); e.look(0, 0, false); },
+    pose: { h: 0.44, w: 0.44, rot: 0 }, direct: true, blink: null,
+    enter(e) { e.from = e.t; e.look(0, 0, false); },
     tick(e) {
-      e.add.py -= 0.1;
-      for (let i = 0; i < 2; i++) e.raw.eye[i].h += 0.07 * Math.sin((e.t / 1000) * TAU * 3 + i * Math.PI);
+      const u = (e.t - e.from) / 1000, wide = 0.22 * smooth((u - 0.12) / 0.7);
+      const pulse = 0.03 * Math.sin(u * TAU * 1.6);
+      e.add.h += wide; e.add.w += wide; e.raw.h += pulse; e.raw.w += pulse;
+      e.add.py -= 0.03;
     },
   },
 
@@ -421,8 +427,9 @@ const STATES = {
     tick(e, dt) {
       const v = e.hear(dt);
       e.lean += ((v.speaking ? 1 : 0) - e.lean) * (1 - Math.exp(-dt / 0.4));
-      const swell = 0.3 * v.env + 0.05 * e.lean;
+      const swell = 0.2 * v.env + 0.04 * e.lean;
       e.raw.h += swell; e.raw.w += swell;
+      e.add.gap += 0.12 * e.lean; // they part as they open, so two rounds never merge into one
       e.add.py -= 0.04 + 0.05 * e.lean;
       e.add.roll += 5 * Math.sin((e.t / 1000) * (TAU / 6.5));
       if (v.phraseEnd) { e.nod(1); if (e.chance(0.6)) e.at(150, () => e.blink()); }
@@ -527,19 +534,35 @@ const STATES = {
     tick(e) { const k = 0.5 + 0.5 * Math.sin((e.t / 1000) * TAU * 1.3); for (const eye of e.add.eye) eye.alpha -= 0.5 * k; },
   },
 
-  // Waiting on you for a long time: it nods off and catches itself.
+  // Waiting on you for a long time, like someone asleep on a bus: heavy lids,
+  // the head slides down and to one side, a z or two, then it jolts awake,
+  // looks both ways, and pretends nothing happened. Then it starts again.
   drowsy: {
-    pose: 'sleepy', blink: null,
-    enter(e) { e.sink = e.t; },
+    pose: 'neutral', blink: null,
+    enter(e) { e.doze = { phase: 'heavy', from: e.t, wait: 1300, side: e.sign(), done: {} }; e.look(0, 0, false); },
     tick(e) {
-      const u = (e.t - e.sink) / 1000, k = smooth(u / 3.6);
-      e.add.py += 0.26 * k; e.add.lid += 0.26 * k; e.add.roll += 7 * k;
-      if (u > 3.9) { // caught itself
-        e.sink = e.t + 900; e.hop(1.3);
-        e.override = pair('wide'); e.at(380, () => { e.override = null; e.blink({ hold: 20 }); });
-        e.at(620, () => e.blink({ hold: 20 }));
+      const d = e.doze, u = (e.t - d.from) / 1000;
+      if (d.phase === 'heavy') {          // still up, barely
+        e.add.lid += 0.24; e.add.py += 0.03;
+        if (u * 1000 >= d.wait) { d.phase = 'going'; d.from = e.t; d.side = e.sign(); }
+      } else if (d.phase === 'going') {   // the lids, then the whole head
+        const k = smooth(u / 2);
+        e.add.lid += 0.24 + 0.46 * k; e.add.py += 0.03 + 0.2 * k; e.add.roll += d.side * 10 * k;
+        if (u > 2) { d.phase = 'gone'; d.from = e.t; e.at(200, () => e.z()); e.at(1150, () => e.z()); }
+      } else if (d.phase === 'gone') {    // asleep: two lines and a z
+        const breath = Math.sin(u * (TAU / 2.6));
+        e.override = pair('closed');
+        e.add.py += 0.24 + 0.02 * breath; e.add.roll += d.side * 10; e.add.w += 0.04 * breath; e.add.dim -= 0.25;
+        if (u > 2.7) { d.phase = 'jolt'; d.from = e.t; d.done = {}; e.zs.length = 0; e.override = pair({ h: 1.22, w: 0.52, rot: 0 }); e.hop(1.9); e.pop(0.9); }
+      } else {                            // awake, all at once
+        if (u > 0.3) once(d, 'left', () => e.look(-0.85, 0, false));
+        if (u > 0.62) once(d, 'right', () => e.look(0.85, 0, false));
+        if (u > 0.96) once(d, 'you', () => { e.look(0, 0, false); e.override = null; e.blink({ hold: 15 }); });
+        if (u > 1.22) once(d, 'again', () => e.blink({ hold: 15 }));
+        if (u > 1.6) { d.phase = 'heavy'; d.from = e.t; d.wait = e.range(2400, 3600); }
       }
     },
+    exit(e) { e.zs.length = 0; },
   },
 
   // A flinch, a wince, then the drop. One look back up at you.
@@ -586,7 +609,7 @@ export class Eyes {
     this.pointer = { x: 0, y: 0, at: -1e9, active: false };
     this.voice = new Voice(this.rand);
     this.views = []; this.frames = {};
-    this.override = null; this.theta = 0; this.shakeAt = null; this.alerting = false;
+    this.override = null; this.theta = 0; this.shakeAt = null; this.alerting = false; this.zs = [];
     this.state = 'idle'; this.tone = null;
     this._apply('idle', true);
   }
@@ -599,11 +622,16 @@ export class Eyes {
       const clipNode = defs.appendChild(document.createElementNS(ns, 'clipPath')); clipNode.id = `${id}-${i}`;
       const clipPath = clipNode.appendChild(document.createElementNS(ns, 'path'));
       const path = svg.appendChild(document.createElementNS(ns, 'path'));
-      path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor');
-      path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('fill', 'currentColor');
       return { path, clipPath, clipRef: `url(#${id}-${i})`, clipped: false };
     });
-    this.views.push({ svg, eyes, optical });
+    const marks = [0, 1].map(() => {
+      const path = svg.appendChild(document.createElementNS(ns, 'path'));
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+      return path;
+    });
+    this.views.push({ svg, eyes, marks, optical });
   }
   setState(name) {
     if (!STATES[name] || (name === this.state && !STATES[name].oneShot && !this.playing)) return;
@@ -680,6 +708,8 @@ export class Eyes {
     this.at((slow ? 150 : 65) + hold, () => { this.openTarget = [1, 1]; }, false);
     if (slow) this.at(900 + hold, () => { this.openRate = [46, 24]; }, false);
   }
+  /// One z, drifting up from a doze.
+  z() { if (!this.reduced) this.zs.push({ born: this.t }); }
   hop(k) { if (!this.reduced) this.G.py.v -= k; }
   nod(k) { if (!this.reduced) this.G.py.v += k; }
   pop(k) { if (!this.reduced) this.G.scale.v += k; }
@@ -731,6 +761,7 @@ export class Eyes {
       const job = this.queue.shift();
       if (job.epoch === null || job.epoch === this.epoch) job.fn();
     }
+    if (this.zs.length && this.t - this.zs[0].born >= 1900) this.zs.shift();
     const { add, raw } = this;
     add.h = add.w = add.rot = add.lid = add.slant = add.px = add.py = add.roll = add.scale = add.gap = add.dim = 0;
     raw.h = raw.w = raw.px = raw.py = 0;
@@ -783,74 +814,120 @@ export class Eyes {
   // --- projection ---------------------------------------------------------
   _build(optical) {
     const micro = optical === 'micro';
-    // Small views get heavier strokes and flatter lids; a slanted cut on a 7 px eye is mush.
+    // Small views get heavier eyes and flatter lids; a slanted cut on a 7 px eye is mush.
     const weight = micro ? 1.2 : 1, slantK = micro ? 0.5 : 1;
     const { G, raw } = this;
-    const gx = G.gx.x, gy = G.gy.x, orbit = clamp(G.orbit.x, 0, 1), scale = G.scale.x;
+    const orbit = clamp(G.orbit.x, 0, 1), scale = G.scale.x;
     const roll = (G.roll.x * Math.PI) / 180, cr = Math.cos(roll), sr = Math.sin(roll);
-    // The eyes sit on an invisible ball. Turning it slides them to its edge,
-    // where they thin to nothing, pass behind and return from the far side.
-    const ball = UNIT * (micro ? 0.78 : 1.05), half = (this.gap * G.gap.x * UNIT) / 2;
-    const rest = Math.asin(clamp(half / ball, -0.95, 0.95));
+    // The eyes are drawn on a ball. A glance turns the ball, so the eye on the
+    // side being looked at slides to the rim and thins, the other crosses the
+    // middle and fattens, and a look down flattens both against the bottom
+    // edge. Turn it far enough and they pass behind and return from the far
+    // side. At rest the ball does nothing: the mark is exactly the flat mark.
+    const R = UNIT * 0.95, rim = 0.97 * R;
+    // A glance turns the ball and carries the eyes a little way with it.
+    const yaw = G.gx.x * (micro ? 0.4 : 0.432) + G.yaw.x, pitch = G.gy.x * (micro ? 0.416 : 0.464);
+    const slideX = G.gx.x * (micro ? 0.06 : 0.068) * UNIT, slideY = G.gy.x * (micro ? 0.04 : 0.044) * UNIT;
+    const turning = Math.abs(yaw) > 1e-3 || Math.abs(pitch) > 1e-3;
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    /// Where a point of the resting face goes when the ball turns: [x, y, how much it faces us].
+    const turn = (x, y) => {
+      if (!turning) return [x, y, 1];
+      const d = Math.hypot(x, y), k = d > rim ? rim / d : 1, qx = x * k, qy = y * k;
+      const z = Math.sqrt(R * R - qx * qx - qy * qy);
+      const y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp;        // nod
+      let x2 = qx * cyw + z1 * syw; const z2 = -qx * syw + z1 * cyw; // then turn
+      let y2 = y1;
+      if (z2 < 0) { const m = Math.hypot(x2, y2) || 1; x2 *= R / m; y2 *= R / m; } // past the edge it lies on the rim
+      return [x + x2 - qx, y + y2 - qy, z2 / R];
+    };
+    const half = (this.gap * G.gap.x * UNIT) / 2;
     const floor = 0.6 * UNIT, diving = G.dive.x > 0.002;
-    const out = [];
+    const xy = (p) => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+    const path = (loop) => loop.map((p, k) => (k ? 'L' : 'M') + xy(p)).join('') + 'Z';
+    /// A closed curve through the midpoints of a loop, bending at its points: no corners at any size.
+    const curve = (loop) => {
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = loop.length;
+      let d = 'M' + xy(mid(loop[n - 1], loop[0]));
+      for (let k = 0; k < n; k++) d += 'Q' + xy(loop[k]) + ' ' + xy(mid(loop[k], loop[(k + 1) % n]));
+      return d + 'Z';
+    };
+    const eyes = [];
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1, E = this.E[i], r = raw.eye[i];
       const open = clamp(E.open.x, 0, 1.08);
-      const bearing = s * rest + G.yaw.x, facing = Math.cos(bearing);
-      if (facing <= 0.03) { out.push(null); continue; }
-      const turned = clamp(facing / Math.cos(rest), 0, 1.25);
-      const toward = gx * s; // > 0: this eye is on the side being looked at, so it turns away from the viewer
-      const fore = lerp(1 - 0.16 * Math.max(0, toward) + 0.03 * Math.max(0, -toward), 1, orbit);
       const depth = lerp(1, 1 + s * 0.14 * Math.sin(this.theta), orbit); // the lower dot passes in front
-      let h = UNIT * Math.max(0.04, E.h.x + raw.h + r.h) * (0.07 + 0.93 * open) * depth * lerp(0.9, 1, Math.min(1, turned));
-      let w = UNIT * Math.max(0.04, E.w.x + raw.w + r.w) * (1 + 0.16 * (1 - open)) * fore * depth * turned;
+      let h = UNIT * Math.max(0.04, E.h.x + raw.h + r.h) * (0.07 + 0.93 * open) * depth;
+      let w = UNIT * Math.max(0.04, E.w.x + raw.w + r.w) * (1 + 0.16 * (1 - open)) * depth;
       // Heavier at small sizes: thicken the thin dimension, never past a circle.
       if (h >= w) w = Math.min(h, w * weight); else h = Math.min(w, h * weight);
 
-      // The spine: along the long dimension, bent or kinked sideways.
-      const tall = h >= w, thick = tall ? w : h, a = Math.abs(h - w) / 2;
+      // Where the eye sits on the face, and how it gets from its own frame to the screen.
+      let hx = s * (half + (E.dx.x + r.dx) * UNIT), hy = E.dy.x * UNIT;
+      hx = lerp(hx, s * Math.cos(this.theta) * half, orbit);
+      hy = lerp(hy, s * Math.sin(this.theta) * half * 0.6, orbit);
+      if (turn(hx, hy)[2] <= 0.03) { eyes.push(null); continue; }
+      const angle = ((s * E.rot.x * Math.PI) / 180) * (1 - orbit), ca = Math.cos(angle), sa = Math.sin(angle);
+      const after = r.dy * UNIT + 0.1 * UNIT * E.h.x * (1 - open) + G.dive.x * UNIT; // lids meet below centre
+      const place = (p) => {
+        const [tx, ty] = turn(hx + p[0] * ca - p[1] * sa, hy + p[0] * sa + p[1] * ca);
+        const x = tx + slideX, y = ty + slideY + after;
+        return [(x * cr - y * sr) * scale + (G.px.x + raw.px) * UNIT, (x * sr + y * cr) * scale + (G.py.x + raw.py) * UNIT];
+      };
+
+      // The spine runs along the long dimension, bent or kinked sideways.
+      const tall = h >= w, radius = (tall ? w : h) / 2, a = Math.abs(h - w) / 2;
       const offset = E.bend.x * 2 * a, kink = clamp(E.kink.x, 0, 1);
-      const bent = Math.abs(offset) > 0.05, n = bent ? 12 : 1;
-      const local = [];
+      const bent = Math.abs(offset) > 0.05, n = a < 0.01 ? 0 : bent ? 12 : 8;
+      const spine = [];
       for (let k = 0; k <= n; k++) {
-        const u = n === 1 ? (k ? 1 : -1) : -1 + (2 * k) / n;
+        const u = n ? -1 + (2 * k) / n : 0;
         const side = offset * lerp(1 - u * u, 1 - Math.abs(u), kink);
-        local.push(tall ? [-s * side, a * u] : [a * u, -side]);
+        spine.push(tall ? [-s * side, a * u] : [a * u, -side]);
       }
-      if (a < 0.01) local[local.length - 1][1] += 0.02; // a dot still needs a length to draw its caps
+      // The outline is a union of discs and slabs, each carried through the
+      // turn point by point, so the ball reshapes the eye and not only moves it.
+      // Discs are drawn as curves, with more points the larger they are, so a
+      // round eye has a smooth rim at hero size and after the ball has bent it.
+      let d = '';
+      const points = clamp(Math.ceil(radius * 0.6) + 12, 20, 48);
+      const disc = (c) => { const loop = []; for (let k = 0; k < points; k++) { const t = (k / points) * TAU; loop.push(place([c[0] + radius * Math.cos(t), c[1] + radius * Math.sin(t)])); } d += curve(loop); };
+      for (let k = 0; k <= n; k++) {
+        if (k === 0 || k === n || bent) disc(spine[k]);
+        if (k === n) break;
+        const p = spine[k], q = spine[k + 1], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        if (len < 1e-3) continue;
+        const nx = (-(q[1] - p[1]) / len) * radius, ny = ((q[0] - p[0]) / len) * radius;
+        d += path([[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]].map(place)); // wound like the discs
+      }
 
-      let cx = ball * Math.sin(bearing) + gx * (micro ? 0.3 : 0.34) * UNIT + s * E.dx.x * UNIT;
-      let cy = gy * (micro ? 0.2 : 0.22) * UNIT + (E.dy.x + r.dy) * UNIT + 0.1 * UNIT * E.h.x * (1 - open) + G.dive.x * UNIT;
-      cx = lerp(cx, s * Math.cos(this.theta) * half, orbit);
-      cy = lerp(cy, s * Math.sin(this.theta) * half * 0.6, orbit);
-      const fx = (cx * cr - cy * sr) * scale + (G.px.x + raw.px) * UNIT, fy = (cx * sr + cy * cr) * scale + (G.py.x + raw.py) * UNIT;
-      const angle = ((s * E.rot.x * Math.PI) / 180) * (1 - orbit) + roll, ca = Math.cos(angle), sa = Math.sin(angle);
-      const place = (p) => [fx + (p[0] * ca - p[1] * sa) * scale, fy + (p[0] * sa + p[1] * ca) * scale];
-
-      // Lid and floor: one convex window the stroke is seen through.
+      // Lid and floor: one convex window the eye is seen through, in the eye's own (linearised) frame.
       const lid = clamp(E.lid.x, 0, 0.9);
       let windowPoly = null;
       if (lid > 0.004 || diving) {
-        const far = 4 * UNIT;
+        const far = 4 * UNIT, c = place([0, 0]), ex = place([1, 0]), ey = place([0, 1]);
+        const linear = (p) => [c[0] + p[0] * (ex[0] - c[0]) + p[1] * (ey[0] - c[0]), c[1] + p[0] * (ex[1] - c[1]) + p[1] * (ey[1] - c[1])];
         let poly = [[-far, -far], [far, -far], [far, far], [-far, far]];
         if (lid > 0.004) {
           const tan = Math.tan((30 * E.slant.x * slantK * Math.PI) / 180);
           const top = -h / 2 - Math.abs(tan) * (w / 2) + lid * (h + Math.abs(tan) * w);
           poly = clip(poly, (p) => p[1] - (top - tan * p[0] * s));
         }
-        poly = poly.map(place);
+        poly = poly.map(linear);
         if (diving) poly = clip(poly, (p) => floor - p[1]);
-        windowPoly = poly;
+        windowPoly = poly.length >= 3 ? path(poly) : 'M0 0Z';
       }
-      out.push({
-        d: local.map(place).map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(''),
-        width: Math.max(0.5, thick * scale),
-        alpha: clamp(G.dim.x + this.add.eye[i].alpha, 0.05, 1),
-        window: windowPoly && windowPoly.length >= 3 ? windowPoly.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('') + 'Z' : windowPoly ? 'M0 0Z' : null,
-      });
+      eyes.push({ d, alpha: clamp(G.dim.x + this.add.eye[i].alpha, 0.05, 1), window: windowPoly });
     }
-    return out;
+
+    // Small marks that are not eyes: the z of a doze, drifting up and away.
+    const marks = this.zs.map((z) => {
+      const u = (this.t - z.born) / 1900, size = UNIT * lerp(0.08, 0.17, u);
+      const x = UNIT * (0.45 + 0.7 * u + 0.03 * Math.sin(u * 7)), y = UNIT * (-0.38 - 0.72 * u);
+      return { d: `M${(x - size).toFixed(2)} ${(y - size).toFixed(2)}L${(x + size).toFixed(2)} ${(y - size).toFixed(2)}L${(x - size).toFixed(2)} ${(y + size).toFixed(2)}L${(x + size).toFixed(2)} ${(y + size).toFixed(2)}`,
+        width: UNIT * (micro ? 0.11 : 0.075), alpha: 0.8 * span(u, 0, 1, 0.22) };
+    });
+    return { eyes, marks };
   }
 
   _render() {
@@ -858,14 +935,18 @@ export class Eyes {
     for (const view of this.views) {
       const frame = built[view.optical] ?? (built[view.optical] = this._build(view.optical));
       for (let i = 0; i < 2; i++) {
-        const eye = frame[i], node = view.eyes[i];
+        const eye = frame.eyes[i], node = view.eyes[i];
         if (!eye) { node.path.setAttribute('d', ''); continue; }
         node.path.setAttribute('d', eye.d);
-        node.path.setAttribute('stroke-width', eye.width.toFixed(2));
         node.path.setAttribute('opacity', eye.alpha.toFixed(3));
         if (eye.window) { node.clipPath.setAttribute('d', eye.window); if (!node.clipped) { node.path.setAttribute('clip-path', node.clipRef); node.clipped = true; } }
         else if (node.clipped) { node.path.removeAttribute('clip-path'); node.clipped = false; }
       }
+      view.marks.forEach((node, k) => {
+        const mark = frame.marks[k];
+        node.setAttribute('d', mark ? mark.d : '');
+        if (mark) { node.setAttribute('stroke-width', mark.width.toFixed(2)); node.setAttribute('opacity', mark.alpha.toFixed(3)); }
+      });
     }
     this.frames = built;
   }
