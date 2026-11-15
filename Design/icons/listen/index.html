@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Listening, in color · Oko Design</title>
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="stylesheet" href="../../study.css">
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../../">Oko / Design</a>
+    <div><a href="../">Icons</a><a href="../../notch/">Notch &amp; panel</a><a href="./" aria-current="page">Listening</a></div>
+  </nav>
+
+  <main class="listen-study">
+    <header class="listen-intro">
+      <div>
+        <p class="listen-label">Icon studies / Voice input</p>
+        <h1>Listening, <em>in color.</em></h1>
+      </div>
+      <p class="listen-lede">Little bars at rest. A rise on each syllable. Four gradients for an icon that follows your voice.</p>
+    </header>
+
+    <section class="listen-stage" aria-label="Listening icon preview">
+      <div class="listen-specimen" data-specimen>
+        <p class="listen-label">Enlarged specimen</p>
+        <div class="listen-signal listen-signal--large" data-selected-signal aria-hidden="true"></div>
+        <div class="listen-specimen-caption"><span id="style-name">Citrus Tide</span><span class="listen-state" data-state><i></i><span data-phase>Speaking</span></span></div>
+      </div>
+      <div class="listen-context">
+        <figure>
+          <div class="listen-desktop" role="img" aria-label="Listening bars on the right side of Oko’s notch, with eyes on the left">
+            <div class="listen-notch" aria-hidden="true">
+              <span class="listen-shoulder"><img src="../../brand/eyes-small.svg" width="23" height="16" alt=""></span>
+              <span></span>
+              <span class="listen-shoulder"><span class="listen-signal" data-selected-signal></span></span>
+            </div>
+          </div>
+          <figcaption>Notch <span>16 × 18 pt</span></figcaption>
+        </figure>
+        <figure>
+          <div class="listen-composer" role="img" aria-label="Listening bars in Oko’s light composer">
+            <span aria-hidden="true">Dictating<span class="listen-cursor"></span></span>
+            <span class="listen-mic" aria-hidden="true"><span class="listen-signal listen-signal--light" data-selected-signal></span></span>
+          </div>
+          <figcaption>Composer <span>46 × 22 pt slot</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="listen-controls" aria-label="Input simulation">
+      <div class="listen-input"><h2 class="listen-label">Input</h2>
+        <div class="listen-modes" role="group" aria-label="Input snapshots">
+          <button type="button" data-mode="quiet" aria-pressed="false">Quiet</button>
+          <button type="button" data-mode="soft" aria-pressed="false">Soft voice</button>
+          <button type="button" data-mode="speaking" aria-pressed="true">Speaking</button>
+        </div>
+      </div>
+      <div class="listen-transport">
+        <span class="listen-label listen-meta">Simulated · mic off</span>
+        <button class="listen-play" type="button" id="play"><span class="listen-play-glyph" aria-hidden="true"></span><span id="play-label">Play phrase</span></button>
+      </div>
+      <p class="listen-sr" id="listen-announcement" role="status"></p>
+    </section>
+
+    <section class="listen-palette" aria-labelledby="palette-heading">
+      <header><h2 id="palette-heading">Four colorways</h2><p>Same input. Different shapes and color.</p></header>
+      <div class="listen-choices" id="choices" role="group" aria-label="Listening icon styles"></div>
+    </section>
+
+    <footer class="listen-footer"><span class="listen-label">Oko · Listening study</span><p>The color stays inside the bars. Only the audio level changes their height.</p></footer>
+  </main>
+  <script type="module" src="study.js"></script>
+</body>
+</html>
