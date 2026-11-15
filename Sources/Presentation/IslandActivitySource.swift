@@ -4,6 +4,13 @@ import IslandCore
 /// Pure projection of existing service state. Neither this value nor the
 /// island can start speech, execute a turn or transfer a composer lease.
 enum IslandActivityProjection {
+    static func activityID(for identity: CodexSubmissionIdentity) -> String {
+        switch identity.origin {
+        case .composer: identity.id.uuidString
+        case .voice(let invocation): invocation.uuidString
+        }
+    }
+
     static func snapshot(id: String, revision: UInt64, voice: VoiceDisplay, voiceRelevant: Bool,
                          agent: CodexAgentDisplay, speechPlaying: Bool, speechBusy: Bool,
                          preparingSubmission: Bool, preview: String, captureActive: Bool = false,
@@ -52,13 +59,7 @@ enum IslandActivityProjection {
         } else if agent.phase == .completed {
             phase = .completed; title = "Conversation"; detail = ""
         } else { phase = .idle; title = "Ready"; detail = "" }
-        let activityID: String
-        if !usesInvocationIdentity, let identity = agent.submissionIdentity {
-            switch identity.origin {
-            case .composer: activityID = identity.id.uuidString
-            case .voice(let invocation): activityID = invocation.uuidString
-            }
-        } else { activityID = id }
+        let activityID = usesInvocationIdentity ? id : agent.submissionIdentity.map(Self.activityID) ?? id
         let voiceDraft = [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase)
         return .init(id: activityID, revision: revision, phase: phase, title: title, detail: detail,
                      responsePreview: [.preparing, .preparingMicrophone, .listening, .transcribing].contains(phase) ? "" : preview,
@@ -110,39 +111,54 @@ final class IslandActivitySource: IslandAgentEventSource {
         if last?.id != activityID { sawWork = false; lastWarning = nil }
         if next.phase == .working || next.phase == .connecting { sawWork = true }
         continuation?.yield(.snapshotChanged(next))
-        if let permission = next.requestPrompt, last?.requestPrompt?.id != permission.id {
-            continuation?.yield(.notificationReceived(.init(id: "\(activityID):permission:\(permission.id)", interactionID: activityID,
-                title: permission.title, detail: permission.detail, severity: .progress, symbol: "lock.shield", requiresAttention: true, requestID: permission.id)))
+        if let request = next.requestPrompt, last?.requestPrompt?.id != request.id {
+            continuation?.yield(.notificationReceived(.init(id: "\(activityID):request:\(request.id)", interactionID: activityID,
+                title: request.title, detail: request.detail, severity: .progress,
+                indicator: .symbol(request.kind.symbol), requiresAttention: true, requestID: request.id)))
         } else if next.phase == .failed, last?.phase != .failed || last?.id != activityID {
-            post(next, suffix: "failed", severity: .failure)
+            let symbol = voiceRelevant && voice.phase == .failed ? "mic.slash" : "exclamationmark.circle"
+            continuation?.yield(.notificationReceived(.init(id: "\(activityID):failed", interactionID: activityID,
+                title: next.title, detail: DiagnosticRedactor().redact(next.detail), severity: .failure, indicator: .symbol(symbol))))
         } else if next.phase == .interrupted, last?.phase != .interrupted, last?.id == activityID {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):interrupted", interactionID: activityID,
-                title: "Interrupted", detail: "", severity: .progress, symbol: "pause.circle")))
+                title: "Interrupted", detail: "", severity: .progress, indicator: .symbol("stop.fill"))))
         } else if next.phase == .completed, last?.phase != .completed, last?.id == activityID {
-            if sawWork, !panelVisible, !automaticSpeech, agent.submissionIdentity?.origin == .composer {
-                let title = preview.split(separator: "\n").first.map(String.init)?.trimmingCharacters(in: CharacterSet(charactersIn: "#* ")) ?? "Conversation"
+            if sawWork, !panelVisible, !automaticSpeech, agent.submissionIdentity?.origin == .composer,
+               !preview.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                let excerpt = preview.split(separator: "\n").first.map(String.init)?.trimmingCharacters(in: CharacterSet(charactersIn: "#* ")) ?? ""
                 continuation?.yield(.notificationReceived(.init(id: "\(activityID):completed", interactionID: activityID,
-                    title: title.isEmpty ? "Conversation" : title, detail: "Text answer", severity: .completion)))
+                    title: "Answer ready", detail: excerpt, severity: .completion)))
             }
             sawWork = false
         }
         if let speechFailure, speechFailure != lastWarning {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):speech-warning", interactionID: activityID,
-                title: "Couldn’t speak", detail: "", severity: .failure, symbol: "speaker.slash")))
+                title: "Couldn’t speak", detail: DiagnosticRedactor().redact(speechFailure), severity: .failure,
+                indicator: .symbol("speaker.slash"))))
         }
         lastWarning = speechFailure; last = next
         return next
     }
-    private func post(_ snapshot: IslandActivitySnapshot, suffix: String, title: String? = nil, severity: IslandNotificationSeverity) {
-        continuation?.yield(.notificationReceived(.init(id: "\(snapshot.id):\(suffix)", interactionID: snapshot.id,
-            title: title ?? snapshot.title, detail: DiagnosticRedactor().redact(snapshot.detail), severity: severity)))
-    }
-
     /// The outcome of an `insert_here` draft, said by the host and not by the agent.
-    func announceInsert(_ message: String, failed: Bool) {
-        guard let last else { return }
-        continuation?.yield(.notificationReceived(.init(id: "\(last.id):insert:\(UUID().uuidString)", interactionID: last.id,
-            title: message, detail: "", severity: failed ? .failure : .completion, symbol: failed ? nil : "checkmark.circle")))
+    func announceInsert(_ status: InsertHereStatus, from notice: InsertHereHandler.Notice) {
+        let id = IslandActivityProjection.activityID(for: notice.submission)
+        guard let last, last.id == id, !last.isVoiceDraft, last.phase != .interrupted, last.phase != .stopping else { return }
+        let title: String
+        let indicator: IslandCueIndicator
+        switch status.state {
+        case .inserted:
+            title = "Inserted"
+            if let target = notice.target, !target.bundleID.isEmpty {
+                indicator = .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt)
+            } else { indicator = .symbol("arrow.down") }
+        case .unconfirmed:
+            title = "Check insertion"; indicator = .symbol("exclamationmark.triangle")
+        case .failed:
+            title = "Couldn’t insert"; indicator = .symbol("exclamationmark.circle")
+        }
+        continuation?.yield(.notificationReceived(.init(id: "\(id):insert:\(UUID().uuidString)", interactionID: id,
+            title: title, detail: status.state == .failed ? "" : status.message, severity: status.state == .failed ? .failure : .completion,
+            indicator: indicator, warns: status.state == .unconfirmed)))
     }
 
     /// An explicit Stop before agent submission has no terminal agent phase.
@@ -150,6 +166,6 @@ final class IslandActivitySource: IslandAgentEventSource {
     func announceVoiceCancellation(_ invocationID: String) {
         guard let last, !last.microphoneActive, !last.isVoiceDraft else { return }
         continuation?.yield(.notificationReceived(.init(id: "\(invocationID):voice-cancelled", interactionID: last.id,
-            title: "Interrupted", detail: "", severity: .progress, symbol: "pause.circle")))
+            title: "Interrupted", detail: "", severity: .progress, indicator: .symbol("stop.fill"))))
     }
 }

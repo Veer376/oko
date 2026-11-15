@@ -201,6 +201,13 @@ struct IslandDetailCard: View {
 struct IslandDraftCard: View {
     let draft: IslandDraft
     let copy: @MainActor () -> Bool
+    private var statusColor: Color {
+        switch draft.outcome {
+        case .failed: IslandNotchStyle.error
+        case .unconfirmed: IslandNotchStyle.attention
+        default: IslandNotchStyle.secondary
+        }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(draft.text).font(SignatureTypography.font(size: 13)).lineSpacing(3)
@@ -209,14 +216,14 @@ struct IslandDraftCard: View {
                 .accessibilityIdentifier("island.draft.text")
             HStack(spacing: 6) {
                 if let status = draft.status {
-                    Image(systemName: draft.failed ? "exclamationmark.circle" : "checkmark.circle").accessibilityHidden(true)
+                    if let outcome = draft.outcome { Image(systemName: outcome.symbol).accessibilityHidden(true) }
                     Text(status).accessibilityIdentifier("island.draft.status")
                 }
                 Spacer(minLength: 8)
                 SignatureCopyButton("Copy draft", text: draft.text, label: "Copy", size: 24, copy: copy)
                     .accessibilityIdentifier("island.draft.copy")
             }.font(SignatureTypography.font(size: 11.5))
-                .foregroundStyle(draft.failed ? IslandNotchStyle.error : IslandNotchStyle.secondary)
+                .foregroundStyle(statusColor)
         }
         .padding(.horizontal, 11).padding(.vertical, 9)
         .background(IslandNotchStyle.text.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))

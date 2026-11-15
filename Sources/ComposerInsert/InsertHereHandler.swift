@@ -35,6 +35,11 @@ struct InsertHereDiagnostic: Codable, Sendable, Equatable {
 /// that the running turn last took in, and nothing else. A typed request has none.
 @MainActor
 final class InsertHereHandler: AgentBlockHandler {
+    struct Notice: Sendable {
+        let submission: CodexSubmissionIdentity
+        var target: WindowContextSource? = nil
+    }
+
     nonisolated static let blockKind = "insert_here"
     let kind = InsertHereHandler.blockKind
 
@@ -43,11 +48,11 @@ final class InsertHereHandler: AgentBlockHandler {
     /// The running turn and the invocation whose composer it may write to.
     private var owner: (submission: UUID, invocation: UUID?)?
     /// The block that has run since the turn's latest input: its turn and its timeline row.
-    private var ran: (turn: String, row: String)?
+    private var ran: (turn: String, row: String, attempt: UUID)?
     /// Keyed by timeline row. Kept in memory only: a replayed conversation shows no outcome.
     private var statuses: [String: InsertHereStatus] = [:]
-    /// Called with the row and its new status, after `annotated` would show it.
-    var onStatus: (@MainActor (String, InsertHereStatus) -> Void)?
+    /// The row keeps its outcome even if a later input has retired the burst.
+    var onStatus: (@MainActor (String, InsertHereStatus, Notice?) -> Void)?
 
     init(targets: ComposerTargetStore, diagnostics: DiagnosticStore? = .shared) {
         self.targets = targets; self.diagnostics = diagnostics
@@ -77,13 +82,19 @@ final class InsertHereHandler: AgentBlockHandler {
                                        unknownOptions: block.options.count - (replaceAll ? 1 : 0))
             details.outcome = disposition == .ran ? .completed : .failed
             diagnostics?.emit("insertHere", subsystem: .control, details: details)
-            if let status { publish(row, status) }
+            if let status {
+                let current = owner?.submission == context.submission.id
+                let notice = current && disposition != .duplicate && disposition != .superseded
+                    ? Notice(submission: context.submission) : nil
+                publish(row, status, notice: notice)
+            }
         }
         if let ran, ran.turn == context.turnID {
             // A second block in the same message is not shown, so it gets no status.
             finish(.duplicate, ran.row == row ? nil : .skipped); return
         }
-        ran = (context.turnID, row)
+        let attempt = UUID()
+        ran = (context.turnID, row, attempt)
         guard !block.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { finish(.emptyText, .failed); return }
         guard owner?.submission == context.submission.id, let invocation = owner?.invocation else {
             finish(.noComposer, .failed); return
@@ -94,14 +105,17 @@ final class InsertHereHandler: AgentBlockHandler {
         let targets = targets, text = block.body
         Task { [weak self] in
             let result = await targets.insert(text, replaceAll: replaceAll, invocation: invocation)
+            guard let self else { return }
             let status = result.map { InsertHereStatus(state: .init($0.outcome), message: $0.message) }
-            self?.publish(row, status ?? .failed)
+            let current = ran?.attempt == attempt && targets.invocation == invocation && !Task.isCancelled
+            let target = result?.outcome == .inserted ? result?.refreshed?.source : nil
+            publish(row, status ?? .failed, notice: current ? .init(submission: context.submission, target: target) : nil)
         }
     }
 
-    private func publish(_ row: String, _ status: InsertHereStatus) {
+    private func publish(_ row: String, _ status: InsertHereStatus, notice: Notice?) {
         statuses[row] = status
-        onStatus?(row, status)
+        onStatus?(row, status, notice)
     }
 
     /// The timeline with each known outcome written onto its row.

@@ -285,12 +285,11 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// Puts an `insert_here` draft into the composer of the voice invocation behind the turn.
     private lazy var insertHere: InsertHereHandler = {
         let handler = InsertHereHandler(targets: composerTargets)
-        handler.onStatus = { [weak self] _, status in
+        handler.onStatus = { [weak self] _, status, notice in
             guard let self, !isQuitting else { return }
             // The host reports the outcome itself. It is shown, never spoken.
             showTimeline(panelTimeline)
-            // A later block that was skipped is marked on its row and not announced.
-            if status != .skipped { islandModel.announceInsert(status.message, failed: status.state == .failed) }
+            if let notice { islandModel.announceInsert(status, from: notice) }
         }
         return handler
     }()
@@ -1322,9 +1321,10 @@ final class AppCoordinator: NSObject, ObservableObject {
             inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : nil,
             automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id,
             requestPrompt: permissionStore.interactions.latest.map { .init(id: $0.id.uuidString,
-                title: $0.permission == nil ? "Input needed" : "Access requested",
+                title: $0.permission == nil ? "Question" : "Access",
                 detail: $0.permission?.title ?? $0.questions.first?.title ?? "",
-                count: permissionStore.interactions.pending.count, blocking: $0.blocking) },
+                count: permissionStore.interactions.pending.count, blocking: $0.blocking,
+                kind: $0.permission == nil ? .question : .access) },
             requestID: manualResponse?.requestID ?? content.requestID, response: readableResponse,
             conversationID: agent.conversationID.uuidString, messages: notchMessages,
             requestReceipt: permissionStore.interactions.currentReceipt.map {

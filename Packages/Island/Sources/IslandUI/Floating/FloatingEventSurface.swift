@@ -51,13 +51,12 @@ struct FloatingEventView: View {
             else if let cue = controller.state.headerCue {
                 Button { controller.openCompactSurface() } label: {
                     HStack(spacing: 16) {
-                        IslandCueLeading(cue: cue, snapshot: controller.state.snapshot)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        IslandBrandMark(controller.state.snapshot, cue: cue).accessibilityHidden(true)
                         IslandCueTrailing(cue: cue)
                     }
                     .padding(.horizontal, 16).frame(width: 356, height: 48)
                     .contentShape(Rectangle())
-                }.help("Open conversation").accessibilityLabel("Open conversation")
+                }.accessibilityLabel(cue.title).accessibilityValue(cue.detail).accessibilityHint("Open conversation")
             } else if let activity = controller.state.liveActivity {
                 let setup = activity.kind == .voiceSetup
                 Button { controller.openCompactSurface() } label: {

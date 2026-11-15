@@ -16,6 +16,7 @@ import { TOOLS, EXAMPLE_ATTACHMENTS } from './scenes.js';
 import { mountAttachments } from './attachments.js';
 import { screenshotIcon } from '../icons/attachment-icons.js';
 import { writeClipboard } from '../icons/copy-button.js';
+import { renderBurst } from './bursts.js';
 
 const DWELL = 150, GRACE = 220; // hover intent and exit grace, as in the app
 const PRIMARY = { send: ['send', 'Send'], steer: ['send', 'Steer current request'], stop: ['stop', 'Stop'], force: ['stop', 'Force stop'] };
@@ -35,7 +36,7 @@ const COMMANDS = [
 
 export function mountIsland(eyes, root, host) {
   const body = root.querySelector('.island__body'), content = root.querySelector('.island__content');
-  const glyph = root.querySelector('.island__glyph'), title = root.querySelector('.island__title'), detail = root.querySelector('.island__detail');
+  const glyph = root.querySelector('.island__glyph');
   const mark = root.querySelector('.island__mark');
   const bars = h('span', 'bars'); for (let i = 0; i < 4; i++) bars.append(h('i'));
 
@@ -168,9 +169,7 @@ export function mountIsland(eyes, root, host) {
     scene = next; hold = touring; ctx.tool = null;
     const { mode, glyph: fact = null, cue, blocks, draft = '' } = scene;
     root.dataset.mode = mode;
-    root.dataset.tone = cue?.tone ?? '';
-    title.innerHTML = cue ? `<span>${cue.title}</span>` : ''; // the eyes carry the signal; nothing sits beside them
-    detail.textContent = cue?.detail ?? '';
+    renderBurst(root, cue);
     setGlyph(mode === 'live' ? fact : null);
     field.value = '';
     setCommands(false); // measure the thread as a thread before anything replaces it

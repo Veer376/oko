@@ -44,12 +44,23 @@ public struct IslandResponse: Equatable, Sendable, Identifiable {
 /// Text an answer carries for the field the user was typing in, with what the host did with it.
 /// It is plain text, shown as written and never spoken.
 public struct IslandDraft: Equatable, Sendable {
+    public enum Outcome: Equatable, Sendable {
+        case inserted, unconfirmed, failed
+
+        public var symbol: String {
+            switch self {
+            case .inserted: "checkmark.circle"
+            case .unconfirmed: "exclamationmark.triangle"
+            case .failed: "exclamationmark.circle"
+            }
+        }
+    }
     public let text: String
     /// The host's outcome, for example "Inserted in Mail". Nil when the host did nothing.
     public let status: String?
-    public let failed: Bool
-    public init(text: String, status: String? = nil, failed: Bool = false) {
-        self.text = text; self.status = status; self.failed = failed
+    public let outcome: Outcome?
+    public init(text: String, status: String? = nil, outcome: Outcome? = nil) {
+        self.text = text; self.status = status; self.outcome = outcome
     }
 }
 
@@ -158,19 +169,22 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
     public let title: String
     public let detail: String
     public let severity: IslandNotificationSeverity
-    public let symbol: String
+    public let indicator: IslandCueIndicator
     public let requiresAttention: Bool
+    public let warns: Bool
     public let requestID: String?
-    public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity, symbol: String? = nil, requiresAttention: Bool = false, requestID: String? = nil) {
+    public init(id: String, interactionID: String, title: String, detail: String, severity: IslandNotificationSeverity,
+                indicator: IslandCueIndicator? = nil, requiresAttention: Bool = false, warns: Bool = false, requestID: String? = nil) {
         self.id = id; self.interactionID = interactionID
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(160)); self.severity = severity
         self.requiresAttention = requiresAttention
+        self.warns = warns
         self.requestID = requestID
-        self.symbol = symbol ?? {
+        self.indicator = indicator ?? {
             switch severity {
-            case .progress: "info.circle"
-            case .completion: "text.bubble"
-            case .failure: "exclamationmark.circle.fill"
+            case .progress: .symbol("info.circle")
+            case .completion: .symbol("text.bubble")
+            case .failure: .symbol("exclamationmark.circle.fill")
             }
         }()
     }
@@ -179,7 +193,15 @@ public struct IslandNotification: Equatable, Identifiable, Sendable {
 /// A single header projection is shared by compact wings and the expanded
 /// top band. Rendering never decides which competing event owns those slots.
 public enum IslandCueIndicator: Equatable, Sendable {
-    case symbol(String), microphone, playback
+    case symbol(String)
+    case application(bundleID: String, processID: Int32, launchedAt: String)
+
+    public var fallbackSymbol: String {
+        switch self {
+        case .symbol(let name): name
+        case .application: "arrow.down"
+        }
+    }
 }
 
 public struct IslandHeaderCue: Equatable, Sendable, Identifiable {
@@ -189,11 +211,13 @@ public struct IslandHeaderCue: Equatable, Sendable, Identifiable {
     public let indicator: IslandCueIndicator
     public let severity: IslandNotificationSeverity
     public let requiresAttention: Bool
+    public let warns: Bool
 
     public init(id: String, title: String, detail: String = "", indicator: IslandCueIndicator,
-                severity: IslandNotificationSeverity = .progress, requiresAttention: Bool = false) {
+                severity: IslandNotificationSeverity = .progress, requiresAttention: Bool = false, warns: Bool = false) {
         self.id = id; self.title = title; self.detail = detail; self.indicator = indicator; self.severity = severity
         self.requiresAttention = requiresAttention
+        self.warns = warns
     }
 }
 /// Ongoing activity has the canonical interaction's lifetime, independent of
@@ -215,14 +239,21 @@ public struct IslandLiveActivity: Equatable, Identifiable, Sendable {
 
 public enum IslandPermissionChoice: Equatable, Sendable { case notNow, thisChat, always }
 public struct IslandInteractionRequest: Equatable, Sendable, Identifiable {
+    public enum Kind: Equatable, Sendable {
+        case access, question
+
+        public var symbol: String { self == .access ? "lock.shield" : "questionmark.bubble" }
+    }
     public let id: String
     public let title: String
     public let detail: String
     public let count: Int
     public let blocking: Bool
-    public init(id: String, title: String, detail: String, count: Int = 1, blocking: Bool = true) {
+    public let kind: Kind
+    public init(id: String, title: String, detail: String, count: Int = 1, blocking: Bool = true, kind: Kind = .access) {
         self.id = String(id.prefix(128)); self.title = String(title.prefix(100))
         self.detail = String(detail.prefix(1000)); self.count = max(1, count); self.blocking = blocking
+        self.kind = kind
     }
 }
 public enum IslandHostAction: Equatable, Sendable {
@@ -264,8 +295,8 @@ public struct IslandViewState: Equatable, Sendable {
     public var headerCue: IslandHeaderCue? {
         guard setupMode != .background, let attention else { return nil }
         return .init(id: attention.id, title: attention.title, detail: attention.detail,
-                     indicator: .symbol(attention.symbol), severity: attention.severity,
-                     requiresAttention: attention.requiresAttention)
+                     indicator: attention.indicator, severity: attention.severity,
+                     requiresAttention: attention.requiresAttention, warns: attention.warns)
     }
 
     public var liveActivity: IslandLiveActivity? {

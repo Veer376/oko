@@ -23,7 +23,7 @@ struct IslandConversationProjection {
                 return .init(id: id, kind: .user, text: item.text,
                              detail: detail.isEmpty ? nil : detail, status: statuses[item.id])
             case .assistant:
-                let draft = item.draft.map { IslandDraft(text: $0, status: item.insert?.message, failed: item.insert?.state == .failed) }
+                let draft = item.draft.map { IslandDraft(text: $0, status: item.insert?.message, outcome: item.insert?.state.draftOutcome) }
                 guard !item.text.isEmpty || draft != nil else { return nil }
                 return .init(id: item.id, kind: .assistant, text: item.text, canSpeak: item.status == "completed", draft: draft)
             case .notice:
@@ -90,6 +90,16 @@ struct IslandConversationProjection {
         let safe = DiagnosticRedactor().redact(command)
         let pattern = #"\b([A-Za-z_][A-Za-z0-9_]*=)(?:'[^']*'|"[^"]*"|[^\s]+)"#
         return String(safe.replacingOccurrences(of: pattern, with: "$1…", options: .regularExpression).prefix(240))
+    }
+}
+
+extension InsertHereStatus.State {
+    var draftOutcome: IslandDraft.Outcome {
+        switch self {
+        case .inserted: .inserted
+        case .unconfirmed: .unconfirmed
+        case .failed: .failed
+        }
     }
 }
 

@@ -11,7 +11,8 @@ Prototype new notch or floating panel behavior here first. Add the relevant scen
 | `scenes.js` | Scenario content and product states shared by both surfaces. |
 | `island.js` | Notch shoulders, expansion, retained reader, composer, and command viewport. |
 | `panel.js` | Floating panel transcript, toolbar groups, composer, and command presentation. |
-| `blocks.js` | Shared messages, activity rows, permission cards, questions, and response actions. |
+| `bursts.js` | Shared burst row, icon fallback, and comparison gallery. |
+| `blocks.js` | Shared messages, activity rows, permission cards, questions, draft results, and response actions. |
 | `attachments.js`, `attachments.css`, `fixtures/` | Attachment rows, one click-open preview, and synthetic preview content. |
 | `styles.css`, `glass.html`, `glass.css`, `glass.js` | Surface layout and the notch material study. |
 | `main.js` | Scenario selection, turn playback, shared attachment ownership, and composition of the two surfaces. |
@@ -21,6 +22,12 @@ Prototype new notch or floating panel behavior here first. Add the relevant scen
 The notch preview keeps its shoulders, expanded conversation, and composer in one surface. Hover or click to expand; `/` switches the conversation viewport to commands. The panel preview keeps the full transcript, floating toolbar groups, response actions, and its own composer. The same scenario drives both, so requests and state changes can be compared directly.
 
 Use the scenario map to inspect ordinary conversation, active work, voice, access requests, questions, interruption, failure, attachments and commands. “Play a turn” sequences a simulated interaction. Preserve stable message elements and shared content owners as the scenarios change. Eye and icon implementations are imported from their own folders.
+
+## Event bursts
+
+Open [Event bursts](./#event-bursts) to compare insertion outcomes, requests, replies, interruptions, and failures. Each sample opens the corresponding scene in the interactive notch. Both shoulders expand equally around the camera. The left shows only the eyes; the right holds a one-line status and a fixed icon slot. Hover or expand for context. The “Inserted” examples compare an illustrative Notes icon with the down-arrow fallback. Amber “Check insertion” asks for verification; failed insertion keeps the draft available to copy in both previews.
+
+The study holds the samples open for inspection. Native bursts expire after two seconds. The study uses synthetic app artwork and conversation data.
 
 ## Attachments
 

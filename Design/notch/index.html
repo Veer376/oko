@@ -24,7 +24,7 @@
     <header class="study-intro">
       <h1>Notch &amp; floating panel</h1>
       <p>One conversation across two surfaces. Prototype layout, states, requests, attachments, and transitions here before porting them to the native app. Voice, tools, and desktop content are simulated.</p>
-      <div class="study-links"><a href="README.md">Surface contract &amp; workflow</a><a href="glass.html">Notch material</a><a href="../eyes/">Eye behavior</a><a href="../icons/">Icon feedback</a></div>
+      <div class="study-links"><a href="#event-bursts">Event bursts</a><a href="README.md">Surface contract &amp; workflow</a><a href="glass.html">Notch material</a><a href="../eyes/">Eye behavior</a><a href="../icons/">Icon feedback</a></div>
     </header>
     <section class="product" id="product" aria-label="Every state">
       <nav class="map" id="map" aria-label="Product states"></nav>
@@ -35,12 +35,11 @@
             <div class="island__band">
               <div class="island__wing island__wing--left">
                 <button class="island__mark" type="button" aria-label="Open conversation" title="Open conversation"><svg id="island-eyes" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></button>
-                <span class="island__title"></span>
               </div>
               <button class="island__camera" type="button" aria-label="Expand the island"><i class="camera"></i></button>
               <div class="island__wing island__wing--right">
                 <span class="island__glyph"></span>
-                <span class="island__detail"></span>
+                <span class="island__cue" hidden></span>
               </div>
             </div>
             <div class="island__body"><div class="island__content" aria-live="polite"></div></div>
@@ -48,9 +47,30 @@
         </div>
       </div>
       <div class="pane" id="pane" aria-label="Conversation panel"></div>
-      <p class="scene" aria-live="polite"><strong id="scene-name"></strong><span id="scene-note"></span></p>
+      <p class="scene" id="preview" tabindex="-1" aria-live="polite"><strong id="scene-name"></strong><span id="scene-note"></span></p>
     </section>
 
+    <section class="burst-study" id="event-bursts" aria-labelledby="burst-heading">
+      <header class="burst-study__intro">
+        <p class="label">Notch feedback</p>
+        <h2 id="burst-heading">Event bursts</h2>
+        <p>Both shoulders expand equally. Eyes stay on the left, and a short status with one icon sits on the right.</p>
+        <p>Choose a sample to see it in the notch. Each cue is held for review; in Oko, bursts last two seconds.</p>
+      </header>
+      <div class="burst-study__groups" id="burst-groups"></div>
+    </section>
+    <template id="burst-sample">
+      <li><a class="burst-sample">
+        <div class="burst-sample__stage" aria-hidden="true">
+          <div class="island" data-mode="cue"><div class="island__shell"><div class="island__band">
+            <div class="island__wing island__wing--left"><span class="island__mark"><svg class="eyes" viewBox="-78 -62 156 124"></svg></span></div>
+            <div class="island__camera"><i class="camera"></i></div>
+            <div class="island__wing island__wing--right"><span class="island__cue" hidden></span></div>
+          </div></div></div>
+        </div>
+        <span class="burst-sample__caption"></span>
+      </a></li>
+    </template>
   </main>
   <script type="module" src="main.js"></script>
 </body>

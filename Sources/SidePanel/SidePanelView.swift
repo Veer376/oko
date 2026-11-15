@@ -827,7 +827,13 @@ struct SidePanelMessageRow: View {
 struct SidePanelDraftCard: View {
     let text: String
     let status: InsertHereStatus?
-    private var failed: Bool { status?.state == .failed }
+    private var statusColor: NSColor {
+        switch status?.state {
+        case .failed: SidePanelTokens.error
+        case .unconfirmed: SidePanelTokens.warning
+        default: SidePanelTokens.secondary
+        }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text).font(SidePanelTokens.body).foregroundStyle(Color(nsColor: SidePanelTokens.ink))
@@ -836,7 +842,7 @@ struct SidePanelDraftCard: View {
                 .accessibilityIdentifier("panel.draft.text")
             HStack(spacing: 6) {
                 if let status {
-                    Image(systemName: failed ? "exclamationmark.circle" : "checkmark.circle").accessibilityHidden(true)
+                    Image(systemName: status.state.draftOutcome.symbol).accessibilityHidden(true)
                     Text(status.message).accessibilityIdentifier("panel.draft.status")
                 }
                 Spacer(minLength: 8)
@@ -845,7 +851,7 @@ struct SidePanelDraftCard: View {
                     ClipboardCopy.write(text)
                 }.accessibilityIdentifier("panel.draft.copy")
             }.font(SidePanelTokens.caption)
-                .foregroundStyle(Color(nsColor: failed ? SidePanelTokens.error : SidePanelTokens.secondary))
+                .foregroundStyle(Color(nsColor: statusColor))
         }
         .padding(12)
         .background(Color(nsColor: SidePanelTokens.tint), in: RoundedRectangle(cornerRadius: 10))

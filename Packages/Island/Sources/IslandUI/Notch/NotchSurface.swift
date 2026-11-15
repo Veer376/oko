@@ -77,17 +77,14 @@ final class NotchSurface {
 /// give the native shell one geometry target without measurement feedback.
 enum CompactWingMotion {
     static let liveWidth: CGFloat = 24
+    static let cueInset: CGFloat = 4
     static func shoulderWidth(for cue: IslandHeaderCue?) -> CGFloat {
         guard let cue else { return 84 }
         let title = (cue.title as NSString).size(withAttributes: [
             .font: SignatureTypography.native(size: 12, weight: .medium)
-        ]).width + 24 + 6 + 4
-        let detail = (cue.detail as NSString).size(withAttributes: [
-            .font: SignatureTypography.native(size: 12)
-        ]).width + 4
-        // The physical camera remains fixed: both shoulders share one bounded
-        // width, including short audio cues and longer event summaries.
-        return min(148, max(84, ceil(max(title + (cue.severity == .failure ? 18 : 0), detail))))
+        ]).width
+        // Both shoulders use the same width; context does not widen the burst.
+        return min(148, max(84, ceil(title + IslandCueTrailing.spacing + IslandCueTrailing.iconWidth + cueInset)))
     }
 
     static func shape(reduceMotion: Bool, opening: Bool = false) -> Animation? {
@@ -116,7 +113,6 @@ struct CompactLeadingWing: View {
                 IslandBrandMark(controller.state.snapshot, activity: motion.activity, cue: motion.cue, active: motion.expanded)
                     .frame(width: CompactWingMotion.liveWidth, height: 20)
             }
-            if let cue = motion.cue { IslandCueTitle(cue: cue) }
         }
         // Live glyphs reveal through the shell's width clip. Applying another
         // delayed opacity animation to retained TimelineViews can leave their
@@ -127,9 +123,8 @@ struct CompactLeadingWing: View {
         .frame(width: motion.shoulderWidth, alignment: .leading)
         .clipped().contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(motion.activity?.kind == .voiceSetup ? motion.title : motion.cue == nil ? "Open conversation" : motion.title)
-        .accessibilityValue(motion.detail)
-        .accessibilityHidden(!motion.expanded)
+        .accessibilityLabel(motion.activity?.kind == .voiceSetup ? motion.title : "Open conversation")
+        .accessibilityHidden(!motion.expanded || motion.cue != nil)
         .accessibilityHint(motion.activity?.kind == .voiceSetup ? "Open voice setup" : "Open conversation")
         .accessibilityAddTraits(.isButton)
         .onTapGesture { controller.openCompactSurface() }
@@ -146,7 +141,7 @@ struct CompactTrailingWing: View {
             switch motion.content {
             case .cue(let cue):
                 IslandCueTrailing(cue: cue).id(cue.id).transition(.identity)
-                    .padding(.trailing, 4)
+                    .padding(.trailing, CompactWingMotion.cueInset)
             case .activity(let activity):
                 IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
                                        active: motion.expanded && controller.state.presentation != .details)
@@ -171,24 +166,6 @@ struct CompactTrailingWing: View {
     }
 }
 
-
-/// Events retain their own meaning when live work changes underneath them.
-/// A current phase must never supply the icon for an older notification.
-struct IslandEventIndicator: View {
-    let severity: IslandNotificationSeverity
-    var body: some View {
-        Image(systemName: symbol)
-            .foregroundStyle(severity == .failure ? Color(red: 1, green: 0.376, blue: 0.412) : .white)
-            .accessibilityHidden(true)
-    }
-    private var symbol: String {
-        switch severity {
-        case .progress: "info.circle"
-        case .completion: "text.bubble"
-        case .failure: "exclamationmark.circle.fill"
-        }
-    }
-}
 
 // Fixture adapter; production uses the original separately anchored wings above.
 struct CompactWing: View {

@@ -1,6 +1,7 @@
 import ApplicationServices
 import IslandCore
 import XCTest
+import os
 @testable import Oko
 
 /// One text field behind a fake OS. `webLike` reproduces Chrome: an accessibility
@@ -376,14 +377,14 @@ final class ComposerInsertTests: XCTestCase {
 final class InsertHereHandlerTests: XCTestCase {
     private let os = FixtureComposerOS()
     private let store = ComposerTargetStore()
-    @MainActor private final class Log { var entries: [(row: String, status: InsertHereStatus)] = [] }
+    @MainActor private final class Log { var entries: [(row: String, status: InsertHereStatus, notice: InsertHereHandler.Notice?)] = [] }
     private let log = Log()
-    private var reported: [(row: String, status: InsertHereStatus)] { log.entries }
+    private var reported: [(row: String, status: InsertHereStatus, notice: InsertHereHandler.Notice?)] { log.entries }
     private lazy var handler: InsertHereHandler = {
         let os = os, log = log
         store.makeInserter = { ComposerInserter(os: os) }
         let handler = InsertHereHandler(targets: store, diagnostics: nil)
-        handler.onStatus = { row, status in log.entries.append((row, status)) }
+        handler.onStatus = { row, status, notice in log.entries.append((row, status, notice)) }
         return handler
     }()
 
@@ -411,6 +412,8 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(os.value, "before Hi Priya, after")
         XCTAssertEqual(reported.first?.row, "turn:answer")
         XCTAssertEqual(reported.first?.status, .init(state: .inserted, message: "Inserted in Fixture"))
+        XCTAssertEqual(reported.first?.notice?.submission, turn.identity)
+        XCTAssertEqual(reported.first?.notice?.target?.bundleID, os.target().source.bundleID)
 
         var row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Here's a draft.")
         row.blocks = [.init(kind: "insert_here", body: "Hi Priya,"), .init(kind: "insert_here", body: "Second")]
@@ -419,7 +422,7 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(shown[0].insert?.message, "Inserted in Fixture"); XCTAssertEqual(shown[0].draft, "Hi Priya,")
         XCTAssertNil(shown[1].insert); XCTAssertNil(shown[1].draft)
         let message = IslandConversationProjection.conversation(shown)
-        XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Inserted in Fixture"))
+        XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Inserted in Fixture", outcome: .inserted))
         XCTAssertNil(message.last?.draft)
     }
 
@@ -471,6 +474,25 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(reported.map(\.status.message), ["Couldn't insert", "Not inserted"])
     }
 
+    func testInsertFinishingAfterTheNextCaptureKeepsItsRowButDoesNotAnnounce() async throws {
+        let turn = voiceTurn()
+        let started = OSAllocatedUnfairLock(initialState: false), finish = DispatchSemaphore(value: 0)
+        os.readBack = { text in
+            started.withLock { $0 = true }
+            _ = finish.wait(timeout: .now() + 3)
+            return text
+        }
+        defer { finish.signal() }
+        run(turn.identity)
+        for _ in 0..<200 where !started.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertTrue(started.withLock { $0 }, "The fixture must replace the capture after the write has started")
+        store.replace(nil, invocation: UUID())
+        finish.signal()
+        await settle(1)
+        XCTAssertEqual(reported.first?.status.state, .inserted)
+        XCTAssertNil(reported.first?.notice)
+    }
+
     func testOnlyTheFirstBlockSinceTheLatestInputRuns() async {
         let turn = voiceTurn()
         run(turn.identity, body: "ONE")
@@ -480,6 +502,7 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(os.value, "before ONE after")
         XCTAssertEqual(Set(reported.map(\.row)), ["turn:answer", "turn:second"])
         XCTAssertEqual(reported.first { $0.row == "turn:second" }?.status, .skipped)
+        XCTAssertNil(reported.first { $0.row == "turn:second" }?.notice)
         XCTAssertEqual(reported.first { $0.row == "turn:answer" }?.status.state, .inserted)
 
         // A spoken follow-up taken into the running turn brings its own capture of the composer.
@@ -507,6 +530,6 @@ final class InsertHereHandlerTests: XCTestCase {
         var row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
         row.blocks = [.init(kind: "insert_here", body: "Hi Priya,")]
         let message = IslandConversationProjection.conversation(handler.annotated(.init(items: [row])).items)
-        XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Couldn't insert", failed: true))
+        XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Couldn't insert", outcome: .failed))
     }
 }

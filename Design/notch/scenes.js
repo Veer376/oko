@@ -45,10 +45,32 @@ const worked = ['activity', { state: 'worked', time: '12s', rows: [...done, ['po
 /// The conversation so far. Every state after a first request begins with it.
 const past = [['say', EARLIER], ['answer', EARLIER_ANSWER, ['copy', 'speak']]];
 const turn = [...past, ['say', REQUEST]];
+const insertionRequest = ['say', 'Put a short recap into my open note.'];
+const insertionDraft = 'Grouped 14 downloads into Images, Invoices, and Installers. Left two unfinished files where they were.';
+const noteIcon = new URL('./fixtures/note-app.svg', import.meta.url).href;
+
+function insertion(label, eyes, cue, status, note) {
+  const blocks = [insertionRequest, ['draft', { text: insertionDraft, status, tone: cue.tone, icon: cue.tone === 'info' ? 'check' : cue.icon }]];
+  return { group: 'insert', label, eyes, note, island: { mode: 'cue', cue, blocks }, panel: { blocks } };
+}
 
 export const GROUPS = [
   ['turn', 'A voice turn'], ['needs', 'It needs you'], ['steer', 'Changing course'],
-  ['fail', 'When it goes wrong'], ['quiet', 'Quiet arrivals'], ['type', 'Typing instead'],
+  ['fail', 'When it goes wrong'], ['quiet', 'Quiet arrivals'], ['insert', 'Text insertion'], ['type', 'Typing instead'],
+];
+
+export const BURST_GROUPS = [
+  ['Insertion', [
+    ['inserted', 'Confirmed · app icon'], ['inserted-fallback', 'Confirmed · fallback'],
+    ['insert-unconfirmed', 'Unconfirmed · check the field'], ['insert-failed', 'Failed · draft kept'],
+  ]],
+  ['Requests & replies', [
+    ['access', 'Permission request'], ['question', 'User question'], ['arrived', 'Silent typed reply'],
+  ]],
+  ['Interruption & failures', [
+    ['interrupted', 'Work or recording stopped'], ['failed', 'Agent request failed'],
+    ['voice', 'Voice input failed'], ['speech', 'Speech output failed'],
+  ]],
 ];
 
 export const SCENES = {
@@ -112,13 +134,13 @@ export const SCENES = {
   access: {
     group: 'needs', label: 'Access request', eyes: 'asking',
     note: 'Work is paused on your decision. The amber stays until you answer; it never times out into a yes. "This chat" is the prominent choice because it is the narrowest.',
-    island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Access requested', detail: 'Downloads' }, blocks: [...turn, ['access', ACCESS, true]] },
+    island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Access', icon: 'lock', detail: 'Oko needs access to Downloads.' }, blocks: [...turn, ['access', ACCESS, true]] },
     panel: { blocks: [...turn, ['activity', { state: 'waiting', time: '6s', rows: done }], ['access', ACCESS]], composer: { primary: 'stop' } },
   },
   question: {
     group: 'needs', label: 'Question', eyes: 'asking',
     note: 'It asks instead of guessing. Options first, your own words always allowed, and Skip is a real answer.',
-    island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Input needed', detail: '1 question' }, blocks: [...turn, ['question', QUESTION, true]] },
+    island: { primary: 'stop', mode: 'cue', cue: { tone: 'warn', title: 'Question', icon: 'question', detail: QUESTION.title }, blocks: [...turn, ['question', QUESTION, true]] },
     panel: { blocks: [...turn, ['activity', { state: 'waiting', time: '9s', rows: done }], ['question', QUESTION]], composer: { primary: 'stop' } },
   },
 
@@ -137,8 +159,8 @@ export const SCENES = {
   },
   interrupted: {
     group: 'steer', label: 'Interrupted', eyes: 'idle',
-    note: 'A plain fact, not an error: no red. Whatever was finished is kept and labelled as partial.',
-    island: { mode: 'cue', cue: { tone: 'info', title: 'Interrupted', detail: '' }, blocks: [...turn, ['answer', PARTIAL, ['copy', 'speak']]] },
+    note: 'The same neutral cue appears when you stop a turn or cancel a recording. Any partial answer stays available.',
+    island: { mode: 'cue', cue: { tone: 'info', title: 'Interrupted', icon: 'stop' }, blocks: [...turn, ['answer', PARTIAL, ['copy', 'speak']]] },
     panel: { blocks: [...turn, ['activity', { state: 'worked', time: '9s', rows: done }], ['answer', PARTIAL, ['copy', 'speak']], ['notice', 'info', 'Interrupted', 'This answer is partial.']] },
   },
 
@@ -146,29 +168,43 @@ export const SCENES = {
   failed: {
     group: 'fail', label: 'Request failed', eyes: 'failing',
     note: 'One red signal, the cause in plain words, and your request kept. It never offers a fake Retry.',
-    island: { mode: 'cue', cue: { tone: 'bad', title: 'Request failed', detail: 'Proxy offline' }, blocks: [...turn, ['cause', 'The local proxy isn’t answering. Your request is kept; nothing was sent.']] },
+    island: { mode: 'cue', cue: { tone: 'bad', title: 'Request failed', icon: 'error', detail: 'The local proxy isn’t answering.' }, blocks: [...turn, ['cause', 'The local proxy isn’t answering. Your request is kept; nothing was sent.']] },
     panel: { blocks: [...turn, ['activity', { state: 'failed', time: '2s', rows: [] }], ['notice', 'bad', 'Request failed', 'The local proxy isn’t answering. Your request is kept.', 'Open Settings']] },
   },
   voice: {
     group: 'fail', label: 'Voice unavailable', eyes: 'failing',
     note: 'The microphone could not start. It says why, and never blames permissions for a different problem.',
-    island: { mode: 'cue', cue: { tone: 'bad', title: 'Voice unavailable', detail: 'Microphone busy' }, blocks: [...past, ['cause', 'Another app is using the microphone. Nothing was recorded.']] },
+    island: { mode: 'cue', cue: { tone: 'bad', title: 'Voice unavailable', icon: 'mic-off', detail: 'The microphone is busy.' }, blocks: [...past, ['cause', 'Another app is using the microphone. Nothing was recorded.']] },
     panel: { blocks: [...past, ['notice', 'bad', 'Voice unavailable', 'Another app is using the microphone. You can still type.']] },
   },
   speech: {
     group: 'fail', label: 'Couldn’t speak', eyes: 'failing',
     note: 'The answer exists; only the audio failed. The text stays primary and the failure stays small.',
-    island: { mode: 'cue', cue: { tone: 'bad', title: 'Couldn’t speak', detail: 'Read answer' }, blocks: [...turn, ['answer', ANSWER, ['copy', 'speak']]] },
+    island: { mode: 'cue', cue: { tone: 'bad', title: 'Couldn’t speak', icon: 'mute', detail: 'The text answer is still available.' }, blocks: [...turn, ['answer', ANSWER, ['copy', 'speak']]] },
     panel: { blocks: [...turn, worked, ['answer', ANSWER, ['copy', 'speak']], ['notice', 'bad', 'Couldn’t speak this answer', 'The voice service did not respond.', 'Try again']] },
   },
 
   // --- quiet arrivals --------------------------------------------------------
   arrived: {
-    group: 'quiet', label: 'Text answer', eyes: 'idle',
-    note: 'A typed request finished while the panel was hidden. This is the only time success announces itself, because otherwise you would never know.',
-    island: { mode: 'cue', cue: { tone: 'info', title: 'Downloads tidied', detail: 'Text answer' }, blocks: [...turn, ['answer', ANSWER, ['copy', 'speak']]] },
+    group: 'quiet', label: 'Answer ready', eyes: 'idle',
+    note: 'A typed request finished silently while the panel was hidden. Open the notch to read the reply.',
+    island: { mode: 'cue', cue: { tone: 'info', title: 'Answer ready', icon: 'bubble', detail: 'Downloads tidied.' }, blocks: [...turn, ['answer', ANSWER, ['copy', 'speak']]] },
     panel: { hidden: true, blocks: [...turn, worked, ['answer', ANSWER, ['copy', 'speak']]] },
   },
+
+  // --- insertion outcomes --------------------------------------------------
+  inserted: insertion('Inserted', 'idle',
+    { tone: 'info', title: 'Inserted', icon: 'arrow-down', appIcon: noteIcon, detail: 'Destination: Notes.' },
+    'Inserted in Notes', 'The app icon identifies the destination. This Notes icon is illustrative.'),
+  'inserted-fallback': insertion('Inserted · fallback', 'idle',
+    { tone: 'info', title: 'Inserted', icon: 'arrow-down', detail: 'Destination: Notes.' },
+    'Inserted in Notes', 'Show a down arrow when the app icon is unavailable. The result and destination stay the same.'),
+  'insert-unconfirmed': insertion('Check insertion', 'idle',
+    { tone: 'warn', title: 'Check insertion', icon: 'warning', detail: 'Oko couldn’t verify the text in Notes.' },
+    'Inserted in Notes, please check', 'Amber asks you to verify the field. There is no pending question, and work is not blocked.'),
+  'insert-failed': insertion('Couldn’t insert', 'failing',
+    { tone: 'bad', title: 'Couldn’t insert', icon: 'error', detail: 'The target field changed. The draft is available to copy.' },
+    'Couldn’t insert', 'No text was inserted. The original draft remains available to copy.'),
 
   // --- typing instead --------------------------------------------------------
   draft: {

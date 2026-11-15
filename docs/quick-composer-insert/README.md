@@ -44,7 +44,7 @@ Thanks for the notes…
 - **Picks the method by app.** Native fields are written through the kept handle. Web composers are pasted into, with the paste sent to that app's process and the clipboard restored. A web composer must still be in front and focused.
 - **Runs a block once.** A block runs live, when it closes, from the final message of the current turn. It never runs from history. Only the first `insert_here` since the turn's latest input runs.
 - **Hides the block** from the timeline and from speech as soon as the fence opens.
-- **Reports the outcome itself** ("Inserted in Gmail", "Inserted in Gmail, please check" or "Couldn't insert"), on the draft in the panel and the notch and as a notch notice. It is shown and not spoken.
+- **Reports the outcome itself.** The draft retains the destination or warning in both conversations. The notch briefly says “Inserted” (target app icon, or down arrow), “Check insertion,” or “Couldn’t insert.” These cues are visual and a late result stays on its original draft instead of announcing over a newer interaction.
 - **Feeds a receipt into the next turn** so Refine and Undo know what was inserted and where.
 - **Refuses password fields.**
 

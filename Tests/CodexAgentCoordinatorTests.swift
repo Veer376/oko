@@ -303,7 +303,7 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         let router = AgentBlockRouter(diagnostics: nil)
         let handler = InsertHereHandler(targets: ComposerTargetStore(), diagnostics: nil)
         var outcomes: [String] = []
-        handler.onStatus = { row, status in outcomes.append(row + " " + status.message) }
+        handler.onStatus = { row, status, _ in outcomes.append(row + " " + status.message) }
         router.register(handler)
         session.observeExecution { event in
             switch event {

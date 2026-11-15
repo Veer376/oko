@@ -4,6 +4,7 @@
 import { icon } from '../icons/icons.js';
 import { TOOLS } from './scenes.js';
 import { CopyButton, disposeCopyButtons } from '../icons/copy-button.js';
+import { burstIcon } from './bursts.js';
 
 export const h = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 export const button = (cls, label, html) => { const b = h('button', cls, html); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; return b; };
@@ -95,6 +96,17 @@ const BLOCKS = {
   tool: (ctx, key) => toolRow(ctx.tool ?? key),
   status: (ctx, words) => h('p', 'status', `${spin}<span>${words}</span>`),
   cause: (ctx, words) => h('p', 'cause', words),
+  draft(ctx, { text, status, tone, icon: glyph }) {
+    const card = h('div', 'draft-result');
+    card.dataset.tone = tone;
+    const body = h('p'); body.textContent = text;
+    const footer = h('div', 'draft-result__footer');
+    const label = h('span', 'draft-result__status', burstIcon(glyph));
+    label.append(status);
+    footer.append(label, new CopyButton(text, { title: 'Copy draft', label: 'Copy' }).element);
+    card.append(body, footer);
+    return card;
+  },
   /// One answer, drawn the same in the notch and the panel. Copy really copies.
   answer(ctx, html, actions = []) {
     const response = h('div', `response${actions.includes('speaking') ? ' is-speaking' : ''}`), answer = h('div', 'answer', html), row = h('div', 'response__actions');

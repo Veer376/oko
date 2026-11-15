@@ -76,8 +76,10 @@ It follows [the notch contract](../docs/NOTCH_PANEL.md); this section only says 
 
 - **Rest:** the bare notch. No mark, no shoulders.
 - **Live:** two 24 pt shoulders. Left: the eyes. Right: one fact (real input level, playback, or the current tool).
-- **Cue:** wider shoulders, up to 148 pt each. Left: the eyes and the cause in words. Right: context. The eyes take the signal colour (amber: it needs you; red: it failed). No icon or pill sits beside them.
+- **Cue:** equal shoulders, 84–148 pt each. Left: eyes only. Right: a short status and one icon at the outer edge. The eyes take the signal colour (amber: request or warning; red: failure). More context is available on hover, to VoiceOver, and in the conversation.
 - **Expanded** (150 ms hover dwell, 220 ms exit grace): the conversation and a growing native composer.
+
+The [event burst gallery](notch/#event-bursts) compares every cue, including the destination app icon and down-arrow fallback for “Inserted.”
 
 The expansion follows four rules:
 
@@ -107,15 +109,18 @@ One map drives the eyes, the notch and the panel together (`Design/notch/scenes.
 | Using a tool | working + gesture | eyes + the tool's icon, live | request, current tool and target | request, the full list of steps |
 | Speaking | speaking | eyes + playback level | answer under the request; the composer's button is Stop | "Worked · 12s", answer, actions shown |
 | Done | idle | bare | request, answer | answer; actions on hover |
-| Access request | asking | cue, amber: "Access requested" | Allow access to X? Not now / Always / **This chat** | the same card, inline |
-| Question | asking | cue, amber: "Input needed" | options, answer field with Send at its right, quiet Skip | the same card, inline |
+| Access request | asking | amber: "Access" + lock | Allow access to X? Not now / Always / **This chat** | the same card, inline |
+| Question | asking | amber: "Question" + question bubble | options, answer field with Send at its right, quiet Skip | the same card, inline |
 | New direction | working | eyes + tool mark | both messages, "Updating direction…" | follow-up with Sending / Delivered / Ingested |
 | Stopping | loading | eyes + spinner | "Stopping…"; the composer's button is Force Stop | primary button becomes Force Stop |
-| Interrupted | idle | cue, neutral: "Interrupted" | partial answer | partial answer, labelled |
-| Request failed | failing | cue, red, error icon | request and error row | "Failed", cause, the right recovery |
-| Voice unavailable | failing | cue, red: "Voice unavailable" | cause | notice; typing still works |
-| Couldn't speak | failing | cue, red: "Couldn't speak" | answer kept | answer kept, small notice |
-| Text answer | idle | cue, neutral: title · "Text answer" | request, answer | hidden (that is why the notch says so) |
+| Interrupted | idle | neutral: "Interrupted" + stop square | partial answer | partial answer, labelled |
+| Request failed | failing | red: "Request failed" + error icon | request and error row | "Failed", cause, the right recovery |
+| Voice unavailable | failing | red: "Voice unavailable" + muted mic | cause | notice; typing still works |
+| Couldn't speak | failing | red: "Couldn’t speak" + muted speaker | answer kept | answer kept, small notice |
+| Text answer | idle | neutral: "Answer ready" + message bubble | request, answer | hidden |
+| Inserted | current activity | neutral: "Inserted" + app icon or down arrow | draft, destination, Copy | same draft card |
+| Unconfirmed insert | current activity | amber: "Check insertion" + warning | draft, verification note, Copy | same draft card |
+| Failed insert | failing | red: "Couldn’t insert" + error icon | draft, failure status, Copy | same draft card |
 | Draft | idle | bare | draft in the notch composer; Send appears | Send appears with the first character |
 | Attachments | idle | bare | icon + name previews; visible × removes | same pills and draft owner; Send waits for input preparation |
 | Commands | idle | bare | the thread's room becomes the command list | glass menu above the composer |
@@ -126,7 +131,7 @@ Rules that hold across the map:
 
 - **Requests.** Work pauses and the amber stays until you answer; it never times out into a yes. The narrowest grant ("This chat") is the solid button; "Always" is secondary; "Not now" is quiet text. Each choice explains itself on hover. An explicit decision becomes a one-line receipt while that execution remains current. Cancelled, expired or failed grants never show an approval receipt; question receipts do not retain answer contents.
 - **One primary button in the composer.** Nothing with an empty draft; Send with a draft; Stop during work; Steer during work with a draft; Force Stop while stopping.
-- **Success is silent.** No "Done", no check. The one exception is a typed answer that finished while the panel was hidden.
+- **Ordinary completion is silent.** A typed answer completed while the panel was hidden and an explicit text insertion have their own cues.
 - **Failure is one red signal** plus the cause in words, with the request and any partial answer kept. An interruption is not a failure and is never red.
 - **Same pieces on both surfaces.** The request bubble, tool row, answer and request cards are built once (`Design/notch/blocks.js`) and drawn in the notch and the panel.
 

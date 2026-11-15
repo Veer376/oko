@@ -120,17 +120,24 @@ final class IslandNativeLifecycleTests: XCTestCase {
         motion.stop()
     }
 
-    func testCompactShouldersFitShortAudioCuesAndBoundLongEvents() {
-        let listening = IslandHeaderCue(id: "capture", title: "Listening", detail: "0:04",
-                                       indicator: .microphone, severity: .progress)
-        let speaking = IslandHeaderCue(id: "playback", title: "Speaking", detail: "",
-                                      indicator: .playback, severity: .progress)
-        XCTAssertTrue((84...92).contains(CompactWingMotion.shoulderWidth(for: listening)))
-        XCTAssertTrue((84...92).contains(CompactWingMotion.shoulderWidth(for: speaking)))
+    func testCompactShouldersFitTheStatusAndIconWithoutWideningForContext() {
+        let access = IslandHeaderCue(id: "access", title: "Access", detail: String(repeating: "Long path ", count: 20),
+                                     indicator: .symbol("lock.shield"), requiresAttention: true)
+        let voice = IslandHeaderCue(id: "voice", title: "Voice unavailable", indicator: .symbol("mic.slash"), severity: .failure)
+        XCTAssertEqual(CompactWingMotion.shoulderWidth(for: access), 84)
+        XCTAssertGreaterThan(CompactWingMotion.shoulderWidth(for: voice), CompactWingMotion.shoulderWidth(for: access))
         let long = IslandHeaderCue(id: "failure", title: String(repeating: "Long failure ", count: 20),
                                   detail: String(repeating: "Long factual detail ", count: 20),
                                   indicator: .symbol("exclamationmark.circle"), severity: .failure)
         XCTAssertEqual(CompactWingMotion.shoulderWidth(for: long), 148)
+    }
+
+    func testMissingDestinationDoesNotBorrowTheIconOfAnUnrelatedProcess() async {
+        let indicator = IslandCueIndicator.application(bundleID: "dev.oko.\(UUID().uuidString)",
+            processID: ProcessInfo.processInfo.processIdentifier, launchedAt: "")
+        let icon = await IslandApplicationIcons.image(for: indicator)
+        XCTAssertNil(icon)
+        XCTAssertEqual(indicator.fallbackSymbol, "arrow.down")
     }
 
     func testRepeatedSnapshotCannotBypassFirstHostStartingFrame() async throws {

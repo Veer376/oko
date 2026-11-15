@@ -257,17 +257,18 @@ final class IslandIntegrationTests: XCTestCase {
         let controller = IslandController(eventSource: source) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }
         await settle()
-        let request = IslandInteractionRequest(id: "access", title: "Downloads", detail: "Read files")
-        func publish() {
+        let request = IslandInteractionRequest(id: "access", title: "Access", detail: "Downloads")
+        func publish(_ request: IslandInteractionRequest) {
             source.publish(id: "request", voice: .init(), voiceRelevant: false, agent: .init(phase: .awaitingInput),
                 speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "", captureActive: false,
                 speechWarning: nil, requestPrompt: request)
         }
-        publish(); await settle()
+        publish(request); await settle()
         XCTAssertEqual(controller.state.attention?.title, request.title)
+        XCTAssertEqual(controller.state.headerCue?.indicator, .symbol("lock.shield"))
         XCTAssertEqual(controller.state.presentation, .attention)
         let token = controller.state.attentionToken
-        for _ in 0..<5 { publish() }
+        for _ in 0..<5 { publish(request) }
         await settle()
         XCTAssertEqual(controller.state.attentionToken, token)
         XCTAssertEqual(controller.state.snapshot.requestPrompt, request)
@@ -275,9 +276,50 @@ final class IslandIntegrationTests: XCTestCase {
         controller.dispatch(.interaction(.attentionDeadlineReached(token: token!)))
         XCTAssertNil(controller.state.headerCue)
         XCTAssertEqual(controller.state.liveActivity?.kind, .attention)
-        for _ in 0..<5 { publish() }
+        for _ in 0..<5 { publish(request) }
         await settle()
         XCTAssertNil(controller.state.attentionToken, "Unresolved request remains compact without repeating its arrival burst")
+        let question = IslandInteractionRequest(id: "question", title: "Question", detail: "Where?", kind: .question)
+        publish(question); await settle()
+        XCTAssertEqual(controller.state.headerCue?.title, "Question")
+        XCTAssertEqual(controller.state.headerCue?.indicator, .symbol("questionmark.bubble"))
+    }
+
+    func testInsertBurstsCarryTheDestinationAndDoNotAnnounceIntoAnotherTurn() async throws {
+        let source = IslandActivitySource()
+        let controller = IslandController(eventSource: source) { _ in }
+        controller.start(observeDesktop: false); defer { controller.stop() }; await settle()
+        let submission = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+        let target = WindowContextSource(application: "Editor", bundleID: "example.editor", processID: 42, launchedAt: .init(timeIntervalSince1970: 10))
+        func publish(_ submission: CodexSubmissionIdentity) {
+            source.publish(id: "fallback", voice: .init(), voiceRelevant: false,
+                agent: .init(phase: .working, submissionIdentity: submission), speechPlaying: false, speechBusy: false,
+                preparingSubmission: false, preview: "", captureActive: false, speechWarning: nil)
+        }
+        publish(submission)
+        let cases: [(InsertHereStatus, WindowContextSource?, String, IslandCueIndicator, IslandNotificationSeverity)] = [
+            (.init(state: .inserted, message: "Inserted in Editor"), target, "Inserted",
+             .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt), .completion),
+            (.init(state: .inserted, message: "Inserted"), nil, "Inserted", .symbol("arrow.down"), .completion),
+            (.init(state: .unconfirmed, message: "Inserted in Editor, please check"), nil, "Check insertion",
+             .symbol("exclamationmark.triangle"), .completion),
+            (.failed, nil, "Couldn’t insert", .symbol("exclamationmark.circle"), .failure),
+        ]
+        for (status, destination, label, indicator, severity) in cases {
+            source.announceInsert(status, from: .init(submission: submission, target: destination))
+            await settle()
+            let cue = try XCTUnwrap(controller.state.headerCue)
+            XCTAssertEqual(cue.title, label)
+            XCTAssertEqual(cue.indicator, indicator)
+            XCTAssertEqual(cue.severity, severity)
+            XCTAssertEqual(cue.warns, status.state == .unconfirmed)
+            XCTAssertFalse(cue.requiresAttention, "An insertion warning does not block the turn")
+            controller.dispatch(.interaction(.attentionDeadlineReached(token: try XCTUnwrap(controller.state.attentionToken))))
+        }
+        publish(.init(id: UUID(), origin: .composer))
+        source.announceInsert(cases[0].0, from: .init(submission: submission, target: target))
+        await settle()
+        XCTAssertNil(controller.state.headerCue)
     }
     func testAgentIdentitySurvivesQueuedRequestsAndVoiceHandoff() {
         let active = UUID(), queued = UUID(), invocation = UUID()
@@ -334,6 +376,8 @@ final class IslandIntegrationTests: XCTestCase {
         publish(.working); await settle()
         publish(.completed); await settle()
         XCTAssertEqual(controller.state.attention?.severity, .completion)
+        XCTAssertEqual(controller.state.headerCue?.title, "Answer ready")
+        XCTAssertEqual(controller.state.headerCue?.indicator, .symbol("text.bubble"))
         let generation = controller.state.generation
         for _ in 0..<20 { publish(.completed) }
         await settle()

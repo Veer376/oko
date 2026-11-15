@@ -25,7 +25,7 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
 .scene strong { font-weight: 600; }
 .scene span { color: var(--mute); }
 .desk {
-  grid-area: desk; position: relative; width: 100%; height: 600px; overflow: hidden;
+  grid-area: desk; position: relative; width: 100%; height: 600px; overflow: hidden; container-type: inline-size;
   border: 1px solid #242428; border-bottom: 0; border-radius: 14px 14px 0 0;
   background: radial-gradient(110% 90% at 12% 0%, #2c2b33 0%, transparent 62%), radial-gradient(90% 80% at 92% 12%, #22262d 0%, transparent 58%), #141417;
   -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent);
@@ -34,42 +34,46 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
 .menubar b { font-weight: 600; color: rgb(var(--ink-rgb) / 0.82); }
 
 .island {
-  --notch: 184px; --full: min(400px, 100vw - 34px); --wing: 0px; --r: 10px;
+  --notch: clamp(48px, calc(100cqw - 308px), 184px); --full: min(400px, 100cqw - 16px); --r: 10px;
+  --wing: 0px; --peek: 0px; --shape: 0.52s var(--spring);
   position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 2;
 }
 .island[data-mode="live"] { --wing: 40px; }
-/* A cue needs room for words on both sides of the camera, so it is wider. */
-.island[data-mode="cue"] { --full: min(480px, 100vw - 34px); --wing: calc((var(--full) - var(--notch)) / 2); }
+/* Both shoulders share one size; only the right contains status content. */
+.island[data-mode="cue"] {
+  --full: min(480px, 100cqw - 16px);
+  --wing: min(144px, 50cqw - var(--notch) / 2 - 8px);
+}
+.desk .island:hover:not([data-open], [data-mode="cue"]) { --peek: 4px; }
 .island[data-open] { --wing: calc((var(--full) - var(--notch)) / 2); --r: var(--radius); }
 /* The shoulders curve out of the screen edge, as the hardware notch does. */
 .island::before, .island::after { content: ""; position: absolute; top: 0; width: 7px; height: 7px; background: radial-gradient(circle at 0 100%, transparent 6.4px, #000 7px); }
 .island::before { left: -7px; }
 .island::after { right: -7px; scale: -1 1; }
 .island__shell {
-  width: calc(var(--notch) + 2 * var(--wing)); background: #000; overflow: hidden; border-radius: 0 0 var(--r) var(--r);
-  transition: width 0.52s var(--spring), border-radius 0.35s var(--out), box-shadow 0.35s var(--out);
+  width: calc(var(--notch) + 2 * (var(--wing) + var(--peek))); background: #000; overflow: hidden; border-radius: 0 0 var(--r) var(--r);
+  transition: width var(--shape), border-radius 0.35s var(--out), box-shadow 0.35s var(--out);
 }
-.island:hover:not([data-open]) .island__shell { width: calc(var(--notch) + 2 * var(--wing) + 8px); } /* noticed, before it opens */
 .island[data-open] .island__shell { box-shadow: 0 24px 64px rgb(0 0 0 / 0.55); }
-.island__band { display: flex; align-items: center; height: 32px; }
-.island__wing { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
-.island__camera { flex: none; width: var(--notch); height: 100%; display: grid; place-items: center; cursor: pointer; }
-.island__wing--left { padding-left: 4px; gap: 3px; transition: padding 0.4s var(--out); }
-.island[data-open] .island__wing--left { padding-left: 8px; }
-.island__mark { flex: none; width: 32px; height: 28px; display: grid; place-items: center; border-radius: 9px; transition: background 0.18s var(--out), transform 0.3s var(--spring); }
+.island__band { display: flex; justify-content: center; height: 32px; }
+.island__wing { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.island__camera { flex: none; width: var(--notch); display: grid; place-items: center; }
+.island__mark { flex: none; width: 32px; height: 28px; margin-left: 4px; display: grid; place-items: center; border-radius: 9px; transition: background 0.18s var(--out), transform 0.3s var(--spring); }
+.island[data-open] .island__mark { margin-left: 8px; }
 .island__mark .eyes { height: 16px; width: auto; }
-.island__mark:hover { background: var(--wash); }
-.island__mark:active { transform: scale(0.9); }
-.island__title { min-width: 0; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 550; opacity: 0; transition: opacity 0.2s var(--out); }
-.island__title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.island__title .i { width: 14px; height: 14px; }
-/* In a cue the eyes are the signal: amber when it needs you, red when it
-   failed. Nothing else sits beside them. */
+button.island__mark:hover { background: var(--wash); }
+button.island__mark:active { transform: scale(0.9); }
+/* Amber calls for attention; red means the operation failed. */
 .island__mark .eyes { transition: fill 0.35s var(--out); }
 .island[data-tone="warn"] .island__mark .eyes { fill: var(--warn); }
 .island[data-tone="bad"] .island__mark .eyes { fill: var(--bad); }
-.island[data-mode="cue"] .island__title { opacity: 1; transition-delay: 0.16s; }
-.island__wing--right > * { position: absolute; right: 10px; top: 50%; translate: 0 -50%; transition: opacity 0.18s var(--out), right 0.4s var(--out), transform 0.3s var(--out); }
+.island__glyph, .island__cue { position: absolute; right: 10px; top: 50%; translate: 0 -50%; }
+.island__cue { display: flex; align-items: center; gap: 7px; max-width: calc(100% - 16px); font-size: 12px; font-weight: 550; }
+.island__cue[hidden], .island[data-mode="cue"] .island__glyph { display: none; }
+.island__cue-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.island__cue-context { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+.island__cue-icon { width: 20px; height: 20px; display: grid; place-items: center; flex: none; }
+.island__cue-icon img { width: 16px; height: 16px; object-fit: contain; }
 .island__glyph { width: 20px; height: 20px; display: grid; place-items: center; overflow: hidden; }
 .island__glyph .glyph { display: grid; place-items: center; }
 .island__glyph > * { grid-area: 1 / 1; animation: glyph-in 0.22s var(--out) backwards; }
@@ -79,8 +83,6 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
 .bars { display: flex; align-items: center; gap: 2px; height: 18px; }
 .bars i { width: 2px; height: 4px; border-radius: 1px; background: currentColor; }
 .bars--wide { gap: 2.5px; }
-.island__detail { max-width: calc(100% - 14px); overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--mute); opacity: 0; }
-.island[data-mode="cue"] .island__detail { opacity: 1; transition-delay: 0.16s; }
 
 .island__body { height: 0; display: flex; justify-content: center; transition: height 0.5s var(--spring); }
 .island__content { flex: none; align-self: flex-start; width: var(--full); display: flex; flex-direction: column; }
@@ -90,6 +92,12 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
 .island__turns { display: flex; flex-direction: column; gap: 10px; }
 .island__turns > * { margin: 0; animation: rise 0.4s var(--out) backwards; animation-delay: calc(var(--i, 0) * 60ms + 40ms); }
 .island .response .answer { font-size: var(--voice-size); padding: 0 4px; }
+.draft-result { padding: 9px 11px; border: 1px solid var(--hair); border-radius: var(--radius-control); background: var(--wash); }
+.draft-result p { margin: 0 0 5px; font-size: 13px; }
+.draft-result__footer, .draft-result__status { display: flex; align-items: center; gap: 6px; }
+.draft-result__footer { justify-content: space-between; color: var(--mute); font-size: 11.5px; }
+.draft-result[data-tone="warn"] .draft-result__status { color: var(--warn); }
+.draft-result[data-tone="bad"] .draft-result__status { color: var(--bad); }
 /* A slash swaps the thread for the commands, in the room the thread had. */
 .island__commands { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 4px 8px 6px; animation: rise 0.28s var(--out); }
 .island__commands > :first-child { margin-top: auto; } /* few results sit just above the field */
@@ -254,6 +262,23 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
 .pane__veil { position: absolute; inset: 0; z-index: 4; margin: 0; display: none; place-items: center; background: rgb(0 0 0 / 0.8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); font: 500 10.5px var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--mute); }
 .pane[data-hidden] .pane__veil { display: grid; }
 
+/* A comparison of the same cue at product type and icon sizes. */
+.burst-study { width: 100%; max-width: 1180px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--hair); }
+#preview, #event-bursts { scroll-margin-top: 18px; }
+.burst-study__intro { margin-bottom: 24px; }
+.burst-study__intro .label { color: var(--mute); text-align: left; }
+.burst-study__intro h2 { margin: 6px 0 10px; font-size: clamp(25px, 3vw, 32px); font-weight: 500; letter-spacing: -0.035em; }
+.burst-study__intro > p:not(.label) { margin: 4px 0; color: var(--mute); }
+.burst-study__groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; }
+.burst-group h3 { margin: 0 0 10px; font-size: 14px; font-weight: 500; }
+.burst-group ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.burst-sample { display: block; overflow: hidden; border: 1px solid var(--hair); border-radius: var(--radius-card); background: #080809; text-decoration: none; }
+.burst-sample:hover, .burst-sample:focus-visible { background: var(--wash); border-color: rgb(var(--ink-rgb) / 0.26); }
+.burst-sample__stage { position: relative; height: 44px; overflow: hidden; container-type: inline-size; background: linear-gradient(112deg, #302d39, #222934); }
+.burst-sample .island { --shape: 0s; }
+.burst-sample__caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; color: var(--mute); font-size: 12px; }
+.burst-sample:hover .burst-sample__caption, .burst-sample:focus-visible .burst-sample__caption { color: var(--ink); }
+
 @media (max-width: 1180px) {
   .product { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "note" "desk" "pane"; justify-items: center; }
   .map { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
@@ -263,5 +288,7 @@ main { display: flex; flex-direction: column; align-items: center; padding: 32px
   .desk { height: 400px; }
   .pane { width: min(440px, 100%); }
 }
-@media (max-width: 520px) { .menubar span:first-child { visibility: hidden; } .island { --notch: 124px; } }
+@media (max-width: 1120px) { .burst-study__groups { grid-template-columns: minmax(0, 1fr); } .burst-group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 740px) { .burst-group ul { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .menubar span:first-child { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none !important; } }

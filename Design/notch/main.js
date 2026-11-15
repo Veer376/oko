@@ -4,6 +4,7 @@ import { mountPanel } from './panel.js';
 import { SCENES, GROUPS } from './scenes.js';
 import { icon } from '../icons/icons.js';
 import { createAttachmentPreview } from './attachments.js';
+import { mountBurstGallery } from './bursts.js';
 
 const $ = id => document.getElementById(id);
 let island, pane, scene = null, draftAttachments = [];
@@ -73,6 +74,7 @@ for (const [id, label] of GROUPS) {
   }
   map.append(group);
 }
+mountBurstGallery($('burst-groups'), $('burst-sample'));
 // Live facts: level bars everywhere, and the words arriving while you talk.
 const HEIGHTS = [7, 12, 9, 5, 11, 6, 12, 8, 5];
 function frame(now) {

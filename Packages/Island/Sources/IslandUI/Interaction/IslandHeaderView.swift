@@ -2,19 +2,17 @@ import AppKit
 import SwiftUI
 import IslandCore
 
-/// Both notch presentations read this same cue. An event owns both shoulders;
-/// normal navigation is removed from the view tree until the cue has expired.
+/// Keep the eyes and event/activity on opposite sides of the physical camera.
 struct IslandTopBand: View {
     @ObservedObject var controller: IslandController
     let cameraWidth: CGFloat
     let height: CGFloat
 
     var body: some View {
+        let wingWidth = max(0, (IslandLayout.width - cameraWidth) / 2 - 16)
         HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                IslandBrandMark(controller.state.snapshot, activity: controller.state.liveActivity, cue: controller.state.headerCue)
-                if let cue = controller.state.headerCue { IslandCueTitle(cue: cue) }
-            }.frame(maxWidth: .infinity, alignment: .leading)
+            IslandBrandMark(controller.state.snapshot, activity: controller.state.liveActivity, cue: controller.state.headerCue)
+                .frame(width: wingWidth, alignment: .leading).accessibilityHidden(true)
             Color.clear.frame(width: cameraWidth)
             Group {
                 if let cue = controller.state.headerCue { IslandCueTrailing(cue: cue) }
@@ -22,7 +20,7 @@ struct IslandTopBand: View {
                     IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
                                            active: controller.state.presentation == .details)
                 }
-            }.frame(maxWidth: .infinity, alignment: .trailing)
+            }.frame(width: wingWidth, alignment: .trailing)
         }
         .padding(.horizontal, 16)
         .frame(width: IslandLayout.width, height: max(32, height))
@@ -32,43 +30,81 @@ struct IslandTopBand: View {
     }
 }
 
-struct IslandCueLeading: View {
-    let cue: IslandHeaderCue
-    let snapshot: IslandActivitySnapshot
-
-    var body: some View {
-        HStack(spacing: 6) {
-            IslandBrandMark(snapshot, cue: cue).accessibilityHidden(true)
-            IslandCueTitle(cue: cue)
-        }
-        .font(SignatureTypography.font(size: 12, weight: .medium))
-        .foregroundStyle(IslandNotchStyle.text)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .help(cue.title)
-        .accessibilityElement(children: .ignore).accessibilityLabel(cue.title)
-        .accessibilityIdentifier("island.cue.leading")
-    }
-}
-
-struct IslandCueTitle: View {
-    let cue: IslandHeaderCue
-    var body: some View {
-        HStack(spacing: 5) {
-            if cue.severity == .failure {
-                Image(systemName: "exclamationmark.circle")
-                    .foregroundStyle(IslandNotchStyle.error).accessibilityHidden(true)
-            }
-            Text(cue.title).lineLimit(1).truncationMode(.tail)
-        }.font(SignatureTypography.font(size: 12, weight: .medium)).help(cue.title)
-    }
-}
-
 struct IslandCueTrailing: View {
+    static let iconWidth: CGFloat = 20
+    static let spacing: CGFloat = 7
     let cue: IslandHeaderCue
+
     var body: some View {
-        Text(cue.detail).font(SignatureTypography.font(size: 12)).foregroundStyle(IslandNotchStyle.secondary)
-            .lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .trailing)
-            .help(cue.detail).accessibilityIdentifier("island.cue.trailing")
+        HStack(spacing: Self.spacing) {
+            Text(cue.title).font(SignatureTypography.font(size: 12, weight: .medium))
+                .lineLimit(1).truncationMode(.tail)
+            IslandCueIcon(indicator: cue.indicator).id(cue.id)
+                .frame(width: Self.iconWidth, height: Self.iconWidth)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(IslandNotchStyle.text)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .help(cue.detail.isEmpty ? cue.title : cue.detail)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(cue.title).accessibilityValue(cue.detail)
+        .accessibilityIdentifier("island.cue.trailing")
+    }
+}
+
+private struct IslandCueIcon: View {
+    let indicator: IslandCueIndicator
+    @State private var appIcon: NSImage?
+
+    var body: some View {
+        if case .application = indicator {
+            Group {
+                if let appIcon {
+                    Image(nsImage: appIcon).renderingMode(.original).resizable().scaledToFit()
+                        .frame(width: 16, height: 16)
+                } else { fallback }
+            }.task {
+                let image = await IslandApplicationIcons.image(for: indicator)
+                guard !Task.isCancelled else { return }
+                appIcon = image
+            }
+        } else { fallback }
+    }
+
+    private var fallback: some View {
+        Image(systemName: indicator.fallbackSymbol).font(.system(size: 14, weight: .medium))
+    }
+}
+
+/// Only the icon slot waits for AppKit. Identity comes from the actual insert,
+/// so switching frontmost apps cannot change the displayed destination.
+@MainActor
+enum IslandApplicationIcons {
+    private static let cache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>(); cache.countLimit = 32
+        return cache
+    }()
+
+    static func image(for indicator: IslandCueIndicator) async -> NSImage? {
+        guard case let .application(bundleID, processID, launchedAt) = indicator, !bundleID.isEmpty else { return nil }
+        let key = "\(bundleID):\(processID):\(launchedAt)" as NSString
+        if let cached = cache.object(forKey: key) { return cached }
+        let lookup = Task.detached(priority: .userInitiated) { () -> NSImage? in
+            guard !Task.isCancelled else { return nil }
+            let workspace = NSWorkspace.shared
+            if let app = NSRunningApplication(processIdentifier: processID), !app.isTerminated, app.bundleIdentifier == bundleID,
+               app.launchDate?.ISO8601Format(.init(includingFractionalSeconds: true)) == launchedAt {
+                if let icon = app.icon { return icon }
+                if let url = app.bundleURL { return workspace.icon(forFile: url.path) }
+            }
+            guard !Task.isCancelled, let url = workspace.urlForApplication(withBundleIdentifier: bundleID),
+                  FileManager.default.fileExists(atPath: url.path) else { return nil }
+            return workspace.icon(forFile: url.path)
+        }
+        let icon = await withTaskCancellationHandler { await lookup.value } onCancel: { lookup.cancel() }
+        guard !Task.isCancelled else { return nil }
+        if let icon { cache.setObject(icon, forKey: key) }
+        return icon
     }
 }
 
@@ -95,7 +131,7 @@ struct IslandBrandMark: View {
         self.active = active
         state = activity?.kind == .voiceSetup ? .idle :
             cue?.severity == .failure ? .failing : cue?.requiresAttention == true ? .asking : SignatureEyeState(snapshot)
-        color = cue?.severity == .failure ? IslandNotchStyle.error : (cue?.requiresAttention == true || snapshot.requestPrompt != nil) ? IslandNotchStyle.attention : IslandNotchStyle.text
+        color = cue?.severity == .failure ? IslandNotchStyle.error : (cue?.requiresAttention == true || cue?.warns == true || snapshot.requestPrompt != nil) ? IslandNotchStyle.attention : IslandNotchStyle.text
         level = snapshot.microphoneActive ? Double(snapshot.inputLevel) : nil
         gesture = activity.flatMap { $0.kind == .tool ? SignatureEyeGesture(toolSymbol: $0.symbol) : nil }
     }
