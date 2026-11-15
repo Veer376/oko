@@ -14,7 +14,8 @@ struct IslandTopBand: View {
             IslandBrandMark(controller.state.snapshot, activity: controller.state.liveActivity, cue: controller.state.headerCue)
                 .frame(width: wingWidth, alignment: .leading).accessibilityHidden(true)
             Color.clear.frame(width: cameraWidth)
-            Group {
+            // Reserve the right shoulder even when idle so the row never recenters.
+            ZStack {
                 if let cue = controller.state.headerCue { IslandCueTrailing(cue: cue) }
                 else if let activity = controller.state.liveActivity {
                     IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
