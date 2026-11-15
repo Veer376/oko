@@ -6,4 +6,8 @@ Open `/eyes/` on the [design preview](../README.md). This independent study owns
 
 `engine.js` is the browser reference for the Swift eye rig. `preview.js` supplies the shared preview configuration, motion preference and animated favicon used by this study and the product study. The notch and panel consume this rig rather than owning a second eye implementation.
 
+## Proposed rig
+
+`/eyes/next/` is a proposal, not the reference: a second rig (`next/engine.js`) in which each eye is a thick curve that changes shape class (pill, round, slit, dot, arc, chevron), so states differ by silhouette at notch size. It adds states for mic opening, transcribing, access and question, stopping, and a long wait, plus one-shot acts for wake, done, interrupted, allowed, not now, found, a new direction and inserted. Its page shows every state next to today's rig at true notch size. `engine.js`, the fixtures and the native port are unchanged until the proposal is accepted.
+
 Prototype eye changes here first and inspect them at every specimen size. After changing engine behavior, run `node Design/eyes/export-parity.mjs` from the repository root to regenerate the Swift and [portable](../kit/README.md) fixtures. Keep the native port in sync and run its parity tests. Study-only layout changes do not require regenerating engine fixtures.

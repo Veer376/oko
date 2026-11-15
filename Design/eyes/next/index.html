@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Eyes, proposed — Oko</title>
+  <link rel="icon" href="../../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../../signature.css">
+  <link rel="stylesheet" href="../../study.css">
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies"><a class="study-nav__home" href="../../">Oko / Design</a><div><a href="../../icons/">Icons</a><a href="../">Eyes</a><a href="./" aria-current="page">Eyes, proposed</a><a href="../../notch/">Notch &amp; panel</a></div></nav>
+
+  <main class="next">
+    <header class="next__intro">
+      <h1>Eyes, proposed</h1>
+      <p class="study-lede">A proposal, not the reference. One eye in the notch is about 7 × 14 px, so every state here is a different silhouette or a different path through space, and is judged at that size first.</p>
+    </header>
+
+    <section class="stage" aria-label="Eyes">
+      <svg id="hero" class="eyes eyes--hero" viewBox="-150 -112 300 224" role="img" aria-label="The proposed eyes, animated"></svg>
+      <p class="caption" id="caption" aria-live="polite"><span class="caption__name" id="scene-name">Idle</span><span class="caption__note" id="scene-note"></span></p>
+    </section>
+
+    <section class="compare" aria-label="The same moment in the notch">
+      <figure>
+        <div class="shoulders">
+          <div class="shoulder shoulder--x3"><svg id="new-x3" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+          <div class="shoulder"><svg id="new-true" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+        </div>
+        <figcaption>Proposed · 3× and true size</figcaption>
+      </figure>
+      <figure>
+        <div class="shoulders">
+          <div class="shoulder shoulder--x3"><svg id="old-x3" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+          <div class="shoulder"><svg id="old-true" class="eyes" viewBox="-78 -62 156 124" aria-hidden="true"></svg></div>
+        </div>
+        <figcaption>Today · the same moment</figcaption>
+      </figure>
+    </section>
+
+    <section class="board" aria-label="States">
+      <div class="board__bar">
+        <button type="button" class="pill pill--solid" id="story" aria-pressed="false">Play a whole turn</button>
+        <button type="button" class="pill" id="slow" aria-pressed="false" title="Quarter speed (S)">Slow motion</button>
+      </div>
+      <div class="board__groups" id="groups"></div>
+    </section>
+
+    <section class="study-section" aria-labelledby="wall-title">
+      <div class="section-head">
+        <h2 id="wall-title">Every state at once</h2>
+        <div class="seg" role="group" aria-label="Wall size"><button type="button" data-wall="1" aria-pressed="true">True size</button><button type="button" data-wall="3" aria-pressed="false">3×</button></div>
+      </div>
+      <p>The test: at true size, without reading the labels, can you tell them apart? Outcomes replay on a loop.</p>
+      <div class="wall" id="wall" data-size="1"></div>
+    </section>
+
+    <section class="study-section" aria-labelledby="shapes-title">
+      <h2 id="shapes-title">Expressions</h2>
+      <p>The shapes the states are built from, still. Each is drawn the way the notch draws it, at 3× and at true size.</p>
+      <div class="sheet" id="sheet"></div>
+    </section>
+  </main>
+  <script type="module" src="study.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+/* Proposed eye rig: stage, notch comparison, state board, wall and expression sheet. */
+.next { width: min(1080px, 100%); margin: 0 auto; padding: 34px 24px 72px; }
+.next__intro h1 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; font-weight: 500; letter-spacing: -0.035em; }
+
+.eyes { display: block; overflow: visible; color: var(--ink); transition: color 0.3s var(--out); }
+.eyes[data-tone="attention"] { color: var(--warn); }
+.eyes[data-tone="failure"] { color: var(--bad); }
+/* The current rig fills its paths; the proposed one strokes them. */
+.eyes > path:not([stroke]) { fill: currentColor; }
+
+.stage { display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
+.eyes--hero { height: clamp(200px, 38vh, 340px); max-width: 100%; cursor: pointer; touch-action: manipulation; }
+.caption { min-height: 2.9em; margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; text-align: center; transition: opacity 0.2s var(--out), transform 0.3s var(--out); }
+.caption[data-swap] { opacity: 0; transform: translateY(5px); }
+.caption__name { font-weight: 600; }
+.caption__note { color: var(--mute); max-width: 62ch; }
+
+/* A notch shoulder: the black the eyes actually live on. */
+.compare { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 26px 64px; margin-top: 26px; }
+.compare figure, .wall figure, .sheet figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+figcaption { font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); text-align: center; }
+.shoulders { display: flex; align-items: flex-end; gap: 14px; }
+.shoulder { --k: 1; display: grid; place-items: center; width: calc(44px * var(--k)); height: calc(33px * var(--k)); background: #000; border-radius: 0 0 calc(11px * var(--k)) calc(11px * var(--k)); box-shadow: 0 0 0 1px #1c1c20; overflow: hidden; }
+.shoulder--x3 { --k: 3; }
+.shoulder .eyes { width: calc(21.4px * var(--k)); height: calc(17px * var(--k)); }
+
+/* State board. */
+.board { margin-top: 38px; padding: 18px; border: 1px solid var(--hair); border-radius: var(--radius); }
+.board__bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { padding: 7px 14px; border-radius: 999px; font-size: 13px; color: var(--mute); background: var(--wash); transition: color 0.18s var(--out), background 0.18s var(--out), transform 0.3s var(--spring); }
+.pill:hover { color: var(--ink); background: rgb(var(--ink-rgb) / 0.14); }
+.pill:active { transform: scale(0.95); }
+.pill--solid, .pill[aria-pressed="true"] { color: var(--ground); background: var(--ink); }
+.pill--solid:hover, .pill[aria-pressed="true"]:hover { color: var(--ground); background: var(--ink); box-shadow: 0 0 0 4px rgb(var(--ink-rgb) / 0.14); }
+.board__groups { display: grid; gap: 14px; margin-top: 18px; }
+.group { display: grid; grid-template-columns: 104px 1fr; align-items: baseline; gap: 6px 12px; }
+.group__name { font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+.group__name small { display: block; font: inherit; text-transform: none; letter-spacing: 0; opacity: 0.8; }
+.chips { display: flex; flex-wrap: wrap; gap: 2px; }
+.chips button { padding: 5px 11px; border-radius: 999px; font-size: 13px; color: var(--mute); transition: color 0.18s var(--out), background 0.25s var(--out), transform 0.3s var(--spring); }
+.chips button:hover { color: var(--ink); }
+.chips button:active { transform: scale(0.94); }
+.chips button[aria-pressed="true"] { color: var(--ink); background: var(--wash); }
+
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.section-head h2 { margin: 0; }
+.seg { display: flex; padding: 2px; border-radius: 999px; background: var(--wash); }
+.seg button { padding: 4px 11px; border-radius: 999px; font-size: 12px; color: var(--mute); transition: color 0.18s var(--out), background 0.18s var(--out); }
+.seg button[aria-pressed="true"] { color: var(--ground); background: var(--ink); }
+
+/* Every state at once, on the notch's own black. */
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 10px; margin-top: 20px; }
+.wall[data-size="3"] { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.wall .shoulder { --k: var(--wall-k, 1); border-radius: calc(11px * var(--k)); }
+.wall[data-size="3"] { --wall-k: 3; }
+.wall figure { cursor: pointer; }
+.wall figure:hover figcaption { color: var(--ink); }
+.wall__group { grid-column: 1 / -1; margin: 10px 0 -6px; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+.wall__group:first-child { margin-top: 0; }
+
+.sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 20px 10px; margin-top: 20px; }
+.sheet .shoulder { border-radius: calc(11px * var(--k)); }
+
+@media (max-width: 620px) {
+  .next { padding: 26px 16px 56px; }
+  .group { grid-template-columns: 1fr; }
+  .compare { gap: 22px 28px; }
+}
