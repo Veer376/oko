@@ -35,6 +35,20 @@ Tests do not share the signed application's build directory. The automated run d
 
 **Test-host permissions:** The running development app and the XCTest host may have different signing identities and microphone permissions. If the host is not already authorized, the opt-in microphone test **skips**, rather than requesting access. This is not evidence that the real app's permission is broken or working. A signed, interactive app test is still needed.
 
+## Step 2 harness voice and Stop
+
+The automated suite exercises the production Responses client and turn loop using recorded streams, synthetic screenshots and a speech provider fixture. It verifies cancellation, follow-up history, commentary/answer separation and the existing voice-to-speech path. These tests do not establish OpenAI latency or audible playback.
+
+The signed app keeps Codex as its default. The Debug flag `OKO_HARNESS=1` selects Oko's independent Continue with ChatGPT flow. Sign in from onboarding or Account settings. Oko owns the registration, token refresh and revocation; the benchmark credential reader remains in the test target. The authentication suite uses generated RSA-signed tokens, synthetic HTTP responses and a real localhost callback. It does not use a live account or model.
+
+After the browser sign-in completes, confirm the selected account and model in Account settings. The physical acceptance check is:
+
+1. Hold **⌘ Option**, ask “What color is a clear daytime sky?”, and release. Listen for the answer and check it against the panel.
+2. Ask for a long list. After speech begins, press **Control Option**. Playback should stop, and late text should not restart it.
+3. Ask another short question. It should receive a fresh spoken answer. Quit and reopen Oko normally to return to Codex and its previous chat.
+
+Step 2's signed OpenAI voice/Stop acceptance remains pending until that check passes. Do not treat a fixture or local-model response as evidence that this requirement is satisfied.
+
 ## Manual macOS acceptance checklist (still required)
 
 - [ ] Run the consistently signed app. Confirm microphone authorization and a held Command+Option recording; release while startup is pending, then immediately record again.

@@ -1,6 +1,6 @@
 # Oko harness: build plan
 
-November 16, 2026. Status: plan, nothing built. `Sources/` stays authoritative; update this file when a step lands or the plan changes.
+November 16, 2026. Step 1 passes on three recorded streams. Step 0 completed 180 measured samples and 36 warm-ups. The short/image native-to-replay median first-answer gap was 3.315 s (3.124 s with similar cache-hit rates), provisionally case 1; unequal request sizes and unobserved native transport limit attribution. See the [report](../evaluations/harness-latency-2026-11-16/REPORT.md) for the measurements and sign-in findings. The step 2 turn loop is implemented behind a Debug launch flag. Codex remains the default. Physical voice/Stop acceptance on the signed build is pending; step 3 has not started. Aryaveer authorized an independent Sign in with ChatGPT flow for local testing. Distribution eligibility remains a separate decision.
 
 ## Goal
 
@@ -41,9 +41,12 @@ New code goes in `Sources/Agent/Harness/`. Check `project.yml` picks the folder 
 
 Each step ends in something that runs and is tested. Do not start a step before the one above it is done.
 
+One exception: steps 0 and 1 are built together. The measurement in step 0 needs a direct model client, so the step 1 client is written first and step 0 uses it. The working brief for both is [HARNESS_STEP_0_1_BRIEF.md](HARNESS_STEP_0_1_BRIEF.md). Step 2 still waits for the step 0 result.
+
 ### 0. Fair measurement and sign-in route
 
 - Rerun the comparison with the same model, reasoning effort, instructions and tool list on both sides, on a warm connection, for at least ten prompts. Record time to first text and time to finished turn.
+- Measure three variants: Codex as the app runs it, a direct call replaying Codex's exact request, and a direct call with the smaller request the harness would send. The first gap is the cost of Codex itself; the second is the cost of the larger request.
 - Decide how the harness signs in. The route must be one Oko may ship to other people. Reusing the token Codex stored is acceptable for development only. See decision 19 in [DECISIONS.md](DECISIONS.md).
 - Pick the model and reasoning effort for the first version.
 
@@ -68,6 +71,10 @@ Each step ends in something that runs and is tested. Do not start a step before 
 - Flag in `makeWorker`, off by default.
 
 **Done when** a spoken question gets a spoken answer in the signed app with the flag on, Stop works mid-answer, and the existing suite passes with the flag off.
+
+**Implemented:** `OkoAgentRuntime` owns one in-memory chat on the main actor. Requests contain a stable instruction string, an empty tool list, and the exact completed history followed by the new input. PNGs are embedded once; a follow-up works even if the original file is gone. Assistant messages and reasoning items are replayed as returned. The panel and speech consume the same events as before: user-facing commentary stays separate from the answer and reasoning is never spoken. Function calls and host actions are unavailable. Stop cancels the HTTP stream. A failed or stopped turn remains visible in this session but does not enter the next model request. New chat and quitting discard harness history; neither changes the saved Codex chat index.
+
+The Debug flag `OKO_HARNESS=1` selects the Responses turn loop and Oko-owned Sign in with ChatGPT. The browser flow uses PKCE and a loopback callback, verifies the ID token, and stores each registration separately under `~/Library/Application Support/MacVoiceCompanion/Harness/accounts.json` with owner-only permissions. Refresh is serialized within the app and an exclusive file lock prevents competing processes. The account catalog selects the preferred available model, or the first visible model, before inference through `https://api.openai.com/v1/responses`. Account changes stop work and start a new in-memory chat. There is no local-model fallback or borrowing of Codex credentials. See the [acceptance boundary](INTEGRATION_TESTING.md#step-2-harness-voice-and-stop).
 
 ### 3. Command runner and sandbox, with no model attached
 
