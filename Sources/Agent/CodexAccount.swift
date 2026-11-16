@@ -37,8 +37,8 @@ enum CodexAccountReader {
     }
 }
 
-/// Display-only metadata from Oko's isolated Codex app-server.
-/// Credentials remain with Codex; the desktop CLI's auth.json is never read.
+/// Display-only metadata shared by the account feature. Native account payloads
+/// are translated here; the harness supplies its own typed summary.
 struct CodexAccountSnapshot: Sendable, Equatable {
     struct Window: Sendable, Equatable {
         let usedPercent: Double
@@ -71,8 +71,16 @@ struct CodexAccountSnapshot: Sendable, Equatable {
     let dailyBucketCount: Int?
     let usageWarning: String?
     let fetchedAt: Date
+    var harness: ChatGPTAccountSummary? = nil
 
     var connected: Bool { authType != nil }
+
+    init(harness: ChatGPTAccountSummary, fetchedAt: Date = Date()) {
+        self.harness = harness; self.fetchedAt = fetchedAt
+        email = harness.email; authType = harness.signedIn && !harness.signingIn ? "chatgpt" : nil
+        requiresOpenAIAuth = !harness.permitsInference; plan = nil; primary = nil; secondary = nil
+        credits = nil; lifetimeTokens = nil; dailyBucketCount = nil; usageWarning = nil
+    }
 
     init(account: CodexJSON, limits: CodexJSON?, usage: CodexJSON?,
          usageWarning: String? = nil, fetchedAt: Date = Date()) {

@@ -168,6 +168,7 @@ struct CodexRuntimeSettings: Sendable {
         }
         // Keep old provider registries protected on upgraded installs.
         let protected = [home, home.deletingLastPathComponent().appendingPathComponent("Permissions"),
+            home.deletingLastPathComponent().appendingPathComponent("Harness"),
             home.deletingLastPathComponent().appendingPathComponent("APIConnections"),
             home.deletingLastPathComponent().appendingPathComponent("CLIProxyAPI"),
             user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")]

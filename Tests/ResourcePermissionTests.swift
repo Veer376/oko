@@ -4,6 +4,16 @@ import XCTest
 
 @MainActor
 final class ResourcePermissionTests: XCTestCase {
+    func testHarnessCredentialsStayDeniedInDefaultAndLaunchProfiles() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("OkoAuthProtection-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = ResourcePermissionStore(storageURL: root.appendingPathComponent("grants.json"))
+        let path = ChatGPTCredentialStore.directory.standardizedFileURL.path
+        XCTAssertTrue(contains(store.snapshot(conversationID: UUID()), path: path, access: "deny"))
+        let profile = CodexRuntimeSettings.standard.resourceProfile(extraReadRoots: [ChatGPTCredentialStore.directory], includeSnapshot: false)
+        XCTAssertEqual(profile["filesystem"][path], .string("deny"), "An overlapping read grant must not expose harness tokens to Codex")
+    }
+
     private func fixture() throws -> (URL, URL, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("resource-permissions-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
