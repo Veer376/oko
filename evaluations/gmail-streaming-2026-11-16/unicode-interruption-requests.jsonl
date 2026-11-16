@@ -1,0 +1,7 @@
+{"command": "run", "name": "unicode-word-r1", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true, "unicode": true}
+{"command": "run", "name": "unicode-word-r2", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true, "unicode": true}
+{"command": "run", "name": "unicode-word-r3", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true, "unicode": true}
+{"command": "run", "name": "interrupt-focus", "scenario": "focus", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true}
+{"command": "run", "name": "interrupt-caret", "scenario": "caret", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true}
+{"command": "run", "name": "interrupt-caret-guarded", "scenario": "caret-guarded", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true}
+{"command": "run", "name": "interrupt-edit", "scenario": "edit", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true}

@@ -56,10 +56,11 @@ class DistinctP3WorkflowsTests(unittest.TestCase):
         altered = dict(before, bText="not authorized")
         self.assertFalse(MODULE.still_plausible(altered, before, expected))
 
-    def test_screenshot_shared_native_method_requires_two_real_completed_reads(self):
+    def test_screenshot_requires_a_completed_read_that_actually_returned_image_bytes(self):
         self.assertFalse(MODULE.screenshot_native_receipt([]))
-        self.assertFalse(MODULE.screenshot_native_receipt(["get_app_state"]))
-        self.assertTrue(MODULE.screenshot_native_receipt(["get_app_state", "get_app_state"]))
+        self.assertFalse(MODULE.screenshot_native_receipt([("get_app", False), ("get_app_state", False)]))
+        self.assertFalse(MODULE.screenshot_native_receipt([("get_app_state", False)] * 2))
+        self.assertTrue(MODULE.screenshot_native_receipt([("get_app", False), ("get_app_state", True)]))
 
 
 if __name__ == "__main__":

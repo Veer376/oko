@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 import { DiagnosticJournal } from '../dist/diagnostics/journal.js';
 async function fixture(t, provider) {
   const dir = await mkdtemp(join(tmpdir(), 'runtime-journal-'));
@@ -50,7 +50,7 @@ test('runtime correlates recovery and native receipts without evaluated content 
     },
   });
   const result = await f.runtime.execute(
-    'await cua.computer.click({app:"PRIVATE_TARGET",element_index:2});',
+    'await cua.getApp("PRIVATE_TARGET").then(app=>app.click(2));',
   );
   assert.equal(result.isError, true);
   assert.equal(result.structuredContent.outcome, 'unknown');
@@ -58,10 +58,10 @@ test('runtime correlates recovery and native receipts without evaluated content 
   await f.journal.flush();
   const rows = await f.read();
   assert.ok(!JSON.stringify(rows).includes('PRIVATE'));
-  const start = rows.find((r) => r.event === 'native_start'),
+  const start = rows.find((r) => r.event === 'native_start' && r.method === 'click'),
     recovery = rows.find((r) => r.event === 'recovery'),
     receipt = rows.find((r) => r.event === 'native_receipt'),
-    end = rows.find((r) => r.event === 'native_end');
+    end = rows.find((r) => r.event === 'native_end' && r.method === 'click');
   for (const row of [recovery, receipt, end]) {
     assert.equal(row.operationId, start.operationId);
     assert.equal(row.execution, start.execution);
@@ -92,7 +92,7 @@ test('retirement preserves late receipts and closes the journal after pending na
     },
   });
   const execution = f.runtime.execute(
-    'await cua.computer.type_text({app:"fixture",text:"PRIVATE_INPUT"});',
+    'await cua.getApp("fixture").then(app=>app.typeText("PRIVATE_INPUT"));',
   );
   await admitted;
   await f.runtime.reset();
@@ -105,7 +105,7 @@ test('retirement preserves late receipts and closes the journal after pending na
   release();
   await closing;
   const rows = await f.read();
-  const start = rows.find((r) => r.event === 'native_start'),
+  const start = rows.find((r) => r.event === 'native_start' && r.method === 'type_text'),
     late = rows.find((r) => r.event === 'native_receipt');
   assert.equal(late.operationId, start.operationId);
   assert.equal(late.late, true);
@@ -116,4 +116,30 @@ test('retirement preserves late receipts and closes the journal after pending na
   const closed = JSON.parse(await readFile(join(f.journal.directory, 'closed.json'), 'utf8'));
   assert.equal(closed.captureHealth.queued, 0);
   assert.equal(closed.captureHealth.dropped, 0);
+});
+
+test('observation receipts identify returned images without logging their state or bytes', async (t) => {
+  const f = await fixture(t, {
+    async call(method, args) {
+      assert.equal(method, 'get_app_state');
+      return {
+        state: { tree_markdown: 'PRIVATE_OBSERVATION' },
+        ...(args.include_screenshot ? { screenshotBytes: [137, 80, 78, 71, 13, 10, 26, 10] } : {}),
+      };
+    },
+  });
+  const result = await f.runtime.execute(
+    'var app=await cua.getApp("fixture");await app.getAXState({emit:false});await app.getScreenshot({emit:false})',
+  );
+  assert.equal(result.isError, undefined);
+  await f.journal.flush();
+  const rows = await f.read();
+  assert.deepEqual(
+    rows
+      .filter((r) => r.event === 'native_end' && r.method === 'get_app_state')
+      .map((r) => r.imageReturned),
+    [false, true],
+  );
+  assert.equal(JSON.stringify(rows).includes('PRIVATE_OBSERVATION'), false);
+  assert.equal(JSON.stringify(rows).includes('screenshotBytes'), false);
 });

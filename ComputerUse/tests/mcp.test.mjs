@@ -10,11 +10,10 @@ test('MCP initialize/list/call/reset and native ImageContent roundtrip', async (
     async call(method, args) {
       calls.push({ method, args });
       if (method === 'list_apps') return [{ id: 'fixture' }];
+      if (method === 'get_app') return { handle: 'bound', pid: 9, windowId: 11, capabilities: {} };
       if (method === 'get_app_state')
         return {
-          app: 'fixture',
-          targetHandle: 'bound',
-          text: 'fixture state',
+          state: { tree_markdown: 'fixture state' },
           screenshotBytes: [137, 80, 78, 71, 13, 10, 26, 10],
         };
     },

@@ -1,0 +1,14 @@
+{"command": "run", "name": "word-250-r2", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true}
+{"command": "run", "name": "word-250-r3", "chunkCharacters": 24, "intervalMS": 250, "wordBoundary": true}
+{"command": "run", "name": "word-0-r1", "chunkCharacters": 24, "intervalMS": 0, "wordBoundary": true}
+{"command": "run", "name": "word-0-r2", "chunkCharacters": 24, "intervalMS": 0, "wordBoundary": true}
+{"command": "run", "name": "word-0-r3", "chunkCharacters": 24, "intervalMS": 0, "wordBoundary": true}
+{"command": "run", "name": "word-500-r1", "chunkCharacters": 24, "intervalMS": 500, "wordBoundary": true}
+{"command": "run", "name": "word-500-r2", "chunkCharacters": 24, "intervalMS": 500, "wordBoundary": true}
+{"command": "run", "name": "word-500-r3", "chunkCharacters": 24, "intervalMS": 500, "wordBoundary": true}
+{"command": "run", "name": "fixed-250-r2", "chunkCharacters": 24, "intervalMS": 250}
+{"command": "run", "name": "fixed-250-r3", "chunkCharacters": 24, "intervalMS": 250}
+{"command": "run", "name": "token-fast-r1", "chunkCharacters": 4, "intervalMS": 0, "short": true}
+{"command": "run", "name": "token-fast-r2", "chunkCharacters": 4, "intervalMS": 0, "short": true}
+{"command": "run", "name": "token-fast-r3", "chunkCharacters": 4, "intervalMS": 0, "short": true}
+{"command": "run", "name": "character-fast-r1", "chunkCharacters": 1, "intervalMS": 0, "short": true}

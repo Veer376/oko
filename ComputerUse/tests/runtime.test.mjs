@@ -23,19 +23,25 @@ function fixture(t, override) {
           context.recordNativeCall?.(record);
         },
       };
-      const result = override
-        ? await override(method, args, receiptContext)
-        : method === 'list_apps'
-          ? [{ id: 'fixture' }]
-          : method === 'get_app_state'
-            ? {
-                app: 'fixture',
-                targetHandle: 'handle:fixture',
-                text: '[1] AXTextField',
-                screenshotBytes: png,
-              }
-            : undefined;
-      if (!reported && !['list_apps', 'list_windows', 'get_app_state'].includes(method))
+      const result =
+        method === 'get_app'
+          ? { handle: 'handle:fixture', pid: 9, windowId: 11, title: 'Fixture', capabilities: {} }
+          : override
+            ? await override(method, args, receiptContext)
+            : method === 'list_apps'
+              ? [{ id: 'fixture' }]
+              : method === 'get_app_state'
+                ? {
+                    state: {
+                      pid: 9,
+                      window_id: 11,
+                      elements: [{ element_index: 1 }],
+                      tree_markdown: '[1] AXTextField',
+                    },
+                    screenshotBytes: png,
+                  }
+                : undefined;
+      if (!reported && !['list_apps', 'list_windows', 'get_app', 'get_app_state'].includes(method))
         context.recordNativeCall?.({
           tool: method,
           outcome: 'completed',
@@ -91,45 +97,53 @@ test('monotonic clock survives wall-clock changes and stays in the evaluator rea
     'true\nundefined',
   );
 });
-test('native facade methods, raw computer, images and emit suppression', async (t) => {
+test('native facade returns structured state, separates images and suppresses emission', async (t) => {
   const { runtime, calls } = fixture(t);
   const result = await runtime.execute(
-    'let app=await cua.getApp("fixture");await app.getAXStateAndScreenshot();await app.getScreenshot({emit:false});nodeRepl.write(await cua.listApps({emit:false}));await app.setValue(1,"hello");await cua.computer.type_text({app:"handle:fixture",text:"world"})',
+    'let app=await cua.getApp("fixture");await app.getAXStateAndScreenshot();await app.getScreenshot({emit:false});nodeRepl.write(await cua.listApps({emit:false}));await app.setValue(1,"hello");await app.typeText("world")',
   );
   assert.equal(result.isError, undefined, text(result));
   assert.equal(result.content.filter((item) => item.type === 'image').length, 1);
+  assert.equal(JSON.parse(result.content[0].text).window_id, 11);
   assert.deepEqual(
     calls.map((c) => c.method),
-    ['get_app_state', 'get_app_state', 'get_app_state', 'list_apps', 'set_value', 'type_text'],
+    ['get_app', 'get_app_state', 'get_app_state', 'list_apps', 'set_value', 'type_text'],
   );
-  assert.equal(calls[0].args.disableDiff, true);
+  assert.equal(calls[1].args.include_accessibility_tree, true);
+  assert.equal(calls[2].args.include_accessibility_tree, false);
   assert.equal(calls[4].args.app, 'handle:fixture');
   assert.equal(
     text(
       await runtime.execute(
-        'nodeRepl.write(typeof cua.browser);nodeRepl.write(cua.computer.target)',
+        'nodeRepl.write(typeof cua.browser);nodeRepl.write(typeof cua.computer)',
       ),
     ),
-    'undefined\nmac',
+    'undefined\nundefined',
   );
 });
-test('all 12 app methods translate options without silently losing fields', async (t) => {
+test('app actions forward targets and native options without compatibility translations', async (t) => {
   const { runtime, calls } = fixture(t);
   const result = await runtime.execute(
-    'let app=await cua.getApp("fixture");await app.click([2,3],{mouseButton:"right",clickCount:2,key:"Shift",durationMs:500});await app.drag([1,2],[3,4]);await app.paste("x",{format:"html"});await app.pressKey("Return",{durationMs:100});await app.scroll(1,"down",2);await app.selectText(1,"x",{prefix:"a",suffix:"b",selectionType:"cursor_after"});await app.performSecondaryAction(1,"AXPress");await app.typeText("x");await app.getAXState({emit:false,disableDiffing:true});',
+    'let app=await cua.getApp("fixture");await app.click([2,3],{button:"right"});await app.doubleClick(1);await app.pressKey("+",1,{modifiers:["shift"]});await app.hotkey(["cmd","a"],1);await app.scroll(1,"down",2,{by:"page"});await app.selectText(1,"x",{prefix:"a",suffix:"b",selection_type:"cursor_after"});await app.click(1,{action:"press"});await app.typeText("x",1,{delay_ms:20});await app.getAXState({emit:false});',
   );
   assert.equal(result.isError, undefined, text(result));
   assert.deepEqual(calls[1].args, {
     app: 'handle:fixture',
-    x: 2,
-    y: 3,
-    mouse_button: 'right',
-    click_count: 2,
-    key: 'Shift',
-    duration: 0.5,
+    target: [2, 3],
+    options: { button: 'right' },
   });
-  assert.equal(calls[4].args.duration, 0.1);
-  assert.equal(calls[6].args.selection_type, 'cursor_after');
+  assert.equal(calls[2].method, 'double_click');
+  assert.deepEqual(calls[3].args, {
+    app: 'handle:fixture',
+    target: 1,
+    key: '+',
+    options: { modifiers: ['shift'] },
+  });
+  assert.deepEqual(calls[4].args.keys, ['cmd', 'a']);
+  assert.equal(calls[5].args.options.by, 'page');
+  assert.equal(calls[6].args.options.selection_type, 'cursor_after');
+  assert.equal(calls[7].args.options.action, 'press');
+  assert.equal(calls[8].args.target, 1);
 });
 test('wall timeout hard-resets worker and subsequent state is fresh', async (t) => {
   const { runtime } = fixture(t);
@@ -188,7 +202,7 @@ test('reset while native action is pending marks unknown, fences later actions, 
     return [];
   });
   const running = runtime.execute(
-    'await cua.computer.type_text({app:"fixture",text:"one"});await cua.computer.type_text({app:"fixture",text:"two"})',
+    'await cua.getApp("fixture").then(app=>app.typeText("one"));await cua.getApp("fixture").then(app=>app.typeText("two"))',
   );
   await entered;
   assert.equal((await runtime.reset()).nativePending, 1);
@@ -196,15 +210,15 @@ test('reset while native action is pending marks unknown, fences later actions, 
   assert.equal(result.structuredContent.outcome, 'unknown');
   const blocked = await runtime.execute('await cua.listApps()');
   assert.match(text(blocked), /unresolved/);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
   release();
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal((await runtime.execute('await cua.listApps()')).isError, undefined);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
 });
 test('late timers from previous cells cannot use capabilities during later execution', async (t) => {
   const { runtime, calls } = fixture(t);
-  await runtime.execute('setTimeout(()=>{try{cua.computer.list_apps()}catch{}},50)');
+  await runtime.execute('setTimeout(()=>{try{cua.listApps({emit:false})}catch{}},50)');
   const result = await runtime.execute(
     'await new Promise(resolve=>setTimeout(resolve,100));nodeRepl.write("later")',
   );
@@ -223,7 +237,7 @@ test('unawaited native work drains before cell completion', async (t) => {
   });
   let complete = false;
   const running = runtime
-    .execute('cua.computer.list_apps();nodeRepl.write("sent")')
+    .execute('cua.listApps({emit:false});nodeRepl.write("sent")')
     .then((result) => {
       complete = true;
       return result;
@@ -238,25 +252,19 @@ test('unawaited native refusal is a failed cell, not a successful completion', a
   const { runtime } = fixture(t, async () => {
     throw new NoDispatchError('refused before dispatch');
   });
-  const result = await runtime.execute('cua.computer.list_apps();nodeRepl.write("started")');
+  const result = await runtime.execute('cua.listApps({emit:false});nodeRepl.write("started")');
   assert.equal(result.isError, true);
   assert.equal(result.structuredContent.outcome, 'failed');
   assert.match(text(result), /refused before dispatch/);
 });
-test('app observations move the retained handle before later indexed input', async (t) => {
-  let observations = 0;
-  const { runtime, calls } = fixture(t, async (method) =>
-    method === 'get_app_state'
-      ? { targetHandle: ++observations === 1 ? 'window:A' : 'window:B', text: '[1] text field' }
-      : undefined,
-  );
+test('app observations retain the exact binding for later indexed input', async (t) => {
+  const { runtime, calls } = fixture(t);
   const result = await runtime.execute(
     'let app=await cua.getApp("fixture");await app.getAXState();await app.setValue(1,"B")',
   );
   assert.equal(result.isError, undefined, text(result));
-  assert.equal(calls[1].args.app, 'window:A');
-  assert.equal(calls[2].args.app, 'window:B');
-  assert.match(text(result), /App window changed/);
+  assert.equal(calls[1].args.app, 'handle:fixture');
+  assert.equal(calls[2].args.app, 'handle:fixture');
 });
 test('host import and timer failures never expose Node constructors', async (t) => {
   const { runtime } = fixture(t);
@@ -326,14 +334,8 @@ test('overlapping cells reject as busy and documentation replay deduplicates per
   assert.equal(result.content.length, 2);
   assert.equal(result.content[1].text, 'undefined');
   assert.match(result.content[0].text, /cua\.getApp/);
-  assert.match(
-    result.content[0].text,
-    /## API[\s\S]*## Native apps[\s\S]*## Workflow[\s\S]*## Output/,
-  );
-  assert.match(
-    result.content[0].text,
-    /type AppSelector = string \| \{ pid: number; windowId: number \}/,
-  );
+  assert.match(result.content[0].text, /## Binding and observations[\s\S]*## Actions/);
+  assert.match(result.content[0].text, /type Target = number \| string \| \[number, number\]/);
   assert.doesNotMatch(
     result.content[0].text,
     /## Optional browser controls|cua\.browser|getBrowser\(/,
@@ -346,11 +348,11 @@ test('overlapping cells reject as busy and documentation replay deduplicates per
 test('unawaited facade validation failure reports failure and preserves kernel bindings', async (t) => {
   const { runtime, calls } = fixture(t);
   const result = await runtime.execute(
-    'let retainedAfterRefusal=7;cua.getApp("");nodeRepl.write("end")',
+    'let retainedAfterRefusal=7;cua.listApps({bogus:true});nodeRepl.write("end")',
   );
   assert.equal(result.isError, true);
   assert.equal(result.structuredContent.outcome, 'failed');
-  assert.match(text(result), /nonempty string/);
+  assert.match(text(result), /Unsupported option/);
   assert.equal(calls.length, 0);
   await new Promise((resolve) => setTimeout(resolve, 40));
   assert.equal(text(await runtime.execute('nodeRepl.write(retainedAfterRefusal)')), '7');
@@ -362,7 +364,7 @@ test('caught facade and native refusals keep ordinary JavaScript success semanti
     throw new NoDispatchError('caught native refusal');
   });
   const result = await runtime.execute(
-    'let caughtCount=0;try{await cua.getApp("")}catch{caughtCount++}try{await cua.computer.list_apps()}catch{caughtCount++}await cua.listApps({emit:false}).catch(()=>caughtCount++);nodeRepl.write(caughtCount)',
+    'let caughtCount=0;try{await cua.getApp("")}catch{caughtCount++}try{await cua.listApps({emit:false})}catch{caughtCount++}await cua.listApps({emit:false}).catch(()=>caughtCount++);nodeRepl.write(caughtCount)',
   );
   assert.equal(result.isError, undefined, text(result));
   assert.equal(result.structuredContent.outcome, 'completed');
@@ -373,7 +375,6 @@ test('caught facade and native refusals keep ordinary JavaScript success semanti
 
 test('delayed unawaited bound API refusal fails its cell without resetting bindings', async (t) => {
   const { runtime } = fixture(t, async (method) => {
-    if (method === 'get_app_state') return { targetHandle: 'fixture', text: 'fixture' };
     await new Promise((resolve) => setTimeout(resolve, 10));
     throw new NoDispatchError('delayed refusal');
   });
@@ -404,7 +405,7 @@ test('unhandled derivative promise fails the cell while a synchronously caught d
 test('unawaited API continuations drain newly started native tasks before completion', async (t) => {
   const { runtime, calls } = fixture(t, async (method) => {
     await new Promise((resolve) => setTimeout(resolve, 35));
-    return method === 'get_app_state' ? { targetHandle: 'handle', text: 'fixture' } : undefined;
+    return undefined;
   });
   const result = await runtime.execute(
     'cua.getApp("fixture").then(app=>app.typeText("late").then(()=>app.typeText("later")));nodeRepl.write("end")',
@@ -414,7 +415,7 @@ test('unawaited API continuations drain newly started native tasks before comple
   assert.equal(result.structuredContent.nativePending, 0);
   assert.deepEqual(
     calls.map((call) => call.method),
-    ['get_app_state', 'type_text', 'type_text'],
+    ['get_app', 'type_text', 'type_text'],
   );
   const next = await runtime.execute('nodeRepl.write("next cell")', 500);
   assert.equal(next.isError, undefined, text(next));
@@ -509,8 +510,6 @@ test('pre-dispatch policy refusals remain certain; earlier delivered steps are n
   const { controlFailure } = await import('../dist/shared/control-error.js');
   let delivered = false;
   const { runtime } = fixture(t, async (method, args, context) => {
-    if (method === 'get_app_state')
-      return { app: 'fixture', targetHandle: 'owned', text: 'fixture' };
     if (method === 'set_value' && !delivered) {
       delivered = true;
       context.recordNativeCall({

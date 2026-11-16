@@ -1,0 +1,159 @@
+{
+  "d2779a63-69b6-492c-a6ee-6ff4f391e52b": {
+    "turn_summary": {
+      "codex": {
+        "effort": "medium",
+        "model": "openai-native"
+      },
+      "context": {
+        "interactionID": "D2779A63-69B6-492C-A6EE-6FF4F391E52B",
+        "launchID": "EA072AB2-0A95-4A78-9159-9DF492A1099D",
+        "runID": "233B7005-CAA6-4885-9278-7B0C1447527D"
+      },
+      "durationMS": 50138,
+      "outcome": "completed",
+      "timestamp": "2026-11-15T08:28:46+00:00",
+      "turn": {
+        "compactions": 0,
+        "contextWindow": 258400,
+        "errors": 0,
+        "firstAnswerMS": 48643,
+        "input": {
+          "imageBytes": 1147416,
+          "images": 1,
+          "messages": 1,
+          "skills": 0,
+          "textBytes": 1308
+        },
+        "largestRequestInput": 190703,
+        "lastRequest": {
+          "cachedInput": 188032,
+          "input": 190703,
+          "output": 272,
+          "reasoningOutput": 173,
+          "total": 190975
+        },
+        "preparationMS": 1,
+        "reroutes": 0,
+        "retries": 0,
+        "threadTotal": 10016975,
+        "tokens": {
+          "cachedInput": 1931136,
+          "input": 1961121,
+          "output": 967,
+          "reasoningOutput": 340,
+          "total": 1962088
+        },
+        "tools": {
+          "command": 1,
+          "dynamic": 9,
+          "fileChange": 0,
+          "mcp": 0,
+          "total": 10,
+          "webSearch": 0
+        },
+        "usageUpdates": 11,
+        "warnings": 0
+      }
+    },
+    "tool_result_text_bytes": 78324,
+    "tool_result_text_items": 19,
+    "exact_duplicate_text_bytes_within_cell": 0,
+    "nontext_items_omitted": 1,
+    "truncated_text_items": 0,
+    "native_journal": {
+      "run_id": "f0a9f29d-0661-4314-afcc-61e86c714671",
+      "records": 110,
+      "methods": {
+        "list_apps": 1,
+        "get_app_state": 8,
+        "click": 2,
+        "type_text": 2,
+        "set_value": 1,
+        "press_key": 1
+      },
+      "action_receipts": 6,
+      "receipt_actual_delivery": {
+        "unknown": 6
+      }
+    }
+  },
+  "199db9ec-9323-47c2-9afc-49f207f417bc": {
+    "turn_summary": {
+      "codex": {
+        "effort": "medium",
+        "model": "openai-native"
+      },
+      "context": {
+        "interactionID": "199DB9EC-9323-47C2-9AFC-49F207F417BC",
+        "launchID": "EA072AB2-0A95-4A78-9159-9DF492A1099D",
+        "runID": "0BDEE9E8-3784-4678-B849-A681700C86A1"
+      },
+      "durationMS": 74028,
+      "outcome": "completed",
+      "timestamp": "2026-11-15T08:30:13+00:00",
+      "turn": {
+        "compactions": 0,
+        "contextWindow": 258400,
+        "errors": 0,
+        "firstAnswerMS": 71026,
+        "input": {
+          "imageBytes": 438692,
+          "images": 1,
+          "messages": 1,
+          "skills": 0,
+          "textBytes": 1161
+        },
+        "largestRequestInput": 217098,
+        "lastRequest": {
+          "cachedInput": 215424,
+          "input": 217098,
+          "output": 144,
+          "reasoningOutput": 46,
+          "total": 217242
+        },
+        "preparationMS": 2,
+        "reroutes": 0,
+        "retries": 0,
+        "threadTotal": 12935461,
+        "tokens": {
+          "cachedInput": 2889856,
+          "input": 2916832,
+          "output": 1654,
+          "reasoningOutput": 568,
+          "total": 2918486
+        },
+        "tools": {
+          "command": 0,
+          "dynamic": 13,
+          "fileChange": 0,
+          "mcp": 0,
+          "total": 13,
+          "webSearch": 0
+        },
+        "usageUpdates": 14,
+        "warnings": 0
+      }
+    },
+    "tool_result_text_bytes": 68779,
+    "tool_result_text_items": 33,
+    "exact_duplicate_text_bytes_within_cell": 0,
+    "nontext_items_omitted": 1,
+    "truncated_text_items": 0,
+    "native_journal": {
+      "run_id": "f0a9f29d-0661-4314-afcc-61e86c714671",
+      "records": 166,
+      "methods": {
+        "get_app_state": 12,
+        "click": 3,
+        "perform_secondary_action": 2,
+        "press_key": 6,
+        "type_text": 1
+      },
+      "action_receipts": 12,
+      "receipt_actual_delivery": {
+        "unknown": 12
+      }
+    }
+  }
+}

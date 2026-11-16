@@ -1,0 +1,103 @@
+{
+  "runtimeBuild": "18050fdad850d90f47a69fca90803676a7beb921b0418b1cf9d649c82997c4ad",
+  "release": "6f25772d17f730517975",
+  "actionReturn": {
+    "returned": "undefined",
+    "nativeReceipt": {
+      "tool": "click",
+      "outcome": "completed",
+      "requestedDelivery": "background",
+      "actualDelivery": "unknown",
+      "effect": "not_independently_verified",
+      "operationId": "81a0293f-2e32-42a8-a4b5-f32298c92ecd"
+    }
+  },
+  "nativeSignatureSilentlyIgnored": {
+    "pid": 9,
+    "window_id": 11,
+    "text": "fixture",
+    "delivery_mode": "background"
+  },
+  "screenshotRequest": {
+    "pid": 9,
+    "window_id": 11,
+    "include_screenshot": true,
+    "tree_format": "both"
+  },
+  "literalPlusRequest": {
+    "pid": 9,
+    "window_id": 11,
+    "keys": [
+      "",
+      ""
+    ],
+    "delivery_mode": "background"
+  },
+  "queryProjection": {
+    "sourceValueLength": 526,
+    "returnedValueLength": 512,
+    "returnedIdLength": 256,
+    "rowKeys": [
+      "elementIndex",
+      "role",
+      "label",
+      "value",
+      "id"
+    ],
+    "completeness": "unknown"
+  },
+  "dragRefusedWithoutNativeInput": true,
+  "nativePreludeCalls": [
+    {
+      "tool": "double_click",
+      "args": {
+        "pid": 9,
+        "window_id": 11,
+        "element_token": "s00000001:1"
+      }
+    },
+    {
+      "tool": "type_text",
+      "args": {
+        "pid": 9,
+        "window_id": 11,
+        "element_token": "s00000001:1",
+        "text": "fixture",
+        "delivery_mode": "foreground"
+      }
+    },
+    {
+      "tool": "hotkey",
+      "args": {
+        "pid": 9,
+        "window_id": 11,
+        "keys": [
+          "cmd",
+          "+"
+        ]
+      }
+    },
+    {
+      "tool": "press_key",
+      "args": {
+        "pid": 9,
+        "window_id": 11
+      }
+    },
+    {
+      "tool": "verify_state",
+      "args": {
+        "pid": 9,
+        "window_id": 11,
+        "expect": [
+          {
+            "window": {
+              "exists": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "assertions": "passed; characterizes current contracts, not native UI success or fixed behavior"
+}

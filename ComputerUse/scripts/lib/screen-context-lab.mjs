@@ -297,8 +297,7 @@ export function fuzzScenario(seed) {
  * app.setValue APIs. This is ONE Runtime.execute cell, but several internal
  * native operations; never assumes the user has kept the same foreground app.
  *
- * The current selector exposes neither AX id nor ancestry. Its limitations
- * must appear as measured refusals or unsafe resolutions, not fake successes.
+ * Ambiguous or unverifiable selector evidence must appear as measured refusals or unsafe resolutions, not fake successes.
  */
 export function agentCell(context, replacement = EDIT_TEXT) {
   return `
@@ -315,7 +314,7 @@ export function agentCell(context, replacement = EDIT_TEXT) {
     const app = await cua.getApp({pid: identity.pid, windowId: identity.windowId});
     const locator = {role: field.role, name: field.name, id: field.id, within: field.within};
     const before = (await app.query(locator, {emit: false})).matches;
-    if (before.length !== 1 || !Number.isSafeInteger(before[0].elementIndex))
+    if (before.length !== 1 || before[0].display_only === true || !before[0].element_token)
       throw new Error('ambiguous_or_missing_target');
     const current = before[0];
     if (current.value !== field.text) throw new Error('stale_text');
@@ -333,7 +332,7 @@ export function agentCell(context, replacement = EDIT_TEXT) {
         throw new Error('invalid_utf16_caret');
       next = field.text.slice(0, at) + replacement + field.text.slice(at);
     } else throw new Error('missing_selection_or_caret');
-    await app.setValue(current.elementIndex, next);
+    await app.setValue(current.element_token, next);
     const after = (await app.query(locator, {emit: false})).matches;
     if (after.length !== 1 || after[0].value !== next)
       throw new Error('unverified_edit');
@@ -351,7 +350,7 @@ class FixtureDriver {
   }
 
   hasTool(tool) {
-    return tool === 'run_script';
+    return ['run_script', 'set_value', 'get_window_state'].includes(tool);
   }
   async close() {}
   async revoke() {}
@@ -434,7 +433,7 @@ class FixtureDriver {
       if (element.richFormatting) element.richFormatting = false;
       if (this.scene.driverFault === 'throw-after-write')
         throw new Error('delivery_unknown_after_dispatch');
-      result = { verified: true };
+      result = { effect: 'confirmed', route: 'accessibility', delivery: { mode: 'background' } };
     } else throw new Error(`Unexpected native tool ${tool}`);
     return { structuredContent: result };
   }

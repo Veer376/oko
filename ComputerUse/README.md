@@ -67,7 +67,7 @@ COMPANION_CUA_UPSTREAM_EXECUTABLE=/Applications/CuaDriverLocal.app/Contents/MacO
 
 Oko advertises only `cua_repl_js` and `cua_repl_js_reset` to its agent. Host-controlled turns are granted/revoked outside model arguments. A normal standalone client releases its desktop ownership explicitly or on idle expiry.
 
-Start with `await cua.rewriteDocumentation()` to read the runtime's installed capability contract. The adapter supports native app discovery, exact-window observations, screenshots, supported accessibility actions and text selection when advertised by the driver. Paste, drag and modified/held input are explicitly unavailable through this upstream adapter. **Coordinate input defaults to denied** and is not enabled as part of this cleanup.
+Start with `await cua.rewriteDocumentation()` to read the runtime's installed capability contract. Bind an exact window, then choose structured AX, screenshot or both. Bound actions return native results and support explicit targets, native click options, double-click and key arrays. Paste, drag and held-input aliases are absent; foreground requests refuse. **Coordinate input defaults to denied** and is not enabled as part of this cleanup.
 
 The JavaScript evaluator does not load Node modules.
 

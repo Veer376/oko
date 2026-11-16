@@ -1,125 +1,77 @@
 // Bundled with the facade so reference and implementation ship together.
 export const nativeDocumentation = `## Computer Use
 
-Control authorized macOS app windows through Companion. The JavaScript tool provides \`cua\` and \`nodeRepl\`; it supports top-level \`await\` and preserves bindings across cells within the same live session. Use the bound app methods below for native UI.
+Control authorized macOS windows through Companion. JavaScript provides \`cua\`, \`nodeRepl\` and top-level \`await\`. Bindings persist across cells in the current control session. In Oko the session ends with the accepted user turn; bind and observe again on the next turn. Reset, Stop and execution timeout also clear bindings.
 
-Start with \`await cua.rewriteDocumentation()\`. The call emits this reference once per cell. It returns no document value and does not capture UI. Run it in a new cell when you need the reference again, including after context compaction. No import or reset is needed.
+Start with \`await cua.rewriteDocumentation()\`. It emits this reference once per cell without observing UI or resetting bindings. Read it again after context compaction when needed.
 
-## API
+## Binding and observations
 
 \`\`\`typescript
-type Vec2 = [x: number, y: number];
-type ObservationOptions = { emit?: boolean };
-type StateOptions = ObservationOptions & { disableDiffing?: boolean; max_elements?: number; query?: string };
+type Target = number | string | [number, number]; // observed row, native token, screenshot coordinates
+// Native fields are preserved; completeness/degradation metadata may vary by read.
+type AXState = {
+  pid: number; window_id: number; snapshot_id?: string;
+  elements?: Record<string, unknown>[];
+  tree_markdown?: string;
+  elements_complete?: boolean;
+  truncated?: boolean;
+  degraded_reason?: string;
+  [key: string]: unknown;
+};
 
-type AppInfo = {
-  id?: string;
-  displayName?: string;
-  isRunning?: boolean;
-  pid?: number | null;
-};
-type WindowInfo = {
-  pid: number;
-  windowId: number;
-  title?: string;
-  app?: string;
-};
-type State = { apps: AppInfo[]; errors?: string[] };
-type AppSelector = string | { pid: number; windowId: number };
-type StateAndScreenshot = { state: string; screenshot?: Uint8Array };
+cua.listApps({emit?: boolean});    // app inventory: id, displayName, isRunning, pid
+cua.listWindows({emit?: boolean}); // window inventory: pid, windowId, title, app
+cua.getApp(nameOrBundleIdOrPath | {pid, windowId});
+cua.rewriteDocumentation();
 
-type MouseButton = "left" | "right" | "middle" | "l" | "r" | "m";
-type Direction = "up" | "down" | "left" | "right" | "u" | "d" | "l" | "r";
-type SelectionType = "text" | "cursor_before" | "cursor_after";
-type SelectTextOptions = {
-  prefix?: string;
-  suffix?: string;
-  selectionType?: SelectionType;
-};
-type ClickOptions = {
-  mouseButton?: MouseButton;
-  clickCount?: number;
-  key?: string;        // Recognized; current provider refuses.
-  durationMs?: number; // Recognized; current provider refuses.
-};
-type PressKeyOptions = { durationMs?: number }; // Same restriction.
-type PasteOptions = { format?: "text" | "md" | "html" };
-
-interface App {
-  getAXState(options?: StateOptions): Promise<string>;
-  query(selector: { role?: string; name?: string; text?: string; id?: string; within?: string }, options?: ObservationOptions): Promise<{
-    matches: { elementIndex?: number; role?: string; label?: string; id?: string; value?: string; enabled?: boolean; selected?: boolean }[];
-    completeness: "unknown";
-  }>;
-  getScreenshot(options?: ObservationOptions): Promise<Uint8Array>;
-  getAXStateAndScreenshot(options?: StateOptions): Promise<StateAndScreenshot>;
-  click(target: number | Vec2, options?: ClickOptions): Promise<void>;
-  pressKey(key: string, options?: PressKeyOptions): Promise<void>;
-  scroll(target: number | Vec2, direction: Direction, pages?: number): Promise<void>;
-  selectText(elementIndex: number, text: string, options?: SelectTextOptions): Promise<void>;
-  setValue(elementIndex: number, value: string): Promise<void>;
-  typeText(text: string): Promise<void>;
-  performSecondaryAction(elementIndex: number, action: string): Promise<void>;
-  drag(from: Vec2, to: Vec2): Promise<void>; // Current provider refuses.
-  paste(text: string, options?: PasteOptions): Promise<void>; // Current provider refuses.
-}
-
-declare const cua: {
-  getState(options?: ObservationOptions): Promise<State>;
-  initialize(options?: ObservationOptions): Promise<State>; // Alias for getState.
-  listApps(options?: ObservationOptions): Promise<AppInfo[]>;
-  listWindows(options?: ObservationOptions): Promise<WindowInfo[]>;
-  getApp(selector: AppSelector): Promise<App>;
-  rewriteDocumentation(): Promise<void>;
-};
+app.getAXState(options?);              // AXState
+app.getScreenshot(options?);           // Uint8Array; throws if image unavailable
+app.getAXStateAndScreenshot(options?); // {state: AXState, screenshot?: Uint8Array}
+app.query({role?, name?, text?, id?, within?}, {emit?: boolean});
 \`\`\`
 
-These are the supported calling conventions for the native facade. Use bound app methods rather than the low-level compatibility methods under \`cua.computer\`.
+\`getApp\` selects and pins an exact window and returns \`pid\`, \`windowId\`, \`title\` and read-only \`capabilities\`. It does not capture or emit AX or images. A string selector can launch an authorized closed app. Ambiguous windows require explicit selection from inventory. A failed binding may already have launched the app; do not repeat the launch blindly. Closed windows and replaced processes require a fresh binding.
 
-## Native apps
+Choose AX, screenshot or both according to the target and the effect you need to verify. Getters emit by default; \`{emit:false}\` returns data without printing it. AX getters return structured objects, not strings. Use \`elements\` for identity, values and targets; \`tree_markdown\` is the text presentation. Images are emitted separately, never as JSON bytes.
+
+Observation options use native names, including \`query\`, \`max_elements\` (1..1000), \`max_depth\`, \`timeout_ms\`, \`max_dimension\` and \`screenshot_format\`. The getter owns modality and requests full AX maps. A query-filtered or bounded read can be partial; a missing row does not prove absence. Oversized output fails explicitly: narrow the query or node budget instead of treating shortened text as an exact value. JPEG reads may lack the capture ID needed for coordinate input.
+
+\`query\` searches the pinned window and returns \`{matches, completeness:"unknown"}\`. Matches preserve native names such as \`element_token\`, \`identifier\`, \`ancestor_labels\`, \`label\`, \`value\`, \`frame\` and \`display_only\`. Results are limited to 50. \`id\` matches an exact AX identifier; \`within\` is an ordered root-to-parent suffix of ancestor labels, such as \`"Compose > Reply"\`. Each selector is at most 256 characters; provide at least one. An installed driver must prove exact selectors. Multiple matches are ambiguous; display-only rows are readable evidence, not action targets.
+
+Use indices/tokens only from the binding's current observation. AX reads and queries replace the previous row map; observations through another binding can invalidate it. Screenshot-only reads preserve rows only when native snapshot metadata confirms validity. Coordinate input requires the current bound screenshot and enabled coordinate policy. Index 0 has no special focus meaning.
+
+## Actions
+
+\`\`\`typescript
+app.click(target, options?);                 // native button, action, modifier, pixel count
+app.doubleClick(target);
+app.typeText(text, target?, options?);       // native delay_ms, background delivery
+app.pressKey(key, target?, options?);        // one key; native modifiers array optional
+app.hotkey(keys, target?, options?);         // e.g. ["cmd", "f"]
+app.scroll(target, direction, amount?, options?); // native by: "line" | "page"
+app.setValue(elementTarget, value);
+app.selectText(elementTarget, text, {prefix?, suffix?, selection_type?});
+\`\`\`
+
+Native operation options and errors retain their names. Explicit AX actions use \`click(target,{action:"press"})\`, \`show_menu\`, or another native-supported action observed on the target. Use \`doubleClick\` for an AX double-click; native \`click.count\` applies only to pixels. Scroll amount means native wheel notches/key repetitions, default 3; \`by\` defaults to \`line\`. Specify \`{by:"page"}\` for page units, which are not measured viewport heights.
+
+Typing inserts text; \`setValue\` sets a control’s value. \`selectText\` supports \`text\`, \`cursor_before\` and \`cursor_after\` and verifies the exact UTF-16 range. Set/selection targets must be observed indices or tokens. Omitting a typing/key target uses current focus; successful AX activation alone does not prove keyboard focus. Explicit targeting uses the native driver, whose typing fallback does not guarantee field-safe focus: verify the resulting field and value before continuing.
+
+Actions return native results. Inspect \`effect\`, \`route\`, \`delivery.mode\`, delivered counts, evidence, escalation and hints. Transport completion is not task success. Caught native errors expose \`code\`, \`hint\` and \`nativeResult\`; per-call tool receipts retain native results too. Proven refusals, partial delivery and unknown effects are distinct. Observe before retrying uncertain input; Stop or timeout does not undo earlier input.
+
+Foreground delivery remains unavailable. A foreground request is refused, never silently converted to background. Bound methods own window/session identity, capture provenance and control policy; options cannot override them. There are no paste, drag, generic driver-call or browser APIs in this facade.
 
 \`\`\`javascript
-let app = await cua.getApp("Example App");
+const app = await cua.getApp("Example App");
+const state = await app.getAXState({emit:false});
+// Select an unambiguous observed control, then pass its native token.
+const fields = state.elements.filter(e => e.label === "Search" && e.element_token);
+if (fields.length !== 1) throw new Error("Search target is ambiguous or unavailable");
+const result = await app.typeText("query", fields[0].element_token);
+nodeRepl.write(result);
+await app.getAXStateAndScreenshot();
 \`\`\`
 
-A string is an app name, bundle ID, or app path. It can launch an authorized closed app. Companion binds the only eligible window, or the clear frontmost on-screen window if several exist. The binding stays on that exact window even if focus or stacking order changes. If the choice is unclear, use the candidates in the error or inspect \`cua.listWindows()\` to select an exact target. If the process started but you cannot verify an eligible window, report that the window is unavailable. For an identified window, pass its exact positive integer IDs:
-
-\`\`\`javascript
-// Replace both numbers with the observed PID and window ID.
-let window = await cua.getApp({ pid: 1234, windowId: 5678 });
-\`\`\`
-
-Binding returns an app object and emits its initial AX text. It takes no observation options. \`cua.getState()\` is app inventory, not the active window state. Check \`errors\` before interpreting an empty inventory. App rows use \`displayName\`; window rows use \`app\` for the app label and \`title\` for the window title. If a label is missing, verify identity using observed IDs and state.
-
-## Workflow
-
-- **Observe.** Read AX first. \`getAXState()\` returns text, not an element array. A combined read returns AX text in \`state\` and an optional image in \`screenshot\`. A screenshot-only read throws if no image is available. The native provider asks for a full row map even without \`disableDiffing: true\`; the underlying AX tree can still be partial. AX reads accept an optional integer \`max_elements\` from 1 to 1000; omitting it uses the Driver default. If the node budget was reached and the target is missing, try \`app.getAXState({ max_elements: 1000 })\`. A larger read can still be partial. Use a fresh screenshot or report the observation gap if needed. The AX read also accepts a nonempty substring filter, \`query\` (up to 256 characters), and reports traversal completeness. The Driver can raise its walk budget to 2,000 for filtered reads even when the requested limit is lower. Depth and timeout options are not exposed.
-- **Search by selector.** Use \`app.query({ role, name, text, id, within })\` to search the exact pinned window. \`id\` matches the AX identifier exactly; \`within\` matches an ordered, root-to-parent suffix of named AX ancestors, for example \`"Compose > Reply"\`. Supply at least one selector; each is at most 256 characters. An older installed Driver cannot validate these newer fields: Companion refuses any returned match without explicit native selector proof. Results are bounded to 50; \`completeness: "unknown"\` means a miss does not prove absence. Never choose the first of several matches. Use the returned \`elementIndex\` immediately for a single actionable match; a search replaces previous row targets and requires fresh observation for other indices. Exact selectors still cannot distinguish a recreated AX element with an identical identifier and ancestry.
-- **Act.** Use a numeric index only for the relevant row from the latest AX observation of that binding. Index \`0\` has no special focus meaning. A screenshot-only read refreshes the snapshot without showing its AX rows; read AX again before using indices. Another binding's observation of the same window can invalidate your prior snapshot. Use screenshot coordinates only when the current visual grounding policy permits them, and only from a fresh capture of the bound window. For both AX and image grounding, use the combined read.
-- **Verify.** After input, observe the requested effect before choosing a next action. A call completing, a focus change, or a value write alone may not prove the intended UI outcome. You can place a deterministic action and its verification read in one cell, for example after observing that index 42 is the intended control:
-
-\`\`\`javascript
-await app.click(42);
-await app.getAXState();
-\`\`\`
-
-## Output
-
-Discovery and observation methods emit by default. Read their output directly. Use \`{ emit: false }\` where accepted to return data for processing without printing it twice:
-
-\`\`\`javascript
-const windows = await cua.listWindows({ emit: false });
-// Use the app label observed in inventory.
-nodeRepl.write(windows.filter(w => w.app === "Example App"));
-\`\`\`
-
-\`nodeRepl.write(value)\` renders strings or JSON-serializable values. Use \`await nodeRepl.emitImage(bytes)\` for supported PNG, JPEG, or WebP bytes; do not print image bytes as text. Bound action methods resolve without a JavaScript result. Delivery information is reported at the tool level.
-
-## Notes
-
-- **Clicks and scrolling.** A click defaults to left and one click. Scroll takes an integer page count from 1 to 50, default 1. Fractional pages, pixel distances, modified clicks, and held input are unavailable on the current native provider.
-- **Keyboard and fields.** Pass a chord as one string, such as \`app.pressKey("super+f")\`. \`typeText(text)\` sends input to the bound window's current focus; it does not select a field. Use \`setValue(index, value)\` only for an observed control that supports writing its AX value, and verify the app reacted as intended. There is no automatic foreground fallback. Paste and drag refuse explicitly; respect the refusal.
-- **Selection.** \`selectText\` requires a Driver that exposes text selection. Use \`prefix\` and \`suffix\` to distinguish repeated matches. The default selects the text; the other modes place the caret. Verified selection does not prove keyboard focus and does not edit text.
-- **Secondary actions.** Use only an action the element exposes and the provider maps. The accepted names are \`AXPress\`, \`AXShowMenu\`, \`AXPick\`, \`AXConfirm\`, \`AXCancel\`, \`AXOpen\`, \`AXShowAlternateUI\`, and \`AXShowDefaultUI\`. For example, a displayed \`show_menu\` maps to \`AXShowMenu\`.
-- **Recovery.** Read the reported error, delivery, cleanup, and recovery when available. Standalone MCP exposes these under \`structuredContent.error\`, with separate \`nativeCalls\` receipts. If delivery is \`unknown\` or the action may have been dispatched, observe the same target. Continue only if you can tell what remains; otherwise report the uncertainty. A timeout, Stop, reset, or lost acknowledgement does not undo earlier input. If the native context reset, rebind and observe before using indices again. A failed string bind can still have launched the app. Honor permission failures through the host's approval flow.
+After input, observe the requested effect. If the state is unchanged or the observation is inadequate, choose a route supported by fresh evidence rather than repeating equivalent input. Respect permission failures and the host's existing approval flow. Bindings, screenshots and tokens belong to their session; a new session requires fresh observation.
 `;

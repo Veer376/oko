@@ -25,6 +25,8 @@ import {
 import {
   validateNative,
   NoDispatchError,
+  NativeOperationError,
+  observationMethods,
   type Content,
   type NativeProvider,
   type NativeCallRecord,
@@ -56,6 +58,8 @@ type Execution = {
   authorize?: () => void;
   revocationReason?: DiagnosticEvent['reason'];
   content: Content[];
+  receiptBytes: number;
+  hasCompletedInput: boolean;
   textBytes: number;
   imageBytes: number;
   resolve: (result: ExecutionResult) => void;
@@ -182,6 +186,8 @@ export class Runtime {
         startedAt: performance.now(),
         authorize,
         content: [],
+        receiptBytes: 0,
+        hasCompletedInput: false,
         textBytes: 0,
         imageBytes: 0,
         failures: [],
@@ -357,13 +363,18 @@ export class Runtime {
       return;
     }
     if (message.kind !== 'rpc') return;
-    const respond = (value: unknown, error?: string, origin?: FailureOrigin) => {
+    const respond = (
+      value: unknown,
+      error?: string,
+      origin?: FailureOrigin,
+      nativeResult?: Record<string, unknown>,
+    ) => {
       try {
         if (
           boundedWireBytes({
             kind: 'rpc_result',
             id: message.id,
-            ...(error ? { error } : { value }),
+            ...(error ? { error, nativeResult } : { value }),
           }) > MAX_IPC_BYTES
         )
           throw new Error('Native response exceeds IPC limit');
@@ -379,7 +390,9 @@ export class Runtime {
         worker.send({
           kind: 'rpc_result',
           id: message.id,
-          ...(error ? { error, ...(origin ? { failureOrigin: origin } : {}) } : { value }),
+          ...(error
+            ? { error, nativeResult, ...(origin ? { failureOrigin: origin } : {}) }
+            : { value }),
         });
     };
     let validated: ReturnType<typeof validateNative>;
@@ -444,20 +457,24 @@ export class Runtime {
           if (record.outcome === 'unknown') unknownReceipt = true;
           // The journal validates this adapter receipt against closed enums;
           // arbitrary provider strings never become diagnostic payloads.
-          trace({ event: 'native_receipt', ...record } as DiagnosticEvent);
+          const { result: _nativeResult, message: _nativeMessage, ...metadata } = record;
+          trace({ event: 'native_receipt', ...metadata } as DiagnosticEvent);
           if (this.active !== active) return;
-          if (active.nativeCalls.length < 256) active.nativeCalls.push({ ...record, operationId });
-          else ++active.nativeCallsOmitted;
+          if (record.outcome === 'completed') active.hasCompletedInput = true;
+          const entry = { ...record, operationId };
+          if (active.nativeCalls.length < 256 && active.receiptBytes <= MAX_RESULT_BYTES) {
+            active.receiptBytes += boundedWireBytes(entry);
+            if (active.receiptBytes <= MAX_RESULT_BYTES) {
+              active.nativeCalls.push(entry);
+              return;
+            }
+          }
+          ++active.nativeCallsOmitted;
         },
         recordDiagnostic: trace,
       };
       const value = await this.provider.call(validated.method, validated.args, dispatchContext);
-      if (
-        !['list_apps', 'list_windows', 'get_app_state', 'query_elements'].includes(
-          validated.method,
-        ) &&
-        (!completedReceipt || unknownReceipt)
-      )
+      if (!observationMethods.includes(validated.method) && (!completedReceipt || unknownReceipt))
         throw controlFailure(
           'execution_failed',
           'dispatch',
@@ -465,10 +482,16 @@ export class Runtime {
           'fresh_observation',
           'unknown',
         );
+      const screenshotBytes = (value as { screenshotBytes?: unknown } | undefined)?.screenshotBytes;
       trace({
         event: 'native_end',
         method: validated.method,
         outcome: active.revoked ? 'unknown' : 'completed',
+        ...(validated.method === 'get_app_state'
+          ? {
+              imageReturned: Array.isArray(screenshotBytes) && screenshotBytes.length > 0,
+            }
+          : {}),
         ...(active.revocationReason ? { reason: active.revocationReason } : {}),
         elapsedMs: performance.now() - startedAt,
       });
@@ -479,6 +502,7 @@ export class Runtime {
     } catch (error) {
       const reportedNoDispatch =
         error instanceof NoDispatchError ||
+        (error instanceof NativeOperationError && error.noInput) ||
         (error instanceof ControlFailure && error.issue.delivery === 'not_dispatched');
       const refusal = reportedNoDispatch && !completedReceipt && !unknownReceipt;
       const delivery =
@@ -488,7 +512,8 @@ export class Runtime {
             ? completedReceipt
               ? 'dispatched'
               : 'not_dispatched'
-            : error instanceof ControlFailure && error.issue.delivery === 'dispatched'
+            : (error instanceof NativeOperationError && error.deliveredPartial) ||
+                (error instanceof ControlFailure && error.issue.delivery === 'dispatched')
               ? 'dispatched'
               : 'unknown';
       const failure =
@@ -521,6 +546,7 @@ export class Runtime {
         refusal
           ? { kind: 'native_refusal', stage: 'native' }
           : { kind: 'native_uncertain', stage: 'native' },
+        error instanceof NativeOperationError ? error.nativeResult : undefined,
       );
     } finally {
       this.inFlight.delete(operationId);
@@ -613,7 +639,7 @@ export class Runtime {
                   kind: 'unclassified',
                   stage: 'unknown',
                 });
-    const delivered = active.nativeCalls.some((call) => call.outcome === 'completed');
+    const delivered = active.hasCompletedInput;
     const delivery = active.unknown
       ? 'unknown'
       : delivered || active.failure?.delivery === 'dispatched'
@@ -654,7 +680,8 @@ export class Runtime {
     };
     let oversize = false;
     try {
-      oversize = boundedWireBytes(response) > MAX_RESULT_BYTES;
+      oversize =
+        active.receiptBytes > MAX_RESULT_BYTES || boundedWireBytes(response) > MAX_RESULT_BYTES;
     } catch {
       oversize = true;
     }

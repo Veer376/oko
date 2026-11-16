@@ -1,0 +1,29 @@
+{
+  "runtimeBuild": "18050fdad850d90f47a69fca90803676a7beb921b0418b1cf9d649c82997c4ad",
+  "release": "6f25772d17f730517975",
+  "assertions": "passed; these assertions characterize existing defects, not fixes",
+  "numericDoubleClickPayload": {
+    "element_token": "s00000001:2",
+    "button": "left",
+    "count": 2,
+    "delivery_mode": "background"
+  },
+  "receiptAfterStructuredDriverResult": {
+    "tool": "click",
+    "outcome": "completed",
+    "requestedDelivery": "background",
+    "actualDelivery": "unknown",
+    "effect": "not_independently_verified",
+    "operationId": "ca1a7eef-6ea9-4e26-8e8f-10f5730162eb"
+  },
+  "displayedShortActionRejected": true,
+  "unsupportedWindowActionReachedClient": true,
+  "nestedRefusalClassifiedAs": "unknown",
+  "typeTextPayload": {
+    "pid": 9,
+    "window_id": 11,
+    "text": "fixture search",
+    "delivery_mode": "background"
+  },
+  "bindingAfterReset": "undefined"
+}

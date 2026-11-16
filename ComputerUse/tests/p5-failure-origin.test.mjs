@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 import { DiagnosticJournal, sanitizeDiagnosticEvent } from '../dist/diagnostics/journal.js';
 import { normalizeFailureOrigin } from '../dist/shared/failure-origin.js';
 
@@ -111,9 +111,7 @@ test('native argument validation remains an explicit no-dispatch refusal', async
       calls++;
     },
   });
-  const failed = await runtime.execute(
-    'await cua.computer.click({app:"fixture",element_index:-1})',
-  );
+  const failed = await runtime.execute('await cua.getApp("fixture").then(app=>app.click(-1))');
   assert.equal(failed.isError, true);
   assert.equal(failed.structuredContent.error.delivery, 'not_dispatched');
   assert.deepEqual(failed.structuredContent.failureOrigin, {

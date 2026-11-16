@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { wrapAsync } from '../dist/runtime/repl.js';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 
 const evaluate = async (context, source) =>
   new vm.Script(wrapAsync(source), { filename: 'p5-repl-correctness' }).runInContext(context, {
@@ -176,7 +176,7 @@ test('P5.2: malformed parenthesized code must not dispatch a native action', asy
   });
   t.after(() => runtime.close());
   const result = await runtime.execute(
-    '(await cua.computer.type_text({app:"handle:fixture",text:"SYNTHETIC"});)',
+    '(await cua.getApp("handle:fixture").then(app=>app.typeText("SYNTHETIC"));)',
   );
   assert.equal(result.isError, true);
   assert.equal(result.structuredContent.error.delivery, 'not_dispatched');

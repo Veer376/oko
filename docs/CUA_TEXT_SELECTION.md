@@ -14,16 +14,16 @@ Upstream acceptance and distribution remain separate from local validation.
 
 ```javascript
 const editor = await cua.getApp({pid, windowId});
-// Read the current AX state and choose the text element's current index.
+const state = await editor.getAXState({emit:false});
+// Use the intended element's index or token from state.elements.
 await editor.selectText(elementIndex, 'wanted text', {
   prefix: 'immediately preceding context',
-  selectionType: 'text' // or cursor_before / cursor_after
+  selection_type: 'text' // or cursor_before / cursor_after
 });
 ```
 
-Selection sets an AX text range; it does not return the selected text or prove
-keyboard focus, rendered formatting, or preservation of a selection when a
-panel opens. Exact repeated matches require prefix/suffix disambiguation.
+Selection returns the native verified range and selected text. It does not prove
+keyboard focus, rendered formatting, or that a later panel preserves the range. Exact repeated matches require prefix/suffix disambiguation.
 The adapter checks the Driver's receipt against the bound PID, window, element,
 selection mode, UTF-16 range and selected text. Failed post-write verification
 has uncertain effects and is never replayed automatically.

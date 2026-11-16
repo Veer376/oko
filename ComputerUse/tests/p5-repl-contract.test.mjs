@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { wrapAsync } from '../dist/runtime/repl.js';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 
 const evaluate = async (context, code) => {
   const compiled = new vm.Script(wrapAsync(code), { filename: 'p5-repl-contract' });
@@ -119,7 +119,7 @@ test('P5 supervisor: later JS failure preserves a recorded native input receipt'
   t.after(() => runtime.close());
 
   const failed = await runtime.execute(
-    'await cua.computer.type_text({app:"handle:fixture",text:"synthetic"}); throw new Error("deliberate failure")',
+    'await cua.getApp("handle:fixture").then(app=>app.typeText("synthetic")); throw new Error("deliberate failure")',
   );
   assert.equal(failed.isError, true);
   assert.equal(failed.structuredContent.outcome, 'failed');

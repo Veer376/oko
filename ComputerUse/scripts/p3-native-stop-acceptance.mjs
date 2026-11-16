@@ -113,7 +113,8 @@ async function end(reason = 'turn_end') {
   return response;
 }
 const bind = `var app=await cua.getApp({pid:${baseline.pid},windowId:${baseline.windows[0].windowId}});`;
-const observe = String.raw`var snapshot=await app.getAXState({emit:false,disableDiffing:true});var button=Number(/\[(\d+)\].*Count click A/.exec(snapshot)?.[1]);if(!Number.isSafeInteger(button))throw Error("Fixture button unavailable");`;
+const observe =
+  'var rows=(await app.getAXState({emit:false})).elements.filter(e=>e.label==="Count click A" && e.element_token);if(rows.length!==1)throw Error("Fixture button unavailable");var button=rows[0].element_token;';
 try {
   await connect();
   for (let n = 1; n <= 3; n++) {
@@ -216,20 +217,18 @@ try {
     const slot = scenario === 'click-b' ? 1 : 0;
     const targetID = before.windows[slot].windowId;
     const header = `var target=await cua.getApp({pid:${baseline.pid},windowId:${targetID}});`;
-    const observation = 'var ax=await target.getAXState({emit:false,disableDiffing:true});';
-    let action;
     const seed = 'P3 native deterministic ' + String(index + 1);
-    if (scenario === 'set-a') {
-      action =
-        String.raw`var field=Number(/\[(\d+)\].*Fixture text A/.exec(ax)?.[1]);` +
-        `if(!Number.isSafeInteger(field))throw Error('Field missing');await target.setValue(field,${JSON.stringify(seed)});`;
-    } else {
-      const label = scenario === 'click-b' ? 'Count click B' : 'Count click A';
-      action =
-        String.raw`var button=Number(/\[(\d+)\].*` +
-        label +
-        String.raw`/.exec(ax)?.[1]);if(!Number.isSafeInteger(button))throw Error('Button missing');await target.click(button);`;
-    }
+    const label =
+      scenario === 'set-a'
+        ? 'Fixture text A'
+        : scenario === 'click-b'
+          ? 'Count click B'
+          : 'Count click A';
+    const observation = `var rows=(await target.getAXState({emit:false})).elements.filter(e=>e.label===${JSON.stringify(label)} && e.element_token);if(rows.length!==1)throw Error("Fixture control unavailable");var token=rows[0].element_token;`;
+    const action =
+      scenario === 'set-a'
+        ? `await target.setValue(token,${JSON.stringify(seed)})`
+        : 'await target.click(token)';
     await cell(header + observation + action, `repetition ${index + 1}`);
     const expectedA = before.windows[0].clicks + (scenario === 'click-a' ? 1 : 0);
     const expectedB = before.windows[1].clicks + (scenario === 'click-b' ? 1 : 0);

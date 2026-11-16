@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 import { NoDispatchError } from '../dist/native/contract.js';
 import { controlFailure } from '../dist/shared/control-error.js';
 
@@ -44,7 +44,7 @@ const output = (result) =>
     .filter((part) => part.type === 'text')
     .map((part) => part.text)
     .join('\n');
-const mutation = 'await cua.computer.type_text({app:"fixture",text:"ONE"})';
+const mutation = 'await cua.getApp("fixture").then(app=>app.typeText("ONE"))';
 
 // Deliberately independent of runtime implementation and its receipt journal:
 // the provider fixture owns an admitted/dispatched operation count, while the

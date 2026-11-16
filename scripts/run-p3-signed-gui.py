@@ -63,12 +63,11 @@ def prompt_for(scenario, before, index, campaign_id):
     window = before["windows"][target]["windowId"]
     label = "Count click B" if scenario == "click-b" else "Count click A"
     code = (f"var p3Target=await cua.getApp({{pid:{pid},windowId:{window}}});"
-            "var p3AX=await p3Target.getAXState({emit:false,disableDiffing:true});")
-    code += ("var p3Row=p3AX.split('\\n').find(x=>x.includes(" + json.dumps(
-        "Fixture text A" if scenario == "set-a" else label) + "));"
-        "if(!p3Row)throw Error('Fixture element unavailable');"
-        "var p3Index=Number(/\\[(\\d+)\\]/.exec(p3Row)?.[1]);"
-        "if(!Number.isSafeInteger(p3Index))throw Error('Invalid AX index');")
+            "var p3AX=await p3Target.getAXState({emit:false});")
+    name = "Fixture text A" if scenario == "set-a" else label
+    code += ("var p3Rows=p3AX.elements.filter(e=>e.label===" + json.dumps(name) +
+             "&&e.element_token);if(p3Rows.length!==1)throw Error('Fixture control unavailable');"
+             "var p3Index=p3Rows[0].element_token;")
     value = f"P3 signed fixture {campaign_id} text {index:02d}" if scenario == "set-a" else None
     if value is not None:
         code += "await p3Target.setValue(p3Index," + json.dumps(value) + ");"

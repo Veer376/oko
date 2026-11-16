@@ -42,7 +42,7 @@ try {
     .lease;
   const code =
     `var target=await cua.getApp({pid:${fixture.pid},windowId:${fixture.windows[0].windowId}});` +
-    'var state=await target.getAXState({emit:false,disableDiffing:true});nodeRepl.write(Boolean(state.includes("Count click A")));';
+    'var state=await target.getAXState({emit:false});nodeRepl.write(state.elements.some(e=>e.label==="Count click A"));';
   const response = await client.callTool(
     { name: 'js', arguments: { code, lease, timeout_ms: 12000 } },
     undefined,

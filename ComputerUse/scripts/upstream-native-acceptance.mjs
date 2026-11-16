@@ -111,7 +111,7 @@ const text = (result) =>
     .filter((c) => c.type === 'text')
     .map((c) => c.text)
     .join('\n');
-const refresh = String.raw`var state=await app.getAXState({emit:false,disableDiffing:true});var field=Number(/\[(\d+)\].*Fixture text A/.exec(state)?.[1]);var button=Number(/\[(\d+)\].*Count click A/.exec(state)?.[1]);if(!Number.isSafeInteger(field)||!Number.isSafeInteger(button))throw Error("Missing exact fixture controls");`;
+const refresh = `var state=await app.getAXState({emit:false});var rowFor=label=>{const hits=state.elements.filter(e=>e.label===label && e.element_token);if(hits.length!==1)throw Error("Missing or ambiguous fixture control: "+label);return hits[0].element_token};var field=rowFor("Fixture text A");var button=rowFor("Count click A");`;
 async function events() {
   let all = [];
   for (const dir of await readdir(join(home, 'diagnostics'))) {
@@ -191,7 +191,10 @@ try {
   // This operation is deliberately absent from the official binary baseline.
   // The signed Veer376 fork must select exactly the requested text, and the
   // independent fixture oracle must confirm the UTF-16 range.
-  await cell(refresh + 'await app.selectText(field,"REPL",{selectionType:"text"});', 'select-text');
+  await cell(
+    refresh + 'await app.selectText(field,"REPL",{selection_type:"text"});',
+    'select-text',
+  );
   await until(
     (s) => s.windows[0].selection?.[0] === 9 && s.windows[0].selection?.[1] === 4,
     'fork select_text selected REPL',
@@ -209,7 +212,7 @@ try {
     ],
   ]);
   checks.push('fork select_text, exact UTF-16 range, sibling selection unchanged');
-  await cell('await app.pressKey("cmd+a");', 'keyboard-select');
+  await cell('await app.hotkey(["cmd","a"]);', 'keyboard-select');
   await until((s) => s.windows[0].selection?.[1] === seed.length, 'select-all range');
   const typed = 'Typed upstream नमस्ते X';
   await cell('await app.typeText(' + JSON.stringify(typed) + ');', 'keyboard-type');
@@ -225,10 +228,7 @@ try {
     ['caret_start_utf16', selection[0] - 1, afterCaret.windows[0].selection?.[0]],
   ]);
   checks.push('native shortcut, Unicode typing and arrow key verified by target');
-  const image = await cell(
-    'await app.getAXStateAndScreenshot({disableDiffing:true});',
-    'screenshot',
-  );
+  const image = await cell('await app.getAXStateAndScreenshot();', 'screenshot');
   const png = image.content.find((c) => c.type === 'image');
   assert.ok(png);
   const bytes = Buffer.from(png.data, 'base64');
@@ -241,11 +241,11 @@ try {
   checks.push('native accessibility plus full-window screenshot');
   const countBeforeRefusal = (await oracle()).windows[0].clicks;
   const unsupported = await cell(
-    'await app.paste("must not type",{format:"html"});',
-    'unsupported-paste',
+    refresh + 'await app.click(button,{delivery_mode:"foreground"});',
+    'unavailable-foreground',
     true,
   );
-  assert.match(text(unsupported), /unsupported_capability/);
+  assert.match(text(unsupported), /Foreground delivery is unavailable/);
   const afterRefusal = await oracle();
   assert.equal(afterRefusal.windows[0].clicks, countBeforeRefusal);
   recordOracle(

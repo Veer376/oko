@@ -35,6 +35,7 @@ const tools = [
   'list_apps',
   'list_windows',
   'get_window_state',
+  'run_script',
   'click',
   'double_click',
   'right_click',
@@ -119,7 +120,7 @@ const enums = {
   requestedDelivery: ['background', 'foreground', 'unspecified'],
   actualDelivery: ['background', 'foreground', 'not_applicable', 'unknown'],
   route: ['accessibility', 'synthetic_events', 'global_input', 'system_api'],
-  effect: ['confirmed', 'partial', 'unverifiable', 'suspected_noop', 'refused'],
+  effect: ['confirmed', 'partial', 'unverifiable', 'unverified', 'suspected_noop', 'refused'],
   phase: phases,
   connectionState: ['cold', 'warm', 'reused', 'not_required'],
   processRole: ['server'],
@@ -169,9 +170,11 @@ export interface DiagnosticEvent extends DiagnosticTrace {
   actualDelivery?: (typeof enums.actualDelivery)[number];
   route?: (typeof enums.route)[number];
   effect?: (typeof enums.effect)[number];
+  deliveredCount?: number;
   decision?: (typeof decisions)[number];
   changedFields?: (typeof fields)[number][];
   moved?: boolean;
+  imageReturned?: boolean;
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash = (value: unknown) =>
@@ -191,14 +194,21 @@ export function sanitizeDiagnosticEvent(input: unknown): Record<string, unknown>
   if (!result.event) return;
   const origin = normalizeFailureOrigin(get('failureOrigin'));
   if (origin) result.failureOrigin = origin;
-  for (const key of ['execution', 'generation', 'pending', 'count', 'sourceSequence']) {
+  for (const key of [
+    'execution',
+    'generation',
+    'pending',
+    'count',
+    'deliveredCount',
+    'sourceSequence',
+  ]) {
     const value = get(key);
     if (Number.isSafeInteger(value) && value >= 0) result[key] = value;
   }
   const elapsed = get('elapsedMs');
   if (typeof elapsed === 'number' && Number.isFinite(elapsed) && elapsed >= 0)
     result.elapsedMs = elapsed;
-  for (const key of ['late', 'moved']) {
+  for (const key of ['late', 'moved', 'imageReturned']) {
     const value = get(key);
     if (typeof value === 'boolean') result[key] = value;
   }

@@ -1,0 +1,25 @@
+{
+  "clientDate": "2026-11-16",
+  "timeZone": "Asia/Kolkata",
+  "sourceSHA256": {
+    "Sources/ComposerInsert/ComposerInserter.swift": "2034603e2921b8070d6cc675c12a3869e23f8733f5dd6009481c2f7814d5c00d",
+    "Sources/ComposerInsert/ComposerInsertOS.swift": "17be1dbbb9a9fec955761b700f8f154761faa9b6c948adef3ed0b3da7709230e",
+    "Sources/ComposerInsert/ComposerTarget.swift": "f0f23113b84aac78ed6894f0039e8f9d803166e891d996a1e7e057e7901adbc1",
+    "evaluations/gmail-streaming-2026-11-16/GmailStreamingProbe.swift": "330e487054a8f2078d40b90a5d8c771671125b992364bff76e0c1abaf46079c3"
+  },
+  "nativeWindowID": 101533,
+  "chromePID": 95721,
+  "productionFilesModified": false,
+  "kind": "live Gmail simulation using unchanged production insertion code; synthetic stream source; fixture adapters for capture and diagnostics",
+  "gitHEAD": "6291bc65f8825ba43740767c49d69d9903eeb7fd",
+  "harnessIterations": [
+    "added a run loop pump for command-line NSWorkspace notifications",
+    "empty body accepted through its AX empty representation because copying no selection has no clipboard effect",
+    "removed an unnecessary asynchronous selection reset before first-insert capture",
+    "added exact copied-text differences and safe synthetic ownership verification to retain failed runs",
+    "added word-boundary chunking and intervention scenarios; no production source changes"
+  ],
+  "chromeVersion": "158.0.8127.37",
+  "finalProbeBinarySHA256": "c1ae90473df71452e8550332fcd1c1408958da18a18c63fde676152d98bff1df",
+  "testWindowClosedVerified": true
+}

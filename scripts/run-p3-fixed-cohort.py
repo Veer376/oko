@@ -89,7 +89,7 @@ def verified_non_dispatch(trial):
         if (len(admitted) != len(starts) or len(terminal) != len(admitted) or
                 not admitted or len(ended) != 1 or
                 ended[0].get("delivery") != "not_dispatched" or
-                any(r.get("method") not in ("get_app_state", "get_ax_state", "list_apps")
+                any(r.get("method") not in ("get_app", "get_app_state", "get_ax_state", "list_apps", "list_windows", "query_elements")
                     for r in admitted) or
                 any(not any(t.get("operationId") == s.get("operationId") and
                                 t.get("method") == s.get("method") and

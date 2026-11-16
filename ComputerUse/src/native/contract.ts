@@ -1,24 +1,32 @@
 import { z } from 'zod';
 import { MAX_CODE_BYTES, MAX_EXECUTION_MS } from '../shared/resource-limits.js';
 import type { DiagnosticEvent } from '../diagnostics/journal.js';
+// Validate only the Oko envelope/target. Native operation options are validated
+// by the pinned driver, not a second copy of its operation schemas.
 export const methodNames = [
   'list_apps',
   'list_windows',
+  'get_app',
   'get_app_state',
   'query_elements',
   'click',
-  'drag',
-  'paste',
-  'perform_secondary_action',
+  'double_click',
   'press_key',
+  'hotkey',
   'scroll',
   'select_text',
   'set_value',
   'type_text',
 ] as const;
 export type NativeMethod = (typeof methodNames)[number];
+export const observationMethods: readonly NativeMethod[] = [
+  'list_apps',
+  'list_windows',
+  'get_app',
+  'get_app_state',
+  'query_elements',
+];
 const app = z.string().trim().min(1);
-const index = z.number().int().nonnegative().safe();
 const appSelector = z.union([
   app,
   z
@@ -28,31 +36,26 @@ const appSelector = z.union([
     })
     .strict(),
 ]);
-const coordinate = z.number().finite();
-const target = {
-  element_index: index.optional(),
-  x: coordinate.optional(),
-  y: coordinate.optional(),
-};
-const duration = z.number().finite().min(0).max(30);
-const direction = z.enum(['up', 'down', 'left', 'right', 'u', 'd', 'l', 'r']);
-const targeted = (v: { element_index?: number; x?: number; y?: number }) =>
-  v.element_index !== undefined
-    ? v.x === undefined && v.y === undefined
-    : v.x !== undefined && v.y !== undefined;
+const target = z.union([
+  z.number().int().nonnegative().safe(),
+  z.string().regex(/^s[0-9a-f]{8}:\d+$/),
+  z.tuple([z.number().finite(), z.number().finite()]),
+]);
+const options = z.record(z.unknown()).optional();
+const action = { app, target: target.optional(), options };
 export const MAX_AX_ELEMENTS = 1000;
 export const MAX_AX_QUERY_TEXT = 256;
 const searchText = z.string().trim().min(1).max(MAX_AX_QUERY_TEXT);
 export const nativeSchemas = {
   list_apps: z.object({}).strict(),
   list_windows: z.object({}).strict(),
+  get_app: z.object({ app: appSelector }).strict(),
   get_app_state: z
     .object({
-      app: appSelector,
-      disableDiff: z.boolean().optional(),
-      includeScreenshot: z.boolean().optional(),
-      max_elements: z.number().int().min(1).max(MAX_AX_ELEMENTS).optional(),
-      query: searchText.optional(),
+      app,
+      include_accessibility_tree: z.boolean(),
+      include_screenshot: z.boolean(),
+      options,
     })
     .strict(),
   query_elements: z
@@ -69,45 +72,16 @@ export const nativeSchemas = {
       (value) => Boolean(value.role || value.name || value.text || value.id || value.within),
       'Provide a role, name, text, id, or within',
     ),
-  click: z
-    .object({
-      app,
-      ...target,
-      mouse_button: z.enum(['left', 'right', 'middle', 'l', 'r', 'm']).optional(),
-      click_count: z.number().int().positive().safe().optional(),
-      key: z.string().min(1).optional(),
-      duration: duration.optional(),
-    })
-    .strict()
-    .refine(targeted, 'Specify one index or an x/y pair'),
-  drag: z
-    .object({ app, from_x: coordinate, from_y: coordinate, to_x: coordinate, to_y: coordinate })
-    .strict(),
-  paste: z.object({ app, text: z.string(), format: z.enum(['text', 'md', 'html']) }).strict(),
-  perform_secondary_action: z
-    .object({ app, element_index: index, action: z.string().min(1) })
-    .strict(),
-  press_key: z.object({ app, key: z.string().min(1), duration: duration.optional() }).strict(),
+  click: z.object({ ...action, target }).strict(),
+  double_click: z.object({ app, target }).strict(),
+  press_key: z.object({ ...action, key: z.unknown() }).strict(),
+  hotkey: z.object({ ...action, keys: z.unknown() }).strict(),
   scroll: z
-    .object({ app, ...target, direction, pages: z.number().finite().positive().max(50).optional() })
-    .strict()
-    .refine(targeted, 'Specify one index or an x/y pair')
-    .refine(
-      (v) => v.element_index === undefined || v.pages === undefined || Number.isInteger(v.pages),
-      'Fractional pages require screenshot coordinates',
-    ),
-  select_text: z
-    .object({
-      app,
-      element_index: index,
-      text: z.string(),
-      prefix: z.string().optional(),
-      suffix: z.string().optional(),
-      selection_type: z.enum(['text', 'cursor_before', 'cursor_after']).optional(),
-    })
+    .object({ ...action, target, direction: z.unknown(), amount: z.unknown().optional() })
     .strict(),
-  set_value: z.object({ app, element_index: index, value: z.string() }).strict(),
-  type_text: z.object({ app, text: z.string() }).strict(),
+  select_text: z.object({ ...action, target, text: z.unknown() }).strict(),
+  set_value: z.object({ app, target, value: z.unknown() }).strict(),
+  type_text: z.object({ ...action, text: z.unknown() }).strict(),
 };
 export function validateNative(
   method: string,
@@ -146,6 +120,10 @@ export interface NativeCallRecord {
   actualDelivery?: 'background' | 'foreground' | 'not_applicable' | 'unknown';
   route?: string;
   effect?: string;
+  deliveredCount?: number;
+  // Agent-facing native evidence only. The journal never persists this payload.
+  result?: Record<string, unknown>;
+  message?: string;
 }
 export interface DispatchContext {
   operationId: string;
@@ -157,6 +135,29 @@ export interface DispatchContext {
 }
 export class NoDispatchError extends Error {
   readonly effects = 'none';
+}
+export class NativeOperationError extends Error {
+  constructor(
+    message: string,
+    readonly nativeResult: Record<string, unknown>,
+    readonly noInput = false,
+  ) {
+    super(message);
+  }
+  // The macOS type_text error uses delivered_chars; the typed result uses
+  // delivery.delivered_count. A zero readback is not proof of no input.
+  get deliveredPartial(): boolean {
+    const r = this.nativeResult;
+    const count =
+      (r.delivery as { delivered_count?: unknown } | undefined)?.delivered_count ??
+      r.delivered_chars;
+    return (
+      r.effect === 'partial' &&
+      typeof count === 'number' &&
+      Number.isSafeInteger(count) &&
+      count > 0
+    );
+  }
 }
 export interface NativeProvider {
   call(

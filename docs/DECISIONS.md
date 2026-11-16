@@ -17,7 +17,7 @@ The user paused voice implementation before any code changes. **Live partial tra
 | 07 | Settled | One agent-facing conversation, not a separate simple-chat and action-chat product. |
 | 08 | Settled | Agent runtime stays behind a replaceable Swift-facing adapter. |
 | 09 | Working | Codex App Server is first adapter for development; existing local ChatGPT authentication works. |
-| 10 | Open | Long-term Codex vs LangGraph/Aegra vs another runtime. Decide from task results, latency, permissions, persistence, cost and distribution. **2026-11-15:** stay on Codex for the private beta, build no custom harness now, and stop deepening Codex coupling. See the update below. |
+| 10 | Open | Long-term Codex vs LangGraph/Aegra vs another runtime. Decide from task results, latency, permissions, persistence, cost and distribution. **2026-11-15:** stay on Codex for the private beta, build no custom harness now, and stop deepening Codex coupling. See the update below. **2026-11-16:** reopened on a latency measurement; a Swift harness is planned in [HARNESS_PLAN.md](HARNESS_PLAN.md), Codex stays the default until it is compared. |
 | 11 | Later | LiveKit/continuous realtime voice; optional independent voice transport over an agent runtime. |
 | 12 | Later | Smaller models for simple questions, stronger ones for tool tasks/subagents; define state handoff later. |
 | 13 | Later | Separate threads per app/surface/task plus small global continuity layer. Not one giant thread. |
@@ -39,6 +39,12 @@ Aryaveer decided to keep Codex for the private beta and not build a custom harne
 **Rule for new work.** Decision 08 is now enforced by the "Keep Codex replaceable" bullet in [AGENTS.md](../AGENTS.md). On 2026-11-15, thirty files outside `Sources/Agent` referenced Codex types, with 64 uses of raw `CodexJSON`. For example, the consent logic in `ResourcePermissions.swift` is Oko's own, but it speaks Codex's payload format. No cleanup pass is planned; leaks are fixed when a file is already being changed.
 
 **Reopen when** Oko moves to its own billing, the product narrows to voice plus computer use without shell or file access, Codex version pinning or shipping its binary blocks distribution, or live measurement shows the harness is the slow part.
+
+### Runtime update — 2026-11-16 (decision 10)
+
+The last reopen condition was met. Aryaveer reported that calling the model without Codex cut the wait by 3.77 s (72%) across three prompts, and decided to build Oko's own harness. The test is not in the repository; what it sent and how it signed in are unchecked, so the plan's first step repeats it under equal conditions and can still stop the work.
+
+The plan is in [HARNESS_PLAN.md](HARNESS_PLAN.md): Swift, inside the app, a second implementation of `CodexRunning` behind a flag. The first version has one chat, one work folder, a sandboxed `execute_command`, the existing consent UI and an ask tool. It leaves out `apply_patch`, skills, compaction, steering and multiple chats. The sign-in route (decision 19) is still open and is settled in that first step.
 
 ## Verified experiments before project creation
 - Installed Codex CLI 0.157.0. App Server initialized and created a thread, streamed a response, and completed.

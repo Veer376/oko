@@ -97,7 +97,7 @@ final class P5SignedDesktopAcceptanceTests: XCTestCase {
         let bind = "var p5Target=await cua.getApp({pid:\(original.pid),windowId:\(target)});nodeRepl.write('bound')"
         let bound = try await code(bridge, run: run, bind)
         XCTAssertTrue(visibleText(bound).contains("bound"))
-        let click = "var p5AX=await p5Target.getAXState({emit:false,disableDiffing:true});var p5Row=p5AX.split('\\n').find(r=>r.includes('Count click A'));var p5Index=Number(/\\[(\\d+)\\]/.exec(p5Row)?.[1]);if(!Number.isSafeInteger(p5Index))throw Error('Missing fixture click');await p5Target.click(p5Index);nodeRepl.write('clicked')"
+        let click = "var p5Rows=(await p5Target.getAXState({emit:false})).elements.filter(e=>e.label==='Count click A' && e.element_token);if(p5Rows.length!==1)throw Error('Missing fixture click');var p5Index=p5Rows[0].element_token;await p5Target.click(p5Index);nodeRepl.write('clicked')"
         let clickedResult = try await code(bridge, run: run, click)
         XCTAssertTrue(visibleText(clickedResult).contains("clicked"))
         let clicked = try await until(oracle, "exact target click") { $0.windows[0].clicks == original.windows[0].clicks + 1 }

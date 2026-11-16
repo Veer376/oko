@@ -10,14 +10,6 @@
 
 Status: **implementation started, source candidate only**. Correlated diagnostics and a bounded connection-probe harness are verified; browser policy, current-tab API, persistent broker and browser context payload remain pending. See [implementation checkpoint](docs/BROWSER_TARGETING_IMPLEMENTATION_2026-10-26.md). Preserve the working Playwright engine and native backend. Backend implementation and compatibility gates belong to `../companion-computer-use`; this file owns Companion-facing browser work.
 
-### Required outcome and target semantics
-
-- **Invocation tab:** invoking Companion on tab A captures its identity before Companion changes focus. `/context` and automatic voice context carry an opaque browser reference alongside existing app/window evidence. One later tool call binds that reference and returns a fresh exact-tab observation, even if the user has switched to B.
-- **Current tab now:** a separate explicit operation acquires the tab active when that operation executes. If B is now active, it returns B. Acquisition returns a pinned handle; subsequent actions do not continuously follow tab changes. Public syntax remains to be finalized after the connection proof.
-- Current-tab resolution is scoped to an explicitly identified browser/profile. When Chrome is not foreground, distinguish its last-focused browser window from the OS foreground window and report that source; missing or ambiguous window/profile evidence is unavailable, not the first listed tab.
-- For a request referring to attached invocation context, use A. An explicit request for the tab currently active resolves a new target. The response identifies the chosen target and observation time; missing identity is not resolved by guessing from URL/title or creating a duplicate page.
-- Initial pairing or site approval may require user interaction. The normal authorized read creates, navigates, activates or regroups no tab as a substitute.
-- Native AX remains useful for application UI. Browser DOM/ARIA locators and tab/document identity provide webpage control. Native background delivery and browser background delivery have separate acceptance evidence; AX is not inherently foreground-only.
 
 ### Identity, context and freshness
 

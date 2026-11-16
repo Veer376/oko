@@ -1,0 +1,132 @@
+# Oko harness: build plan
+
+November 16, 2026. Status: plan, nothing built. `Sources/` stays authoritative; update this file when a step lands or the plan changes.
+
+## Goal
+
+Replace Codex App Server with a small agent runtime written in Swift inside the app, so the wait before the first spoken word drops. Codex stays in the build and stays the default until step 8 says otherwise.
+
+The reason is one measurement reported by Aryaveer on 2026-11-16: calling the model directly, without Codex, cut the wait by 3.77 s (72%) across three prompts. That test is not in the repository, so step 0 repeats it under fair conditions before more is built on it.
+
+## Scope of the first version
+
+| In | Out, until a real need shows up |
+| --- | --- |
+| One chat and one work folder | Multiple chats, chat list, per-chat folders |
+| Streaming answers, Stop | Steering a running turn |
+| Screenshots as model input | Skills |
+| `execute_command`, sandboxed | `apply_patch` and other file tools |
+| Permission requests through the existing consent UI | MCP servers |
+| Ask-the-user tool | Compaction |
+| Existing computer-use tools | Model picker, rate-limit display |
+| Transcript saved to disk, reloaded at launch | Carrying over chats stored by Codex |
+
+**One chat needs a reset.** With compaction out, a single chat grows until requests get slow and then fail at the context limit. "New chat" therefore stays: it archives the transcript file and starts empty. This is the only chat management in the first version.
+
+## Where it plugs in
+
+Traced on 2026-11-16. Recheck before each step.
+
+- **Seam.** `CodexRunning` in [CodexAppServer.swift](../Sources/Agent/CodexAppServer.swift) is the Swift-facing protocol. `CodexAgentCoordinator` builds its worker through `makeWorker`. The harness is a second type conforming to `CodexRunning`, chosen there by a flag.
+- **Events.** The UI reads `CodexClientEvent`. Its `.item` case carries Codex-shaped JSON that `CodexTimelineProjection` turns into timeline rows. The harness emits the same shapes for messages and commands. This is a known debt against the "Keep Codex replaceable" rule; it is cheaper than changing every reader now.
+- **Tools.** Computer-use tools are already `CodexDynamicTool` values with a Swift `invoke` closure, so they become plain function tools without change.
+- **Consent.** `CodexClient` already takes `permissionRequest` and `questionRequest` closures that lead to Oko's own UI. The harness calls the same closures. `ResourcePermissionRequest` can only be built from a Codex payload today, so it needs a second initialiser that takes Oko types.
+- **Work folder.** `CodexRuntimeSettings.scratch` is already the default working directory and already writable in the permission profile. The harness reuses it. No new folder logic is needed.
+- **Environment.** `CodexRuntimeSettings.environment` already strips provider keys and sets `PATH` and `TMPDIR`. The command runner reuses that list.
+- **Sandbox.** `/usr/bin/sandbox-exec` is present on this Mac. `CodexRuntimeSettings` already computes which paths are read, write or denied; the same data drives the sandbox profile.
+
+New code goes in `Sources/Agent/Harness/`. Check `project.yml` picks the folder up.
+
+## Steps
+
+Each step ends in something that runs and is tested. Do not start a step before the one above it is done.
+
+### 0. Fair measurement and sign-in route
+
+- Rerun the comparison with the same model, reasoning effort, instructions and tool list on both sides, on a warm connection, for at least ten prompts. Record time to first text and time to finished turn.
+- Decide how the harness signs in. The route must be one Oko may ship to other people. Reusing the token Codex stored is acceptable for development only. See decision 19 in [DECISIONS.md](DECISIONS.md).
+- Pick the model and reasoning effort for the first version.
+
+**Done when** the numbers are saved under `evaluations/` and the sign-in route is written into DECISIONS.md. **Stop here** if the fair saving is under about one second; then the cause is prompt size or effort, and that can be fixed inside Codex.
+
+### 1. Model client
+
+- Streaming Responses API client over `URLSession`, with a parser for the event stream.
+- Typed events: text delta, reasoning item, function call, turn finished, error.
+- Sign-in sits behind a small protocol, so the route from step 0 can change without touching the loop.
+- Cancelling the Swift task cancels the request.
+
+**Done when** the parser passes on recorded streams (no network in tests), including a stream cut off halfway and an error response.
+
+### 2. Turn loop without tools
+
+- `OkoAgentRuntime: CodexRunning`, one actor that owns turn state: idle, streaming, running a tool, waiting on the user, finished.
+- Transcript held in memory. Instructions and the tool list stay byte-identical between requests and history only grows, so prompt caching holds.
+- Screenshot sent as image input.
+- Emits `CodexClientEvent` so the panel, timeline and speech work unchanged.
+- `stop()` cancels the stream and leaves the app ready for the next turn.
+- Flag in `makeWorker`, off by default.
+
+**Done when** a spoken question gets a spoken answer in the signed app with the flag on, Stop works mid-answer, and the existing suite passes with the flag off.
+
+### 3. Command runner and sandbox, with no model attached
+
+Built and tested alone, so the model never gets an unsandboxed shell.
+
+- Runs one command with `Process` in its own process group: stdin closed, timeout, output capped to head and tail, working directory set to the work folder.
+- Stop sends SIGTERM to the group, then SIGKILL.
+- Generates a sandbox profile per command: writes only to the work folder and granted folders, protected paths denied, network off unless granted.
+
+**Done when** tests show: a write inside the work folder succeeds; a write outside fails; a network call fails without a grant; a command that spawns children is fully killed on Stop; timeout and output cap hold.
+
+### 4. `execute_command` in the loop
+
+- Tool name, schema and description copied from Codex's source at the pinned version (0.157.0), read from the source and not from memory.
+- The loop runs function calls and sends results back. Every call gets a result before the next request, even if the result is "interrupted by user".
+- Commands appear in the timeline as they do today.
+- Instructions name the work folder and say there is no `apply_patch`.
+
+**Done when** a chosen subset of `evaluations/agent-lab/task-bank` that needs only shell access passes with the flag on.
+
+### 5. Permissions
+
+- A `request_permissions` function tool: the model asks for a folder or for network, Oko shows the existing consent UI, and the next command runs under the wider profile.
+- When a command fails because of the sandbox, the result says so and points the model at that tool.
+- `ResourcePermissionRequest` gets an initialiser that takes Oko types. "This chat" grants end at New chat.
+
+**Done when** a task that needs a folder outside the work folder asks once, proceeds after "allow", and continues politely after "not now"; a stale or cancelled request grants nothing.
+
+### 6. Ask tool and computer-use tools
+
+- Ask tool: a function tool that pauses the loop and resumes with the answer, through the existing `questionRequest` path.
+- Register the existing computer-use tools and honour `setComputerControlPolicy` and `revokeComputerControl`.
+
+**Done when** the ask flow and one computer-use task work end to end in the signed app.
+
+### 7. Saving, New chat and interruption
+
+- One append-only transcript file; reloaded at launch; `readHistory` served from it.
+- New chat archives the file and starts empty.
+- On load, any tool call without a result is closed as interrupted.
+- Walk Stop through each state: mid-answer, mid-command, waiting on consent, waiting on an answer. Each must leave the app usable.
+
+**Done when** quitting and relaunching mid-chat continues the chat, and the four Stop cases have tests.
+
+### 8. Compare and switch
+
+- Run the same task subset and the step 0 prompts on both runtimes. Compare pass rate, time to first text and time to finished turn.
+- Decide the default. If the harness wins, make it default and keep Codex behind the flag for one release.
+- Update [DECISIONS.md](DECISIONS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Rules while building
+
+- Codex behaviour must not change while the flag is off.
+- No step gives the model a command tool without the sandbox from step 3.
+- Sign-in, credential and permission changes need Aryaveer's specific go-ahead, per [AGENTS.md](../AGENTS.md).
+- Cross-component steps (2, 4, 5, 6, 7) run `scripts/test-integration.sh automated`.
+
+## Open questions
+
+1. Sign-in route Oko may ship (step 0).
+2. Model and reasoning effort (step 0).
+3. Whether timeline events keep Codex's item shapes for good, or get Oko-owned types once the harness is the default.

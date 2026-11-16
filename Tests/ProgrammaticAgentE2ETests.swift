@@ -238,15 +238,15 @@ final class ProgrammaticAgentE2ETests: XCTestCase {
         let agent = CodexAgentCoordinator(defaults: defaults, settings: settings,
             diagnostics: diagnostics, computerUseConfiguration: native, publish: { _ in })
 
-        let prefix = #"var p3App=await cua.getApp({pid:\#(initial.pid),windowId:\#(targetWindowID)});var p3State=await p3App.getAXState({emit:false,disableDiffing:true});"#
+        let prefix = #"var p3App=await cua.getApp({pid:\#(initial.pid),windowId:\#(targetWindowID)});var p3State=await p3App.getAXState({emit:false});"#
         let expectedText = "P3-FIXTURE-CONTROLLED-VALUE"
         let code: String
         switch scenario {
         case .clickA, .clickB, .stopFreshA, .stopInflightFreshA:
             let buttonName = scenario == .clickB ? "Count click B" : "Count click A"
-            code = prefix + #"var p3Row=p3State.split('\n').find(x=>x.includes('\#(buttonName)'));if(!p3Row)throw Error('Fixture button missing');var p3Button=Number(/\[(\d+)\]/.exec(p3Row)?.[1]);if(!Number.isSafeInteger(p3Button))throw Error('Invalid fixture AX index');await p3App.click(p3Button);nodeRepl.write('fixture click delivered');"#
+            code = prefix + #"var rows=p3State.elements.filter(e=>e.label==='\#(buttonName)'&&e.element_token);if(rows.length!==1)throw Error('Fixture button missing');var p3Button=rows[0].element_token;await p3App.click(p3Button);nodeRepl.write('fixture click delivered');"#
         case .setA:
-            code = prefix + #"var p3Row=p3State.split('\n').find(x=>x.includes('Fixture text A'));if(!p3Row)throw Error('Fixture A field missing');var p3Field=Number(/\[(\d+)\]/.exec(p3Row)?.[1]);if(!Number.isSafeInteger(p3Field))throw Error('Invalid fixture field AX index');await p3App.setValue(p3Field,'\#(expectedText)');nodeRepl.write('fixture value set');"#
+            code = prefix + #"var rows=p3State.elements.filter(e=>e.label==='Fixture text A'&&e.element_token);if(rows.length!==1)throw Error('Fixture A field missing');var p3Field=rows[0].element_token;await p3App.setValue(p3Field,'\#(expectedText)');nodeRepl.write('fixture value set');"#
         }
         let prompt = "P3 controlled test on the DISPOSABLE Native Fixture only. Call the companion Computer Use JS tool exactly once with this JavaScript (no other tools or app actions): " + code + " Reply with a short result."
         var stoppedBeforeDispatch: Bool?

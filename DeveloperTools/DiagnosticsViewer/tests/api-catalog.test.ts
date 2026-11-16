@@ -4,15 +4,13 @@ import { test } from 'node:test';
 import { apiCatalog, apiGroups } from '../src/api-catalog.ts';
 
 const facade = readFileSync(new URL('../../../ComputerUse/src/runtime/facade.ts', import.meta.url), 'utf8');
-const contract = readFileSync(new URL('../../../ComputerUse/src/native/contract.ts', import.meta.url), 'utf8');
-const provider = readFileSync(new URL('../../../ComputerUse/src/native/provider.ts', import.meta.url), 'utf8');
-const server = readFileSync(new URL('../../../ComputerUse/src/server.ts', import.meta.url), 'utf8');
+const reference = readFileSync(new URL('../../../ComputerUse/src/native/documentation.ts', import.meta.url), 'utf8');
+const mcp = readFileSync(new URL('../../../ComputerUse/src/mcp-tools.ts', import.meta.url), 'utf8');
 const methods = (source: string) => [...source.matchAll(/\basync\s+([A-Za-z]\w*)\s*\(/g)].map(match => match[1]);
 const ids = (prefix: string) => apiCatalog.filter(api => api.id.startsWith(prefix)).map(api => api.id.slice(prefix.length)).sort();
 
 test('catalog is unique, bounded, searchable metadata without embedded secrets', () => {
   assert.equal(new Set(apiCatalog.map(api => api.id)).size, apiCatalog.length);
-  assert.ok(apiCatalog.length > 30);
   for (const api of apiCatalog) {
     assert.ok(apiGroups.includes(api.group));
     for (const key of ['name', 'signature', 'summary', 'args', 'returns', 'example', 'caveat', 'source'] as const)
@@ -21,38 +19,14 @@ test('catalog is unique, bounded, searchable metadata without embedded secrets',
   }
 });
 
-test('all native low-level methods are documented, with none invented', () => {
-  const list = contract.match(/export const methodNames\s*=\s*\[([\s\S]*?)\]\s*as const/);
-  assert.ok(list, 'native method source declaration missing');
-  const nativeMethods = [...list[1].matchAll(/'([a-z_]+)'/g)].map(match => match[1]).sort();
-  assert.deepEqual(ids('cua.computer.'), nativeMethods);
-  assert.equal(ids('cua.computer.').some(name => name.startsWith('browser_')), false);
-  assert.match(facade, /for\(const method of \$\{JSON\.stringify\(/, 'runtime binds native contract methods');
-});
-
-test('all bound application methods are in API Explorer', () => {
-  const start = facade.indexOf('const bound=initialApp=>');
-  const end = facade.indexOf('const computer=', start);
-  assert.ok(start >= 0 && end > start);
-  const block = facade.slice(start, end);
-  assert.deepEqual(ids('app.'), methods(block).sort());
-});
-
-test('all top-level CUA functions and output helpers are documented', () => {
-  const start = facade.indexOf('const cua={computer:Object.freeze(computer),');
-  const end = facade.indexOf('cua.initialize=cua.getState;', start);
-  assert.ok(start >= 0 && end > start);
-  assert.deepEqual(ids('cua.').filter(name => !name.startsWith('computer.')),
-    [...methods(facade.slice(start, end)), 'initialize'].sort());
-  assert.equal(apiCatalog.some(api => api.id.startsWith('cua.browser.')), false);
-  assert.match(facade, /globalThis\.nodeRepl=Object\.freeze\(\{write,emitImage:/);
+test('catalog and bundled reference match the public facade, including the absence of raw native methods', () => {
+  const bound = facade.slice(facade.indexOf('const bound='), facade.indexOf('const cua='));
+  const top = facade.slice(facade.indexOf('const cua='), facade.indexOf('globalThis.cua='));
+  assert.deepEqual(ids('app.'), methods(bound).sort());
+  assert.deepEqual(ids('cua.'), methods(top).sort());
+  assert.deepEqual(ids('cua.computer.'), []);
+  for (const api of apiCatalog.filter(api => /^(app|cua)\./.test(api.id)))
+    assert.ok(reference.includes(api.id + '('), api.id + ' missing from shipped reference');
   assert.deepEqual(ids('nodeRepl.'), ['emitImage', 'write']);
-});
-
-test('native-only capability refusals are explicitly visible', () => {
-  assert.match(provider, /const unsupported = \['paste'\]/);
-  assert.match(provider, /unsupported_capability: drag capture binding is not mapped/);
-  assert.equal(apiCatalog.find(api => api.id === 'app.paste')?.status, 'refused');
-  assert.equal(apiCatalog.find(api => api.id === 'app.drag')?.status, 'refused');
-  assert.match(server, /nativeCapabilities/);
+  assert.deepEqual(ids('mcp.'), [...mcp.matchAll(/name: '([a-z_]+)'/g)].map(match => match[1]).sort());
 });

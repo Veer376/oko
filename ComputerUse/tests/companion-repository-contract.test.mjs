@@ -29,3 +29,36 @@ test('Companion diagnostics refer to the in-repository backend rather than the r
   assert.match(timeline, /BACKEND\s*=\s*ROOT\s*\/\s*['"]ComputerUse['"]/);
   assert.doesNotMatch(timeline, /ROOT\.parent \/ 'companion-computer-use'/);
 });
+
+test('the emitted package reference documents exactly the callable bound facade', async (t) => {
+  const { Runtime } = await import('../dist/runtime/runtime.js');
+  const runtime = new Runtime({
+    async call(method) {
+      assert.equal(method, 'get_app', 'reading the reference or binding must not capture');
+      return { handle: 'fixture', pid: 1, windowId: 2, title: 'Fixture', capabilities: {} };
+    },
+  });
+  t.after(() => runtime.close());
+  const result = await runtime.execute(
+    'const app=await cua.getApp("Fixture");await cua.rewriteDocumentation();nodeRepl.write(Object.keys(app).filter(k=>typeof app[k]==="function"));nodeRepl.write(Object.keys(cua).filter(k=>typeof cua[k]==="function"))',
+  );
+  assert.equal(result.isError, undefined);
+  const [reference, bound, global] = result.content.map((part) => part.text);
+  for (const [prefix, list] of [
+    ['app', bound],
+    ['cua', global],
+  ]) {
+    const signatures = [...reference.matchAll(new RegExp('^' + prefix + '\\.(\\w+)\\(', 'gm'))].map(
+      (m) => m[1],
+    );
+    assert.deepEqual([...new Set(signatures)].sort(), JSON.parse(list).sort());
+  }
+  const skill = await source('ComputerUse/skills/computer-use/SKILL.md');
+  for (const name of [
+    'getAXState',
+    'getScreenshot',
+    'getAXStateAndScreenshot',
+    'rewriteDocumentation',
+  ])
+    assert.ok(skill.includes(name + '()') && reference.includes(name + '('), name);
+});

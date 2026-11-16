@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 import { NoDispatchError } from '../dist/native/contract.js';
 
 const text = (result) =>
@@ -125,7 +125,7 @@ test('P5.3: worker fences same-turn native timers immediately on callback failur
   worker.send({
     kind: 'evaluate',
     execution: 1,
-    code: 'setTimeout(()=>{throw Error("boom")},0);setTimeout(()=>cua.computer.type_text({app:"handle:fixture",text:"NEVER"}),0);await new Promise(()=>{})',
+    code: 'setTimeout(()=>{throw Error("boom")},0);setTimeout(()=>cua.getApp("handle:fixture").then(app=>app.typeText("NEVER")),0);await new Promise(()=>{})',
     timeoutMs: 1000,
   });
   await new Promise((resolve) => setTimeout(resolve, 90));
@@ -245,7 +245,7 @@ test('P5.3: authorization loss after a completed native input retains its receip
     if (!authorized) throw Error('PRIVATE_AUTH_AFTER_DELIVERY');
   };
   const running = runtime.execute(
-    'await cua.computer.type_text({app:"handle:fixture",text:"SYNTHETIC"}); await new Promise(resolve=>setTimeout(resolve,150))',
+    'await cua.getApp("handle:fixture").then(app=>app.typeText("SYNTHETIC")); await new Promise(resolve=>setTimeout(resolve,150))',
     500,
     undefined,
     authorize,
@@ -290,7 +290,7 @@ test('P5: a caught uncertain native failure is still a failed tool with unknown 
     },
   });
   const result = await runtime.execute(
-    'try { await cua.computer.type_text({app:"fixture",text:"synthetic"}) } catch { nodeRepl.write("caught") }',
+    'try { await cua.getApp("fixture").then(app=>app.typeText("synthetic")) } catch { nodeRepl.write("caught") }',
     1000,
   );
   assert.deepEqual(calls, ['type_text']);
@@ -316,7 +316,7 @@ test('P5: a caught confirmed no-dispatch refusal can still be handled successful
     },
   });
   const result = await runtime.execute(
-    'try { await cua.computer.type_text({app:"fixture",text:"synthetic"}) } catch { nodeRepl.write("handled refusal") }',
+    'try { await cua.getApp("fixture").then(app=>app.typeText("synthetic")) } catch { nodeRepl.write("handled refusal") }',
     1000,
   );
   assert.deepEqual(calls, ['type_text']);
@@ -337,7 +337,7 @@ test('P5: missing mutation receipt is unknown even when provider resolves succes
     },
   });
   const result = await runtime.execute(
-    'try { await cua.computer.type_text({app:"fixture",text:"synthetic"}) } catch { nodeRepl.write("caught") }',
+    'try { await cua.getApp("fixture").then(app=>app.typeText("synthetic")) } catch { nodeRepl.write("caught") }',
     1000,
   );
   assert.deepEqual(methods, ['type_text']);
@@ -378,7 +378,7 @@ test('P5: an explicit dispatched provider failure is never downgraded to no-disp
     },
   });
   const result = await runtime.execute(
-    'await cua.computer.type_text({app:"fixture",text:"synthetic"})',
+    'await cua.getApp("fixture").then(app=>app.typeText("synthetic"))',
   );
   assert.equal(result.isError, true);
   assert.equal(result.structuredContent.outcome, 'failed');
@@ -438,7 +438,7 @@ test('P5: pending callbacks never dispatch native input in the next cell', async
     },
   });
   const first = await runtime.execute(
-    'globalThis.triggerOld=null;globalThis.oldTask=new Promise(r=>{triggerOld=r});oldTask.then(()=>cua.computer.type_text({app:"fixture",text:"never"}));nodeRepl.write("created")',
+    'globalThis.triggerOld=null;globalThis.oldTask=new Promise(r=>{triggerOld=r});oldTask.then(()=>cua.getApp("fixture").then(app=>app.typeText("never")));nodeRepl.write("created")',
     1000,
   );
   assert.equal(first.isError, true);
@@ -462,7 +462,7 @@ test('P5: pending callbacks do not erase an earlier confirmed native delivery', 
     },
   });
   const first = await runtime.execute(
-    'await cua.computer.type_text({app:"fixture",text:"synthetic"});globalThis.unresolved=new Promise(()=>{});nodeRepl.write("done")',
+    'await cua.getApp("fixture").then(app=>app.typeText("synthetic"));globalThis.unresolved=new Promise(()=>{});nodeRepl.write("done")',
     1000,
   );
   assert.deepEqual(calls, ['type_text']);

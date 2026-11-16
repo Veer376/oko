@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Runtime } from '../dist/runtime/runtime.js';
+import { Runtime } from './fixture-runtime.mjs';
 import { toolSchemas } from '../dist/native/contract.js';
 import { imageOutput } from '../dist/runtime/image-output.js';
 
@@ -68,7 +68,7 @@ test('P5 limits: an oversized native response cannot be transported into the wor
       return { text: 'x'.repeat(13 * 1024 * 1024) };
     },
   });
-  const result = await runtime.execute('await cua.computer.list_apps()', 1500);
+  const result = await runtime.execute('await cua.listApps({emit:false})', 1500);
   assert.equal(result.isError, true);
   assert.match(text(result), /response|limit|size/i);
 });
@@ -87,7 +87,7 @@ test('P5 limits: oversized native request never reaches the provider', async (t)
     },
   });
   const result = await runtime.execute(
-    'await cua.computer.type_text({app:"fixture",text:"x".repeat(2*1024*1024)})',
+    'await cua.getApp("fixture").then(app=>app.typeText("x".repeat(2*1024*1024)))',
     1000,
   );
   assert.equal(result.isError, true);
@@ -136,7 +136,7 @@ test('P5 limits: output overflow retains an earlier confirmed native dispatch', 
     },
   });
   const result = await runtime.execute(
-    'await cua.computer.type_text({app:"fixture",text:"test"});nodeRepl.write("x".repeat(200000))',
+    'await cua.getApp("fixture").then(app=>app.typeText("test"));nodeRepl.write("x".repeat(200000))',
     1000,
   );
   assert.deepEqual(calls, ['type_text']);
@@ -170,4 +170,36 @@ test('P5 limits: final serialized result cannot exceed the Swift IPC budget', as
   assert.match(text(result), /result exceeds output limit/i);
   assert.ok(JSON.stringify(result).length < 1024 * 1024);
   assert.equal((await runtime.execute('nodeRepl.write("recovered")')).isError, undefined);
+});
+
+test('P5 limits: accumulated native results stay bounded without erasing earlier delivery', async (t) => {
+  let count = 0;
+  const runtime = fixture(t, {
+    async call(method, args, context) {
+      assert.equal(method, 'type_text');
+      count++;
+      const result = {
+        effect: 'unverifiable',
+        route: 'accessibility',
+        summary: 'private'.repeat(200000),
+      };
+      context.recordNativeCall({
+        tool: method,
+        outcome: 'completed',
+        requestedDelivery: 'background',
+        result,
+      });
+      return result;
+    },
+  });
+  const result = await runtime.execute(
+    'var app=await cua.getApp("fixture");for(let i=0;i<8;i++)await app.typeText("x")',
+  );
+  assert.equal(count, 8);
+  assert.equal(result.isError, true);
+  assert.match(text(result), /output limit/);
+  assert.equal(result.structuredContent.error.delivery, 'dispatched');
+  assert.equal(result.structuredContent.nativeCalls.length, 0);
+  assert.equal(result.structuredContent.nativeCallsOmitted, 8);
+  assert.equal(text(await runtime.execute('nodeRepl.write(typeof app)')), 'undefined');
 });

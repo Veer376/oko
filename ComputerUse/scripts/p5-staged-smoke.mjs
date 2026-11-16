@@ -155,6 +155,7 @@ const native = new Promise((resolve) => {
 await run(
   {
     async call(method) {
+      if (method === 'get_app') return { handle: 'fixture', pid: 1, windowId: 2, capabilities: {} };
       summary.syntheticNativeCalls++;
       assert.equal(method, 'type_text');
       nativeStarted();
@@ -165,7 +166,7 @@ await run(
   async (engine) => {
     try {
       const running = engine.execute(
-        'setTimeout(()=>{throw Error("SECRET_PENDING")},30);await cua.computer.type_text({app:"handle:fixture",text:"SYNTHETIC"})',
+        'setTimeout(()=>{throw Error("SECRET_PENDING")},30);await (await cua.getApp("fixture")).typeText("SYNTHETIC")',
         700,
       );
       await entered;
@@ -179,7 +180,7 @@ await run(
       });
       assert.equal(text(failed).includes('SECRET_PENDING'), false);
       const blocked = await engine.execute(
-        'await cua.computer.type_text({app:"handle:fixture",text:"REPLAY"})',
+        'await (await cua.getApp("fixture")).typeText("REPLAY")',
         600,
       );
       assert.equal(blocked.isError, true);

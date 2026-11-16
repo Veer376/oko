@@ -1,0 +1,28 @@
+{
+  "source_run": "f0a9f29d-0661-4314-afcc-61e86c714671",
+  "scope": "Existing metadata only; evaluator startup excludes parent process, bootstrap and transport startup. No new desktop or performance experiment.",
+  "interactions": {
+    "d2779a63-69b6-492c-a6ee-6ff4f391e52b": {
+      "cold_worker_ms": [
+        36.378
+      ],
+      "cold_sequences": [
+        6
+      ],
+      "reused_count": 8,
+      "reused_worker_check_max_ms": 0.079,
+      "total_evaluator_startup_ms": 36.747
+    },
+    "199db9ec-9323-47c2-9afc-49f207f417bc": {
+      "cold_worker_ms": [
+        50.062
+      ],
+      "cold_sequences": [
+        116
+      ],
+      "reused_count": 12,
+      "reused_worker_check_max_ms": 0.061,
+      "total_evaluator_startup_ms": 50.425
+    }
+  }
+}

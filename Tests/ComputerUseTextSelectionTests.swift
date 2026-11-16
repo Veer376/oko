@@ -46,7 +46,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
                 .init(runID: run.id, threadID: "selection-fixture", turnID: run.id.uuidString))
         }
         func bind(_ run: ComputerUseRun) async throws {
-            _ = try await call(run, #"var editor = await cua.getApp({pid:\#(pid),windowId:\#(window)});var ax = await editor.getAXState({emit:false});var row = ax.split('\n').find(s=>s.includes('selection-editor'));if(!row)throw new Error('Missing selection fixture');var editorIndex=Number(row.match(/\[(\d+)\]/)[1]);"#)
+            _ = try await call(run, #"var editor = await cua.getApp({pid:\#(pid),windowId:\#(window)});var rows=(await editor.getAXState({emit:false})).elements.filter(e=>(e.identifier==='selection-editor'||e.label==='selection-editor') && e.element_token);if(rows.length!==1)throw Error('Missing selection fixture');var editorIndex=rows[0].element_token;"#)
         }
         let run = ComputerUseRun(id: UUID())
         do {
@@ -58,7 +58,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
             for trial in 0..<40 {
                 for kind in ["text", "cursor_before", "cursor_after"] {
                     let start = ContinuousClock.now
-                    _ = try await call(run, "await editor.selectText(editorIndex,'world',{selectionType:'\(kind)'});")
+                    _ = try await call(run, "await editor.selectText(editorIndex,'world',{selection_type:'\(kind)'});")
                     let elapsed = start.duration(to: .now)
                     if trial >= 10 { times.append(Double(elapsed.components.seconds) * 1_000 + Double(elapsed.components.attoseconds) / 1e15) }
                     let expected: CodexJSON = .object([

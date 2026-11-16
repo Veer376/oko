@@ -57,10 +57,8 @@ def make_workflow(scenario, baseline, sequence):
         label = ("Count click " if kind == "click" else "Fixture text ") + letter.upper()
         temp = "btn" if kind == "click" else "field"
         value = f"{temp}{letter.upper()}"
-        js.append(f"var ax{letter.upper()}=await {letter}.getAXState({{emit:false,disableDiffing:true}});")
-        # Index is extracted exclusively from the named fixture button/field.
-        js.append(f"var {value}=Number(/\\[(\\d+)\\].*{label}/.exec(ax{letter.upper()})?.[1]);")
-        js.append(f"if(!Number.isSafeInteger({value}))throw Error('Fixture control absent');")
+        js.append(f"var rows=(await {letter}.getAXState({{emit:false}})).elements.filter(e=>e.label==={json.dumps(label)}&&e.element_token);")
+        js.append(f"if(rows.length!==1)throw Error('Fixture control unavailable');var {value}=rows[0].element_token;")
         return letter, value
     def click(slot):
         letter, index = control(slot, "click")
@@ -85,7 +83,7 @@ def make_workflow(scenario, baseline, sequence):
     elif scenario == "select-a-substring":
         seed = f"P3 VERIFY TARGET {sequence:02d}"
         letter, field = edit(0, seed)
-        js.append(f"await {letter}.selectText({field},'TARGET',{{selectionType:'text'}});")
+        js.append(f"await {letter}.selectText({field},'TARGET',{{selection_type:'text'}});")
         expected["aSelection"] = [seed.index("TARGET"), len("TARGET")]
     elif scenario == "screenshot-a":
         letter = app(0)
@@ -93,9 +91,9 @@ def make_workflow(scenario, baseline, sequence):
         js.append("if(!(capture.length>1000&&capture[0]===137&&capture[1]===80&&capture[2]===78&&capture[3]===71))throw Error('Invalid fixture PNG capture');")
     elif scenario == "read-both":
         first, second = app(0), app(1)
-        js.append(f"var axA=await {first}.getAXState({{emit:false,disableDiffing:true}});")
-        js.append(f"var axB=await {second}.getAXState({{emit:false,disableDiffing:true}});")
-        js.append("if(!axA.includes('Count click A')||!axB.includes('Count click B'))throw Error('Missing fixture controls');")
+        js.append(f"var axA=(await {first}.getAXState({{emit:false}})).elements;")
+        js.append(f"var axB=(await {second}.getAXState({{emit:false}})).elements;")
+        js.append("if(!axA.some(e=>e.label==='Count click A')||!axB.some(e=>e.label==='Count click B'))throw Error('Missing fixture controls');")
     js.append("nodeRepl.write('verified fixture workflow execution');")
     script = "".join(js)
     prompt = ("P3 signed-app controlled workflow " + scenario + ". Operate ONLY the disposable "
@@ -121,25 +119,19 @@ def still_plausible(actual, before, expected):
     return True
 
 
-def recorded_native_methods(interaction, backend_directory, run_id):
+def recorded_native_steps(interaction, backend_directory, run_id):
     path = backend_directory / run_id / "events.jsonl"
     if not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
         return []
-    return [row.get("method") for line in path.read_text().splitlines() if line.strip()
+    return [(row.get("method"), row.get("imageReturned") is True) for line in path.read_text().splitlines() if line.strip()
             for row in (json.loads(line),)
             if row.get("interactionID", "").lower() == interaction.lower()
             and row.get("event") == "native_end" and row.get("outcome") == "completed"]
 
 
-def screenshot_native_receipt(methods):
-    """The facade implements getScreenshot through get_app_state twice here.
-
-The in-tool JS validates actual PNG signature bytes, and the independently
-joined backend records two completed `get_app_state` calls. The backend does
-not currently journal a distinct screenshot method or image-content field.
-This is an explicitly scoped evidence rule, not a fabricated receipt.
-    """
-    return methods.count("get_app_state") >= 2
+def screenshot_native_receipt(steps):
+    """Corroborate the in-cell PNG check with a completed observation returning bytes."""
+    return ("get_app_state", True) in steps
 
 
 def run():
@@ -150,7 +142,7 @@ def run():
     parser.add_argument("--app", type=Path, default=Path("/Applications/Oko.app"))
     parser.add_argument("--campaign-id", required=True)
     parser.add_argument("--resume-after-audited-screenshot", action="store_true",
-                        help="Resume only trial 12 after proving trial 11's completed screenshot used the shared native get_app_state API; never replay trial 11")
+                        help="Resume only trial 12 after proving trial 11's completed observation returned an image; never replay trial 11")
     args = parser.parse_args()
     if common.os.environ.get("COMPANION_P3_SIGNED_GUI_E2E") != "1":
         parser.error("Live GUI actions require explicit COMPANION_P3_SIGNED_GUI_E2E=1")
@@ -203,14 +195,15 @@ def run():
         assert screenshot["diagnostics"]["complete"] is True
         runs = screenshot["diagnostics"].get("runs", [])
         assert len(runs) == 1
-        native_methods = recorded_native_methods(screenshot["interactionID"], backend_root, runs[0])
+        steps = recorded_native_steps(screenshot["interactionID"], backend_root, runs[0])
+        native_methods = [method for method, _ in steps]
         assert screenshot["completedNativeMethodCount"] == len(native_methods)
-        assert screenshot_native_receipt(native_methods)
+        assert screenshot_native_receipt(steps)
         assert screenshot["expected"] == {k: screenshot["observed"][k] for k in screenshot["expected"]}
         assert state_view(initial) == screenshot["observed"], "Fixture changed since screenshot; unsafe resume"
         common.write_once(output / "trial-011/screenshot-audit.json", dict(
             verdict="passed_after_audit", originalVerdict=screenshot["verdict"],
-            proof="Strict in-tool PNG signature assertion plus two completed get_app_state native calls; see ComputerUse/src/runtime/facade.ts getScreenshot",
+            proof="In-tool PNG signature check plus a completed observation with imageReturned=true",
             interactionID=screenshot["interactionID"], nativeMethods=native_methods,
             evidenceCaptureComplete=True))
         start_at = 12
@@ -270,7 +263,8 @@ def run():
             if interaction:
                 report["diagnostics"] = common.capture_trace(interaction, folder, backend_root)
                 runs = report["diagnostics"].get("runs", [])
-                methods = recorded_native_methods(interaction, backend_root, runs[0]) if len(runs)==1 else []
+                steps = recorded_native_steps(interaction, backend_root, runs[0]) if len(runs)==1 else []
+                methods = [method for method, _ in steps]
                 report["completedNativeMethodCount"] = len(methods)
                 report["nativeMethods"] = sorted(set(methods))
                 if (result == "passed" and
@@ -278,7 +272,7 @@ def run():
                      not report["diagnostics"].get("linkedToolCalls") or
                      not methods)):
                     report["verdict"] = "effect_passed_but_trace_or_native_receipt_incomplete"
-                if scenario == "screenshot-a" and result == "passed" and not screenshot_native_receipt(methods):
+                if scenario == "screenshot-a" and result == "passed" and not screenshot_native_receipt(steps):
                     report["verdict"] = "screenshot_receipt_missing"
             else:
                 report["diagnostics"] = dict(complete=False, reason="no_unique_app_interaction")
