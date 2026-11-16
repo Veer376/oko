@@ -1,0 +1,252 @@
+import Foundation
+
+/// AsyncThrowingStream can return nil when its consumer is cancelled. Keep cancellation
+/// distinct from a successful end of stream, including between calls to next().
+struct ModelStream: AsyncSequence, Sendable {
+    struct AsyncIterator: AsyncIteratorProtocol {
+        fileprivate var base: AsyncThrowingStream<ModelEvent, Error>.Iterator
+        fileprivate let cancel: @Sendable () -> Void
+
+        mutating func next() async throws -> ModelEvent? {
+            do {
+                try Task.checkCancellation()
+                let event = try await base.next()
+                try Task.checkCancellation()
+                return event
+            } catch {
+                guard Task.isCancelled else { throw error }
+                cancel()
+                throw CancellationError()
+            }
+        }
+    }
+
+    fileprivate let stream: AsyncThrowingStream<ModelEvent, Error>
+    let cancel: @Sendable () -> Void
+
+    func makeAsyncIterator() -> AsyncIterator { .init(base: stream.makeAsyncIterator(), cancel: cancel) }
+}
+
+struct ModelClient: Sendable {
+    // Allow quiet reasoning between SSE frames, but bound a stalled connection.
+    static let streamIdleTimeout: TimeInterval = 60
+
+    struct ResponseHeaders: Sendable {
+        let uptime: TimeInterval
+        let approachingRateLimit: Bool
+    }
+
+    private let authorizer: any ModelAuthorizing
+    private let transport: ModelTransport
+
+    init(authorizer: any ModelAuthorizing, configuration: URLSessionConfiguration = .ephemeral) {
+        self.authorizer = authorizer
+        let configuration = configuration.copy() as! URLSessionConfiguration
+        configuration.timeoutIntervalForRequest = Self.streamIdleTimeout
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.urlCredentialStorage = nil
+        configuration.httpShouldSetCookies = false
+        transport = ModelTransport(configuration: configuration)
+    }
+
+    func stream(_ request: ModelRequest, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
+                record: (@Sendable (CodexJSON) -> Void)? = nil) throws -> ModelStream {
+        stream(body: try request.encoded(), onHeaders: onHeaders, record: record)
+    }
+
+    /// Use the same transport for replay without re-encoding the original request.
+    func stream(body: Data, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
+                record: (@Sendable (CodexJSON) -> Void)? = nil) -> ModelStream {
+        let pair = AsyncThrowingStream<ModelEvent, Error>.makeStream()
+        let worker = Task {
+            do {
+                try Task.checkCancellation()
+                let authorization = try await authorizer.authorization()
+                try Task.checkCancellation()
+                try await receive(body, authorization: authorization, onHeaders: onHeaders, record: record,
+                                  continuation: pair.continuation)
+                pair.continuation.finish()
+            } catch {
+                if Task.isCancelled || error is CancellationError {
+                    pair.continuation.finish(throwing: CancellationError())
+                } else {
+                    // Do not forward arbitrary errors: URLSession errors can carry a request URL.
+                    pair.continuation.finish(throwing: (error as? ModelError) ?? .transport(code: (error as NSError).code))
+                }
+            }
+        }
+        pair.continuation.onTermination = { if case .cancelled = $0 { worker.cancel() } }
+        return .init(stream: pair.stream, cancel: { worker.cancel() })
+    }
+
+    private func receive(_ body: Data, authorization: ModelAuthorization,
+                         onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (CodexJSON) -> Void)?,
+                         continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation) async throws {
+        var request = URLRequest(url: authorization.endpoint)
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+        for (key, value) in authorization.headers { request.setValue(value, forHTTPHeaderField: key) }
+        let (chunks, task) = transport.start(request)
+        var drained = false
+        defer { if !drained { task.cancel() } }
+        var http: HTTPURLResponse?, details = Data()
+        let errorBodyLimit = 32 * 1024
+        var parser = ModelStreamParser()
+        do {
+            for try await chunk in chunks {
+                try Task.checkCancellation()
+                switch chunk {
+                case .headers(let response, let uptime):
+                    guard http == nil else { throw ModelError.invalidResponse }
+                    http = response
+                    onHeaders?(.init(uptime: uptime, approachingRateLimit: Self.nearLimit(response)))
+                    if response.statusCode == 401 { throw ModelError.signInExpired }
+                case .body(let data):
+                    guard let http else { throw ModelError.invalidResponse }
+                    if !(200..<300).contains(http.statusCode) {
+                        details.append(contentsOf: data.prefix(errorBodyLimit - details.count))
+                        if details.count == errorBodyLimit { throw Self.httpError(http, details: details, authorization: authorization) }
+                        continue
+                    }
+                    guard !parser.finished else { continue }
+                    for byte in data {
+                        guard let event = try parser.append(byte, record: record) else { continue }
+                        if case .terminated = continuation.yield(event) { throw CancellationError() }
+                        if case .finished = event {
+                            // Finish promptly, then drain the HTTP body so the connection is reusable.
+                            continuation.finish()
+                            break
+                        }
+                    }
+                }
+            }
+            drained = true
+            try Task.checkCancellation()
+            guard let http else { throw ModelError.invalidResponse }
+            if !(200..<300).contains(http.statusCode) { throw Self.httpError(http, details: details, authorization: authorization) }
+            try parser.end()
+        } catch ModelError.failed(let code, let message) {
+            throw ModelError.failed(code: authorization.redact(code), message: authorization.redact(message))
+        } catch ModelError.incomplete(let reason) {
+            throw ModelError.incomplete(reason: authorization.redact(reason))
+        } catch let error as URLError where error.code == .networkConnectionLost && http.map({ (200..<300).contains($0.statusCode) }) == true {
+            throw ModelError.streamEndedEarly
+        }
+    }
+
+    private static func httpError(_ response: HTTPURLResponse, details: Data, authorization: ModelAuthorization) -> ModelError {
+        let body = (try? JSONDecoder().decode(CodexJSON.self, from: details)) ?? .null
+        let error = body["error"]
+        if response.statusCode == 429 {
+            let now = Date()
+            let retry = response.value(forHTTPHeaderField: "Retry-After").flatMap { retryAfter($0, now: now) }
+            let reset = ["resets_at", "reset_at"].lazy.compactMap { (error[$0].modelInteger ?? body[$0].modelInteger) }.first
+            let delay = ["resets_in_seconds", "retry_after"].lazy.compactMap { error[$0].modelInteger ?? body[$0].modelInteger }.first
+            let headerReset = ["requests", "tokens"].compactMap { bucket -> TimeInterval? in
+                let remaining = response.value(forHTTPHeaderField: "x-ratelimit-remaining-\(bucket)")
+                guard remaining == nil || remaining == "0",
+                      let raw = response.value(forHTTPHeaderField: "x-ratelimit-reset-\(bucket)") else { return nil }
+                return resetDelay(raw)
+            }.max()
+            return .rateLimited(retryAt: retry ?? reset.map { Date(timeIntervalSince1970: Double($0)) }
+                                ?? (delay.map(Double.init) ?? headerReset).map { now.addingTimeInterval($0) })
+        }
+        let message = error["message"].string ?? body["message"].string ?? body["detail"].string ?? body.string
+        let plainText = response.mimeType == "text/plain" && !details.isEmpty ? String(decoding: details, as: UTF8.self) : nil
+        return .http(status: response.statusCode, message: authorization.redact(message ?? plainText))
+    }
+
+    private static func retryAfter(_ value: String, now: Date) -> Date? {
+        if let delay = Int(value.trimmingCharacters(in: .whitespaces)), delay >= 0 { return now.addingTimeInterval(Double(delay)) }
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.timeZone = TimeZone(secondsFromGMT: 0)
+        format.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        return format.date(from: value)
+    }
+
+    private static func resetDelay(_ value: String) -> TimeInterval? {
+        if let seconds = Double(value), seconds.isFinite, seconds >= 0 { return seconds }
+        var remaining = value[...], total = 0.0
+        let units: [(String, Double)] = [("ms", 0.001), ("s", 1), ("m", 60), ("h", 3600), ("d", 86400)]
+        while !remaining.isEmpty {
+            let number = remaining.prefix { $0.isASCII && ($0.isNumber || $0 == ".") }
+            guard let amount = Double(number), amount.isFinite else { return nil }
+            remaining = remaining.dropFirst(number.count)
+            guard let (unit, multiplier) = units.first(where: { remaining.hasPrefix($0.0) }) else { return nil }
+            remaining = remaining.dropFirst(unit.count)
+            total += amount * multiplier
+        }
+        return !value.isEmpty && total.isFinite ? total : nil
+    }
+
+    private static func nearLimit(_ response: HTTPURLResponse) -> Bool {
+        for window in ["primary", "secondary"] {
+            if let value = response.value(forHTTPHeaderField: "x-codex-\(window)-used-percent"),
+               let percent = Double(value), percent >= 90 { return true }
+        }
+        return false
+    }
+}
+
+/// Keep the delegate and connection pool alive for every request of one client.
+private final class ModelTransport: Sendable {
+    enum Chunk: Sendable { case headers(HTTPURLResponse, TimeInterval), body(Data) }
+    typealias Chunks = AsyncThrowingStream<Chunk, Error>
+
+    private let delegate = Delegate()
+    private let session: URLSession
+
+    init(configuration: URLSessionConfiguration) {
+        session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
+    }
+
+    deinit { session.invalidateAndCancel() }
+
+    func start(_ request: URLRequest) -> (Chunks, URLSessionDataTask) {
+        let pair = Chunks.makeStream()
+        let task = session.dataTask(with: request)
+        delegate.register(task, continuation: pair.continuation)
+        pair.continuation.onTermination = { if case .cancelled = $0 { task.cancel() } }
+        task.resume()
+        return (pair.stream, task)
+    }
+
+    // URLSession serializes delegate callbacks; the submitting Swift task can also
+    // register an entry, so protect ownership of the continuation table separately.
+    private final class Delegate: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+        private let lock = NSLock()
+        private var pending: [Int: Chunks.Continuation] = [:]
+
+        func register(_ task: URLSessionTask, continuation: Chunks.Continuation) {
+            lock.withLock { pending[task.taskIdentifier] = continuation }
+        }
+
+        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                        completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void) {
+            guard let http = response as? HTTPURLResponse else {
+                lock.withLock { pending[dataTask.taskIdentifier] }?.finish(throwing: ModelError.invalidResponse)
+                completionHandler(.cancel)
+                return
+            }
+            lock.withLock { pending[dataTask.taskIdentifier] }?.yield(.headers(http, ProcessInfo.processInfo.systemUptime))
+            completionHandler(.allow)
+        }
+
+        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            lock.withLock { pending[dataTask.taskIdentifier] }?.yield(.body(data))
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+            lock.withLock { pending.removeValue(forKey: task.taskIdentifier) }?.finish(throwing: error)
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
+    }
+}

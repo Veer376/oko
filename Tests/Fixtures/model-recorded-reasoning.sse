@@ -1,0 +1,14 @@
+data: {"response":{"id":"resp_04e47e27c2bc11b3016afb196489e487d0a323410749fde52f","output":[],"status":"in_progress","text":{},"usage":null},"sequence_number":0,"type":"response.created"}
+
+data: {"item":{"content":[],"encrypted_content":"fixture-opaque","id":"rs_04e47e27c2bc11b3016afb1967745487d0accd1cbb82f3f8d7","summary":[],"type":"reasoning"},"output_index":0,"sequence_number":2,"type":"response.output_item.added"}
+
+data: {"item":{"content":[],"encrypted_content":"fixture-opaque","id":"rs_04e47e27c2bc11b3016afb1967745487d0accd1cbb82f3f8d7","summary":[],"type":"reasoning"},"output_index":0,"sequence_number":3,"type":"response.output_item.done"}
+
+data: {"item":{"content":[],"id":"msg_04e47e27c2bc11b3016afb19678b5487d080cc796f1f4dc139","phase":"final_answer","role":"assistant","status":"in_progress","type":"message"},"output_index":1,"sequence_number":4,"type":"response.output_item.added"}
+
+data: {"content_index":0,"delta":"157","item_id":"msg_04e47e27c2bc11b3016afb19678b5487d080cc796f1f4dc139","output_index":1,"sequence_number":6,"type":"response.output_text.delta"}
+
+data: {"item":{"content":[{"text":"157","type":"output_text"}],"id":"msg_04e47e27c2bc11b3016afb19678b5487d080cc796f1f4dc139","phase":"final_answer","role":"assistant","status":"completed","type":"message"},"output_index":1,"sequence_number":10,"type":"response.output_item.done"}
+
+data: {"response":{"id":"resp_04e47e27c2bc11b3016afb196489e487d0a323410749fde52f","output":[{"content":[],"encrypted_content":"fixture-opaque","id":"rs_04e47e27c2bc11b3016afb1967745487d0accd1cbb82f3f8d7","summary":[],"type":"reasoning"},{"content":[{"text":"157","type":"output_text"}],"id":"msg_04e47e27c2bc11b3016afb19678b5487d080cc796f1f4dc139","phase":"final_answer","role":"assistant","status":"completed","type":"message"}],"status":"completed","text":{},"usage":{"input_tokens":887,"input_tokens_details":{"cached_tokens":0},"output_tokens":138,"output_tokens_details":{"reasoning_tokens":131}}},"sequence_number":11,"type":"response.completed"}
+

@@ -1,0 +1,20 @@
+data: {"response":{"id":"resp_0e14803f95d8b61f016afb1968432087d0b88099f0e6d6bb23","output":[],"status":"in_progress","text":{},"usage":null},"sequence_number":0,"type":"response.created"}
+
+data: {"item":{"arguments":"","call_id":"call_3894302b9ed14d98a27d74da722d9a20","id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","name":"benchmark_accept_word","status":"in_progress","type":"function_call"},"output_index":0,"sequence_number":2,"type":"response.output_item.added"}
+
+data: {"delta":"{\"","item_id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","output_index":0,"sequence_number":3,"type":"response.function_call_arguments.delta"}
+
+data: {"delta":"word","item_id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","output_index":0,"sequence_number":4,"type":"response.function_call_arguments.delta"}
+
+data: {"delta":"\":\"","item_id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","output_index":0,"sequence_number":5,"type":"response.function_call_arguments.delta"}
+
+data: {"delta":"sky","item_id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","output_index":0,"sequence_number":6,"type":"response.function_call_arguments.delta"}
+
+data: {"delta":"\"}","item_id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","output_index":0,"sequence_number":7,"type":"response.function_call_arguments.delta"}
+
+data: {"arguments":"{\"word\":\"sky\"}","item_id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","output_index":0,"sequence_number":8,"type":"response.function_call_arguments.done"}
+
+data: {"item":{"arguments":"{\"word\":\"sky\"}","call_id":"call_3894302b9ed14d98a27d74da722d9a20","id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","name":"benchmark_accept_word","status":"completed","type":"function_call"},"output_index":0,"sequence_number":9,"type":"response.output_item.done"}
+
+data: {"response":{"id":"resp_0e14803f95d8b61f016afb1968432087d0b88099f0e6d6bb23","output":[{"arguments":"{\"word\":\"sky\"}","call_id":"call_3894302b9ed14d98a27d74da722d9a20","id":"fc_0e14803f95d8b61f016afb19692f7087d0ba502a1f2ccd06ca","name":"benchmark_accept_word","status":"completed","type":"function_call"}],"status":"completed","text":{},"usage":{"input_tokens":973,"input_tokens_details":{"cached_tokens":0},"output_tokens":20,"output_tokens_details":{"reasoning_tokens":0}}},"sequence_number":11,"type":"response.completed"}
+

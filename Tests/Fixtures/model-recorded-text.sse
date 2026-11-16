@@ -1,0 +1,12 @@
+data: {"response":{"id":"resp_037fc843f668e3be016afb1962012087d08bb52bd75aada0a1","output":[],"status":"in_progress","text":{},"usage":null},"sequence_number":0,"type":"response.created"}
+
+data: {"item":{"content":[],"id":"msg_037fc843f668e3be016afb1962b16c87d09de8a25c643e8bf2","phase":"final_answer","role":"assistant","status":"in_progress","type":"message"},"output_index":0,"sequence_number":2,"type":"response.output_item.added"}
+
+data: {"content_index":0,"delta":"Sky","item_id":"msg_037fc843f668e3be016afb1962b16c87d09de8a25c643e8bf2","output_index":0,"sequence_number":4,"type":"response.output_text.delta"}
+
+data: {"content_index":0,"delta":".","item_id":"msg_037fc843f668e3be016afb1962b16c87d09de8a25c643e8bf2","output_index":0,"sequence_number":5,"type":"response.output_text.delta"}
+
+data: {"item":{"content":[{"text":"Sky.","type":"output_text"}],"id":"msg_037fc843f668e3be016afb1962b16c87d09de8a25c643e8bf2","phase":"final_answer","role":"assistant","status":"completed","type":"message"},"output_index":0,"sequence_number":9,"type":"response.output_item.done"}
+
+data: {"response":{"id":"resp_037fc843f668e3be016afb1962012087d08bb52bd75aada0a1","output":[{"content":[{"text":"Sky.","type":"output_text"}],"id":"msg_037fc843f668e3be016afb1962b16c87d09de8a25c643e8bf2","phase":"final_answer","role":"assistant","status":"completed","type":"message"}],"status":"completed","text":{},"usage":{"input_tokens":854,"input_tokens_details":{"cached_tokens":0},"output_tokens":6,"output_tokens_details":{"reasoning_tokens":0}}},"sequence_number":10,"type":"response.completed"}
+
