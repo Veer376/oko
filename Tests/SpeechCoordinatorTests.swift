@@ -4,6 +4,39 @@ import XCTest
 
 @MainActor
 final class SpeechCoordinatorTests: XCTestCase {
+    func testHarnessVoiceUsesStreamedSpeechAndStopAllowsTheNextAnswer() async throws {
+        let setup = setupSpeech(), voice = ShortcutStopVoice()
+        let first = ModelStreamParserTests.sse(
+            #"{"type":"response.output_item.done","item":{"type":"reasoning","id":"r","summary":[{"type":"summary_text","text":"Private to the speech path."}]}}"#,
+            #"{"type":"response.output_item.done","item":{"type":"message","role":"assistant","phase":"commentary","id":"p","content":[{"type":"output_text","text":"Checking."}]}}"#,
+            #"{"type":"response.output_item.added","item":{"type":"message","role":"assistant","phase":"final_answer","id":"a"}}"#,
+            #"{"type":"response.output_text.delta","item_id":"a","delta":"The answer is beginning.\n\n```oko insert_here\nnever insert or speak this\n```\n"}"#)
+        let runtime = try HarnessTestModel.runtime([.init(body: first, keepOpen: true), .init(body: HarnessTestModel.recording("text"))])
+        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, harness: runtime, publish: { _ in })
+        let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent,
+                                 speech: setup.speech, setup: .completedFixture())
+        app.attachWindowContext = false
+        func speak(_ text: String) throws {
+            app.keyDown(); let recording = try XCTUnwrap(voice.recordingID)
+            app.keyUp(); deliverFinalTranscript(text, recordingID: recording, to: app)
+        }
+        try speak("One question")
+        await wait { agent.display.answer.contains("beginning") && setup.provider.sessions.first?.messages.isEmpty == false }
+        XCTAssertTrue(agent.display.phase.isRunning)
+        XCTAssertEqual(agent.display.answer.trimmingCharacters(in: .whitespacesAndNewlines), "The answer is beginning.")
+        XCTAssertEqual(agent.timeline.items.filter { $0.kind == .commentary }.map(\.text), ["Private to the speech path.", "Checking."])
+        let firstSession = try XCTUnwrap(setup.provider.sessions.first)
+        XCTAssertTrue(firstSession.messages.map(\.text).contains("Checking."))
+        XCTAssertFalse(firstSession.messages.contains { $0.text.contains("Private") || $0.text.contains("insert") })
+        app.stopAnswer()
+        await wait { agent.display.phase == .interrupted && firstSession.cancelled }
+        try speak("Another question")
+        await wait { agent.display.phase == .completed && setup.provider.sessions.last?.finishCount == 1 }
+        XCTAssertEqual(agent.display.answer, "Sky.")
+        XCTAssertEqual(setup.provider.sessions.last?.messages.map(\.text), ["Sky."])
+        setup.speech.cancel(); await agent.shutdown()
+    }
+
     func testPlaybackGainIsFrozenBeforeFirstAudioAndRefreshedForNextTurn() async {
         let setup = setupSpeech()
         setup.provider.playbackGain = 1.70

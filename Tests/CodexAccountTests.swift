@@ -3,6 +3,45 @@ import XCTest
 
 final class CodexAccountTests: XCTestCase {
     @MainActor
+    func testHarnessLoginWaitsForVerifiedCompletionAndShowsCatalogFailureWithoutLosingAccount() async {
+        let registrations: [ChatGPTAccountSummary.Registration] = [.init(id: "fixture-account", label: "Fixture · Account 1")]
+        var summary = ChatGPTAccountSummary(accounts: registrations, activeID: "fixture-account", email: "fixture@example.invalid",
+            signedIn: true, permitsInference: true, signingIn: false, model: nil, message: nil)
+        var selected: String?, completed = 0, cancelled = 0
+        let store = CodexAccountStore(read: { .init(harness: summary) },
+            login: { XCTFail("Native login invoked"); throw CancellationError() },
+            logout: { XCTFail("Switch must not erase the old registration") }, isHarness: true,
+            loginRegistration: { id, adding in
+                selected = id; XCTAssertFalse(adding)
+                summary = .init(accounts: registrations, activeID: "fixture-account", email: "fixture@example.invalid",
+                    signedIn: true, permitsInference: true, signingIn: true, model: nil, message: nil)
+                return URL(string: "https://auth.openai.com/api/accounts/authorize")!
+            }, cancelLogin: { cancelled += 1 }, openLoginURL: { _ in true })
+        store.onLoginComplete = { completed += 1 }
+        store.signIn(registrationID: "fixture-account")
+        for _ in 0..<1000 where store.isChangingAccount { await Task.yield() }
+        XCTAssertEqual(selected, "fixture-account")
+        store.refresh()
+        for _ in 0..<1000 where store.isRefreshing { await Task.yield() }
+        XCTAssertTrue(store.isAwaitingLogin); XCTAssertNotEqual(store.identityState, .connected)
+        XCTAssertEqual(completed, 0)
+        summary = .init(accounts: registrations, activeID: "fixture-account", email: "fixture@example.invalid",
+            signedIn: true, permitsInference: true, signingIn: false, model: nil, message: nil, issue: "Catalog temporarily unavailable")
+        store.refresh()
+        for _ in 0..<1000 where store.isRefreshing { await Task.yield() }
+        XCTAssertFalse(store.isAwaitingLogin)
+        XCTAssertEqual(store.identityState, .failed("Catalog temporarily unavailable"))
+        XCTAssertEqual(store.snapshot?.harness?.accounts, registrations)
+        XCTAssertEqual(completed, 1)
+        store.signIn(registrationID: "fixture-account")
+        for _ in 0..<1000 where store.isChangingAccount { await Task.yield() }
+        store.cancelSignIn()
+        for _ in 0..<1000 where store.isChangingAccount || store.isRefreshing { await Task.yield() }
+        XCTAssertEqual(cancelled, 1); XCTAssertFalse(store.isAwaitingLogin)
+        store.shutdown()
+    }
+
+    @MainActor
     func testDedicatedAccountReaderUsesAnIndependentMetadataProcess() async throws {
         let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("Fixtures/codex_app_server.py")

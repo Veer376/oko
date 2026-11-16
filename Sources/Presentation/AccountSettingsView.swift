@@ -1,11 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// Shows the ChatGPT account used by the app's isolated Codex runtime.
+/// Shows the account owned by the selected runtime.
 struct AccountSettingsView: View {
     @ObservedObject var account: CodexAccountStore
     @State private var page: Page = .overview
     @State private var confirmation: Confirmation?
+    @AppStorage("Harness.planUsageNoticeAcknowledged") private var planNoticeAcknowledged = false
+    @State private var showingPlanNotice = false
 
     private enum Page { case overview, codex }
     init(account: CodexAccountStore, showCodexDetails: Bool = false) {
@@ -23,19 +25,28 @@ struct AccountSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            switch page {
-            case .overview: overview
-            case .codex: codexDetails
+            if account.isHarness { harnessAccount }
+            else {
+                switch page {
+                case .overview: overview
+                case .codex: codexDetails
+                }
             }
         }
         .foregroundStyle(ink)
         .tint(Color(nsColor: SidePanelTokens.controlTint))
         .frame(maxWidth: 560, alignment: .leading)
-        .onAppear { account.refresh() }
+        .onAppear { account.refresh(); checkPlanNotice() }
+        .onChange(of: account.identityState) { _, _ in checkPlanNotice() }
+        .alert("You're using your ChatGPT plan", isPresented: $showingPlanNotice) {
+            Button("Got it") { planNoticeAcknowledged = true }
+        } message: {
+            Text("Eligible AI requests in Oko use your ChatGPT plan. You can manage usage and app limits in ChatGPT Settings.")
+        }
         .onReceive(NotificationCenter.default.publisher(for: .codexAccountChanged)) { _ in account.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in account.refresh() }
         .confirmationDialog(
-            confirmation == .switchAccount ? "Switch Codex account?" : "Sign out of Codex?",
+            confirmation == .switchAccount ? "Switch Codex account?" : account.isHarness ? "Sign out of ChatGPT in Oko?" : "Sign out of Codex?",
             isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }),
             titleVisibility: .visible
         ) {
@@ -46,7 +57,76 @@ struct AccountSettingsView: View {
             }
             Button("Cancel", role: .cancel) { confirmation = nil }
         } message: {
-            Text("Only \(AppBrand.displayName)'s isolated Codex connection changes. Your normal Codex CLI remains signed in. Finish active work before switching.")
+            if account.isHarness { Text("This stops the current answer and signs out of Oko's ChatGPT connection.") }
+            else { Text("Only \(AppBrand.displayName)'s isolated Codex connection changes. Your normal Codex CLI remains signed in. Finish active work before switching.") }
+        }
+    }
+
+    private func checkPlanNotice() {
+        if account.isHarness, account.identityState == .connected, !planNoticeAcknowledged { showingPlanNotice = true }
+    }
+
+    private var harnessAccount: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            pane {
+                HStack(spacing: 11) {
+                    avatar("person.crop.circle", tint: ink)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("ChatGPT").fontWeight(.semibold)
+                        Text(account.snapshot?.harness?.permitsInference == true ? "Using ChatGPT plan" : "Use your ChatGPT plan in Oko")
+                            .font(.system(size: 11)).foregroundStyle(secondary)
+                    }
+                    Spacer()
+                    statusLabel
+                }
+                if let summary = account.snapshot?.harness {
+                    if let active = summary.accounts.first(where: { $0.id == summary.activeID }) {
+                        detailRow("Account", active.label)
+                    }
+                    if let model = summary.model { detailRow("Model", model.name) }
+                    if summary.signedIn && !summary.permitsInference {
+                        description("ChatGPT plan usage is disabled. Continue with ChatGPT to enable it.")
+                    }
+                }
+                if account.isChangingAccount {
+                    ProgressView("Updating connection…").controlSize(.small)
+                } else if account.isAwaitingLogin {
+                    description("Finish signing in to ChatGPT in your browser, then return to Oko.")
+                    Button("Cancel sign-in") { account.cancelSignIn() }
+                        .buttonStyle(AccountActionStyle(primary: false))
+                } else {
+                    HStack(spacing: 10) {
+                        if account.identityState != .connected && account.snapshot?.harness?.issue == nil {
+                            Button("Continue with ChatGPT") { account.signIn() }
+                                .buttonStyle(AccountActionStyle(primary: true))
+                        }
+                        if let summary = account.snapshot?.harness, !summary.accounts.isEmpty {
+                            Menu("Choose account") {
+                                ForEach(summary.accounts) { registration in
+                                    Button(registration.label) { account.signIn(registrationID: registration.id) }
+                                }
+                                Divider()
+                                Button("Add ChatGPT account or workspace") { account.signIn(adding: true) }
+                            }
+                            .menuStyle(.borderlessButton).fixedSize()
+                        }
+                        if account.snapshot?.harness?.signedIn == true {
+                            Button("Sign out", role: .destructive) { confirmation = .signOut }
+                                .buttonStyle(AccountActionStyle(primary: false))
+                        }
+                    }
+                    description("Connecting an account starts a new chat.")
+                }
+                if let error = account.error {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.error))
+                    Button("Retry connection check") { account.refresh(includeDetails: false) }
+                        .buttonStyle(AccountActionStyle(primary: false)).disabled(account.isRefreshing)
+                }
+                if let message = account.message { description(message) }
+            }
+            Link("Manage ChatGPT plan usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
+                .font(.system(size: 12))
         }
     }
 

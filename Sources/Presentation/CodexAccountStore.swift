@@ -2,7 +2,7 @@ import AppKit
 import Combine
 
 /// Account presentation state belongs to the settings feature, never to a model turn.
-/// All operations use the existing Codex worker; no credentials are read or copied.
+/// Operations are injected by the selected runtime. This store sees no credentials.
 @MainActor
 final class CodexAccountStore: ObservableObject {
     @Published private(set) var snapshot: CodexAccountSnapshot?
@@ -15,14 +15,18 @@ final class CodexAccountStore: ObservableObject {
     }
     var requiresSignIn: Bool { identityState == .signedOut }
     var onIdentityChange: (() -> Void)?
+    var onLoginComplete: (() -> Void)?
     @Published private(set) var error: String?
     @Published private(set) var message: String?
+    let isHarness: Bool
 
     private let read: @MainActor () async throws -> CodexAccountSnapshot
     private let readIdentity: (@MainActor () async throws -> CodexAccountSnapshot)?
     private let login: @MainActor () async throws -> URL
     private let logout: @MainActor () async throws -> Void
     private let openLoginURL: @MainActor (URL) -> Bool
+    private let loginRegistration: (@MainActor (String?, Bool) async throws -> URL)?
+    private let cancelLogin: (@MainActor () async -> Void)?
     private var authWatch: Task<Void, Never>?
     private var revision = UUID()
     private var detailsRequested = false
@@ -34,10 +38,14 @@ final class CodexAccountStore: ObservableObject {
          read: @escaping @MainActor () async throws -> CodexAccountSnapshot,
          login: @escaping @MainActor () async throws -> URL,
          logout: @escaping @MainActor () async throws -> Void,
+         isHarness: Bool = false,
+         loginRegistration: (@MainActor (String?, Bool) async throws -> URL)? = nil,
+         cancelLogin: (@MainActor () async -> Void)? = nil,
          identityDeadline: Duration = .seconds(20),
          openLoginURL: @escaping @MainActor (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         self.readIdentity = readIdentity; self.read = read; self.login = login; self.logout = logout
         self.openLoginURL = openLoginURL; self.identityDeadline = identityDeadline
+        self.isHarness = isHarness; self.loginRegistration = loginRegistration; self.cancelLogin = cancelLogin
     }
 
     /// Setup only needs identity; usage loads independently for Account settings.
@@ -53,16 +61,21 @@ final class CodexAccountStore: ObservableObject {
             do {
                 let identity = try await boundedIdentity()
                 guard token == revision, !Task.isCancelled else { return }
-                if snapshot?.email != identity.email || snapshot?.authType != identity.authType || snapshot?.connected != identity.connected {
+                if isHarness || snapshot?.email != identity.email || snapshot?.authType != identity.authType || snapshot?.connected != identity.connected {
                     snapshot = identity
                 }
                 error = nil
-                identityState = identity.authType == "chatgpt" ? .connected : .signedOut
-                if isAwaitingLogin && identityState == .connected {
+                if let harness = identity.harness {
+                    if let issue = harness.issue { error = issue; identityState = .failed(issue) }
+                    else { identityState = harness.permitsInference && !harness.signingIn ? .connected : .signedOut }
+                } else { identityState = identity.authType == "chatgpt" ? .connected : .signedOut }
+                if isHarness { message = identity.harness?.message }
+                if isAwaitingLogin && (isHarness ? identity.harness?.signingIn == false : identityState == .connected) {
                     isAwaitingLogin = false; authWatch?.cancel(); authWatch = nil
-                    message = "Codex account connected."
+                    if !isHarness { message = "Codex account connected." }
+                    onLoginComplete?()
                 }
-                if detailsRequested && identityState == .connected {
+                if detailsRequested && identityState == .connected && !isHarness {
                     detailsRequested = false
                     // A details failure does not erase a verified identity.
                     do {
@@ -81,6 +94,7 @@ final class CodexAccountStore: ObservableObject {
                 let text = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription
                 self.error = text
                 identityState = (error as? CodexAgentError) == .signInRequired ? .signedOut : .failed(text)
+                if isHarness { isAwaitingLogin = false; authWatch?.cancel(); authWatch = nil }
             }
             guard token == revision else { return }
             detailsRequested = false; isRefreshing = false; refreshTask = nil
@@ -107,7 +121,7 @@ final class CodexAccountStore: ObservableObject {
         isRefreshing = false; isChangingAccount = false; isAwaitingLogin = false; detailsRequested = false
     }
 
-    func signIn(switching: Bool = false) {
+    func signIn(switching: Bool = false, registrationID: String? = nil, adding: Bool = false) {
         guard !isChangingAccount else { return }
         isChangingAccount = true
         authWatch?.cancel(); authWatch = nil
@@ -120,15 +134,18 @@ final class CodexAccountStore: ObservableObject {
         accountTask = Task { [weak self] in
             guard let self else { return }
             do {
-                if switching {
+                if switching && !isHarness {
                     try await logout()
                     guard token == revision, !Task.isCancelled else { return }
                     snapshot = nil
                 }
-                let url = try await login()
+                let url: URL
+                if let loginRegistration { url = try await loginRegistration(registrationID, adding || switching) }
+                else { url = try await login() }
                 guard token == revision, !Task.isCancelled else { return }
                 guard openLoginURL(url) else {
-                    throw CodexAgentError.localRequestFailed("Could not open the Codex sign-in URL.")
+                    await cancelLogin?()
+                    throw CodexAgentError.localRequestFailed("Could not open the ChatGPT sign-in URL.")
                 }
                 isAwaitingLogin = true
                 message = "Finish sign-in in your browser. Account details will update here."
@@ -160,7 +177,12 @@ final class CodexAccountStore: ObservableObject {
                 guard token == revision, !Task.isCancelled else { return }
                 snapshot = nil
                 identityState = .signedOut
-                message = "Signed out of \(AppBrand.displayName)'s Codex integration."
+                message = "Signed out of \(AppBrand.displayName)'s \(isHarness ? "ChatGPT" : "Codex") integration."
+                if isHarness {
+                    let updated = try await read()
+                    guard token == revision, !Task.isCancelled else { return }
+                    snapshot = updated; message = updated.harness?.message
+                }
             } catch {
                 guard token == revision, !Task.isCancelled else { return }
                 self.error = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription
@@ -177,12 +199,27 @@ final class CodexAccountStore: ObservableObject {
         authWatch = nil
     }
 
+    func cancelSignIn() {
+        guard isHarness, !isChangingAccount else { return }
+        revision = UUID(); authWatch?.cancel(); authWatch = nil
+        refreshTask?.cancel(); refreshTask = nil; isRefreshing = false
+        isAwaitingLogin = false; isChangingAccount = true
+        accountTask = Task { [weak self] in
+            guard let self else { return }
+            await cancelLogin?()
+            guard !Task.isCancelled else { return }
+            isChangingAccount = false; accountTask = nil
+            message = "Sign-in cancelled."; refresh(includeDetails: false)
+        }
+    }
+
     private func watchLogin() {
         authWatch?.cancel()
+        let attempts = isHarness ? 80 : 30
         authWatch = Task { [weak self] in
             // Bounded polling also catches a browser callback completed while
             // Oko was inactive. Account notifications trigger faster reads.
-            for _ in 0..<30 {
+            for _ in 0..<attempts {
                 do { try await Task.sleep(for: .seconds(4)) } catch { return }
                 guard let self, isAwaitingLogin, !Task.isCancelled else { return }
                 refresh(includeDetails: false)

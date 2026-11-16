@@ -169,7 +169,17 @@ struct SettingsView: View {
             }
         }
     }
-    private var reasoning: some View {
+    @ViewBuilder private var reasoning: some View {
+        if let model = coordinator.harnessModel {
+            row("Model") { Text(model) }
+            row("Reasoning") { Text(coordinator.harnessReasoning) }
+            if coordinator.codexAccount.snapshot?.harness?.permitsInference == true {
+                note("Using ChatGPT plan")
+                Link("Manage usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
+            }
+        } else { codexReasoning }
+    }
+    private var codexReasoning: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 heading("Reasoning")
@@ -214,7 +224,9 @@ struct SettingsView: View {
     private var access: some View {
         Group {
             settingsGroup("Context", symbol: "macwindow") {
-                note("Voice requests send the captured window screenshot and available focused-field context to Codex.")
+                note(coordinator.harnessModel == nil
+                     ? "Voice requests send the captured window screenshot and available focused-field context to Codex."
+                     : "Voice requests include the captured window screenshot and available focused-field context in the model request.")
                 if !coordinator.sceneContextMessage.isEmpty { note(coordinator.sceneContextMessage) }
             }
             settingsGroup("\(AppBrand.displayName) permissions", symbol: "checkmark.shield") {

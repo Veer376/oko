@@ -250,7 +250,7 @@ struct NotchSetupCard: View {
             if account.isAwaitingLogin { return "Finish signing in to ChatGPT in your browser, then return here." }
             switch account.identityState {
             case .unchecked, .checking: return "Checking your saved ChatGPT sign-in…"
-            case .signedOut: return "Sign in to ChatGPT to connect Codex."
+            case .signedOut: return account.isHarness ? (account.message ?? "Connect ChatGPT to use Oko.") : "Sign in to ChatGPT to connect Codex."
             case .connected: return "ChatGPT is connected. Continue to prepare local voice."
             case .failed(let message): return message
             }
@@ -284,7 +284,7 @@ struct NotchSetupCard: View {
             if account.isAwaitingLogin { return "Check sign-in" }
             switch account.identityState {
             case .unchecked, .checking: return "Checking sign-in…"
-            case .signedOut: return "Sign in with ChatGPT"
+            case .signedOut: return account.isHarness ? "Continue with ChatGPT" : "Sign in with ChatGPT"
             case .connected: return "Continue"
             case .failed: return "Retry"
             }
@@ -338,7 +338,19 @@ struct NotchSetupCard: View {
                     .buttonStyle(SignatureButtonStyle(.solid))
                     .disabled(setup.busy || (setup.step == .speak && setup.voicePreparing && !setup.voiceActive) || (setup.step == .think && (account.isChangingAccount || account.identityState == .unchecked || account.identityState == .checking) && !account.isAwaitingLogin) ||
                         (setup.step == .keys && setup.proof == nil))
-                if setup.step == .think && account.snapshot?.connected == true && setup.note != nil && !setup.busy && setup.proof == nil {
+                if setup.step == .think && account.isHarness {
+                    if account.isAwaitingLogin {
+                        Button("Cancel sign-in") { account.cancelSignIn() }.buttonStyle(.plain)
+                    } else if let summary = account.snapshot?.harness, !summary.accounts.isEmpty {
+                        Menu("Choose account") {
+                            ForEach(summary.accounts) { registration in
+                                Button(registration.label) { account.signIn(registrationID: registration.id) }
+                            }
+                            Divider()
+                            Button("Add ChatGPT account or workspace") { account.signIn(adding: true) }
+                        }.fixedSize().disabled(account.isChangingAccount)
+                    }
+                } else if setup.step == .think && account.snapshot?.connected == true && setup.note != nil && !setup.busy && setup.proof == nil {
                     Button("Switch account") { confirmingSwitch = true }.buttonStyle(.plain)
                 }
 

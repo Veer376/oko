@@ -301,6 +301,10 @@ final class CodexAgentCoordinator {
     private let onFailed: @MainActor () -> Void
     private let onStarted: @MainActor () -> Void
     private let makeWorker: @MainActor (CodexRuntimeSettings) -> any CodexRunning
+    private let harness: OkoAgentRuntime?
+    var harnessModel: String? { harness?.model }
+    private var memoryOnlyChat: Bool { harnessModel != nil }
+    private var diagnosticModel: String { memoryOnlyChat ? "oko-harness" : settings.diagnosticModel }
     /// Survives worker/conversation replacement so failed retirement stays fenced.
     private let computerUse: ComputerUseBridge?
     private let defaults: UserDefaults
@@ -322,6 +326,7 @@ final class CodexAgentCoordinator {
     static let conversationKey = "companionCodexConversation.v1"
 
     init(defaults: UserDefaults = .standard, settings: CodexRuntimeSettings = .standard,
+         harness: OkoAgentRuntime? = nil,
          makeWorker: (@MainActor () -> any CodexRunning)? = nil,
          onRawDelta: @escaping @MainActor (String) -> Void = { _ in },
          onCompleted: @escaping @MainActor (String) -> Void = { _ in },
@@ -336,9 +341,13 @@ final class CodexAgentCoordinator {
         self.settings = settings; self.defaults = defaults
         self.permissionStore = permissionStore
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
-        let bridge = computerUseConfiguration.map { ComputerUseBridge(configuration: $0) }
+        self.harness = harness
+        let bridge = harness == nil ? computerUseConfiguration.map { ComputerUseBridge(configuration: $0) } : nil
         self.computerUse = bridge
-        self.makeWorker = { [weak permissionStore] next in makeWorker?() ?? CodexAppServer(settings: next, diagnostics: diagnostics,
+        self.makeWorker = { [weak permissionStore] next in
+            if let harness { return harness } // Retiring the connection does not discard this chat.
+            if let makeWorker { return makeWorker() }
+            return CodexAppServer(settings: next, diagnostics: diagnostics,
             computerUse: bridge, questionRequest: { [weak permissionStore] params, context in
                 guard let store = permissionStore?.interactions else { return .object(["answers": .object([:])]) }
                 return await store.request(params, context: context)
@@ -346,7 +355,10 @@ final class CodexAgentCoordinator {
                 guard let permissionStore else { return .denied(.cancelled) }
                 return await permissionStore.request(request)
             }) }
-        if let data = defaults.data(forKey: Self.indexKey),
+        if harness != nil {
+            conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+            records = [.init(conversation: conversation)]
+        } else if let data = defaults.data(forKey: Self.indexKey),
            let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
            let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
             conversation = selected.conversation
@@ -570,7 +582,7 @@ final class CodexAgentCoordinator {
                 guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
                 preparingScene = nil
                 diagnostics?.emit("contextReady", subsystem: .codex, context: context,
-                                  details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
+                                  details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
                 display.sceneSummary = evidence?.summary
                 if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
                     timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
@@ -597,7 +609,7 @@ final class CodexAgentCoordinator {
                     firstTokenGeneration = current
                     submission.trace?.event(.codexFirstToken)
                     diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                                      details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
+                                      details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
                 }
                 display.phase = wasStopping ? .interrupted : .completed; task = nil
                 for input in pendingSteers { preserveUnconfirmed(input) }; pendingSteers.removeAll()
@@ -671,11 +683,11 @@ final class CodexAgentCoordinator {
         if let first {
             firstTimelineAnswerSubmission = first
             diagnostics?.emit("firstTimelineAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
+                              details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
         }
     }
 
-    /// History belongs to Codex. This only hydrates presentation; it never replays input.
+    /// History belongs to the worker. This hydrates presentation; it never replays input.
     func loadHistory() {
         guard !historyLoaded, historyTask == nil, let thread = threadID else { return }
         let token = UUID(), selectedConversation = conversation.id
@@ -976,6 +988,7 @@ final class CodexAgentCoordinator {
     private func persist() {
         if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) { records[index].conversation = conversation }
         else { records.append(.init(conversation: conversation)) }
+        guard !memoryOnlyChat else { return }
         let index = CodexConversationIndex(selected: conversation.id, chats: records)
         if let data = try? JSONEncoder().encode(index) { defaults.set(data, forKey: Self.indexKey) }
         if let data = try? JSONEncoder().encode(conversation) { defaults.set(data, forKey: Self.conversationKey) }
@@ -1037,7 +1050,7 @@ final class CodexAgentCoordinator {
         if isFirst {
             flushDeltas()
             diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(model: settings.diagnosticModel, effort: settings.effort.diagnosticValue)))
+                              details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
             return
         }
         guard renderTask == nil else { return }
@@ -1139,7 +1152,8 @@ final class CodexAgentCoordinator {
     }
     func newConversation() {
         guard canNavigate else { return }
-        savedTimelines[conversation.id] = timeline
+        if memoryOnlyChat { records.removeAll() }
+        else { savedTimelines[conversation.id] = timeline }
         let selectedWorkspace = settings.scratch.path
         retireWorker()
         conversation = .init(runtimeHome: settings.home.path, workspace: selectedWorkspace)
@@ -1147,7 +1161,7 @@ final class CodexAgentCoordinator {
     }
     /// Model selection changes the executor for the next turn, not chat identity.
     @discardableResult func selectModel(_ model: String, effort: CodexReasoningEffort) -> Bool {
-        guard canNavigate else { return false }
+        guard canNavigate, !memoryOnlyChat else { return false }
         guard settings.openAIModel != model || settings.effort != effort else { return true }
         retireWorker()
         settings.openAIModel = model; settings.effort = effort

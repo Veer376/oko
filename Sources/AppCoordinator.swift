@@ -41,7 +41,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var modelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
-    var canSelectCodexModel: Bool { canChangePanelConversation && !loadingModelCatalog && !isQuitting }
+    var harnessModel: String? { codexAccount.snapshot?.harness?.model?.name ?? agent.harnessModel }
+    var harnessReasoning: String { codexAccount.snapshot?.harness?.model?.effort?.capitalized ?? "Model default" }
+    var canSelectCodexModel: Bool { harnessModel == nil && canChangePanelConversation && !loadingModelCatalog && !isQuitting }
     var codexReasoningOptions: [CodexReasoningEffort] {
         openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
     }
@@ -49,6 +51,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         codexReasoningOptions.map { .init(selection: $0, selected: $0 == selectedReasoningEffort) }
     }
     var modelChoices: [SidePanelModelChoice] {
+        if let model = harnessModel { return [.init(selection: model, name: model, selected: true)] }
         var models = openAICodexModels.map { SidePanelModelChoice(selection: $0.id, name: $0.name, selected: $0.id == selectedOpenAIModel) }
         if !models.contains(where: \.selected) {
             models.append(.init(selection: selectedOpenAIModel, name: selectedOpenAIModel, available: false, selected: true))
@@ -80,7 +83,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func refreshCodexModels() {
-        guard modelCatalogTask == nil, !isQuitting else { return }
+        guard harnessModel == nil, modelCatalogTask == nil, !isQuitting else { return }
         loadingModelCatalog = true
         modelCatalogTask = Task { [weak self] in
             guard let self else { return }
@@ -575,16 +578,43 @@ final class AppCoordinator: NSObject, ObservableObject {
         settings.openAIModel = selectedOpenAIModel; settings.effort = selectedReasoningEffort
         return settings
     }
+    private lazy var harnessAuthorization = ChatGPTAuthorization(
+        preferredModel: initialAgentSettings.openAIModel, preferredEffort: initialAgentSettings.effort.rawValue)
+    private lazy var harnessRuntime = makeHarnessRuntime()
+    private func makeHarnessRuntime() -> OkoAgentRuntime? {
+        let authorization = harnessAuthorization
+        return OkoAgentRuntime.forLaunch(settings: initialAgentSettings, authorizer: authorization,
+            configuration: { try await authorization.modelSelection() })
+    }
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         defaults: AppCoordinator.preferences,
         settings: initialAgentSettings,
+        harness: harnessRuntime,
         diagnostics: .shared,
         computerUseConfiguration: ComputerUseInstallation.configuration,
         permissionStore: permissionStore,
         publish: { [weak self] next in self?.receiveAgentDisplay(next) }
     )
 
-    lazy var codexAccount = CodexAccountStore(
+    lazy var codexAccount = makeAccountStore()
+    private func makeAccountStore() -> CodexAccountStore {
+        if harnessRuntime != nil {
+            let session = harnessAuthorization
+            let read: @MainActor () async throws -> CodexAccountSnapshot = { .init(harness: try await session.summary()) }
+            return CodexAccountStore(readIdentity: read, read: read,
+                login: { try await session.beginLogin() },
+                logout: { [weak self] in
+                    guard let self else { throw CancellationError() }
+                    try await self.prepareHarnessAccountChange()
+                    try await session.signOut()
+                }, isHarness: true,
+                loginRegistration: { [weak self] registration, adding in
+                    guard let self else { throw CancellationError() }
+                    try await self.prepareHarnessAccountChange()
+                    return try await session.beginLogin(registrationID: registration, adding: adding)
+                }, cancelLogin: { await session.cancelLogin() }, identityDeadline: .seconds(50))
+        }
+        return CodexAccountStore(
         readIdentity: {
             try await CodexAccountReader.identity()
         },
@@ -599,7 +629,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { throw CodexAgentError.interrupted }
             try await self.agent.signOut()
         }
-    )
+        )
+    }
+
+    private func prepareHarnessAccountChange() async throws {
+        stopAnswer()
+        await agent.shutdown()
+        guard !isQuitting, !Task.isCancelled else { throw CancellationError() }
+        let old = agent.conversationID
+        agent.newConversation(); changePanelDraft(from: old)
+        conversationTraceID = UUID(); activeTrace = nil
+    }
 
     private func receiveAgentDisplay(_ next: CodexAgentDisplay) {
         agentDisplay = next
@@ -685,6 +725,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         sidePanel.setAppearance(appearanceChoice.native)
         applyAudioBarAppearance()
         codexAccount.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
+        if codexAccount.isHarness {
+            codexAccount.onLoginComplete = { [weak self] in
+                guard let self, !isQuitting else { return }
+                preferredSettingsSection = .account
+                sidePanel.show(focusComposer: false)
+                panelPresentation.settingsPresented = true
+            }
+        }
         island.start()
         showOnboarding()
         codexAccount.refresh(includeDetails: false)
@@ -1126,6 +1174,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             await parakeetRuntime.shutdown()
             await audioDucking.shutdown()
             await agent.shutdown()
+            if harnessRuntime != nil { await harnessAuthorization.shutdown() }
             await DiagnosticStore.shared.flush()
             NSApplication.shared.terminate(nil)
         }
@@ -1411,14 +1460,18 @@ extension AppCoordinator {
     private func verifySetupAccount() {
         let session = onboarding, token = session.token
         guard codexAccount.identityState == .connected else { return }
-        session.busy = true; session.note = "Checking Codex model access…"
+        session.busy = true; session.note = "Checking model access…"
         setupTask = Task {
             do {
-                let models = try await agent.listOpenAIModels()
-                guard session.valid(token), !Task.isCancelled, codexAccount.identityState == .connected else { return }
-                guard models.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) else {
-                    throw CodexAgentError.localRequestFailed("The selected Codex model is unavailable for this account. Try signing in with another ChatGPT account.")
+                if harnessRuntime != nil {
+                    _ = try await harnessAuthorization.modelSelection()
+                } else {
+                    let models = try await agent.listOpenAIModels()
+                    guard models.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) else {
+                        throw CodexAgentError.localRequestFailed("The selected Codex model is unavailable for this account. Try signing in with another ChatGPT account.")
+                    }
                 }
+                guard session.valid(token), !Task.isCancelled, codexAccount.identityState == .connected else { return }
                 session.note = nil; session.proof = "ChatGPT is connected."
                 session.busy = false
                 advanceSetup()
@@ -1445,7 +1498,9 @@ extension AppCoordinator {
             switch codexAccount.identityState {
             case .connected: verifySetupAccount()
             case .signedOut: codexAccount.signIn()
-            case .failed: codexAccount.refresh(includeDetails: false)
+            case .failed:
+                if codexAccount.isHarness && codexAccount.snapshot?.harness?.issue == nil { codexAccount.signIn() }
+                else { codexAccount.refresh(includeDetails: false) }
             case .unchecked, .checking:
                 if codexAccount.isAwaitingLogin { codexAccount.refresh(includeDetails: false) }
             }
