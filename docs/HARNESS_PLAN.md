@@ -131,7 +131,7 @@ Built and tested alone, so the model never gets an unsandboxed shell.
 ### 6. Ask tool and computer-use tools
 
 - Ask tool: a function tool that pauses the loop and resumes with the answer, through the existing `questionRequest` path.
-- Register the existing computer-use tools and honour `setComputerControlPolicy` and `revokeComputerControl`.
+- Register the computer-use tools from slice 5 of the [computer-use plan](cua/PLAN.md), not today's Node-backed tools, which cannot run because the installed driver is gone. Honour `setComputerControlPolicy` and `revokeComputerControl`. The ask tool does not wait for this.
 
 **Done when** the ask flow and one computer-use task work end to end in the signed app.
 
