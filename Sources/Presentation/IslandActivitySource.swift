@@ -19,7 +19,8 @@ enum IslandActivityProjection {
                          speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
                          requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
                          response: IslandResponse? = nil, conversationID: String? = nil,
-                         messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil) -> IslandActivitySnapshot {
+                         messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil,
+                         answerLine: String = "") -> IslandActivitySnapshot {
         let phase: AgentActivityPhase
         let title: String
         let detail: String
@@ -73,7 +74,8 @@ enum IslandActivityProjection {
                      requestID: usesInvocationIdentity ? activityID : requestID,
                      response: voiceDraft ? nil : response,
                      playbackActive: speechPlaying && !voiceDraft, elapsed: voice.elapsed,
-                     conversationID: conversationID, messages: messages, requestReceipt: voiceDraft ? nil : requestReceipt)
+                     conversationID: conversationID, messages: messages, requestReceipt: voiceDraft ? nil : requestReceipt,
+                     answerLine: voiceDraft ? "" : answerLine)
     }
 }
 
@@ -82,7 +84,6 @@ final class IslandActivitySource: IslandAgentEventSource {
     private var continuation: AsyncStream<IslandAgentEvent>.Continuation?
     private var revision: UInt64 = 0
     private var last: IslandActivitySnapshot?
-    private var sawWork = false
     private var lastWarning: String?
     func makeEvents() -> AsyncStream<IslandAgentEvent> {
         continuation?.finish()
@@ -106,10 +107,11 @@ final class IslandActivitySource: IslandAgentEventSource {
             preview: preview, captureActive: captureActive, request: request, work: work, worked: worked,
             canNavigate: canNavigate, greeting: greeting, speechFailure: speechFailure, speechNote: speechFailure == nil ? speechWarning : nil, inputStatus: inputStatus,
             requestPrompt: requestPrompt, requestID: requestID, response: response,
-            conversationID: conversationID, messages: messages, requestReceipt: requestReceipt)
+            conversationID: conversationID, messages: messages, requestReceipt: requestReceipt,
+            // The open panel already shows the answer. A first line that can still grow is not shown.
+            answerLine: panelVisible ? "" : IslandAnswerLine.lead(from: preview, complete: !agent.phase.isRunning))
         let activityID = next.id
-        if last?.id != activityID { sawWork = false; lastWarning = nil }
-        if next.phase == .working || next.phase == .connecting { sawWork = true }
+        if last?.id != activityID { lastWarning = nil }
         continuation?.yield(.snapshotChanged(next))
         if let request = next.requestPrompt, last?.requestPrompt?.id != request.id {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):request:\(request.id)", interactionID: activityID,
@@ -122,14 +124,6 @@ final class IslandActivitySource: IslandAgentEventSource {
         } else if next.phase == .interrupted, last?.phase != .interrupted, last?.id == activityID {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):interrupted", interactionID: activityID,
                 title: "Interrupted", detail: "", severity: .progress, indicator: .symbol("stop.fill"))))
-        } else if next.phase == .completed, last?.phase != .completed, last?.id == activityID {
-            if sawWork, !panelVisible, !automaticSpeech, agent.submissionIdentity?.origin == .composer,
-               !preview.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                let excerpt = preview.split(separator: "\n").first.map(String.init)?.trimmingCharacters(in: CharacterSet(charactersIn: "#* ")) ?? ""
-                continuation?.yield(.notificationReceived(.init(id: "\(activityID):completed", interactionID: activityID,
-                    title: "Answer ready", detail: excerpt, severity: .completion)))
-            }
-            sawWork = false
         }
         if let speechFailure, speechFailure != lastWarning {
             continuation?.yield(.notificationReceived(.init(id: "\(activityID):speech-warning", interactionID: activityID,

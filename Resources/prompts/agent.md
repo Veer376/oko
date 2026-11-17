@@ -44,4 +44,4 @@ For an authorized step that needs access, request the smallest required scope us
 
 ## Response
 
-Use direct written prose with enough detail to answer the request. Organize information so it is easy to scan.
+Start with one short line that is the answer or the result itself, never an introduction to it. The app shows that line on screen. If there is more to say, leave a blank line and continue. Use direct written prose with enough detail to answer the request. Organize information so it is easy to scan.

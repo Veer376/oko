@@ -38,7 +38,7 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     /// Extend the compact shell below the camera band without moving its contents.
     @Published public var compactBottomInset: CGFloat = 0
     @Published private(set) var state: DynamicNotchState = .hidden
-    @Published private(set) var notchSize: CGSize = .zero
+    @Published public private(set) var notchSize: CGSize = .zero
     @Published private(set) var menubarHeight: CGFloat = 0
     @Published public private(set) var isHovering = false
     private var selectedScreen: NSScreen?

@@ -369,19 +369,35 @@ final class IslandIntegrationTests: XCTestCase {
         }
         await Task.yield()
         publish(.completed); await settle()
-        XCTAssertNil(controller.state.attention)
+        XCTAssertNil(controller.state.answerLine)
         publish(.completed, speaking: true); await settle()
+        XCTAssertNil(controller.state.answerLine, "Replaying history aloud is not a new answer")
         publish(.completed); await settle()
-        XCTAssertNil(controller.state.attention)
+        XCTAssertNil(controller.state.answerLine)
         publish(.working); await settle()
+        XCTAssertNil(controller.state.answerLine, "A first line that can still grow is not shown")
         publish(.completed); await settle()
-        XCTAssertEqual(controller.state.attention?.severity, .completion)
-        XCTAssertEqual(controller.state.headerCue?.title, "Answer ready")
-        XCTAssertEqual(controller.state.headerCue?.indicator, .symbol("text.bubble"))
+        XCTAssertNil(controller.state.attention, "The answer line replaces the Answer ready cue")
+        XCTAssertEqual(controller.state.answerLine, "Answer")
+        XCTAssertEqual(controller.pendingTimerCount, 1)
         let generation = controller.state.generation
         for _ in 0..<20 { publish(.completed) }
         await settle()
-        XCTAssertEqual(controller.state.generation, generation, "Repaints cannot restart the burst")
+        XCTAssertEqual(controller.state.generation, generation, "Repaints cannot restart the linger")
+    }
+    func testAnswerLineIsWithheldWhileThePanelIsOpenOrARecordingOwnsTheNotch() {
+        let source = IslandActivitySource()
+        let submission = CodexSubmissionIdentity(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, origin: .composer)
+        func line(_ phase: CodexAgentPhase, preview: String, panel: Bool = false, voice: VoiceDisplay = .init()) -> String {
+            source.publish(id: "request", voice: voice, voiceRelevant: false, agent: .init(phase: phase, submissionIdentity: submission),
+                speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: preview, captureActive: false,
+                speechWarning: nil, panelVisible: panel).answerLine
+        }
+        XCTAssertEqual(line(.working, preview: "**Done.** Opened Chrome\n\nMore detail"), "Done. Opened Chrome")
+        XCTAssertEqual(line(.working, preview: "Still writing this"), "")
+        XCTAssertEqual(line(.completed, preview: "Still writing this"), "Still writing this")
+        XCTAssertEqual(line(.completed, preview: "Done.", panel: true), "", "The open panel already shows the answer")
+        XCTAssertEqual(line(.completed, preview: "Done.", voice: .init(phase: .preparing)), "", "A recording owns the notch")
     }
     func testSnapshotReplayAndStopStartDoNotLeaveDeadSubscriptions() async {
         let source = IslandActivitySource()

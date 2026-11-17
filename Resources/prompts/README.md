@@ -26,6 +26,8 @@ Both files start with frontmatter delimited by standalone `---` lines. Use a JSO
 
 The voice reference names the sibling bundled file exactly. Paths, URLs, and profile fragments are unsupported. The voice operation must be explicitly set to `replace` or `append`. The frontmatter and this README are never sent to the model.
 
+The Response section of both files asks for a first line that is the answer itself. The app shows that line under the notch (see “Answer line” in [NOTCH_PANEL.md](../../docs/NOTCH_PANEL.md)), so keep that rule when rewording either section.
+
 Section 3 of `agent.md` holds the `insert_here` contract: the fenced block the agent writes to have text put in the field the user called Oko on. Its syntax is read by the app (see [BLOCKS.md](../../docs/quick-composer-insert/BLOCKS.md)), so change the fence line, the action name or `replace=all` only together with the code. It is shared text, sent with every chat and not per input.
 
 Below frontmatter, write ordinary Markdown. Start with plain identity prose, followed by any shared working rules in the agent file or voice identity and tone in the voice file. Each file must have one document-level heading spelled exactly `## Response`, as its last level-one or level-two section. Lower-level headings within Response are allowed. A heading shown inside a code fence or nested in a quote is not a section marker. Both the text before Response and the Response body must be nonempty. The formatter normalizes CRLF line endings and trims section edges; it preserves the Markdown inside each section.

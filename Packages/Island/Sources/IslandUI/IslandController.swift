@@ -182,11 +182,11 @@ public final class IslandController: ObservableObject {
         }
         notch?.update(state)
         if !state.hovered && state.presentation != .details { approachFrame = nil }
-        let valid = Set([state.attentionToken, state.dwellToken, state.exitToken, state.setupToken].compactMap { $0 })
+        let valid = Set([state.attentionToken, state.dwellToken, state.exitToken, state.setupToken, state.answerLineToken].compactMap { $0 })
         for id in Array(timers.keys) where !valid.contains(id) { timers.removeValue(forKey: id)?.cancel() }
         for effect in transition.effects { execute(effect) }
         if before.presentation != state.presentation || before.snapshot.canStop != state.snapshot.canStop ||
-            (state.displayKind == .notchless && (before.headerCue != state.headerCue || before.liveActivity != state.liveActivity || before.snapshot.title != state.snapshot.title || before.snapshot.detail != state.snapshot.detail || before.snapshot.responsePreview != state.snapshot.responsePreview)) { requestRender() }
+            (state.displayKind == .notchless && (before.headerCue != state.headerCue || before.liveActivity != state.liveActivity || before.snapshot.title != state.snapshot.title || before.snapshot.detail != state.snapshot.detail || before.snapshot.responsePreview != state.snapshot.responsePreview || before.compactAnswerLine != state.compactAnswerLine)) { requestRender() }
     }
     private func execute(_ effect: IslandEffect) {
         switch effect {
@@ -195,6 +195,7 @@ public final class IslandController: ObservableObject {
         case .hoverExpansion(let token, let after): schedule(token, after, .hoverDwellDeadlineReached(token: token))
         case .hoverCollapse(let token, let after): schedule(token, after, .hoverGraceDeadlineReached(token: token))
         case .setupTuck(let token, let after): schedule(token, after, .setupTuckDeadlineReached(token: token))
+        case .answerLineExpiry(let token, let after): schedule(token, after, .answerLineDeadlineReached(token: token))
         }
     }
     private func schedule(_ token: UInt64, _ delay: Duration, _ event: IslandInteraction) {
