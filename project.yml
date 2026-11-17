@@ -36,6 +36,14 @@ targets:
           - "**/__pycache__/**"
           - "**/*.pyc"
           - prompts
+          - HarnessSandbox
+          - HarnessSandboxLicenses
+      - path: Resources/HarnessSandbox
+        type: folder
+        buildPhase: resources
+      - path: Resources/HarnessSandboxLicenses
+        type: folder
+        buildPhase: resources
       - path: Resources/prompts
         type: folder
         buildPhase: resources
@@ -90,10 +98,22 @@ targets:
           # bundled as resources inside the Swift XCTest target.
           - "**/test_*.py"
           - "**/__init__.py"
+          - CommandProbe
     dependencies:
       - target: Oko
+      - target: OkoCommandProbe
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype.tests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_STRICT_CONCURRENCY: complete
+  OkoCommandProbe:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Tests/CommandProbe
+    settings:
+      base:
+        CODE_SIGNING_ALLOWED: NO
+        # Coverage initializes its own environment variable before main(), obscuring the inheritance check.
+        CLANG_ENABLE_CODE_COVERAGE: NO

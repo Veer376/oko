@@ -1393,7 +1393,7 @@ final class CodexClientTests: XCTestCase {
         let config = settings(), conversation = UUID(), captured = CodexPermissionEvents()
         let client = CodexClient(settings: config, permissionRequest: { request in
             await captured.record(request)
-            return .init(nativeResponse: .object(["permissions": .object(["fileSystem": .object(["read": .array([.string("/tmp/resource-fixture.txt")])])]), "scope": .string("session")]))
+            return .granted(request.resources)
         })
         let result = try await client.run(prompt: "resource", threadID: nil, conversationID: conversation) { _ in }
         let requests = await captured.requests

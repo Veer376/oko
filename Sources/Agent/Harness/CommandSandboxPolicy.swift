@@ -1,0 +1,65 @@
+import Foundation
+
+/// The baseline plus the effective resource grants for one command.
+struct CommandSandboxPolicy: Sendable {
+    var readableFolders: [URL] = []
+    var writableFolders: [URL]
+    var deniedFolders: [URL] = []
+    var networkAllowed = false
+    var grants: [ResourcePermissionResource] = []
+    var protectedReadOnly: [URL] = []
+
+    func applying(_ snapshot: ResourcePermissionSnapshot) -> Self {
+        var policy = self
+        policy.networkAllowed = networkAllowed || snapshot.networkAllowed
+        policy.deniedFolders += snapshot.protectedDenied.map { URL(fileURLWithPath: $0) }
+        policy.protectedReadOnly += snapshot.protectedReadOnly.map { URL(fileURLWithPath: $0) }
+        // A no-longer-representable saved grant confers nothing; never broaden it to its parent.
+        policy.grants += snapshot.resources.filter { $0.kind != .network && (try? SeatbeltProfile.grantPath($0)) != nil }
+        return policy
+    }
+
+    func missing(_ resources: [ResourcePermissionResource]) throws -> [ResourcePermissionResource] {
+        func contains(_ root: String, _ path: String) -> Bool { root == "/" || root == path || path.hasPrefix(root + "/") }
+        let writes = writableFolders.map { $0.resolvingSymlinksInPath().standardizedFileURL.path }
+        let reads = readableFolders.map { $0.resolvingSymlinksInPath().standardizedFileURL.path }
+        let metadata = (writes + grants.filter { $0.kind == .folder && $0.access == .write }.map(\.resolvedPath)).flatMap { root in
+            [".git", ".agents", ".codex", ".aws"].map { URL(fileURLWithPath: root).appendingPathComponent($0).path }
+        }
+        return try resources.filter { resource in
+            if resource.kind == .network { return !networkAllowed }
+            let path = resource.resolvedPath
+            if (deniedFolders + protectedReadOnly).contains(where: { root in
+                [root.standardizedFileURL.path, root.resolvingSymlinksInPath().standardizedFileURL.path].contains { contains($0, path) || contains($0, resource.path) }
+            }) || (resource.access == .write && metadata.contains { contains($0, path) }) {
+                throw ResourcePermissionError.protectedResource
+            }
+            _ = try SeatbeltProfile.grantPath(resource)
+            if writes.contains(where: { contains($0, path) }) || (resource.access == .read && reads.contains { contains($0, path) }) { return false }
+            return !grants.contains { grant in
+                (grant.access == .write || resource.access == .read) &&
+                (grant.kind == .folder ? contains(grant.resolvedPath, path) : grant.resolvedPath == path)
+            }
+        }
+    }
+
+    static let environmentNames = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"]
+
+    /// Shared by the native Codex profile, permission store and harness. Keep legacy stores protected.
+    static func protectedFolders(codexHome: URL, userHome: URL) -> [URL] {
+        let support = codexHome.deletingLastPathComponent()
+        return [codexHome, support.appendingPathComponent("Permissions"),
+                support.appendingPathComponent("Harness"), support.appendingPathComponent("APIConnections"),
+                support.appendingPathComponent("CLIProxyAPI"), userHome.appendingPathComponent(".codex"),
+                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
+    }
+
+    static func standard(settings: CodexRuntimeSettings) -> Self {
+        .init(writableFolders: [settings.scratch],
+              deniedFolders: protectedFolders(codexHome: settings.home, userHome: FileManager.default.homeDirectoryForCurrentUser))
+    }
+
+    static func environment(settings: CodexRuntimeSettings) -> [String: String] {
+        settings.environment.filter { environmentNames.contains($0.key) }
+    }
+}

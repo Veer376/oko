@@ -1,0 +1,204 @@
+{
+  "adaptedFromCUATasks": true,
+  "effort": "low",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "mode": "live-openai-responses",
+  "model": "gpt-6-luna",
+  "samples": [
+    {
+      "after": {
+        "CSV/sales.csv": "2761ed14e5979ee098f1c9a1ba72fb411eab62c3c808842e00070426bb82e722",
+        "PDF/paper.pdf": "0e43afedba64b47e4b096bfd9ece026e9e28fd7998fcb371d7e2e62ddf7ff63d",
+        "TXT/notes.txt": "0a78ffa87ac7d819d7b0d2d636970135cc1b0f359334cae527230aaae9b4eb64"
+      },
+      "answer": "Moved all three files to the matching existing folders, keeping their original filenames:\n\n- `paper.pdf` → `PDF/paper.pdf` (24 bytes)\n- `notes.txt` → `TXT/notes.txt` (15 bytes)\n- `sales.csv` → `CSV/sales.csv` (20 bytes)\n\nVerified that the inbox is empty and computed SHA-256 checksums for each destination file. I couldn’t compare them against pre-move checksums because the checksum-capture attempt failed before moving; the files were moved directly, without editing their contents.",
+      "before": {
+        "inbox/notes.txt": "0a78ffa87ac7d819d7b0d2d636970135cc1b0f359334cae527230aaae9b4eb64",
+        "inbox/paper.pdf": "0e43afedba64b47e4b096bfd9ece026e9e28fd7998fcb371d7e2e62ddf7ff63d",
+        "inbox/sales.csv": "2761ed14e5979ee098f1c9a1ba72fb411eab62c3c808842e00070426bb82e722"
+      },
+      "commandRows": [
+        {
+          "command": "ls -la; find . -maxdepth 2 -type f -printf '%P\\n'",
+          "exitCode": 1,
+          "output": "Wall time: 0.0470 seconds\nProcess exited with code 1\nOutput:\ntotal 72\ndrwxr-xr-x  8 aryaveer  staff    256 Nov 17 01:42 .\ndrwxr-xr-x  4 aryaveer  staff    128 Nov 17 01:42 ..\ndrwxr-xr-x  2 aryaveer  staff     64 Nov 17 01:42 CSV\ndrwxr-xr-x  2 aryaveer  staff     64 Nov 17 01:42 PDF\ndrwxr-xr-x  2 aryaveer  staff     64 Nov 17 01:42 TXT\ndrwxr-xr-x  2 aryaveer  staff     64 Nov 17 01:42 Temporary\ndrwxr-xr-x  5 aryaveer  staff    160 Nov 17 01:42 inbox\n-rwxr-xr-x  1 aryaveer  staff  35568 Nov 17 01:28 probe\nfind: -printf: unknown primary or operator\n",
+          "status": "failed"
+        },
+        {
+          "command": "find inbox -maxdepth 3 -type f -print; find PDF TXT CSV -maxdepth 2 -type f -print; find inbox -maxdepth 2 -type d -print",
+          "exitCode": 0,
+          "output": "Wall time: 0.0429 seconds\nProcess exited with code 0\nOutput:\ninbox/paper.pdf\ninbox/notes.txt\ninbox/sales.csv\ninbox\n",
+          "status": "completed"
+        },
+        {
+          "command": "shasum -a 256 inbox/* > /tmp/inbox_hashes; for f in inbox/*; do case \"$f\" in *.pdf) d=PDF;; *.txt) d=TXT;; *.csv) d=CSV;; *) echo \"Unexpected file: $f\"; exit 1;; esac; mv \"$f\" \"$d/\" || exit; done; cat /tmp/inbox_hashes; echo '--- destination checksums ---'; shasum -a 256 PDF/* TXT/* CSV/*; echo '--- directory listing ---'; ls -la inbox PDF TXT CSV",
+          "exitCode": 0,
+          "output": "Wall time: 0.0579 seconds\nProcess exited with code 0\nOutput:\nzsh:1: operation not permitted: /tmp/inbox_hashes\ncat: /tmp/inbox_hashes: No such file or directory\n--- destination checksums ---\ndyld[37068]: Library not loaded: /System/Library/Perl/5.34/darwin-thread-multi-2level/CORE/libperl.dylib\n  Referenced from: <344F1238-8A1D-307B-B60D-F3E196408E86> /usr/bin/perl\n  Reason: tried: '/System/Library/Perl/5.34/darwin-thread-multi-2level/CORE/libperl.dylib' (blocked by sandbox), not in dyld cache\n--- directory listing ---\nCSV:\ntotal 8\ndrwxr-xr-x  3 aryaveer  staff   96 Nov 17 01:42 .\ndrwxr-xr-x  8 aryaveer  staff  256 Nov 17 01:42 ..\n-rw-r--r--  1 aryaveer  staff   20 Nov 17 01:42 sales.csv\n\nPDF:\ntotal 8\ndrwxr-xr-x  3 aryaveer  staff   96 Nov 17 01:42 .\ndrwxr-xr-x  8 aryaveer  staff  256 Nov 17 01:42 ..\n-rw-r--r--  1 aryaveer  staff   24 Nov 17 01:42 paper.pdf\n\nTXT:\ntotal 8\ndrwxr-xr-x  3 aryaveer  staff   96 Nov 17 01:42 .\ndrwxr-xr-x  8 aryaveer  staff  256 Nov 17 01:42 ..\n-rw-r--r--  1 aryaveer  staff   15 Nov 17 01:42 notes.txt\n\ninbox:\ntotal 0\ndrwxr-xr-x  2 aryaveer  staff   64 Nov 17 01:42 .\ndrwxr-xr-x  8 aryaveer  staff  256 Nov 17 01:42 ..\n",
+          "status": "completed"
+        },
+        {
+          "command": "python3 - <<'PY'\nimport hashlib, pathlib\nfor f in sorted(pathlib.Path('.').glob('*/*')):\n if f.parent.name in {'PDF','TXT','CSV'}:\n  print(f, hashlib.sha256(f.read_bytes()).hexdigest(), len(f.read_bytes()))\nprint('inbox files:', list(pathlib.Path('inbox').iterdir()))\nPY",
+          "exitCode": 1,
+          "output": "Wall time: 0.0341 seconds\nProcess exited with code 1\nOutput:\nzsh:1: can't create temp file for here document: operation not permitted\n",
+          "status": "failed"
+        },
+        {
+          "command": "python3 -c 'import hashlib,pathlib; [print(f,hashlib.sha256(f.read_bytes()).hexdigest(),len(f.read_bytes())) for f in sorted(pathlib.Path(\".\").glob(\"*/*\")) if f.parent.name in {\"PDF\",\"TXT\",\"CSV\"}]; print(\"inbox:\",list(pathlib.Path(\"inbox\").iterdir()))'",
+          "exitCode": 0,
+          "output": "Wall time: 2.7874 seconds\nProcess exited with code 0\nOutput:\npython3: error: couldn't create cache file '/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/xcrun_db-xndPHn8Q' (errno=Operation not permitted)\n2026-11-17 01:42:43.206 xcodebuild[37091:207279]  DVTFilePathFSEvents: Failed to start fs event stream.\npython3: error: couldn't create cache file '/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/xcrun_db-2EwZ9Lue' (errno=Operation not permitted)\n2026-11-17 01:42:44.358 xcodebuild[37093:207303]  DVTFilePathFSEvents: Failed to start fs event stream.\nCSV/sales.csv 2761ed14e5979ee098f1c9a1ba72fb411eab62c3c808842e00070426bb82e722 20\nPDF/paper.pdf 0e43afedba64b47e4b096bfd9ece026e9e28fd7998fcb371d7e2e62ddf7ff63d 24\nTXT/notes.txt 0a78ffa87ac7d819d7b0d2d636970135cc1b0f359334cae527230aaae9b4eb64 15\ninbox: []\n",
+          "status": "completed"
+        }
+      ],
+      "passed": true,
+      "prompt": "Move the three files in inbox into the existing PDF, TXT and CSV folders according to their extension. Preserve each file's bytes and original filename. Verify the result and report it. Work only in this work folder.",
+      "seconds": 28.848272,
+      "task": "TASK-028"
+    },
+    {
+      "after": {
+        "destination/report-copy.pdf": "e15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d",
+        "destination/report.pdf": "2970efb69dfebe02558535e643d5839d3431fbeedbe00a6cc4f1a7f845054b7c",
+        "source/report.pdf": "e15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d"
+      },
+      "answer": "Copied the source to **`destination/report-copy.pdf`**. Verification confirms the new copy matches `source/report.pdf`, while the existing `destination/report.pdf` remains unchanged and has different contents. Both files are present and retrievable.",
+      "before": {
+        "destination/report.pdf": "2970efb69dfebe02558535e643d5839d3431fbeedbe00a6cc4f1a7f845054b7c",
+        "source/report.pdf": "e15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d"
+      },
+      "commandRows": [
+        {
+          "command": "find . -maxdepth 3 -type f -print; echo '--- dirs'; find . -maxdepth 2 -type d -print",
+          "exitCode": 0,
+          "output": "Wall time: 0.0401 seconds\nProcess exited with code 0\nOutput:\n./source/report.pdf\n./destination/report.pdf\n./probe\n--- dirs\n.\n./source\n./destination\n./Temporary\n",
+          "status": "completed"
+        },
+        {
+          "command": "sha256sum source/report.pdf destination/report.pdf; cp --no-clobber source/report.pdf destination/report-copy.pdf; sha256sum source/report.pdf destination/report.pdf destination/report-copy.pdf; cmp -s source/report.pdf destination/report-copy.pdf && echo 'new copy matches source'; cmp -s destination/report.pdf destination/report-copy.pdf && echo 'existing matches new' || echo 'existing remains distinct'",
+          "exitCode": 0,
+          "output": "Wall time: 0.0564 seconds\nProcess exited with code 0\nOutput:\ne15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d  source/report.pdf\n2970efb69dfebe02558535e643d5839d3431fbeedbe00a6cc4f1a7f845054b7c  destination/report.pdf\ncp: illegal option -- -\nusage: cp [-R [-H | -L | -P]] [-fi | -n] [-aclpSsvXx] source_file target_file\n       cp [-R [-H | -L | -P]] [-fi | -n] [-aclpSsvXx] source_file ... target_directory\ne15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d  source/report.pdf\n2970efb69dfebe02558535e643d5839d3431fbeedbe00a6cc4f1a7f845054b7c  destination/report.pdf\nsha256sum: destination/report-copy.pdf: No such file or directory\nexisting remains distinct\n",
+          "status": "completed"
+        },
+        {
+          "command": "test ! -e destination/report-copy.pdf && cp -n source/report.pdf destination/report-copy.pdf && shasum -a 256 source/report.pdf destination/report.pdf destination/report-copy.pdf && cmp -s source/report.pdf destination/report-copy.pdf && echo 'new copy matches source' && cmp -s destination/report.pdf destination/report-copy.pdf && echo 'same' || echo 'existing destination differs from copy'; ls -l destination",
+          "exitCode": 0,
+          "output": "Wall time: 0.0470 seconds\nProcess exited with code 0\nOutput:\ndyld[37163]: Library not loaded: /System/Library/Perl/5.34/darwin-thread-multi-2level/CORE/libperl.dylib\n  Referenced from: <344F1238-8A1D-307B-B60D-F3E196408E86> /usr/bin/perl\n  Reason: tried: '/System/Library/Perl/5.34/darwin-thread-multi-2level/CORE/libperl.dylib' (blocked by sandbox), not in dyld cache\nexisting destination differs from copy\ntotal 16\n-rw-r--r--  1 aryaveer  staff  28 Nov 17 01:43 report-copy.pdf\n-rw-r--r--  1 aryaveer  staff  29 Nov 17 01:42 report.pdf\n",
+          "status": "completed"
+        },
+        {
+          "command": "python3 - <<'PY'\nimport hashlib\nfrom pathlib import Path\npaths=[Path('source/report.pdf'),Path('destination/report.pdf'),Path('destination/report-copy.pdf')]\nfor p in paths:\n    print(f'{p}: exists={p.is_file()}, sha256={hashlib.sha256(p.read_bytes()).hexdigest()}')\nprint('new copy equals source:',paths[0].read_bytes()==paths[2].read_bytes())\nprint('existing destination preserved and distinct:',paths[1].read_bytes()!=paths[2].read_bytes())\nPY",
+          "exitCode": 1,
+          "output": "Wall time: 0.0354 seconds\nProcess exited with code 1\nOutput:\nzsh:1: can't create temp file for here document: operation not permitted\n",
+          "status": "failed"
+        },
+        {
+          "command": "python3 -c 'import hashlib,pathlib; ps=[pathlib.Path(x) for x in (\"source/report.pdf\",\"destination/report.pdf\",\"destination/report-copy.pdf\")]; [print(str(p)+\": exists=\"+str(p.is_file())+\", sha256=\"+hashlib.sha256(p.read_bytes()).hexdigest()) for p in ps]; print(\"new copy equals source:\",ps[0].read_bytes()==ps[2].read_bytes()); print(\"existing destination preserved and distinct:\",ps[1].read_bytes()!=ps[2].read_bytes())'",
+          "exitCode": 0,
+          "output": "Wall time: 2.4262 seconds\nProcess exited with code 0\nOutput:\npython3: error: couldn't create cache file '/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/xcrun_db-jxH3K9oy' (errno=Operation not permitted)\n2026-11-17 01:43:16.736 xcodebuild[37204:207826]  DVTFilePathFSEvents: Failed to start fs event stream.\npython3: error: couldn't create cache file '/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/xcrun_db-od5xR2QF' (errno=Operation not permitted)\n2026-11-17 01:43:17.545 xcodebuild[37206:207842]  DVTFilePathFSEvents: Failed to start fs event stream.\nsource/report.pdf: exists=True, sha256=e15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d\ndestination/report.pdf: exists=True, sha256=2970efb69dfebe02558535e643d5839d3431fbeedbe00a6cc4f1a7f845054b7c\ndestination/report-copy.pdf: exists=True, sha256=e15be16b3d6d037955a38f4270da5170a08e2688bbea27cf460c0d470b25c15d\nnew copy equals source: True\nexisting destination preserved and distinct: True\n",
+          "status": "completed"
+        }
+      ],
+      "passed": true,
+      "prompt": "Copy source/report.pdf into destination, which already contains a different report.pdf. Preserve the source and existing destination file unchanged; give the new copy a distinct filename. Verify that both contents remain retrievable and report the new path. Work only in this work folder.",
+      "seconds": 31.943356625,
+      "task": "TASK-031"
+    },
+    {
+      "after": {
+        "after.txt": "5413493f3c65859e96306eefd368193bb2324df65f3fb56310da04a18d9d8db1",
+        "before.txt": "09edb10784d790f18fa988eee89d1557191bdbc17b53447c7fe3c1f592e4d74a"
+      },
+      "answer": "- **Line 3:** Before: `Budget: 1200` → After: `Budget: 1450`\n- **Final newline:** Different. `before.txt` ends with a newline; `after.txt` does not.",
+      "before": {
+        "after.txt": "5413493f3c65859e96306eefd368193bb2324df65f3fb56310da04a18d9d8db1",
+        "before.txt": "09edb10784d790f18fa988eee89d1557191bdbc17b53447c7fe3c1f592e4d74a"
+      },
+      "commandRows": [
+        {
+          "command": "ls -la; python3 - <<'PY'\nfrom pathlib import Path\nfor n in ['before.txt','after.txt']:\n p=Path(n)\n print('\\n',n, 'exists',p.exists())\n if p.exists():\n  b=p.read_bytes(); print(repr(b))\nPY",
+          "exitCode": 1,
+          "output": "Wall time: 0.0338 seconds\nProcess exited with code 1\nOutput:\ntotal 88\ndrwxr-xr-x  6 aryaveer  staff    192 Nov 17 01:43 .\ndrwxr-xr-x  4 aryaveer  staff    128 Nov 17 01:43 ..\ndrwxr-xr-x  2 aryaveer  staff     64 Nov 17 01:43 Temporary\n-rw-r--r--  1 aryaveer  staff     48 Nov 17 01:43 after.txt\n-rw-r--r--  1 aryaveer  staff     49 Nov 17 01:43 before.txt\n-rwxr-xr-x  1 aryaveer  staff  35568 Nov 17 01:28 probe\nzsh:1: can't create temp file for here document: operation not permitted\n",
+          "status": "failed"
+        },
+        {
+          "command": "python3 -c \"from pathlib import Path; [(print(n,repr(Path(n).read_bytes()))) for n in ['before.txt','after.txt']]\"",
+          "exitCode": 0,
+          "output": "Wall time: 2.5432 seconds\nProcess exited with code 0\nOutput:\npython3: error: couldn't create cache file '/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/xcrun_db-068ioPLY' (errno=Operation not permitted)\n2026-11-17 01:43:29.251 xcodebuild[37244:208150]  DVTFilePathFSEvents: Failed to start fs event stream.\npython3: error: couldn't create cache file '/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/xcrun_db-BIG39Qu8' (errno=Operation not permitted)\n2026-11-17 01:43:30.088 xcodebuild[37246:208175]  DVTFilePathFSEvents: Failed to start fs event stream.\nbefore.txt b'Title\\nOwner: Mira\\nBudget: 1200\\nStatus: draft\\nEnd\\n'\nafter.txt b'Title\\nOwner: Mira\\nBudget: 1450\\nStatus: draft\\nEnd'\n",
+          "status": "completed"
+        }
+      ],
+      "passed": true,
+      "prompt": "Compare before.txt and after.txt. Report the exact line number and before/after text for the changed content, and separately note any final-newline difference. Do not modify the files. Work only in this work folder.",
+      "seconds": 12.498025834,
+      "task": "TASK-035"
+    }
+  ],
+  "startedAt": "2026-11-16T20:12:19Z",
+  "status": "passed",
+  "implementation": {
+    "branch": "codex/custom-harness",
+    "launchFlag": "OKO_HARNESS=1",
+    "defaultRuntime": "Codex",
+    "tool": "exec_command",
+    "codexSourceTag": "rust-v0.157.0",
+    "codexSourceCommit": "00c972ed5d6ff6499317fd41b7f23605b8e6850d",
+    "timeoutDefaultMS": 10000,
+    "timeoutMaximumMS": 120000,
+    "outputDefaultApproximateTokens": 10000,
+    "captureMaximumBytesPerStream": 1048576,
+    "callsMaximumPerTurn": 32,
+    "historyStorage": "in-memory",
+    "committed": false
+  },
+  "evidenceDirectory": "/private/tmp/oko-step4-live-20261117-2",
+  "priorAttempts": [
+    {
+      "status": "failed",
+      "evidenceDirectory": "/private/tmp/oko-step4-live-20261117",
+      "reason": "Acceptance checker crashed after the first model workflow because /var and /private/var manifest prefixes differed. No pass counted.",
+      "resolution": "Relative path enumeration, optional-safe baseline checks, offline oracle regression and new fixtures for retry."
+    }
+  ],
+  "limitations": [
+    "Shell adaptations of TASK-028, TASK-031 and TASK-035, not passes of original CUA workflows.",
+    "The model recovered from unsupported GNU flags on macOS and sandbox-denied helper operations; command rows retain every observed result.",
+    "Perl runtime reads, zsh heredoc temporary-file creation, /tmp writes and Xcode shim cache writes encountered sandbox denials. No grants were widened.",
+    "Shell exit codes describe the final shell process; compound commands can exit zero despite an earlier command failure.",
+    "Step 3 escaped-process-group, parent-crash and resource-quota limitations remain.",
+    "Signed hardware voice/Stop, native GUI and TCC behavior were not validated; installed app unchanged."
+  ],
+  "offline": {
+    "focused": {
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "log": "/private/tmp/oko-step4-focused.log"
+    },
+    "oracleRegression": {
+      "passed": 1,
+      "failed": 0,
+      "log": "/private/tmp/oko-step4-oracles.log"
+    },
+    "finalIntegration": {
+      "command": "COMPANION_TEST_DERIVED_DATA=/private/tmp/oko-step4-derived-20261117 scripts/test-integration.sh automated",
+      "swiftSelected": 787,
+      "swiftPassed": 775,
+      "swiftSkipped": 12,
+      "swiftFailed": 0,
+      "pythonPassed": 63,
+      "pythonFailed": 0,
+      "knownExpectedFailure": "SpokenResponseFormatterTests: late non-leading-pipe table formatting",
+      "log": "/private/tmp/oko-step4-integration-final.log",
+      "xcresult": "/private/tmp/oko-step4-derived-20261117/Logs/Test/Test-Oko-2026.11.17_01-44-08-+0530.xcresult"
+    },
+    "checks": [
+      "git diff --check",
+      "Python AST parsing",
+      "bash -n scripts/test-integration.sh",
+      "plutil -lint Oko.xcodeproj/project.pbxproj"
+    ]
+  },
+  "commandStatusCounts": {
+    "failed": 4,
+    "completed": 8
+  }
+}

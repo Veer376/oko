@@ -4,11 +4,9 @@ import Foundation
 /// screenshot path: the attachment owner may already have pruned the file.
 struct HarnessTurnInput {
     let user: CodexJSON
-    let body: Data
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
-                                    style: ResponseStyleContext, thread: String, history: [CodexJSON],
-                                    model: String, effort: String?) async throws -> Self {
+                                    style: ResponseStyleContext) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> CodexJSON { .object(["type": .string("input_text"), "text": .string(value)]) }
         func image(_ path: String) throws -> CodexJSON {
@@ -43,10 +41,15 @@ struct HarnessTurnInput {
             if case .captured(let snapshot) = scene { parts.append(try image(snapshot.imagePath)) }
         }
         let user = CodexJSON.object(["type": .string("message"), "role": .string("user"), "content": .array(parts)])
-        let request = ModelRequest(model: model, instructions: AgentInstructions.conversationOnly,
-            input: history + [user], tools: [], reasoning: effort.map { .init(effort: $0) }, promptCacheKey: thread, toolChoice: "none")
-        let body = try request.encoded()
         try Task.checkCancellation()
-        return .init(user: user, body: body)
+        return .init(user: user)
+    }
+
+    @concurrent static func body(history: [CodexJSON], instructions: String, thread: String,
+                                model: String, effort: String?) async throws -> Data {
+        try Task.checkCancellation()
+        return try ModelRequest(model: model, instructions: instructions, input: history,
+            tools: [HarnessCommandTool.definition], reasoning: effort.map { .init(effort: $0) },
+            promptCacheKey: thread).encoded()
     }
 }

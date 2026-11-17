@@ -16,7 +16,10 @@ __pycache__/
 # Disposable browser sessions and machine-specific development resources.
 # These may contain private app state or depend on absolute local paths.
 /.playwright-cli/
+/.claude/worktrees/
 /Resources/*
+!/Resources/HarnessSandbox/
+!/Resources/HarnessSandboxLicenses/
 !/Resources/prompts/
 !/Resources/VoiceModels.json
 !/Resources/VoiceLicenses/

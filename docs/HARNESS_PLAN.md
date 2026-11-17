@@ -1,6 +1,6 @@
 # Oko harness: build plan
 
-November 16, 2026. Step 1 passes on three recorded streams. Step 0 completed 180 measured samples and 36 warm-ups. The short/image native-to-replay median first-answer gap was 3.315 s (3.124 s with similar cache-hit rates), provisionally case 1; unequal request sizes and unobserved native transport limit attribution. See the [report](../evaluations/harness-latency-2026-11-16/REPORT.md) for the measurements and sign-in findings. The step 2 turn loop is implemented behind a Debug launch flag. Codex remains the default. Physical voice/Stop acceptance on the signed build is pending; step 3 has not started. Aryaveer authorized an independent Sign in with ChatGPT flow for local testing. Distribution eligibility remains a separate decision.
+November 17, 2026. Step 1 passes on three recorded streams. Step 0 completed 180 measured samples and 36 warm-ups. The short/image native-to-replay median first-answer gap was 3.315 s (3.124 s with similar cache-hit rates), provisionally case 1; unequal request sizes and unobserved native transport limit attribution. See the [report](../evaluations/harness-latency-2026-11-16/REPORT.md) for the measurements and sign-in findings. The step 2 turn loop and step 3 command sandbox are implemented; step 4 connects sandboxed commands and step 5 adds resource consent behind the Debug launch flag. Codex remains the default. Physical voice/Stop acceptance on the signed build is pending. Aryaveer authorized an independent Sign in with ChatGPT flow for local testing. Distribution eligibility remains a separate decision.
 
 ## Goal
 
@@ -15,7 +15,7 @@ The reason is one measurement reported by Aryaveer on 2026-11-16: calling the mo
 | One chat and one work folder | Multiple chats, chat list, per-chat folders |
 | Streaming answers, Stop | Steering a running turn |
 | Screenshots as model input | Skills |
-| `execute_command`, sandboxed | `apply_patch` and other file tools |
+| `exec_command`, sandboxed | `apply_patch` and other file tools |
 | Permission requests through the existing consent UI | MCP servers |
 | Ask-the-user tool | Compaction |
 | Existing computer-use tools | Model picker, rate-limit display |
@@ -30,7 +30,7 @@ Traced on 2026-11-16. Recheck before each step.
 - **Seam.** `CodexRunning` in [CodexAppServer.swift](../Sources/Agent/CodexAppServer.swift) is the Swift-facing protocol. `CodexAgentCoordinator` builds its worker through `makeWorker`. The harness is a second type conforming to `CodexRunning`, chosen there by a flag.
 - **Events.** The UI reads `CodexClientEvent`. Its `.item` case carries Codex-shaped JSON that `CodexTimelineProjection` turns into timeline rows. The harness emits the same shapes for messages and commands. This is a known debt against the "Keep Codex replaceable" rule; it is cheaper than changing every reader now.
 - **Tools.** Computer-use tools are already `CodexDynamicTool` values with a Swift `invoke` closure, so they become plain function tools without change.
-- **Consent.** `CodexClient` already takes `permissionRequest` and `questionRequest` closures that lead to Oko's own UI. The harness calls the same closures. `ResourcePermissionRequest` can only be built from a Codex payload today, so it needs a second initialiser that takes Oko types.
+- **Consent.** Both runtimes use Oko's `ResourcePermissionStore` and existing request card. The harness holds `exec_command` for resource consent before launch; Codex's native request and response translation stays inside `Sources/Agent`.
 - **Work folder.** `CodexRuntimeSettings.scratch` is already the default working directory and already writable in the permission profile. The harness reuses it. No new folder logic is needed.
 - **Environment.** `CodexRuntimeSettings.environment` already strips provider keys and sets `PATH` and `TMPDIR`. The command runner reuses that list.
 - **Sandbox.** `/usr/bin/sandbox-exec` is present on this Mac. `CodexRuntimeSettings` already computes which paths are read, write or denied; the same data drives the sandbox profile.
@@ -72,7 +72,7 @@ One exception: steps 0 and 1 are built together. The measurement in step 0 needs
 
 **Done when** a spoken question gets a spoken answer in the signed app with the flag on, Stop works mid-answer, and the existing suite passes with the flag off.
 
-**Implemented:** `OkoAgentRuntime` owns one in-memory chat on the main actor. Requests contain a stable instruction string, an empty tool list, and the exact completed history followed by the new input. PNGs are embedded once; a follow-up works even if the original file is gone. Assistant messages and reasoning items are replayed as returned. The panel and speech consume the same events as before: user-facing commentary stays separate from the answer and reasoning is never spoken. Function calls and host actions are unavailable. Stop cancels the HTTP stream. A failed or stopped turn remains visible in this session but does not enter the next model request. New chat and quitting discard harness history; neither changes the saved Codex chat index.
+**Step-2 baseline:** `OkoAgentRuntime` owns one in-memory chat on the main actor. PNGs are embedded once; a follow-up works even if the original file is gone. Assistant messages and reasoning items are replayed as returned. The panel and speech consume the same events as before: user-facing commentary stays separate from the answer and reasoning is never spoken. Step 2 originally sent an empty tool list and excluded failed/stopped turns from model history. Step 4 below replaces those restrictions with command tools and completed-command checkpoints. New chat and quitting still discard harness history; neither changes the saved Codex chat index.
 
 The Debug flag `OKO_HARNESS=1` selects the Responses turn loop and Oko-owned Sign in with ChatGPT. The browser flow uses PKCE and a loopback callback, verifies the ID token, and stores each registration separately under `~/Library/Application Support/MacVoiceCompanion/Harness/accounts.json` with owner-only permissions. Refresh is serialized within the app and an exclusive file lock prevents competing processes. The account catalog selects the preferred available model, or the first visible model, before inference through `https://api.openai.com/v1/responses`. Account changes stop work and start a new in-memory chat. There is no local-model fallback or borrowing of Codex credentials. See the [acceptance boundary](INTEGRATION_TESTING.md#step-2-harness-voice-and-stop).
 
@@ -80,28 +80,38 @@ The Debug flag `OKO_HARNESS=1` selects the Responses turn loop and Oko-owned Sig
 
 Built and tested alone, so the model never gets an unsandboxed shell.
 
-- Runs one command with `Process` in its own process group: stdin closed, timeout, output capped to head and tail, working directory set to the work folder.
+- The working brief is [HARNESS_STEP_3_BRIEF.md](HARNESS_STEP_3_BRIEF.md).
+- Runs one command with `posix_spawn` in its own process group: stdin from `/dev/null`, timeout, output capped to head and tail, working directory set to the work folder. Foundation's `Process` cannot set the process group.
 - Stop sends SIGTERM to the group, then SIGKILL.
 - Generates a sandbox profile per command: writes only to the work folder and granted folders, protected paths denied, network off unless granted.
 
 **Done when** tests show: a write inside the work folder succeeds; a write outside fails; a network call fails without a grant; a command that spawns children is fully killed on Stop; timeout and output cap hold.
 
-### 4. `execute_command` in the loop
+**Status (2026-11-17):** Implemented on `codex/custom-harness`, initially verified standalone and now connected by step 4. At step 3, all 30 real sandbox/runner tests passed ten consecutive times outside the enclosing agent sandbox; focused permission regression tests and automated integration passed (759 Swift passed, 11 existing opt-in skips; 63 Python passed). [Report and limits](../evaluations/harness-step-3-2026-11-17/REPORT.md). Escaped process groups remain sandboxed but are outside group Stop's cleanup guarantee.
 
-- Tool name, schema and description copied from Codex's source at the pinned version (0.157.0), read from the source and not from memory.
+### 4. `exec_command` in the loop
+
+- Tool name, schema and description come from Codex's one-shot `exec_command` at the pinned version (0.157.0); login, sessions and escalation fields are not exposed. The earlier `execute_command` spelling was corrected after reading the source.
 - The loop runs function calls and sends results back. Every call gets a result before the next request, even if the result is "interrupted by user".
 - Commands appear in the timeline as they do today.
 - Instructions name the work folder and say there is no `apply_patch`.
 
 **Done when** a chosen subset of `evaluations/agent-lab/task-bank` that needs only shell access passes with the flag on.
 
+**Implementation (2026-11-17):** The custom harness advertises one command tool, waits for a complete response before dispatch, executes batches sequentially and sends matching tool results back to OpenAI. Command exchanges survive Stop or a failed continuation in the in-memory transcript; incomplete assistant responses do not. Stop preserves command output, closes unstarted calls and sends no automatic continuation. Defaults are 10 seconds/10,000 approximate output tokens, bounded by 120 seconds/1 MiB capture per stream and 32 calls per turn. This extends step 2's original tool-free behavior. [Step 4 verification and limits](../evaluations/harness-step-4-2026-11-17/REPORT.md).
+
+**Live acceptance:** Shell adaptations of TASK-028, TASK-031 and TASK-035 passed against OpenAI Responses using Oko-owned authorization and independent file/content oracles. These are not passes of the original CUA workflows. macOS command compatibility and sandbox helper denials required model recovery; the report retains those results. No permission grants or installed-app changes were made.
+
 ### 5. Permissions
 
-- A `request_permissions` function tool: the model asks for a folder or for network, Oko shows the existing consent UI, and the next command runs under the wider profile.
-- When a command fails because of the sandbox, the result says so and points the model at that tool.
-- `ResourcePermissionRequest` gets an initialiser that takes Oko types. "This chat" grants end at New chat.
+- `exec_command` accepts optional `resources: {read: [absolute paths], write: [absolute paths], network: true}` and `reason`. Oko holds that command for the existing Not now / This chat / Always card, showing only missing access. The timeout starts after consent.
+- Every command inherits current chat and Always grants. Files are exact grants, folders include descendants, and network means Internet and local network. Write means read and edit, including deletion. Protected resources stay protected beneath a broader grant.
+- Decline returns a matching non-execution tool result and closes remaining calls from that response so the model can replan. No blocklist is created. Expiry, technical failure and interruption remain distinct. Already-started commands are never automatically replayed.
+- The store uses Oko types; native Codex translation stays at the agent boundary. New Chat excludes prior chat grants; quitting discards them. Always grants persist. Stop rejects late consent, and revocation fences launch and stops the managed process group before more work is admitted.
 
 **Done when** a task that needs a folder outside the work folder asks once, proceeds after "allow", and continues politely after "not now"; a stale or cancelled request grants nothing.
+
+**Implementation (2026-11-17):** Connected behind `OKO_HARNESS=1`. Production parser/turn-loop tests drive the real grant store and Seatbelt runner, including exact-file isolation, shared consent, Stop/revocation races and recovery. Signed-app consent acceptance is separate; see [Step 5 evidence](../evaluations/harness-step-5-2026-11-17/REPORT.md). No separate permission function is advertised.
 
 ### 6. Ask tool and computer-use tools
 

@@ -4,13 +4,18 @@ import Foundation
 /// turn ownership there too; image reads, request encoding and networking do not.
 @MainActor
 final class OkoAgentRuntime: CodexRunning {
-    enum State {
+    enum State: Equatable {
         case idle, streaming, finished
-        // Reserved for later steps; this runtime never dispatches a tool.
         case runningTool, waitingOnUser
     }
     private(set) var state: State = .idle
     private let client: ModelClient
+    private let commands: HarnessCommandTool
+    private let permissionStore: ResourcePermissionStore?
+    private let diagnostics: DiagnosticStore?
+    private var diagnosticContext: DiagnosticContext?
+    private var callIDs: Set<String> = []
+    private var cleanupFailure: String?
     private(set) var model: String
     private var effort: String?
     private let configuration: (@Sendable () async throws -> ChatGPTModelSelection)?
@@ -21,15 +26,21 @@ final class OkoAgentRuntime: CodexRunning {
     private var active: Task<String, Error>?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
     private var observedThread: (@MainActor (String) -> Void)?
+    private var activity: (@MainActor (String) -> Void)?
 
-    init(client: ModelClient, model: String, effort: String,
+    init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
+         permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
          configuration: (@Sendable () async throws -> ChatGPTModelSelection)? = nil) {
         self.client = client; self.model = model; self.effort = effort
+        self.commands = commands
+        self.permissionStore = permissionStore; self.diagnostics = diagnostics
         self.configuration = configuration
     }
 
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { observedThread = handler }
+    func observeActivity(_ handler: @escaping @MainActor (String) -> Void) { activity = handler }
+    func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
     func listSkills(workspace: URL) async throws -> [CodexSkill] { [] }
     func listModels(refresh: Bool) async throws -> [CodexModel] {
         throw CodexAgentError.localRequestFailed("The development harness uses its launch model; model selection is unavailable.")
@@ -39,7 +50,7 @@ final class OkoAgentRuntime: CodexRunning {
         try Task.checkCancellation()
         if conversation.id != conversationID {
             guard active == nil, conversation.threadID == nil else { throw unavailableHistory }
-            conversationID = conversation.id; transcript = []; timeline = []; state = .idle
+            conversationID = conversation.id; transcript = []; timeline = []; callIDs = []; state = .idle
         }
         guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
         return conversation.threadID
@@ -78,14 +89,19 @@ final class OkoAgentRuntime: CodexRunning {
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try Task.checkCancellation()
         guard active == nil else { throw CodexAgentError.localRequestFailed("A turn is already active.") }
+        if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
         guard threadID == nil || threadID == thread else { throw unavailableHistory }
-        guard skills.isEmpty else { throw CodexAgentError.localRequestFailed("Remove the skill to send a turn without tools.") }
+        guard skills.isEmpty else { throw CodexAgentError.localRequestFailed("Skills are not available in the development harness.") }
         let scenes = [scene].compactMap { $0 } + additionalScenes
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !scenes.isEmpty || !attachments.isEmpty else {
             throw CodexAgentError.localRequestFailed("Enter a question or attach an image.")
         }
         let turn = UUID().uuidString, selected = thread
-        let work = Task { [content, observedThread] in
+        let owner = ResourcePermissionContext(conversationID: conversationID, runID: diagnosticContext?.runID ?? UUID(),
+            threadID: selected, turnID: turn, connectionID: UUID())
+        let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
+        let work = Task { [content, observedThread, activity] in
+            let runner = CommandRunner()
             defer { active = nil; state = .finished }
             var started = false
             do {
@@ -94,47 +110,135 @@ final class OkoAgentRuntime: CodexRunning {
                     try Task.checkCancellation()
                     model = selected.slug; effort = selected.effort
                 }
-                let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
-                    style: instructions, thread: selected, history: transcript, model: model, effort: effort)
+                let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments, style: instructions)
+                try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                let stream = client.stream(body: input.body)
-                var finished = false
-                defer { if !finished { stream.cancel() } }
-                content?(.inputSent)
-                try Task.checkCancellation()
-                content?(.thread(selected)); observedThread?(selected); onWorking()
-                try Task.checkCancellation()
-                started = true; content?(.turnStarted(turn))
-                try Task.checkCancellation()
+                let instructionText = AgentInstructions.harnessCommands(workspace: commands.workspace)
+                var pending = transcript + [input.user]
+                var userSaved = false
+                var count = 0
                 let user = CodexJSON.object(["type": .string("userMessage"), "id": .string("user"),
                     "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
-                content?(.item(turnID: turn, value: user, completed: true))
-                var output = HarnessTurnOutput(turnID: turn)
-                for try await event in stream {
+                @MainActor func saveUser() {
+                    guard !userSaved else { return }
+                    if var row = CodexTimelineProjection.item(user, turnID: turn) {
+                        row.scene = scene; row.additionalScenes = additionalScenes; row.attachments = attachments
+                        timeline.append(row)
+                    }
+                    userSaved = true
+                }
+                while true {
                     try Task.checkCancellation()
-                    if case .finished = event {
-                        let answer = try output.finalAnswer()
-                        // Commit one complete turn. A late frame, cancellation or broken stream
-                        // must not inject partial assistant items into the next model request.
-                        transcript.append(input.user); transcript.append(contentsOf: output.raw)
-                        if var row = CodexTimelineProjection.item(user, turnID: turn) {
-                            row.scene = scene; row.additionalScenes = additionalScenes; row.attachments = attachments
-                            timeline.append(row)
+                    guard thread == selected else { throw CodexAgentError.interrupted }
+                    state = .streaming
+                    let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
+                        thread: selected, model: model, effort: effort)
+                    try Task.checkCancellation()
+                    let stream = client.stream(body: body)
+                    var complete = false
+                    defer { if !complete { stream.cancel() } }
+                    if !started {
+                        content?(.inputSent)
+                        try Task.checkCancellation()
+                        content?(.thread(selected)); observedThread?(selected); onWorking()
+                        try Task.checkCancellation()
+                        started = true; content?(.turnStarted(turn))
+                        try Task.checkCancellation()
+                        content?(.item(turnID: turn, value: user, completed: true))
+                    }
+                    var output = HarnessTurnOutput(turnID: turn)
+                    for try await event in stream {
+                        try Task.checkCancellation()
+                        guard thread == selected else { throw CodexAgentError.interrupted }
+                        if case .finished = event {
+                            try output.validateCompletion(previousCalls: callIDs)
+                            complete = true
+                            break
                         }
-                        timeline.append(contentsOf: output.rows)
-                        finished = true
+                        for update in try output.receive(event) {
+                            try Task.checkCancellation()
+                            content?(update)
+                            if case .text(let delta) = update { try Task.checkCancellation(); onDelta(delta) }
+                        }
+                    }
+                    guard complete else { throw ModelError.streamEndedEarly }
+                    if output.calls.isEmpty {
+                        let answer = try output.finalAnswer()
+                        await runner.shutdown()
+                        try Task.checkCancellation()
+                        pending.append(contentsOf: output.raw)
+                        transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
                         content?(.turnEnded(id: turn, status: "completed"))
                         return answer
                     }
-                    for update in try output.receive(event) {
-                        try Task.checkCancellation()
-                        content?(update)
-                        if case .text(let delta) = update { try Task.checkCancellation(); onDelta(delta) }
+                    // Accept the complete batch before execution. Every accepted call is closed,
+                    // even if cancellation arrives during a command or a synchronous observer.
+                    pending.append(contentsOf: output.raw)
+                    callIDs.formUnion(output.calls.map(\.id))
+                    saveUser(); timeline.append(contentsOf: output.rows)
+                    var limitReached = false, replan = false
+                    for call in output.calls {
+                        var prepared = try? commands.prepare(call)
+                        let trace = HarnessCommandTrace(diagnostics, diagnosticContext)
+                        let outcome: HarnessCommandOutput
+                        if consent.authority?.isValid == false {
+                            active?.cancel()
+                            outcome = .notExecuted("access changed before execution", interrupted: true)
+                        } else if Task.isCancelled {
+                            outcome = .notExecuted("interrupted by user", interrupted: true)
+                        } else if cleanupFailure != nil {
+                            outcome = .notExecuted("previous command cleanup could not be confirmed")
+                        } else if replan {
+                            outcome = .notExecuted("skipped so you can replan after the access decision")
+                        } else if count >= HarnessCommandTool.maximumCalls {
+                            limitReached = true
+                            outcome = .notExecuted("the 32-call limit for this turn was reached")
+                        } else {
+                            count += 1
+                            do {
+                                let command = try commands.prepare(call)
+                                prepared = command
+                                let request = try await consent.admit(command, trace: trace) { state = .waitingOnUser }
+                                try Task.checkCancellation()
+                                state = .runningTool
+                                content?(.item(turnID: turn, value: commands.item(call: call, prepared: command, outcome: nil), completed: false))
+                                content?(.activity("commandExecution")); activity?("Running a command")
+                                // The runner observes cancellation again before spawning.
+                                let result = await runner.run(request, onSpawn: trace.spawned)
+                                outcome = .init(result: result, tokens: command.outputTokens,
+                                    timeoutMS: command.timeoutMS)
+                                if result.processID != nil { trace.ended(result, durationMS: outcome.durationMS) }
+                            } catch let error as HarnessCommandConsent.Failure {
+                                replan = error.cause == .userDeclined
+                                outcome = .notExecuted(error.message)
+                            } catch is CancellationError {
+                                active?.cancel()
+                                outcome = .notExecuted(consent.authority?.isValid == false ? "access changed" : "request interrupted", interrupted: true)
+                            } catch let error as HarnessCommandTool.Invalid {
+                                outcome = .notExecuted(error.message)
+                            } catch { outcome = .notExecuted("invalid command arguments") }
+                        }
+                        if !outcome.cleanupConfirmed {
+                            cleanupFailure = "Previous command cleanup could not be confirmed. Restart Oko before running another request."
+                        }
+                        if outcome.processID == nil {
+                            trace.emit("harnessCommandNotStarted", .init(outcome: outcome.status == "interrupted" ? .cancelled : .rejected, running: false))
+                        }
+                        pending.append(call.response(outcome.text))
+                        let item = commands.item(call: call, prepared: prepared, outcome: outcome)
+                        if let row = CodexTimelineProjection.item(item, turnID: turn) { timeline.append(row) }
+                        content?(.item(turnID: turn, value: item, completed: true))
                     }
+                    // Side effects survive a failed model continuation or Stop. Never replay commands.
+                    transcript = pending
+                    if consent.authority?.isValid == false { active?.cancel() }
+                    if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
+                    try Task.checkCancellation()
+                    if limitReached { throw CodexAgentError.localRequestFailed("The command limit for this turn was reached. Send another request to continue.") }
                 }
-                throw ModelError.streamEndedEarly
             } catch {
-                let stopped = Task.isCancelled || error is CancellationError
+                await runner.shutdown()
+                let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
                 if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
                 throw stopped ? CodexAgentError.interrupted : Self.present(error)
             }
@@ -146,6 +250,10 @@ final class OkoAgentRuntime: CodexRunning {
 
     func stop() { active?.cancel() }
     func shutdown() async { let work = active; work?.cancel(); _ = await work?.result }
+    func retirePermissions() async throws {
+        await shutdown()
+        if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
+    }
 
     private static func present(_ error: Error) -> CodexAgentError {
         if let error = error as? CodexAgentError { return error }

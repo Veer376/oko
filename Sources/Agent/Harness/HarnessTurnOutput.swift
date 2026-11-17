@@ -15,8 +15,17 @@ struct HarnessTurnOutput {
     private var answers: [String: String] = [:]
     private(set) var raw: [CodexJSON] = []
     private(set) var rows: [CodexTimelineItem] = []
+    private(set) var calls: [HarnessFunctionCall] = []
 
     init(turnID: String) { self.turnID = turnID }
+
+    func validateCompletion(previousCalls: Set<String>) throws {
+        guard open.isEmpty else { throw ModelError.streamEndedEarly }
+        var seen = previousCalls
+        for call in calls {
+            guard !call.id.isEmpty, seen.insert(call.id).inserted else { throw ModelError.malformedEvent }
+        }
+    }
 
     func finalAnswer() throws -> String {
         guard open.isEmpty else { throw ModelError.streamEndedEarly }
@@ -50,7 +59,7 @@ struct HarnessTurnOutput {
                 let previous = open.removeValue(forKey: id)!.delivered
                 closed.insert(id)
                 // The completed item is authoritative, also for providers that send no deltas.
-                // A host-action fence is neither spoken nor dispatched by this tool-free runtime.
+                // Host-action fences are neither spoken nor dispatched by the command-only runtime.
                 let visible = AgentBlockScanner.scan(whole).visible
                 let completed = messageItem(id, phase: phase, text: visible)
                 finish(completed, events: &events)
@@ -68,8 +77,12 @@ struct HarnessTurnOutput {
                     finish(.object(["id": .string(id), "type": .string("reasoning"),
                                     "summary": .array(summary.map(CodexJSON.string))]), events: &events)
                 }
-            case .functionCall, .other:
-                throw CodexAgentError.localRequestFailed("The model requested an unsupported operation. This runtime has no tools.")
+            case .functionCall(let id, let name, let arguments, let value):
+                guard value["id"].string?.isEmpty == false,
+                      value["status"] == .null || value["status"].string == "completed" else { throw ModelError.malformedEvent }
+                calls.append(.init(id: id, name: name, arguments: arguments))
+            case .other:
+                throw CodexAgentError.localRequestFailed("The model requested an unsupported output item.")
             }
             raw.append(item.raw)
         }

@@ -18,11 +18,15 @@ struct HarnessTestModel {
         try Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("Fixtures/model-recorded-\(kind).sse"))
     }
-    @MainActor static func runtime(_ replies: [StubModelProtocol.Reply]) -> OkoAgentRuntime {
+    @MainActor static func runtime(_ replies: [StubModelProtocol.Reply], commands: HarnessCommandTool? = nil,
+                                  permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil) -> OkoAgentRuntime {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubModelProtocol.self]
         let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: configuration)
-        return .init(client: client, model: "fixture", effort: "low")
+        let work = FileManager.default.temporaryDirectory
+        return .init(client: client, model: "fixture", effort: "low", commands: commands ?? .init(workspace: work,
+            policy: .init(writableFolders: [work]), environment: ["PATH": "/usr/bin:/bin", "HOME": work.path, "SHELL": "/bin/sh"]),
+                     permissionStore: permissionStore, diagnostics: diagnostics)
     }
 }
 
@@ -68,7 +72,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(posted.count, 2)
         guard posted.count == 2 else { return }
         for key in ["model", "instructions", "tools", "reasoning", "prompt_cache_key"] { XCTAssertEqual(posted[0][key], posted[1][key]) }
-        XCTAssertEqual(posted[0]["tools"], .array([])); XCTAssertEqual(posted[0]["tool_choice"].string, "none")
+        XCTAssertEqual(posted[0]["tools"], .array([HarnessCommandTool.definition])); XCTAssertEqual(posted[0]["tool_choice"].string, "auto")
         let user = try XCTUnwrap(posted[0]["input"].array.first)
         XCTAssertTrue(user["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() })
         let texts = user["content"].array.compactMap { $0["text"].string }.joined()
@@ -105,21 +109,21 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [1, 1])
     }
 
-    func testFailedToolAndBrokenStreamDoNotEnterTheNextRequest() async throws {
-        let runtime = try HarnessTestModel.runtime([reply(HarnessTestModel.recording("function")),
+    func testBrokenStreamDoesNotEnterTheNextRequest() async throws {
+        let runtime = try HarnessTestModel.runtime([
             reply(ModelStreamParserTests.sse(#"{"type":"response.output_text.delta","item_id":"m","delta":"unfinished"}"#)),
             reply(HarnessTestModel.recording("text"))])
         var endings: [String] = []
         runtime.observeContent { if case .turnEnded(_, let status) = $0 { endings.append(status) } }
-        for expected in ["no tools", "stream ended"] {
+        for expected in ["stream ended"] {
             do { _ = try await run(runtime, "Test"); XCTFail("Expected failure") }
             catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains(expected) == true) }
         }
         let result = try await run(runtime, "Recover")
         let history = try await runtime.readHistory(threadID: result.threadID)
         XCTAssertEqual(history.map(\.text), ["Recover", "Sky."])
-        XCTAssertEqual(endings, ["failed", "failed", "completed"])
-        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [1, 1, 1])
+        XCTAssertEqual(endings, ["failed", "completed"])
+        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [1, 1])
     }
 
     func testCancellingCallerFencesOldConversationBeforePreparingAnother() async throws {
@@ -178,7 +182,10 @@ final class OkoAgentRuntimeTests: XCTestCase {
     }
 
     func testLaunchFlagRequiresAnExplicitAuthorizer() async throws {
-        let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: .standard, environment: ["OKO_HARNESS": "1"]))
+        let root = workspace.appendingPathComponent("oko-launch-test-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"))
+        let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"]))
         do { _ = try await run(runtime, "Test"); XCTFail("Missing authorization should fail locally") }
         catch { XCTAssertEqual((error as? CodexAgentError)?.userMessage, "OpenAI authorization for the harness is not configured.") }
         let fixture = try HarnessTestModel.recording("text")

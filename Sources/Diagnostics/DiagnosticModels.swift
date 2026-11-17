@@ -73,6 +73,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var byteCount: Int?
     var frameCount: Int?
     var running: Bool?
+    var permissionDenial: ResourcePermissionDenial?
     var visible: Bool?
     var expanded: Bool?
     var audio: AudioCaptureDiagnostic?

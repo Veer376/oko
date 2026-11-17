@@ -6,6 +6,8 @@ Denial-feedback follow-up: source and signed rebuild pass validation, but this f
 
 ## How a permission request works
 
+The numbered flow below describes the native Codex runtime. The custom harness's implemented flow is recorded under [Step 5](#custom-harness-step-5).
+
 The sandbox enforces command access independently of the model. Skipping the permission-request tool does not bypass it.
 
 1. A command starts with the current workspace, Scratch and explicitly granted resource access. An attempt to reach an ungranted resource is blocked; it does not automatically expand access.
@@ -49,6 +51,20 @@ Process-group termination and native terminal cleanup cover managed command proc
 macOS TCC permissions remain separate. The rollout preserves the existing signing identity. No TCC, personal browser settings or installed helper changes are part of this milestone. Real notch hover/focus, signed consent, quit/relaunch and native automation bypass acceptance remain pending.
 
 ## Validation
+
+### Custom harness step 5
+
+With `OKO_HARNESS=1`, `exec_command` names optional `resources.read` and `resources.write` absolute paths, `resources.network`, and a short `reason`. The runtime validates the complete response and arguments, checks current grants, and holds the call before spawning the shell. The existing card shows only missing resources; network remains visible when grouped with files. Approval adds only those resources at the selected scope and runs the held command once. Existing chat grants are not silently promoted to Always.
+
+All later commands inherit active grants without repeating resource declarations. Files use literal paths; an absent leaf under an existing parent can be granted for creation without exposing siblings. Folders grant descendants. Read-and-edit includes deletion; destructive-command approval is deferred. Read and write grants combine, with protected resources and workspace metadata applied afterward. Mutable nested write symlinks are unsupported: requests fail before consent and unusable saved grants confer no harness authority. Read symlinks are rechecked at admission and profile compilation.
+
+Not now returns a matching `function_call_output` naming the declined access, with a short instruction to respect the decision and continue using available resources. Remaining calls in the same model response are closed unexecuted so the model can replan. There is no refusal blocklist. Five-minute expiry, storage failure, changed targets and protected resources retain distinct causes. Interrupted/stale turns send no automatic continuation; closed exchanges remain in memory for the next user turn.
+
+Revocation invalidates an execution lease checked at spawn admission and while the command runs. Stop is also ordered with spawn: either launch is prevented or managed process-group cleanup owns the child. A committed grant survives Stop; neither user decisions nor filesystem effects are rolled back. Reset retires the turn while retaining the chat; New Chat excludes old chat grants. Unconfirmed cleanup blocks subsequent execution. The escaped-process-group limitation above still applies.
+
+Local diagnostics distinguish consent requested/resolved, command not started, child spawn and terminal result. They contain local IDs, cause enums, PID, timing and exit/signal status, without paths or command text. Shell error text is only a hint of an access restriction, not proof of user refusal or sandbox cause. [Step 5 verification](../evaluations/harness-step-5-2026-11-17/REPORT.md) separates fixture results from signed-app acceptance.
+
+### Native Codex baseline
 
 `scripts/test-integration.sh automated` passes: 558 XCTest checks and 14 Python tests. This includes 20 resource-store tests, four coordinator tests and 74 Codex client tests. `git diff --check` passes. Test-generated PNGs were preserved separately and the pre-test tracked visual fixtures restored.
 

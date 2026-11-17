@@ -409,7 +409,8 @@ final class CodexAgentCoordinator {
     }
 
     private func refreshPermissionWorker() {
-        guard let permissionStore else { return }
+        // Codex caches native session grants; the harness snapshots the store at every command.
+        guard harness == nil, let permissionStore else { return }
         if worker != nil, workerPermissionRevision != permissionStore.revision { retireWorker() }
     }
 
@@ -1102,6 +1103,8 @@ final class CodexAgentCoordinator {
         }
     }
     private func retireWorker(revokingPermissions: Bool = false) {
+        // Fence harness admission synchronously; asynchronous retirement then waits for child cleanup.
+        harness?.stop()
         permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
         workerPermissionRevision = nil

@@ -139,7 +139,7 @@ struct CodexRuntimeSettings: Sendable {
     }
     static var commandEnvironmentPolicy: CodexJSON {
         .object(["inherit": .string("all"), "include_only": .array(
-            ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"].map(CodexJSON.string))])
+            CommandSandboxPolicy.environmentNames.map(CodexJSON.string))])
     }
 
     /// Native profiles constrain actual paths reached by a process, not its cwd.
@@ -166,12 +166,7 @@ struct CodexRuntimeSettings: Sendable {
                 filesystem[path] = .string(access)
             }
         }
-        // Keep old provider registries protected on upgraded installs.
-        let protected = [home, home.deletingLastPathComponent().appendingPathComponent("Permissions"),
-            home.deletingLastPathComponent().appendingPathComponent("Harness"),
-            home.deletingLastPathComponent().appendingPathComponent("APIConnections"),
-            home.deletingLastPathComponent().appendingPathComponent("CLIProxyAPI"),
-            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
+        let protected = CommandSandboxPolicy.protectedFolders(codexHome: home, userHome: user)
         for root in protected {
             filesystem[root.standardizedFileURL.path] = .string("deny")
             filesystem[root.resolvingSymlinksInPath().standardizedFileURL.path] = .string("deny")

@@ -164,14 +164,11 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertEqual(filesystem[folder.path], .string("write"))
         XCTAssertEqual(filesystem[authority.path], .string("deny"))
         XCTAssertEqual(filesystem[readOnly.path], .string("read"))
-        let withoutProtections = ResourcePermissionSnapshot(revision: snapshot.revision, profileEntries: snapshot.profileEntries,
-            networkAllowed: snapshot.networkAllowed)
+        let withoutProtections = ResourcePermissionSnapshot(revision: snapshot.revision, resources: snapshot.resources)
         XCTAssertNotEqual(snapshot.fingerprint, withoutProtections.fingerprint)
         // Protected entries remain authoritative even for an overlapping exact path.
-        settings.permissionSnapshot = .init(revision: snapshot.revision, profileEntries: snapshot.profileEntries,
-            networkAllowed: false, protectedEntries: snapshot.protectedEntries + [
-                .object(["path": .object(["type": .string("path"), "path": .string(folder.path)]), "access": .string("read")])
-            ])
+        settings.permissionSnapshot = .init(revision: snapshot.revision, resources: snapshot.resources,
+            protectedReadOnly: snapshot.protectedReadOnly + [folder.path], protectedDenied: snapshot.protectedDenied)
         XCTAssertEqual(settings.resourceProfile()["filesystem"][folder.path], .string("read"))
     }
 
@@ -420,6 +417,21 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
         XCTAssertTrue(store.pending.isEmpty)
         XCTAssertEqual(store.grants.map(\.resource.path), [folder.path])
+    }
+
+    func testCombinedRequestOnlyShowsAndPersistsMissingAccess() async throws {
+        let (root, _, file) = try fixture(), store = store(root), ctx = context()
+        try store.addFile(file, access: .read, conversationID: ctx.conversationID, decision: .thisChat)
+        let req = try ResourcePermissionRequest(resources: [.file(file, access: .read), .network], context: ctx)
+        let task = Task { await store.request(req) }
+        await awaitPending(store)
+        XCTAssertEqual(store.pending.first?.title, "Network access")
+        XCTAssertFalse(store.pending.first?.resourcesSummary.contains(file.path) == true)
+        store.resolve(req.id, decision: .always)
+        let result = await task.value
+        XCTAssertNil(result.denial)
+        XCTAssertEqual(store.grants.first { $0.resource.kind == .file }?.scope, .chat(ctx.conversationID))
+        XCTAssertEqual(self.store(root).grants.map(\.resource), [.network])
     }
 
     func testCorruptRegistryFailsClosed() throws {

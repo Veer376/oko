@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Opt-in live Step 4 shell adaptations using Oko's own ChatGPT authorization owner."""
+
+import argparse
+from datetime import datetime
+import json
+from pathlib import Path
+import plistlib
+import subprocess
+import tempfile
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def require_oko_stopped():
+    state = subprocess.run(["/usr/bin/pgrep", "-x", "Oko"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if state.returncode == 0:
+        raise RuntimeError("Quit Oko before this run; its active ChatGPT session must keep exclusive ownership of its credentials.")
+    if state.returncode != 1:
+        raise RuntimeError("Could not inspect running Oko processes. No live request was started.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true", required=True)
+    parser.add_argument("--derived-data", type=Path)
+    parser.add_argument("--output", type=Path, required=True, help="New directory for results and logs; an existing run is never overwritten.")
+    args = parser.parse_args()
+    args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    output = args.output.resolve()
+    build = args.derived_data.resolve() if args.derived_data else Path(tempfile.mkdtemp(prefix="oko-step4-build-"))
+    results = output / "results.json"
+    try:
+        require_oko_stopped()
+        options = ["-project", "Oko.xcodeproj", "-scheme", "Oko", "-configuration", "Debug",
+                   "-destination", "platform=macOS,arch=arm64", "-derivedDataPath", str(build), "-parallel-testing-enabled", "NO"]
+        with (output / "build.log").open("w") as log:
+            subprocess.run(["xcodegen", "generate", "--spec", "project.yml"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+            subprocess.run(["xcodebuild", "build-for-testing", *options, "CODE_SIGNING_ALLOWED=NO"], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+        plans = list((build / "Build/Products").glob("Oko*.xctestrun"))
+        if len(plans) != 1:
+            raise RuntimeError("Expected one Oko test plan; see build.log.")
+        plan = plistlib.loads(plans[0].read_bytes())
+        for configuration in plan["TestConfigurations"]:
+            for target in configuration["TestTargets"]:
+                for key in ("EnvironmentVariables", "TestingEnvironmentVariables"):
+                    target.setdefault(key, {}).update(OKO_HARNESS_STEP4_LIVE="1", OKO_HARNESS_STEP4_OUTPUT=str(output))
+        require_oko_stopped()
+        # Only opt-in flags and an output path cross this boundary; no account data in the test plan/environment.
+        with tempfile.NamedTemporaryFile(dir=plans[0].parent, suffix=".xctestrun") as selected:
+            selected.write(plistlib.dumps(plan)); selected.flush()
+            with (output / "test.log").open("w") as log:
+                run = subprocess.run(["xcodebuild", "test-without-building", "-xctestrun", selected.name,
+                    "-destination", "platform=macOS,arch=arm64", "-parallel-testing-enabled", "NO",
+                    "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "660",
+                    "-maximum-test-execution-time-allowance", "660", "-only-testing:OkoTests/HarnessCommandLiveTests/testLiveShellWorkflows"],
+                    cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        if not results.exists():
+            raise RuntimeError("Live test produced no results; see test.log. No successful run can be inferred.")
+        print(f"Results: {results}", flush=True)
+        evidence = json.loads(results.read_text())
+        if evidence.get("status") == "running":
+            evidence.update(status="failed", message=f"Live test did not finish (xcodebuild exit {run.returncode}); see test.log.")
+            results.write_text(json.dumps(evidence, indent=2) + "\n")
+        return 0 if run.returncode == 0 and evidence.get("status") == "passed" else 1
+    except (RuntimeError, subprocess.CalledProcessError) as error:
+        if not results.exists():
+            results.write_text(json.dumps({"mode": "live-openai-responses", "status": "blocked", "samples": [],
+                "startedAt": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(), "message": str(error)}, indent=2) + "\n")
+        print(f"Blocked: {error}\nResults: {results}", flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

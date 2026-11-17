@@ -584,6 +584,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func makeHarnessRuntime() -> OkoAgentRuntime? {
         let authorization = harnessAuthorization
         return OkoAgentRuntime.forLaunch(settings: initialAgentSettings, authorizer: authorization,
+            permissionStore: permissionStore, diagnostics: .shared,
             configuration: { try await authorization.modelSelection() })
     }
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(

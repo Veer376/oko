@@ -35,6 +35,20 @@ Tests do not share the signed application's build directory. The automated run d
 
 **Test-host permissions:** The running development app and the XCTest host may have different signing identities and microphone permissions. If the host is not already authorized, the opt-in microphone test **skips**, rather than requesting access. This is not evidence that the real app's permission is broken or working. A signed, interactive app test is still needed.
 
+## Step 5 harness resource consent
+
+`HarnessPermissionTests` drives the production Responses client/parser, grant store and real Seatbelt runner with deterministic SSE responses. It checks that Allow runs the held command once; Decline returns a matching result and closes the rest of the batch; Stop/stale consent runs nothing; current grants are reused across commands; reset preserves chat access; and New Chat does not inherit it. Separate filesystem oracles verify exact-file and sibling isolation, new-file creation, read/write upgrades, protected paths, symlink changes, broad network consent and revocation before/during launch. The native permission/coordinator regressions still run.
+
+Use fresh derived data for the focused suites and `scripts/test-integration.sh automated`. Run sandbox tests outside an enclosing Seatbelt sandbox; a nested-sandbox skip is not acceptance evidence.
+
+For signed acceptance, use Oko's own signed-in OpenAI connection with `OKO_HARNESS=1` and disposable files outside Scratch:
+
+1. Ask Oko to read a fixture file. Confirm the existing notch/panel card names the exact path and Read access, and that no command starts before This chat. Approve, then ask for a different command using that file; it should run without another card.
+2. Ask it to edit that file. Decline the Read and edit upgrade. The file must remain unchanged and the model must receive the refusal. A later user request can ask again. Verify Always survives relaunch, while This chat does not survive New Chat or quit.
+3. Stop while a card is pending; a late click must grant nothing. Then run a disposable long command with an explicit 45-second timeout, wait for actual process-start evidence, and Stop. Confirm partial output and terminal cleanup evidence, no automatic continuation, and a successful follow-up. Revoking a grant from Settings should stop the same managed command.
+
+Ordinary diagnostic records use local IDs to distinguish `harnessConsentRequested` / `harnessConsentResolved`, `harnessCommandNotStarted`, `harnessCommandSpawned`, and terminal command events. Commands/paths are not included in these records. Fixtures do not prove signed-card focus/hover, model decisions, TCC or physical voice behavior; record those outcomes separately.
+
 ## Step 2 harness voice and Stop
 
 The automated suite exercises the production Responses client and turn loop using recorded streams, synthetic screenshots and a speech provider fixture. It verifies cancellation, follow-up history, commentary/answer separation and the existing voice-to-speech path. These tests do not establish OpenAI latency or audible playback.

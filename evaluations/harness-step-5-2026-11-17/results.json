@@ -1,0 +1,150 @@
+{
+  "step": 5,
+  "date": "2026-11-17",
+  "branch": "codex/custom-harness",
+  "status": "implemented_automated_passed_installed_signed_acceptance_partial",
+  "runtime": {
+    "flag": "OKO_HARNESS=1",
+    "default": "Codex",
+    "harness_model_transport": "OpenAI Responses",
+    "verification_model_transport": "deterministic SSE through production ModelClient",
+    "real_sandbox": true,
+    "local_model_used": false
+  },
+  "focused": {
+    "total": 95,
+    "passed": 95,
+    "skipped": 0,
+    "failed": 0,
+    "suites": [
+      {
+        "suite": "HarnessPermissionTests",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "HarnessCommandTests",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "CommandSandboxTests",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "CommandRunnerTests",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ResourcePermissionTests",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ResourcePermissionCoordinatorTests",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "OkoAgentRuntimeTests",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "log": "/private/tmp/oko-step5-tests-kduZbl/focused-complete.log",
+    "result_bundle": "/private/tmp/oko-step5-tests-kduZbl/Logs/Test/Test-Oko-2026.11.17_02-58-46-+0530.xcresult"
+  },
+  "integration": {
+    "command": "COMPANION_TEST_DERIVED_DATA=/private/tmp/oko-step5-tests-kduZbl scripts/test-integration.sh automated",
+    "runs": 1,
+    "swift": {
+      "total": 804,
+      "passed": 792,
+      "skipped": 12,
+      "failed": 0
+    },
+    "python": {
+      "passed": 63,
+      "failed": 0
+    },
+    "skipped_cases": [
+      "OkoTests.HarnessCommandLiveTests testLiveShellWorkflows",
+      "OkoTests.HarnessLatencyBenchmarkTests testLiveBenchmark",
+      "OkoTests.NativePanelIntegrationTests testAttachmentPreviewAndVisibleRemoveUseIndependentNativeTargets",
+      "OkoTests.NativePanelIntegrationTests testFreshControllerFirstOpenShowsEmptyGreetingWithMountedSettings",
+      "OkoTests.NativePanelIntegrationTests testMovablePanelRetainsWindowEditorAndDraftThroughSettingsAndHide",
+      "OkoTests.NativePanelIntegrationTests testNotchSubmissionAndBottomButtonInMountedReader",
+      "OkoTests.ParakeetTranscriberTests testCancelledChannelNeverPublishesATranscript",
+      "OkoTests.ParakeetTranscriberTests testLivePreviewAndThirtySecondStyleRetirement",
+      "OkoTests.ParakeetTranscriberTests testParakeetFinalizesSpeechAfterTwoMinutes",
+      "OkoTests.PhononSpeechProviderTests testBundledWorkerStreamsTheBuildVoiceAndReapsProcess",
+      "OkoTests.PhononSpeechProviderTests testFullSpeechCoordinatorPathStreamsWithoutAudioDevice",
+      "OkoTests.SpeechPlaybackGainTests testJuniperComparisonWhenExplicitlyRequested"
+    ],
+    "log": "/private/tmp/oko-step5-tests-kduZbl/integration.log",
+    "result_bundle": "/private/tmp/oko-step5-tests-kduZbl/Logs/Test/Test-Oko-2026.11.17_02-59-55-+0530.xcresult"
+  },
+  "acceptance": {
+    "allow_runs_once": "passed",
+    "decline_closes_batch_without_blocklist": "passed",
+    "reuse_current_resource_grants": "passed",
+    "exact_file_and_sibling_isolation": "passed",
+    "absent_leaf_and_recreation": "passed",
+    "network_consent_and_reuse": "passed",
+    "stop_and_late_consent": "passed",
+    "revocation_before_and_during_launch": "passed",
+    "reset_and_new_chat": "passed",
+    "native_permission_regressions": "passed",
+    "signed_card_and_live_openai": "partial_user_run",
+    "signed_read_then_edit_approval_and_reuse": {
+      "status": "observed",
+      "case": "../interaction-reviews/4C1EB56E-4FEF-49B4-9341-C72D0C9B0C36/report.md",
+      "consent_requests_per_turn": [1, 1, 0],
+      "independently_verified_files_created": 2,
+      "not_observed": ["exact card text and persistence button", "decline", "Stop", "revocation", "grant persistence across chats or launches"]
+    }
+  },
+  "limitations": [
+    "Managed process-group cleanup does not guarantee termination of escaped descendants.",
+    "Exact-file access does not grant sibling temporary files; atomic editors may need folder access.",
+    "Mutable nested write symlinks and nonexistent parent directories are not grantable by the harness.",
+    "The signed user run verifies approval and reuse for one chat; it does not establish general model decision quality, notch/panel focus, TCC or physical voice behavior."
+  ],
+  "shared_changes": [
+    "Permission request/result/snapshot use Oko types; native wire translation moved inside Sources/Agent.",
+    "Missing-only cards preserve prior grant scopes in both runtime paths."
+  ],
+  "mutations": {
+    "installed_app_changed": true,
+    "credentials_accessed": false,
+    "signing_or_tcc_changed": false,
+    "commits": 0,
+    "pushes": 0,
+    "step_6_started": false
+  },
+  "installation": {
+    "installed": "/Applications/Oko.app",
+    "backup": "/private/tmp/oko-step5-install-yl7b8rvi/Previous-Oko.app",
+    "build": "/private/tmp/oko-step5-signed-Y7qUEb/Build/Products/Debug/Oko.app",
+    "code_sha256": "a972d224202509fb4ac677a9d18757ee07f0e12a23d0f67fa93978d1e66f1d3a",
+    "harness_launch_flag": true,
+    "pid": 62250,
+    "launch_id": "DA9397F2-EF4E-4387-BEFA-2CC8ACB09810",
+    "main_image_uuid": "D958C2B7-6BCE-3A89-8379-2C40C803D1E0",
+    "signature_verified": true,
+    "designated_requirement_unchanged": true,
+    "entitlements_unchanged": true,
+    "harness_flag_verified": true,
+    "ui_observed": "Conversation UI ready; existing draft preserved",
+    "verified_at": "2026-11-16T21:46:12.949814+00:00"
+  }
+}
