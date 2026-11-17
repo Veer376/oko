@@ -28,6 +28,19 @@ targets:
     platform: macOS
     sources:
       - path: Sources
+        excludes:
+          - Agent/prompts.md
+          - Agent/Skills/prompts.md
+      - path: Sources/Agent/prompts.md
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Agent
+      - path: Sources/Agent/Skills/prompts.md
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Agent/Skills
       - path: Configuration/Assets.xcassets
         buildPhase: resources
       - path: Resources
@@ -35,16 +48,12 @@ targets:
         excludes:
           - "**/__pycache__/**"
           - "**/*.pyc"
-          - prompts
           - HarnessSandbox
           - HarnessSandboxLicenses
       - path: Resources/HarnessSandbox
         type: folder
         buildPhase: resources
       - path: Resources/HarnessSandboxLicenses
-        type: folder
-        buildPhase: resources
-      - path: Resources/prompts
         type: folder
         buildPhase: resources
     dependencies:

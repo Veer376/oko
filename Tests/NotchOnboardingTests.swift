@@ -250,7 +250,7 @@ private final class SetupGateWorker: CodexRunning {
         starts += 1; return ("Fixture", "fixture")
     }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment],
-             skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
+             skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         starts += 1; return ("Fixture", "fixture")
     }

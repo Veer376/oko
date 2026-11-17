@@ -39,14 +39,13 @@ final class HarnessLatencyBenchmarkTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: temporary) }
         let prompts = try HarnessBenchmarkRequests.prompts(workspace: temporary)
         XCTAssertEqual(Dictionary(grouping: prompts, by: \.cohort).mapValues(\.count), ["short": 6, "image": 3, "follow-up": 3])
-        let style = JSONValue.object(["type": .string("text"), "text": .string("short")])
         for prompt in prompts.filter({ $0.cohort == "image" }) {
-            let path = try XCTUnwrap(prompt.codexInput(style: style).last?["path"].string)
-            XCTAssertEqual(prompt.codexInput(style: style).last?["type"].string, "localImage")
+            let path = try XCTUnwrap(prompt.codexInput().last?["path"].string)
+            XCTAssertEqual(prompt.codexInput().last?["type"].string, "localImage")
             XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: path)), prompt.image)
-            XCTAssertTrue(prompt.message(style: style)["content"].array.last?["image_url"].string?.hasPrefix("data:image/png;base64,") == true)
+            XCTAssertTrue(prompt.message()["content"].array.last?["image_url"].string?.hasPrefix("data:image/png;base64,") == true)
         }
-        XCTAssertEqual(HarnessBenchmarkRequests.seedHistory(style: style).map { $0["role"].string }, Array(repeating: ["user", "assistant"], count: 5).flatMap { $0 })
+        XCTAssertEqual(HarnessBenchmarkRequests.seedHistory().map { $0["role"].string }, Array(repeating: ["user", "assistant"], count: 5).flatMap { $0 })
         XCTAssertEqual(Set((0..<3).map { HarnessLatencyBenchmark.order(round: $0, index: 0)[0] }), Set(HarnessLatencyBenchmark.variants))
     }
 
@@ -210,8 +209,7 @@ private struct HarnessLatencyBenchmark {
         let workspace = root.appendingPathComponent("Synthetic")
         try fm.createDirectory(at: workspace, withIntermediateDirectories: false)
         let prompts = try HarnessBenchmarkRequests.prompts(workspace: workspace)
-        let style = try AgentInstructions.responseInput(for: .init(responseMode: .voiceAssistant))
-        let instructions = try AgentInstructions.general, tools = HarnessBenchmarkRequests.appTools
+        let instructions = try AgentPrompts.instructions(workspace: workspace, hostActions: ["insert_here"]), tools = HarnessBenchmarkRequests.appTools
         var standard = CodexRuntimeSettings.standard
         guard standard.home.resolvingSymlinksInPath() == standard.home.standardizedFileURL else { throw HarnessBenchmarkIssue.invalidOutput }
         try standard.captureNativeToolCatalog()
@@ -221,8 +219,8 @@ private struct HarnessLatencyBenchmark {
         var captured: [String: HarnessBenchmarkCapture] = [:], followThread: String?
         do {
             for prompt in prompts {
-                let thread = try await prepare(prompt: prompt, codex: &capture, followThread: &followThread, workspace: workspace, tools: tools, style: style)
-                let turn = try await capture.run(thread: thread, input: prompt.codexInput(style: style))
+                let thread = try await prepare(prompt: prompt, codex: &capture, followThread: &followThread, workspace: workspace, tools: tools)
+                let turn = try await capture.run(thread: thread, input: prompt.codexInput())
                 guard let id = turn.id, turn.outcome == "completed" else { throw HarnessBenchmarkIssue.captureUnavailable }
                 captured[prompt.id] = try HarnessBenchmarkCapture.read(root: captureRoot, turn: id)
             }
@@ -238,20 +236,20 @@ private struct HarnessLatencyBenchmark {
         var codex = try await HarnessBenchmarkCodex.launch(measureSettings, childHome: standard.home, capture: false)
         do {
             try await measure(codex: &codex, direct: direct, credential: credential, captured: captured, leanTools: leanTools,
-                              baseline: baseline.request, prompts: prompts, workspace: workspace, style: style, instructions: instructions, tools: tools)
+                              baseline: baseline.request, prompts: prompts, workspace: workspace, instructions: instructions, tools: tools)
         } catch { await codex.close(); throw error }
         await codex.close()
     }
 
     private mutating func measure(codex: inout HarnessBenchmarkCodex, direct: ModelClient, credential: HarnessBenchmarkCredential,
                                   captured: [String: HarnessBenchmarkCapture], leanTools: [JSONValue], baseline: JSONValue,
-                                  prompts: [HarnessBenchmarkRequests.Prompt], workspace: URL, style: JSONValue, instructions: String,
+                                  prompts: [HarnessBenchmarkRequests.Prompt], workspace: URL, instructions: String,
                                   tools: [CodexDynamicTool]) async throws {
-        var leanBodies: [String: Data] = [:], leanHistory = HarnessBenchmarkRequests.seedHistory(style: style)
+        var leanBodies: [String: Data] = [:], leanHistory = HarnessBenchmarkRequests.seedHistory()
         var fixturesWritten = Set<String>()
         var followThread: String?
         for prompt in prompts {
-            try await nativeSample(codex: &codex, followThread: &followThread, workspace: workspace, tools: tools, style: style,
+            try await nativeSample(codex: &codex, followThread: &followThread, workspace: workspace, tools: tools,
                                    prompt: prompt, round: 0, capture: captured[prompt.id])
             if let capture = captured[prompt.id] {
                 let probePhase = prompt.id == prompts.first?.id
@@ -261,7 +259,7 @@ private struct HarnessLatencyBenchmark {
                 if probePhase, !same.frames.isEmpty { try writeFixture("phase", frames: same.frames, credential: credential) }
                 try record(same)
             } else { try missingCapture(prompt: prompt, round: 0) }
-            let input = prompt.message(style: style)
+            let input = prompt.message()
             let request = ModelRequest(model: results.model, instructions: instructions,
                                        input: (prompt.cohort == "follow-up" ? leanHistory : []) + [input], tools: leanTools,
                                        reasoning: .init(effort: results.effort, summary: baseline["reasoning"]["summary"].string),
@@ -285,7 +283,7 @@ private struct HarnessLatencyBenchmark {
             for (index, prompt) in prompts.enumerated() {
                 for variant in Self.order(round: round, index: index) {
                     if variant == "codex-app" {
-                        try await nativeSample(codex: &codex, followThread: &followThread, workspace: workspace, tools: tools, style: style,
+                        try await nativeSample(codex: &codex, followThread: &followThread, workspace: workspace, tools: tools,
                                                prompt: prompt, round: round, capture: captured[prompt.id])
                     } else if variant == "direct-same", let capture = captured[prompt.id] {
                         let result = await Self.directSample(direct, body: capture.body, round: round, prompt: prompt, variant: variant, replay: HarnessBenchmarkCapture.kind)
@@ -304,8 +302,7 @@ private struct HarnessLatencyBenchmark {
     }
 
     private mutating func captureFixtures(direct: ModelClient, needed: Set<String>) async throws {
-        let instructions = try AgentInstructions.general
-        let style = try AgentInstructions.responseInput(for: .init(responseMode: .voiceAssistant))
+        let instructions = try AgentPrompts.instructions(workspace: CodexRuntimeSettings.standard.scratch, hostActions: [])
         let dummy = HarnessBenchmarkRequests.function("benchmark_accept_word", "Return the word from the request.",
                                                       HarnessBenchmarkRequests.schema(["word": "string"], required: ["word"]))
         for kind in ["text", "reasoning", "function"] where needed.contains(kind) {
@@ -318,7 +315,7 @@ private struct HarnessLatencyBenchmark {
             // This separate parser fixture is excluded from every latency distribution.
             let effort = kind == "reasoning" ? "medium" : "low"
             let prompt = HarnessBenchmarkRequests.Prompt(id: "fixture-" + kind, cohort: "fixture", text: text)
-            let body = try ModelRequest(model: results.model, instructions: instructions, input: [prompt.message(style: style)],
+            let body = try ModelRequest(model: results.model, instructions: instructions, input: [prompt.message()],
                                         tools: kind == "function" ? [dummy] : [], reasoning: .init(effort: effort)).encoded()
             var fixture = await Self.directSample(direct, body: body, round: 0, prompt: prompt, variant: "direct-lean", captureFrames: true)
             fixture.sample.effort = effort
@@ -368,12 +365,12 @@ private struct HarnessLatencyBenchmark {
     }
 
     private func prepare(prompt: HarnessBenchmarkRequests.Prompt, codex: inout HarnessBenchmarkCodex, followThread: inout String?,
-                         workspace: URL, tools: [CodexDynamicTool], style: JSONValue) async throws -> String {
+                         workspace: URL, tools: [CodexDynamicTool]) async throws -> String {
         if prompt.cohort == "follow-up", let followThread { return followThread }
         let thread = try await codex.prepare(workspace: workspace, tools: tools)
         if prompt.cohort == "follow-up" {
             for seed in HarnessBenchmarkRequests.seeds {
-                let result = try await codex.run(thread: thread, input: HarnessBenchmarkRequests.seedPrompt(seed).codexInput(style: style))
+                let result = try await codex.run(thread: thread, input: HarnessBenchmarkRequests.seedPrompt(seed).codexInput())
                 guard result.outcome == "completed" else {
                     if result.error == "rateLimitExceeded" || result.error == "usageLimitExceeded" { throw HarnessBenchmarkIssue.rateLimited }
                     throw HarnessBenchmarkFailure(issue: .nativeProtocol, httpStatus: result.httpStatus,
@@ -386,11 +383,11 @@ private struct HarnessLatencyBenchmark {
     }
 
     private mutating func nativeSample(codex: inout HarnessBenchmarkCodex, followThread: inout String?, workspace: URL, tools: [CodexDynamicTool],
-                                       style: JSONValue, prompt: HarnessBenchmarkRequests.Prompt, round: Int, capture: HarnessBenchmarkCapture?) async throws {
+                                       prompt: HarnessBenchmarkRequests.Prompt, round: Int, capture: HarnessBenchmarkCapture?) async throws {
         var sample = Sample(round: round, prompt: prompt.id, cohort: prompt.cohort, variant: "codex-app", request: capture.map { .init($0.request) })
         do {
-            let thread = try await prepare(prompt: prompt, codex: &codex, followThread: &followThread, workspace: workspace, tools: tools, style: style)
-            let turn = try await codex.run(thread: thread, input: prompt.codexInput(style: style))
+            let thread = try await prepare(prompt: prompt, codex: &codex, followThread: &followThread, workspace: workspace, tools: tools)
+            let turn = try await codex.run(thread: thread, input: prompt.codexInput())
             sample.outcome = turn.outcome; sample.error = turn.error
             sample.message = turn.message; sample.httpStatus = turn.httpStatus
             sample.firstTextMS = turn.firstTextMS; sample.completedMS = turn.completedMS; sample.dispatchedMS = turn.dispatchedMS

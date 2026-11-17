@@ -42,7 +42,7 @@ enum CodexTimelineProjection {
                     }
                     continue
                 }
-                if AgentInstructions.isResponseInput(text) { continue }
+                if AgentPrompts.isLegacyPresentation(text) { continue }
                 if text.hasPrefix(legacyControlMetadataPrefix),
                    let data = text.dropFirst(legacyControlMetadataPrefix.count).data(using: .utf8),
                    let runtime = try? JSONDecoder().decode(JSONValue.self, from: data) {

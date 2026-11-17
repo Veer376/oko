@@ -10,11 +10,11 @@ protocol CodexRunning: AnyObject {
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
                onDispatched: @escaping @MainActor () -> Void) async throws
     func prepare(conversation: CodexConversation) async throws -> String?
     func listSkills(workspace: URL) async throws -> [CodexSkill]
@@ -35,7 +35,7 @@ protocol CodexRunning: AnyObject {
 extension CodexRunning {
     func listModels(refresh: Bool) async throws -> [CodexModel] { throw CodexAgentError.unexpectedRequest("model/list") }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
                onDispatched: @escaping @MainActor () -> Void) async throws {
         throw CodexAgentError.localRequestFailed("This runtime does not support steering.")
     }
@@ -56,10 +56,9 @@ extension CodexRunning {
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, workspace: workspace,
                              onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard instructions == .init() else { throw CodexAgentError.localRequestFailed("This agent does not support response instructions.") }
         guard additionalScenes.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support multiple screenshots.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
@@ -143,7 +142,7 @@ final class CodexAppServer: CodexRunning {
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
@@ -162,7 +161,7 @@ final class CodexAppServer: CodexRunning {
         do {
             if let bridge, let hostRun { try await bridge.register(hostRun, policy: controlPolicy) }
             let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: preparedConversation?.id, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
-                                             diagnosticContext: diagnosticContext, instructions: instructions) { event in
+                                             diagnosticContext: diagnosticContext) { event in
                 await MainActor.run {
                     content?(event)
                     switch event {
@@ -197,12 +196,12 @@ final class CodexAppServer: CodexRunning {
         }
     }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(),
+               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
                onDispatched: @escaping @MainActor () -> Void) async throws {
         guard let runID = activeRun else { throw CodexAgentError.interrupted }
         try await client.steer(runID: runID, expectedTurnID: expectedTurnID, inputID: inputID, prompt: prompt,
                                scene: scene, additionalScenes: additionalScenes, attachments: attachments,
-                               skills: skills, workspace: workspace, instructions: instructions) { await onDispatched() }
+                               skills: skills, workspace: workspace) { await onDispatched() }
     }
     func stop() {
         revokeComputerControl()
@@ -248,7 +247,6 @@ final class CodexAgentCoordinator {
         let identity: CodexSubmissionIdentity
         let acceptedAt: TimeInterval
         let controlPolicy: ComputerControlPolicy
-        let instructions: ResponseStyleContext
     }
     private var worker: (any CodexRunning)?
     private var task: Task<Void, Never>?
@@ -459,8 +457,7 @@ final class CodexAgentCoordinator {
     @discardableResult func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil,
                 attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
                 additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
-                origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init(),
-                instructions: ResponseStyleContext = .init()) -> UUID? {
+                origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init()) -> UUID? {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
@@ -469,7 +466,7 @@ final class CodexAgentCoordinator {
         var ctx = trace?.diagnosticContext ?? diagnostics?.context(conversation: conversation.id)
         ctx?.submissionID = submissionID
         ctx?.sceneID = scene?.id
-        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin), acceptedAt: monotonicNow(), controlPolicy: controlPolicy, instructions: instructions)
+        let submission = Submission(id: submissionID, text: text, conversation: conversation.id, trace: trace, context: ctx, scene: scene, attachments: attachments, skills: skills, workspace: conversation.workspace, additionalScenes: additionalScenes, identity: .init(id: submissionID, origin: origin), acceptedAt: monotonicNow(), controlPolicy: controlPolicy)
         let previewID: UUID?
         switch preview {
         case .captured(let snapshot): previewID = snapshot.id
@@ -591,7 +588,7 @@ final class CodexAgentCoordinator {
                 connection.setComputerControlPolicy(submission.controlPolicy)
                 let result = try await connection.run(prompt: submission.text, threadID: threadID,
                     scene: evidence, additionalScenes: extraEvidence, attachments: submission.attachments.map(\.attachment), skills: submission.skills,
-                    workspace: URL(fileURLWithPath: submission.workspace), instructions: submission.instructions,
+                    workspace: URL(fileURLWithPath: submission.workspace),
                     onDelta: { [weak self] in self?.receive(delta: $0, generation: current, context: context) },
                     onWorking: { [weak self] in
                         guard let self, generation == current, display.phase == .connecting else { return }
@@ -756,7 +753,7 @@ final class CodexAgentCoordinator {
                     }
                     try await connection.steer(expectedTurnID: turn, inputID: input.id, prompt: input.text,
                         scene: scene, additionalScenes: scenes, attachments: input.attachments.map(\.attachment), skills: input.skills,
-                        workspace: URL(fileURLWithPath: input.workspace), instructions: input.instructions) { [weak self] in
+                        workspace: URL(fileURLWithPath: input.workspace)) { [weak self] in
                             guard let self, generation == current, steeringToken == token else { return }
                             dispatchedSteers.insert(input.id)
                             updateSubmission(input.id, status: "steering")

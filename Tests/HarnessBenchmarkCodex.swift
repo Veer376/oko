@@ -166,7 +166,7 @@ struct HarnessBenchmarkCodex {
         let thread = try await rpc("thread/start", [
             "cwd": .string(workspace.path), "approvalPolicy": .string("never"), "permissions": .string("harness-benchmark"),
             "model": .string(CodexRuntimeSettings.model), "modelProvider": .string(provider),
-            "developerInstructions": .string(try AgentInstructions.general),
+            "developerInstructions": .string(try AgentPrompts.instructions(workspace: workspace, hostActions: ["insert_here"])),
             "dynamicTools": .array(CodexDynamicTool.definitions(tools)), "ephemeral": .bool(true)
         ])
         guard let id = thread["thread"]["id"].string, thread["activePermissionProfile"]["id"].string == "harness-benchmark" else {

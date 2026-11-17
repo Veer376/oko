@@ -847,8 +847,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
-        let instructions = ResponseStyleContext.recording(shortcut: !manualRecording,
-            panelVisible: sidePanel.isVisible)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
         sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
         agent.dismiss()
@@ -879,7 +877,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
         } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
-            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
+            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, destination: destination)
         } else { context?.discard() }
     }
 
@@ -1067,13 +1065,12 @@ final class AppCoordinator: NSObject, ObservableObject {
                     }
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
                         attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
-                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy,
-                        instructions: request.instructions) {
+                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             } else if let submitted = agent.submit(text, trace: request.trace,
-                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy, instructions: request.instructions) {
+                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy) {
                 transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
         }

@@ -557,7 +557,7 @@ actor CodexClient {
         report(request, outcome: error == .timedOut ? .timedOut : .cancelled)
     }
 
-    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil, instructions: ResponseStyleContext = .init(),
+    func run(prompt: String, threadID: String?, conversationID: UUID? = nil, effort: CodexReasoningEffort? = nil, scene: SceneEvidence? = nil, additionalScenes: [SceneEvidence] = [], attachments: [CodexAttachment] = [], skills: [CodexSkill] = [], workspace: URL? = nil, runID: UUID = UUID(), diagnosticContext: DiagnosticContext? = nil,
              event: @escaping @Sendable (CodexClientEvent) async -> Void) async throws -> (String, String) {
         try Task.checkCancellation()
         guard !retiringResourcePermissions else { throw CodexAgentError.interrupted }
@@ -615,8 +615,7 @@ actor CodexClient {
             // Conservative point of no automatic replay: dispatch may succeed
             // even if the pipe/reply later fails. The UI must retain uncertainty.
             try check(runID)
-            let textInput: [JSONValue] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
-                [try AgentInstructions.responseInput(for: instructions)]
+            let textInput: [JSONValue] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])])
             var turnParams: [String: JSONValue] = [
                 "model": .string(settings.openAIModel), "effort": .string(selectedEffort.rawValue),
                 "serviceTierForTurn": .string("default"),
@@ -787,7 +786,7 @@ actor CodexClient {
         var params: [String: JSONValue] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
             "model": .string(settings.openAIModel),
-            "developerInstructions": .string(try AgentInstructions.general),
+            "developerInstructions": .string(try AgentPrompts.instructions(workspace: URL(fileURLWithPath: key.workspace), hostActions: ["insert_here"])),
             "modelProvider": .string("openai")]
         if settings.executionSandbox == .resources {
             guard resourceConfigurationReady else { throw CodexAgentError.localRequestFailed("Command permissions are unavailable.") }
@@ -947,7 +946,7 @@ actor CodexClient {
     /// close that turn or silently replay the input as a future turn/start.
     func steer(runID: UUID, expectedTurnID: String, inputID: UUID, prompt: String,
                scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment],
-               skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext = .init(), onDispatched: @Sendable () async -> Void) async throws {
+               skills: [CodexSkill], workspace: URL, onDispatched: @Sendable () async -> Void) async throws {
         let connection = epoch
         func checkTarget() throws {
             try check(runID)
@@ -968,8 +967,7 @@ actor CodexClient {
         }
         let media = CodexAttachment.inputItems(attachments) + ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
         try Self.validateImageInputs(media, acceptsImages: active?.acceptsImages == true)
-        let text: [JSONValue] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
-            [try AgentInstructions.responseInput(for: instructions)]
+        let text: [JSONValue] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])])
         await onDispatched()
         try checkTarget()
         let response = try await rpc("turn/steer", .object([

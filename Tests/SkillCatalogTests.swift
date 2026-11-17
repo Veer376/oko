@@ -33,7 +33,7 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertEqual(Set(snapshot.skills.map(\.path)), [user.path, project.path])
         XCTAssertEqual(Set(snapshot.skills.map(\.scope)), ["user", "repo"])
         XCTAssertFalse(snapshot.prompt.contains("BODY_NOT_METADATA"))
-        XCTAssertTrue(snapshot.prompt.contains("exec_command")); XCTAssertFalse(snapshot.prompt.contains("read_skill"))
+        XCTAssertTrue(try AgentPrompts.skills.contains("exec_command")); XCTAssertFalse(try AgentPrompts.skills.contains("read_skill"))
         XCTAssertThrowsError(try snapshot.selected(in: "Use $review", attached: []))
         let selected = try XCTUnwrap(snapshot.skills.first)
         XCTAssertEqual(try snapshot.selected(in: "Use $review", attached: [selected]), [selected])

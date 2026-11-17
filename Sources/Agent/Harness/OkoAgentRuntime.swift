@@ -73,25 +73,25 @@ final class OkoAgentRuntime: CodexRunning {
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: [], skills: [],
-                      workspace: workspace, instructions: .init(), onDelta: onDelta, onWorking: onWorking)
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: [],
-                      workspace: workspace, instructions: .init(), onDelta: onDelta, onWorking: onWorking)
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill],
              workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills,
-                      workspace: workspace, instructions: .init(), onDelta: onDelta, onWorking: onWorking)
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-             attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
+             attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try Task.checkCancellation()
@@ -119,10 +119,10 @@ final class OkoAgentRuntime: CodexRunning {
                 let catalog = try await self.skills.snapshot(workspace: workspace)
                 let selectedSkills = try catalog.selected(in: prompt, attached: skills)
                 let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
-                    style: instructions, skillInstructions: catalog.instructions(for: selectedSkills))
+                    skillInstructions: catalog.instructions(for: selectedSkills))
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                let instructionText = AgentInstructions.harnessCommands(workspace: commands.workspace) + "\n\n" + catalog.prompt
+                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: []) + "\n\n" + catalog.prompt
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0

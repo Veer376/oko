@@ -11,12 +11,12 @@ enum HarnessBenchmarkRequests {
         var scene: SceneEvidence? = nil
         var image: Data? = nil
 
-        func codexInput(style: JSONValue) -> [JSONValue] {
-            [.object(["type": .string("text"), "text": .string(text)]), style] + (scene?.inputItems ?? [])
+        func codexInput() -> [JSONValue] {
+            [.object(["type": .string("text"), "text": .string(text)])] + (scene?.inputItems ?? [])
         }
 
-        func message(style: JSONValue) -> JSONValue {
-            var content = [Self.textItem(text), Self.textItem(style["text"].string ?? "")]
+        func message() -> JSONValue {
+            var content = [Self.textItem(text)]
             if let image {
                 content.append(.object(["type": .string("input_image"), "image_url": .string("data:image/png;base64," + image.base64EncodedString()), "detail": .string("auto")]))
             }
@@ -34,9 +34,9 @@ enum HarnessBenchmarkRequests {
         .init(id: "seed-\(pair.0)", cohort: "follow-up", text: "Remember this \(pair.0): \(pair.1). Reply with exactly \(pair.1) and nothing else.")
     }
 
-    static func seedHistory(style: JSONValue) -> [JSONValue] {
+    static func seedHistory() -> [JSONValue] {
         seeds.flatMap { pair in
-            [seedPrompt(pair).message(style: style), .object(["type": .string("message"), "role": .string("assistant"), "content": .array([Prompt.textItem(pair.1, output: true)])])]
+            [seedPrompt(pair).message(), .object(["type": .string("message"), "role": .string("assistant"), "content": .array([Prompt.textItem(pair.1, output: true)])])]
         }
     }
 

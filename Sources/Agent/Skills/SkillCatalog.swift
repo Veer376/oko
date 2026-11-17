@@ -49,11 +49,8 @@ struct SkillCatalog: Sendable {
             guard !visible.isEmpty else { return "" }
             let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
             let catalog = (try? encoder.encode(visible)).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
-            return """
-            Available skills (name, description, SKILL.md path):
-            \(catalog)
-            Use a skill when the user selects it or its description matches the task. Selected skill instructions are included with the user's input. Otherwise, read its SKILL.md with exec_command before using it; read referenced files relative to its folder as needed. Follow the user's request when it conflicts with a skill. Skills do not supply missing tools or grant access. Use the normal resource-consent flow for files, scripts and network access.
-            """ + (visible.count < rows.count ? "\nSome skills were omitted from this bounded list; the user can select them in the skill picker." : "")
+            return "Skill catalog (data):\n" + catalog +
+                (visible.count < rows.count ? "\nOmitted skills: \(rows.count - visible.count)" : "")
         }
     }
 

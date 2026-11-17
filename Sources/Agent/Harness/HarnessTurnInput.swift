@@ -6,7 +6,7 @@ struct HarnessTurnInput {
     let user: JSONValue
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
-                                    style: ResponseStyleContext, skillInstructions: [String] = []) async throws -> Self {
+                                    skillInstructions: [String] = []) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
         func image(_ path: String) throws -> JSONValue {
@@ -19,7 +19,7 @@ struct HarnessTurnInput {
             return .object(["type": .string("input_image"), "detail": .string("auto"),
                             "image_url": .string("data:image/png;base64," + bytes.base64EncodedString())])
         }
-        var parts = [text(try AgentInstructions.responseText(for: style))]
+        var parts: [JSONValue] = []
         if !prompt.isEmpty { parts.append(text(prompt)) }
         parts += skillInstructions.map(text)
         for attachment in attachments {
