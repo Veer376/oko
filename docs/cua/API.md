@@ -38,7 +38,7 @@ A **target** is `{role, name}` (found fresh), an element token or row number fro
 | `h.verify(cond)` *new* | `verify_state` | |
 | `print(v)`, `show(img)` | none | Replace `nodeRepl.write` and `emitImage`. |
 
-`h` is `cua` or a handle from `getApp`. The first direct set is `screenshot`, `click`, `doubleClick`, `typeText`, `pressKey`.
+`h` is `cua` or a handle from `getApp`. The first direct set is `screenshot`, `click`, `doubleClick`, `typeText`, `pressKey`. `cua.rewriteDocumentation()` and `nodeRepl.*` are removed; the reference lives in the tool description.
 
 ## Results
 
@@ -55,7 +55,7 @@ Permissions are defined in [PERMISSIONS.md](PERMISSIONS.md).
 1. The turn is still live (Stop fences new input).
 2. The app that owns the target window has the App permission; if not, Oko asks.
 3. Coordinates carry the capture ID of the screenshot they came from. On macOS the driver refuses the click unless it is the same window, at the same size, in the same driver session, and the capture has not expired. Coordinates are window-local, so a moved window is fine. A change of content inside the window (scrolled, new message) is not detected; the model looks again after each action.
-4. Delivery is background unless the model passes `{foreground: true}`. A foreground request needs the Foreground permission and waits for a pause in the user's own input.
+4. Delivery is always background; the contract has no foreground option for now. When the driver can act only in the foreground it refuses, nothing happens on screen, and the refusal goes back to the model.
 5. Oko never sends an action twice and never escalates on its own. A refusal or an unconfirmed result goes back to the model, which looks and decides.
 
 ## Driver tools not exposed
