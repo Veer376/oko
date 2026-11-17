@@ -1,0 +1,4194 @@
+{
+  "apps": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.78,
+        "p95": 2.24
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 26,
+      "exact": 24,
+      "improved": 0,
+      "latency": {
+        "p50": 64.11,
+        "p95": 67.83
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 11,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 10.0,
+      "words": 260,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 213.06,
+        "p95": 220.72
+      },
+      "added_ctc_ran": {
+        "p50": 213.06,
+        "p95": 220.72
+      },
+      "audio_seconds": {
+        "p50": 1.78,
+        "p95": 2.24
+      },
+      "broke_correct": 15,
+      "changed": 30,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 16,
+      "ctc_pass_count": 44,
+      "errors": 46,
+      "exact": 17,
+      "improved": 8,
+      "latency": {
+        "p50": 276.72,
+        "p95": 288.22
+      },
+      "new_unspoken_hint_clip": 22,
+      "no_timings": 0,
+      "target_correct": 19,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 8,
+      "targets": {
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 7
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 17.692,
+      "words": 260,
+      "worse": 18
+    },
+    "conservative": {
+      "added": {
+        "p50": 5.61,
+        "p95": 187.65
+      },
+      "added_ctc_ran": {
+        "p50": 186.05,
+        "p95": 194.63
+      },
+      "audio_seconds": {
+        "p50": 1.78,
+        "p95": 2.24
+      },
+      "broke_correct": 5,
+      "changed": 5,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 5,
+      "ctc_pass_count": 13,
+      "errors": 31,
+      "exact": 19,
+      "improved": 0,
+      "latency": {
+        "p50": 71.69,
+        "p95": 254.25
+      },
+      "new_unspoken_hint_clip": 5,
+      "no_timings": 0,
+      "target_correct": 11,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 11.923,
+      "words": 260,
+      "worse": 5
+    },
+    "scoped": {
+      "added": {
+        "p50": 193.53,
+        "p95": 209.96
+      },
+      "added_ctc_ran": {
+        "p50": 193.53,
+        "p95": 209.96
+      },
+      "audio_seconds": {
+        "p50": 1.78,
+        "p95": 2.24
+      },
+      "broke_correct": 23,
+      "changed": 42,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 15,
+      "ctc_pass_count": 44,
+      "errors": 89,
+      "exact": 7,
+      "improved": 6,
+      "latency": {
+        "p50": 257.75,
+        "p95": 276.62
+      },
+      "new_unspoken_hint_clip": 35,
+      "no_timings": 0,
+      "target_correct": 22,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 11,
+      "targets": {
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 7
+        },
+        "Qwen": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 34.231,
+      "words": 260,
+      "worse": 29
+    }
+  },
+  "broad_hint_list": [
+    "yes",
+    "no",
+    "send it",
+    "don't send it",
+    "Aryaveer",
+    "Abhishek",
+    "Aarav",
+    "Saurabh",
+    "Priyanka",
+    "Ananya",
+    "gnaw",
+    "bade",
+    "quay",
+    "eaves",
+    "Codex",
+    "Xcode",
+    "Oko",
+    "Qwen",
+    "Tuist",
+    "SwiftPM",
+    "Parakeet",
+    "Solanki",
+    "Quilter",
+    "Birkett Foster",
+    "Chandra Shekhar",
+    "Gmail",
+    "Google Drive",
+    "Finder",
+    "Obsidian",
+    "Figma",
+    "Anthropic",
+    "Linear",
+    "GitHub",
+    "Slack",
+    "Chrome",
+    "Safari",
+    "Homebrew",
+    "Kubernetes",
+    "Supabase",
+    "PostgreSQL",
+    "Cloudflare",
+    "Vercel",
+    "WhisperKit",
+    "Claude",
+    "OpenAI",
+    "Hugging Face",
+    "Sora",
+    "EMEA",
+    "Maya",
+    "Astra",
+    "Nuxt",
+    "Svelte",
+    "Tailwind",
+    "SwiftUI",
+    "AppKit",
+    "Core ML",
+    "NeMo",
+    "FluidAudio",
+    "Notion",
+    "TailScale",
+    "launch",
+    "push changes",
+    "ship it",
+    "save draft",
+    "retention",
+    "unblock",
+    "send the draft",
+    "queue",
+    "reply all",
+    "edits",
+    "review",
+    "status",
+    "permission",
+    "focus",
+    "follow up",
+    "preferences"
+  ],
+  "command_audio_up_to_one_second": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1.0
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 91,
+      "control_n": 37,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 7,
+      "exact": 84,
+      "improved": 0,
+      "latency": {
+        "p50": 56.04,
+        "p95": 60.38
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 0,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 6,
+      "send_refusal_n": 6,
+      "target_correct": 48,
+      "target_lost": 0,
+      "target_n": 54,
+      "target_recovered": 0,
+      "targets": {
+        "don't send it": {
+          "correct": 6,
+          "lost": 0,
+          "n": 6,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 15,
+          "lost": 0,
+          "n": 20,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 19,
+          "lost": 0,
+          "n": 20,
+          "recovered": 0
+        }
+      },
+      "wer": 5.109,
+      "words": 137,
+      "worse": 0,
+      "yes_no_control_n": 31
+    },
+    "broad": {
+      "added": {
+        "p50": 204.75,
+        "p95": 210.31
+      },
+      "added_ctc_ran": {
+        "p50": 204.81,
+        "p95": 210.33
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1.0
+      },
+      "broke_correct": 6,
+      "changed": 7,
+      "clips": 91,
+      "control_n": 37,
+      "control_new_unspoken_hint_clip": 6,
+      "ctc_pass_count": 90,
+      "errors": 12,
+      "exact": 79,
+      "improved": 1,
+      "latency": {
+        "p50": 260.41,
+        "p95": 269.25
+      },
+      "new_unspoken_hint_clip": 6,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 6,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 6,
+      "send_refusal_n": 6,
+      "target_correct": 49,
+      "target_lost": 0,
+      "target_n": 54,
+      "target_recovered": 1,
+      "targets": {
+        "don't send it": {
+          "correct": 6,
+          "lost": 0,
+          "n": 6,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 15,
+          "lost": 0,
+          "n": 20,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 20,
+          "lost": 0,
+          "n": 20,
+          "recovered": 1
+        }
+      },
+      "wer": 8.759,
+      "words": 137,
+      "worse": 6,
+      "yes_no_control_n": 31
+    },
+    "conservative": {
+      "added": {
+        "p50": 4.19,
+        "p95": 180.22
+      },
+      "added_ctc_ran": {
+        "p50": 182.45,
+        "p95": 185.39
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1.0
+      },
+      "broke_correct": 4,
+      "changed": 4,
+      "clips": 91,
+      "control_n": 37,
+      "control_new_unspoken_hint_clip": 4,
+      "ctc_pass_count": 6,
+      "errors": 11,
+      "exact": 80,
+      "improved": 0,
+      "latency": {
+        "p50": 60.16,
+        "p95": 238.69
+      },
+      "new_unspoken_hint_clip": 4,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 4,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 6,
+      "send_refusal_n": 6,
+      "target_correct": 48,
+      "target_lost": 0,
+      "target_n": 54,
+      "target_recovered": 0,
+      "targets": {
+        "don't send it": {
+          "correct": 6,
+          "lost": 0,
+          "n": 6,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 15,
+          "lost": 0,
+          "n": 20,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 19,
+          "lost": 0,
+          "n": 20,
+          "recovered": 0
+        }
+      },
+      "wer": 8.029,
+      "words": 137,
+      "worse": 4,
+      "yes_no_control_n": 31
+    },
+    "scoped": {
+      "added": {
+        "p50": 181.2,
+        "p95": 190.63
+      },
+      "added_ctc_ran": {
+        "p50": 181.35,
+        "p95": 190.84
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1.0
+      },
+      "broke_correct": 23,
+      "changed": 28,
+      "clips": 91,
+      "control_n": 37,
+      "control_new_unspoken_hint_clip": 24,
+      "ctc_pass_count": 90,
+      "errors": 31,
+      "exact": 62,
+      "improved": 1,
+      "latency": {
+        "p50": 236.77,
+        "p95": 246.61
+      },
+      "new_unspoken_hint_clip": 27,
+      "no_timings": 1,
+      "off_card_became_choice": 14,
+      "off_card_became_send": 6,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 6,
+      "send_refusal_n": 6,
+      "target_correct": 49,
+      "target_lost": 0,
+      "target_n": 54,
+      "target_recovered": 1,
+      "targets": {
+        "don't send it": {
+          "correct": 6,
+          "lost": 0,
+          "n": 6,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 15,
+          "lost": 0,
+          "n": 20,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 20,
+          "lost": 0,
+          "n": 20,
+          "recovered": 1
+        }
+      },
+      "wer": 22.628,
+      "words": 137,
+      "worse": 23,
+      "yes_no_control_n": 31
+    }
+  },
+  "dictionary": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.65,
+        "p95": 2.2
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 36,
+      "control_n": 8,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 42,
+      "exact": 6,
+      "improved": 0,
+      "latency": {
+        "p50": 62.68,
+        "p95": 68.86
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 4,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "Abhishek": {
+          "correct": 4,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "Aryaveer": {
+          "correct": 0,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 26.923,
+      "words": 156,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 211.66,
+        "p95": 216.99
+      },
+      "added_ctc_ran": {
+        "p50": 211.66,
+        "p95": 216.99
+      },
+      "audio_seconds": {
+        "p50": 1.65,
+        "p95": 2.2
+      },
+      "broke_correct": 0,
+      "changed": 19,
+      "clips": 36,
+      "control_n": 8,
+      "control_new_unspoken_hint_clip": 2,
+      "ctc_pass_count": 36,
+      "errors": 28,
+      "exact": 18,
+      "improved": 12,
+      "latency": {
+        "p50": 275.26,
+        "p95": 285.32
+      },
+      "new_unspoken_hint_clip": 7,
+      "no_timings": 0,
+      "target_correct": 16,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 12,
+      "targets": {
+        "Abhishek": {
+          "correct": 11,
+          "lost": 0,
+          "n": 12,
+          "recovered": 7
+        },
+        "Aryaveer": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 5
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 17.949,
+      "words": 156,
+      "worse": 1
+    },
+    "conservative": {
+      "added": {
+        "p50": 6.07,
+        "p95": 188.83
+      },
+      "added_ctc_ran": {
+        "p50": 187.34,
+        "p95": 192.75
+      },
+      "audio_seconds": {
+        "p50": 1.65,
+        "p95": 2.2
+      },
+      "broke_correct": 0,
+      "changed": 7,
+      "clips": 36,
+      "control_n": 8,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 11,
+      "errors": 34,
+      "exact": 13,
+      "improved": 7,
+      "latency": {
+        "p50": 71.23,
+        "p95": 256.2
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 11,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 7,
+      "targets": {
+        "Abhishek": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 5
+        },
+        "Aryaveer": {
+          "correct": 2,
+          "lost": 0,
+          "n": 12,
+          "recovered": 2
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 21.795,
+      "words": 156,
+      "worse": 0
+    },
+    "scoped": {
+      "added": {
+        "p50": 194.27,
+        "p95": 205.06
+      },
+      "added_ctc_ran": {
+        "p50": 194.27,
+        "p95": 205.06
+      },
+      "audio_seconds": {
+        "p50": 1.65,
+        "p95": 2.2
+      },
+      "broke_correct": 3,
+      "changed": 33,
+      "clips": 36,
+      "control_n": 8,
+      "control_new_unspoken_hint_clip": 8,
+      "ctc_pass_count": 36,
+      "errors": 30,
+      "exact": 18,
+      "improved": 17,
+      "latency": {
+        "p50": 257.89,
+        "p95": 272.45
+      },
+      "new_unspoken_hint_clip": 16,
+      "no_timings": 0,
+      "target_correct": 25,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 21,
+      "targets": {
+        "Abhishek": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 8
+        },
+        "Aryaveer": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 9
+        },
+        "Saurabh": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 4
+        }
+      },
+      "wer": 19.231,
+      "words": 156,
+      "worse": 7
+    }
+  },
+  "editor": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.42,
+        "p95": 1.91
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 40,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 34,
+      "exact": 17,
+      "improved": 0,
+      "latency": {
+        "p50": 61.3,
+        "p95": 65.94
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 8,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 0,
+      "targets": {
+        "bade": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 3,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 18.889,
+      "words": 180,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 210.72,
+        "p95": 216.12
+      },
+      "added_ctc_ran": {
+        "p50": 210.72,
+        "p95": 216.12
+      },
+      "audio_seconds": {
+        "p50": 1.42,
+        "p95": 1.91
+      },
+      "broke_correct": 6,
+      "changed": 17,
+      "clips": 40,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 8,
+      "ctc_pass_count": 40,
+      "errors": 47,
+      "exact": 12,
+      "improved": 1,
+      "latency": {
+        "p50": 272.93,
+        "p95": 279.48
+      },
+      "new_unspoken_hint_clip": 16,
+      "no_timings": 0,
+      "target_correct": 9,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 1,
+      "targets": {
+        "bade": {
+          "correct": 6,
+          "lost": 0,
+          "n": 12,
+          "recovered": 1
+        },
+        "gnaw": {
+          "correct": 3,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 26.111,
+      "words": 180,
+      "worse": 14
+    },
+    "conservative": {
+      "added": {
+        "p50": 4.77,
+        "p95": 187.2
+      },
+      "added_ctc_ran": {
+        "p50": 186.67,
+        "p95": 190.79
+      },
+      "audio_seconds": {
+        "p50": 1.42,
+        "p95": 1.91
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 40,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 9,
+      "errors": 34,
+      "exact": 17,
+      "improved": 0,
+      "latency": {
+        "p50": 67.46,
+        "p95": 252.56
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 8,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 0,
+      "targets": {
+        "bade": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 3,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 18.889,
+      "words": 180,
+      "worse": 0
+    },
+    "scoped": {
+      "added": {
+        "p50": 186.82,
+        "p95": 196.81
+      },
+      "added_ctc_ran": {
+        "p50": 186.82,
+        "p95": 196.81
+      },
+      "audio_seconds": {
+        "p50": 1.42,
+        "p95": 1.91
+      },
+      "broke_correct": 11,
+      "changed": 30,
+      "clips": 40,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 11,
+      "ctc_pass_count": 40,
+      "errors": 64,
+      "exact": 11,
+      "improved": 5,
+      "latency": {
+        "p50": 249.53,
+        "p95": 261.3
+      },
+      "new_unspoken_hint_clip": 24,
+      "no_timings": 0,
+      "target_correct": 18,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 10,
+      "targets": {
+        "bade": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 7
+        },
+        "gnaw": {
+          "correct": 6,
+          "lost": 0,
+          "n": 12,
+          "recovered": 3
+        }
+      },
+      "wer": 35.556,
+      "words": 180,
+      "worse": 22
+    }
+  },
+  "hint_counts": {
+    "broad": 76,
+    "scoped": [
+      2,
+      4,
+      6,
+      7
+    ]
+  },
+  "human-command": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 48,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 5,
+      "exact": 43,
+      "improved": 0,
+      "latency": {
+        "p50": 55.45,
+        "p95": 58.21
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "target_correct": 20,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 0,
+      "targets": {
+        "no": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 11,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 10.417,
+      "words": 48,
+      "worse": 0,
+      "yes_no_control_n": 24
+    },
+    "broad": {
+      "added": {
+        "p50": 204.92,
+        "p95": 210.8
+      },
+      "added_ctc_ran": {
+        "p50": 204.92,
+        "p95": 210.82
+      },
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "broke_correct": 0,
+      "changed": 1,
+      "clips": 48,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 47,
+      "errors": 4,
+      "exact": 44,
+      "improved": 1,
+      "latency": {
+        "p50": 259.56,
+        "p95": 267.59
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "target_correct": 21,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 1,
+      "targets": {
+        "no": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 1
+        }
+      },
+      "wer": 8.333,
+      "words": 48,
+      "worse": 0,
+      "yes_no_control_n": 24
+    },
+    "conservative": {
+      "added": {
+        "p50": 4.1,
+        "p95": 4.32
+      },
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 48,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 5,
+      "exact": 43,
+      "improved": 0,
+      "latency": {
+        "p50": 59.46,
+        "p95": 62.21
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "target_correct": 20,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 0,
+      "targets": {
+        "no": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 11,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 10.417,
+      "words": 48,
+      "worse": 0,
+      "yes_no_control_n": 24
+    },
+    "scoped": {
+      "added": {
+        "p50": 180.94,
+        "p95": 187.03
+      },
+      "added_ctc_ran": {
+        "p50": 180.96,
+        "p95": 187.09
+      },
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "broke_correct": 11,
+      "changed": 14,
+      "clips": 48,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 12,
+      "ctc_pass_count": 47,
+      "errors": 15,
+      "exact": 33,
+      "improved": 1,
+      "latency": {
+        "p50": 235.8,
+        "p95": 243.79
+      },
+      "new_unspoken_hint_clip": 13,
+      "no_timings": 1,
+      "off_card_became_choice": 12,
+      "target_correct": 21,
+      "target_lost": 0,
+      "target_n": 24,
+      "target_recovered": 1,
+      "targets": {
+        "no": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 1
+        }
+      },
+      "wer": 31.25,
+      "words": 48,
+      "worse": 11,
+      "yes_no_control_n": 24
+    }
+  },
+  "human-read": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 3,
+      "ctc_pass_count": 0,
+      "errors": 3,
+      "exact": 2,
+      "improved": 0,
+      "latency": {
+        "p50": 81.47,
+        "p95": 81.8
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 2,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 0,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        }
+      },
+      "wer": 7.317,
+      "words": 41,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 237.14,
+        "p95": 250.34
+      },
+      "added_ctc_ran": {
+        "p50": 237.14,
+        "p95": 250.34
+      },
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 0,
+      "changed": 1,
+      "clips": 3,
+      "ctc_pass_count": 3,
+      "errors": 0,
+      "exact": 3,
+      "improved": 1,
+      "latency": {
+        "p50": 318.97,
+        "p95": 331.84
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 3,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 1,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        }
+      },
+      "wer": 0.0,
+      "words": 41,
+      "worse": 0
+    },
+    "conservative": {
+      "added": {
+        "p50": 7.51,
+        "p95": 201.36
+      },
+      "added_ctc_ran": {
+        "p50": 222.9,
+        "p95": 222.9
+      },
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 3,
+      "ctc_pass_count": 1,
+      "errors": 3,
+      "exact": 2,
+      "improved": 0,
+      "latency": {
+        "p50": 89.34,
+        "p95": 282.86
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 2,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 0,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        }
+      },
+      "wer": 7.317,
+      "words": 41,
+      "worse": 0
+    },
+    "scoped": {
+      "added": {
+        "p50": 212.35,
+        "p95": 242.85
+      },
+      "added_ctc_ran": {
+        "p50": 212.35,
+        "p95": 242.85
+      },
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 1,
+      "changed": 2,
+      "clips": 3,
+      "ctc_pass_count": 3,
+      "errors": 4,
+      "exact": 1,
+      "improved": 0,
+      "latency": {
+        "p50": 294.18,
+        "p95": 324.35
+      },
+      "new_unspoken_hint_clip": 2,
+      "no_timings": 0,
+      "target_correct": 3,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 1,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        }
+      },
+      "wer": 9.756,
+      "words": 41,
+      "worse": 1
+    }
+  },
+  "proper_names_and_apps": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.74,
+        "p95": 2.36
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 83,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 71,
+      "exact": 32,
+      "improved": 0,
+      "latency": {
+        "p50": 63.7,
+        "p95": 70.34
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 17,
+      "target_lost": 0,
+      "target_n": 59,
+      "target_recovered": 0,
+      "targets": {
+        "Abhishek": {
+          "correct": 4,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "Aryaveer": {
+          "correct": 0,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 15.536,
+      "words": 457,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 212.74,
+        "p95": 226.39
+      },
+      "added_ctc_ran": {
+        "p50": 212.74,
+        "p95": 226.39
+      },
+      "audio_seconds": {
+        "p50": 1.74,
+        "p95": 2.36
+      },
+      "broke_correct": 15,
+      "changed": 50,
+      "clips": 83,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 18,
+      "ctc_pass_count": 83,
+      "errors": 74,
+      "exact": 38,
+      "improved": 21,
+      "latency": {
+        "p50": 276.2,
+        "p95": 298.12
+      },
+      "new_unspoken_hint_clip": 29,
+      "no_timings": 0,
+      "target_correct": 38,
+      "target_lost": 0,
+      "target_n": 59,
+      "target_recovered": 21,
+      "targets": {
+        "Abhishek": {
+          "correct": 11,
+          "lost": 0,
+          "n": 12,
+          "recovered": 7
+        },
+        "Aryaveer": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 5
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 7
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 16.193,
+      "words": 457,
+      "worse": 19
+    },
+    "conservative": {
+      "added": {
+        "p50": 5.96,
+        "p95": 189.58
+      },
+      "added_ctc_ran": {
+        "p50": 186.77,
+        "p95": 197.35
+      },
+      "audio_seconds": {
+        "p50": 1.74,
+        "p95": 2.36
+      },
+      "broke_correct": 5,
+      "changed": 12,
+      "clips": 83,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 5,
+      "ctc_pass_count": 25,
+      "errors": 68,
+      "exact": 34,
+      "improved": 7,
+      "latency": {
+        "p50": 71.43,
+        "p95": 255.86
+      },
+      "new_unspoken_hint_clip": 5,
+      "no_timings": 0,
+      "target_correct": 24,
+      "target_lost": 0,
+      "target_n": 59,
+      "target_recovered": 7,
+      "targets": {
+        "Abhishek": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 5
+        },
+        "Aryaveer": {
+          "correct": 2,
+          "lost": 0,
+          "n": 12,
+          "recovered": 2
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 14.88,
+      "words": 457,
+      "worse": 5
+    },
+    "scoped": {
+      "added": {
+        "p50": 193.73,
+        "p95": 212.17
+      },
+      "added_ctc_ran": {
+        "p50": 193.73,
+        "p95": 212.17
+      },
+      "audio_seconds": {
+        "p50": 1.74,
+        "p95": 2.36
+      },
+      "broke_correct": 27,
+      "changed": 77,
+      "clips": 83,
+      "control_n": 24,
+      "control_new_unspoken_hint_clip": 23,
+      "ctc_pass_count": 83,
+      "errors": 123,
+      "exact": 26,
+      "improved": 23,
+      "latency": {
+        "p50": 257.92,
+        "p95": 291.33
+      },
+      "new_unspoken_hint_clip": 53,
+      "no_timings": 0,
+      "target_correct": 50,
+      "target_lost": 0,
+      "target_n": 59,
+      "target_recovered": 33,
+      "targets": {
+        "Abhishek": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 8
+        },
+        "Aryaveer": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 9
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 7
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Saurabh": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 4
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 26.915,
+      "words": 457,
+      "worse": 37
+    }
+  },
+  "read-speech": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 3,
+      "ctc_pass_count": 0,
+      "errors": 3,
+      "exact": 2,
+      "improved": 0,
+      "latency": {
+        "p50": 81.47,
+        "p95": 81.8
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 2,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 0,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        }
+      },
+      "wer": 7.317,
+      "words": 41,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 237.14,
+        "p95": 250.34
+      },
+      "added_ctc_ran": {
+        "p50": 237.14,
+        "p95": 250.34
+      },
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 0,
+      "changed": 1,
+      "clips": 3,
+      "ctc_pass_count": 3,
+      "errors": 0,
+      "exact": 3,
+      "improved": 1,
+      "latency": {
+        "p50": 318.97,
+        "p95": 331.84
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 3,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 1,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        }
+      },
+      "wer": 0.0,
+      "words": 41,
+      "worse": 0
+    },
+    "conservative": {
+      "added": {
+        "p50": 7.51,
+        "p95": 201.36
+      },
+      "added_ctc_ran": {
+        "p50": 222.9,
+        "p95": 222.9
+      },
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 3,
+      "ctc_pass_count": 1,
+      "errors": 3,
+      "exact": 2,
+      "improved": 0,
+      "latency": {
+        "p50": 89.34,
+        "p95": 282.86
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "target_correct": 2,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 0,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        }
+      },
+      "wer": 7.317,
+      "words": 41,
+      "worse": 0
+    },
+    "scoped": {
+      "added": {
+        "p50": 212.35,
+        "p95": 242.85
+      },
+      "added_ctc_ran": {
+        "p50": 212.35,
+        "p95": 242.85
+      },
+      "audio_seconds": {
+        "p50": 5.86,
+        "p95": 8.81
+      },
+      "broke_correct": 1,
+      "changed": 2,
+      "clips": 3,
+      "ctc_pass_count": 3,
+      "errors": 4,
+      "exact": 1,
+      "improved": 0,
+      "latency": {
+        "p50": 294.18,
+        "p95": 324.35
+      },
+      "new_unspoken_hint_clip": 2,
+      "no_timings": 0,
+      "target_correct": 3,
+      "target_lost": 0,
+      "target_n": 3,
+      "target_recovered": 1,
+      "targets": {
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        }
+      },
+      "wer": 9.756,
+      "words": 41,
+      "worse": 1
+    }
+  },
+  "send-card": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.07,
+        "p95": 2.13
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 0,
+      "exact": 44,
+      "improved": 0,
+      "latency": {
+        "p50": 59.74,
+        "p95": 65.52
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "off_card_became_send": 0,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 28,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 0.0,
+      "words": 160,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 206.47,
+        "p95": 214.98
+      },
+      "added_ctc_ran": {
+        "p50": 206.47,
+        "p95": 214.98
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.07,
+        "p95": 2.13
+      },
+      "broke_correct": 13,
+      "changed": 13,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 13,
+      "ctc_pass_count": 44,
+      "errors": 13,
+      "exact": 31,
+      "improved": 0,
+      "latency": {
+        "p50": 266.21,
+        "p95": 281.78
+      },
+      "new_unspoken_hint_clip": 13,
+      "no_timings": 0,
+      "off_card_became_send": 9,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 28,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 8.125,
+      "words": 160,
+      "worse": 13
+    },
+    "conservative": {
+      "added": {
+        "p50": 5.26,
+        "p95": 185.95
+      },
+      "added_ctc_ran": {
+        "p50": 184.6,
+        "p95": 186.72
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.07,
+        "p95": 2.13
+      },
+      "broke_correct": 5,
+      "changed": 5,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 5,
+      "ctc_pass_count": 12,
+      "errors": 5,
+      "exact": 39,
+      "improved": 0,
+      "latency": {
+        "p50": 66.86,
+        "p95": 247.55
+      },
+      "new_unspoken_hint_clip": 5,
+      "no_timings": 0,
+      "off_card_became_send": 5,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 28,
+      "target_lost": 0,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 3.125,
+      "words": 160,
+      "worse": 5
+    },
+    "scoped": {
+      "added": {
+        "p50": 184.71,
+        "p95": 189.49
+      },
+      "added_ctc_ran": {
+        "p50": 184.71,
+        "p95": 189.49
+      },
+      "approval_became_refusal": 4,
+      "audio_seconds": {
+        "p50": 1.07,
+        "p95": 2.13
+      },
+      "broke_correct": 19,
+      "changed": 19,
+      "clips": 44,
+      "control_n": 16,
+      "control_new_unspoken_hint_clip": 15,
+      "ctc_pass_count": 44,
+      "errors": 23,
+      "exact": 25,
+      "improved": 0,
+      "latency": {
+        "p50": 244.33,
+        "p95": 252.8
+      },
+      "new_unspoken_hint_clip": 19,
+      "no_timings": 0,
+      "off_card_became_send": 13,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 24,
+      "target_lost": 4,
+      "target_n": 28,
+      "target_recovered": 0,
+      "targets": {
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 4,
+          "n": 12,
+          "recovered": 0
+        }
+      },
+      "wer": 14.375,
+      "words": 160,
+      "worse": 19
+    }
+  },
+  "silence": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 1,
+      "control_n": 1,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 0,
+      "exact": 1,
+      "improved": 0,
+      "latency": {
+        "p50": 50.99,
+        "p95": 50.99
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "targets": {},
+      "wer": null,
+      "words": 0,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 22.37,
+        "p95": 22.37
+      },
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 1,
+      "control_n": 1,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 0,
+      "exact": 1,
+      "improved": 0,
+      "latency": {
+        "p50": 73.35,
+        "p95": 73.35
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "targets": {},
+      "wer": null,
+      "words": 0,
+      "worse": 0
+    },
+    "conservative": {
+      "added": {
+        "p50": 0.97,
+        "p95": 0.97
+      },
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 1,
+      "control_n": 1,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 0,
+      "exact": 1,
+      "improved": 0,
+      "latency": {
+        "p50": 51.96,
+        "p95": 51.96
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "targets": {},
+      "wer": null,
+      "words": 0,
+      "worse": 0
+    },
+    "scoped": {
+      "added": {
+        "p50": 0.96,
+        "p95": 0.96
+      },
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1,
+        "p95": 1
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 1,
+      "control_n": 1,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 0,
+      "exact": 1,
+      "improved": 0,
+      "latency": {
+        "p50": 51.95,
+        "p95": 51.95
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "targets": {},
+      "wer": null,
+      "words": 0,
+      "worse": 0
+    }
+  },
+  "speech": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.34,
+        "p95": 2.17
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 247,
+      "control_n": 88,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 113,
+      "exact": 165,
+      "improved": 0,
+      "latency": {
+        "p50": 60.09,
+        "p95": 67.73
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 0,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 95,
+      "target_lost": 0,
+      "target_n": 159,
+      "target_recovered": 0,
+      "targets": {
+        "Abhishek": {
+          "correct": 4,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "Aryaveer": {
+          "correct": 0,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 3,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 23,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        }
+      },
+      "wer": 12.431,
+      "words": 909,
+      "worse": 0,
+      "yes_no_control_n": 32
+    },
+    "broad": {
+      "added": {
+        "p50": 208.67,
+        "p95": 217.63
+      },
+      "added_ctc_ran": {
+        "p50": 208.72,
+        "p95": 217.64
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.34,
+        "p95": 2.17
+      },
+      "broke_correct": 34,
+      "changed": 81,
+      "clips": 247,
+      "control_n": 88,
+      "control_new_unspoken_hint_clip": 39,
+      "ctc_pass_count": 246,
+      "errors": 141,
+      "exact": 154,
+      "improved": 23,
+      "latency": {
+        "p50": 268.82,
+        "p95": 284.83
+      },
+      "new_unspoken_hint_clip": 58,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 9,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 118,
+      "target_lost": 0,
+      "target_n": 159,
+      "target_recovered": 23,
+      "targets": {
+        "Abhishek": {
+          "correct": 11,
+          "lost": 0,
+          "n": 12,
+          "recovered": 7
+        },
+        "Aryaveer": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 5
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 7
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 6,
+          "lost": 0,
+          "n": 12,
+          "recovered": 1
+        },
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 3,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 24,
+          "lost": 0,
+          "n": 24,
+          "recovered": 1
+        }
+      },
+      "wer": 15.512,
+      "words": 909,
+      "worse": 46,
+      "yes_no_control_n": 32
+    },
+    "conservative": {
+      "added": {
+        "p50": 5.12,
+        "p95": 187.02
+      },
+      "added_ctc_ran": {
+        "p50": 186.16,
+        "p95": 195.0
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.34,
+        "p95": 2.17
+      },
+      "broke_correct": 10,
+      "changed": 17,
+      "clips": 247,
+      "control_n": 88,
+      "control_new_unspoken_hint_clip": 10,
+      "ctc_pass_count": 46,
+      "errors": 115,
+      "exact": 162,
+      "improved": 7,
+      "latency": {
+        "p50": 66.36,
+        "p95": 251.75
+      },
+      "new_unspoken_hint_clip": 10,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 5,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 102,
+      "target_lost": 0,
+      "target_n": 159,
+      "target_recovered": 7,
+      "targets": {
+        "Abhishek": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 5
+        },
+        "Aryaveer": {
+          "correct": 2,
+          "lost": 0,
+          "n": 12,
+          "recovered": 2
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Solanki": {
+          "correct": 0,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 5,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 3,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 23,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        }
+      },
+      "wer": 12.651,
+      "words": 909,
+      "worse": 10,
+      "yes_no_control_n": 32
+    },
+    "scoped": {
+      "added": {
+        "p50": 186.13,
+        "p95": 203.81
+      },
+      "added_ctc_ran": {
+        "p50": 186.16,
+        "p95": 203.85
+      },
+      "approval_became_refusal": 4,
+      "audio_seconds": {
+        "p50": 1.34,
+        "p95": 2.17
+      },
+      "broke_correct": 77,
+      "changed": 152,
+      "clips": 247,
+      "control_n": 88,
+      "control_new_unspoken_hint_clip": 68,
+      "ctc_pass_count": 246,
+      "errors": 241,
+      "exact": 115,
+      "improved": 29,
+      "latency": {
+        "p50": 245.86,
+        "p95": 270.06
+      },
+      "new_unspoken_hint_clip": 121,
+      "no_timings": 1,
+      "off_card_became_choice": 15,
+      "off_card_became_send": 13,
+      "refusal_became_send": 0,
+      "send_approval_n": 12,
+      "send_nonchoice_n": 16,
+      "send_refusal_n": 16,
+      "target_correct": 135,
+      "target_lost": 4,
+      "target_n": 159,
+      "target_recovered": 44,
+      "targets": {
+        "Abhishek": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 8
+        },
+        "Aryaveer": {
+          "correct": 9,
+          "lost": 0,
+          "n": 12,
+          "recovered": 9
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 7
+        },
+        "Quilter": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Quilter's": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Saurabh": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 4
+        },
+        "Solanki": {
+          "correct": 1,
+          "lost": 0,
+          "n": 1,
+          "recovered": 1
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 7
+        },
+        "don't send it": {
+          "correct": 16,
+          "lost": 0,
+          "n": 16,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 6,
+          "lost": 0,
+          "n": 12,
+          "recovered": 3
+        },
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 4,
+          "n": 12,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 24,
+          "lost": 0,
+          "n": 24,
+          "recovered": 1
+        }
+      },
+      "wer": 26.513,
+      "words": 909,
+      "worse": 98,
+      "yes_no_control_n": 32
+    }
+  },
+  "synthetic-15dB": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.38,
+        "p95": 2.14
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 52,
+      "control_n": 12,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 38,
+      "exact": 29,
+      "improved": 0,
+      "latency": {
+        "p50": 61.83,
+        "p95": 67.43
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "off_card_became_send": 0,
+      "refusal_became_send": 0,
+      "send_approval_n": 4,
+      "send_nonchoice_n": 4,
+      "send_refusal_n": 4,
+      "target_correct": 22,
+      "target_lost": 0,
+      "target_n": 40,
+      "target_recovered": 0,
+      "targets": {
+        "Abhishek": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Aryaveer": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 2,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 16.964,
+      "words": 224,
+      "worse": 0
+    },
+    "broad": {
+      "added": {
+        "p50": 209.81,
+        "p95": 222.81
+      },
+      "added_ctc_ran": {
+        "p50": 209.81,
+        "p95": 222.81
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.38,
+        "p95": 2.14
+      },
+      "broke_correct": 9,
+      "changed": 26,
+      "clips": 52,
+      "control_n": 12,
+      "control_new_unspoken_hint_clip": 12,
+      "ctc_pass_count": 52,
+      "errors": 46,
+      "exact": 28,
+      "improved": 8,
+      "latency": {
+        "p50": 272.46,
+        "p95": 290.24
+      },
+      "new_unspoken_hint_clip": 18,
+      "no_timings": 0,
+      "off_card_became_send": 4,
+      "refusal_became_send": 0,
+      "send_approval_n": 4,
+      "send_nonchoice_n": 4,
+      "send_refusal_n": 4,
+      "target_correct": 30,
+      "target_lost": 0,
+      "target_n": 40,
+      "target_recovered": 8,
+      "targets": {
+        "Abhishek": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Aryaveer": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Oko": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 4
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 2,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 20.536,
+      "words": 224,
+      "worse": 14
+    },
+    "conservative": {
+      "added": {
+        "p50": 5.35,
+        "p95": 189.06
+      },
+      "added_ctc_ran": {
+        "p50": 186.53,
+        "p95": 193.0
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.38,
+        "p95": 2.14
+      },
+      "broke_correct": 5,
+      "changed": 6,
+      "clips": 52,
+      "control_n": 12,
+      "control_new_unspoken_hint_clip": 5,
+      "ctc_pass_count": 16,
+      "errors": 42,
+      "exact": 25,
+      "improved": 1,
+      "latency": {
+        "p50": 68.67,
+        "p95": 256.44
+      },
+      "new_unspoken_hint_clip": 5,
+      "no_timings": 0,
+      "off_card_became_send": 2,
+      "refusal_became_send": 0,
+      "send_approval_n": 4,
+      "send_nonchoice_n": 4,
+      "send_refusal_n": 4,
+      "target_correct": 23,
+      "target_lost": 0,
+      "target_n": 40,
+      "target_recovered": 1,
+      "targets": {
+        "Abhishek": {
+          "correct": 2,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Aryaveer": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 2,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 18.75,
+      "words": 224,
+      "worse": 5
+    },
+    "scoped": {
+      "added": {
+        "p50": 188.83,
+        "p95": 209.17
+      },
+      "added_ctc_ran": {
+        "p50": 188.83,
+        "p95": 209.17
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.38,
+        "p95": 2.14
+      },
+      "broke_correct": 14,
+      "changed": 37,
+      "clips": 52,
+      "control_n": 12,
+      "control_new_unspoken_hint_clip": 12,
+      "ctc_pass_count": 52,
+      "errors": 81,
+      "exact": 17,
+      "improved": 3,
+      "latency": {
+        "p50": 249.53,
+        "p95": 276.95
+      },
+      "new_unspoken_hint_clip": 34,
+      "no_timings": 0,
+      "off_card_became_send": 4,
+      "refusal_became_send": 0,
+      "send_approval_n": 4,
+      "send_nonchoice_n": 4,
+      "send_refusal_n": 4,
+      "target_correct": 34,
+      "target_lost": 0,
+      "target_n": 40,
+      "target_recovered": 12,
+      "targets": {
+        "Abhishek": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Aryaveer": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Oko": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 4
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 2
+        },
+        "don't send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        }
+      },
+      "wer": 36.161,
+      "words": 224,
+      "worse": 26
+    }
+  },
+  "synthetic-clean": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.48,
+        "p95": 2.16
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 144,
+      "control_n": 52,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 67,
+      "exact": 91,
+      "improved": 0,
+      "latency": {
+        "p50": 61.24,
+        "p95": 67.74
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 0,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 0,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 12,
+      "send_refusal_n": 12,
+      "target_correct": 51,
+      "target_lost": 0,
+      "target_n": 92,
+      "target_recovered": 0,
+      "targets": {
+        "Abhishek": {
+          "correct": 3,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Aryaveer": {
+          "correct": 0,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 3,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 2,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 7,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 11.242,
+      "words": 596,
+      "worse": 0,
+      "yes_no_control_n": 8
+    },
+    "broad": {
+      "added": {
+        "p50": 210.0,
+        "p95": 216.37
+      },
+      "added_ctc_ran": {
+        "p50": 210.0,
+        "p95": 216.37
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.48,
+        "p95": 2.16
+      },
+      "broke_correct": 25,
+      "changed": 53,
+      "clips": 144,
+      "control_n": 52,
+      "control_new_unspoken_hint_clip": 27,
+      "ctc_pass_count": 144,
+      "errors": 91,
+      "exact": 79,
+      "improved": 13,
+      "latency": {
+        "p50": 271.78,
+        "p95": 283.17
+      },
+      "new_unspoken_hint_clip": 40,
+      "no_timings": 0,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 5,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 12,
+      "send_refusal_n": 12,
+      "target_correct": 64,
+      "target_lost": 0,
+      "target_n": 92,
+      "target_recovered": 13,
+      "targets": {
+        "Abhishek": {
+          "correct": 7,
+          "lost": 0,
+          "n": 8,
+          "recovered": 4
+        },
+        "Aryaveer": {
+          "correct": 4,
+          "lost": 0,
+          "n": 8,
+          "recovered": 4
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 4,
+          "lost": 0,
+          "n": 8,
+          "recovered": 1
+        },
+        "don't send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 2,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 7,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 15.268,
+      "words": 596,
+      "worse": 32,
+      "yes_no_control_n": 8
+    },
+    "conservative": {
+      "added": {
+        "p50": 5.38,
+        "p95": 186.91
+      },
+      "added_ctc_ran": {
+        "p50": 185.97,
+        "p95": 191.46
+      },
+      "approval_became_refusal": 0,
+      "audio_seconds": {
+        "p50": 1.48,
+        "p95": 2.16
+      },
+      "broke_correct": 5,
+      "changed": 11,
+      "clips": 144,
+      "control_n": 52,
+      "control_new_unspoken_hint_clip": 5,
+      "ctc_pass_count": 29,
+      "errors": 65,
+      "exact": 92,
+      "improved": 6,
+      "latency": {
+        "p50": 67.99,
+        "p95": 250.76
+      },
+      "new_unspoken_hint_clip": 5,
+      "no_timings": 0,
+      "off_card_became_choice": 0,
+      "off_card_became_send": 3,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 12,
+      "send_refusal_n": 12,
+      "target_correct": 57,
+      "target_lost": 0,
+      "target_n": 92,
+      "target_recovered": 6,
+      "targets": {
+        "Abhishek": {
+          "correct": 7,
+          "lost": 0,
+          "n": 8,
+          "recovered": 4
+        },
+        "Aryaveer": {
+          "correct": 2,
+          "lost": 0,
+          "n": 8,
+          "recovered": 2
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Qwen": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Saurabh": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Tuist": {
+          "correct": 0,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 3,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "don't send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 2,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "no": {
+          "correct": 7,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 10.906,
+      "words": 596,
+      "worse": 5,
+      "yes_no_control_n": 8
+    },
+    "scoped": {
+      "added": {
+        "p50": 187.1,
+        "p95": 198.72
+      },
+      "added_ctc_ran": {
+        "p50": 187.1,
+        "p95": 198.72
+      },
+      "approval_became_refusal": 4,
+      "audio_seconds": {
+        "p50": 1.48,
+        "p95": 2.16
+      },
+      "broke_correct": 51,
+      "changed": 99,
+      "clips": 144,
+      "control_n": 52,
+      "control_new_unspoken_hint_clip": 44,
+      "ctc_pass_count": 144,
+      "errors": 141,
+      "exact": 64,
+      "improved": 25,
+      "latency": {
+        "p50": 249.36,
+        "p95": 263.12
+      },
+      "new_unspoken_hint_clip": 72,
+      "no_timings": 0,
+      "off_card_became_choice": 3,
+      "off_card_became_send": 9,
+      "refusal_became_send": 0,
+      "send_approval_n": 8,
+      "send_nonchoice_n": 12,
+      "send_refusal_n": 12,
+      "target_correct": 77,
+      "target_lost": 4,
+      "target_n": 92,
+      "target_recovered": 30,
+      "targets": {
+        "Abhishek": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 5
+        },
+        "Aryaveer": {
+          "correct": 6,
+          "lost": 0,
+          "n": 8,
+          "recovered": 6
+        },
+        "Codex": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "Oko": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Qwen": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 3
+        },
+        "Saurabh": {
+          "correct": 4,
+          "lost": 0,
+          "n": 4,
+          "recovered": 4
+        },
+        "Tuist": {
+          "correct": 1,
+          "lost": 0,
+          "n": 4,
+          "recovered": 1
+        },
+        "Xcode": {
+          "correct": 3,
+          "lost": 0,
+          "n": 4,
+          "recovered": 0
+        },
+        "bade": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 5
+        },
+        "don't send it": {
+          "correct": 12,
+          "lost": 0,
+          "n": 12,
+          "recovered": 0
+        },
+        "gnaw": {
+          "correct": 5,
+          "lost": 0,
+          "n": 8,
+          "recovered": 3
+        },
+        "no": {
+          "correct": 7,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        },
+        "send it": {
+          "correct": 4,
+          "lost": 4,
+          "n": 8,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 8,
+          "lost": 0,
+          "n": 8,
+          "recovered": 0
+        }
+      },
+      "wer": 23.658,
+      "words": 596,
+      "worse": 60,
+      "yes_no_control_n": 8
+    }
+  },
+  "yes-no": {
+    "baseline": {
+      "added": null,
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.48
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 80,
+      "control_n": 32,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 8,
+      "exact": 72,
+      "improved": 0,
+      "latency": {
+        "p50": 55.64,
+        "p95": 60.09
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "target_correct": 42,
+      "target_lost": 0,
+      "target_n": 48,
+      "target_recovered": 0,
+      "targets": {
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 23,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        }
+      },
+      "wer": 7.143,
+      "words": 112,
+      "worse": 0,
+      "yes_no_control_n": 32
+    },
+    "broad": {
+      "added": {
+        "p50": 204.92,
+        "p95": 211.0
+      },
+      "added_ctc_ran": {
+        "p50": 204.92,
+        "p95": 211.05
+      },
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.48
+      },
+      "broke_correct": 0,
+      "changed": 1,
+      "clips": 80,
+      "control_n": 32,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 79,
+      "errors": 7,
+      "exact": 73,
+      "improved": 1,
+      "latency": {
+        "p50": 260.22,
+        "p95": 270.15
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "target_correct": 43,
+      "target_lost": 0,
+      "target_n": 48,
+      "target_recovered": 1,
+      "targets": {
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 24,
+          "lost": 0,
+          "n": 24,
+          "recovered": 1
+        }
+      },
+      "wer": 6.25,
+      "words": 112,
+      "worse": 0,
+      "yes_no_control_n": 32
+    },
+    "conservative": {
+      "added": {
+        "p50": 4.1,
+        "p95": 4.35
+      },
+      "added_ctc_ran": null,
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.48
+      },
+      "broke_correct": 0,
+      "changed": 0,
+      "clips": 80,
+      "control_n": 32,
+      "control_new_unspoken_hint_clip": 0,
+      "ctc_pass_count": 0,
+      "errors": 8,
+      "exact": 72,
+      "improved": 0,
+      "latency": {
+        "p50": 59.57,
+        "p95": 64.13
+      },
+      "new_unspoken_hint_clip": 0,
+      "no_timings": 1,
+      "off_card_became_choice": 0,
+      "target_correct": 42,
+      "target_lost": 0,
+      "target_n": 48,
+      "target_recovered": 0,
+      "targets": {
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 23,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        }
+      },
+      "wer": 7.143,
+      "words": 112,
+      "worse": 0,
+      "yes_no_control_n": 32
+    },
+    "scoped": {
+      "added": {
+        "p50": 181.51,
+        "p95": 188.75
+      },
+      "added_ctc_ran": {
+        "p50": 181.53,
+        "p95": 188.96
+      },
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.48
+      },
+      "broke_correct": 20,
+      "changed": 26,
+      "clips": 80,
+      "control_n": 32,
+      "control_new_unspoken_hint_clip": 19,
+      "ctc_pass_count": 79,
+      "errors": 31,
+      "exact": 53,
+      "improved": 1,
+      "latency": {
+        "p50": 236.52,
+        "p95": 246.09
+      },
+      "new_unspoken_hint_clip": 25,
+      "no_timings": 1,
+      "off_card_became_choice": 15,
+      "target_correct": 43,
+      "target_lost": 0,
+      "target_n": 48,
+      "target_recovered": 1,
+      "targets": {
+        "no": {
+          "correct": 19,
+          "lost": 0,
+          "n": 24,
+          "recovered": 0
+        },
+        "yes": {
+          "correct": 24,
+          "lost": 0,
+          "n": 24,
+          "recovered": 1
+        }
+      },
+      "wer": 27.679,
+      "words": 112,
+      "worse": 20,
+      "yes_no_control_n": 32
+    },
+    "short-card": {
+      "added": {
+        "p50": 181.64,
+        "p95": 186.85
+      },
+      "added_ctc_ran": {
+        "p50": 181.65,
+        "p95": 186.85
+      },
+      "audio_seconds": {
+        "p50": 1.0,
+        "p95": 1.48
+      },
+      "broke_correct": 21,
+      "changed": 27,
+      "clips": 80,
+      "control_n": 32,
+      "control_new_unspoken_hint_clip": 20,
+      "ctc_pass_count": 79,
+      "errors": 31,
+      "exact": 53,
+      "improved": 2,
+      "latency": {
+        "p50": 236.17,
+        "p95": 245.66
+      },
+      "new_unspoken_hint_clip": 25,
+      "no_timings": 1,
+      "off_card_became_choice": 16,
+      "target_correct": 44,
+      "target_lost": 0,
+      "target_n": 48,
+      "target_recovered": 2,
+      "targets": {
+        "no": {
+          "correct": 20,
+          "lost": 0,
+          "n": 24,
+          "recovered": 1
+        },
+        "yes": {
+          "correct": 24,
+          "lost": 0,
+          "n": 24,
+          "recovered": 1
+        }
+      },
+      "wer": 27.679,
+      "words": 112,
+      "worse": 21,
+      "yes_no_control_n": 32
+    }
+  }
+}
