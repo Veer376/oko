@@ -11,11 +11,11 @@ enum HarnessBenchmarkRequests {
         var scene: SceneEvidence? = nil
         var image: Data? = nil
 
-        func codexInput(style: CodexJSON) -> [CodexJSON] {
+        func codexInput(style: JSONValue) -> [JSONValue] {
             [.object(["type": .string("text"), "text": .string(text)]), style] + (scene?.inputItems ?? [])
         }
 
-        func message(style: CodexJSON) -> CodexJSON {
+        func message(style: JSONValue) -> JSONValue {
             var content = [Self.textItem(text), Self.textItem(style["text"].string ?? "")]
             if let image {
                 content.append(.object(["type": .string("input_image"), "image_url": .string("data:image/png;base64," + image.base64EncodedString()), "detail": .string("auto")]))
@@ -23,7 +23,7 @@ enum HarnessBenchmarkRequests {
             return .object(["type": .string("message"), "role": .string("user"), "content": .array(content)])
         }
 
-        static func textItem(_ text: String, output: Bool = false) -> CodexJSON {
+        static func textItem(_ text: String, output: Bool = false) -> JSONValue {
             .object(["type": .string(output ? "output_text" : "input_text"), "text": .string(text)])
         }
     }
@@ -34,7 +34,7 @@ enum HarnessBenchmarkRequests {
         .init(id: "seed-\(pair.0)", cohort: "follow-up", text: "Remember this \(pair.0): \(pair.1). Reply with exactly \(pair.1) and nothing else.")
     }
 
-    static func seedHistory(style: CodexJSON) -> [CodexJSON] {
+    static func seedHistory(style: JSONValue) -> [JSONValue] {
         seeds.flatMap { pair in
             [seedPrompt(pair).message(style: style), .object(["type": .string("message"), "role": .string("assistant"), "content": .array([Prompt.textItem(pair.1, output: true)])])]
         }
@@ -97,7 +97,7 @@ enum HarnessBenchmarkRequests {
         }
     }
 
-    static func leanTools(codexBody: CodexJSON, appTools: [CodexDynamicTool]) throws -> [CodexJSON] {
+    static func leanTools(codexBody: JSONValue, appTools: [CodexDynamicTool]) throws -> [JSONValue] {
         // Copy the schema actually emitted by the pinned exec_command handler, including its selected options.
         guard let shell = tools(in: codexBody).first(where: { ["exec_command", "shell_command"].contains($0["name"].string ?? "") }),
               shell["parameters"] != .null else { throw HarnessBenchmarkIssue.captureUnavailable }
@@ -107,17 +107,17 @@ enum HarnessBenchmarkRequests {
             appTools.map { function($0.name, $0.description, $0.inputSchema) }
     }
 
-    static func function(_ name: String, _ description: String, _ parameters: CodexJSON) -> CodexJSON {
+    static func function(_ name: String, _ description: String, _ parameters: JSONValue) -> JSONValue {
         .object(["type": .string("function"), "name": .string(name), "description": .string(description), "parameters": parameters, "strict": .bool(false)])
     }
 
-    static func schema(_ properties: [String: String], required: [String]) -> CodexJSON {
+    static func schema(_ properties: [String: String], required: [String]) -> JSONValue {
         .object(["type": .string("object"), "properties": .object(properties.mapValues { .object(["type": .string($0)]) }),
-                 "required": .array(required.map(CodexJSON.string)), "additionalProperties": .bool(false)])
+                 "required": .array(required.map(JSONValue.string)), "additionalProperties": .bool(false)])
     }
 
-    static func tools(in request: CodexJSON) -> [CodexJSON] {
-        func flatten(_ tools: [CodexJSON]) -> [CodexJSON] {
+    static func tools(in request: JSONValue) -> [JSONValue] {
+        func flatten(_ tools: [JSONValue]) -> [JSONValue] {
             tools.flatMap { tool in tool["type"].string == "namespace" ? flatten(tool["tools"].array) : [tool] }
         }
         return flatten(request["tools"].array + request["input"].array.filter { $0["type"].string == "additional_tools" }.flatMap { $0["tools"].array })
@@ -126,14 +126,14 @@ enum HarnessBenchmarkRequests {
 
 struct HarnessBenchmarkCapture {
     let body: Data
-    let request: CodexJSON
+    let request: JSONValue
     static let kind = "loopback-http-reconstruction"
 
     static func read(root: URL, turn: String) throws -> Self {
         guard let id = UUID(uuidString: turn) else { throw HarnessBenchmarkIssue.captureUnavailable }
         let file = root.appendingPathComponent(id.uuidString.lowercased() + ".json")
         let data = try Data(contentsOf: file)
-        let request = try JSONDecoder().decode(CodexJSON.self, from: data)
+        let request = try JSONDecoder().decode(JSONValue.self, from: data)
         guard request["model"].string == CodexRuntimeSettings.model, request["reasoning"]["effort"].string == "low",
               request["store"] == .bool(false), request["stream"] == .bool(true), request["previous_response_id"] == .null,
               !request["input"].array.isEmpty else { throw HarnessBenchmarkIssue.captureUnavailable }

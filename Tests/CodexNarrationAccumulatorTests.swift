@@ -3,7 +3,7 @@ import XCTest
 
 final class CodexNarrationAccumulatorTests: XCTestCase {
     private func item(_ id: String, _ text: String, phase: String? = nil, done: Bool = false, type: String = "agentMessage") -> CodexClientEvent {
-        var value: [String: CodexJSON] = ["id": .string(id), "type": .string(type), "text": .string(text)]
+        var value: [String: JSONValue] = ["id": .string(id), "type": .string(type), "text": .string(text)]
         if let phase { value["phase"] = .string(phase) }
         return .item(turnID: "turn", value: .object(value), completed: done)
     }

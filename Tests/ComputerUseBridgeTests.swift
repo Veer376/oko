@@ -15,9 +15,9 @@ final class ComputerUseBridgeTests: XCTestCase {
         addTeardownBlock { try? await bridge.shutdown() }
         return bridge
     }
-    private func identity(_ bridge: ComputerUseBridge, _ run: ComputerUseRun) async throws -> CodexJSON {
+    private func identity(_ bridge: ComputerUseBridge, _ run: ComputerUseRun) async throws -> JSONValue {
         let result = try await call(bridge, run, "identity")
-        return try JSONDecoder().decode(CodexJSON.self, from: Data(try XCTUnwrap(result.array.first?["text"].string).utf8))
+        return try JSONDecoder().decode(JSONValue.self, from: Data(try XCTUnwrap(result.array.first?["text"].string).utf8))
     }
     private func writePrivate(_ value: [String: String], to url: URL) throws {
         try JSONSerialization.data(withJSONObject: value).write(to: url, options: [.atomic])
@@ -27,7 +27,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     private func context(_ run: ComputerUseRun) -> CodexToolContext {
         .init(runID: run.id, threadID: "fixture-thread", turnID: "fixture-turn")
     }
-    private func call(_ bridge: ComputerUseBridge, _ run: ComputerUseRun, _ code: String) async throws -> CodexJSON {
+    private func call(_ bridge: ComputerUseBridge, _ run: ComputerUseRun, _ code: String) async throws -> JSONValue {
         try await bridge.execute("js", arguments: .object(["code": .string(code)]), context: context(run))
     }
     private func waitFor(_ name: String, in root: URL) async throws {
@@ -91,7 +91,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let bridge = trackedBridge(configuration: try fixture(root))
         try await bridge.register(run, policy: .init())
         let result = try await bridge.execute("js", arguments: .object(["code": .string("diagnostic-envelope")]), context: context)
-        let value = try JSONDecoder().decode(CodexJSON.self, from: Data(try XCTUnwrap(result.array.first?["text"].string).utf8))
+        let value = try JSONDecoder().decode(JSONValue.self, from: Data(try XCTUnwrap(result.array.first?["text"].string).utf8))
         XCTAssertEqual(value["meta"], .object(["dev.macvoicecompanion/diagnostics": context.diagnosticEnvelope]))
         XCTAssertEqual(value["argumentKeys"], .array([.string("code"), .string("lease")]))
         try await bridge.end(run)
@@ -250,7 +250,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     }
 
     func testBlockerMetadataIsBoundedAndPreservedForDisplayAndAgentOutput() throws {
-        let legacy: CodexJSON = .object(["code": .string("competing_client"), "phase": .string("readiness"), "delivery": .string("not_dispatched"), "cleanup": .string("not_required"), "recovery": .string("wait_for_owner"), "correlationID": .string(UUID().uuidString)])
+        let legacy: JSONValue = .object(["code": .string("competing_client"), "phase": .string("readiness"), "delivery": .string("not_dispatched"), "cleanup": .string("not_required"), "recovery": .string("wait_for_owner"), "correlationID": .string(UUID().uuidString)])
         XCTAssertNil(try XCTUnwrap(ComputerUseIssue(legacy)).blocker)
         guard case .object(var fields) = legacy else { return XCTFail("fixture") }
         fields["blocker"] = .object(["kind": .string("registered_connection"), "pid": .integer(123), "token": .string("MUST_NOT_FORWARD")])
@@ -261,14 +261,14 @@ final class ComputerUseBridgeTests: XCTestCase {
         XCTAssertTrue(issue.localizedDescription.contains("incompatible"))
         XCTAssertFalse(issue.localizedDescription.contains("single-client access"))
         XCTAssertEqual(issue.wireValue["blocker"], .object(["kind": .string("registered_connection"), "pid": .integer(123)]))
-        for invalid: CodexJSON in [.null, .object(["kind": .string("unknown")]), .object(["kind": .string("desktop_owner"), "pid": .integer(0)]), .object(["kind": .string("desktop_owner"), "pid": .string("123")])] {
+        for invalid: JSONValue in [.null, .object(["kind": .string("unknown")]), .object(["kind": .string("desktop_owner"), "pid": .integer(0)]), .object(["kind": .string("desktop_owner"), "pid": .string("123")])] {
             fields["blocker"] = invalid
             XCTAssertNil(ComputerUseIssue(.object(fields)))
         }
     }
 
     func testForeignControllerGuidanceDoesNotSuggestLocalStopCanReleaseIt() throws {
-        let fields: CodexJSON = .object(["code": .string("competing_client"), "phase": .string("readiness"), "delivery": .string("not_dispatched"), "cleanup": .string("not_required"), "recovery": .string("wait_for_owner"), "correlationID": .string(UUID().uuidString), "blocker": .object(["kind": .string("desktop_owner"), "pid": .integer(123)])])
+        let fields: JSONValue = .object(["code": .string("competing_client"), "phase": .string("readiness"), "delivery": .string("not_dispatched"), "cleanup": .string("not_required"), "recovery": .string("wait_for_owner"), "correlationID": .string(UUID().uuidString), "blocker": .object(["kind": .string("desktop_owner"), "pid": .integer(123)])])
         let issue = try XCTUnwrap(ComputerUseIssue(fields))
         XCTAssertTrue(issue.localizedDescription.contains("from its own client"))
         XCTAssertFalse(issue.localizedDescription.contains("or use Stop"))
@@ -369,7 +369,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         configuration.profileURL = profile
         try writePrivate(["release": "first", "selectedApps": "fixture.A"], to: profile)
         let bridge = trackedBridge(configuration: configuration)
-        var identities: [CodexJSON] = []
+        var identities: [JSONValue] = []
         for index in 0..<4 {
             if index == 2 { try writePrivate(["release": "second", "selectedApps": "fixture.A"], to: profile) }
             if index == 3 { try writePrivate(["release": "second", "selectedApps": "fixture.B"], to: profile) }
@@ -418,7 +418,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     func testConnectionCapacityRotatesOnlyAfterConfirmedIdle() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let bridge = trackedBridge(configuration: try fixture(root), maximumConnectionTurns: 2)
-        var identities: [CodexJSON] = []
+        var identities: [JSONValue] = []
         for _ in 0..<3 {
             let run = ComputerUseRun(id: UUID())
             try await bridge.begin(run, policy: .init())
@@ -538,7 +538,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         XCTAssertEqual(reset.array.first?["text"].string, "reset")
         let receipt = try await call(bridge, run, "receipt")
         let metadataText = try XCTUnwrap(receipt.array.last?["text"].string)
-        let metadata = try JSONDecoder().decode(CodexJSON.self, from: Data(metadataText.utf8))
+        let metadata = try JSONDecoder().decode(JSONValue.self, from: Data(metadataText.utf8))
         XCTAssertEqual(metadata["computerUse"]["outcome"].string, "unknown")
         XCTAssertEqual(metadata["computerUse"]["nativePending"], .integer(1))
         try await bridge.end(run)
@@ -688,7 +688,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let bridge = trackedBridge(configuration: try fixture(root))
         let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
         let result = try await worker.run(prompt: "companion-tool:failure", threadID: nil, scene: nil, workspace: config.scratch, onDelta: { _ in })
-        let response = try JSONDecoder().decode(CodexJSON.self, from: Data(result.text.utf8))
+        let response = try JSONDecoder().decode(JSONValue.self, from: Data(result.text.utf8))
         XCTAssertEqual(response["success"], .bool(false))
         XCTAssertEqual(response["contentItems"].array.first?["text"].string, "failure")
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("end-turn_end").path))
@@ -704,7 +704,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let tools = bridge.tools
         let nested = try XCTUnwrap(tools.first { $0.matches(namespace: nil, name: "cua_repl_js") })
         let direct = try XCTUnwrap(tools.first { $0.matches(namespace: "cua_repl", name: "js") })
-        let arguments: CodexJSON = .object(["code": .string("identity")])
+        let arguments: JSONValue = .object(["code": .string("identity")])
         let first = try await nested.invoke(arguments, context(run))
         let second = try await direct.invoke(arguments, context(run))
         XCTAssertEqual(first, second, "Both routes must see the same process and active lease")
@@ -753,7 +753,7 @@ final class ComputerUseBridgeTests: XCTestCase {
             let result = try await worker.run(prompt: prompt, threadID: thread, scene: nil, workspace: config.scratch, onDelta: { _ in })
             if let thread { XCTAssertEqual(result.threadID, thread) }
             thread = result.threadID
-            let response = try JSONDecoder().decode(CodexJSON.self, from: Data(result.text.utf8))
+            let response = try JSONDecoder().decode(JSONValue.self, from: Data(result.text.utf8))
             XCTAssertEqual(response["success"], .bool(true), prompt)
             XCTAssertEqual(response["contentItems"].array.first?["text"].string, expected, prompt)
         }
@@ -825,7 +825,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("invoked").path))
         await client.close()
         await store.flush()
-        let envelope = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: root.appendingPathComponent("tool-context")))
+        let envelope = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: root.appendingPathComponent("tool-context")))
         let localToolID = try XCTUnwrap(envelope["toolCallID"].string.flatMap(UUID.init(uuidString:)))
         XCTAssertEqual(envelope["runID"], .string(runID.uuidString))
         XCTAssertEqual(envelope["interactionID"], diagnostic.interactionID.map { .string($0.uuidString) })

@@ -28,7 +28,7 @@ final class CodexSteeringTests: XCTestCase {
             worker.releaseDirection()
             await wait { agent.steeringPendingCount == 0 }
             XCTAssertEqual(delivery(), echoBeforeAck ? .ingested : .delivered)
-            let echo: CodexJSON = .object(["id": .string("server-" + b.uuidString), "clientId": .string(b.uuidString),
+            let echo: JSONValue = .object(["id": .string("server-" + b.uuidString), "clientId": .string(b.uuidString),
                 "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("B")])])])
             worker.emit(.item(turnID: "turn-1", value: echo, completed: true))
             worker.emit(.item(turnID: "turn-1", value: echo, completed: true))

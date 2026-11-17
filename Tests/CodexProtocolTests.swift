@@ -52,8 +52,8 @@ final class CodexProtocolTests: XCTestCase {
     }
 
     func testJSONPreservesBooleansNumbersUnknownFieldsAndNull() throws {
-        let json: CodexJSON = .object(["bool": .bool(true), "integer": .integer(1), "number": .number(1.25), "future": .array([.null])])
-        XCTAssertEqual(try JSONDecoder().decode(CodexJSON.self, from: JSONEncoder().encode(json)), json)
+        let json: JSONValue = .object(["bool": .bool(true), "integer": .integer(1), "number": .number(1.25), "future": .array([.null])])
+        XCTAssertEqual(try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(json)), json)
         let packet = try JSONDecoder().decode(CodexPacket.self, from: Data("{\"method\":\"future/event\",\"params\":{\"futureField\":true}}".utf8))
         XCTAssertEqual(packet.params?["futureField"], .bool(true))
     }

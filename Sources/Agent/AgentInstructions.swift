@@ -67,7 +67,7 @@ enum AgentInstructions {
     static let responsePrefix = "Oko response instructions:\n"
     private static let legacyResponsePrefix = "Companion response instructions:\n"
 
-    static func responseInput(for context: ResponseStyleContext) throws -> CodexJSON {
+    static func responseInput(for context: ResponseStyleContext) throws -> JSONValue {
         .object(["type": .string("text"), "text": .string(try responseText(for: context))])
     }
 

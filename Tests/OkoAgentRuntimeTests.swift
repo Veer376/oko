@@ -33,13 +33,13 @@ struct HarnessTestModel {
 @MainActor
 final class OkoAgentRuntimeTests: XCTestCase {
     private let workspace = FileManager.default.temporaryDirectory
-    private final class Requests: Sendable { let values = Mutex<[CodexJSON]>([]) }
+    private final class Requests: Sendable { let values = Mutex<[JSONValue]>([]) }
     private let requests = Requests()
 
     private func reply(_ body: Data, keepOpen: Bool = false, onStop: (@Sendable () -> Void)? = nil) -> StubModelProtocol.Reply {
         .init(body: body, keepOpen: keepOpen, inspect: { [requests] request in
             do {
-                let wire = try JSONDecoder().decode(CodexJSON.self, from: XCTUnwrap(StubModelProtocol.postedBody(request)))
+                let wire = try JSONDecoder().decode(JSONValue.self, from: XCTUnwrap(StubModelProtocol.postedBody(request)))
                 requests.values.withLock { $0.append(wire) }
             } catch { XCTFail("Could not read the model request: \(error)") }
         }, onStop: onStop)
@@ -78,7 +78,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let texts = user["content"].array.compactMap { $0["text"].string }.joined()
         XCTAssertTrue(texts.contains("voiceAssistant")); XCTAssertTrue(texts.contains("noWindow")); XCTAssertFalse(texts.contains(dir.path))
         var parser = ModelStreamParser()
-        let raw = try parser.append(stream).compactMap { event -> CodexJSON? in if case .item(let item) = event { item.raw } else { nil } }
+        let raw = try parser.append(stream).compactMap { event -> JSONValue? in if case .item(let item) = event { item.raw } else { nil } }
         XCTAssertEqual(Array(posted[1]["input"].array.dropLast()), [user] + raw)
         XCTAssertEqual(raw.first?["encrypted_content"].string, "fixture-opaque")
         XCTAssertTrue(posted[1]["input"].array.last?["content"].array.contains { $0["text"].string?.contains("conversation") == true } == true)

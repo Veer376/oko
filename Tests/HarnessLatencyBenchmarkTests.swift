@@ -39,7 +39,7 @@ final class HarnessLatencyBenchmarkTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: temporary) }
         let prompts = try HarnessBenchmarkRequests.prompts(workspace: temporary)
         XCTAssertEqual(Dictionary(grouping: prompts, by: \.cohort).mapValues(\.count), ["short": 6, "image": 3, "follow-up": 3])
-        let style = CodexJSON.object(["type": .string("text"), "text": .string("short")])
+        let style = JSONValue.object(["type": .string("text"), "text": .string("short")])
         for prompt in prompts.filter({ $0.cohort == "image" }) {
             let path = try XCTUnwrap(prompt.codexInput(style: style).last?["path"].string)
             XCTAssertEqual(prompt.codexInput(style: style).last?["type"].string, "localImage")
@@ -120,7 +120,7 @@ private struct HarnessLatencyBenchmark {
         let toolBytes: Int
         let fields: [String]
 
-        init(_ request: CodexJSON) {
+        init(_ request: JSONValue) {
             let tools = HarnessBenchmarkRequests.tools(in: request)
             instructionsBytes = request["instructions"].string?.utf8.count ?? 0
             developerBytes = request["input"].array.filter { $0["role"].string == "developer" }.flatMap { $0["content"].array }
@@ -244,8 +244,8 @@ private struct HarnessLatencyBenchmark {
     }
 
     private mutating func measure(codex: inout HarnessBenchmarkCodex, direct: ModelClient, credential: HarnessBenchmarkCredential,
-                                  captured: [String: HarnessBenchmarkCapture], leanTools: [CodexJSON], baseline: CodexJSON,
-                                  prompts: [HarnessBenchmarkRequests.Prompt], workspace: URL, style: CodexJSON, instructions: String,
+                                  captured: [String: HarnessBenchmarkCapture], leanTools: [JSONValue], baseline: JSONValue,
+                                  prompts: [HarnessBenchmarkRequests.Prompt], workspace: URL, style: JSONValue, instructions: String,
                                   tools: [CodexDynamicTool]) async throws {
         var leanBodies: [String: Data] = [:], leanHistory = HarnessBenchmarkRequests.seedHistory(style: style)
         var fixturesWritten = Set<String>()
@@ -368,7 +368,7 @@ private struct HarnessLatencyBenchmark {
     }
 
     private func prepare(prompt: HarnessBenchmarkRequests.Prompt, codex: inout HarnessBenchmarkCodex, followThread: inout String?,
-                         workspace: URL, tools: [CodexDynamicTool], style: CodexJSON) async throws -> String {
+                         workspace: URL, tools: [CodexDynamicTool], style: JSONValue) async throws -> String {
         if prompt.cohort == "follow-up", let followThread { return followThread }
         let thread = try await codex.prepare(workspace: workspace, tools: tools)
         if prompt.cohort == "follow-up" {
@@ -386,7 +386,7 @@ private struct HarnessLatencyBenchmark {
     }
 
     private mutating func nativeSample(codex: inout HarnessBenchmarkCodex, followThread: inout String?, workspace: URL, tools: [CodexDynamicTool],
-                                       style: CodexJSON, prompt: HarnessBenchmarkRequests.Prompt, round: Int, capture: HarnessBenchmarkCapture?) async throws {
+                                       style: JSONValue, prompt: HarnessBenchmarkRequests.Prompt, round: Int, capture: HarnessBenchmarkCapture?) async throws {
         var sample = Sample(round: round, prompt: prompt.id, cohort: prompt.cohort, variant: "codex-app", request: capture.map { .init($0.request) })
         do {
             let thread = try await prepare(prompt: prompt, codex: &codex, followThread: &followThread, workspace: workspace, tools: tools, style: style)
@@ -414,27 +414,27 @@ private struct HarnessLatencyBenchmark {
 
     private struct DirectResult {
         var sample: Sample
-        var items: [CodexJSON]
-        var frames: [CodexJSON]
+        var items: [JSONValue]
+        var frames: [JSONValue]
         var nearLimit: Bool
     }
 
     private struct StreamObservation {
         var headers: ModelClient.ResponseHeaders?
-        var frames: [CodexJSON] = []
+        var frames: [JSONValue] = []
     }
 
     private static func directSample(_ client: ModelClient, body: Data, round: Int, prompt: HarnessBenchmarkRequests.Prompt, variant: String,
                                      replay: String? = nil, captureFrames: Bool = false) async -> DirectResult {
         var sample = Sample(round: round, prompt: prompt.id, cohort: prompt.cohort, variant: variant, replay: replay)
-        if let request = try? JSONDecoder().decode(CodexJSON.self, from: body) { sample.request = .init(request) }
+        if let request = try? JSONDecoder().decode(JSONValue.self, from: body) { sample.request = .init(request) }
         let observations = Mutex(StreamObservation())
         let started = ProcessInfo.processInfo.systemUptime
-        let recorder: (@Sendable (CodexJSON) -> Void)? = captureFrames ? { @Sendable frame in
+        let recorder: (@Sendable (JSONValue) -> Void)? = captureFrames ? { @Sendable frame in
             observations.withLock { $0.frames.append(frame) }
         } : nil
         let stream = client.stream(body: body, onHeaders: { headers in observations.withLock { $0.headers = headers } }, record: recorder)
-        var items: [CodexJSON] = [], tool = false
+        var items: [JSONValue] = [], tool = false
         do {
             for try await event in stream {
                 switch event {
@@ -495,12 +495,12 @@ private struct HarnessLatencyBenchmark {
         if sample.round == 0 && sample.outcome == "failed" { throw HarnessBenchmarkIssue.warmupFailed }
     }
 
-    private func writeFixture(_ name: String, frames: [CodexJSON], credential: HarnessBenchmarkCredential) throws {
+    private func writeFixture(_ name: String, frames: [JSONValue], credential: HarnessBenchmarkCredential) throws {
         let approved = Set(["response.created", "response.output_item.added", "response.output_text.delta", "response.output_item.done",
                             "response.function_call_arguments.delta", "response.function_call_arguments.done", "response.completed"])
         let deltas = frames.compactMap { $0["delta"].string }.joined()
         guard credential.sanitize(deltas) == deltas else { return }
-        func scrub(_ value: CodexJSON) -> CodexJSON {
+        func scrub(_ value: JSONValue) -> JSONValue {
             switch value {
             case .string(let text): return .string(credential.sanitize(text))
             case .array(let rows): return .array(rows.map(scrub))

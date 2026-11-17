@@ -59,7 +59,7 @@ final class HarnessBenchmarkCredential: ModelAuthorizing, Sendable {
         guard parts.count == 3 else { throw HarnessBenchmarkIssue.credentialUnavailable }
         var claims = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         claims += String(repeating: "=", count: (4 - claims.count % 4) % 4)
-        guard let bytes = Data(base64Encoded: claims), let jwt = try? JSONDecoder().decode(CodexJSON.self, from: bytes) else {
+        guard let bytes = Data(base64Encoded: claims), let jwt = try? JSONDecoder().decode(JSONValue.self, from: bytes) else {
             throw HarnessBenchmarkIssue.credentialUnavailable
         }
         let accountClaims = jwt["https://api.openai.com/auth"]
@@ -176,12 +176,12 @@ struct HarnessBenchmarkCodex {
         return id
     }
 
-    mutating func run(thread: String, input: [CodexJSON]) async throws -> Turn {
+    mutating func run(thread: String, input: [JSONValue]) async throws -> Turn {
         let watchdog = timeout(); defer { watchdog.cancel() }
         let started = Self.now
         var turn = Turn(thread: thread), phases: [String: String] = [:], firstByItem: [String: Double] = [:]
         let id = allocateID()
-        let params: [String: CodexJSON] = ["threadId": .string(thread), "input": .array(input),
+        let params: [String: JSONValue] = ["threadId": .string(thread), "input": .array(input),
             "model": .string(CodexRuntimeSettings.model), "effort": .string("low"), "serviceTierForTurn": .string("default"),
             "clientUserMessageId": .null, "approvalPolicy": .string("never"), "permissions": .string("harness-benchmark")]
         turn.dispatchedMS = (Self.now - started) * 1000
@@ -260,9 +260,9 @@ struct HarnessBenchmarkCodex {
     private static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
     private mutating func allocateID() -> CodexRequestID { defer { nextID += 1 }; return .integer(nextID) }
 
-    private mutating func rpc(_ method: String, _ fields: [String: CodexJSON]) async throws -> CodexJSON { try await rpc(method, .object(fields)) }
+    private mutating func rpc(_ method: String, _ fields: [String: JSONValue]) async throws -> JSONValue { try await rpc(method, .object(fields)) }
 
-    private mutating func rpc(_ method: String, _ params: CodexJSON) async throws -> CodexJSON {
+    private mutating func rpc(_ method: String, _ params: JSONValue) async throws -> JSONValue {
         let watchdog = timeout(); defer { watchdog.cancel() }
         let id = allocateID()
         try await transport.send(.init(id: id, method: method, params: params), generation: generation)

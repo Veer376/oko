@@ -6,17 +6,17 @@ import XCTest
 
 @MainActor
 final class HarnessPermissionTests: XCTestCase {
-    private final class Requests: Sendable { let values = Mutex<[CodexJSON]>([]) }
+    private final class Requests: Sendable { let values = Mutex<[JSONValue]>([]) }
     private let requests = Requests()
-    private var posted: [CodexJSON] { requests.values.withLock { $0 } }
-    private func reply(_ items: [CodexJSON] = [], answer: String? = nil) -> StubModelProtocol.Reply {
+    private var posted: [JSONValue] { requests.values.withLock { $0 } }
+    private func reply(_ items: [JSONValue] = [], answer: String? = nil) -> StubModelProtocol.Reply {
         .init(body: HarnessCommandFrames.response(items, answer: answer), inspect: { [requests] request in
-            let body = try! JSONDecoder().decode(CodexJSON.self, from: StubModelProtocol.postedBody(request)!)
+            let body = try! JSONDecoder().decode(JSONValue.self, from: StubModelProtocol.postedBody(request)!)
             requests.values.withLock { $0.append(body) }
         })
     }
-    private func access(_ paths: [URL], _ mode: String = "read", network: Bool = false) -> [String: CodexJSON] {
-        var resources: [String: CodexJSON] = [mode: .array(paths.map { .string($0.path) })]
+    private func access(_ paths: [URL], _ mode: String = "read", network: Bool = false) -> [String: JSONValue] {
+        var resources: [String: JSONValue] = [mode: .array(paths.map { .string($0.path) })]
         if network { resources["network"] = .bool(true) }
         return ["resources": .object(resources), "reason": .string("Complete the requested fixture task")]
     }
@@ -252,7 +252,7 @@ final class HarnessPermissionTests: XCTestCase {
 
     func testMalformedRequestsDoNotPromptAndFailedCommandIsNotReplayed() async throws {
         let f = try await CommandTestFixture.make(), store = store(f)
-        let bad: [CodexJSON] = [.null, .object(["network": .string("yes")]), .object(["read": .array([.string("../outside")])]),
+        let bad: [JSONValue] = [.null, .object(["network": .string("yes")]), .object(["read": .array([.string("../outside")])]),
                                .object(["read": .array([.string("/absent-parent-for-oko-test/file")])]), .object(["admin": .bool(true)])]
         var calls = bad.enumerated().map { HarnessCommandFrames.call("invalid\($0.offset)", "touch bad", extra: ["resources": $0.element]) }
         calls.append(HarnessCommandFrames.call("failed", "echo once >> count; cat '\(f.outside.appendingPathComponent("missing").path)'"))

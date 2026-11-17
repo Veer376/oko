@@ -3,20 +3,20 @@ import Foundation
 /// Bounded, explicitly captured tool payloads. These are never included in
 /// routine metadata journals. DiagnosticStore owns opt-in, redaction, and TTL.
 enum CodexToolDiagnosticPayload {
-    static func accepts(_ params: CodexJSON) -> Bool {
+    static func accepts(_ params: JSONValue) -> Bool {
         let name = params["tool"].string ?? "", namespace = params["namespace"].string ?? ""
         return ["cua_repl_js", "cua_repl_js_reset", "companion_js", "companion_js_reset"].contains(name) ||
             (["js", "js_reset"].contains(name) && ["cua_repl", "companion_cua"].contains(namespace))
     }
-    static func request(_ params: CodexJSON) -> String? {
+    static func request(_ params: JSONValue) -> String? {
         guard accepts(params) else { return nil }
         let values = params["arguments"]
         // Only the two known Computer Use tool parameters are admitted. Never
         // capture an arbitrary provider argument envelope or binary attachment.
-        var input: [String: CodexJSON] = [:]
+        var input: [String: JSONValue] = [:]
         if let code = values["code"].string { input["code"] = .string(code) }
         if case .integer(let timeout) = values["timeout_ms"] { input["timeout_ms"] = .integer(timeout) }
-        let fields: [String: CodexJSON] = [
+        let fields: [String: JSONValue] = [
             "name": params["tool"], "namespace": params["namespace"],
             "arguments": .object(input)
         ]
@@ -25,7 +25,7 @@ enum CodexToolDiagnosticPayload {
     static func result(_ packet: CodexPacket) -> String {
         let success = packet.result?["success"] ?? .null
         let items = packet.result?["contentItems"].array ?? []
-        var preview: [CodexJSON] = []
+        var preview: [JSONValue] = []
         var remaining = 36_000
         for item in items.prefix(48) {
             guard remaining > 0 else { break }
@@ -43,7 +43,7 @@ enum CodexToolDiagnosticPayload {
                 preview.append(.object(["type": .string("nontext_omitted")]))
             }
         }
-        let fields: [String: CodexJSON] = [
+        let fields: [String: JSONValue] = [
             "success": success,
             "contentItems": .array(preview),
             "itemsOmitted": .bool(items.count > preview.count),
@@ -51,7 +51,7 @@ enum CodexToolDiagnosticPayload {
         ]
         return encode(.object(fields), fallback: "Tool output exceeded the diagnostic byte limit")
     }
-    private static func encode(_ value: CodexJSON, fallback: String) -> String {
+    private static func encode(_ value: JSONValue, fallback: String) -> String {
         guard let bytes = try? JSONEncoder().encode(value), bytes.count <= 48_000,
               let text = String(data: bytes, encoding: .utf8) else {
             return "{\"omitted\":true,\"reason\":\"\(fallback)\"}"
@@ -75,8 +75,8 @@ struct CodexToolContext: Sendable {
     }
 
     /// Trusted local correlation, separate from model arguments and host authority.
-    var diagnosticEnvelope: CodexJSON {
-        var fields: [String: CodexJSON] = ["v": .integer(1), "runID": .string(runID.uuidString),
+    var diagnosticEnvelope: JSONValue {
+        var fields: [String: JSONValue] = ["v": .integer(1), "runID": .string(runID.uuidString),
             "toolCallID": .string(toolCallID.uuidString)]
         if let id = diagnosticContext?.interactionID { fields["interactionID"] = .string(id.uuidString) }
         if let id = diagnosticContext?.submissionID { fields["submissionID"] = .string(id.uuidString) }
@@ -95,18 +95,18 @@ struct CodexDynamicTool: Sendable {
     /// Dispatch-only compatibility for schemas already stored on older threads.
     let legacyNames: [String]
     let description: String
-    let inputSchema: CodexJSON
-    let invoke: @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON
-    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [], description: String, inputSchema: CodexJSON,
-         run: @escaping @Sendable (CodexJSON) async throws -> CodexJSON) {
+    let inputSchema: JSONValue
+    let invoke: @Sendable (JSONValue, CodexToolContext) async throws -> JSONValue
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [], description: String, inputSchema: JSONValue,
+         run: @escaping @Sendable (JSONValue) async throws -> JSONValue) {
         self.name = name; self.directAlias = directAlias; self.legacyDirectAliases = legacyDirectAliases; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
         invoke = { arguments, _ in try await run(arguments) }
     }
-    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [], description: String, inputSchema: CodexJSON,
-         runWithContext: @escaping @Sendable (CodexJSON, CodexToolContext) async throws -> CodexJSON) {
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [], description: String, inputSchema: JSONValue,
+         runWithContext: @escaping @Sendable (JSONValue, CodexToolContext) async throws -> JSONValue) {
         self.name = name; self.directAlias = directAlias; self.legacyDirectAliases = legacyDirectAliases; self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema; invoke = runWithContext
     }
-    var definition: CodexJSON {
+    var definition: JSONValue {
         .object(["type": .string("function"), "name": .string(name),
                  "description": .string(description), "inputSchema": inputSchema])
     }
@@ -119,7 +119,7 @@ struct CodexDynamicTool: Sendable {
         }
         return self.name == name || legacyNames.contains(name)
     }
-    static func definitions(_ tools: [Self]) -> [CodexJSON] {
+    static func definitions(_ tools: [Self]) -> [JSONValue] {
         // Legacy aliases remain dispatch-only for schemas persisted on existing chats.
         tools.map(\.definition)
     }
@@ -131,7 +131,7 @@ enum CodexClientEvent: Sendable {
     /// addressed to the host are removed here and announced as `block`.
     case thread(String), text(String), activity(String)
     /// The item as the server sent it. Its readers remove blocks with `AgentBlockScanner.scan`.
-    case item(turnID: String, value: CodexJSON, completed: Bool)
+    case item(turnID: String, value: JSONValue, completed: Bool)
     case itemDelta(turnID: String, itemID: String, kind: String, delta: String)
     case block(AgentBlockEvent)
     case turnStarted(String), turnEnded(id: String, status: String)
@@ -238,7 +238,7 @@ private struct CodexMessageAccumulator {
 private struct CodexTurnAccumulator {
     var messages: [String: CodexMessageAccumulator] = [:]
     var order: [String] = []
-    var terminal: CodexJSON?
+    var terminal: JSONValue?
     var observations: [String: Int] = [:]
     var usage = CodexTurnUsage()
     mutating func update<Result>(_ id: String, _ change: (inout CodexMessageAccumulator) -> Result) -> Result {
@@ -258,7 +258,7 @@ actor CodexClient {
     // and `Active.turn` the server turn. Actor isolation serializes mutations,
     // but awaits re-enter the actor, so callbacks must still check these IDs.
     private struct Pending {
-        let waiter: CheckedContinuation<CodexJSON, Error>
+        let waiter: CheckedContinuation<JSONValue, Error>
         let deadline: Task<Void, Never>
         let method: DiagnosticMethod
         let context: DiagnosticContext?
@@ -293,7 +293,7 @@ actor CodexClient {
     private let emitsAccountChangeNotifications: Bool
     private var aliases: [String: UUID] = [:]
     private let requestDeadline: Double
-    private let questionRequest: @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON
+    private let questionRequest: @Sendable (JSONValue, ResourcePermissionContext) async -> JSONValue
     private let permissionRequest: @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult
     private var resourceConfigurationReady = false
     private var epoch: UUID?
@@ -339,7 +339,7 @@ actor CodexClient {
          emitsAccountChangeNotifications: Bool = true,
          requestDeadline: Double = 25, extraSkillRoots: [URL] = [],
          permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) },
-         questionRequest: @escaping @Sendable (CodexJSON, ResourcePermissionContext) async -> CodexJSON = { _, _ in .object(["answers": .object([:])]) }) {
+         questionRequest: @escaping @Sendable (JSONValue, ResourcePermissionContext) async -> JSONValue = { _, _ in .object(["answers": .object([:])]) }) {
         self.settings = settings
         self.transport = transport ?? CodexTransport(diagnostics: diagnostics)
         self.tools = tools; self.diagnostics = diagnostics
@@ -376,7 +376,7 @@ actor CodexClient {
                 var models: [CodexModel] = [], cursor: String?
                 var cursors = Set<String>(), ids = Set<String>()
                 repeat {
-                    var params: [String: CodexJSON] = ["includeHidden": .bool(true), "limit": .integer(100)]
+                    var params: [String: JSONValue] = ["includeHidden": .bool(true), "limit": .integer(100)]
                     if let cursor { params["cursor"] = .string(cursor) }
                     let page = try await self.rpc("model/list", .object(params))
                     try Task.checkCancellation()
@@ -479,7 +479,7 @@ actor CodexClient {
                 try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: backup.path)
             }
         }
-        let values: [(String, CodexJSON)] = [
+        let values: [(String, JSONValue)] = [
             ("sandbox_mode", .null), ("sandbox_workspace_write", .null),
             ("approval_policy", CodexRuntimeSettings.resourceApprovalPolicy),
             ("approvals_reviewer", .string("user")),
@@ -489,7 +489,7 @@ actor CodexClient {
             ("features.exec_permission_approvals", .bool(false)),
             ("default_permissions", .string(CodexRuntimeSettings.resourceProfileName)),
             ("permissions." + CodexRuntimeSettings.resourceProfileName, settings.resourceProfile(extraReadRoots: extraSkillRoots, includeSnapshot: false))]
-        var params: [String: CodexJSON] = ["edits": .array(values.map { key, value in
+        var params: [String: JSONValue] = ["edits": .array(values.map { key, value in
             .object(["keyPath": .string(key), "value": value, "mergeStrategy": .string("replace")])
         }), "reloadUserConfig": .bool(true)]
         if let layer = before["layers"].array.first(where: { $0["name"]["type"].string == "user" && $0["name"]["file"].string == configURL.path }),
@@ -512,7 +512,7 @@ actor CodexClient {
         resourceConfigurationReady = true
     }
 
-    private static func withoutNullFields(_ value: CodexJSON) -> CodexJSON {
+    private static func withoutNullFields(_ value: JSONValue) -> JSONValue {
         switch value {
         case .object(let fields): .object(fields.filter { $0.value != .null }.mapValues(withoutNullFields))
         case .array(let values): .array(values.map(withoutNullFields))
@@ -520,7 +520,7 @@ actor CodexClient {
         }
     }
 
-    private func rpc(_ method: String, _ params: CodexJSON, seconds: Double? = nil) async throws -> CodexJSON {
+    private func rpc(_ method: String, _ params: JSONValue, seconds: Double? = nil) async throws -> JSONValue {
         try Task.checkCancellation()
         guard let token = epoch else { throw CodexAgentError.serverClosed }
         requestNumber += 1
@@ -615,9 +615,9 @@ actor CodexClient {
             // Conservative point of no automatic replay: dispatch may succeed
             // even if the pipe/reply later fails. The UI must retain uncertainty.
             try check(runID)
-            let textInput: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
+            let textInput: [JSONValue] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
                 [try AgentInstructions.responseInput(for: instructions)]
-            var turnParams: [String: CodexJSON] = [
+            var turnParams: [String: JSONValue] = [
                 "model": .string(settings.openAIModel), "effort": .string(selectedEffort.rawValue),
                 "serviceTierForTurn": .string("default"),
                 "clientUserMessageId": diagnosticContext?.submissionID.map { .string($0.uuidString) } ?? .null,
@@ -784,7 +784,7 @@ actor CodexClient {
         // Thread configuration is separate from user input. Shared app rules use
         // the real developer-instruction field on both creation and resumption;
         // a prepared/resumed thread is not itself a running model turn.
-        var params: [String: CodexJSON] = ["cwd": .string(key.workspace),
+        var params: [String: JSONValue] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
             "model": .string(settings.openAIModel),
             "developerInstructions": .string(try AgentInstructions.general),
@@ -833,7 +833,7 @@ actor CodexClient {
         }
     }
 
-    private static func isAuthenticationFailure(_ error: CodexJSON) -> Bool {
+    private static func isAuthenticationFailure(_ error: JSONValue) -> Bool {
         let info = error["codexErrorInfo"]
         if info.string == "unauthorized" { return true }
         return [error["httpStatusCode"], info["httpStatusCode"], info["httpConnectionFailed"]["httpStatusCode"],
@@ -877,8 +877,8 @@ actor CodexClient {
         try Task.checkCancellation()
         guard epoch == token, result["thread"]["id"].string == threadID,
               case .object(var thread) = result["thread"] else { throw CodexAgentError.invalidResponse }
-        func pages(_ method: String, _ base: [String: CodexJSON]) async throws -> [CodexJSON] {
-            var rows: [CodexJSON] = [], cursor: String?, seen: Set<String> = []
+        func pages(_ method: String, _ base: [String: JSONValue]) async throws -> [JSONValue] {
+            var rows: [JSONValue] = [], cursor: String?, seen: Set<String> = []
             repeat {
                 var params = base
                 if let cursor { params["cursor"] = .string(cursor) }
@@ -896,12 +896,12 @@ actor CodexClient {
         }
         let metadata = try await pages("thread/turns/list", ["threadId": .string(threadID), "itemsView": .string("notLoaded"),
             "sortDirection": .string("asc"), "limit": .integer(20)])
-        var turns: [CodexJSON] = [], turnIDs: Set<String> = []
+        var turns: [JSONValue] = [], turnIDs: Set<String> = []
         for value in metadata {
             guard case .object(var turn) = value, let id = value["id"].string, turnIDs.insert(id).inserted else { throw CodexAgentError.invalidResponse }
             let entries = try await pages("thread/items/list", ["threadId": .string(threadID), "turnId": .string(id),
                 "sortDirection": .string("asc"), "limit": .integer(4)])
-            var items: [CodexJSON] = [], itemIDs: Set<String> = []
+            var items: [JSONValue] = [], itemIDs: Set<String> = []
             for entry in entries {
                 guard entry["turnId"].string == id, case .object = entry["item"],
                       let itemID = entry["item"]["id"].string, itemIDs.insert(itemID).inserted else { throw CodexAgentError.invalidResponse }
@@ -968,7 +968,7 @@ actor CodexClient {
         }
         let media = CodexAttachment.inputItems(attachments) + ([scene].compactMap { $0 } + additionalScenes).flatMap(\.inputItems)
         try Self.validateImageInputs(media, acceptsImages: active?.acceptsImages == true)
-        let text: [CodexJSON] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
+        let text: [JSONValue] = (prompt.isEmpty ? [] : [.object(["type": .string("text"), "text": .string(prompt)])]) +
             [try AgentInstructions.responseInput(for: instructions)]
         await onDispatched()
         try checkTarget()
@@ -983,7 +983,7 @@ actor CodexClient {
         if active?.id == runID { active?.input.add(text + skills.map(\.input) + media) }
     }
 
-    private static func validateImageInputs(_ media: [CodexJSON], acceptsImages: Bool) throws {
+    private static func validateImageInputs(_ media: [JSONValue], acceptsImages: Bool) throws {
         if !acceptsImages, media.contains(where: { $0["type"].string == "localImage" }) {
             throw CodexAgentError.localRequestFailed("This Codex model does not support images. Remove image context or choose a vision model.")
         }
@@ -1292,7 +1292,7 @@ actor CodexClient {
         }
     }
 
-    private func handleServerRequest(_ id: CodexRequestID, method: String, params: CodexJSON, epoch token: UUID) {
+    private func handleServerRequest(_ id: CodexRequestID, method: String, params: JSONValue, epoch token: UUID) {
         guard serverTasks[id] == nil else { return }
         if method == "item/tool/call", params["threadId"].string == active?.thread,
            let turn = params["turnId"].string, active?.turn == nil || active?.turn == turn {
@@ -1523,8 +1523,8 @@ actor CodexClient {
         guard account["account"] != .null else {
             return CodexAccountSnapshot(account: account, limits: nil, usage: nil)
         }
-        var limits: CodexJSON?
-        var usage: CodexJSON?
+        var limits: JSONValue?
+        var usage: JSONValue?
         var errors: [String] = []
         do { limits = try await rpc("account/rateLimits/read", .object([:])) }
         catch { errors.append("Rate limits are temporarily unavailable.") }
@@ -1551,7 +1551,7 @@ actor CodexClient {
         return url
     }
 
-    func configuration() async throws -> CodexJSON {
+    func configuration() async throws -> JSONValue {
         try await connect()
         return try await rpc("config/read", .object(["includeLayers": .bool(false)]))
     }

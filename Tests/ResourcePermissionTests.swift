@@ -336,7 +336,7 @@ final class ResourcePermissionTests: XCTestCase {
 
     func testUnsupportedPatternsAndForeignTurnAreRejected() throws {
         let ctx = context()
-        let params: CodexJSON = .object([
+        let params: JSONValue = .object([
             "threadId": .string(ctx.threadID), "turnId": .string(ctx.turnID),
             "permissions": .object(["fileSystem": .object(["entries": .array([
                 .object(["path": .object(["type": .string("glob_pattern"), "pattern": .string("/**")]), "access": .string("read")])

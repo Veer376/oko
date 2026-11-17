@@ -90,7 +90,7 @@ final class CodexAccountTests: XCTestCase {
 
     @MainActor
     func testRefreshDoesNotRemovePreviouslyLoadedQuotaOrActivity() async {
-        let account: CodexJSON = .object([
+        let account: JSONValue = .object([
             "account": .object(["type": .string("chatgpt"),
                                 "email": .string("connected@example.test"), "planType": .string("plus")])
         ])
@@ -283,12 +283,12 @@ final class CodexAccountTests: XCTestCase {
     }
 
     func testFreeAccountPreservesThirtyDayWindowWithoutInventingWeeklyLimit() {
-        let account: CodexJSON = .object([
+        let account: JSONValue = .object([
             "account": .object(["type": .string("chatgpt"), "email": .string("relay@example.com"),
                                 "planType": .string("free")]),
             "requiresOpenaiAuth": .bool(true)
         ])
-        let limits: CodexJSON = .object(["rateLimits": .object([
+        let limits: JSONValue = .object(["rateLimits": .object([
             "primary": .object(["usedPercent": .integer(0), "windowDurationMins": .integer(43_200),
                                 "resetsAt": .integer(1_800_000_000)]),
             "secondary": .null
@@ -303,16 +303,16 @@ final class CodexAccountTests: XCTestCase {
     }
 
     func testPlusAccountSupportsBothQuotaWindowsUsageAndCredits() {
-        let account: CodexJSON = .object([
+        let account: JSONValue = .object([
             "account": .object(["type": .string("chatgpt"), "planType": .string("plus")]),
             "requiresOpenaiAuth": .bool(true)
         ])
-        let limit: CodexJSON = .object([
+        let limit: JSONValue = .object([
             "primary": .object(["usedPercent": .number(15.3), "windowDurationMins": .integer(300)]),
             "secondary": .object(["usedPercent": .integer(53), "windowDurationMins": .integer(10_080)]),
             "credits": .object(["hasCredits": .bool(true), "unlimited": .bool(false), "balance": .string("12")])
         ])
-        let usage: CodexJSON = .object([
+        let usage: JSONValue = .object([
             "summary": .object(["lifetimeTokens": .integer(123_456)]),
             "dailyUsageBuckets": .array([.object([:]), .object([:])])
         ])

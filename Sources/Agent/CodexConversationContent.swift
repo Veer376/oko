@@ -30,7 +30,7 @@ struct CodexSkill: Codable, Equatable, Sendable, Identifiable {
     var scope: String = "user"
     var enabled = true
     var id: String { path }
-    var input: CodexJSON { .object(["type": .string("skill"), "name": .string(name), "path": .string(path)]) }
+    var input: JSONValue { .object(["type": .string("skill"), "name": .string(name), "path": .string(path)]) }
 }
 
 struct CodexFileChange: Equatable, Sendable, Identifiable {
@@ -43,8 +43,8 @@ struct CodexFileChange: Equatable, Sendable, Identifiable {
 struct CodexToolDetails: Equatable, Sendable {
     var family: String
     var presentation: AgentToolPresentation? = nil
-    var arguments: CodexJSON = .null
-    var result: CodexJSON = .null
+    var arguments: JSONValue = .null
+    var result: JSONValue = .null
     var cwd: String?
     var exitCode: Int?
     var durationMS: Int?
@@ -78,11 +78,11 @@ struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
     var context: WindowContextPacket? = nil
 
     static let metadataPrefix = "Attached files metadata:\n"
-    static func inputItems(_ attachments: [Self]) -> [CodexJSON] {
+    static func inputItems(_ attachments: [Self]) -> [JSONValue] {
         guard !attachments.isEmpty else { return [] }
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-        let metadata = attachments.map { attachment -> CodexJSON in
-            var value: [String: CodexJSON] = [
+        let metadata = attachments.map { attachment -> JSONValue in
+            var value: [String: JSONValue] = [
                 "id": .string(attachment.id.uuidString), "name": .string(attachment.name),
                 "path": .string(attachment.path), "kind": .string(attachment.kind.rawValue),
                 "createdAt": .number(attachment.createdAt.timeIntervalSinceReferenceDate)
@@ -91,7 +91,7 @@ struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
             return .object(value)
         }
         let data = (try? encoder.encode(metadata)) ?? Data()
-        var items: [CodexJSON] = [.object(["type": .string("text"),
+        var items: [JSONValue] = [.object(["type": .string("text"),
             "text": .string(metadataPrefix + String(decoding: data, as: UTF8.self))])]
         items += attachments.compactMap { $0.kind == .image ? $0.path : $0.context?.capturedScreenshot?.path }.map {
             .object(["type": .string("localImage"), "path": .string($0)])

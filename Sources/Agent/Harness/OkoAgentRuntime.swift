@@ -22,7 +22,7 @@ final class OkoAgentRuntime: CodexRunning {
     private let configuration: (@Sendable () async throws -> ChatGPTModelSelection)?
     private var conversationID = UUID()
     private var thread: String { "oko-" + conversationID.uuidString.lowercased() }
-    private var transcript: [CodexJSON] = []
+    private var transcript: [JSONValue] = []
     private var timeline: [CodexTimelineItem] = []
     private var active: Task<String, Error>?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
@@ -126,7 +126,7 @@ final class OkoAgentRuntime: CodexRunning {
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0
-                let user = CodexJSON.object(["type": .string("userMessage"), "id": .string("user"),
+                let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
                     "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
                 @MainActor func saveUser() {
                     guard !userSaved else { return }

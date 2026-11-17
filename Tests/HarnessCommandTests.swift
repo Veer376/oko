@@ -5,22 +5,22 @@ import XCTest
 @testable import Oko
 
 enum HarnessCommandFrames {
-    static func call(_ id: String, _ command: String, extra: [String: CodexJSON] = [:]) -> CodexJSON {
+    static func call(_ id: String, _ command: String, extra: [String: JSONValue] = [:]) -> JSONValue {
         var args = extra; args["cmd"] = .string(command)
-        return function(id, name: "exec_command", arguments: String(decoding: try! JSONEncoder().encode(CodexJSON.object(args)), as: UTF8.self))
+        return function(id, name: "exec_command", arguments: String(decoding: try! JSONEncoder().encode(JSONValue.object(args)), as: UTF8.self))
     }
-    static func function(_ id: String, name: String, arguments: String) -> CodexJSON {
+    static func function(_ id: String, name: String, arguments: String) -> JSONValue {
         .object(["id": .string("fc_" + id), "type": .string("function_call"), "status": .string("completed"),
                  "call_id": .string(id), "name": .string(name), "arguments": .string(arguments)])
     }
-    static func response(_ items: [CodexJSON] = [], answer: String? = nil, complete: Bool = true) -> Data {
+    static func response(_ items: [JSONValue] = [], answer: String? = nil, complete: Bool = true) -> Data {
         var items = items
         if let answer {
             items.append(.object(["id": .string("msg_" + UUID().uuidString), "type": .string("message"),
                 "role": .string("assistant"), "phase": .string("final_answer"),
                 "content": .array([.object(["type": .string("output_text"), "text": .string(answer)])])]))
         }
-        var frames = items.map { CodexJSON.object(["type": .string("response.output_item.done"), "item": $0]) }
+        var frames = items.map { JSONValue.object(["type": .string("response.output_item.done"), "item": $0]) }
         if complete { frames.append(.object(["type": .string("response.completed"), "response": .object(["status": .string("completed")])])) }
         return frames.reduce(into: Data()) { result, frame in
             result.append(Data("data: ".utf8)); result.append(try! JSONEncoder().encode(frame)); result.append(Data("\n\n".utf8))
@@ -30,14 +30,14 @@ enum HarnessCommandFrames {
 
 @MainActor
 final class HarnessCommandTests: XCTestCase {
-    private final class Requests: Sendable { let values = Mutex<[CodexJSON]>([]) }
+    private final class Requests: Sendable { let values = Mutex<[JSONValue]>([]) }
     private let requests = Requests()
-    private var posted: [CodexJSON] { requests.values.withLock { $0 } }
+    private var posted: [JSONValue] { requests.values.withLock { $0 } }
 
     private func reply(_ data: Data, keepOpen: Bool = false, onStop: (@Sendable () -> Void)? = nil) -> StubModelProtocol.Reply {
         .init(body: data, keepOpen: keepOpen, inspect: { [requests] request in
             do {
-                let value = try JSONDecoder().decode(CodexJSON.self, from: XCTUnwrap(StubModelProtocol.postedBody(request)))
+                let value = try JSONDecoder().decode(JSONValue.self, from: XCTUnwrap(StubModelProtocol.postedBody(request)))
                 requests.values.withLock { $0.append(value) }
             } catch { XCTFail("Invalid request: \(error)") }
         }, onStop: onStop)
@@ -48,11 +48,11 @@ final class HarnessCommandTests: XCTestCase {
     private func run(_ runtime: OkoAgentRuntime, _ f: CommandTestFixture, prompt: String = "Work") async throws -> String {
         try await runtime.run(prompt: prompt, threadID: nil, scene: nil, workspace: f.work, onDelta: { _ in }, onWorking: {}).text
     }
-    private func results(_ request: CodexJSON) -> [CodexJSON] { request["input"].array.filter { $0["type"].string == "function_call_output" } }
+    private func results(_ request: JSONValue) -> [JSONValue] { request["input"].array.filter { $0["type"].string == "function_call_output" } }
 
     func testCommandThenAnswerKeepsRawReasoningStableToolsAndSpeechIsolation() async throws {
         let f = try await CommandTestFixture.make()
-        let reasoning: CodexJSON = .object(["type": .string("reasoning"), "id": .string("r"), "encrypted_content": .string("opaque")])
+        let reasoning: JSONValue = .object(["type": .string("reasoning"), "id": .string("r"), "encrypted_content": .string("opaque")])
         let call = HarnessCommandFrames.call("one", "printf command-only; printf stderr-only >&2", extra: ["title": .string("Checking command output")])
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([reasoning, call])), reply(HarnessCommandFrames.response(answer: "Done."))])
         var events: [CodexClientEvent] = [], speech = ""
@@ -84,11 +84,11 @@ final class HarnessCommandTests: XCTestCase {
     func testCommandTitleFallbackTracksStatusWithoutChangingExecutionOrIcon() async throws {
         let f = try await CommandTestFixture.make()
         let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)
-        func call(_ title: CodexJSON?) throws -> HarnessFunctionCall {
-            var args: [String: CodexJSON] = ["cmd": .string("printf actual-command")]
+        func call(_ title: JSONValue?) throws -> HarnessFunctionCall {
+            var args: [String: JSONValue] = ["cmd": .string("printf actual-command")]
             if let title { args["title"] = title }
             return .init(id: "label", name: "exec_command",
-                arguments: String(decoding: try JSONEncoder().encode(CodexJSON.object(args)), as: UTF8.self))
+                arguments: String(decoding: try JSONEncoder().encode(JSONValue.object(args)), as: UTF8.self))
         }
         let original = try tool.prepare(call(nil))
         let titled = try tool.prepare(call(.string("Comparing documents")))
@@ -96,7 +96,7 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertEqual(titled.request.workingDirectory, original.request.workingDirectory)
         XCTAssertEqual(titled.resources, original.resources)
         XCTAssertEqual(titled.reason, original.reason)
-        let missingTitles: [CodexJSON?] = [nil, .string(""), .string("   ")]
+        let missingTitles: [JSONValue?] = [nil, .string(""), .string("   ")]
         for title in missingTitles {
             let invocation = try call(title)
             let prepared = try tool.prepare(invocation)
@@ -112,7 +112,7 @@ final class HarnessCommandTests: XCTestCase {
             }
             XCTAssertTrue(row.toolDetailText.contains("printf actual-command"))
         }
-        for invalid in [CodexJSON.integer(7), .string("line\nbreak"), .string(String(repeating: "x", count: 181))] {
+        for invalid in [JSONValue.integer(7), .string("line\nbreak"), .string(String(repeating: "x", count: 181))] {
             XCTAssertThrowsError(try tool.prepare(call(invalid)))
         }
     }
@@ -307,7 +307,7 @@ final class HarnessCommandTests: XCTestCase {
     func testSchemaValidationBoundsAndUnknownExitRemainTruthful() async throws {
         let f = try await CommandTestFixture.make()
         let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)
-        let invalid: [[String: CodexJSON]] = [["timeout_ms": .integer(0)], ["timeout_ms": .integer(120001)],
+        let invalid: [[String: JSONValue]] = [["timeout_ms": .integer(0)], ["timeout_ms": .integer(120001)],
             ["timeout_ms": .number(1.5)], ["max_output_tokens": .integer(-1)], ["shell": .string("sh")], ["login": .bool(false)]]
         for extra in invalid {
             let item = HarnessCommandFrames.call("bad", "touch bad", extra: extra)

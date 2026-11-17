@@ -14,7 +14,7 @@ struct HarnessTurnOutput {
     private var closed: Set<String> = []
     private var order: [String] = []
     private var answers: [String: String] = [:]
-    private(set) var raw: [CodexJSON] = []
+    private(set) var raw: [JSONValue] = []
     private(set) var rows: [CodexTimelineItem] = []
     private(set) var calls: [HarnessFunctionCall] = []
     private var searches: [String: ModelWebSearch] = [:]
@@ -85,7 +85,7 @@ struct HarnessTurnOutput {
                 }
                 if let id = value["id"].string, !summary.isEmpty {
                     finish(.object(["id": .string(id), "type": .string("reasoning"),
-                                    "summary": .array(summary.map(CodexJSON.string))]), events: &events)
+                                    "summary": .array(summary.map(JSONValue.string))]), events: &events)
                 }
             case .functionCall(let id, let name, let arguments, let value):
                 guard value["id"].string?.isEmpty == false,
@@ -113,15 +113,15 @@ struct HarnessTurnOutput {
         }
     }
 
-    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil) -> CodexJSON {
-        var item: [String: CodexJSON] = ["id": .string(id), "type": .string("agentMessage"), "text": .string(text)]
+    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil) -> JSONValue {
+        var item: [String: JSONValue] = ["id": .string(id), "type": .string("agentMessage"), "text": .string(text)]
         if let display { item["displayText"] = .string(display) }
         if phase == .commentary { item["phase"] = .string("commentary") }
         if phase == .finalAnswer { item["phase"] = .string("final_answer") }
         return .object(item)
     }
 
-    private mutating func finish(_ item: CodexJSON, events: inout [CodexClientEvent]) {
+    private mutating func finish(_ item: JSONValue, events: inout [CodexClientEvent]) {
         if let row = CodexTimelineProjection.item(item, turnID: turnID) { rows.append(row) }
         events.append(.item(turnID: turnID, value: item, completed: true))
     }

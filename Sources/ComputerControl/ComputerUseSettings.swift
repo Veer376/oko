@@ -72,7 +72,7 @@ enum ComputerUseInstallation {
               profileURL: directory.appendingPathComponent("connection.json"))
     }
     static func selectedApps() -> [String] {
-        guard let data = try? Data(contentsOf: profile), let value = try? JSONDecoder().decode(CodexJSON.self, from: data) else { return [] }
+        guard let data = try? Data(contentsOf: profile), let value = try? JSONDecoder().decode(JSONValue.self, from: data) else { return [] }
         return value["selectedApps"].array.compactMap(\.string)
     }
     static func selectApp(_ identifier: String, remove: Bool = false) throws {

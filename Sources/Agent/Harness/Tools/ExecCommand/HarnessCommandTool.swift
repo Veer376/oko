@@ -38,11 +38,11 @@ struct HarnessCommandTool: Sendable {
     // openai/codex rust-v0.157.0: shell_spec.rs + one_shot_exec_command_spec.
     // Apache-2.0, see HarnessSandboxLicenses. Login/environment selection are disabled;
     // Oko adds resource consent and a display title; the runner is always sandboxed.
-    static let definition: CodexJSON = {
-        func field(_ type: String, _ description: String) -> CodexJSON {
+    static let definition: JSONValue = {
+        func field(_ type: String, _ description: String) -> JSONValue {
             .object(["type": .string(type), "description": .string(description)])
         }
-        func paths(_ description: String) -> CodexJSON {
+        func paths(_ description: String) -> JSONValue {
             .object(["type": .string("array"), "description": .string(description), "maxItems": .integer(32),
                      "items": .object(["type": .string("string")])])
         }
@@ -79,7 +79,7 @@ struct HarnessCommandTool: Sendable {
     func prepare(_ call: HarnessFunctionCall) throws -> Prepared {
         guard call.name == "exec_command" else { throw Invalid(message: "Unsupported tool. Available tool: exec_command.") }
         guard let data = call.arguments.data(using: .utf8),
-              let value = try? JSONDecoder().decode(CodexJSON.self, from: data), case .object(let fields) = value else {
+              let value = try? JSONDecoder().decode(JSONValue.self, from: data), case .object(let fields) = value else {
             throw Invalid(message: "exec_command arguments must be a JSON object.")
         }
         let allowed: Set<String> = ["cmd", "title", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"]
@@ -126,7 +126,7 @@ struct HarnessCommandTool: Sendable {
             outputTokens: tokens, timeoutMS: timeout, resources: resources, reason: reason)
     }
 
-    private static func resources(_ value: CodexJSON?) throws -> [ResourcePermissionResource] {
+    private static func resources(_ value: JSONValue?) throws -> [ResourcePermissionResource] {
         guard let value else { return [] }
         guard case .object(let fields) = value, Set(fields.keys).isSubset(of: ["read", "write", "network"]) else {
             throw Invalid(message: "resources accepts read, write and network only.")
@@ -152,8 +152,8 @@ struct HarnessCommandTool: Sendable {
         return result
     }
 
-    func item(call: HarnessFunctionCall, prepared: Prepared?, outcome: HarnessCommandOutput?) -> CodexJSON {
-        var fields: [String: CodexJSON] = ["id": .string(call.id), "type": .string("commandExecution"),
+    func item(call: HarnessFunctionCall, prepared: Prepared?, outcome: HarnessCommandOutput?) -> JSONValue {
+        var fields: [String: JSONValue] = ["id": .string(call.id), "type": .string("commandExecution"),
             "displayTitle": .string(prepared?.title ?? ""),
             "command": .string(prepared?.command ?? call.name), "cwd": .string(prepared?.request.workingDirectory.path ?? workspace.path),
             "commandActions": .array([]), "status": .string(outcome?.status ?? "inProgress")]

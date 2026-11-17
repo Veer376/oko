@@ -18,7 +18,7 @@ final class AgentInstructionTests: XCTestCase {
         let context = ResponseStyleContext(responseMode: .voiceAssistant)
         let input = try AgentInstructions.responseInput(for: context)
         let text = try XCTUnwrap(input["text"].string)
-        let packet = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(AgentInstructions.responsePrefix.count).utf8))
+        let packet = try JSONDecoder().decode(JSONValue.self, from: Data(text.dropFirst(AgentInstructions.responsePrefix.count).utf8))
         XCTAssertEqual(packet["sections"].array.map { $0["id"].string }, ["responseStyle"], "No provider enables tags yet")
         XCTAssertEqual(packet["sections"].array.first?["text"].string, try AgentInstructions.voice)
         XCTAssertEqual(input, try AgentInstructions.responseInput(for: context), "Assembly is deterministic")
@@ -156,7 +156,7 @@ final class AgentInstructionTests: XCTestCase {
             let item = try AgentInstructions.responseInput(for: .init(responseMode: mode))
             let text = try XCTUnwrap(item["text"].string)
             XCTAssertTrue(text.hasPrefix(AgentInstructions.responsePrefix))
-            let packet = try JSONDecoder().decode(CodexJSON.self, from: Data(text.dropFirst(AgentInstructions.responsePrefix.count).utf8))
+            let packet = try JSONDecoder().decode(JSONValue.self, from: Data(text.dropFirst(AgentInstructions.responsePrefix.count).utf8))
             XCTAssertEqual(packet["responseMode"].string, mode.rawValue)
             XCTAssertEqual(packet["sections"].array.map { $0["id"].string }, ["responseStyle"])
             return try XCTUnwrap(packet["sections"].array.first?["text"].string)
@@ -288,7 +288,7 @@ final class AgentInstructionTests: XCTestCase {
         let currentPacket = try AgentInstructions.responseInput(for: .init(responseMode: .voiceAssistant))
         let legacyText = "Companion response instructions:\n" +
             String(try XCTUnwrap(currentPacket["text"].string).dropFirst(AgentInstructions.responsePrefix.count))
-        let value: CodexJSON = .object(["id": .string("user"), "type": .string("userMessage"), "content": .array([
+        let value: JSONValue = .object(["id": .string("user"), "type": .string("userMessage"), "content": .array([
             .object(["type": .string("text"), "text": .string(literal)]),
             currentPacket,
             .object(["type": .string("text"), "text": .string(legacyText)]),

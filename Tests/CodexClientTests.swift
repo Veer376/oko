@@ -107,7 +107,7 @@ final class CodexClientTests: XCTestCase {
             XCTAssertFalse(returned)
             store.submit(request.id)
             let result = try await run.value
-            let response = try JSONDecoder().decode(CodexJSON.self, from: Data(result.0.utf8))
+            let response = try JSONDecoder().decode(JSONValue.self, from: Data(result.0.utf8))
             for question in request.questions {
                 XCTAssertEqual(response["answers"][question.id]["answers"], .array([.string("Reply " + question.id)]))
             }
@@ -678,7 +678,7 @@ final class CodexClientTests: XCTestCase {
         let scene = SceneSnapshot(id: UUID(), invokedAt: Date(), capturedAt: Date(), target: target,
             imageWidth: 1600, imageHeight: 1200, imagePath: "/private/tmp/original-scene.png")
         let result = try await client.run(prompt: "inspect-input", threadID: nil, scene: .captured(scene)) { _ in }
-        let input = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        let input = try JSONDecoder().decode([JSONValue].self, from: Data(result.0.utf8))
         XCTAssertEqual(input.count, 4)
         XCTAssertEqual(input[0]["text"].string, "inspect-input")
         XCTAssertEqual(input[1], try AgentInstructions.responseInput(for: .init()))
@@ -695,7 +695,7 @@ final class CodexClientTests: XCTestCase {
         let file = CodexAttachment(id: UUID(), name: "resume.pdf", path: "/private/tmp/resume.pdf", kind: .file, createdAt: Date())
         let result = try await client.run(prompt: "inspect-input", threadID: nil, scene: first,
             additionalScenes: [second], attachments: [image, file]) { _ in }
-        let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        let inputs = try JSONDecoder().decode([JSONValue].self, from: Data(result.0.utf8))
         XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")])] +
             [try AgentInstructions.responseInput(for: .init())] + CodexAttachment.inputItems([image, file]) + first.inputItems + second.inputItems)
         XCTAssertEqual(inputs.filter { $0["type"].string == "localImage" }.compactMap { $0["path"].string },
@@ -719,7 +719,7 @@ final class CodexClientTests: XCTestCase {
         } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
         XCTAssertFalse(FileManager.default.fileExists(atPath: config.home.path))
         let result = try await client.run(prompt: "inspect-input", threadID: nil) { _ in }
-        let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        let inputs = try JSONDecoder().decode([JSONValue].self, from: Data(result.0.utf8))
         XCTAssertEqual(inputs, [.object(["type": .string("text"), "text": .string("inspect-input")]), try AgentInstructions.responseInput(for: .init())])
         await client.close()
     }
@@ -813,7 +813,7 @@ final class CodexClientTests: XCTestCase {
         let image = CodexAttachment(id: UUID(), name: "image.png", path: "/private/tmp/image.png", kind: .image, createdAt: Date())
         let file = CodexAttachment(id: UUID(), name: "clip.mp4", path: "/private/tmp/clip.mp4", kind: .file, createdAt: Date())
         let result = try await client.run(prompt: "inspect-input", threadID: nil, attachments: [image, file]) { _ in }
-        let inputs = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        let inputs = try JSONDecoder().decode([JSONValue].self, from: Data(result.0.utf8))
         XCTAssertEqual(inputs.count, 4)
         XCTAssertEqual(inputs[3], .object(["type": .string("localImage"), "path": .string(image.path)]))
         let metadata = try XCTUnwrap(inputs[2]["text"].string)
@@ -999,10 +999,10 @@ final class CodexClientTests: XCTestCase {
         XCTAssertEqual(skills.count, 2)
         XCTAssertFalse(skills[1].enabled)
         let result = try await client.run(prompt: "inspect-input", threadID: nil, skills: [skills[0]], workspace: config.scratch) { _ in }
-        let input = try JSONDecoder().decode([CodexJSON].self, from: Data(result.0.utf8))
+        let input = try JSONDecoder().decode([JSONValue].self, from: Data(result.0.utf8))
         XCTAssertEqual(input, [.object(["type": .string("text"), "text": .string("inspect-input")]), try AgentInstructions.responseInput(for: .init()), skills[0].input])
         let followup = try await client.run(prompt: "inspect-input", threadID: result.1) { _ in }
-        let next = try JSONDecoder().decode([CodexJSON].self, from: Data(followup.0.utf8))
+        let next = try JSONDecoder().decode([JSONValue].self, from: Data(followup.0.utf8))
         XCTAssertEqual(next.count, 2)
         XCTAssertFalse(next.contains { $0["type"].string == "skill" })
         await client.close()

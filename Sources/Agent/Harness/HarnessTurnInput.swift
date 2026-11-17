@@ -3,13 +3,13 @@ import Foundation
 /// Freeze the image bytes in the user message once. Follow-ups never re-open a
 /// screenshot path: the attachment owner may already have pruned the file.
 struct HarnessTurnInput {
-    let user: CodexJSON
+    let user: JSONValue
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
                                     style: ResponseStyleContext, skillInstructions: [String] = []) async throws -> Self {
         try Task.checkCancellation()
-        func text(_ value: String) -> CodexJSON { .object(["type": .string("input_text"), "text": .string(value)]) }
-        func image(_ path: String) throws -> CodexJSON {
+        func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
+        func image(_ path: String) throws -> JSONValue {
             try Task.checkCancellation()
             // AttachmentStore and SceneArtifactStore both stage PNGs.
             guard let bytes = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
@@ -41,12 +41,12 @@ struct HarnessTurnInput {
             }
             if case .captured(let snapshot) = scene { parts.append(try image(snapshot.imagePath)) }
         }
-        let user = CodexJSON.object(["type": .string("message"), "role": .string("user"), "content": .array(parts)])
+        let user = JSONValue.object(["type": .string("message"), "role": .string("user"), "content": .array(parts)])
         try Task.checkCancellation()
         return .init(user: user)
     }
 
-    @concurrent static func body(history: [CodexJSON], instructions: String, thread: String,
+    @concurrent static func body(history: [JSONValue], instructions: String, thread: String,
                                 model: String, effort: String?) async throws -> Data {
         try Task.checkCancellation()
         return try ModelRequest(model: model, instructions: instructions, input: history,

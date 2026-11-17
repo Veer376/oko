@@ -19,7 +19,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
     let defaultEffort: CodexReasoningEffort?
     let efforts: [CodexReasoningEffort]
     let inputModalities: [String]
-    init(_ value: CodexJSON) throws {
+    init(_ value: JSONValue) throws {
         guard let id = value["model"].string ?? value["id"].string, !id.isEmpty, id.utf8.count <= 512,
               !id.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
         self.id = id; name = value["displayName"].string ?? id; hidden = value["hidden"] == .bool(true)
@@ -44,7 +44,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
 enum CodexExecutionSandbox: Sendable {
     case resources, fullAccess, readOnly
     var threadValue: String { self == .fullAccess ? "danger-full-access" : "read-only" }
-    var turnPolicy: CodexJSON { .object(["type": .string(self == .fullAccess ? "dangerFullAccess" : "readOnly")]) }
+    var turnPolicy: JSONValue { .object(["type": .string(self == .fullAccess ? "dangerFullAccess" : "readOnly")]) }
 }
 
 struct CodexRuntimeSettings: Sendable {
@@ -52,7 +52,7 @@ struct CodexRuntimeSettings: Sendable {
     var openAIModel = Self.model
     // Full native metadata, changed only for Oko's tool-exposure policy.
     // Captured before worker launch; never rewrite Codex's discovery cache.
-    var nativeToolCatalog: [CodexJSON]?
+    var nativeToolCatalog: [JSONValue]?
     var enforceNativeToolPolicy = true
     var needsNativeToolCatalog: Bool { enforceNativeToolPolicy && arguments.first == "app-server" }
     var diagnosticModel: String { openAIModel == Self.model ? Self.model : "openai-native" }
@@ -97,7 +97,7 @@ struct CodexRuntimeSettings: Sendable {
                                         attributes: [.posixPermissions: 0o700])
         }
         if let nativeToolCatalog {
-            try JSONEncoder().encode(CodexJSON.object(["models": .array(nativeToolCatalog)]))
+            try JSONEncoder().encode(JSONValue.object(["models": .array(nativeToolCatalog)]))
                 .write(to: home.appendingPathComponent("companion-native-models.json"), options: .atomic)
         }
         let config = home.appendingPathComponent("config.toml")
@@ -108,7 +108,7 @@ struct CodexRuntimeSettings: Sendable {
         }
     }
 
-    static func directToolModel(_ model: CodexJSON) throws -> CodexJSON {
+    static func directToolModel(_ model: JSONValue) throws -> JSONValue {
         guard case .object(var fields) = model, let slug = fields["slug"]?.string, !slug.isEmpty else {
             throw CodexAgentError.invalidResponse
         }
@@ -124,7 +124,7 @@ struct CodexRuntimeSettings: Sendable {
         guard needsNativeToolCatalog else { return }
         let cache = home.appendingPathComponent("models_cache.json")
         guard FileManager.default.fileExists(atPath: cache.path) else { nativeToolCatalog = nil; return }
-        let value = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: cache))
+        let value = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: cache))
         guard value["client_version"].string == expectedVersion,
               case .array(let models) = value["models"], !models.isEmpty else {
             throw CodexAgentError.localRequestFailed("Native model metadata is unavailable for this Codex version. Refresh models before submitting.")
@@ -133,18 +133,18 @@ struct CodexRuntimeSettings: Sendable {
     }
 
     static let resourceProfileName = "companion-resources"
-    static var resourceApprovalPolicy: CodexJSON {
+    static var resourceApprovalPolicy: JSONValue {
         .object(["granular": .object(["sandbox_approval": .bool(false), "rules": .bool(false),
             "skill_approval": .bool(false), "request_permissions": .bool(true), "mcp_elicitations": .bool(false)])])
     }
-    static var commandEnvironmentPolicy: CodexJSON {
+    static var commandEnvironmentPolicy: JSONValue {
         .object(["inherit": .string("all"), "include_only": .array(
-            CommandSandboxPolicy.environmentNames.map(CodexJSON.string))])
+            CommandSandboxPolicy.environmentNames.map(JSONValue.string))])
     }
 
     /// Native profiles constrain actual paths reached by a process, not its cwd.
-    func resourceProfile(extraReadRoots: [URL] = [], includeSnapshot: Bool = true) -> CodexJSON {
-        var filesystem: [String: CodexJSON] = [":minimal": .string("read"),
+    func resourceProfile(extraReadRoots: [URL] = [], includeSnapshot: Bool = true) -> JSONValue {
+        var filesystem: [String: JSONValue] = [":minimal": .string("read"),
             ":workspace_roots": .object([".": .string("write"), ".git": .string("read"),
                 ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             scratch.path: .string("write")]

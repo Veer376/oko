@@ -5,7 +5,7 @@ import CryptoKit
 
 /// Converts App Server items into a stable native projection. Completion is authoritative.
 enum CodexTimelineProjection {
-    static func item(_ value: CodexJSON, turnID: String, completed: Bool = true) -> CodexTimelineItem? {
+    static func item(_ value: JSONValue, turnID: String, completed: Bool = true) -> CodexTimelineItem? {
         guard let itemID = value["id"].string, let type = value["type"].string else { return nil }
         var row = CodexTimelineItem(id: identity(turnID, itemID), turnID: turnID, itemID: itemID,
                                    kind: .notice, title: type, status: completed ? "completed" : "inProgress")
@@ -14,7 +14,7 @@ enum CodexTimelineProjection {
             row.kind = .user; row.title = "You"
             // Captured evidence is serialized as adjacent metadata/localImage pairs.
             // Consume only the next input: a later unrelated image must never inherit it.
-            var pendingScene: CodexJSON?
+            var pendingScene: JSONValue?
             for input in value["content"].array {
                 let pairedScene = pendingScene
                 pendingScene = nil
@@ -45,7 +45,7 @@ enum CodexTimelineProjection {
                 if AgentInstructions.isResponseInput(text) { continue }
                 if text.hasPrefix(legacyControlMetadataPrefix),
                    let data = text.dropFirst(legacyControlMetadataPrefix.count).data(using: .utf8),
-                   let runtime = try? JSONDecoder().decode(CodexJSON.self, from: data) {
+                   let runtime = try? JSONDecoder().decode(JSONValue.self, from: data) {
                     row.controlForegroundAllowed = runtime["foregroundAllowed"] == .bool(true)
                     continue
                 }
@@ -154,7 +154,7 @@ enum CodexTimelineProjection {
 
     static func identity(_ turnID: String, _ itemID: String) -> String { turnID + ":" + itemID }
 
-    static func history(_ thread: CodexJSON) -> [CodexTimelineItem] {
+    static func history(_ thread: JSONValue) -> [CodexTimelineItem] {
         thread["turns"].array.flatMap { turn in
             guard let id = turn["id"].string else { return [CodexTimelineItem]() }
             let status = turn["status"].string ?? "completed"
@@ -181,17 +181,17 @@ enum CodexTimelineProjection {
         }
     }
 
-    static func turnInfo(_ value: CodexJSON) -> CodexTurnInfo {
+    static func turnInfo(_ value: JSONValue) -> CodexTurnInfo {
         .init(id: value["id"].string ?? "", status: value["status"].string ?? "inProgress",
               startedAt: timestamp(value["startedAt"]), completedAt: timestamp(value["completedAt"]),
               durationMS: integer(value["durationMs"]))
     }
 
-    private static func integer(_ value: CodexJSON) -> Int? {
+    private static func integer(_ value: JSONValue) -> Int? {
         if case .integer(let number) = value { return number }
         return nil
     }
-    private static func timestamp(_ value: CodexJSON) -> Date? {
+    private static func timestamp(_ value: JSONValue) -> Date? {
         switch value {
         case .integer(let seconds): return Date(timeIntervalSince1970: Double(seconds))
         case .number(let seconds): return seconds.isFinite ? Date(timeIntervalSince1970: seconds) : nil
@@ -212,20 +212,20 @@ enum CodexTimelineProjection {
         return UUID(uuidString: value)!
     }
 
-    private static func pretty(_ value: CodexJSON) -> String {
+    private static func pretty(_ value: JSONValue) -> String {
         guard value != .null else { return "" }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return (try? encoder.encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }
-    private static func output(_ items: [CodexJSON]) -> String {
+    private static func output(_ items: [JSONValue]) -> String {
         items.compactMap { $0["text"].string }.joined(separator: "\n\n")
     }
 
     /// Only Oko's exact evidence prefix is interpreted; arbitrary JSON stays user text.
-    private static func sceneMetadata(_ text: String) -> CodexJSON? {
+    private static func sceneMetadata(_ text: String) -> JSONValue? {
         let prefix = "Captured window context metadata:\n"
         guard text.hasPrefix(prefix), let data = text.dropFirst(prefix.count).data(using: .utf8),
-              let metadata = try? JSONDecoder().decode(CodexJSON.self, from: data),
+              let metadata = try? JSONDecoder().decode(JSONValue.self, from: data),
               metadata["kind"].string == "window_scene",
               metadata["sceneID"].string.flatMap(UUID.init(uuidString:)) != nil,
               metadata["invokedAt"].string.flatMap({ ISO8601DateFormatter().date(from: $0) }) != nil,

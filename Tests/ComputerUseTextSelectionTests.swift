@@ -17,8 +17,8 @@ final class ComputerUseTextSelectionTests: XCTestCase {
         let driver = try XCTUnwrap(env["COMPANION_CUA_UPSTREAM_EXECUTABLE"])
         let socket = try XCTUnwrap(env["COMPANION_CUA_UPSTREAM_SOCKET"])
         let stateURL = URL(fileURLWithPath: fixture).appendingPathComponent("state.json")
-        func state() throws -> CodexJSON { try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: stateURL)) }
-        func integer(_ value: CodexJSON) throws -> Int {
+        func state() throws -> JSONValue { try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: stateURL)) }
+        func integer(_ value: JSONValue) throws -> Int {
             let result: Int? = if case .integer(let number) = value { number } else { nil }
             return try XCTUnwrap(result)
         }
@@ -41,7 +41,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
                 "CUA_DRIVER_MCP_ENVELOPES": "1",
             ], requestTimeout: .seconds(45)))
         let tool = try XCTUnwrap(bridge.tools.first { $0.name == "cua_repl_js" })
-        func call(_ run: ComputerUseRun, _ code: String) async throws -> CodexJSON {
+        func call(_ run: ComputerUseRun, _ code: String) async throws -> JSONValue {
             try await tool.invoke(.object(["code": .string(code)]),
                 .init(runID: run.id, threadID: "selection-fixture", turnID: run.id.uuidString))
         }
@@ -61,7 +61,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
                     _ = try await call(run, "await editor.selectText(editorIndex,'world',{selection_type:'\(kind)'});")
                     let elapsed = start.duration(to: .now)
                     if trial >= 10 { times.append(Double(elapsed.components.seconds) * 1_000 + Double(elapsed.components.attoseconds) / 1e15) }
-                    let expected: CodexJSON = .object([
+                    let expected: JSONValue = .object([
                         "location": .integer(kind == "cursor_after" ? match.location + match.length : match.location),
                         "length": .integer(kind == "text" ? match.length : 0),
                     ])

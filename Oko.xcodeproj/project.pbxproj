@@ -75,7 +75,8 @@
 		5321BC90C8A8C74E0760B69D /* HarnessBenchmarkCodex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4280B2F8631FE5EEC29F27CE /* HarnessBenchmarkCodex.swift */; };
 		53485F6E729CC17CA0242EE6 /* CodexTimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3859D6F6C8495B7C6FBBEEC /* CodexTimelineTests.swift */; };
 		536DC84F0EC505BC197C2B25 /* SidePanelMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FFDFD61BA4F6DE011301616 /* SidePanelMedia.swift */; };
-		56B015B46758EC26A4725121 /* CodexJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79C6B5FD2A914622D861E96 /* CodexJSON.swift */; };
+		BE382901A609731DE60E4441 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA75A830AA29D895D0A4F4A0 /* JSONValue.swift */; };
+		FDD46AF7DECC691399F94B63 /* CodexPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F21003EFE4A0F6F8AE40E2E /* CodexPacket.swift */; };
 		575C75D1CC56AF4B783A9459 /* CodexRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B297F796C8CB117345FAF5E /* CodexRuntime.swift */; };
 		57BC009C29740BB7988FEBF3 /* ComputerUseUpstreamRuntimeSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ED0A75112707839B8E7F392 /* ComputerUseUpstreamRuntimeSmokeTests.swift */; };
 		582D90FF47F902DA6BA48CF3 /* ProgrammaticAgentE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C3319DFABAC6DB2EC3B12BA /* ProgrammaticAgentE2ETests.swift */; };
@@ -423,7 +424,8 @@
 		C2688E5AD20B57BF49D921ED /* SidePanelCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePanelCapsule.swift; sourceTree = "<group>"; };
 		C69C413FBC8EAA0087243BBF /* PCM16LittleEndianTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCM16LittleEndianTests.swift; sourceTree = "<group>"; };
 		C74E548006B11F2EA712D908 /* ComputerUseTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseTransport.swift; sourceTree = "<group>"; };
-		C79C6B5FD2A914622D861E96 /* CodexJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexJSON.swift; sourceTree = "<group>"; };
+		5F21003EFE4A0F6F8AE40E2E /* CodexPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexPacket.swift; sourceTree = "<group>"; };
+		EA75A830AA29D895D0A4F4A0 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
 		C874C8B424635BCAC608926F /* VoiceCaptureLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycle.swift; sourceTree = "<group>"; };
 		C9695929EE3418D16A4389E7 /* CommandSandboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandSandboxTests.swift; sourceTree = "<group>"; };
 		CA578F71B50B727995DFE37B /* ChatGPTAuthorizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTAuthorizationTests.swift; sourceTree = "<group>"; };
@@ -761,7 +763,8 @@
 				48317F1E2ACFBFF192C0ECC5 /* CodexClient.swift */,
 				9A31CC1FAE689C47752078DA /* CodexConversationContent.swift */,
 				BC22E2FF3D6BFD23CE4DB68E /* CodexConversationIndex.swift */,
-				C79C6B5FD2A914622D861E96 /* CodexJSON.swift */,
+				5F21003EFE4A0F6F8AE40E2E /* CodexPacket.swift */,
+				EA75A830AA29D895D0A4F4A0 /* JSONValue.swift */,
 				1DC124293B41373056AF86E5 /* CodexNarrationAccumulator.swift */,
 				0A4B377474B22A9290BBF935 /* CodexProtocol.swift */,
 				C10CAA55FF11E79EEFFF1DDA /* CodexResourcePermissions.swift */,
@@ -1187,7 +1190,8 @@
 				C00681526E763AAD00CAEED8 /* CodexClient.swift in Sources */,
 				E07F86D420EBE6A6D558EAC0 /* CodexConversationContent.swift in Sources */,
 				F3B268A30A84E024E7FBE1DF /* CodexConversationIndex.swift in Sources */,
-				56B015B46758EC26A4725121 /* CodexJSON.swift in Sources */,
+				FDD46AF7DECC691399F94B63 /* CodexPacket.swift in Sources */,
+				BE382901A609731DE60E4441 /* JSONValue.swift in Sources */,
 				8B6DF5B12BBB73B711D18104 /* CodexNarrationAccumulator.swift in Sources */,
 				EA616B3D35428ED0FED41795 /* CodexProtocol.swift in Sources */,
 				F8A13E37CC56DDF56D78EDDB /* CodexResourcePermissions.swift in Sources */,

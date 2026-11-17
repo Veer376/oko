@@ -51,13 +51,13 @@ struct ModelClient: Sendable {
     }
 
     func stream(_ request: ModelRequest, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
-                record: (@Sendable (CodexJSON) -> Void)? = nil) throws -> ModelStream {
+                record: (@Sendable (JSONValue) -> Void)? = nil) throws -> ModelStream {
         stream(body: try request.encoded(), onHeaders: onHeaders, record: record)
     }
 
     /// Use the same transport for replay without re-encoding the original request.
     func stream(body: Data, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
-                record: (@Sendable (CodexJSON) -> Void)? = nil) -> ModelStream {
+                record: (@Sendable (JSONValue) -> Void)? = nil) -> ModelStream {
         let pair = AsyncThrowingStream<ModelEvent, Error>.makeStream()
         let worker = Task {
             do {
@@ -81,7 +81,7 @@ struct ModelClient: Sendable {
     }
 
     private func receive(_ body: Data, authorization: ModelAuthorization,
-                         onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (CodexJSON) -> Void)?,
+                         onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (JSONValue) -> Void)?,
                          continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation) async throws {
         var request = URLRequest(url: authorization.endpoint)
         request.httpMethod = "POST"
@@ -138,7 +138,7 @@ struct ModelClient: Sendable {
     }
 
     private static func httpError(_ response: HTTPURLResponse, details: Data, authorization: ModelAuthorization) -> ModelError {
-        let body = (try? JSONDecoder().decode(CodexJSON.self, from: details)) ?? .null
+        let body = (try? JSONDecoder().decode(JSONValue.self, from: details)) ?? .null
         let error = body["error"]
         if response.statusCode == 429 {
             let now = Date()

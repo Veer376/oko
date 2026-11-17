@@ -10,13 +10,13 @@ final class CodexModelSettingsTests: XCTestCase {
         try settings.prepare()
         try settings.captureNativeToolCatalog()
         XCTAssertNil(settings.nativeToolCatalog)
-        let original: CodexJSON = .object(["slug": .string("native-model"), "tool_mode": .string("code_mode_only"),
+        let original: JSONValue = .object(["slug": .string("native-model"), "tool_mode": .string("code_mode_only"),
             "experimental_supported_tools": .array([.string("clock"), .string("request_user_input_async"), .string("send_user_message_async"), .string("unrelated-capability")]),
             "model_messages": .object(["instructions": .string("Preserve native instructions")]),
             "apply_patch_tool_type": .string("freeform"), "context_window": .integer(200000),
             "future_metadata": .object(["keep": .bool(true)])])
         let cache = settings.home.appendingPathComponent("models_cache.json")
-        let bytes = try JSONEncoder().encode(CodexJSON.object(["client_version": .string(settings.expectedVersion), "models": .array([original])]))
+        let bytes = try JSONEncoder().encode(JSONValue.object(["client_version": .string(settings.expectedVersion), "models": .array([original])]))
         try bytes.write(to: cache)
         try settings.captureNativeToolCatalog()
         let model = try XCTUnwrap(settings.nativeToolCatalog?.first)
@@ -28,7 +28,7 @@ final class CodexModelSettingsTests: XCTestCase {
         try settings.prepare()
         XCTAssertEqual(try Data(contentsOf: cache), bytes)
         XCTAssertTrue(settings.launchArguments.contains { $0.hasPrefix("model_catalog_json=") && $0.contains("companion-native-models.json") })
-        let generated = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: settings.home.appendingPathComponent("companion-native-models.json")))
+        let generated = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: settings.home.appendingPathComponent("companion-native-models.json")))
         XCTAssertEqual(generated["models"], .array([model]))
         var discovery = settings; discovery.enforceNativeToolPolicy = false; discovery.nativeToolCatalog = nil
         try discovery.captureNativeToolCatalog()

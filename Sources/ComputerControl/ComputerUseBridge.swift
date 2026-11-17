@@ -14,7 +14,7 @@ final class ComputerUseRun: @unchecked Sendable {
     }
 }
 
-struct CodexToolOutputFailure: Error, Sendable { let content: CodexJSON }
+struct CodexToolOutputFailure: Error, Sendable { let content: JSONValue }
 
 /// One actor owns accepted-run bindings, the host capability and MCP process.
 /// No capability is placed in model-authored code, tool schemas or diagnostics.
@@ -69,18 +69,18 @@ actor ComputerUseBridge {
             inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false), "properties": .object([:])]),
             runWithContext: { [self] arguments, context in try await self.executeTool("js_reset", arguments: arguments, context: context) })]
     }
-    private func executeTool(_ name: String, arguments: CodexJSON, context: CodexToolContext) async throws -> CodexJSON {
+    private func executeTool(_ name: String, arguments: JSONValue, context: CodexToolContext) async throws -> JSONValue {
         do { return try await execute(name, arguments: arguments, context: context) }
         catch let output as CodexToolOutputFailure { throw output }
         catch {
-            let issue: CodexJSON
+            let issue: JSONValue
             if let failure = error as? ComputerUseIssue {
                 issue = failure.wireValue
             } else {
                 let cleanup = error as? ComputerUseFailure == .cleanupUnconfirmed
                 issue = .object(["code": .string(cleanup ? "cleanup_unconfirmed" : "transport_failure"), "phase": .string(cleanup ? "cleanup" : "transport"), "delivery": .string("unknown"), "cleanup": .string("unconfirmed"), "recovery": .string(cleanup ? "reconnect" : "inspect_native_retirement"), "correlationID": .string(UUID().uuidString)])
             }
-            let text = String(decoding: try JSONEncoder().encode(CodexJSON.object(["error": issue])), as: UTF8.self)
+            let text = String(decoding: try JSONEncoder().encode(JSONValue.object(["error": issue])), as: UTF8.self)
             throw CodexToolOutputFailure(content: .array([.object(["type": .string("inputText"), "text": .string(text)])]))
         }
     }
@@ -193,7 +193,7 @@ actor ComputerUseBridge {
         }
         if connection?.id == existing.id { connection = nil }
     }
-    func execute(_ name: String, arguments: CodexJSON, context: CodexToolContext) async throws -> CodexJSON {
+    func execute(_ name: String, arguments: JSONValue, context: CodexToolContext) async throws -> JSONValue {
         let trace = context.diagnostics.flatMap { store in context.diagnosticContext.map { ComputerUseTrace(store: store, context: $0).child() } }
         let operation: ComputerUseExecutionDiagnostic.Operation = name == "js_reset" ? .reset : .js
         let started = ContinuousClock.now
@@ -208,7 +208,7 @@ actor ComputerUseBridge {
             throw error
         }
     }
-    private func perform(_ name: String, arguments: CodexJSON, context: CodexToolContext, trace: ComputerUseTrace?) async throws -> CodexJSON {
+    private func perform(_ name: String, arguments: JSONValue, context: CodexToolContext, trace: ComputerUseTrace?) async throws -> JSONValue {
         if session == nil, let pending = registered, pending.run.id == context.runID {
             guard pending.policy.enabled else { throw ComputerUseFailure.unavailable }
             try await begin(pending.run, policy: pending.policy, trace: trace)
@@ -221,7 +221,7 @@ actor ComputerUseBridge {
               (name == "js" && Set(fields.keys).isSubset(of: ["code", "timeout_ms"])) || (name == "js_reset" && fields.isEmpty) else { throw ComputerUseFailure.invalidResponse }
         fields["lease"] = .string(lease)
         session?.trace = trace ?? current.trace
-        let response: CodexJSON
+        let response: JSONValue
         do {
             response = try await withTaskCancellationHandler {
                 try await transport.call(name, arguments: .object(fields), diagnosticEnvelope: context.diagnosticEnvelope, trace: trace)
@@ -339,9 +339,9 @@ actor ComputerUseBridge {
             return response["content"].array.first?["text"].string ?? "Connected"
         } catch { try? await probe.close(); throw error }
     }
-    private static func content(_ response: CodexJSON) throws -> CodexJSON {
+    private static func content(_ response: JSONValue) throws -> JSONValue {
         guard case .array(let blocks) = response["content"], blocks.count <= 256 else { throw ComputerUseFailure.invalidResponse }
-        var items: [CodexJSON] = try blocks.map { block in
+        var items: [JSONValue] = try blocks.map { block in
             if block["type"] == .string("text"), let text = block["text"].string {
                 return .object(["type": .string("inputText"), "text": .string(text)])
             }
@@ -355,7 +355,7 @@ actor ComputerUseBridge {
         // Preserve delivery/effect and capture-health distinctions carried by
         // MCP structuredContent; completion alone is not an observed effect.
         if case .object = response["structuredContent"] {
-            let data = try JSONEncoder().encode(CodexJSON.object(["computerUse": response["structuredContent"]]))
+            let data = try JSONEncoder().encode(JSONValue.object(["computerUse": response["structuredContent"]]))
             guard let text = String(data: data, encoding: .utf8) else { throw ComputerUseFailure.invalidResponse }
             items.append(.object(["type": .string("inputText"), "text": .string(text)]))
         }
