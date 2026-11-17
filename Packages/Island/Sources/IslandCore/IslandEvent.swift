@@ -11,6 +11,7 @@ public enum IslandInteraction: Sendable {
     case hoverGraceDeadlineReached(token: UInt64)
     case setupChanged(IslandSetupMode)
     case setupTuckDeadlineReached(token: UInt64)
+    case answerLineDeadlineReached(token: UInt64)
     case compactSelected
     case actionSelected(IslandHostAction)
     case displayChanged(IslandDisplayKind)
@@ -21,6 +22,7 @@ public enum IslandEffect: Equatable, Sendable {
     case hoverExpansion(token: UInt64, after: Duration)
     case hoverCollapse(token: UInt64, after: Duration)
     case setupTuck(token: UInt64, after: Duration)
+    case answerLineExpiry(token: UInt64, after: Duration)
     case hostAction(IslandHostAction)
 }
 public struct IslandTransition: Sendable {
@@ -32,8 +34,11 @@ public struct IslandTiming: Sendable {
     public var hoverDwell: Duration
     public var hoverExitGrace: Duration
     public var setupTuck: Duration
-    public init(attention: Duration = .seconds(2), hoverDwell: Duration = .milliseconds(150), hoverExitGrace: Duration = .milliseconds(220), setupTuck: Duration = .milliseconds(2600)) {
+    /// How long the answer line stays after the response and its speech have ended.
+    public var answerLinger: Duration
+    public init(attention: Duration = .seconds(2), hoverDwell: Duration = .milliseconds(150), hoverExitGrace: Duration = .milliseconds(220), setupTuck: Duration = .milliseconds(2600),
+                answerLinger: Duration = .seconds(4)) {
         self.attention = attention; self.hoverDwell = hoverDwell; self.hoverExitGrace = hoverExitGrace
-        self.setupTuck = setupTuck
+        self.setupTuck = setupTuck; self.answerLinger = answerLinger
     }
 }

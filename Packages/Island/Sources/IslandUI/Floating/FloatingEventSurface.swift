@@ -46,7 +46,8 @@ private final class RequestFloatingPanel: NSPanel {
 struct FloatingEventView: View {
     @ObservedObject var controller: IslandController
     var body: some View {
-        Group {
+        let line = IslandAnswerDrop.line(in: controller.state)
+        VStack(spacing: 0) {
             if controller.state.presentation == .details { IslandDetailCard(controller: controller) }
             else if let cue = controller.state.headerCue {
                 Button { controller.openCompactSurface() } label: {
@@ -69,6 +70,15 @@ struct FloatingEventView: View {
                         .padding(.bottom, setup ? IslandLiveActivityProgress.compactExtension : 0)
                         .contentShape(Rectangle())
                 }.help(activity.title).accessibilityLabel(activity.title)
+            } else if line != nil {
+                Button { controller.openCompactSurface() } label: {
+                    IslandBrandMark(controller.state.snapshot).frame(width: 96, height: 36).contentShape(Rectangle())
+                }.accessibilityLabel("Open conversation")
+            }
+            // A display without a notch carries the same line under its floating mark.
+            if let line {
+                IslandAnswerLineText(line: line).frame(maxWidth: IslandLayout.width - 28)
+                    .padding(.bottom, IslandAnswerDrop.bottomInset)
             }
         }.foregroundStyle(.white).buttonStyle(.plain)
             .background(.black, in: RoundedRectangle(cornerRadius: 18))

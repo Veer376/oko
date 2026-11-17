@@ -79,16 +79,19 @@ final class CompactWingAnimationState: ObservableObject {
 enum CompactWingContent: Equatable {
     case cue(IslandHeaderCue)
     case activity(IslandLiveActivity)
+    /// Nothing else is happening: the eyes stay beside the answer line until it leaves.
+    case line(String)
 
     init?(_ state: IslandViewState) {
         if let cue = state.headerCue { self = .cue(cue) }
         else if let activity = state.liveActivity { self = .activity(activity) }
+        else if let line = state.compactAnswerLine { self = .line(line) }
         else { return nil }
     }
     var shoulderWidth: CGFloat {
         switch self {
         case .cue(let cue): CompactWingMotion.shoulderWidth(for: cue)
-        case .activity: CompactWingMotion.liveWidth
+        case .activity, .line: CompactWingMotion.liveWidth
         }
     }
 }

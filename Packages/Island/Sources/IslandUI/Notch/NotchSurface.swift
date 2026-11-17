@@ -23,7 +23,10 @@ final class NotchSurface {
         // compact. A direct morph keeps the hover target stable on re-entry.
         notch.expandedHeader = { size in AnyView(IslandTopBand(controller: controller, cameraWidth: size.width, height: size.height)) }
         notch.surfaceOverlay = { sideInset in
-            AnyView(IslandSetupShellOverlay(controller: controller, sideInset: sideInset))
+            AnyView(ZStack {
+                IslandSetupShellOverlay(controller: controller, sideInset: sideInset)
+                IslandAnswerDropView(controller: controller)
+            })
         }
         notch.transitionConfiguration.skipIntermediateHides = true
         notch.backingHeightFraction = IslandLayout.backingHeightFraction
@@ -50,12 +53,20 @@ final class NotchSurface {
 
     func update(_ state: IslandViewState) {
         // Rest keeps a physical-notch hover target, without empty black wings.
-        let width = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
-        let bottomInset = state.setupMode == .background ? IslandLiveActivityProgress.compactExtension : 0
-        if notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
-        if notch.compactContentWidth != width {
+        let base = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
+        let line = IslandAnswerDrop.line(in: state)
+        // The shell widens only as far as the line needs, and opens one band for it.
+        let notchWidth = notch.notchSize.width > 0 ? notch.notchSize.width : 185
+        let width = line.map { IslandAnswerDrop.shoulderWidth(for: $0, notchWidth: notchWidth, base: base) } ?? base
+        let setupInset = state.setupMode == .background ? IslandLiveActivityProgress.compactExtension : 0
+        let bottomInset = line == nil ? setupInset : IslandAnswerDrop.height
+        // The setup line keeps its unanimated inset. The drop opens and closes with the shell.
+        let dropMoves = (notch.compactBottomInset == IslandAnswerDrop.height) != (bottomInset == IslandAnswerDrop.height)
+        if !dropMoves, notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
+        if notch.compactBottomInset != bottomInset || notch.compactContentWidth != width {
             withAnimation(CompactWingMotion.shape(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
-                notch.compactContentWidth = width
+                if notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
+                if notch.compactContentWidth != width { notch.compactContentWidth = width }
             }
         }
         wingMotion.update(from: state, deferInitialReveal: notch.windowController == nil)
@@ -78,13 +89,14 @@ final class NotchSurface {
 enum CompactWingMotion {
     static let liveWidth: CGFloat = 24
     static let cueInset: CGFloat = 4
+    static let maximumShoulderWidth: CGFloat = 148
     static func shoulderWidth(for cue: IslandHeaderCue?) -> CGFloat {
         guard let cue else { return 84 }
         let title = (cue.title as NSString).size(withAttributes: [
             .font: SignatureTypography.native(size: 12, weight: .medium)
         ]).width
         // Both shoulders use the same width; context does not widen the burst.
-        return min(148, max(84, ceil(title + IslandCueTrailing.spacing + IslandCueTrailing.iconWidth + cueInset)))
+        return min(maximumShoulderWidth, max(84, ceil(title + IslandCueTrailing.spacing + IslandCueTrailing.iconWidth + cueInset)))
     }
 
     static func shape(reduceMotion: Bool, opening: Bool = false) -> Animation? {
@@ -148,7 +160,7 @@ struct CompactTrailingWing: View {
                                        active: motion.expanded && controller.state.presentation != .details,
                                        gradientEnabled: controller.gradientAudioBars)
                     .frame(width: CompactWingMotion.liveWidth, height: 20)
-            case nil: EmptyView()
+            case .line, nil: EmptyView()
             }
         }
         // Live glyphs reveal through the shell's width clip. Applying another
@@ -161,7 +173,7 @@ struct CompactTrailingWing: View {
         .clipped().contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(motion.title).accessibilityValue(motion.detail)
-        .accessibilityHidden(!motion.expanded)
+        .accessibilityHidden(!motion.expanded || (motion.cue == nil && motion.activity == nil))
         .accessibilityHint(motion.activity?.kind == .voiceSetup ? "Open voice setup" : "Open conversation")
         .accessibilityAddTraits(.isButton)
         .onTapGesture { controller.openCompactSurface() }

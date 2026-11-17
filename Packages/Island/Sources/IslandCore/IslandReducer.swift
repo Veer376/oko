@@ -28,6 +28,28 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             }
         }
     }
+    /// The line lasts through the response and its speech, then for a short linger.
+    /// A new recording, a request, Stop or a failure takes the shell back at once.
+    func updateAnswerLine() {
+        let snapshot = state.snapshot
+        let settled = !snapshot.phase.isActive
+        // Replaying an old answer aloud is not a new answer.
+        if snapshot.phase == .connecting || snapshot.phase == .working { state.answerLineArmed = true }
+        let withheld = snapshot.isVoiceDraft || snapshot.requestPrompt != nil ||
+            [.awaitingInput, .waiting, .stopping, .interrupted, .failed].contains(snapshot.phase)
+        guard state.answerLineArmed, !state.answerLineSpent, !withheld, !snapshot.answerLine.isEmpty else {
+            state.answerLine = nil; state.answerLineToken = nil
+            // An interaction that ends with nothing to show does not show it later.
+            if settled, state.answerLineArmed { state.answerLineSpent = true }
+            return
+        }
+        state.answerLine = snapshot.answerLine
+        if !settled { state.answerLineToken = nil }
+        else if state.answerLineToken == nil {
+            let id = token(); state.answerLineToken = id
+            effects.append(.answerLineExpiry(token: id, after: timing.answerLinger))
+        }
+    }
     switch input {
     case .agent(.snapshotChanged(let snapshot)):
         guard snapshot.revision > state.snapshot.revision else { break }
@@ -35,8 +57,11 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             state.attention = nil; state.attentionToken = nil; state.queuedNotifications.removeAll()
             state.seenNotificationIDs.removeAll()
             if state.presentation != .details { state.presentation = .compact }
+            state.answerLine = nil; state.answerLineToken = nil
+            state.answerLineArmed = false; state.answerLineSpent = false
         }
         state.snapshot = snapshot
+        updateAnswerLine()
         // A prompt owns its amber cue. A resolved or superseded prompt cannot
         // keep asking over its receipt or reappear from the notification queue.
         state.queuedNotifications.removeAll { $0.requestID != nil && $0.requestID != snapshot.requestPrompt?.id }
@@ -98,6 +123,10 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             // The pointer owns an open surface. A background timer may tuck
             // it only after the person leaves, using the usual exit grace.
             if !state.hovered, state.exitToken == nil { state.presentation = state.defaultPresentation }
+        case .answerLineDeadlineReached(let id):
+            guard state.answerLineToken == id else { break }
+            state.answerLineToken = nil; state.answerLine = nil; state.answerLineSpent = true
+            if state.presentation == .compact { state.presentation = state.defaultPresentation }
         case .compactSelected:
             if state.setupMode != .none {
                 state.presentation = .details

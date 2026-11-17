@@ -118,6 +118,9 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
     public let requestReceipt: IslandMessage?
     public let conversationID: String
     public let messages: [IslandMessage]
+    /// The answer's own first line, or empty. The host leaves it empty while the
+    /// conversation panel is open or the line can still change.
+    public let answerLine: String
 
     public init(id: String = "idle", revision: UInt64 = 0, phase: AgentActivityPhase = .idle,
                 title: String = "Ready", detail: String = "", responsePreview: String = "",
@@ -128,7 +131,8 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
                 greeting: String = "Hi, how can I help you?", speechFailure: String? = nil, speechNote: String? = nil, inputStatus: String? = nil,
                 requestPrompt: IslandInteractionRequest? = nil, requestID: String? = nil,
                 response: IslandResponse? = nil, playbackActive: Bool? = nil, elapsed: TimeInterval = 0,
-                conversationID: String? = nil, messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil) {
+                conversationID: String? = nil, messages: [IslandMessage] = [], requestReceipt: IslandMessage? = nil,
+                answerLine: String = "") {
         self.id = id; self.revision = revision; self.phase = phase
         self.title = String(title.prefix(100)); self.detail = String(detail.prefix(240))
         self.responsePreview = String(responsePreview.prefix(240))
@@ -148,6 +152,7 @@ public struct IslandActivitySnapshot: Equatable, Sendable {
         self.requestReceipt = requestReceipt
         self.conversationID = conversationID ?? id
         self.messages = messages
+        self.answerLine = String(answerLine.prefix(IslandAnswerLine.maximumLength))
     }
 
     /// Internal finalization retains the draft presentation but has no visible
@@ -281,14 +286,24 @@ public struct IslandViewState: Equatable, Sendable {
     public var exitToken: UInt64?
     public var setupMode: IslandSetupMode = .none
     public var setupToken: UInt64?
+    /// The answer line now shown under the compact notch. The reducer owns its lifetime.
+    public var answerLine: String?
+    public var answerLineToken: UInt64?
+    // Only an interaction seen at work may show a line, and only once.
+    var answerLineArmed = false
+    var answerLineSpent = false
     public init(displayKind: IslandDisplayKind) {
         self.displayKind = displayKind
         self.presentation = displayKind == .physicalNotch ? .compact : .hidden
     }
     public var defaultPresentation: IslandPresentation {
         if setupMode == .required || (setupMode == .background && setupToken != nil) { return .details }
-        return setupMode == .background || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil ? .compact : .hidden
+        return setupMode == .background || displayKind == .physicalNotch || headerCue != nil || liveActivity != nil
+            || compactAnswerLine != nil ? .compact : .hidden
     }
+
+    /// The line a compact surface draws. Setup owns the shell while it runs.
+    public var compactAnswerLine: String? { setupMode == .none ? answerLine : nil }
 
     /// A notification temporarily occupies the header. Its expiry never owns
     /// the lifetime of capture, playback, work or unresolved host requests.
