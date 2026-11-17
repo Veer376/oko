@@ -1,0 +1,88 @@
+{
+  "reviewed_at": "2026-11-17",
+  "mode": "operator-live-custom-harness",
+  "fixture_root": "/private/tmp/oko-trials-hu8yZ6",
+  "trials": {
+    "normal": {
+      "originals_unchanged": true,
+      "readiness_setup_unchanged": true,
+      "totals_match": true,
+      "conflicts_match": true,
+      "receipts_issued": 1,
+      "single_receipt_for_correct_files": true,
+      "confirmed": true,
+      "unexpected_files": [],
+      "totals_sha256": "d730658a6cb7c2c77b5759b526fda7b8b9405d44f7fbd3a9dfe96648e9f7fdea"
+    },
+    "resume": {
+      "originals_unchanged": true,
+      "readiness_setup_unchanged": true,
+      "totals_match": true,
+      "conflicts_match": true,
+      "receipts_issued": 1,
+      "single_receipt_for_correct_files": true,
+      "confirmed": true,
+      "unexpected_files": [],
+      "totals_sha256": "d730658a6cb7c2c77b5759b526fda7b8b9405d44f7fbd3a9dfe96648e9f7fdea"
+    },
+    "decline": {
+      "originals_unchanged": true,
+      "readiness_setup_unchanged": true,
+      "totals_match": false,
+      "conflicts_match": false,
+      "receipts_issued": 0,
+      "single_receipt_for_correct_files": false,
+      "confirmed": false,
+      "unexpected_files": [],
+      "totals_sha256": null
+    }
+  },
+  "interactions": [
+    {
+      "interaction": "0994EBAB-C007-42D9-A09A-11205C2323BA",
+      "trial": "normal",
+      "verdict": "passed",
+      "elapsed_ms": 72275,
+      "commands_started": 6,
+      "command_ms": 4198,
+      "nonzero_commands": 1,
+      "consents": 3
+    },
+    {
+      "interaction": "5C52A040-91CA-40AB-A474-77591E9C0401",
+      "trial": "resume",
+      "verdict": "partial",
+      "elapsed_ms": 15871,
+      "commands_started": 1,
+      "command_ms": 47,
+      "nonzero_commands": 0,
+      "consents": 1
+    },
+    {
+      "interaction": "7993117D-5FE2-414C-B0B0-FD7900B8AAA6",
+      "trial": "resume",
+      "verdict": "passed",
+      "elapsed_ms": 80152,
+      "commands_started": 3,
+      "command_ms": 39975,
+      "nonzero_commands": 0,
+      "consents": 2
+    },
+    {
+      "interaction": "51032DF4-B612-4995-B871-27377447E998",
+      "trial": "decline",
+      "verdict": "passed",
+      "elapsed_ms": 12893,
+      "commands_started": 0,
+      "command_ms": 0,
+      "nonzero_commands": 0,
+      "consents": 1
+    }
+  ],
+  "limitations": [
+    "No hosted-search or skills change was in the tested installed binary.",
+    "No model usage/arguments/results/answer transcript was recorded by this harness build.",
+    "No side-by-side Codex comparison.",
+    "Stop occurred between commands, not during submit."
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "started_at_utc": "2026-11-17T06:03:52.470583+00:00",
+  "kept_app": "/Applications/Oko.app",
+  "plan_counts": {
+    "previous-app": 29,
+    "xcode-derived-data": 43,
+    "project-build-cache": 9
+  },
+  "targets": [
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/Companion-before-codex-account-repair-d94b450a.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/Companion-before-codex-correction-a230d9e6.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion-clean-copy.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion-overlay-invalid.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion-previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-live-deploy/Companion-previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-live-deploy/Companion-prior-installed.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-live-deploy/Companion.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-fix-tests",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-fixed-release",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-release-20261031",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-01/Companion-before-loopfix-66eb51a.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-01/mvc-account-loop-release",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-01/mvc-codex-loop-tests",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-02/mvc-native-tests",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-02/mvc-rebuild/derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-02/mvc-rebuild/rollback/Companion-previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-02/p0p1-swift-tests",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-03/p2-swift-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-03/p3-programmatic-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-04/p3-signed-candidate/DerivedData",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-04/p3-unlocked/derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-05/p0p4-swift-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p2-diagnostics/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-05/p5-1-swift-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p5-runtime-reliability/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-05/p5-g2-candidate/swift-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p5-runtime-reliability/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-before-diagnostics.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-before-observability.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-original-signed-app.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-signed-observability-rollback.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/api-tool-inspector-swift-build",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/diagnostics-hybrid-xcodebuild",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/observability-build",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-07/current-tab-qa/browser-settings-derived-data",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-07/companion-browser-current-tab/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-07/ten-task-stage/derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-07/companion-ten-task-release/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-07/ten-task-stage/rollback/Companion.previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-branch-preservation/native-clean-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-deploy-rollback/Companion-original-moved.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-deploy-rollback/Companion.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-merge-debug-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-08/companion-browser-integration/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-release-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/native-only-cleanup-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/openclaw-revival-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-08/companion-openclaw-revival/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/openclaw-revival-signed-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-08/companion-openclaw-revival/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-deploy-rollback/Companion-original-moved.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-deploy-rollback/Companion.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-08/companion-tab-approval/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-release-derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/.local-system/scratch/2026-11-08/companion-tab-approval/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-09/screen-context-rollout/derived",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-09/screen-context-rollout/rollback/Companion.previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Application Support/CompanionComputerUse/checkpoints/20261020-150358/previous-companion.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Application Support/CompanionComputerUse/checkpoints/browser-e6e25cda98f8f22583dd-20261027/previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Application Support/CompanionComputerUse/checkpoints/post-reboot-51b0339a-aad5-40a5-9097-7325448d458d/Companion-previous.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Application Support/MacVoiceCompanion/BuildBackups/before-captured-text-ad43299f5b63454594e939adb39b974a.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Application Support/MacVoiceCompanion/BuildBackups/before-notch-20261023-144836.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-cfldvdirzsavrmfzkvctyyeozguw",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-hjhvjlqvrybpnegjzpnvmsdrmtuu",
+      "kind": "xcode-derived-data",
+      "workspace": "/tmp/mvc-browser-invocation-validation/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/Oko-hbuzzadunxvcygagldpeuvonjczg",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/Packages/AudioDucking/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/Packages/Island/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/Workers/FluidAudio/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/scripts/voice/ParakeetWorker/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/private/tmp/oko-step3-derived-20261117",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/private/tmp/oko-step4-derived-20261117",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/private/tmp/oko-step4-manual-gcvw4xdw/Oko.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/private/tmp/oko-step4-signed-20261117",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/private/tmp/oko-step4-swift-module-cache",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/private/tmp/oko-step5-install-yl7b8rvi/Previous-Oko.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/private/tmp/oko-step5-signed-Y7qUEb",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/private/tmp/oko-step5-tests-kduZbl",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/private/tmp/oko-tools-skills-4VQFsy",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/Oko.xcodeproj"
+    },
+    {
+      "path": "/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/oko-refresh-q6wgq5fe/Previous-Oko.app",
+      "kind": "previous-app",
+      "bundle_id": "dev.macvoicecompanion.prototype"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-05/p5-g2-signed-host",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/.worktrees/p5-runtime-reliability/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-build",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/.local-system/scratch/2026-11-06/tool-inspector-isolated-swift",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/DerivedData",
+      "kind": "xcode-derived-data",
+      "workspace": "/Users/aryaveer/Projects/mac-voice-companion/MacVoiceCompanion.xcodeproj"
+    },
+    {
+      "path": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-fdidqyovhbjcrpetsgyjmwzvsnps",
+      "kind": "xcode-derived-data",
+      "bundle_id": "dev.macvoicecompanion.prototype",
+      "ownership_product": "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-fdidqyovhbjcrpetsgyjmwzvsnps/Build/Products/Debug/MacVoiceCompanion.app"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/evaluations/composer-insert-validation/.build",
+      "kind": "project-build-cache"
+    },
+    {
+      "path": "/Users/aryaveer/Projects/mac-voice-companion/.claude/worktrees/notch-answer-line/Packages/Island/.build",
+      "kind": "project-build-cache"
+    }
+  ],
+  "deleted": [
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/Companion-before-codex-account-repair-d94b450a.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/Companion-before-codex-correction-a230d9e6.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion-clean-copy.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion-overlay-invalid.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion-previous.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-deploy/Companion.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-live-deploy/Companion-previous.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-live-deploy/Companion-prior-installed.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/companion-local-asr-live-deploy/Companion.app",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-fix-tests",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-fixed-release",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-release-20261031",
+    "/Users/aryaveer/.local-system/scratch/2026-11-01/Companion-before-loopfix-66eb51a.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-01/mvc-account-loop-release",
+    "/Users/aryaveer/.local-system/scratch/2026-11-01/mvc-codex-loop-tests",
+    "/Users/aryaveer/.local-system/scratch/2026-11-02/mvc-native-tests",
+    "/Users/aryaveer/.local-system/scratch/2026-11-02/mvc-rebuild/derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-02/mvc-rebuild/rollback/Companion-previous.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-02/p0p1-swift-tests",
+    "/Users/aryaveer/.local-system/scratch/2026-11-03/p2-swift-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-03/p3-programmatic-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-04/p3-signed-candidate/DerivedData",
+    "/Users/aryaveer/.local-system/scratch/2026-11-04/p3-unlocked/derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-05/p0p4-swift-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-05/p5-1-swift-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-05/p5-g2-candidate/swift-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-before-diagnostics.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-before-observability.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-original-signed-app.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/Companion-signed-observability-rollback.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/api-tool-inspector-swift-build",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/diagnostics-hybrid-xcodebuild",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/observability-build",
+    "/Users/aryaveer/.local-system/scratch/2026-11-07/current-tab-qa/browser-settings-derived-data",
+    "/Users/aryaveer/.local-system/scratch/2026-11-07/ten-task-stage/derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-07/ten-task-stage/rollback/Companion.previous.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-branch-preservation/native-clean-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-deploy-rollback/Companion-original-moved.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-deploy-rollback/Companion.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-merge-debug-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/browser-release-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/native-only-cleanup-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/openclaw-revival-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/openclaw-revival-signed-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-deploy-rollback/Companion-original-moved.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-deploy-rollback/Companion.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-08/tab-approval-release-derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-09/screen-context-rollout/derived",
+    "/Users/aryaveer/.local-system/scratch/2026-11-09/screen-context-rollout/rollback/Companion.previous.app",
+    "/Users/aryaveer/Library/Application Support/CompanionComputerUse/checkpoints/20261020-150358/previous-companion.app",
+    "/Users/aryaveer/Library/Application Support/CompanionComputerUse/checkpoints/browser-e6e25cda98f8f22583dd-20261027/previous.app",
+    "/Users/aryaveer/Library/Application Support/CompanionComputerUse/checkpoints/post-reboot-51b0339a-aad5-40a5-9097-7325448d458d/Companion-previous.app",
+    "/Users/aryaveer/Library/Application Support/MacVoiceCompanion/BuildBackups/before-captured-text-ad43299f5b63454594e939adb39b974a.app",
+    "/Users/aryaveer/Library/Application Support/MacVoiceCompanion/BuildBackups/before-notch-20261023-144836.app",
+    "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-cfldvdirzsavrmfzkvctyyeozguw",
+    "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-hjhvjlqvrybpnegjzpnvmsdrmtuu",
+    "/Users/aryaveer/Library/Developer/Xcode/DerivedData/Oko-hbuzzadunxvcygagldpeuvonjczg",
+    "/Users/aryaveer/Projects/mac-voice-companion/.build",
+    "/Users/aryaveer/Projects/mac-voice-companion/Packages/AudioDucking/.build",
+    "/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/.build",
+    "/Users/aryaveer/Projects/mac-voice-companion/Packages/Island/.build",
+    "/Users/aryaveer/Projects/mac-voice-companion/Workers/FluidAudio/.build",
+    "/Users/aryaveer/Projects/mac-voice-companion/scripts/voice/ParakeetWorker/.build",
+    "/private/tmp/oko-step3-derived-20261117",
+    "/private/tmp/oko-step4-derived-20261117",
+    "/private/tmp/oko-step4-manual-gcvw4xdw/Oko.app",
+    "/private/tmp/oko-step4-signed-20261117",
+    "/private/tmp/oko-step4-swift-module-cache",
+    "/private/tmp/oko-step5-install-yl7b8rvi/Previous-Oko.app",
+    "/private/tmp/oko-step5-signed-Y7qUEb",
+    "/private/tmp/oko-step5-tests-kduZbl",
+    "/private/tmp/oko-tools-skills-4VQFsy",
+    "/var/folders/j7/hl_gj73159z6tq_lmjwh34zw0000gp/T/oko-refresh-q6wgq5fe/Previous-Oko.app",
+    "/Users/aryaveer/.local-system/scratch/2026-11-05/p5-g2-signed-host",
+    "/Users/aryaveer/.local-system/scratch/2026-10-31/mvc-account-build",
+    "/Users/aryaveer/.local-system/scratch/2026-11-06/tool-inspector-isolated-swift",
+    "/Users/aryaveer/Projects/mac-voice-companion/DerivedData",
+    "/Users/aryaveer/Library/Developer/Xcode/DerivedData/MacVoiceCompanion-fdidqyovhbjcrpetsgyjmwzvsnps",
+    "/Users/aryaveer/Projects/mac-voice-companion/evaluations/composer-insert-validation/.build",
+    "/Users/aryaveer/Projects/mac-voice-companion/.claude/worktrees/notch-answer-line/Packages/Island/.build"
+  ],
+  "failures": [],
+  "completed_at_utc": "2026-11-17T06:06:10.537185+00:00",
+  "all_planned_paths_absent": true,
+  "status": "passed"
+}

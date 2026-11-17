@@ -1,0 +1,129 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -project Oko.xcodeproj -scheme Oko -configuration Debug -destination platform=macOS,arch=arm64 -derivedDataPath /private/tmp/oko-tools-skills-4VQFsy CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=A4E19BD6E7341A26796B8153033ADD5AC82E5DB6
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = A4E19BD6E7341A26796B8153033ADD5AC82E5DB6
+    CODE_SIGNING_ALLOWED = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Island: /Users/aryaveer/Projects/mac-voice-companion/Packages/Island
+  cmark-gfm: https://github.com/swiftlang/swift-cmark @ 0.9.0
+  SwiftMath: https://github.com/mgriebling/SwiftMath @ 1.7.3
+  NetworkImage: https://github.com/gonzalezreal/NetworkImage @ 6.0.1
+  AudioDucking: /Users/aryaveer/Projects/mac-voice-companion/Packages/AudioDucking
+  swift-markdown-ui: https://github.com/gonzalezreal/swift-markdown-ui @ 2.4.1
+  DynamicNotchKit: /Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit @ local
+
+note: Using codesigning identity override: A4E19BD6E7341A26796B8153033ADD5AC82E5DB6
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (22 targets)
+    Target 'Oko' in project 'Oko'
+        ➜ Explicit dependency on target 'AudioDucking-product' in project 'AudioDucking'
+        ➜ Explicit dependency on target 'IslandUI-product' in project 'Island'
+        ➜ Explicit dependency on target 'IslandCore-product' in project 'Island'
+        ➜ Explicit dependency on target 'MarkdownUI-product' in project 'swift-markdown-ui'
+        ➜ Explicit dependency on target 'cmark-gfm-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm-extensions-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'SwiftMath-product' in project 'SwiftMath'
+    Target 'SwiftMath-product' in project 'SwiftMath'
+        ➜ Explicit dependency on target 'SwiftMath' in project 'SwiftMath'
+        ➜ Explicit dependency on target 'SwiftMath_SwiftMath' in project 'SwiftMath'
+    Target 'SwiftMath' in project 'SwiftMath'
+        ➜ Explicit dependency on target 'SwiftMath_SwiftMath' in project 'SwiftMath'
+    Target 'SwiftMath_SwiftMath' in project 'SwiftMath' (no dependencies)
+    Target 'MarkdownUI-product' in project 'swift-markdown-ui'
+        ➜ Explicit dependency on target 'MarkdownUI' in project 'swift-markdown-ui'
+        ➜ Explicit dependency on target 'cmark-gfm-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm-extensions-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'NetworkImage-product' in project 'NetworkImage'
+    Target 'MarkdownUI' in project 'swift-markdown-ui'
+        ➜ Explicit dependency on target 'cmark-gfm-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm-extensions-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'NetworkImage-product' in project 'NetworkImage'
+    Target 'NetworkImage-product' in project 'NetworkImage'
+        ➜ Explicit dependency on target 'NetworkImage' in project 'NetworkImage'
+    Target 'NetworkImage' in project 'NetworkImage' (no dependencies)
+    Target 'cmark-gfm-extensions-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm-extensions' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm' in project 'cmark-gfm'
+    Target 'cmark-gfm-extensions' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm' in project 'cmark-gfm'
+    Target 'cmark-gfm-product' in project 'cmark-gfm'
+        ➜ Explicit dependency on target 'cmark-gfm' in project 'cmark-gfm'
+    Target 'cmark-gfm' in project 'cmark-gfm' (no dependencies)
+    Target 'IslandCore-product' in project 'Island'
+        ➜ Explicit dependency on target 'IslandCore' in project 'Island'
+    Target 'IslandUI-product' in project 'Island'
+        ➜ Explicit dependency on target 'IslandUI' in project 'Island'
+        ➜ Explicit dependency on target 'Island_IslandUI' in project 'Island'
+        ➜ Explicit dependency on target 'IslandCore' in project 'Island'
+        ➜ Explicit dependency on target 'DynamicNotchKit-product' in project 'DynamicNotchKit'
+    Target 'IslandUI' in project 'Island'
+        ➜ Explicit dependency on target 'Island_IslandUI' in project 'Island'
+        ➜ Explicit dependency on target 'IslandCore' in project 'Island'
+        ➜ Explicit dependency on target 'DynamicNotchKit-product' in project 'DynamicNotchKit'
+    Target 'DynamicNotchKit-product' in project 'DynamicNotchKit'
+        ➜ Explicit dependency on target 'DynamicNotchKit' in project 'DynamicNotchKit'
+    Target 'DynamicNotchKit' in project 'DynamicNotchKit' (no dependencies)
+    Target 'IslandCore' in project 'Island' (no dependencies)
+    Target 'Island_IslandUI' in project 'Island' (no dependencies)
+    Target 'AudioDucking-product' in project 'AudioDucking'
+        ➜ Explicit dependency on target 'AudioDucking' in project 'AudioDucking'
+        ➜ Explicit dependency on target 'DuckingDSP' in project 'AudioDucking'
+    Target 'AudioDucking' in project 'AudioDucking'
+        ➜ Explicit dependency on target 'DuckingDSP' in project 'AudioDucking'
+    Target 'DuckingDSP' in project 'AudioDucking' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -x objective-c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ReadFileContents /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/share/docc/features.json
+
+Build description signature: b61efd0ec929c473795b95eeb17122e2
+Build description path: /tmp/oko-tools-skills-4VQFsy/Build/Intermediates.noindex/XCBuildData/b61efd0ec929c473795b95eeb17122e2.xcbuilddata
+/Users/aryaveer/Projects/mac-voice-companion/Packages/Island/Package.swift: error: Signing for "Island_IslandUI" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'Island_IslandUI' from project 'Island')
+/tmp/oko-tools-skills-4VQFsy/SourcePackages/checkouts/SwiftMath/Package.swift: error: Signing for "SwiftMath" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'SwiftMath' from project 'SwiftMath')
+/Users/aryaveer/Projects/mac-voice-companion/Packages/Island/Package.swift: error: Signing for "IslandCore" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'IslandCore' from project 'Island')
+/tmp/oko-tools-skills-4VQFsy/SourcePackages/checkouts/swift-cmark/Package.swift: error: Signing for "cmark-gfm-extensions" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'cmark-gfm-extensions' from project 'cmark-gfm')
+/tmp/oko-tools-skills-4VQFsy/SourcePackages/checkouts/swift-cmark/Package.swift: error: Signing for "cmark-gfm" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'cmark-gfm' from project 'cmark-gfm')
+/tmp/oko-tools-skills-4VQFsy/SourcePackages/checkouts/SwiftMath/Package.swift: error: Signing for "SwiftMath_SwiftMath" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'SwiftMath_SwiftMath' from project 'SwiftMath')
+/Users/aryaveer/Projects/mac-voice-companion/Packages/AudioDucking/Package.swift: error: Signing for "DuckingDSP" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'DuckingDSP' from project 'AudioDucking')
+/tmp/oko-tools-skills-4VQFsy/SourcePackages/checkouts/NetworkImage/Package@swift-6.0.swift: error: Signing for "NetworkImage" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'NetworkImage' from project 'NetworkImage')
+/Users/aryaveer/Projects/mac-voice-companion/Packages/DynamicNotchKit/Package.swift: error: Signing for "DynamicNotchKit" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'DynamicNotchKit' from project 'DynamicNotchKit')
+/Users/aryaveer/Projects/mac-voice-companion/Packages/Island/Package.swift: error: Signing for "IslandUI" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'IslandUI' from project 'Island')
+/Users/aryaveer/Projects/mac-voice-companion/Packages/AudioDucking/Package.swift: error: Signing for "AudioDucking" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'AudioDucking' from project 'AudioDucking')
+note: Run script build phase 'Embed native voice workers' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Oko' from project 'Oko')
+/tmp/oko-tools-skills-4VQFsy/SourcePackages/checkouts/swift-markdown-ui/Package.swift: error: Signing for "MarkdownUI" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'MarkdownUI' from project 'swift-markdown-ui')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	Building project Oko with scheme Oko and configuration Debug
+(1 failure)

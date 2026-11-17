@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-17",
+  "branch": "codex/custom-harness",
+  "status": "passed",
+  "committed": true,
+  "installed_app_updated": true,
+  "scope": [
+    "harness tool ownership",
+    "hosted web_search and native presentation",
+    "URL citation display",
+    "local skill catalog and attachment",
+    "implicit skill loading through exec_command",
+    "display-only command titles"
+  ],
+  "excluded": [
+    "mid-turn steering",
+    "image generation",
+    "plugin discovery",
+    "permission expansion"
+  ],
+  "validation": {
+    "derived_data": "/private/tmp/oko-tools-skills-4VQFsy",
+    "focused": {
+      "executed": 96,
+      "passed": 95,
+      "skipped": 1,
+      "failed": 0,
+      "log": "app-refresh/focused.log"
+    },
+    "integration": {
+      "command": "COMPANION_TEST_DERIVED_DATA=/private/tmp/oko-tools-skills-4VQFsy scripts/test-integration.sh automated",
+      "swift": {
+        "executed": 816,
+        "passed": 803,
+        "skipped": 13,
+        "failed": 0
+      },
+      "python": {
+        "executed": 63,
+        "passed": 63,
+        "failed": 0
+      },
+      "log": "app-refresh/integration.log"
+    },
+    "live": {
+      "answer": "OpenAI’s official Responses API web search documentation explains how to enable web search with the `web_search` tool. ([developers.openai.com](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses&utm_source=openai))",
+      "display": "OpenAI’s official Responses API web search documentation explains how to enable web search with the `web_search` tool. ([developers.openai.com](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses&utm_source=openai)) [1](<https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses&utm_source=openai>)",
+      "endpoint": "https://api.openai.com/v1/responses",
+      "mode": "live-openai-responses-web-search",
+      "model": "gpt-6-luna",
+      "search_statuses": [
+        "completed",
+        "completed"
+      ],
+      "searches": 2,
+      "status": "passed",
+      "test_duration_seconds": 12.964,
+      "authorization_owner": "Oko ChatGPTAuthorization",
+      "prior_chat_or_attachments": false,
+      "user_skill_catalog_included": false,
+      "codex_credentials_used": false,
+      "local_model_used": false,
+      "command": "python3 scripts/test-harness-commands.py --live --suite web-search --derived-data /private/tmp/oko-tools-skills-4VQFsy --output evaluations/harness-tools-2026-11-17/live-acceptance",
+      "evidence": "live-acceptance/results.json"
+    }
+  },
+  "operator_trials": "../harness-command-recovery-2026-11-17/results.json",
+  "limitations": [
+    "Signed app installation and healthy launch verified; interactive UI, citation-click and physical voice acceptance remain with the operator.",
+    "Live search eligibility confirmed only for this account and selected model at run time.",
+    "Live skill-selection behavior not tested; deterministic fixtures use real shell reads.",
+    "Skill metadata supports a documented subset of YAML, no plugins or descendant symlinks.",
+    "Attached resource folders do not become workspace skill roots.",
+    "No model token, cache-rate or inference-only latency measurement.",
+    "Operator Stop landed between commands; live Stop during submission remains untested."
+  ],
+  "installation_evidence": "app-refresh/installation.json",
+  "cleanup_evidence": "app-refresh/cleanup.json",
+  "command_title_follow_up": {
+    "date": "2026-11-17",
+    "status": "passed",
+    "tool_argument": "title",
+    "fallback": "working-folder basename and terminal status",
+    "same_tool_icon": true,
+    "execution_or_permission_semantics_changed": false,
+    "focused": {
+      "executed": 68,
+      "passed": 68,
+      "skipped": 0,
+      "failed": 0,
+      "log": "command-labels/focused-final.log"
+    },
+    "integration": {
+      "swift": {
+        "executed": 817,
+        "passed": 804,
+        "skipped": 13,
+        "failed": 0
+      },
+      "python": {
+        "executed": 63,
+        "passed": 63,
+        "failed": 0
+      },
+      "log": "command-labels/integration.log"
+    },
+    "signed_build": "command-labels/build-signed.log",
+    "installation_status": "installed-and-relaunched",
+    "steering": "deferred; limitation documented in docs/HARNESS_PLAN.md",
+    "live_title_generation_tested": false,
+    "installation_evidence": "command-labels/installation.json",
+    "results": "command-labels/results.json"
+  }
+}

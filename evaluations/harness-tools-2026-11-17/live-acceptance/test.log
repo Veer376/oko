@@ -1,0 +1,39 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /private/tmp/oko-tools-skills-4VQFsy/Build/Products/tmppqp8l460.xctestrun -destination platform=macOS,arch=arm64 -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 660 -maximum-test-execution-time-allowance 660 "-only-testing:OkoTests/HarnessWebSearchTests/testLiveHostedSearchAndCitations"
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00008142-000569A42E2BC01C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00008142-000569A42E2BC01C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00008142-000569A42E2BC01C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00008142-000569A42E2BC01C, name:My Mac }
+2026-11-17 11:14:40.846671+0530 Oko[1671:586310] [Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.846830+0530 Oko[1671:586310] [Application] Error registering app with intents framework: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.847002+0530 Oko[1671:586309] [Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.847013+0530 Oko[1671:586309] [Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.847328+0530 Oko[1671:586310] [Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.847340+0530 Oko[1671:586310] [Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.847609+0530 Oko[1671:586309] [Connection] Will NOT re-try to establish the connection
+2026-11-17 11:14:40.847630+0530 Oko[1671:586308] [Connection] Unable to get synchronousRemoteObjectProxy, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+2026-11-17 11:14:40.847642+0530 Oko[1671:586308] [Connection] Unable to re-register with Process Instance Registry, error: Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.linkd.autoShortcut" UserInfo={NSDebugDescription=connection to service named com.apple.linkd.autoShortcut}
+Test Suite 'Selected tests' started at 2026-11-17 11:14:40.939.
+Test Suite 'OkoTests.xctest' started at 2026-11-17 11:14:40.939.
+Test Suite 'HarnessWebSearchTests' started at 2026-11-17 11:14:40.939.
+Test Case '-[OkoTests.HarnessWebSearchTests testLiveHostedSearchAndCitations]' started.
+2026-11-17 11:14:40.956777+0530 Oko[1671:586300] [WarnOnce] It's not legal to call -layoutSubtreeIfNeeded on a view which is already being laid out.  If you are implementing the view's -layout method, you can call -[super layout] instead.  Break on void _NSDetectedLayoutRecursion(void) to debug.  This will be logged only once.  This may break in the future.
+Test Case '-[OkoTests.HarnessWebSearchTests testLiveHostedSearchAndCitations]' passed (12.964 seconds).
+Test Suite 'HarnessWebSearchTests' passed at 2026-11-17 11:14:53.904.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.964 (12.965) seconds
+Test Suite 'OkoTests.xctest' passed at 2026-11-17 11:14:53.905.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.964 (12.966) seconds
+Test Suite 'Selected tests' passed at 2026-11-17 11:14:53.905.
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.964 (12.966) seconds
+2026-11-17 11:14:54.208 xcodebuild[1658:586216] [MT] IDETestOperationsObserverDebug: 13.642 elapsed -- Testing started completed.
+2026-11-17 11:14:54.208 xcodebuild[1658:586216] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-17 11:14:54.208 xcodebuild[1658:586216] [MT] IDETestOperationsObserverDebug: 13.642 sec, +13.642 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/aryaveer/Library/Developer/Xcode/DerivedData/Oko-gbwpxagnceygtzbeoorwifjizgjh/Logs/Test/Test-Oko-2026.11.17_11-14-40-+0530.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

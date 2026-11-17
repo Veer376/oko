@@ -1,0 +1,13 @@
+{
+  "answer" : "OpenAI’s official Responses API web search documentation explains how to enable web search with the `web_search` tool. ([developers.openai.com](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses&utm_source=openai))",
+  "display" : "OpenAI’s official Responses API web search documentation explains how to enable web search with the `web_search` tool. ([developers.openai.com](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses&utm_source=openai)) [1](<https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses&utm_source=openai>)",
+  "endpoint" : "https://api.openai.com/v1/responses",
+  "mode" : "live-openai-responses-web-search",
+  "model" : "gpt-6-luna",
+  "search_statuses" : [
+    "completed",
+    "completed"
+  ],
+  "searches" : 2,
+  "status" : "passed"
+}

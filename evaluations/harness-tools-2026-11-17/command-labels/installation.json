@@ -1,0 +1,24 @@
+{
+  "installed_at_utc": "2026-11-17T09:50:16.669103+00:00",
+  "app": "/Applications/Oko.app",
+  "branch": "codex/custom-harness",
+  "configuration": "Debug",
+  "harness_launch_environment": {
+    "OKO_HARNESS": "1"
+  },
+  "signing_requirement_preserved": true,
+  "deep_strict_signature_valid": true,
+  "sha256": {
+    "Contents/MacOS/Oko.debug.dylib": "6727cb1b067d12ff7f8cb406074cf7205748ca1aaeb121d72cf607fe110d9533",
+    "Contents/MacOS/__preview.dylib": "1f607a3f2eb9fb084e1a25f67697927a81e2063df0d83efcde9b7d4712a226bf",
+    "Contents/MacOS/Oko": "4699d0a1b10d33102afd297fc7b0946db77a584f4887057e0478124815cb6028"
+  },
+  "status": "passed",
+  "launch_verified_at_utc": "2026-11-17T09:50:56.294178+00:00",
+  "pid": 55089,
+  "launch_id": "E7484314-BF4B-47D9-B9AE-C53E4D70A916",
+  "main_image_uuid": "BD364DAA-8B05-3AC8-8717-309948C76044",
+  "main_actor_healthy": true,
+  "writer_healthy": true,
+  "previous_app_deleted": true
+}
