@@ -14,8 +14,9 @@ The reason is one measurement reported by Aryaveer on 2026-11-16: calling the mo
 | --- | --- |
 | One chat and one work folder | Multiple chats, chat list, per-chat folders |
 | Streaming answers, Stop | Steering a running turn |
-| Screenshots as model input | Skills |
+| Screenshots as model input, local skills | Plugin/MCP skill discovery |
 | `exec_command`, sandboxed | `apply_patch` and other file tools |
+| Hosted `web_search`, source links | Hosted image generation on the ChatGPT sign-in route |
 | Permission requests through the existing consent UI | MCP servers |
 | Ask-the-user tool | Compaction |
 | Existing computer-use tools | Model picker, rate-limit display |
@@ -36,6 +37,20 @@ Traced on 2026-11-16. Recheck before each step.
 - **Sandbox.** `/usr/bin/sandbox-exec` is present on this Mac. `CodexRuntimeSettings` already computes which paths are read, write or denied; the same data drives the sandbox profile.
 
 New code goes in `Sources/Agent/Harness/`. Check `project.yml` picks the folder up.
+
+### Hosted tools and skills (November 17 extension)
+
+`Harness/Tools/HarnessTools.swift` owns the request's tool list. `Tools/ExecCommand/` owns local argument validation, consent and result formatting; `Harness/Execution/` owns process lifetime and sandboxing. OpenAI executes hosted `web_search`: the parser emits typed search progress and completed items, which the agent boundary maps to the existing search icon, activity status and detail rows. Hosted searches never enter the shell dispatcher or receive fabricated function results. Completed raw search/message items remain in model history. Citation URLs are clickable in panel/notch answer text and separate from speech.
+
+`Agent/Skills/SkillCatalog.swift` provides the existing slash picker with user `~/.agents/skills` and workspace `.agents/skills` metadata, walking to the nearest repository root. The current app uses Scratch as its workspace; attached resource folders are not automatically treated as project roots. A per-turn snapshot keeps instructions stable across command continuations. Explicit picker selections or unambiguous `$skill-name` mentions include the selected body in the user input. Other matching skills expose metadata only; the model reads their instructions/references using `exec_command` and the existing resource-consent boundary. No `read_skill` tool or implicit filesystem/network grant is added.
+
+The catalog handles scalar frontmatter and block descriptions plus `policy.allow_implicit_invocation` in `agents/openai.yaml`. Explicit-only skills stay in the picker. Same-name skills remain separate by path; ambiguous text mentions require a picker selection. Invalid, oversized, disabled or symlinked descendant entries are unavailable. Discovery is bounded (256 entries, depth 4, 4096 visited paths per root, 128 KB per body, 4 MB total; model catalog 16 KB). Plugin catalogs, global AGENTS.md, skill-supplied tool installation and full YAML compatibility remain outside this extension.
+
+`exec_command` accepts an optional display-only `title`. The panel and notch show that title alone, falling back to the resolved working-folder name and actual status (for example, `Reports · Running`). The existing tool icon and expanded command/output details remain. Titles never affect execution or permissions; `reason` remains the resource-consent explanation.
+
+**Steering limitation:** The harness does not accept mid-turn steering or queue new directions. Stop cancels the active request/command; send a follow-up after it stops. HTTP boundary-based steering remains deferred because it changes which pending commands execute and needs explicit interruption/delivery semantics.
+
+Verification and live eligibility: [hosted tools and skills report](../evaluations/harness-tools-2026-11-17/REPORT.md). Oko must release its credential lock before the separate live runner can test the selected account; fixtures do not establish service eligibility.
 
 ## Steps
 

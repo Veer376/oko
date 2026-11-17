@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in live Step 4 shell adaptations using Oko's own ChatGPT authorization owner."""
+"""Opt-in harness acceptance using Oko's own ChatGPT authorization owner."""
 
 import argparse
 from datetime import datetime
@@ -24,6 +24,7 @@ def require_oko_stopped():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", required=True)
+    parser.add_argument("--suite", choices=("commands", "web-search"), default="commands")
     parser.add_argument("--derived-data", type=Path)
     parser.add_argument("--output", type=Path, required=True, help="New directory for results and logs; an existing run is never overwritten.")
     args = parser.parse_args()
@@ -42,10 +43,16 @@ def main():
         if len(plans) != 1:
             raise RuntimeError("Expected one Oko test plan; see build.log.")
         plan = plistlib.loads(plans[0].read_bytes())
+        if args.suite == "web-search":
+            flags = {"OKO_HARNESS_WEB_SEARCH_LIVE": "1", "OKO_HARNESS_WEB_SEARCH_OUTPUT": str(output)}
+            selector = "HarnessWebSearchTests/testLiveHostedSearchAndCitations"
+        else:
+            flags = {"OKO_HARNESS_STEP4_LIVE": "1", "OKO_HARNESS_STEP4_OUTPUT": str(output)}
+            selector = "HarnessCommandLiveTests/testLiveShellWorkflows"
         for configuration in plan["TestConfigurations"]:
             for target in configuration["TestTargets"]:
                 for key in ("EnvironmentVariables", "TestingEnvironmentVariables"):
-                    target.setdefault(key, {}).update(OKO_HARNESS_STEP4_LIVE="1", OKO_HARNESS_STEP4_OUTPUT=str(output))
+                    target.setdefault(key, {}).update(flags)
         require_oko_stopped()
         # Only opt-in flags and an output path cross this boundary; no account data in the test plan/environment.
         with tempfile.NamedTemporaryFile(dir=plans[0].parent, suffix=".xctestrun") as selected:
@@ -54,7 +61,7 @@ def main():
                 run = subprocess.run(["xcodebuild", "test-without-building", "-xctestrun", selected.name,
                     "-destination", "platform=macOS,arch=arm64", "-parallel-testing-enabled", "NO",
                     "-test-timeouts-enabled", "YES", "-default-test-execution-time-allowance", "660",
-                    "-maximum-test-execution-time-allowance", "660", "-only-testing:OkoTests/HarnessCommandLiveTests/testLiveShellWorkflows"],
+                    "-maximum-test-execution-time-allowance", "660", "-only-testing:OkoTests/" + selector],
                     cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if not results.exists():
             raise RuntimeError("Live test produced no results; see test.log. No successful run can be inferred.")
@@ -66,7 +73,7 @@ def main():
         return 0 if run.returncode == 0 and evidence.get("status") == "passed" else 1
     except (RuntimeError, subprocess.CalledProcessError) as error:
         if not results.exists():
-            results.write_text(json.dumps({"mode": "live-openai-responses", "status": "blocked", "samples": [],
+            results.write_text(json.dumps({"mode": "live-openai-responses", "suite": args.suite, "status": "blocked", "samples": [],
                 "startedAt": datetime.now(ZoneInfo("Asia/Kolkata")).isoformat(), "message": str(error)}, indent=2) + "\n")
         print(f"Blocked: {error}\nResults: {results}", flush=True)
         return 1

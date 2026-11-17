@@ -109,11 +109,3 @@ struct SidePanelDisclosureState: Equatable {
         self.count = count; self.status = status
     }
 }
-
-extension CodexJSON {
-    var panelFormatted: String {
-        if case .string(let value) = self { return value }
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        return (try? encoder.encode(self)).map { String(decoding: $0, as: UTF8.self) } ?? ""
-    }
-}

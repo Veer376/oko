@@ -10,7 +10,8 @@ extension OkoAgentRuntime {
         guard environment["OKO_HARNESS"] == "1" else { return nil }
         return .init(client: ModelClient(authorizer: authorizer ?? UnconfiguredHarnessAuthorization()),
                      model: settings.openAIModel, effort: settings.effort.rawValue,
-                     commands: .init(settings: settings), permissionStore: permissionStore, diagnostics: diagnostics, configuration: configuration)
+                     commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
+                     diagnostics: diagnostics, configuration: configuration)
         #else
         return nil
         #endif

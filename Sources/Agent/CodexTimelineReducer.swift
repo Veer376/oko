@@ -74,6 +74,7 @@ enum CodexTimelineProjection {
             // Blocks addressed to the host are kept on the row as data and never shown as text.
             let scanned = AgentBlockScanner.scan(value["text"].string ?? "")
             row.text = scanned.visible; row.blocks = scanned.blocks
+            row.displayText = value["displayText"].string
         case "commandExecution":
             row.kind = .tool; row.title = value["command"].string ?? "Command"
             row.text = value["aggregatedOutput"].string ?? ""
@@ -82,6 +83,9 @@ enum CodexTimelineProjection {
                 "command": value["command"], "commandActions": value["commandActions"], "processId": value["processId"]
             ]), result: value["aggregatedOutput"], cwd: value["cwd"].string,
                 exitCode: integer(value["exitCode"]), durationMS: integer(value["durationMs"]))
+            if let title = value["displayTitle"].string {
+                row.tool?.presentation = .init(kind: .command, title: AgentToolPresentation.label(title))
+            }
         case "fileChange":
             row.kind = .tool; row.title = "File changes"
             row.text = value["changes"].array.map { change in
@@ -106,7 +110,18 @@ enum CodexTimelineProjection {
                              durationMS: integer(value["durationMs"]))
         case "webSearch":
             row.kind = .tool; row.title = "Web search"; row.text = value["query"].string ?? ""
-            row.tool = .init(family: "webSearch", arguments: value["action"] != .null ? value["action"] : value["query"])
+            let action = value["action"]
+            let title: String = switch action["type"].string {
+            case "openPage": "Reading a web page"
+            case "findInPage": "Searching a web page"
+            default: "Searching the web"
+            }
+            let queries = action["queries"].array.compactMap(\.string).joined(separator: "; ")
+            let subject = (queries.isEmpty ? nil : queries) ??
+                action["query"].string ?? value["query"].string ?? action["url"].string.flatMap { URL(string: $0)?.host }
+            row.title = title
+            row.tool = .init(family: "webSearch", presentation: .init(kind: .webSearch, title: title,
+                subtitle: subject.map(AgentToolPresentation.label)), arguments: action != .null ? action : value["query"])
         case "imageView":
             row.kind = .tool; row.title = "Viewed image"
             row.tool = .init(family: "imageView", arguments: .object(["path": value["path"]]))

@@ -6,6 +6,7 @@ struct HarnessTurnOutput {
     private struct Message {
         var phase: ModelMessagePhase
         var scanner = AgentBlockScanner()
+        var citations = CitationMarkerFilter()
         var delivered = ""
     }
     let turnID: String
@@ -16,11 +17,13 @@ struct HarnessTurnOutput {
     private(set) var raw: [CodexJSON] = []
     private(set) var rows: [CodexTimelineItem] = []
     private(set) var calls: [HarnessFunctionCall] = []
+    private var searches: [String: ModelWebSearch] = [:]
+    private var completedSearches: Set<String> = []
 
     init(turnID: String) { self.turnID = turnID }
 
     func validateCompletion(previousCalls: Set<String>) throws {
-        guard open.isEmpty else { throw ModelError.streamEndedEarly }
+        guard open.isEmpty, searches.keys.allSatisfy({ completedSearches.contains($0) }) else { throw ModelError.streamEndedEarly }
         var seen = previousCalls
         for call in calls {
             guard !call.id.isEmpty, seen.insert(call.id).inserted else { throw ModelError.malformedEvent }
@@ -40,10 +43,17 @@ struct HarnessTurnOutput {
         var events: [CodexClientEvent] = []
         switch event {
         case .started, .finished: break
+        case .webSearchProgress(let search):
+            guard !completedSearches.contains(search.id) else { return [] }
+            if search.action != .null || searches[search.id] == nil { searches[search.id] = search }
+            let current = searches[search.id]!
+            events.append(.activity("webSearch"))
+            events.append(.item(turnID: turnID, value: current.timelineItem, completed: false))
         case .textDelta(let id, let phase, let delta):
             if case .other = phase { break } // An unknown channel is not user-facing speech.
             try begin(id, phase: phase, events: &events)
-            let visible = open[id]!.scanner.feed(delta).reduce(into: "") { if case .text(let text) = $1 { $0 += text } }
+            let withoutBlocks = open[id]!.scanner.feed(delta).reduce(into: "") { if case .text(let text) = $1 { $0 += text } }
+            let visible = open[id]!.citations.feed(withoutBlocks)
             if !visible.isEmpty {
                 open[id]!.delivered += visible
                 events.append(.itemDelta(turnID: turnID, itemID: id, kind: "agentMessage", delta: visible))
@@ -60,8 +70,8 @@ struct HarnessTurnOutput {
                 closed.insert(id)
                 // The completed item is authoritative, also for providers that send no deltas.
                 // Host-action fences are neither spoken nor dispatched by the command-only runtime.
-                let visible = AgentBlockScanner.scan(whole).visible
-                let completed = messageItem(id, phase: phase, text: visible)
+                let visible = CitationMarkerFilter.visible(AgentBlockScanner.scan(whole).visible)
+                let completed = messageItem(id, phase: phase, text: visible, display: ResponseCitations.display(value))
                 finish(completed, events: &events)
                 if phase != .commentary {
                     answers[id] = visible
@@ -81,6 +91,10 @@ struct HarnessTurnOutput {
                 guard value["id"].string?.isEmpty == false,
                       value["status"] == .null || value["status"].string == "completed" else { throw ModelError.malformedEvent }
                 calls.append(.init(id: id, name: name, arguments: arguments))
+            case .webSearch(let search, _):
+                guard search.terminal, completedSearches.insert(search.id).inserted else { throw ModelError.malformedEvent }
+                searches[search.id] = search
+                finish(search.timelineItem, events: &events)
             case .other:
                 throw CodexAgentError.localRequestFailed("The model requested an unsupported output item.")
             }
@@ -99,8 +113,9 @@ struct HarnessTurnOutput {
         }
     }
 
-    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String) -> CodexJSON {
+    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil) -> CodexJSON {
         var item: [String: CodexJSON] = ["id": .string(id), "type": .string("agentMessage"), "text": .string(text)]
+        if let display { item["displayText"] = .string(display) }
         if phase == .commentary { item["phase"] = .string("commentary") }
         if phase == .finalAnswer { item["phase"] = .string("final_answer") }
         return .object(item)

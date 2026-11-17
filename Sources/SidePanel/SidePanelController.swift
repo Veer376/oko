@@ -120,9 +120,10 @@ final class SidePanelPresentation: ObservableObject {
     func updatePlaying(messageID: String?, warning: String? = nil) { playingMessageID = messageID; speechWarning = warning }
     func updateSkills(_ skills: [CodexSkill], error: String?) { availableSkills = skills; skillsError = error }
     func markdown(for item: CodexTimelineItem) -> MarkdownContent {
-        if let cached = parsed[item.id], cached.source == item.text { return cached.value }
-        let content = MathRendering.content(item.text)
-        parsed[item.id] = (item.text, content)
+        let text = item.displayText ?? item.text
+        if let cached = parsed[item.id], cached.source == text { return cached.value }
+        let content = MathRendering.content(text)
+        parsed[item.id] = (text, content)
         return content
     }
 }

@@ -596,17 +596,17 @@ private struct SidePanelToolRow: View {
     var visible: Bool
     @State private var expanded = false
     private var icon: SignatureIcon.Name {
-        switch item.tool?.family {
-        case .some("commandExecution"): .terminal
-        case .some("read"), .some("fileChange"): .file
-        case .some("webSearch"): .search
+        switch item.toolPresentation.kind {
+        case .command: .terminal
+        case .file: .file
+        case .webSearch: .search
         default: .tool
         }
     }
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 10) {
-                SidePanelToolDetails(text: details, javascript: toolJavaScript)
+                SidePanelToolDetails(text: item.toolDetailText, javascript: item.toolJavaScript)
                 ForEach(item.tool?.files ?? [], id: \.path) { file in
                     Button {
                         let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
@@ -621,34 +621,16 @@ private struct SidePanelToolRow: View {
                 .background(Color(nsColor: SidePanelTokens.surface), in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
         } label: {
-            Text(item.title.isEmpty ? "Tool activity" : item.title)
-                .font(SidePanelTokens.caption).lineLimit(1).truncationMode(.tail)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.toolPresentation.title).lineLimit(1).truncationMode(.tail)
+                if let subtitle = item.toolPresentation.subtitle, !subtitle.isEmpty {
+                    Text(subtitle).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                }
+            }.font(SidePanelTokens.caption)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .help(item.title)
+                .help(item.toolPresentation.title)
         }.disclosureGroupStyle(SidePanelActivityDisclosureStyle(status: item.status, icon: icon, visible: visible))
     }
-    private var details: String {
-        guard let tool = item.tool else { return item.text.isEmpty ? "No output yet" : item.text }
-        var sections: [String] = []
-        if let cwd = tool.cwd { sections.append("Directory\n" + cwd) }
-        // Source is rendered as a dedicated code block, not a JSON-escaped
-        // string buried among planning text. The inspector retains full args.
-        if tool.arguments != .null && toolJavaScript == nil {
-            sections.append("Arguments\n" + tool.arguments.panelFormatted)
-        }
-        for file in tool.files { sections.append(file.kind + " · " + file.path + "\n" + (file.diff.isEmpty ? "Diff unavailable" : file.diff)) }
-        let output = !item.text.isEmpty ? item.text : tool.result != .null ? tool.result.panelFormatted : item.status == "inProgress" ? "No output yet" : "No output"
-        sections.append("Result\n" + output)
-        if let code = tool.exitCode { sections.append("Exit \(code)") }
-        if let duration = tool.durationMS { sections.append("\(duration) ms") }
-        return sections.joined(separator: "\n\n")
-    }
-    private var toolJavaScript: String? {
-        guard let code = item.tool?.arguments["code"].string, !code.isEmpty else { return nil }
-        // A huge model tool argument must not make the side panel unusable.
-        return String(code.prefix(48_000))
-    }
-
 }
 
 /// A lightweight lexical highlighter: no JavaScript execution or external

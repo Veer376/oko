@@ -445,7 +445,7 @@ private struct HarnessLatencyBenchmark {
                 case .item(let item):
                     items.append(item.raw)
                     switch item {
-                    case .functionCall: tool = true
+                    case .functionCall, .webSearch: tool = true
                     case .other(let raw): if raw["type"].string?.hasSuffix("_call") == true { tool = true }
                     default: break
                     }

@@ -6,7 +6,7 @@ struct HarnessTurnInput {
     let user: CodexJSON
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
-                                    style: ResponseStyleContext) async throws -> Self {
+                                    style: ResponseStyleContext, skillInstructions: [String] = []) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> CodexJSON { .object(["type": .string("input_text"), "text": .string(value)]) }
         func image(_ path: String) throws -> CodexJSON {
@@ -21,6 +21,7 @@ struct HarnessTurnInput {
         }
         var parts = [text(try AgentInstructions.responseText(for: style))]
         if !prompt.isEmpty { parts.append(text(prompt)) }
+        parts += skillInstructions.map(text)
         for attachment in attachments {
             if var context = attachment.context {
                 let screenshot = context.capturedScreenshot
@@ -49,7 +50,7 @@ struct HarnessTurnInput {
                                 model: String, effort: String?) async throws -> Data {
         try Task.checkCancellation()
         return try ModelRequest(model: model, instructions: instructions, input: history,
-            tools: [HarnessCommandTool.definition], reasoning: effort.map { .init(effort: $0) },
+            tools: HarnessTools.definitions, reasoning: effort.map { .init(effort: $0) },
             promptCacheKey: thread).encoded()
     }
 }

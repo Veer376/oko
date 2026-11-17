@@ -45,6 +45,8 @@ New conversation uses Scratch; workspace selection is disabled as Coming soon. O
 
 The native media boundary handles image previews and explicitly played video. Video attachments are file references, not model video ingestion. Skills use native workspace/global discovery; `~/.agents/AGENTS.md` bridging remains deferred because native global instructions belong to Codex's own home.
 
+Behind `OKO_HARNESS=1`, tool definitions live in `Agent/Harness/Tools`: local `ExecCommand` delegates to the existing consent owner and `Harness/Execution` runner; hosted `WebSearch` translates Responses lifecycle events without a local executor. `AgentToolPresentation` carries native labels/kinds to UI. Completed answer citations have separate display text; narration consumes the original visible answer. The harness's `Agent/Skills` catalog reuses the slash picker and snapshots user/workspace skill metadata per turn. Explicit selection includes instructions in the input; implicit use and references are read through `exec_command` with normal permissions. See [scope and limits](HARNESS_PLAN.md#hosted-tools-and-skills-november-17-extension).
+
 ## Reliability rules
 - Only one app-owned microphone recording session active at a time.
 - Request/scene/thread ownership must be stable across async callbacks.

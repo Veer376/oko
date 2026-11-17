@@ -11,6 +11,7 @@ final class OkoAgentRuntime: CodexRunning {
     private(set) var state: State = .idle
     private let client: ModelClient
     private let commands: HarnessCommandTool
+    private let skills: SkillCatalog
     private let permissionStore: ResourcePermissionStore?
     private let diagnostics: DiagnosticStore?
     private var diagnosticContext: DiagnosticContext?
@@ -29,10 +30,10 @@ final class OkoAgentRuntime: CodexRunning {
     private var activity: (@MainActor (String) -> Void)?
 
     init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
-         permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
+         skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
          configuration: (@Sendable () async throws -> ChatGPTModelSelection)? = nil) {
         self.client = client; self.model = model; self.effort = effort
-        self.commands = commands
+        self.commands = commands; self.skills = skills
         self.permissionStore = permissionStore; self.diagnostics = diagnostics
         self.configuration = configuration
     }
@@ -41,7 +42,13 @@ final class OkoAgentRuntime: CodexRunning {
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { observedThread = handler }
     func observeActivity(_ handler: @escaping @MainActor (String) -> Void) { activity = handler }
     func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
-    func listSkills(workspace: URL) async throws -> [CodexSkill] { [] }
+    func listSkills(workspace: URL) async throws -> [CodexSkill] {
+        let selected = thread
+        let snapshot = try await skills.snapshot(workspace: workspace)
+        try Task.checkCancellation()
+        guard selected == thread else { throw CodexAgentError.interrupted }
+        return snapshot.skills
+    }
     func listModels(refresh: Bool) async throws -> [CodexModel] {
         throw CodexAgentError.localRequestFailed("The development harness uses its launch model; model selection is unavailable.")
     }
@@ -91,7 +98,6 @@ final class OkoAgentRuntime: CodexRunning {
         guard active == nil else { throw CodexAgentError.localRequestFailed("A turn is already active.") }
         if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
         guard threadID == nil || threadID == thread else { throw unavailableHistory }
-        guard skills.isEmpty else { throw CodexAgentError.localRequestFailed("Skills are not available in the development harness.") }
         let scenes = [scene].compactMap { $0 } + additionalScenes
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !scenes.isEmpty || !attachments.isEmpty else {
             throw CodexAgentError.localRequestFailed("Enter a question or attach an image.")
@@ -110,10 +116,13 @@ final class OkoAgentRuntime: CodexRunning {
                     try Task.checkCancellation()
                     model = selected.slug; effort = selected.effort
                 }
-                let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments, style: instructions)
+                let catalog = try await self.skills.snapshot(workspace: workspace)
+                let selectedSkills = try catalog.selected(in: prompt, attached: skills)
+                let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
+                    style: instructions, skillInstructions: catalog.instructions(for: selectedSkills))
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                let instructionText = AgentInstructions.harnessCommands(workspace: commands.workspace)
+                let instructionText = AgentInstructions.harnessCommands(workspace: commands.workspace) + "\n\n" + catalog.prompt
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0
@@ -122,7 +131,7 @@ final class OkoAgentRuntime: CodexRunning {
                 @MainActor func saveUser() {
                     guard !userSaved else { return }
                     if var row = CodexTimelineProjection.item(user, turnID: turn) {
-                        row.scene = scene; row.additionalScenes = additionalScenes; row.attachments = attachments
+                        row.scene = scene; row.additionalScenes = additionalScenes; row.attachments = attachments; row.skills = selectedSkills
                         timeline.append(row)
                     }
                     userSaved = true
@@ -158,6 +167,7 @@ final class OkoAgentRuntime: CodexRunning {
                         for update in try output.receive(event) {
                             try Task.checkCancellation()
                             content?(update)
+                            if case .activity(let name) = update { activity?(name == "webSearch" ? "Searching the web" : name) }
                             if case .text(let delta) = update { try Task.checkCancellation(); onDelta(delta) }
                         }
                     }

@@ -1,15 +1,5 @@
 import Foundation
 
-struct HarnessFunctionCall: Sendable {
-    let id: String
-    let name: String
-    let arguments: String
-
-    func response(_ text: String) -> CodexJSON {
-        .object(["type": .string("function_call_output"), "call_id": .string(id), "output": .string(text)])
-    }
-}
-
 /// Model-facing adapter only; CommandRunner remains the sole process/sandbox owner.
 struct HarnessCommandTool: Sendable {
     static let defaultTimeoutMS = 10_000 // Pinned Codex one-shot default.
@@ -47,7 +37,7 @@ struct HarnessCommandTool: Sendable {
 
     // openai/codex rust-v0.157.0: shell_spec.rs + one_shot_exec_command_spec.
     // Apache-2.0, see HarnessSandboxLicenses. Login/environment selection are disabled;
-    // Oko adds resource consent; the runner is always sandboxed.
+    // Oko adds resource consent and a display title; the runner is always sandboxed.
     static let definition: CodexJSON = {
         func field(_ type: String, _ description: String) -> CodexJSON {
             .object(["type": .string(type), "description": .string(description)])
@@ -61,6 +51,8 @@ struct HarnessCommandTool: Sendable {
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
                     "cmd": field("string", "Shell command to execute."),
+                    "title": .object(["type": .string("string"), "maxLength": .integer(180),
+                        "description": .string("Short plain-language title describing the intended work. Display only; does not change execution or permissions.")]),
                     "workdir": field("string", "Working directory for the command. Defaults to the turn cwd."),
                     "resources": .object(["type": .string("object"), "additionalProperties": .bool(false),
                         "description": .string("Access this command needs beyond the work folder. Existing grants apply automatically; missing access is requested before execution."),
@@ -75,6 +67,7 @@ struct HarnessCommandTool: Sendable {
 
     struct Prepared: Sendable {
         let command: String
+        let title: String?
         let request: CommandRequest
         let outputTokens: Int
         let timeoutMS: Int
@@ -89,7 +82,7 @@ struct HarnessCommandTool: Sendable {
               let value = try? JSONDecoder().decode(CodexJSON.self, from: data), case .object(let fields) = value else {
             throw Invalid(message: "exec_command arguments must be a JSON object.")
         }
-        let allowed: Set<String> = ["cmd", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"]
+        let allowed: Set<String> = ["cmd", "title", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"]
         guard Set(fields.keys).isSubset(of: allowed) else { throw Invalid(message: "Unsupported exec_command argument.") }
         func string(_ key: String, fallback: String? = nil) throws -> String {
             guard let value = fields[key] else {
@@ -109,6 +102,15 @@ struct HarnessCommandTool: Sendable {
         }
         let command = try string("cmd")
         guard !command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw Invalid(message: "cmd must contain a command.") }
+        var title: String?
+        if let value = fields["title"] {
+            guard let text = value.string, text.count <= 180,
+                  !text.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else {
+                throw Invalid(message: "title must be a single-line string of at most 180 characters.")
+            }
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            title = trimmed.isEmpty ? nil : trimmed
+        }
         let shell = try string("shell", fallback: environment["SHELL"].flatMap { $0.isEmpty ? nil : $0 } ?? "/bin/zsh")
         guard shell.hasPrefix("/") else { throw Invalid(message: "shell must be an absolute executable path.") }
         let path = try string("workdir", fallback: workspace.path)
@@ -119,7 +121,7 @@ struct HarnessCommandTool: Sendable {
         let resources = try Self.resources(fields["resources"])
         let reason = try fields["reason"].map { _ in try string("reason") }
         guard (reason?.count ?? 0) <= 1000 else { throw Invalid(message: "The resource reason is too long.") }
-        return .init(command: command, request: .init(arguments: [shell, "-c", command], workingDirectory: cwd,
+        return .init(command: command, title: title, request: .init(arguments: [shell, "-c", command], workingDirectory: cwd,
             environment: environment, timeout: .milliseconds(timeout), outputByteLimit: Self.captureBytes, policy: policy),
             outputTokens: tokens, timeoutMS: timeout, resources: resources, reason: reason)
     }
@@ -152,6 +154,7 @@ struct HarnessCommandTool: Sendable {
 
     func item(call: HarnessFunctionCall, prepared: Prepared?, outcome: HarnessCommandOutput?) -> CodexJSON {
         var fields: [String: CodexJSON] = ["id": .string(call.id), "type": .string("commandExecution"),
+            "displayTitle": .string(prepared?.title ?? ""),
             "command": .string(prepared?.command ?? call.name), "cwd": .string(prepared?.request.workingDirectory.path ?? workspace.path),
             "commandActions": .array([]), "status": .string(outcome?.status ?? "inProgress")]
         if let outcome {

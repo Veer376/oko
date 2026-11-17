@@ -53,7 +53,7 @@ final class HarnessCommandTests: XCTestCase {
     func testCommandThenAnswerKeepsRawReasoningStableToolsAndSpeechIsolation() async throws {
         let f = try await CommandTestFixture.make()
         let reasoning: CodexJSON = .object(["type": .string("reasoning"), "id": .string("r"), "encrypted_content": .string("opaque")])
-        let call = HarnessCommandFrames.call("one", "printf command-only; printf stderr-only >&2")
+        let call = HarnessCommandFrames.call("one", "printf command-only; printf stderr-only >&2", extra: ["title": .string("Checking command output")])
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([reasoning, call])), reply(HarnessCommandFrames.response(answer: "Done."))])
         var events: [CodexClientEvent] = [], speech = ""
         runtime.observeContent { events.append($0) }
@@ -62,7 +62,7 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertEqual(result.text, "Done."); XCTAssertEqual(speech, "Done.")
         XCTAssertEqual(posted.count, 2)
         for key in ["instructions", "tools", "model", "reasoning", "prompt_cache_key", "parallel_tool_calls"] { XCTAssertEqual(posted[0][key], posted[1][key]) }
-        XCTAssertEqual(posted[0]["tools"], .array([HarnessCommandTool.definition]))
+        XCTAssertEqual(posted[0]["tools"], .array(HarnessTools.definitions))
         XCTAssertEqual(posted[0]["parallel_tool_calls"], .bool(false))
         XCTAssertEqual(Array(posted[1]["input"].array.dropFirst().prefix(2)), [reasoning, call])
         let output = try XCTUnwrap(results(posted[1]).first)
@@ -73,8 +73,48 @@ final class HarnessCommandTests: XCTestCase {
         let command = try XCTUnwrap(rows.first { $0.kind == .tool })
         XCTAssertEqual(command.status, "completed"); XCTAssertEqual(command.tool?.exitCode, 0)
         XCTAssertEqual(command.tool?.cwd, f.work.path)
+        XCTAssertEqual(command.toolPresentation.title, "Checking command output")
+        XCTAssertEqual(command.toolActivityTitle, "Checking command output")
+        XCTAssertNil(command.toolPresentation.subtitle)
+        XCTAssertTrue(command.toolDetailText.contains("printf command-only; printf stderr-only >&2"))
         XCTAssertEqual(events.filter { if case .turnStarted = $0 { true } else { false } }.count, 1)
         XCTAssertEqual(events.filter { if case .turnEnded = $0 { true } else { false } }.count, 1)
+    }
+
+    func testCommandTitleFallbackTracksStatusWithoutChangingExecutionOrIcon() async throws {
+        let f = try await CommandTestFixture.make()
+        let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)
+        func call(_ title: CodexJSON?) throws -> HarnessFunctionCall {
+            var args: [String: CodexJSON] = ["cmd": .string("printf actual-command")]
+            if let title { args["title"] = title }
+            return .init(id: "label", name: "exec_command",
+                arguments: String(decoding: try JSONEncoder().encode(CodexJSON.object(args)), as: UTF8.self))
+        }
+        let original = try tool.prepare(call(nil))
+        let titled = try tool.prepare(call(.string("Comparing documents")))
+        XCTAssertEqual(titled.request.arguments, original.request.arguments)
+        XCTAssertEqual(titled.request.workingDirectory, original.request.workingDirectory)
+        XCTAssertEqual(titled.resources, original.resources)
+        XCTAssertEqual(titled.reason, original.reason)
+        let missingTitles: [CodexJSON?] = [nil, .string(""), .string("   ")]
+        for title in missingTitles {
+            let invocation = try call(title)
+            let prepared = try tool.prepare(invocation)
+            var row = try XCTUnwrap(CodexTimelineProjection.item(tool.item(call: invocation, prepared: prepared, outcome: nil), turnID: "turn", completed: false))
+            XCTAssertEqual(row.toolPresentation.title, f.work.lastPathComponent + " · Running")
+            XCTAssertNil(row.toolPresentation.subtitle)
+            let projection = IslandConversationProjection(items: [row], turns: [.init(id: "turn")])
+            XCTAssertEqual(projection.work.first?.symbol, "terminal")
+            XCTAssertEqual(projection.work.first?.title, row.toolPresentation.title)
+            for (status, label) in [("completed", "Completed"), ("failed", "Failed"), ("interrupted", "Stopped")] {
+                row.status = status
+                XCTAssertEqual(row.toolPresentation.title, f.work.lastPathComponent + " · " + label)
+            }
+            XCTAssertTrue(row.toolDetailText.contains("printf actual-command"))
+        }
+        for invalid in [CodexJSON.integer(7), .string("line\nbreak"), .string(String(repeating: "x", count: 181))] {
+            XCTAssertThrowsError(try tool.prepare(call(invalid)))
+        }
     }
 
     func testSequentialBatchAndMultipleRoundsNeverReplaySideEffects() async throws {
@@ -279,6 +319,6 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertEqual(HarnessCommandOutput.truncate("é🙂tail", bytes: 4).contains("�"), false)
         let properties = HarnessCommandTool.definition["parameters"]["properties"]
         guard case .object(let fields) = properties else { return XCTFail("Missing schema") }
-        XCTAssertEqual(Set(fields.keys), ["cmd", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"])
+        XCTAssertEqual(Set(fields.keys), ["cmd", "title", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"])
     }
 }

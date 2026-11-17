@@ -42,6 +42,7 @@ struct CodexFileChange: Equatable, Sendable, Identifiable {
 
 struct CodexToolDetails: Equatable, Sendable {
     var family: String
+    var presentation: AgentToolPresentation? = nil
     var arguments: CodexJSON = .null
     var result: CodexJSON = .null
     var cwd: String?
@@ -133,6 +134,8 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var kind: Kind
     var title: String = ""
     var text: String = ""
+    /// Annotated display text, independent of the text delivered to speech.
+    var displayText: String? = nil
     var status: String = "completed"
     var delivery: Delivery?
     var attachments: [CodexAttachment] = []

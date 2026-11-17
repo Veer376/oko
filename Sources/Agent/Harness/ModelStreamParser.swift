@@ -4,6 +4,7 @@ enum ModelEvent: Sendable, Equatable {
     case started(responseID: String)
     case textDelta(itemID: String, phase: ModelMessagePhase, text: String)
     case item(ModelOutputItem)
+    case webSearchProgress(ModelWebSearch)
     case finished(ModelUsage)
 }
 
@@ -24,11 +25,12 @@ enum ModelOutputItem: Sendable, Equatable {
     case message(text: String, raw: CodexJSON)
     case reasoning(raw: CodexJSON)
     case functionCall(callID: String, name: String, arguments: String, raw: CodexJSON)
+    case webSearch(ModelWebSearch, raw: CodexJSON)
     case other(raw: CodexJSON)
 
     var raw: CodexJSON {
         switch self {
-        case .message(_, let raw), .reasoning(let raw), .functionCall(_, _, _, let raw), .other(let raw): raw
+        case .message(_, let raw), .reasoning(let raw), .functionCall(_, _, _, let raw), .webSearch(_, let raw), .other(let raw): raw
         }
     }
 }
@@ -127,11 +129,17 @@ struct ModelStreamParser {
             return .started(responseID: id)
         case "response.output_item.added":
             let item = frame["item"]
+            if item["type"].string == "web_search_call" { return .webSearchProgress(try ModelWebSearch(item)) }
             if item["type"].string == "message" {
                 guard let id = item["id"].string else { throw ModelError.malformedEvent }
                 messagePhases[id] = ModelMessagePhase(item["phase"].string)
             }
             return nil
+        case "response.web_search_call.in_progress", "response.web_search_call.searching", "response.web_search_call.completed":
+            guard let id = frame["item_id"].string, !id.isEmpty else { throw ModelError.malformedEvent }
+            // Only output_item.done supplies an authoritative action/result.
+            let status = kind.hasSuffix(".searching") ? "searching" : "in_progress"
+            return .webSearchProgress(try ModelWebSearch(.object(["id": .string(id), "status": .string(status)])))
         case "response.output_text.delta":
             guard let delta = frame["delta"].string, let id = frame["item_id"].string else { throw ModelError.malformedEvent }
             // Missing metadata remains explicit; it must not be invented as final_answer.
@@ -145,6 +153,7 @@ struct ModelStreamParser {
                     .compactMap { $0["text"].string }.joined()
                 return .item(.message(text: text, raw: item))
             case "reasoning": return .item(.reasoning(raw: item))
+            case "web_search_call": return .item(.webSearch(try ModelWebSearch(item), raw: item))
             case "function_call":
                 guard let id = item["call_id"].string, let name = item["name"].string,
                       let arguments = item["arguments"].string else { throw ModelError.malformedEvent }
@@ -170,6 +179,7 @@ struct ModelStreamParser {
     }
 
     private static let knownEvents: Set<String> = ["response.created", "response.output_text.delta", "response.output_item.added", "response.output_item.done",
+                                                    "response.web_search_call.in_progress", "response.web_search_call.searching", "response.web_search_call.completed",
                                                     "response.completed", "response.failed", "response.incomplete", "error"]
 }
 

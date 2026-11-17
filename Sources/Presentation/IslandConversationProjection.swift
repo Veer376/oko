@@ -25,7 +25,7 @@ struct IslandConversationProjection {
             case .assistant:
                 let draft = item.draft.map { IslandDraft(text: $0, status: item.insert?.message, outcome: item.insert?.state.draftOutcome) }
                 guard !item.text.isEmpty || draft != nil else { return nil }
-                return .init(id: item.id, kind: .assistant, text: item.text, canSpeak: item.status == "completed", draft: draft)
+                return .init(id: item.id, kind: .assistant, text: item.displayText ?? item.text, canSpeak: item.status == "completed", draft: draft)
             case .notice:
                 guard !item.text.isEmpty else { return nil }
                 return .init(id: item.id, kind: item.status == "failed" ? .failure : .notice, text: item.text)
@@ -62,20 +62,15 @@ struct IslandConversationProjection {
             !($0.turnID.map { endedTurns.contains($0) } ?? false)
         }
         work = currentTools.suffix(1).map { item in
-            let family = item.tool?.family ?? ""
-            let command = family == "commandExecution" ? item.tool?.arguments["command"].string ?? item.title : ""
-            let title: String
-            let symbol: String
-            switch family {
-            case "commandExecution": title = command.isEmpty ? "Running command" : Self.safeCommand(command); symbol = "terminal"
-            case "imageGeneration": title = "Generating image"; symbol = "photo"
-            case "imageView": title = "Viewing image"; symbol = "photo"
-            case "fileChange": title = "Editing files"; symbol = "doc.text"
-            case "webSearch": title = "Searching the web"; symbol = "magnifyingglass"
-            default:
-                title = item.title.isEmpty ? "Tool activity" : DiagnosticRedactor().redact(item.title)
-                let identity = family.lowercased()
-                symbol = identity.contains("cua_repl") || identity.contains("companion_js") ? "cursorarrow" : "gearshape"
+            let presentation = item.toolPresentation
+            let title = item.toolActivityTitle
+            let symbol: String = switch presentation.kind {
+            case .command: "terminal"
+            case .webSearch: "magnifyingglass"
+            case .file: "doc.text"
+            case .image: "photo"
+            case .computer: "cursorarrow"
+            case .other: "gearshape"
             }
             return .init(id: item.id, title: title, symbol: symbol)
         }
@@ -83,13 +78,8 @@ struct IslandConversationProjection {
     static func response(for answer: CodexTimelineItem, in source: [CodexTimelineItem]) -> IslandResponse? {
         guard let index = source.firstIndex(where: { $0.id == answer.id }),
               let user = source.prefix(index).last(where: { $0.kind == .user && $0.turnID == answer.turnID }) else { return nil }
-        return .init(id: answer.id, requestID: user.id, request: user.text, text: answer.text,
+        return .init(id: answer.id, requestID: user.id, request: user.text, text: answer.displayText ?? answer.text,
                      canSpeak: answer.status == "completed")
-    }
-    static func safeCommand(_ command: String) -> String {
-        let safe = DiagnosticRedactor().redact(command)
-        let pattern = #"\b([A-Za-z_][A-Za-z0-9_]*=)(?:'[^']*'|"[^"]*"|[^\s]+)"#
-        return String(safe.replacingOccurrences(of: pattern, with: "$1…", options: .regularExpression).prefix(240))
     }
 }
 

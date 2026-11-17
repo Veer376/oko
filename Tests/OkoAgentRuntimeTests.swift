@@ -19,14 +19,14 @@ struct HarnessTestModel {
             .appendingPathComponent("Fixtures/model-recorded-\(kind).sse"))
     }
     @MainActor static func runtime(_ replies: [StubModelProtocol.Reply], commands: HarnessCommandTool? = nil,
-                                  permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil) -> OkoAgentRuntime {
+                                  permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil, skills: SkillCatalog = .empty) -> OkoAgentRuntime {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubModelProtocol.self]
         let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: configuration)
         let work = FileManager.default.temporaryDirectory
         return .init(client: client, model: "fixture", effort: "low", commands: commands ?? .init(workspace: work,
             policy: .init(writableFolders: [work]), environment: ["PATH": "/usr/bin:/bin", "HOME": work.path, "SHELL": "/bin/sh"]),
-                     permissionStore: permissionStore, diagnostics: diagnostics)
+                     skills: skills, permissionStore: permissionStore, diagnostics: diagnostics)
     }
 }
 
@@ -72,7 +72,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(posted.count, 2)
         guard posted.count == 2 else { return }
         for key in ["model", "instructions", "tools", "reasoning", "prompt_cache_key"] { XCTAssertEqual(posted[0][key], posted[1][key]) }
-        XCTAssertEqual(posted[0]["tools"], .array([HarnessCommandTool.definition])); XCTAssertEqual(posted[0]["tool_choice"].string, "auto")
+        XCTAssertEqual(posted[0]["tools"], .array(HarnessTools.definitions)); XCTAssertEqual(posted[0]["tool_choice"].string, "auto")
         let user = try XCTUnwrap(posted[0]["input"].array.first)
         XCTAssertTrue(user["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() })
         let texts = user["content"].array.compactMap { $0["text"].string }.joined()
