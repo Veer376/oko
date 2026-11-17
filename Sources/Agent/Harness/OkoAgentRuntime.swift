@@ -19,7 +19,8 @@ final class OkoAgentRuntime: CodexRunning {
     private var cleanupFailure: String?
     private(set) var model: String
     private var effort: String?
-    private let configuration: (@Sendable () async throws -> ChatGPTModelSelection)?
+    private let configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)?
+    private let modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])?
     private var conversationID = UUID()
     private var thread: String { "oko-" + conversationID.uuidString.lowercased() }
     private var transcript: [JSONValue] = []
@@ -31,11 +32,12 @@ final class OkoAgentRuntime: CodexRunning {
 
     init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
          skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
-         configuration: (@Sendable () async throws -> ChatGPTModelSelection)? = nil) {
+         configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
+         modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])? = nil) {
         self.client = client; self.model = model; self.effort = effort
         self.commands = commands; self.skills = skills
         self.permissionStore = permissionStore; self.diagnostics = diagnostics
-        self.configuration = configuration
+        self.configuration = configuration; self.modelCatalog = modelCatalog
     }
 
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
@@ -50,7 +52,14 @@ final class OkoAgentRuntime: CodexRunning {
         return snapshot.skills
     }
     func listModels(refresh: Bool) async throws -> [CodexModel] {
-        throw CodexAgentError.localRequestFailed("The development harness uses its launch model; model selection is unavailable.")
+        guard let modelCatalog else { throw CodexAgentError.localRequestFailed("OpenAI model discovery is not configured.") }
+        do { return try await modelCatalog(refresh) }
+        catch { throw Self.present(error) }
+    }
+    @discardableResult func selectModel(_ model: String, effort: CodexReasoningEffort) -> Bool {
+        guard active == nil else { return false }
+        self.model = model; self.effort = effort.rawValue
+        return true
     }
 
     func prepare(conversation: CodexConversation) async throws -> String? {
@@ -112,7 +121,7 @@ final class OkoAgentRuntime: CodexRunning {
             var started = false
             do {
                 if let configuration {
-                    let selected = try await configuration()
+                    let selected = try await configuration(model, effort)
                     try Task.checkCancellation()
                     model = selected.slug; effort = selected.effort
                 }

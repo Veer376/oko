@@ -163,7 +163,7 @@ final class HarnessWebSearchTests: XCTestCase {
             result["model"] = .string(model.slug)
             let f = try await CommandTestFixture.make()
             let runtime = OkoAgentRuntime(client: ModelClient(authorizer: authorization), model: model.slug, effort: model.effort ?? "low",
-                commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), configuration: { model })
+                commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), configuration: { _, _ in model })
             var speech = ""
             let work = Task {
                 try await runtime.run(prompt: "Use web_search to find OpenAI's official Responses API web search documentation. Reply in one sentence with a citation to that documentation.",

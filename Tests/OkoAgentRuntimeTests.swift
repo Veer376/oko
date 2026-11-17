@@ -19,14 +19,17 @@ struct HarnessTestModel {
             .appendingPathComponent("Fixtures/model-recorded-\(kind).sse"))
     }
     @MainActor static func runtime(_ replies: [StubModelProtocol.Reply], commands: HarnessCommandTool? = nil,
-                                  permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil, skills: SkillCatalog = .empty) -> OkoAgentRuntime {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [StubModelProtocol.self]
-        let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: configuration)
+                                  permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil, skills: SkillCatalog = .empty,
+                                  configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
+                                  modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])? = nil) -> OkoAgentRuntime {
+        let sessionConfiguration = URLSessionConfiguration.ephemeral
+        sessionConfiguration.protocolClasses = [StubModelProtocol.self]
+        let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: sessionConfiguration)
         let work = FileManager.default.temporaryDirectory
         return .init(client: client, model: "fixture", effort: "low", commands: commands ?? .init(workspace: work,
             policy: .init(writableFolders: [work]), environment: ["PATH": "/usr/bin:/bin", "HOME": work.path, "SHELL": "/bin/sh"]),
-                     skills: skills, permissionStore: permissionStore, diagnostics: diagnostics)
+                     skills: skills, permissionStore: permissionStore, diagnostics: diagnostics,
+                     configuration: configuration, modelCatalog: modelCatalog)
     }
 }
 
@@ -193,5 +196,55 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let ready = HarnessTestModel.runtime([reply(fixture)])
         let result = try await run(ready, "Test")
         XCTAssertEqual(result.text, "Sky.")
+    }
+
+    func testModelSelectionAndCatalogRefreshKeepChatAndCannotChangeAnActiveTurn() async throws {
+        let models = try ["fixture", "other"].map {
+            try CodexModel(id: $0, name: $0.capitalized, defaultEffort: .low, efforts: [.low, .high], inputModalities: ["text", "image"])
+        }
+        let catalogRefreshes = Mutex([Bool]())
+        let fixture = try HarnessTestModel.recording("text")
+        let streamed = expectation(description: "third request streaming")
+        let partial = ModelStreamParserTests.sse(#"{"type":"response.output_text.delta","item_id":"partial","delta":"Partial."}"#)
+        let runtime = HarnessTestModel.runtime([reply(fixture), reply(fixture), reply(partial, keepOpen: true)],
+            configuration: { model, effort in .init(slug: model, name: model, effort: effort) },
+            modelCatalog: { refresh in catalogRefreshes.withLock { $0.append(refresh) }; return models })
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        let agent = CodexAgentCoordinator(defaults: defaults, harness: runtime, onRawDelta: { text in
+            if text == "Partial." { streamed.fulfill() }
+        }, publish: { _ in })
+        let conversation = agent.conversationID
+        for index in 0..<2 {
+            let done = expectation(description: "turn \(index) completed")
+            agent.observeExecution { if case .completed = $0 { done.fulfill() } }
+            agent.submit("Turn \(index)")
+            await fulfillment(of: [done], timeout: 3)
+            for _ in 0..<100 where !agent.canNavigate { try await Task.sleep(for: .milliseconds(5)) }
+            XCTAssertTrue(agent.canNavigate)
+            if index == 0 {
+                let thread = agent.threadID, timeline = agent.timeline.items
+                let catalog = try await agent.listOpenAIModels()
+                XCTAssertEqual(catalog, models)
+                XCTAssertEqual(agent.threadID, thread); XCTAssertEqual(agent.timeline.items, timeline)
+                XCTAssertTrue(agent.selectModel("other", effort: .high))
+                XCTAssertEqual(agent.threadID, thread); XCTAssertEqual(agent.conversationID, conversation)
+            }
+        }
+        let posted = requests.values.withLock { $0 }
+        XCTAssertEqual(posted.map { $0["model"].string }, ["fixture", "other"])
+        XCTAssertEqual(posted.map { $0["reasoning"]["effort"].string }, ["low", "high"])
+        XCTAssertEqual(posted.map { $0["input"].array.count }, [1, 3])
+        XCTAssertEqual(posted.first?["prompt_cache_key"], posted.last?["prompt_cache_key"])
+        agent.submit("Wait")
+        await fulfillment(of: [streamed], timeout: 3)
+        XCTAssertFalse(agent.selectModel("fixture", effort: .low))
+        XCTAssertFalse(runtime.selectModel("fixture", effort: .low))
+        _ = try await agent.listOpenAIModels()
+        XCTAssertEqual(runtime.state, .streaming)
+        XCTAssertEqual(runtime.model, "other")
+        XCTAssertEqual(catalogRefreshes.withLock { $0 }, [true, true])
+        agent.interrupt()
+        await agent.shutdown()
+        XCTAssertEqual(agent.conversationID, conversation)
     }
 }

@@ -70,4 +70,16 @@ final class CodexModelSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.rawValue, "future-level")
     }
 
+    func testMissingReasoningLevelsUseModelDefaultOnlyForAnAvailableModel() throws {
+        let app = AppCoordinator()
+        XCTAssertFalse(app.usesModelDefaultReasoning)
+        app.testModelCatalog([try CodexModel(id: app.selectedOpenAIModel, name: "Model default", defaultEffort: nil,
+                                            efforts: [], inputModalities: ["text", "image"])])
+        XCTAssertTrue(app.usesModelDefaultReasoning)
+        XCTAssertTrue(app.codexReasoningOptions.isEmpty)
+        XCTAssertTrue(app.thinkingChoices.isEmpty)
+        XCTAssertEqual(app.modelChoices.count, 1)
+        XCTAssertTrue(app.modelChoices[0].available)
+    }
+
 }

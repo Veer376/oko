@@ -1161,7 +1161,12 @@ final class CodexAgentCoordinator {
     }
     /// Model selection changes the executor for the next turn, not chat identity.
     @discardableResult func selectModel(_ model: String, effort: CodexReasoningEffort) -> Bool {
-        guard canNavigate, !memoryOnlyChat else { return false }
+        guard canNavigate else { return false }
+        if let harness {
+            guard harness.selectModel(model, effort: effort) else { return false }
+            settings.openAIModel = model; settings.effort = effort
+            return true
+        }
         guard settings.openAIModel != model || settings.effort != effort else { return true }
         retireWorker()
         settings.openAIModel = model; settings.effort = effort
@@ -1181,7 +1186,7 @@ final class CodexAgentCoordinator {
         guard generation == token else { throw CodexAgentError.interrupted }
         // Catalog policy is captured at worker startup. Keep accepted turns
         // immutable; an idle refresh retires through the existing cleanup owner.
-        if refresh, task == nil { retireWorker() }
+        if refresh, task == nil, !memoryOnlyChat { retireWorker() }
         return models
     }
     func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
