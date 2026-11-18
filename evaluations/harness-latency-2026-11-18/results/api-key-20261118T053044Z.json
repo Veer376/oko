@@ -1,0 +1,187 @@
+{
+  "route": "api-key",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "client": "httpx HTTP/2, warmed connection",
+  "model_requested": "gpt-6-sol",
+  "effort_requested": "medium",
+  "prompt": "Hi!",
+  "runs_requested": 2,
+  "trials": [
+    {
+      "trial": 1,
+      "started_at": "2026-11-18T05:30:45.692+00:00",
+      "headers_ms": 5233.7,
+      "http_status": 200,
+      "http_version": "HTTP/2",
+      "response_headers": {
+        "cf-ray": "a5c495c389c554aa-DEL",
+        "openai-processing-ms": "2365",
+        "openai-version": "2020-10-01",
+        "x-ratelimit-limit-requests": "5000",
+        "x-ratelimit-limit-tokens": "1000000",
+        "x-ratelimit-remaining-requests": "4999",
+        "x-ratelimit-remaining-tokens": "999849",
+        "x-ratelimit-reset-requests": "12ms",
+        "x-ratelimit-reset-tokens": "9ms",
+        "x-request-id": "req_5093425afa8a4afda025c57108f0d336"
+      },
+      "created_ms": 5234.5,
+      "first_item_ms": 5909.2,
+      "item_types": [
+        "message"
+      ],
+      "first_text_ms": 5920.7,
+      "completion_ms": 6296.6,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "medium",
+      "usage": {
+        "input_tokens": 8,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 19
+      },
+      "text": "Hi! How can I help?",
+      "new_connection": false,
+      "transport_ms": {
+        "http2.send_request_headers.started": 0.9,
+        "http2.send_request_headers.complete": 1.7,
+        "http2.send_request_body.started": 1.7,
+        "http2.send_request_body.complete": 1.9,
+        "http2.receive_response_headers.started": 2.0,
+        "http2.receive_response_headers.complete": 5233.2,
+        "http2.receive_response_body.started": 5234.0,
+        "http2.response_closed.started": 6296.8,
+        "http2.response_closed.complete": 6296.9,
+        "http2.receive_response_body.failed": 6298.5
+      }
+    },
+    {
+      "trial": 2,
+      "started_at": "2026-11-18T05:30:52.992+00:00",
+      "headers_ms": 1623.5,
+      "http_status": 200,
+      "http_version": "HTTP/2",
+      "response_headers": {
+        "cf-ray": "a5c495f2980c54aa-DEL",
+        "openai-processing-ms": "1265",
+        "openai-version": "2020-10-01",
+        "x-ratelimit-limit-requests": "5000",
+        "x-ratelimit-limit-tokens": "1000000",
+        "x-ratelimit-remaining-requests": "4999",
+        "x-ratelimit-remaining-tokens": "999849",
+        "x-ratelimit-reset-requests": "12ms",
+        "x-ratelimit-reset-tokens": "9ms",
+        "x-request-id": "req_a2ee4d7a0fa14246aa256f64831dabd6"
+      },
+      "created_ms": 1624.1,
+      "first_item_ms": 2030.1,
+      "item_types": [
+        "message"
+      ],
+      "first_text_ms": 2032.1,
+      "completion_ms": 2529.8,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "medium",
+      "usage": {
+        "input_tokens": 8,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 11,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 19
+      },
+      "text": "Hi! How can I help?",
+      "new_connection": false,
+      "transport_ms": {
+        "http2.send_request_headers.started": 1.4,
+        "http2.send_request_headers.complete": 2.3,
+        "http2.send_request_body.started": 2.3,
+        "http2.send_request_body.complete": 2.9,
+        "http2.receive_response_headers.started": 2.9,
+        "http2.receive_response_headers.complete": 1623.1,
+        "http2.receive_response_body.started": 1623.7,
+        "http2.response_closed.started": 2530.1,
+        "http2.response_closed.complete": 2530.2,
+        "http2.receive_response_body.failed": 2531.8
+      }
+    }
+  ],
+  "warmup": {
+    "status": 200,
+    "ms": 1432,
+    "http_version": "HTTP/2",
+    "model_available": true,
+    "models": [
+      "gpt-6-astra",
+      "gpt-6-luna",
+      "gpt-6-sol",
+      "gpt-6.1-sol",
+      "gpt-6.1-terra",
+      "gpt-6.2-astra",
+      "gpt-6.2-sol"
+    ]
+  },
+  "summary": {
+    "completed": 2,
+    "of": 2,
+    "headers_ms": {
+      "median": 3429,
+      "min": 1624,
+      "max": 5234
+    },
+    "created_ms": {
+      "median": 3429,
+      "min": 1624,
+      "max": 5234
+    },
+    "first_item_ms": {
+      "median": 3970,
+      "min": 2030,
+      "max": 5909
+    },
+    "first_text_ms": {
+      "median": 3976,
+      "min": 2032,
+      "max": 5921
+    },
+    "completion_ms": {
+      "median": 4413,
+      "min": 2530,
+      "max": 6297
+    },
+    "reasoning_tokens": [
+      0,
+      0
+    ],
+    "cached_tokens": [
+      0,
+      0
+    ],
+    "input_tokens": [
+      8,
+      8
+    ]
+  }
+}

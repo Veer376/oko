@@ -93,6 +93,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var turn: CodexTurnDiagnostic?
     var signal: CodexSignalDiagnostic?
     var playback: PlaybackDiagnostic?
+    var modelConnection: ModelConnection?
 }
 
 /// One playback from first buffer to stop. Recorded once, when it stops.

@@ -9,7 +9,8 @@ extension OkoAgentRuntime {
                           modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])? = nil) -> OkoAgentRuntime? {
         #if DEBUG
         guard environment["OKO_HARNESS"] == "1" else { return nil }
-        return .init(client: ModelClient(authorizer: authorizer ?? UnconfiguredHarnessAuthorization()),
+        return .init(client: ModelClient(authorizer: authorizer ?? UnconfiguredHarnessAuthorization(),
+                                         socket: ModelSocket(connector: URLSessionModelSocket.connector())),
                      model: settings.openAIModel, effort: settings.effort.rawValue,
                      commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
                      diagnostics: diagnostics, configuration: configuration, modelCatalog: modelCatalog)

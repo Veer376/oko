@@ -76,6 +76,35 @@ One exception: steps 0 and 1 are built together. The measurement in step 0 needs
 
 **Done when** the parser passes on recorded streams (no network in tests), including a stream cut off halfway and an error response.
 
+**Persistent connection (November 18).** Over HTTP, OpenAI checks the Oko sign-in on every request. That costs about 1.5 s before it even reads the request, against 0.16 s for an API key ([measurements](../evaluations/harness-latency-2026-11-18/REPORT.md)). A [Responses WebSocket](https://developers.openai.com/api/docs/guides/websocket-mode) pays that check once, when it opens. With it, the first word of a "Hi!" arrived in a median 1.4 s instead of 3.0 s.
+
+- **Ownership.** `ModelSocket` owns the one socket. `URLSessionModelSocket` is the only code that touches Foundation's WebSocket API.
+- **When it opens.** `prepare(conversation:)` runs when the talk key goes down, the panel opens or the model changes. It opens the socket in the background, so the check overlaps speech or typing.
+- **One reader per socket.** URLSession processes nothing that arrives, pongs included, unless a `receive()` is pending.
+  - The first build read only during a request. Its pings went unanswered, and the socket died about 2 minutes into a quiet spell. A Python client that always reads stayed up for 140 s.
+  - Each socket now has one reader that always keeps a receive pending. It hands messages to the request in flight and discards anything between requests.
+  - A server close is noticed at once, and the next prepare opens a fresh socket.
+- **Checking an open socket.** The prepare hook also pings an open socket, and reopens it if it is dead, while the person speaks.
+  - A request whose socket has shown no sign of life for 30 s pings it before use.
+  - A ping that takes longer than 5 s counts as dead.
+- **Requests.** Each request is sent as `response.create` without `stream`, one at a time.
+- **When it closes.**
+  - after 10 quiet minutes, with pings every 25 s to keep it alive;
+  - 50 minutes after opening (OpenAI's limit is 60);
+  - on new credentials, failed authorization, a failure, Stop during a stream, or runtime shutdown.
+- **HTTP fallback.** HTTP serves a request whenever the socket cannot, as long as nothing has been delivered yet:
+  - the socket is busy or cannot open;
+  - the socket refuses or drops the request before `response.created`.
+
+  A failed open or a refusal then rests the socket for two minutes. A reused socket that turns out dead does not: the next prepare opens a fresh one. A drop after `response.created` ends the stream early, as over HTTP; it is never replayed. Header observers, such as the latency benchmark, always use HTTP.
+- **Foundation quirk.** `sendPing` can call its handler a second time, with an error, after the connection aborts. Only the first call resumes the ping. Resuming twice crashed a live probe.
+- **Diagnostics.** Each request records `harnessModelConnection`. It records no content. It has:
+  - the transport;
+  - whether the socket was reused;
+  - how long the request waited for the socket;
+  - the fallback reason and the network error code behind it.
+- **Open.** The Sign in with ChatGPT inference guide documents only HTTP; the socket working on that route was verified live on November 18. Continuing a turn with `previous_response_id` on the same socket, so earlier screenshots are not re-uploaded, is the next slice.
+
 ### 2. Turn loop without tools
 
 - `OkoAgentRuntime: CodexRunning`, one actor that owns turn state: idle, streaming, running a tool, waiting on the user, finished.

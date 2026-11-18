@@ -120,8 +120,14 @@ struct ModelStreamParser {
             if let eventName, !Self.knownEvents.contains(eventName), eventName != "message" { return nil }
             throw ModelError.malformedEvent
         }
+        return try event(frame, name: eventName, record: record)
+    }
+
+    /// Interprets one decoded event. SSE frames and socket messages share this.
+    mutating func event(_ frame: JSONValue, name: String? = nil, record: ((JSONValue) -> Void)? = nil) throws -> ModelEvent? {
+        guard !finished else { return nil }
         record?(frame)
-        let kind = frame["type"].string ?? eventName ?? ""
+        let kind = frame["type"].string ?? name ?? ""
         let response = frame["response"]
         switch kind {
         case "response.created":

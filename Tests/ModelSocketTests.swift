@@ -1,0 +1,353 @@
+import Foundation
+import Synchronization
+import XCTest
+@testable import Oko
+
+final class ModelSocketTests: XCTestCase {
+    private static let created = #"{"type":"response.created","response":{"id":"resp_fixture"}}"#
+    private static let delta = #"{"type":"response.output_text.delta","item_id":"msg_fixture","delta":"Hi"}"#
+    private static let body = Data(#"{"model":"fixture","input":[],"stream":true}"#.utf8)
+    private static let finished = ModelEvent.finished(.init(inputTokens: 24, cachedInputTokens: 8, reasoningTokens: 2, outputTokens: 6))
+    private static let answer: [ModelEvent] = [.started(responseID: "resp_fixture"),
+                                               .textDelta(itemID: "msg_fixture", phase: .unspecified, text: "Hi"), finished]
+    private static let httpEvents: [ModelEvent] = [.textDelta(itemID: "msg_fixture", phase: .unspecified, text: "Hi"), finished]
+    private static var turn: [FakeSocket.Step] { [.frame(created), .frame(delta), .frame(ModelStreamParserTests.completed)] }
+    private static var httpAnswer: StubModelProtocol.Reply { .init(body: ModelStreamParserTests.sse(delta, ModelStreamParserTests.completed)) }
+
+    func testRequestsShareOneSocketAsResponseCreateEvents() async throws {
+        let sockets = FakeSockets([[Self.turn, Self.turn]])
+        let client = Self.client(sockets)
+        let first = try await Self.collect(client)
+        let second = try await Self.collect(client)
+        XCTAssertEqual(first.events, Self.answer)
+        XCTAssertEqual(second.events, Self.answer)
+        XCTAssertEqual(sockets.requests.count, 1)
+        XCTAssertEqual(sockets.requests.first?.url?.scheme, "wss")
+        XCTAssertEqual(sockets.requests.first?.value(forHTTPHeaderField: "Authorization"), "Bearer fixture-secret")
+        XCTAssertEqual(first.connections.map(\.transport), [.socket])
+        XCTAssertEqual(first.connections.first?.reused, false)
+        XCTAssertEqual(second.connections, [.init(transport: .socket, reused: true)])
+        let sent = try JSONDecoder().decode(JSONValue.self, from: XCTUnwrap(sockets.opened.first?.sent.first))
+        XCTAssertEqual(sent["type"], .string("response.create"))
+        XCTAssertEqual(sent["stream"], .null)
+        XCTAssertEqual(sent["model"], .string("fixture"))
+    }
+
+    func testPrepareOpensTheSocketBeforeTheRequest() async throws {
+        let sockets = FakeSockets([[Self.turn]])
+        let client = Self.client(sockets)
+        client.prepareConnection()
+        try await Self.until { sockets.requests.count == 1 }
+        let result = try await Self.collect(client)
+        XCTAssertEqual(result.events, Self.answer)
+        XCTAssertEqual(sockets.requests.count, 1)
+        XCTAssertEqual(result.connections.map(\.transport), [.socket])
+    }
+
+    func testSocketThatCannotOpenFallsBackToHTTPAndRestsBeforeRetrying() async throws {
+        let sockets = FakeSockets([], failing: true)
+        let client = Self.client(sockets, http: [Self.httpAnswer, Self.httpAnswer])
+        let first = try await Self.collect(client)
+        let second = try await Self.collect(client)
+        XCTAssertEqual(first.events, Self.httpEvents)
+        XCTAssertEqual(second.events, Self.httpEvents)
+        XCTAssertEqual(first.connections, [.init(transport: .http, fallback: .openFailed)])
+        XCTAssertEqual(second.connections, [.init(transport: .http, fallback: .coolingDown)])
+        XCTAssertEqual(sockets.requests.count, 1)
+    }
+
+    func testRejectionBeforeTheResponseStartsRetriesOverHTTP() async throws {
+        let refusal = #"{"type":"error","status":400,"error":{"code":"websocket_connection_limit_reached","message":"limit"}}"#
+        let sockets = FakeSockets([[[.frame(refusal)]]])
+        let result = try await Self.collect(Self.client(sockets, http: [Self.httpAnswer]))
+        XCTAssertEqual(result.events, Self.httpEvents)
+        XCTAssertEqual(result.connections.map(\.transport), [.socket, .http])
+        XCTAssertEqual(result.connections.last?.fallback, .rejected)
+        XCTAssertEqual(sockets.opened.first?.closed, true)
+    }
+
+    func testServerCloseIsNoticedAtOnceAndTheNextRequestOpensAFreshSocket() async throws {
+        let sockets = FakeSockets([[Self.turn], [Self.turn]])
+        let client = Self.client(sockets)
+        _ = try await Self.collect(client)
+        sockets.opened.first?.close() // The server closes the idle socket; the pending receive fails.
+        // A request racing the close falls back to HTTP; this one comes after the reader noticed.
+        try await Task.sleep(for: .milliseconds(100))
+        let next = try await Self.collect(client)
+        XCTAssertEqual(next.events, Self.answer)
+        XCTAssertEqual(next.connections.map(\.transport), [.socket])
+        XCTAssertEqual(next.connections.first?.reused, false)
+        XCTAssertEqual(sockets.requests.count, 2)
+    }
+
+    func testHalfOpenSocketUsesHTTPWithoutRestingTheSocketPath() async throws {
+        let sockets = FakeSockets([[Self.turn], [Self.turn]])
+        let client = Self.client(sockets, http: [nil, Self.httpAnswer, nil])
+        _ = try await Self.collect(client)
+        sockets.opened.first?.breakSending() // Looks open, but nothing gets through.
+        let fallback = try await Self.collect(client)
+        XCTAssertEqual(fallback.events, Self.httpEvents)
+        XCTAssertEqual(fallback.connections, [.init(transport: .socket, reused: true),
+            .init(transport: .http, fallback: .dropped, failureCode: URLError.networkConnectionLost.rawValue)])
+        let next = try await Self.collect(client)
+        XCTAssertEqual(next.events, Self.answer)
+        XCTAssertEqual(sockets.requests.count, 2)
+    }
+
+    func testPrepareReplacesASocketThatStoppedAnsweringPings() async throws {
+        let sockets = FakeSockets([[Self.turn], [Self.turn]])
+        let client = Self.client(sockets)
+        _ = try await Self.collect(client)
+        sockets.opened.first?.breakPings()
+        client.prepareConnection() // The talk key goes down.
+        try await Self.until { sockets.requests.count == 2 }
+        let next = try await Self.collect(client)
+        XCTAssertEqual(next.events, Self.answer)
+        XCTAssertEqual(next.connections.map(\.transport), [.socket])
+        XCTAssertEqual(sockets.opened.first?.closed, true)
+    }
+
+    func testDropAfterTheResponseStartsEndsTheStreamEarly() async {
+        // No HTTP reply is registered, so a wrong retry would fail differently.
+        let sockets = FakeSockets([[[.frame(Self.created), .frame(Self.delta), .drop]]])
+        var events: [ModelEvent] = []
+        do {
+            for try await event in Self.client(sockets).stream(body: Self.body) { events.append(event) }
+            XCTFail("Expected an error")
+        } catch { XCTAssertEqual(error as? ModelError, .streamEndedEarly) }
+        XCTAssertEqual(events, Array(Self.answer.prefix(2)))
+    }
+
+    @MainActor
+    func testCancellingTheConsumerClosesTheSocket() async throws {
+        let sockets = FakeSockets([[[.frame(Self.created), .frame(Self.delta)]], [Self.turn]])
+        let client = Self.client(sockets)
+        let received = expectation(description: "text arrived")
+        let task = Task {
+            for try await event in client.stream(body: Self.body) {
+                if case .textDelta = event { received.fulfill() }
+            }
+        }
+        await fulfillment(of: [received], timeout: 2)
+        task.cancel()
+        do { try await task.value; XCTFail("Cancellation returned a normal end of stream") }
+        catch { XCTAssertTrue(error is CancellationError) }
+        try await Self.until { sockets.opened.first?.closed == true }
+        try await Task.sleep(for: .milliseconds(100)) // Let the cancelled request release the socket.
+        let next = try await Self.collect(client)
+        XCTAssertEqual(next.events, Self.answer)
+        XCTAssertEqual(sockets.requests.count, 2)
+    }
+
+    func testNewCredentialsReplaceTheSocket() async throws {
+        let sockets = FakeSockets([[Self.turn], [Self.turn]])
+        let client = Self.client(sockets, tokens: ["first-token", "second-token"])
+        _ = try await Self.collect(client)
+        let second = try await Self.collect(client)
+        XCTAssertEqual(second.events, Self.answer)
+        XCTAssertEqual(sockets.requests.map { $0.value(forHTTPHeaderField: "Authorization") },
+                       ["Bearer first-token", "Bearer second-token"])
+        XCTAssertEqual(sockets.opened.first?.closed, true)
+    }
+
+    func testQuietSocketIsPingedThenClosed() async throws {
+        let sockets = FakeSockets([[Self.turn]])
+        let client = Self.client(sockets, policy: .init(idleTimeout: 0.3, pingInterval: 0.05))
+        _ = try await Self.collect(client)
+        try await Self.until { sockets.opened.first?.closed == true }
+        XCTAssertGreaterThan(sockets.opened.first?.pings ?? 0, 0)
+        await client.closeConnection() // Keeps the client, and so the socket's owner, alive until here.
+    }
+
+    func testReleasingTheClientClosesItsSocket() async throws {
+        let sockets = FakeSockets([[Self.turn]])
+        _ = try await Self.collect(Self.client(sockets))
+        try await Self.until { sockets.opened.first?.closed == true }
+    }
+
+    @MainActor
+    func testBusySocketSendsAConcurrentRequestOverHTTP() async throws {
+        let sockets = FakeSockets([[[.frame(Self.created), .frame(Self.delta)]]])
+        let client = Self.client(sockets, http: [nil, Self.httpAnswer])
+        let received = expectation(description: "first request streaming")
+        let first = Task {
+            for try await event in client.stream(body: Self.body) {
+                if case .textDelta = event { received.fulfill() }
+            }
+        }
+        await fulfillment(of: [received], timeout: 2)
+        let second = try await Self.collect(client)
+        XCTAssertEqual(second.events, Self.httpEvents)
+        XCTAssertEqual(second.connections, [.init(transport: .http, fallback: .busy)])
+        first.cancel()
+        _ = try? await first.value
+    }
+
+    func testSocketFailuresAreRedacted() async {
+        let failure = #"{"type":"response.failed","response":{"error":{"code":"denied","message":"Bearer fixture-secret"}}}"#
+        let sockets = FakeSockets([[[.frame(Self.created), .frame(failure)]]])
+        do { _ = try await Self.collect(Self.client(sockets)); XCTFail("Expected an error") }
+        catch { XCTAssertEqual(error as? ModelError, .failed(code: "denied", message: "[redacted]")) }
+    }
+
+    func testSilentSocketTimesOutLikeHTTP() async {
+        let sockets = FakeSockets([[[.frame(Self.created)]]])
+        do { _ = try await Self.collect(Self.client(sockets, policy: .init(messageTimeout: 0.2))); XCTFail("Expected a timeout") }
+        catch { XCTAssertEqual(error as? ModelError, .transport(code: URLError.timedOut.rawValue)) }
+    }
+
+    func testHeaderObserversUseHTTP() async throws {
+        let sockets = FakeSockets([])
+        let connections = Recorded<ModelConnection>()
+        var events: [ModelEvent] = []
+        for try await event in Self.client(sockets, http: [Self.httpAnswer])
+            .stream(body: Self.body, onHeaders: { _ in }, onConnection: { connections.append($0) }) { events.append(event) }
+        XCTAssertEqual(events, Self.httpEvents)
+        XCTAssertEqual(connections.all, [.init(transport: .http, fallback: .headersRequested)])
+        XCTAssertTrue(sockets.requests.isEmpty)
+    }
+
+    func testResponseCreateEventDropsTransportFields() throws {
+        let event = try XCTUnwrap(ModelSocket.createEvent(from: Data(#"{"model":"m","input":[],"stream":true,"background":false}"#.utf8)))
+        XCTAssertEqual(try JSONDecoder().decode(JSONValue.self, from: event),
+                       .object(["type": .string("response.create"), "model": .string("m"), "input": .array([])]))
+        XCTAssertNil(ModelSocket.createEvent(from: Data("[]".utf8)))
+    }
+
+    private static func collect(_ client: ModelClient) async throws -> (events: [ModelEvent], connections: [ModelConnection]) {
+        let connections = Recorded<ModelConnection>()
+        var events: [ModelEvent] = []
+        for try await event in client.stream(body: body, onConnection: { connections.append($0) }) { events.append(event) }
+        return (events, connections.all)
+    }
+
+    /// `http` lists one endpoint per authorization, in order; nil leaves that endpoint without an HTTP reply.
+    private static func client(_ sockets: FakeSockets, http: [StubModelProtocol.Reply?] = [], tokens: [String] = ["fixture-secret"],
+                               policy: ModelSocket.Policy = .init()) -> ModelClient {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StubModelProtocol.self]
+        configuration.timeoutIntervalForRequest = 5
+        return ModelClient(authorizer: Credentials(endpoints: http.map { $0.map(StubModelProtocol.register) }, tokens: tokens),
+                           configuration: configuration, socket: ModelSocket(connector: sockets.connector, policy: policy))
+    }
+
+    private static func until(_ condition: @Sendable () -> Bool, file: StaticString = #filePath, line: UInt = #line) async throws {
+        for _ in 0..<200 {
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTFail("Condition not met in time", file: file, line: line)
+    }
+}
+
+private actor Credentials: ModelAuthorizing {
+    private var endpoints: [URL?]
+    private var tokens: [String]
+    init(endpoints: [URL?], tokens: [String]) { self.endpoints = endpoints; self.tokens = tokens }
+
+    func authorization() -> ModelAuthorization {
+        let endpoint = (endpoints.isEmpty ? nil : endpoints.removeFirst()) ?? URL(string: "https://model.invalid/unregistered")!
+        let token = tokens.count > 1 ? tokens.removeFirst() : tokens[0]
+        return .init(endpoint: endpoint, headers: ["Authorization": "Bearer " + token])
+    }
+}
+
+private final class Recorded<Value: Sendable>: Sendable {
+    private let values = Mutex<[Value]>([])
+    func append(_ value: Value) { values.withLock { $0.append(value) } }
+    var all: [Value] { values.withLock { $0 } }
+}
+
+/// Hands out in-memory sockets; each socket answers its sent messages with its scripted replies in order.
+private final class FakeSockets: Sendable {
+    private struct State {
+        var scripts: [[[FakeSocket.Step]]]
+        var failing: Bool
+        var opened: [FakeSocket] = []
+        var requests: [URLRequest] = []
+    }
+    private let state: Mutex<State>
+
+    init(_ scripts: [[[FakeSocket.Step]]], failing: Bool = false) { state = Mutex(State(scripts: scripts, failing: failing)) }
+
+    var opened: [FakeSocket] { state.withLock { $0.opened } }
+    var requests: [URLRequest] { state.withLock { $0.requests } }
+
+    var connector: ModelSocketConnector {
+        { [self] request in
+            try state.withLock { state in
+                state.requests.append(request)
+                if state.failing { throw URLError(.cannotConnectToHost) }
+                let socket = FakeSocket(replies: state.scripts.isEmpty ? [] : state.scripts.removeFirst())
+                state.opened.append(socket)
+                return socket
+            }
+        }
+    }
+}
+
+private final class FakeSocket: ModelSocketConnection {
+    enum Step: Sendable { case frame(String), drop }
+    private struct State {
+        var replies: [[Step]]
+        var queue: [Step] = []
+        var waiter: CheckedContinuation<Step, Error>?
+        var sent: [Data] = []
+        var closed = false
+        var pings = 0
+        var sendsFail = false
+        var pingsFail = false
+    }
+    private let state: Mutex<State>
+
+    init(replies: [[Step]]) { state = Mutex(State(replies: replies)) }
+
+    var sent: [Data] { state.withLock { $0.sent } }
+    var closed: Bool { state.withLock { $0.closed } }
+    var pings: Int { state.withLock { $0.pings } }
+
+    /// A half-open socket: receives keep waiting, but sends fail.
+    func breakSending() { state.withLock { $0.sendsFail = true } }
+    /// A socket that stopped answering pings.
+    func breakPings() { state.withLock { $0.pingsFail = true } }
+
+    func send(_ message: Data) async throws {
+        try state.withLock { state in
+            guard !state.closed, !state.sendsFail else { throw URLError(.networkConnectionLost) }
+            state.sent.append(message)
+            for step in state.replies.isEmpty ? [] : state.replies.removeFirst() {
+                if let waiter = state.waiter { state.waiter = nil; waiter.resume(returning: step) } else { state.queue.append(step) }
+            }
+        }
+    }
+
+    func receive() async throws -> Data {
+        let step = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Step, Error>) in
+                state.withLock { state in
+                    if state.closed { continuation.resume(throwing: URLError(.networkConnectionLost)) }
+                    else if !state.queue.isEmpty { continuation.resume(returning: state.queue.removeFirst()) }
+                    else { state.waiter = continuation }
+                }
+            }
+        } onCancel: { close() }
+        guard case .frame(let text) = step else { close(); throw URLError(.networkConnectionLost) }
+        return Data(text.utf8)
+    }
+
+    func ping() async throws {
+        try state.withLock { state in
+            guard !state.closed, !state.pingsFail else { throw URLError(.networkConnectionLost) }
+            state.pings += 1
+        }
+    }
+
+    func close() {
+        let waiter = state.withLock { state -> CheckedContinuation<Step, Error>? in
+            state.closed = true
+            defer { state.waiter = nil }
+            return state.waiter
+        }
+        waiter?.resume(throwing: URLError(.cancelled))
+    }
+}

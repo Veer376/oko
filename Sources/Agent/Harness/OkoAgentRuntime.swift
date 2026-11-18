@@ -69,6 +69,8 @@ final class OkoAgentRuntime: CodexRunning {
             conversationID = conversation.id; transcript = []; timeline = []; callIDs = []; state = .idle
         }
         guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
+        // Preparation runs as the talk key goes down or the panel opens; the model connection opens alongside.
+        client.prepareConnection()
         return conversation.threadID
     }
 
@@ -115,6 +117,10 @@ final class OkoAgentRuntime: CodexRunning {
         let owner = ResourcePermissionContext(conversationID: conversationID, runID: diagnosticContext?.runID ?? UUID(),
             threadID: selected, turnID: turn, connectionID: UUID())
         let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
+        let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
+            diagnostics?.emit("harnessModelConnection", subsystem: .codex, context: diagnosticContext,
+                              details: .init(modelConnection: connection))
+        }
         let work = Task { [content, observedThread, activity] in
             let runner = CommandRunner()
             defer { active = nil; state = .finished }
@@ -152,7 +158,7 @@ final class OkoAgentRuntime: CodexRunning {
                     let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
                     try Task.checkCancellation()
-                    let stream = client.stream(body: body)
+                    let stream = client.stream(body: body, onConnection: traceConnection)
                     var complete = false
                     defer { if !complete { stream.cancel() } }
                     if !started {
@@ -268,7 +274,10 @@ final class OkoAgentRuntime: CodexRunning {
     }
 
     func stop() { active?.cancel() }
-    func shutdown() async { let work = active; work?.cancel(); _ = await work?.result }
+    func shutdown() async {
+        let work = active; work?.cancel(); _ = await work?.result
+        await client.closeConnection()
+    }
     func retirePermissions() async throws {
         await shutdown()
         if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
