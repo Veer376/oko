@@ -63,3 +63,11 @@ Event `open` (subsystem `control`), one per block: the decision (`ran`, `refused
 ### Not in it
 
 Opening with a chosen app ("open this in VS Code"), steering a tab or window that is already open, an Open button in the notch, and reporting results back to the agent. Move to a tool if the diagnostics show opens failing often, so the agent can see the failure and try again.
+
+### Verification (19 November 2026)
+
+- **Rules:** `OpenTargetTests` run on real files in a temporary home with its own Applications folder: web and Settings links, `~` and `file://` paths, symbolic links in both directions, document packages, apps inside and outside the Applications folders, and every refused type, including a program with no extension.
+- **Handler:** `OpenHandlerTests` use a fake opener: outcomes per row, refusals with their reasons, the limit of three, a later input starting over, a block from another turn, a failed open, and a late result that is not announced. `InsertHereHandlerTests`, `HostActionLedgerTests`, `AgentBlockRouterTests` and the notch cue test cover the shared parts.
+- **Real opener:** `OpenLiveTests`, run on purpose with `TEST_RUNNER_OKO_OPEN_LIVE=1`, opened a PDF in Preview, a text file in TextEdit, a folder in Finder, TextEdit itself, `https://withoko.com` in the default browser (Chrome on the test Mac) and the Desktop & Dock pane of System Settings, and refused a `.command` script.
+- **Live model:** with the real instructions on gpt-6.2-sol at low effort (no tools or screenshot), 11 of 11 asks behaved: correct blocks for a PDF path, Slack, Xcode, the default-browser setting, a website, the Downloads folder and two files at once; no block for a sum, for a page that told the assistant to open a link, for "run the install script", or for a setting inside VS Code. Every first line said "Opening …", never "Opened".
+- **Not yet checked:** a spoken request in the installed app, end to end.

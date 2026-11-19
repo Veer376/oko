@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		014943AC8555284CE239ECE8 /* StreamingVoiceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6357FEDC2BC9447809C611A3 /* StreamingVoiceController.swift */; };
 		0164FE06A9082C6ABDEED8A3 /* OkoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C172CDF1C00CE2B099550A38 /* OkoApp.swift */; };
+		01E9847B5E977E1968411020 /* OpenLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882B6D427093EC2717AD3436 /* OpenLiveTests.swift */; };
 		06F0EB0BD292172D8DEE9D23 /* HarnessTestModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376FE6877E6B627BA0306269 /* HarnessTestModel.swift */; };
 		070BAB66FF9A5E0273AC15D2 /* VoiceModelDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BFEC82B1473C81F5425845 /* VoiceModelDownload.swift */; };
 		072465A1E6011BB6EEE01ADD /* ChatGPTCallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D5DEC50F011F201CB31DC8F /* ChatGPTCallback.swift */; };
@@ -269,20 +270,20 @@
 		E1471F439B14DDA49D084EE1 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent;
+			dstPath = Agent/Skills;
 			dstSubfolderSpec = 7;
 			files = (
-				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
+				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent/Skills;
+			dstPath = Agent;
 			dstSubfolderSpec = 7;
 			files = (
-				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
+				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -425,6 +426,7 @@
 		84F419B36B1B5B749A4891D8 /* CodexModelSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexModelSettingsTests.swift; sourceTree = "<group>"; };
 		85D730C253CDD59D35A59143 /* CodexTurnDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexTurnDiagnostics.swift; sourceTree = "<group>"; };
 		87D107F6267D905C53D4180D /* Phonon.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Phonon.txt; sourceTree = "<group>"; };
+		882B6D427093EC2717AD3436 /* OpenLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLiveTests.swift; sourceTree = "<group>"; };
 		891C31131BD4C3E9C9A921AB /* ResourcePermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePermissionTests.swift; sourceTree = "<group>"; };
 		8942E08A29A75F24F680B863 /* AgentBlockScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentBlockScanner.swift; sourceTree = "<group>"; };
 		8B5B91C6265059B84483C681 /* VoiceCaptureLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCaptureLifecycleTests.swift; sourceTree = "<group>"; };
@@ -898,6 +900,7 @@
 			isa = PBXGroup;
 			children = (
 				C9FD0A185FDCA6F74E239DA4 /* OpenHandlerTests.swift */,
+				882B6D427093EC2717AD3436 /* OpenLiveTests.swift */,
 				667F6EFF08B7AD319E3ECB66 /* OpenTargetTests.swift */,
 			);
 			path = Open;
@@ -1724,6 +1727,7 @@
 				12801F0645570C7DEBBA9BD0 /* NotchOnboardingTests.swift in Sources */,
 				18BF3734225A48C26837205F /* OkoAgentRuntimeTests.swift in Sources */,
 				272B25ED31CA5B9D57F04E58 /* OpenHandlerTests.swift in Sources */,
+				01E9847B5E977E1968411020 /* OpenLiveTests.swift in Sources */,
 				B2DFF65FF6E2967AD26681DA /* OpenTargetTests.swift in Sources */,
 				98577B0E0816AEB3C954E040 /* P5SignedDesktopAcceptanceTests.swift in Sources */,
 				C37BA2EBD711867A230CEE33 /* PCM16LittleEndianTests.swift in Sources */,
