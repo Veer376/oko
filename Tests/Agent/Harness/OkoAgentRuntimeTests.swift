@@ -56,7 +56,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(raw.first?["encrypted_content"].string, "fixture-opaque")
         XCTAssertEqual(posted[1]["input"].array.last?["content"].array.compactMap { $0["text"].string }, ["Again?"])
         XCTAssertTrue(posted[0]["instructions"].string?.hasPrefix(try AgentPrompts.shared) == true)
-        XCTAssertTrue(posted[0]["instructions"].string?.contains("\"host_actions\":[\"insert_here\"]") == true,
+        XCTAssertTrue(posted[0]["instructions"].string?.contains("\"host_actions\":[\"insert_here\",\"open\"]") == true,
                       "The harness lists the same host actions as Codex mode")
         let rows = try await runtime.readHistory(threadID: first.threadID)
         XCTAssertEqual(rows.map(\.text), ["Count.", "157", "Again?", "Sky."])

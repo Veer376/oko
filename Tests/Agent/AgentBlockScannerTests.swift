@@ -197,6 +197,24 @@ final class AgentBlockRouterTests: XCTestCase {
         func run(_ block: AgentBlock, context: AgentBlockContext) { runs.append((block, context)) }
     }
 
+    /// A handler that also follows turns. One without these methods gets the protocol's defaults.
+    private final class TurnRecorder: AgentBlockHandler {
+        let kind = "turns"
+        var started: [CodexSubmissionIdentity] = [], steered: [CodexSubmissionIdentity] = []
+        func turnStarted(_ identity: CodexSubmissionIdentity) { started.append(identity) }
+        func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) { steered.append(input) }
+        func run(_ block: AgentBlock, context: AgentBlockContext) {}
+    }
+
+    func testTurnEventsReachEveryRegisteredHandler() {
+        let router = AgentBlockRouter(diagnostics: nil), turns = TurnRecorder(), plain = Recorder(kind: "plain")
+        router.register(turns); router.register(plain)
+        let turn = CodexSubmissionIdentity(id: UUID(), origin: .composer), input = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+        router.turnStarted(turn); router.turnSteered(turn, by: input)
+        XCTAssertEqual(turns.started, [turn]); XCTAssertEqual(turns.steered, [input])
+        XCTAssertTrue(plain.runs.isEmpty)
+    }
+
     private func event(_ kind: String, stage: AgentBlockEvent.Stage = .finished) -> AgentBlockEvent {
         .init(turnID: "turn", itemID: "answer", position: 2, stage: stage, source: .answer, block: .init(kind: kind, body: "Hi"))
     }
