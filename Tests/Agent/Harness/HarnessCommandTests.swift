@@ -313,6 +313,11 @@ final class HarnessCommandTests: XCTestCase {
             XCTAssertThrowsError(try tool.prepare(.init(id: "bad", name: "exec_command", arguments: item["arguments"].string!)))
         }
         let outcome = HarnessCommandOutput(result: .empty(.statusUnavailable), tokens: 100, timeoutMS: 10)
+        func offline(_ end: CommandResult.End, network: Bool) -> Bool {
+            HarnessCommandOutput(result: .empty(end), tokens: 100, timeoutMS: 10, networkAllowed: network).text.contains("Internet is off for commands")
+        }
+        XCTAssertTrue(offline(.exited(6), network: false), "A failure while the Internet is off says so")
+        XCTAssertFalse(offline(.exited(6), network: true)); XCTAssertFalse(offline(.exited(0), network: false))
         XCTAssertFalse(outcome.cleanupConfirmed); XCTAssertNil(outcome.exitCode)
         XCTAssertFalse(outcome.text.contains("exited with code"))
         XCTAssertEqual(HarnessCommandOutput.truncate("é🙂tail", bytes: 4).contains("�"), false)

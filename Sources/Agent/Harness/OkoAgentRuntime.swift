@@ -258,7 +258,7 @@ final class OkoAgentRuntime: CodexRunning {
                                 // The runner observes cancellation again before spawning.
                                 let result = await runner.run(request, onSpawn: trace.spawned)
                                 outcome = .init(result: result, tokens: command.outputTokens,
-                                    timeoutMS: command.timeoutMS)
+                                    timeoutMS: command.timeoutMS, networkAllowed: request.policy.networkAllowed)
                                 if result.processID != nil { trace.ended(result, durationMS: outcome.durationMS) }
                             } catch let error as HarnessCommandConsent.Failure {
                                 replan = error.cause == .userDeclined

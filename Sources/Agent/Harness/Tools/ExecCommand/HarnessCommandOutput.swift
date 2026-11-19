@@ -14,7 +14,7 @@ struct HarnessCommandOutput: Sendable {
         .init(text: "Command not executed: " + reason, status: interrupted ? "interrupted" : "failed")
     }
 
-    init(result: CommandResult, tokens: Int, timeoutMS: Int) {
+    init(result: CommandResult, tokens: Int, timeoutMS: Int, networkAllowed: Bool = true) {
         let parts = result.duration.components
         let seconds = Double(parts.seconds) + Double(parts.attoseconds) / 1e18
         durationMS = Int(seconds * 1000); processID = result.processID
@@ -42,6 +42,8 @@ struct HarnessCommandOutput: Sendable {
             if ["permission denied", "operation not permitted", "read-only file system"].contains(where: output.contains) {
                 lines.append("Possibly blocked by the sandbox. To use another path, retry with it in resources. Earlier steps may have run.")
             }
+            // The sandbox gives a blocked program no reason; Oko knows the Internet was off for it.
+            if !networkAllowed { lines.append("Internet is off for commands. If this needed it, retry with resources.network; Oko asks the user.") }
         }
         let captured = result.combined
         let originalTokens = captured.totalBytes / 4 + (captured.totalBytes % 4 == 0 ? 0 : 1)

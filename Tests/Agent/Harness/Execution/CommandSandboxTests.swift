@@ -157,13 +157,47 @@ final class CommandSandboxTests: XCTestCase {
 
     func testWorkspaceMetadataRemainsReadOnly() async throws {
         let f = try await CommandTestFixture.make()
-        for name in [".git", ".agents", ".codex", ".aws"] {
+        for name in [".agents", ".codex", ".aws"] {
             let directory = try f.directory("work/" + name)
             let marker = directory.appendingPathComponent("fixture"); try Data("ok".utf8).write(to: marker)
             assertSuccess(await f.run(["/bin/cat", marker.path]))
             assertDenied(await f.shell("echo altered > \"$1\"", [marker.path]))
             assertDenied(await f.run(["/bin/mv", directory.path, f.work.appendingPathComponent("moved").path]))
         }
+    }
+
+    /// Git reads the user's global config, and `.git` is ordinary content of a folder the agent may edit:
+    /// commits and a hook the user asks for both work, whether the repository or a parent was granted.
+    func testGitWorksInGrantedRepositoriesWithTheUsersGlobalConfig() async throws {
+        let f = try await CommandTestFixture.make()
+        let home = try f.directory("home")
+        _ = try f.directory("home/.config")
+        try Data("[user]\n\tname = Fixture\n\temail = fixture@example.invalid\n".utf8).write(to: home.appendingPathComponent(".gitconfig"))
+        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        var environment = f.environment; environment["HOME"] = home.path
+        func repository(_ path: String) throws -> URL {
+            let url = try f.directory(path)
+            let setup = Process(); setup.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            setup.arguments = ["init", "-q", url.path]; try setup.run(); setup.waitUntilExit()
+            XCTAssertEqual(setup.terminationStatus, 0)
+            return url
+        }
+        func run(_ script: String, in folder: URL, _ policy: CommandSandboxPolicy) async -> CommandResult {
+            await CommandRunner().run(f.request(["/bin/sh", "-c", "cd \"$1\" && " + script, "fixture", folder.path],
+                                                policy: policy, timeout: .seconds(20), environment: environment))
+        }
+        let nested = try repository("outside/Projects/atlas"), direct = try repository("outside/Direct")
+        let scratch = try repository("work/scratch-repo")
+        for (folder, grant) in [(nested, f.outside.appendingPathComponent("Projects")), (direct, direct), (scratch, nil)] {
+            var policy = CommandSandboxPolicy.standard(settings: settings, userHome: home)
+            if let grant { policy.grants = [try .file(grant, access: .write)] }
+            let commit = await run("echo hi > notes.txt && git add notes.txt && git commit -qm 'Add notes' && git log --format=%s", in: folder, policy)
+            assertSuccess(commit); XCTAssertTrue(commit.stdout.text.contains("Add notes"), commit.stderr.text)
+            assertSuccess(await run("printf '#!/bin/sh\\n' > .git/hooks/pre-commit", in: folder, policy))
+            assertDenied(await run("echo changed >> \"$HOME/.gitconfig\"", in: folder, policy))
+        }
+        // Read only, and never more of the home folder than the config itself.
+        assertDenied(await run("ls \"$HOME\"", in: scratch, CommandSandboxPolicy.standard(settings: settings, userHome: home)))
     }
 
     func testPathParametersHandleQuotesSpacesParenthesesAndUnicode() async throws {

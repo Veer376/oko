@@ -352,6 +352,7 @@ final class HarnessPermissionTests: XCTestCase {
         let blocked = try XCTUnwrap(outputs(2).last)
         XCTAssertFalse(blocked.contains("hidden"))
         XCTAssertTrue(blocked.contains("To use another path, retry with it in resources."))
+        XCTAssertTrue(blocked.contains("Internet is off for commands. If this needed it, retry with resources.network"))
     }
 
     func testMixedCardMakesNetworkVisibleAndGrantIsReusedByAnotherCommand() async throws {
