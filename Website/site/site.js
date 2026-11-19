@@ -114,7 +114,7 @@ root.addEventListener('pointerleave', () => eyes.clearPointer());
 
 // --- ask where to go -----------------------------------------------------------
 const PLACES = [['Explain this', '#explain'], ['Write this', '#write'], ['Do this', '#do'], ['What leaves your Mac', '#privacy'],
-  ['What you need', '#requirements'], ['Beta availability', '#beta'], ['Contact', 'mailto:contact@withoko.com']];
+  ['What you need', '#requirements'], ['Join the waitlist', '#waitlist'], ['Contact', 'mailto:contact@withoko.com']];
 
 function ask() {
   stopDemo();

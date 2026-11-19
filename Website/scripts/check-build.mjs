@@ -13,6 +13,9 @@ for (const page of pages) {
   assert.match(html, /<link rel="icon" href="(?:\/assets\/[^"]+|data:image\/svg\+xml[^"]+)"/);
   assert.match(html, /<link rel="stylesheet"[^>]* href="\/assets\/[^"]+\.css"/);
   if (page === 'index.html') {
+    assert.match(html, /id="waitlist-form"[^>]*action="\/api\/waitlist"/);
+    assert.match(html, /type="email"[^>]*required/);
+    assert.match(html, /id="waitlist-status"[^>]*role="status"/);
     assert.match(html, /data-app-name="[^"]+"/);
     assert.match(html, /<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
   }
@@ -20,6 +23,7 @@ for (const page of pages) {
 }
 for (const asset of linkedAssets) {
   const contents = await read(asset);
+  assert.doesNotMatch(contents, /sb_secret_|SUPABASE_SECRET_KEY|WAITLIST_IP_SALT/, `Server configuration leaked into ${asset}`);
   if (!asset.endsWith('.css')) continue;
   for (const [, font] of contents.matchAll(/url\((\/assets\/[^)]+\.ttf)\)/g)) fonts.add(font);
 }

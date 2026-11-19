@@ -183,6 +183,18 @@ html[data-phase] .plain__lines li:not([data-seen]) { opacity: 0.16; }
 
 .get { min-height: 72dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 64px 0; text-align: center; }
 .get p { color: var(--soft); }
+.waitlist { position: relative; display: grid; gap: 10px; width: min(100%, 520px); margin-top: 8px; text-align: left; }
+.waitlist label { font-size: 14px; font-weight: 500; }
+.waitlist__fields { display: flex; gap: 10px; }
+.waitlist input[type="email"] { flex: 1; min-width: 0; min-height: 46px; padding: 10px 16px; border: 1px solid rgb(11 11 10 / 0.3); border-radius: 12px; background: transparent; color: var(--text); font: inherit; }
+.waitlist input::placeholder { color: var(--soft); }
+.waitlist .button { flex: none; justify-content: center; border: 0; font: inherit; font-weight: 500; cursor: pointer; }
+.waitlist .button:disabled { cursor: wait; opacity: 0.65; }
+.waitlist__note { font-size: 13px; line-height: 1.6; }
+.waitlist__status { min-height: 3em; font-size: 14px; }
+.waitlist__status[data-state="error"] { color: #9b2c1b; }
+.waitlist__status[data-state="success"] { color: var(--text); }
+.waitlist__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .end-space { height: 100dvh; }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; padding: 28px 24px; font-size: 14px; }
 
@@ -201,6 +213,9 @@ html[data-phase] .plain__lines li:not([data-seen]) { opacity: 0.16; }
   .demo--flip .demo__text { order: 0; }
   .win__body { min-height: 0; padding: 20px 20px 22px; font-size: 15px; }
   .need__list { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .waitlist__fields { flex-direction: column; }
 }
 @media (max-width: 820px) and (pointer: coarse) {
   .n-actions button, .replay, .notch__end a, .site-footer a { position: relative; }

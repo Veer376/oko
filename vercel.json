@@ -4,5 +4,9 @@
   "installCommand": "npm ci --prefix Website",
   "buildCommand": "npm run check --prefix Website",
   "outputDirectory": "Website/dist",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "regions": ["bom1"],
+  "functions": {
+    "api/waitlist.mjs": { "maxDuration": 15 }
+  }
 }

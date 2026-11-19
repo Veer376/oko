@@ -36,8 +36,8 @@
       <h1>Your Mac, awake.</h1>
       <p class="hero__lede">{{app_name}} is a voice companion that lives in your Mac’s notch. Hold a shortcut to ask a question. Attach the active window when you want to ask about what’s on screen.</p>
       <div class="hero__go">
-        <a class="button" href="#explain">See the demos</a>
-        <a class="link" href="#beta">Beta availability</a>
+        <a class="button" href="#waitlist">Join the waitlist</a>
+        <a class="link" href="#explain">See the demos</a>
       </div>
       <p class="fine">Apple silicon · macOS 15 or later</p>
     </section>
@@ -119,9 +119,24 @@
       </ul>
     </section>
 
-    <section class="get" id="beta">
-      <h2>Private beta</h2>
-      <p>Downloads aren’t available yet.</p>
+    <section class="get" id="waitlist" aria-labelledby="waitlist-heading">
+      <p class="kicker">Stay in the loop</p>
+      <h2 id="waitlist-heading">A place on the list.</h2>
+      <p>Leave your email for beta invitations and launch updates.</p>
+      <form class="waitlist" id="waitlist-form" action="/api/waitlist" method="post">
+        <label for="waitlist-email">Email address</label>
+        <div class="waitlist__fields">
+          <input id="waitlist-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required aria-describedby="waitlist-note">
+          <button class="button" type="submit" disabled>Join the waitlist</button>
+        </div>
+        <div class="waitlist__trap" aria-hidden="true" inert>
+          <label for="waitlist-website">Website</label>
+          <input id="waitlist-website" name="website" type="text" tabindex="-1" autocomplete="off" maxlength="200">
+        </div>
+        <p class="waitlist__note" id="waitlist-note">By joining, you agree to receive Oko beta and launch emails. <a href="privacy/#waitlist">How we use your email</a>.</p>
+        <p class="waitlist__status" id="waitlist-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <noscript><p>Please enable JavaScript to join, or email <a href="mailto:contact@withoko.com">contact@withoko.com</a>.</p></noscript>
     </section>
 
   </main>
@@ -136,5 +151,6 @@
   <!-- Reaching this space lowers the curtain again: the eyes spell the name. -->
   <div class="end-space" id="end-space" aria-hidden="true"></div>
   <script type="module" src="site/site.js"></script>
+  <script type="module" src="site/waitlist.js"></script>
 </body>
 </html>

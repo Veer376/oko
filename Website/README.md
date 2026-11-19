@@ -9,7 +9,19 @@ npm run check --prefix Website
 npm run preview --prefix Website
 ```
 
-`Website/dist/` is the static release. Vite uses `APP_DISPLAY_NAME` from [Brand.xcconfig](../Configuration/Brand.xcconfig) and packages just the shared assets listed in [shared-assets.mjs](scripts/shared-assets.mjs). To preview another name, prefix the command with `APP_DISPLAY_NAME="Candidate Name"`.
+`Website/dist/` contains the pages; Vercel also deploys the root `api/` functions. Vite uses `APP_DISPLAY_NAME` from [Brand.xcconfig](../Configuration/Brand.xcconfig) and packages just the shared assets listed in [shared-assets.mjs](scripts/shared-assets.mjs). To preview another name, prefix the command with `APP_DISPLAY_NAME="Candidate Name"`.
+
+## Waitlist
+
+The email form posts to `/api/waitlist`. [waitlist.mjs](server/waitlist.mjs) validates requests using standard `Request`/`Response` objects; [supabase-waitlist.mjs](server/supabase-waitlist.mjs) owns storage and the temporary client identifier. [api/waitlist.mjs](../api/waitlist.mjs) supplies Vercel's trusted client IP and allowed origins. A later Next.js route can reuse the handler and storage adapter, changing only that hosting boundary and the form rendering.
+
+Server configuration is listed in [.env.example](.env.example). For local submissions, copy it to `Website/.env.local` and set the database URL, secret key and a random salt of at least 32 characters. `npm run dev` runs the same handler through Vite; `npm run preview` serves static pages only. Production and preview values belong in Vercel's environment settings. `SUPABASE_SECRET_KEY` and `WAITLIST_IP_SALT` are secrets; none of these settings uses the `VITE_` prefix.
+
+The dedicated Supabase project is on the Free plan in Mumbai. Review or export candidates in its Table Editor under `public.waitlist_entries` (`email`, `created_at`). Signup only records an email; sending invitations is a separate operation. Free projects can pause after inactivity, so check the project's health before sharing a campaign.
+
+The schema lives in [supabase/migrations](supabase/migrations). To provision another project, link it with `supabase link --workdir Website --project-ref <ref>`, then run `supabase db push --workdir Website --linked`. Database checks run with `supabase db query --workdir Website --linked --file supabase/tests/waitlist.sql`; their test rows roll back. `npm run check` runs endpoint tests and verifies the production pages and assets.
+
+Email addresses are normalized and unique. The server-only database function atomically limits each daily, salted IP identifier to five attempts per clock hour; old limit records are purged on subsequent requests. The form includes a honeypot. RLS and table grants prevent API clients from reading or directly writing candidate rows, and public roles cannot call the signup function. Duplicate submissions return the same acknowledgement without changing the original signup date. The endpoint accepts only JSON from configured origins, bounds the body, times out storage requests, and returns a retryable error when storage fails. Origin checks and IP limits reduce casual abuse; they do not verify ownership of an email address.
 
 The private [website repository](https://github.com/Veer376/oko-website) is the deployment source. GitHub Actions builds and checks the site on pull requests and pushes to `main`; Vercel runs the same checks when building a deployment. Vercel deploys `main` to [withoko.com](https://withoko.com/). GoDaddy hosts the DNS; `www.withoko.com` redirects to the main domain.
 
@@ -17,4 +29,4 @@ When copying app branding or design updates into that repo, run `node Website/sc
 
 The notch uses the native design's blur and tint profile, with a 40% black undercoat to approximate the extra darkening provided by macOS's HUD material. Short queries reserve 104 px, so the material transition has room and the reading status does not resize the shell again. Blur applies to the expanded shell and is removed after it closes. The compact notch is black; the full-page curtain is explicitly opaque and never applies backdrop filtering, including during expansion. A resize observer fits the shell when text wraps or fonts load. Reduced transparency, increased contrast and browsers without backdrop filtering use solid black.
 
-At mobile widths (820 px and below), demos reserve space above their headings for the expanded notch. On touch devices, action buttons and footer links gain invisible 44 px tap areas; menu rows have a 44 px minimum height. Desktop demo spacing and button dimensions stay unchanged. The intro's visible Skip intro button uses the existing exit path and moves keyboard focus to See the demos.
+At mobile widths (820 px and below), demos reserve space above their headings for the expanded notch. On touch devices, action buttons and footer links gain invisible 44 px tap areas; menu rows have a 44 px minimum height. Desktop demo spacing and button dimensions stay unchanged. The intro's visible Skip intro button uses the existing exit path and focuses the hero's primary action.

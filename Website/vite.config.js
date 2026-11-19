@@ -2,6 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { brandFile, fontLicense, pages, sharedAssets } from './scripts/shared-assets.mjs';
+import { waitlistDev } from './scripts/waitlist-dev.mjs';
 
 const root = import.meta.dirname;
 const settings = readFileSync(resolve(root, '..', brandFile), 'utf8');
@@ -29,7 +30,7 @@ export default defineConfig({
   build: {
     rolldownOptions: { input: pages.map((page) => resolve(root, page)) },
   },
-  plugins: [{
+  plugins: [waitlistDev(), {
     name: 'oko-brand',
     transformIndexHtml: {
       order: 'pre',

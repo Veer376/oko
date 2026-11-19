@@ -6,7 +6,7 @@ import { brandFile, fontLicense, sharedAssets } from './shared-assets.mjs';
 
 const checkout = resolve(import.meta.dirname, '../..');
 const files = [
-  'Website', 'vercel.json', '.github/workflows/website.yml',
+  'Website', 'api', 'vercel.json', '.github/workflows/website.yml',
   brandFile, fontLicense, ...Object.values(sharedAssets),
 ];
 const archive = execFileSync('git', ['archive', 'HEAD', ...files], { cwd: checkout, maxBuffer: 8 * 1024 * 1024 });
