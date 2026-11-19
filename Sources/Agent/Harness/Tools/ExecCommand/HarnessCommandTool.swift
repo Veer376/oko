@@ -51,10 +51,10 @@ struct HarnessCommandTool: Sendable {
             "description": .string("Runs a command to completion and returns its output. The process is terminated on timeout or cancellation and cannot be resumed."),
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
-                    "cmd": field("string", "Shell command to execute."),
+                    "cmd": field("string", "Shell command."),
                     "title": .object(["type": .string("string"), "maxLength": .integer(180),
-                        "description": .string("Short plain-language title describing the intended work. Display only; does not change execution or permissions.")]),
-                    "workdir": field("string", "Working directory for the command. Defaults to the turn cwd."),
+                        "description": .string("Short plain-language title shown to the user.")]),
+                    "workdir": field("string", "Working directory. Defaults to the work folder; grants no access."),
                     "resources": .object(["type": .string("object"), "additionalProperties": .bool(false),
                         "description": .string("Access this command needs beyond the work folder. Existing grants apply automatically; missing access is requested before execution."),
                         "properties": .object(["read": paths("Absolute paths to files or folders needed for reading."),
@@ -62,8 +62,8 @@ struct HarnessCommandTool: Sendable {
                             "network": field("boolean", "Set true if the command needs Internet or local network access.")])]),
                     "reason": field("string", "Briefly explain why the requested resource access is needed."),
                     "shell": field("string", "Shell binary to launch. Defaults to the user's default shell."),
-                    "timeout_ms": field("number", "Maximum command runtime. Defaults to 10000 ms."),
-                    "max_output_tokens": field("number", "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy.")])])])
+                    "timeout_ms": field("integer", "Default 10000, max 120000."),
+                    "max_output_tokens": field("integer", "Default 10000.")])])])
     }()
 
     struct Prepared: Sendable {
