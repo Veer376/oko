@@ -28,7 +28,7 @@ def main():
     if args.live:
         # No real action tools. Preserve the app's authentication home without
         # copying credentials or editing its config. Disable configured MCPs.
-        config = Path.home() / 'Library/Application Support/MacVoiceCompanion/Codex/config.toml'
+        config = Path.home() / 'Library/Application Support/Oko/Codex/config.toml'
         if not config.is_file():
             parser.error("Sign in through Oko before running --live.")
         settings = tomllib.loads(config.read_text())

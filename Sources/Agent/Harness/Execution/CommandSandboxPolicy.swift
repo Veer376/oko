@@ -48,10 +48,13 @@ struct CommandSandboxPolicy: Sendable {
     /// Shared by the native Codex profile, permission store and harness. Keep legacy stores protected.
     static func protectedFolders(codexHome: URL, userHome: URL) -> [URL] {
         let support = codexHome.deletingLastPathComponent()
+        // The old stores are not loaded or migrated, but must remain private under a broad parent grant.
+        let previousSupport = userHome.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
         return [codexHome, support.appendingPathComponent("Permissions"),
                 support.appendingPathComponent("Harness"), support.appendingPathComponent("APIConnections"),
                 support.appendingPathComponent("CLIProxyAPI"), userHome.appendingPathComponent(".codex"),
-                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
+                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousSupport.appendingPathComponent($0) }
     }
 
     static func standard(settings: CodexRuntimeSettings,

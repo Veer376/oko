@@ -63,7 +63,7 @@ export function defaultPaths(): ViewerPaths {
   const repo = resolve(import.meta.dirname, '../../..');
   return {
     evidence: resolve(process.env.P4_EVIDENCE_ROOT || join(homedir(), '.local-system/scratch/2026-11-04/p3-final')),
-    app: resolve(process.env.P4_APP_DIAGNOSTICS || join(homedir(), 'Library/Application Support/MacVoiceCompanion/Diagnostics')),
+    app: resolve(process.env.P4_APP_DIAGNOSTICS || join(homedir(), 'Library/Application Support/Oko/Diagnostics')),
     backend: resolve(process.env.P4_BACKEND_DIAGNOSTICS || join(homedir(), 'Library/Application Support/CompanionComputerUse/upstream-native/diagnostics')),
     timelineScript: join(repo, 'scripts/computer-use-timeline.py'),
   };

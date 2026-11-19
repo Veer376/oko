@@ -359,7 +359,7 @@ def main():
         "--app-root",
         type=Path,
         default=Path.home()
-        / "Library/Application Support/MacVoiceCompanion/Diagnostics",
+        / "Library/Application Support/Oko/Diagnostics",
     )
     parser.add_argument("--backend-directory", type=Path, required=True)
     parser.add_argument("--backend-run", help="Exact backend diagnostic run UUID, observed from its status; avoids unrelated historical runs")

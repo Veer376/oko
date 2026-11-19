@@ -2,7 +2,7 @@
 
 `Tests/Acceptance/ComputerControl/ProgrammaticAgentE2ETests.swift` is an **opt-in real-Codex** XCTest harness.
 
-Unlike `codex exec`, it constructs Oko's **production** `CodexAgentCoordinator` and `CodexAppServer` with the **app-owned** `CodexRuntimeSettings.standard.home` (`~/Library/Application Support/MacVoiceCompanion/Codex`), never `~/.codex`. It injects a private Node backend constrained to bundle `dev.macvoicecompanion.computeruse.fixture`, reusing the installed signed `CuaDriverLocal.app` and the shared desktop ownership lease. It does not expose an unauthenticated local API, open the Oko composer, modify the installed CUA profile, or use the actual app's conversation defaults. This is a separate test-host process, **not** attachment to a running Oko GUI's stdio child process.
+Unlike `codex exec`, it constructs Oko's **production** `CodexAgentCoordinator` and `CodexAppServer` with the **app-owned** `CodexRuntimeSettings.standard.home` (`~/Library/Application Support/Oko/Codex`), never `~/.codex`. It injects a private Node backend constrained to bundle `dev.macvoicecompanion.computeruse.fixture`, reusing the installed signed `CuaDriverLocal.app` and the shared desktop ownership lease. It does not expose an unauthenticated local API, open the Oko composer, modify the installed CUA profile, or use the actual app's conversation defaults. This is a separate test-host process, **not** attachment to a running Oko GUI's stdio child process.
 
 ## Execute (deliberately explicit)
 

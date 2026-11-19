@@ -7,7 +7,7 @@ Oko's **Account** settings section holds two independent identities:
 
 ## Ownership and boundaries
 
-- The Codex process uses the app-owned `CODEX_HOME` at `~/Library/Application Support/MacVoiceCompanion/Codex`, not `~/.codex`. Accounts may legitimately differ.
+- The Codex process uses the app-owned `CODEX_HOME` at `~/Library/Application Support/Oko/Codex`, not `~/.codex`. Accounts may legitimately differ.
 - `CodexClient` owns the RPCs: `account/read`, `account/rateLimits/read`, `account/usage/read`, `account/login/start`, `account/logout`.
 - `CodexAccountReader` performs metadata reads through a short-lived app-server using the **same isolated Codex home**, independent of the selected conversation model. This is important when the conversation uses a custom provider: its worker cannot be the source of truth for the ChatGPT account.
 - `CodexAppServer` and `CodexAgentCoordinator` retain browser login/logout operations through the existing worker. Account switching and logout are rejected during active or queued turns.

@@ -238,24 +238,51 @@ final class CommandSandboxTests: XCTestCase {
         assertSuccess(await f.shell("p=$(mktemp \"$TMPDIR/test.XXXXXX\") && printf temp > \"$p\" && cat \"$p\" && rm \"$p\""))
     }
 
-    func testSharedProtectionPreservesNativeProfileAndEnvironment() async throws {
+    func testRenamedStorageProtectsCurrentAndPreviousPrivateStoresUnderParentGrant() async throws {
+        let f = try await CommandTestFixture.make()
+        let user = try f.directory("outside/user")
+        let support = user.appendingPathComponent("Library/Application Support")
+        let root = support.appendingPathComponent("Oko")
+        let scratch = root.appendingPathComponent("Scratch")
+        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: scratch)
+        var policy = CommandSandboxPolicy.standard(settings: settings, userHome: user)
+        policy.grants = [try .file(f.root, access: .write)]
+        for app in ["Oko", "MacVoiceCompanion"] {
+            for name in ["Codex", "Harness", "Permissions", "APIConnections", "CLIProxyAPI"] {
+                let folder = support.appendingPathComponent(app).appendingPathComponent(name)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let file = folder.appendingPathComponent("private.json")
+                try Data("private fixture".utf8).write(to: file)
+                assertDenied(await f.run(["/bin/cat", file.path], policy: policy))
+                assertDenied(await f.shell("printf overwritten > \"$1\"", [file.path], policy: policy))
+                XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "private fixture")
+            }
+        }
+        let output = scratch.appendingPathComponent("draft.txt")
+        assertSuccess(await f.shell("printf draft > \"$1\"; cat \"$1\"", [output.path], policy: policy))
+    }
+
+    func testSharedProtectionMatchesNativeProfileAndEnvironment() async throws {
         let f = try await CommandTestFixture.make()
         let home = f.root.appendingPathComponent("Codex")
         let settings = CodexRuntimeSettings(home: home, scratch: f.work)
         let user = FileManager.default.homeDirectoryForCurrentUser
-        // Snapshot of the pre-refactor contract, including synthetic denied/granted collisions.
+        // Native Codex and harness must agree on private stores and grant precedence.
         var expected: [String: JSONValue] = [":minimal": .string("read"), ":workspace_roots": .object([
             ".": .string("write"), ".git": .string("read"), ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             f.work.path: .string("write"), user.appendingPathComponent(".agents/skills").standardizedFileURL.path: .string("read")]
-        let oldProtected = [home, f.root.appendingPathComponent("Permissions"), f.root.appendingPathComponent("Harness"),
+        let previous = user.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
+        let protected = [home, f.root.appendingPathComponent("Permissions"), f.root.appendingPathComponent("Harness"),
                             f.root.appendingPathComponent("APIConnections"), f.root.appendingPathComponent("CLIProxyAPI"),
-                            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
-        for path in oldProtected {
+                            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previous.appendingPathComponent($0) }
+        for path in protected {
             expected[path.standardizedFileURL.path] = .string("deny")
             expected[path.resolvingSymlinksInPath().standardizedFileURL.path] = .string("deny")
         }
         XCTAssertEqual(settings.resourceProfile(includeSnapshot: false), .object(["filesystem": .object(expected), "network": .object(["enabled": .bool(false)])]))
-        XCTAssertEqual(CommandSandboxPolicy.standard(settings: settings).deniedFolders, oldProtected)
+        XCTAssertEqual(CommandSandboxPolicy.standard(settings: settings).deniedFolders, protected)
         let env = CommandSandboxPolicy.environment(settings: settings)
         XCTAssertEqual(env, settings.environment.filter { ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"].contains($0.key) })
         XCTAssertEqual(CodexRuntimeSettings.commandEnvironmentPolicy["include_only"].array.compactMap(\.string), CommandSandboxPolicy.environmentNames)

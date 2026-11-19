@@ -54,9 +54,9 @@ latest request's timeline, or **Reveal diagnostic logs** to open the directory.
 
 The persistent structured JSONL files are:
 
-`~/Library/Application Support/MacVoiceCompanion/Diagnostics/interactions.jsonl`
+`~/Library/Application Support/Oko/Diagnostics/interactions.jsonl`
 
-`~/Library/Application Support/MacVoiceCompanion/Diagnostics/interactions.previous.jsonl`
+`~/Library/Application Support/Oko/Diagnostics/interactions.previous.jsonl`
 
 The writer rotates at approximately 512 KiB per file, retaining about 1 MiB
 total. Directory permissions are `0700`, file permissions `0600`.

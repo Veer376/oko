@@ -13,7 +13,7 @@ import struct
 import sys
 import uuid
 
-DEFAULT_ROOT = Path.home() / 'Library/Application Support/MacVoiceCompanion/Diagnostics'
+DEFAULT_ROOT = Path.home() / 'Library/Application Support/Oko/Diagnostics'
 EVENT_FILE = re.compile(r'events-[A-Fa-f0-9-]{36}-\d{5,}\.jsonl\Z')
 LEGACY = {'interactions.jsonl', 'interactions.previous.jsonl'}
 CONTEXT_KEYS = {'launchID', 'interactionID', 'conversationID', 'recordingID', 'submissionID',

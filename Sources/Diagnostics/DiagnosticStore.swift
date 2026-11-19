@@ -5,8 +5,8 @@ import Darwin
 /// Admission/sequence/health are lock-owned; all files and manifests are queue-owned.
 /// Calls from owners enqueue bounded observations without waiting for disk or an actor.
 final class DiagnosticStore: @unchecked Sendable {
-    static let shared = DiagnosticStore(directory: FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/MacVoiceCompanion/Diagnostics"), continuousCapture: true)
+    static var defaultDirectory: URL { AppDirectories.root.appendingPathComponent("Diagnostics", isDirectory: true) }
+    static let shared = DiagnosticStore(directory: defaultDirectory, continuousCapture: true)
     let directory: URL
     let launchID = UUID()
     private let started = ProcessInfo.processInfo.systemUptime

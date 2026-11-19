@@ -136,8 +136,7 @@ final class InteractionTraceStore {
     private let persistLegacy: Bool
 
     init(writer: TraceFileWriter = TraceFileWriter(
-        directory: FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/MacVoiceCompanion/Diagnostics")
+        directory: DiagnosticStore.defaultDirectory
     ), diagnostics: DiagnosticStore? = nil, persistLegacy: Bool = true) {
         self.writer = writer
         self.diagnostics = diagnostics; self.persistLegacy = persistLegacy

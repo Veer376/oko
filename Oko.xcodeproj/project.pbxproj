@@ -133,6 +133,7 @@
 		933CFAFFDEA95D561070CDB9 /* InteractionRequestStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 008E642A9CBBCE6E30B57063 /* InteractionRequestStore.swift */; };
 		93C1FD751A188A9FEE83B3A3 /* AgentInstructionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5ED93AC78906F06568FA4AA /* AgentInstructionTests.swift */; };
 		93E29FE388BE9C45F06E34EA /* ModelClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF2BF1A4ED479C22A21F3337 /* ModelClientTests.swift */; };
+		96C88E4E4FF61077793AC34F /* AppDirectories.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B14F6E021D8979BF33FB66 /* AppDirectories.swift */; };
 		9700469040795B7D9C3817F2 /* VoiceModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152996C19212EE7E827824C7 /* VoiceModelsTests.swift */; };
 		9757552005C831AC65FB4E6B /* AudioDuckingCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 906E8C8EA917B03A686652A8 /* AudioDuckingCoordinatorTests.swift */; };
 		9843B13CA5E3A2470A6C9104 /* Phonon.txt in Resources */ = {isa = PBXBuildFile; fileRef = 87D107F6267D905C53D4180D /* Phonon.txt */; };
@@ -519,6 +520,7 @@
 		F071D16F73393477913F8BD2 /* VoiceModelInstallerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceModelInstallerTests.swift; sourceTree = "<group>"; };
 		F30E8C5D9352D4D909AA43A7 /* OkoCommandProbe */ = {isa = PBXFileReference; includeInIndex = 0; path = OkoCommandProbe; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3E651FA428EA0F6ADFC8AA3 /* HarnessCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandTests.swift; sourceTree = "<group>"; };
+		F4B14F6E021D8979BF33FB66 /* AppDirectories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDirectories.swift; sourceTree = "<group>"; };
 		F5673B5A06F8E2C48315EE8C /* CommandTestFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandTestFixture.swift; sourceTree = "<group>"; };
 		F6FC91AD58492008D61AE34C /* HarnessSandbox */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HarnessSandbox; path = Resources/HarnessSandbox; sourceTree = SOURCE_ROOT; };
 		F93CC7EA411FD7C5A1994F48 /* ComputerUseSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerUseSettings.swift; sourceTree = "<group>"; };
@@ -625,6 +627,7 @@
 				8D998B29A371874A4D1426E6 /* App-Bridging-Header.h */,
 				741863E006204333D3096FED /* AppBrand.swift */,
 				CF9C2FACE9C716962EEF71BD /* AppCoordinator.swift */,
+				F4B14F6E021D8979BF33FB66 /* AppDirectories.swift */,
 				0554FC00F05A0B63BDDD537E /* ModifierShortcut.swift */,
 				C172CDF1C00CE2B099550A38 /* OkoApp.swift */,
 				1489E3A710AB3B8E72B069C3 /* ResponseHotkeyMonitor.swift */,
@@ -1539,6 +1542,7 @@
 				FB18E2652C1223E37040EF97 /* AgentToolActivity.swift in Sources */,
 				D1AEA333E203527D6A0BDB51 /* AppBrand.swift in Sources */,
 				9B9DE3F6BE51FE99CEB12B59 /* AppCoordinator.swift in Sources */,
+				96C88E4E4FF61077793AC34F /* AppDirectories.swift in Sources */,
 				10A1510F1EBA15A766993CC0 /* AttachmentStore.swift in Sources */,
 				FF66B1D8174F44BA6A9C6465 /* AudioCaptureDiagnostic.swift in Sources */,
 				3EBBE76568554346E35C28CE /* AudioDuckingCoordinator.swift in Sources */,

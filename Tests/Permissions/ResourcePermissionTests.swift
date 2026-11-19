@@ -4,6 +4,28 @@ import XCTest
 
 @MainActor
 final class ResourcePermissionTests: XCTestCase {
+    func testDefaultStorageSharesOkoRootWithoutExposingPrivateStores() throws {
+        let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Oko", isDirectory: true)
+        let settings = CodexRuntimeSettings.standard
+        XCTAssertEqual(AppDirectories.root, root)
+        XCTAssertEqual(settings.scratch, root.appendingPathComponent("Scratch", isDirectory: true))
+        XCTAssertEqual(settings.home, root.appendingPathComponent("Codex", isDirectory: true))
+        XCTAssertEqual(ChatGPTCredentialStore.directory, root.appendingPathComponent("Harness", isDirectory: true))
+        XCTAssertEqual(ResourcePermissionStore.defaultStorageURL, root.appendingPathComponent("Permissions/grants.json"))
+        XCTAssertEqual(VoiceModelPaths.bundled.models, root.appendingPathComponent("VoiceModels", isDirectory: true))
+        XCTAssertEqual(DiagnosticStore.defaultDirectory, root.appendingPathComponent("Diagnostics", isDirectory: true))
+        XCTAssertEqual(InteractionTraceStore().directory, DiagnosticStore.defaultDirectory)
+
+        let policy = CommandSandboxPolicy.standard(settings: settings)
+        XCTAssertEqual(policy.writableFolders, [settings.scratch])
+        let profile = settings.resourceProfile(extraReadRoots: [root], includeSnapshot: false)
+        XCTAssertEqual(profile["filesystem"][settings.scratch.path], .string("write"))
+        for name in ["Codex", "Harness", "Permissions"] {
+            XCTAssertEqual(profile["filesystem"][root.appendingPathComponent(name).path], .string("deny"))
+        }
+    }
+
     func testHarnessCredentialsStayDeniedInDefaultAndLaunchProfiles() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("OkoAuthProtection-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

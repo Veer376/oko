@@ -20,7 +20,7 @@ import time
 
 PLAN = ("click-a", "click-b", "set-a") * 4
 EXPECTED_BUNDLE = "dev.macvoicecompanion.prototype"
-APP_DIAGNOSTICS = Path.home() / "Library/Application Support/MacVoiceCompanion/Diagnostics"
+APP_DIAGNOSTICS = Path.home() / "Library/Application Support/Oko/Diagnostics"
 PROFILE = Path.home() / "Library/Application Support/CompanionComputerUse/installed/upstream/connection.json"
 
 

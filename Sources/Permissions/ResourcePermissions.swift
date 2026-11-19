@@ -189,7 +189,7 @@ final class ResourcePermissionStore: ObservableObject {
     private var waiters: [UUID: Waiter] = [:]
 
     static var defaultStorageURL: URL {
-        CodexRuntimeSettings.standard.home.deletingLastPathComponent().appendingPathComponent("Permissions/grants.json")
+        AppDirectories.root.appendingPathComponent("Permissions/grants.json")
     }
     static var defaultProtectedPaths: [URL] {
         let settings = CodexRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser
