@@ -22,11 +22,11 @@ How Oko decides what the agent's shell commands (`exec_command`, harness mode) c
 5. **The network stays behind a card.** With open reads plus the Internet, a prompt injection could send files anywhere. Open at most one of the two.
 6. **No extra protected read list** (`~/.ssh`, keychains, browser profiles). It would never be complete, and it only matters if reads open. Revisit with decision 4.
 7. **Lean tool schema.** Field descriptions are short and state the real limits (`timeout_ms` max 120000). The model can't pick the shell.
+8. **One text for the user: `description`.** It labels the command row and explains the approval card, replacing the separate `title` and `reason`.
+9. **Harness only.** Codex mode is being left behind and gets none of this.
 
 ## Known gaps
 
-- **`title` and `reason` overlap.** Both are model-written text for the user. Plan: show `title` on the approval card and drop `reason`.
-- **Codex mode doesn't list grants** to the model. Its instructions are fixed when a thread starts, so a later grant would make that list untrue.
 - **The blocked-command hint is a guess** from the output text ("Operation not permitted"). The exact blocked path is in the system's sandbox log, but Oko doesn't read it yet.
 - **`.git` at the root of a write grant is read-only**, so commits fail when a single repository is granted directly. This guards against rewriting git hooks, which run outside the sandbox. Granting the parent folder (e.g. `~/Projects`) avoids it.
 

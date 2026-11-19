@@ -18,7 +18,7 @@ final class HarnessPermissionTests: XCTestCase {
     private func access(_ paths: [URL], _ mode: String = "read", network: Bool = false) -> [String: JSONValue] {
         var resources: [String: JSONValue] = [mode: .array(paths.map { .string($0.path) })]
         if network { resources["network"] = .bool(true) }
-        return ["resources": .object(resources), "reason": .string("Complete the requested fixture task")]
+        return ["resources": .object(resources), "description": .string("Complete the requested fixture task")]
     }
     private func store(_ f: CommandTestFixture, timeout: TimeInterval = 300, protected: [URL] = []) -> ResourcePermissionStore {
         .init(storageURL: f.root.appendingPathComponent("Permissions/grants.json"),
@@ -67,6 +67,7 @@ final class HarnessPermissionTests: XCTestCase {
         XCTAssertEqual(runtime.state, .waitingOnUser)
         XCTAssertTrue(card.detail.contains(file.path))
         XCTAssertTrue(card.command?.contains("cat") == true)
+        XCTAssertEqual(card.reason, "Complete the requested fixture task", "The card explains the command with its description")
         XCTAssertFalse(FileManager.default.fileExists(atPath: f.work.appendingPathComponent("count").path))
         XCTAssertEqual(posted.count, 1)
         let before = try await records(diagnostic)

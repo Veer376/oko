@@ -37,7 +37,7 @@ struct HarnessCommandTool: Sendable {
 
     // openai/codex rust-v0.157.0: shell_spec.rs + one_shot_exec_command_spec.
     // Apache-2.0, see HarnessSandboxLicenses. Login/environment selection are disabled;
-    // Oko adds resource consent and a display title; the runner is always sandboxed.
+    // Oko adds resource consent and one description shown on the row and the access card; the runner is always sandboxed.
     static let name = "exec_command"
     static let definition: JSONValue = {
         func field(_ type: String, _ description: String) -> JSONValue {
@@ -52,27 +52,25 @@ struct HarnessCommandTool: Sendable {
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
                     "cmd": field("string", "Shell command."),
-                    "title": .object(["type": .string("string"), "maxLength": .integer(180),
-                        "description": .string("Short plain-language title shown to the user.")]),
+                    "description": .object(["type": .string("string"), "maxLength": .integer(180),
+                        "description": .string("What this does, in a few plain words. Shown to the user, including on access requests.")]),
                     "workdir": field("string", "Working directory. Defaults to the workspace; grants no access."),
                     "resources": .object(["type": .string("object"), "additionalProperties": .bool(false),
                         "description": .string("Extra access; Oko asks the user."),
                         "properties": .object(["read": paths("Absolute paths to read."),
                             "write": paths("Absolute paths to read and edit."),
                             "network": field("boolean", "Internet or local network access.")])]),
-                    "reason": field("string", "Briefly explain why the requested resource access is needed."),
                     "timeout_ms": field("integer", "Default 10000, max 120000."),
                     "max_output_tokens": field("integer", "Default 10000.")])])])
     }()
 
     struct Prepared: Sendable {
         let command: String
-        let title: String?
+        let description: String?
         let request: CommandRequest
         let outputTokens: Int
         let timeoutMS: Int
         let resources: [ResourcePermissionResource]
-        let reason: String?
     }
     struct Invalid: Error { let message: String }
 
@@ -82,7 +80,7 @@ struct HarnessCommandTool: Sendable {
               let value = try? JSONDecoder().decode(JSONValue.self, from: data), case .object(let fields) = value else {
             throw Invalid(message: "exec_command arguments must be a JSON object.")
         }
-        let allowed: Set<String> = ["cmd", "title", "workdir", "timeout_ms", "max_output_tokens", "resources", "reason"]
+        let allowed: Set<String> = ["cmd", "description", "workdir", "timeout_ms", "max_output_tokens", "resources"]
         guard Set(fields.keys).isSubset(of: allowed) else { throw Invalid(message: "Unsupported exec_command argument.") }
         func string(_ key: String, fallback: String? = nil) throws -> String {
             guard let value = fields[key] else {
@@ -102,14 +100,14 @@ struct HarnessCommandTool: Sendable {
         }
         let command = try string("cmd")
         guard !command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw Invalid(message: "cmd must contain a command.") }
-        var title: String?
-        if let value = fields["title"] {
+        var description: String?
+        if let value = fields["description"] {
             guard let text = value.string, text.count <= 180,
                   !text.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else {
-                throw Invalid(message: "title must be a single-line string of at most 180 characters.")
+                throw Invalid(message: "description must be a single-line string of at most 180 characters.")
             }
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            title = trimmed.isEmpty ? nil : trimmed
+            description = trimmed.isEmpty ? nil : trimmed
         }
         // The user's login shell, never a model choice.
         let shell = environment["SHELL"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? "/bin/zsh"
@@ -119,11 +117,9 @@ struct HarnessCommandTool: Sendable {
         guard (1...Self.maximumTimeoutMS).contains(timeout) else { throw Invalid(message: "timeout_ms must be between 1 and 120000.") }
         let tokens = min(try number("max_output_tokens", fallback: Self.defaultOutputTokens), Self.captureBytes / 4)
         let resources = try Self.resources(fields["resources"])
-        let reason = try fields["reason"].map { _ in try string("reason") }
-        guard (reason?.count ?? 0) <= 1000 else { throw Invalid(message: "The resource reason is too long.") }
-        return .init(command: command, title: title, request: .init(arguments: [shell, "-c", command], workingDirectory: cwd,
+        return .init(command: command, description: description, request: .init(arguments: [shell, "-c", command], workingDirectory: cwd,
             environment: environment, timeout: .milliseconds(timeout), outputByteLimit: Self.captureBytes, policy: policy),
-            outputTokens: tokens, timeoutMS: timeout, resources: resources, reason: reason)
+            outputTokens: tokens, timeoutMS: timeout, resources: resources)
     }
 
     private static func resources(_ value: JSONValue?) throws -> [ResourcePermissionResource] {
@@ -154,7 +150,7 @@ struct HarnessCommandTool: Sendable {
 
     func item(call: HarnessFunctionCall, prepared: Prepared?, outcome: HarnessCommandOutput?) -> JSONValue {
         var fields: [String: JSONValue] = ["id": .string(call.id), "type": .string("commandExecution"),
-            "displayTitle": .string(prepared?.title ?? ""),
+            "displayTitle": .string(prepared?.description ?? ""),
             "command": .string(prepared?.command ?? call.name), "cwd": .string(prepared?.request.workingDirectory.path ?? workspace.path),
             "commandActions": .array([]), "status": .string(outcome?.status ?? "inProgress")]
         if let outcome {

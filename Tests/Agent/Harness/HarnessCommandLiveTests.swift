@@ -128,13 +128,14 @@ final class HarnessCommandLiveTests: XCTestCase {
                                                     protectedPaths: [], protectedReadablePaths: [], promptTimeout: 120)
                 let folder = try fixture.directory(task == "ADDED-FOLDER" ? "Projects/atlas" : "Reports")
                 try Data("The code word is MARIGOLD-\(task.count).\n".utf8).write(to: folder.appendingPathComponent("notes.txt"))
-                var cards: [String] = []
+                var cards: [String] = [], answered: Set<UUID> = []
                 if task == "ADDED-FOLDER" {
                     try store.addFile(folder.deletingLastPathComponent(), access: .write, conversationID: UUID(), decision: .always)
                 }
                 store.onChange = {
-                    for card in store.pending where !cards.contains(card.resourcesSummary) {
-                        cards.append(card.resourcesSummary)
+                    for card in store.pending where !answered.contains(card.id) {
+                        answered.insert(card.id)
+                        cards.append(card.resourcesSummary + " — " + (card.reason ?? "no description"))
                         let id = card.id
                         Task { @MainActor in store.resolve(id, decision: .thisChat) }
                     }
