@@ -27,6 +27,7 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertTrue(listed.contains("quick answer alone on the first line"))
         XCTAssertTrue(listed.contains("```oko open\n"), "Every advertised action has its contract in the prompt")
         XCTAssertTrue(listed.contains("```oko insert_here\n"))
+        XCTAssertTrue(listed.contains("`http://localhost:3000`"), "The open contract names http links, so the agent does not refuse them")
         XCTAssertTrue(listed.contains("one or two short sentences"))
         XCTAssertTrue(listed.contains("transcription mistakes"))
         XCTAssertFalse(listed.contains("responseMode"))

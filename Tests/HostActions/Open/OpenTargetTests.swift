@@ -57,6 +57,8 @@ final class OpenTargetTests: XCTestCase {
     func testLinksOpenOnlyForTheWebAndSystemSettings() {
         XCTAssertEqual(seen("https://withoko.com/privacy"), .web("https://withoko.com/privacy"))
         XCTAssertEqual(seen("HTTP://example.com"), .web("HTTP://example.com"))
+        XCTAssertEqual(seen("http://localhost:3000"), .web("http://localhost:3000"))
+        XCTAssertEqual(seen("http://127.0.0.1:5173/app"), .web("http://127.0.0.1:5173/app"))
         XCTAssertEqual(seen("<https://withoko.com>"), .web("https://withoko.com"))
         let pane = "x-apple.systempreferences:com.apple.Desktop-Settings.extension"
         XCTAssertEqual(seen(pane), .settings(pane))
