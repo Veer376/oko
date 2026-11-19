@@ -46,7 +46,7 @@ struct HarnessCommandConsent {
             case nil: .completed
             case .userDeclined, .restrictedResource: .rejected
             case .timedOut: .timedOut
-            case .cancelled, .staleRequest: .cancelled
+            case .cancelled, .staleRequest, .revoked: .cancelled
             case .storageFailure, .invalidRequest: .failed
             }
             trace.emit("harnessConsentResolved", .init(outcome: outcome, permissionDenial: cause))

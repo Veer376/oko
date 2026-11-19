@@ -93,7 +93,7 @@ final class CodexAppServer: CodexRunning {
          questionRequest: @escaping @Sendable (JSONValue, ResourcePermissionContext) async -> JSONValue = { _, _ in .object(["answers": .object([:])]) },
          permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) }) {
         self.computerUse = computerUse
-        client = CodexClient(settings: settings, tools: tools + (computerUse?.tools ?? []), diagnostics: diagnostics,
+        client = CodexClient(settings: settings, tools: tools + (computerUse.map(ComputerUseTools.tools) ?? []), diagnostics: diagnostics,
                              permissionRequest: permissionRequest, questionRequest: questionRequest)
     }
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
@@ -152,6 +152,7 @@ final class CodexAppServer: CodexRunning {
         guard activeRun == nil else { throw CodexAgentError.localRequestFailed("A turn is already active in \(AppBrand.displayName).") }
         activeRun = runID
         let hostRun = computerUse.map { _ in ComputerUseRun(id: runID) }
+        let conversationID = preparedConversation?.id ?? runID
         computerUseRun = hostRun
         defer {
             hostRun?.revoke()
@@ -159,8 +160,8 @@ final class CodexAppServer: CodexRunning {
         }
         let thread = threadObserver, activity = activityObserver, content = contentObserver, bridge = computerUse
         do {
-            if let bridge, let hostRun { try await bridge.register(hostRun, policy: controlPolicy) }
-            let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: preparedConversation?.id, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
+            if let bridge, let hostRun { try bridge.register(hostRun, policy: controlPolicy, conversationID: conversationID) }
+            let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: conversationID, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
                                              diagnosticContext: diagnosticContext) { event in
                 await MainActor.run {
                     content?(event)
@@ -191,7 +192,7 @@ final class CodexAppServer: CodexRunning {
                 do { try await bridge.end(hostRun, reason: "stop") }
                 catch { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
             }
-            if error is ComputerUseFailure || error is ComputerUseIssue { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
+            if error is ComputerUseProcessFailure || error is ComputerUseFailure || error is ComputerUseIssue { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
             throw error
         }
     }
@@ -330,7 +331,7 @@ final class CodexAgentCoordinator {
          onCompleted: @escaping @MainActor (String) -> Void = { _ in },
          onFailed: @escaping @MainActor () -> Void = {}, onStarted: @escaping @MainActor () -> Void = {},
          diagnostics: DiagnosticStore? = nil,
-         computerUseConfiguration: ComputerUseConfiguration? = nil,
+         computerUse: ComputerUseBridge? = nil,
          permissionStore: ResourcePermissionStore? = nil,
          monotonicNow: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
@@ -341,7 +342,8 @@ final class CodexAgentCoordinator {
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
         self.harness = harness
         diagnostics?.emit(harness == nil ? "codexRuntimeSelected" : "harnessRuntimeSelected", subsystem: .codex)
-        let bridge = harness == nil ? computerUseConfiguration.map { ComputerUseBridge(configuration: $0) } : nil
+        let bridge = computerUse
+        harness?.setComputerUseBridge(bridge)
         self.computerUse = bridge
         self.makeWorker = { [weak permissionStore] next in
             if let harness { return harness } // Retiring the connection does not discard this chat.
@@ -377,9 +379,9 @@ final class CodexAgentCoordinator {
                 .max(by: { $0.updatedAt < $1.updatedAt })?.conversation
                 ?? .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
         }
-        if bridge != nil, !defaults.bool(forKey: "ComputerUse.dynamicTools.v1") {
+        if bridge != nil, !defaults.bool(forKey: "ComputerUse.nativeTools.v2") {
             conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
-            defaults.set(true, forKey: "ComputerUse.dynamicTools.v1")
+            defaults.set(true, forKey: "ComputerUse.nativeTools.v2")
         }
         refreshMetadata(); persist()
     }
@@ -476,8 +478,7 @@ final class CodexAgentCoordinator {
         }
         timeline.items.append(.init(id: submissionID.uuidString, itemID: submissionID.uuidString, kind: .user,
             title: "You", text: text, status: "queued", attachments: attachments.map(\.attachment),
-            scene: previewID == scene?.id ? preview : nil, additionalScenes: additionalPreviews, origin: origin, workspace: submission.workspace, skills: skills,
-            controlForegroundAllowed: (activeSubmission?.controlPolicy ?? controlPolicy).foregroundAllowed))
+            scene: previewID == scene?.id ? preview : nil, additionalScenes: additionalPreviews, origin: origin, workspace: submission.workspace, skills: skills))
         if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) {
             if records[index].preview.isEmpty { records[index].preview = String((text.isEmpty ? "Attachments" : text).prefix(100)) }
             records[index].updatedAt = Date(); persist()
@@ -892,7 +893,6 @@ final class CodexAgentCoordinator {
                 row.id = input.id.uuidString
                 row.delivery = input.id == submission.id ? nil : .ingested
                 row.scene = timeline.items[index].scene ?? row.scene
-                row.controlForegroundAllowed = timeline.items[index].controlForegroundAllowed
                 row.additionalScenes = timeline.items[index].additionalScenes; row.origin = input.identity.origin
                 row.attachments = input.attachments.map(\.attachment); row.skills = input.skills
                 // History may have arrived before the acknowledgement established this identity.

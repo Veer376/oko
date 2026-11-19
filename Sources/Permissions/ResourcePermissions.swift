@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Darwin
 import Foundation
@@ -12,8 +13,8 @@ struct ResourcePermissionContext: Equatable, Sendable {
 
 enum ResourcePermissionDecision: String, Sendable { case notNow, thisChat, always }
 
-enum ResourcePermissionDenial: String, Codable, Sendable {
-    case userDeclined, timedOut, cancelled, staleRequest, restrictedResource, invalidRequest, storageFailure
+enum ResourcePermissionDenial: String, Error, Codable, Sendable {
+    case userDeclined, timedOut, cancelled, staleRequest, restrictedResource, invalidRequest, storageFailure, revoked
     var message: String {
         switch self {
         case .userDeclined: "The user declined the requested resource access. Continue with available resources; do not work around this refusal or repeat the request unless the user asks."
@@ -23,12 +24,13 @@ enum ResourcePermissionDenial: String, Codable, Sendable {
         case .restrictedResource: "The app's resource policy rejected this target. No additional access was granted; do not bypass the restriction."
         case .invalidRequest: "The app could not safely represent this permission request or its target changed. No additional access was granted."
         case .storageFailure: "The app could not save the requested grant. No additional access was granted; this was a technical failure, not a user refusal."
+        case .revoked: "Access to this app was revoked. Do not request it again in this turn."
         }
     }
 }
 
 enum ResourcePermissionResult: Equatable, Sendable {
-    case granted([ResourcePermissionResource]), denied(ResourcePermissionDenial)
+    case granted([ResourcePermissionResource]), applicationGranted(ResourcePermissionLease), denied(ResourcePermissionDenial)
     var denial: ResourcePermissionDenial? {
         if case .denied(let reason) = self { return reason }
         return nil
@@ -36,11 +38,23 @@ enum ResourcePermissionResult: Equatable, Sendable {
 }
 
 /// Cancellation fences consent synchronously, before a MainActor cleanup hop.
-final class ResourcePermissionLease: @unchecked Sendable {
+final class ResourcePermissionLease: @unchecked Sendable, Equatable {
+    static func == (lhs: ResourcePermissionLease, rhs: ResourcePermissionLease) -> Bool { lhs === rhs }
     private let lock = NSLock()
     private var valid = true
+    private var observers: [UUID: @Sendable () -> Void] = [:]
     var isValid: Bool { lock.lock(); defer { lock.unlock() }; return valid }
-    func invalidate() { lock.lock(); valid = false; lock.unlock() }
+    func invalidate() {
+        let callbacks = lock.withLock { valid = false; let old = observers; observers.removeAll(); return old }
+        for callback in callbacks.values { callback() }
+    }
+    func onInvalidation(_ callback: @escaping @Sendable () -> Void) -> UUID {
+        let id = UUID()
+        let registered = lock.withLock { if valid { observers[id] = callback }; return valid }
+        if !registered { callback() }
+        return id
+    }
+    func removeObserver(_ id: UUID) { _ = lock.withLock { observers.removeValue(forKey: id) } }
     func whileValid<Value>(_ operation: () throws -> Value) rethrows -> Value? {
         lock.lock(); defer { lock.unlock() }
         guard valid else { return nil }
@@ -59,13 +73,33 @@ enum ResourcePermissionScope: Codable, Equatable, Sendable {
 }
 
 struct ResourcePermissionResource: Codable, Hashable, Sendable {
-    enum Kind: String, Codable, Sendable { case file, folder, network }
+    enum Kind: String, Codable, Sendable { case file, folder, network, application }
     let kind: Kind
     let path: String
     let resolvedPath: String
     let access: ResourcePermissionAccess
-    var title: String { kind == .network ? "Network access" : URL(fileURLWithPath: path).lastPathComponent.nonempty ?? path }
-    var detail: String { kind == .network ? "Internet and local network services for internal commands" : "\(access.title) · \(path)" }
+    private(set) var bundleID: String? = nil
+    var isFileSystem: Bool { kind == .file || kind == .folder }
+    var title: String {
+        if kind == .network { return "Network access" }
+        if kind == .application, let bundleID {
+            return NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)?.deletingPathExtension().lastPathComponent ?? bundleID
+        }
+        return URL(fileURLWithPath: path).lastPathComponent.nonempty ?? path
+    }
+    var detail: String {
+        if kind == .application { return "Read and operate this app’s windows in the background · \(bundleID ?? "")" }
+        return kind == .network ? "Internet and local network services for internal commands" : "\(access.title) · \(path)"
+    }
+
+    static func application(bundleID: String) throws -> Self {
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
+        guard !bundleID.isEmpty, bundleID.utf8.count <= 255,
+              bundleID.components(separatedBy: ".").allSatisfy({ !$0.isEmpty && $0.unicodeScalars.allSatisfy(allowed.contains) }) else {
+            throw ResourcePermissionError.invalidRequest
+        }
+        return .init(kind: .application, path: "", resolvedPath: "", access: .write, bundleID: bundleID)
+    }
 
     static func file(_ url: URL, access: ResourcePermissionAccess) throws -> Self {
         guard url.isFileURL else { throw ResourcePermissionError.invalidRequest }
@@ -128,13 +162,18 @@ struct ResourcePermissionRequest: Sendable {
     let resources: [ResourcePermissionResource]
     let reason: String?
     let command: String?
+    let targetIsCurrent: @MainActor @Sendable () -> Bool
 
     init(resources: [ResourcePermissionResource], reason: String? = nil, command: String? = nil,
-         context: ResourcePermissionContext, lease: ResourcePermissionLease = .init()) throws {
+         context: ResourcePermissionContext, lease: ResourcePermissionLease = .init(),
+         targetIsCurrent: @escaping @MainActor @Sendable () -> Bool = { true }) throws {
         var seen = Set<ResourcePermissionResource>()
         let unique = resources.filter { seen.insert($0).inserted }
-        guard !unique.isEmpty, unique.count <= 32 else { throw ResourcePermissionError.invalidRequest }
+        guard !unique.isEmpty, unique.count <= 32, unique.count == 1 || !unique.contains(where: { $0.kind == .application }) else {
+            throw ResourcePermissionError.invalidRequest
+        }
         self.id = UUID(); self.resources = unique; self.context = context; self.lease = lease
+        self.targetIsCurrent = targetIsCurrent
         self.reason = reason.map { String($0.prefix(1000)) }; self.command = command.map { String($0.prefix(8192)) }
     }
 }
@@ -176,6 +215,7 @@ final class ResourcePermissionStore: ObservableObject {
     let storageURL: URL
     // Revocation is ordered with the runner's final spawn admission, even off the main actor.
     private(set) var executionLease = ResourcePermissionLease()
+    private var applicationLeases: [UUID: ResourcePermissionLease] = [:]
     private let protectedPaths: Set<String>
     private let protectedReadablePaths: Set<String>
     private let promptTimeout: TimeInterval
@@ -216,7 +256,8 @@ final class ResourcePermissionStore: ObservableObject {
     }
 
     func snapshot(conversationID: UUID) -> ResourcePermissionSnapshot {
-        let effective = grants.filter { ($0.scope == .always || $0.scope == .chat(conversationID)) && Self.validStoredResource($0.resource) }
+        // This snapshot feeds command runners. App access is only usable at the native window boundary.
+        let effective = grants.filter { $0.resource.kind != .application && ($0.scope == .always || $0.scope == .chat(conversationID)) && Self.validStoredResource($0.resource) }
         return .init(revision: revision, resources: effective.map(\.resource),
                      protectedReadOnly: protectedReadablePaths.subtracting(protectedPaths).sorted(), protectedDenied: protectedPaths.sorted())
     }
@@ -225,9 +266,10 @@ final class ResourcePermissionStore: ObservableObject {
         defer { request.lease.invalidate() }
         guard !Task.isCancelled, request.lease.isValid else { return .denied(.cancelled) }
         guard current(request.context) else { return .denied(.staleRequest) }
+        guard request.targetIsCurrent() else { return .denied(.invalidRequest) }
         guard request.resources.allSatisfy(isPermittedTarget) else { return .denied(targetDenial(request)) }
         let missing = request.resources.filter { !covers($0, conversationID: request.context.conversationID) }
-        if missing.isEmpty { return .granted(request.resources) }
+        if missing.isEmpty { return granted(request) }
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 guard !Task.isCancelled, request.lease.isValid else { continuation.resume(returning: .denied(.cancelled)); return }
@@ -255,6 +297,7 @@ final class ResourcePermissionStore: ObservableObject {
         guard let waiter = waiters[id], interactions.latest?.id == id else { return }
         guard waiter.request.lease.isValid else { finish(id, response: .denied(.cancelled)); return }
         guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); return }
+        guard waiter.request.targetIsCurrent() else { finish(id, response: .denied(.invalidRequest)); return }
         guard decision != .notNow else { finish(id, response: .denied(.userDeclined), receipt: "Access declined"); return }
         do {
             let committed = try waiter.request.lease.whileValid {
@@ -266,7 +309,7 @@ final class ResourcePermissionStore: ObservableObject {
                 return true
             } ?? false
             guard committed else { finish(id, response: .denied(.cancelled)); return }
-            finish(id, response: .granted(waiter.request.resources), receipt: decision == .always ? "Always allowed" : "Allowed for this chat")
+            finish(id, response: granted(waiter.request), receipt: decision == .always ? "Always allowed" : "Allowed for this chat")
             resolveCoveredWaiters()
         } catch {
             self.error = error.localizedDescription
@@ -285,30 +328,63 @@ final class ResourcePermissionStore: ObservableObject {
     }
 
     func revoke(grantID: UUID) {
-        guard grants.contains(where: { $0.id == grantID }) else { return }
+        guard let grant = grants.first(where: { $0.id == grantID }) else { return }
         let updated = grants.filter { $0.id != grantID }
         do {
             try persist(updated)
-            executionLease.invalidate(); executionLease = .init()
-            grants = updated; revision &+= 1; error = nil
-            cancel(); onRevocation?(); onChange?()
+            if grant.resource.kind == .application {
+                applicationLeases.removeValue(forKey: grantID)?.invalidate()
+                grants = updated; error = nil
+                for id in waiters.values.filter({ $0.request.resources.contains(grant.resource) &&
+                    (grant.scope == .always || grant.scope == .chat($0.request.context.conversationID)) }).map(\.request.id) {
+                    finish(id, response: .denied(.revoked))
+                }
+            } else {
+                executionLease.invalidate(); executionLease = .init()
+                grants = updated; revision &+= 1; error = nil
+                cancel(); onRevocation?()
+            }
+            onChange?()
         } catch {
             self.error = "Saved access could not be revoked. This grant remains active."
-            cancel(); onRevocation?(); onChange?()
+            if grant.resource.kind != .application { cancel(); onRevocation?() }
+            onChange?()
         }
+    }
+
+    // Bind the exact grant at decision time, before resuming the held call.
+    // A later regrant of the same bundle cannot resurrect that call.
+    private func granted(_ request: ResourcePermissionRequest) -> ResourcePermissionResult {
+        if let app = request.resources.first, app.kind == .application {
+            return applicationLease(for: app, context: request.context).map(ResourcePermissionResult.applicationGranted) ?? .denied(.revoked)
+        }
+        return .granted(request.resources)
+    }
+
+    private func applicationLease(for resource: ResourcePermissionResource, context: ResourcePermissionContext) -> ResourcePermissionLease? {
+        guard resource.kind == .application, current(context),
+              let grant = grants.first(where: { $0.resource == resource && ($0.scope == .always || $0.scope == .chat(context.conversationID)) }) else { return nil }
+        if let lease = applicationLeases[grant.id] { return lease }
+        let lease = ResourcePermissionLease(); applicationLeases[grant.id] = lease
+        return lease
     }
 
     func current(_ context: ResourcePermissionContext) -> Bool { isContextCurrent?(context) ?? true }
 
+    func allowsApplication(_ bundleID: String, context: ResourcePermissionContext) -> Bool {
+        guard current(context), let resource = try? ResourcePermissionResource.application(bundleID: bundleID) else { return false }
+        return covers(resource, conversationID: context.conversationID)
+    }
+
     private func targetDenial(_ request: ResourcePermissionRequest) -> ResourcePermissionDenial {
-        request.resources.contains { resource in protectedPaths.union(protectedReadablePaths).contains {
+        request.resources.contains { resource in resource.isFileSystem && protectedPaths.union(protectedReadablePaths).contains {
             Self.contains($0, resource.path) || Self.contains($0, resource.resolvedPath)
         } } ? .restrictedResource : .invalidRequest
     }
 
     private func isPermittedTarget(_ resource: ResourcePermissionResource) -> Bool {
         guard Self.validStoredResource(resource) else { return false }
-        return resource.kind == .network || !protectedPaths.union(protectedReadablePaths).contains { root in
+        return !resource.isFileSystem || !protectedPaths.union(protectedReadablePaths).contains { root in
             Self.contains(root, resource.path) || Self.contains(root, resource.resolvedPath)
         }
     }
@@ -317,8 +393,8 @@ final class ResourcePermissionStore: ObservableObject {
         guard isPermittedTarget(resource) else { return false }
         return grants.contains { grant in
             guard (grant.scope == .always || grant.scope == .chat(conversationID)), Self.validStoredResource(grant.resource) else { return false }
-            if resource.kind == .network { return grant.resource.kind == .network }
-            guard grant.resource.kind != .network,
+            if !resource.isFileSystem { return grant.resource == resource }
+            guard grant.resource.isFileSystem,
                   grant.resource.access == .write || resource.access == .read else { return false }
             let root = grant.resource.resolvedPath, path = resource.resolvedPath
             return grant.resource.kind == .folder ? Self.contains(root, path) : root == path
@@ -335,7 +411,8 @@ final class ResourcePermissionStore: ObservableObject {
         }
         guard updated != grants else { return }
         try persist(updated)
-        grants = updated; revision &+= 1; error = nil
+        grants = updated; error = nil
+        if resources.contains(where: { $0.kind != .application }) { revision &+= 1 }
         if notify { onChange?() }
     }
 
@@ -352,9 +429,10 @@ final class ResourcePermissionStore: ObservableObject {
             guard let waiter = waiters[id] else { continue }
             guard waiter.request.lease.isValid else { finish(id, response: .denied(.cancelled)); continue }
             guard current(waiter.request.context) else { finish(id, response: .denied(.staleRequest)); continue }
+            guard waiter.request.targetIsCurrent() else { finish(id, response: .denied(.invalidRequest)); continue }
             guard waiter.request.resources.allSatisfy(isPermittedTarget) else { finish(id, response: .denied(targetDenial(waiter.request))); continue }
             if waiter.request.resources.allSatisfy({ covers($0, conversationID: waiter.request.context.conversationID) }) {
-                finish(id, response: .granted(waiter.request.resources))
+                finish(id, response: granted(waiter.request))
             }
         }
     }
@@ -396,6 +474,11 @@ final class ResourcePermissionStore: ObservableObject {
     }
 
     private static func validStoredResource(_ resource: ResourcePermissionResource) -> Bool {
+        if resource.kind == .application {
+            guard let id = resource.bundleID, let app = try? ResourcePermissionResource.application(bundleID: id) else { return false }
+            return resource == app
+        }
+        guard resource.bundleID == nil else { return false }
         if resource.kind == .network { return resource == .network }
         guard let current = try? ResourcePermissionResource.file(URL(fileURLWithPath: resource.path), access: resource.access) else { return false }
         return current.resolvedPath == resource.resolvedPath && current.path == resource.path && current.kind == resource.kind

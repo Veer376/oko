@@ -1,6 +1,6 @@
 # Computer use: permissions
 
-Updated 2026-11-17. It extends the agreed requirements in [../PERMISSIONS.md](../product/PERMISSIONS.md), which already say application grants are owned by Oko, are per resource, and use the Not now / This chat / Always card. macOS privacy permissions (Accessibility, Screen Recording) are a separate prerequisite, granted to Oko.
+Updated 2026-11-18. It extends the agreed requirements in [../product/PERMISSIONS.md](../product/PERMISSIONS.md), which already say application grants are owned by Oko, are per resource, and use the Not now / This chat / Always card. macOS privacy permissions (Accessibility, Screen Recording) are a separate prerequisite, granted to Oko.
 
 ## The App permission
 
@@ -8,7 +8,7 @@ The only computer-use permission for now.
 
 | What the user allows | Asked when | Choices | Lasts |
 | --- | --- | --- | --- |
-| Oko may read and operate this app's windows in the background, where the user may not see it. | The first look or action in that app. | Not now, This chat, Always. | This chat: until New chat or quit. Always: until revoked in Settings. |
+| Oko may read and operate this app's windows in the background, where the user may not see it. | The first look or action in that app, including the invocation app. | Not now, This chat, Always. | This chat: that conversation until quit; a new chat starts without it. Always: until revoked in Settings. |
 
 Delivery is always background. When the driver can act only in the foreground it refuses, nothing happens on screen, and the refusal goes back to the model, which tries another background route or tells the user.
 
@@ -16,18 +16,23 @@ Delivery is always background. When the driver can act only in the foreground it
 
 1. **Oko decides, in Swift, before the driver is called.** Model code can only ask Oko; it never reaches the driver and cannot grant itself anything.
 2. **The app is identified by Oko**, from the process that owns the target window, never from a name the model supplies.
-3. **A held call rechecks the turn** after the card is answered. A stopped or replaced turn grants nothing and sends nothing.
+3. **A held call rechecks the turn and exact window.** The card validates both before committing a grant, and the resumed call checks them again. A stopped or replaced turn grants nothing and sends nothing.
 4. **Nothing is sent twice by Oko.** An action that ran but could not be confirmed is returned as is; the model must look before acting again.
-5. **Not now is final for that request.** Oko does not try another route to the same app.
+5. **Not now is final for that request.** Further calls to that app are refused for the rest of the turn, including after script reset. A new user turn can ask again.
 6. **Stop ends the running script** and blocks further input for the turn.
+7. **Revocation invalidates the exact grant at pipe admission** and cancels its in-flight call. Unsent input is refused; already-sent input retains an unknown effect. Late screenshots are discarded. Regranting cannot revive an older held call.
 
 ## Not in scope
 
 - **Whole-screen control** (full-display screenshots, the real pointer). Every look and action targets one window, so no Screen permission exists. If it is ever added, it must not expose or operate an app the user declined.
 
-## Open
+## Invocation context and rollout
 
-- Whether the app the user invoked Oko from needs a card before a look. Its front window is already in the invocation screenshot, but operating it is more than seeing it. Decided in slice 3 of [PLAN.md](PLAN.md).
+Slice 4 discovery exposes app names and window selectors without prompting, but omits ungranted window titles. Opening a closed app requires the same App grant before launch, against native installed-bundle identity, revalidated before dispatch. The resulting native process/window must match that bundle before a handle is returned.
+
+The invocation screenshot is context supplied with the user's request. It creates no application grant. The first scripted look still asks.
+
+Settings lists application grants and their scope with revoke. Application grants confer no command filesystem or network access. The legacy selected-apps list is not imported; first use asks again. Both model runtimes now use the native bridge and the same grant owner. Script reset preserves a turn's decline/revocation; New chat starts without the previous chat's grants. The signed Debug entry point uses a temporary store and presents the production permission card in its own fixture window.
 
 ## Parked: foreground
 

@@ -23,7 +23,7 @@ final class SceneTargetTracker: NSObject {
     func contextSource() -> WindowContextSource? {
         let foreground = NSWorkspace.shared.frontmostApplication
         let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
-        guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let launched = app.launchDate else { return nil }
+        guard let app, !app.isTerminated, let bundle = app.bundleIdentifier, let launched = NativeProcessIdentity.startDate(app) else { return nil }
         let candidate = try? select().get()
         let target = candidate.flatMap { target in
             target.processID == app.processIdentifier && target.processLaunchedAt == launched && target.bundleID == bundle ? target : nil
@@ -35,7 +35,7 @@ final class SceneTargetTracker: NSObject {
         guard CGPreflightScreenCaptureAccess() else { return .failure(.permissionDenied) }
         let foreground = NSWorkspace.shared.frontmostApplication
         let app = foreground?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? lastExternal : foreground
-        guard let app, !app.isTerminated, let launched = app.launchDate,
+        guard let app, !app.isTerminated, let launched = NativeProcessIdentity.startDate(app),
               let bundle = app.bundleIdentifier,
               let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
               let row = NativeWindowCapture.selectWindow(processID: app.processIdentifier, rows: rows),
@@ -68,7 +68,7 @@ struct NativeWindowCapture: WindowScreenshotCapturing {
     }
     static func validate(_ target: SceneTarget) -> Bool {
         guard let app = NSRunningApplication(processIdentifier: target.processID), !app.isTerminated,
-              app.launchDate == target.processLaunchedAt, app.bundleIdentifier == target.bundleID,
+              NativeProcessIdentity.startDate(app) == target.processLaunchedAt, app.bundleIdentifier == target.bundleID,
               let row = exactWindow(target.windowID),
               matches(target, row: row) else { return false }
         return true

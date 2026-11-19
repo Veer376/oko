@@ -145,7 +145,6 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var origin: CodexSubmissionOrigin = .composer
     var workspace: String?
     var skills: [CodexSkill] = []
-    var controlForegroundAllowed: Bool?
     var tool: CodexToolDetails?
     var turn: CodexTurnInfo?
     /// Blocks the agent addressed to the host in this message. Data only: a row never acts.

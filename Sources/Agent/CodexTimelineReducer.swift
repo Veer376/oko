@@ -45,8 +45,7 @@ enum CodexTimelineProjection {
                 if AgentPrompts.isLegacyPresentation(text) { continue }
                 if text.hasPrefix(legacyControlMetadataPrefix),
                    let data = text.dropFirst(legacyControlMetadataPrefix.count).data(using: .utf8),
-                   let runtime = try? JSONDecoder().decode(JSONValue.self, from: data) {
-                    row.controlForegroundAllowed = runtime["foregroundAllowed"] == .bool(true)
+                   (try? JSONDecoder().decode(JSONValue.self, from: data)) != nil {
                     continue
                 }
                 if text.hasPrefix(CodexAttachment.metadataPrefix),
@@ -108,6 +107,12 @@ enum CodexTimelineProjection {
                 (type == "mcpToolCall" ? value["result"] : value["contentItems"])
             row.tool = .init(family: row.title, arguments: value["arguments"], result: result,
                              durationMS: integer(value["durationMs"]))
+            if ComputerUseTools.names.contains(value["tool"].string ?? "") ||
+                ["cua_repl", "companion_cua"].contains(value["namespace"].string ?? "") ||
+                ["companion_js", "companion_js_reset"].contains(value["tool"].string ?? "") {
+                row.tool?.presentation = .init(kind: .computer, title: ComputerUseTools.title(value["arguments"],
+                    reset: value["tool"].string?.hasSuffix("reset") == true))
+            }
         case "webSearch":
             row.kind = .tool; row.title = "Web search"; row.text = value["query"].string ?? ""
             let action = value["action"]

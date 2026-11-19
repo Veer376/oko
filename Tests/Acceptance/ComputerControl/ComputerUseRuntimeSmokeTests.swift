@@ -5,7 +5,7 @@ import XCTest
 /// Explicit opt-in for the separately built runtime. Uses JavaScript only;
 /// helper paths are inert placeholders and no browser provider is configured.
 @MainActor
-final class ComputerUseRuntimeSmokeTests: XCTestCase {
+final class LegacyComputerUseRuntimeSmokeTests: XCTestCase {
     func testRealRuntimePersistenceHostStopAndFreshRun() async throws {
         let env = ProcessInfo.processInfo.environment
         guard let node = env["COMPANION_CUA_TEST_NODE"], let server = env["COMPANION_CUA_TEST_SERVER"] else {
@@ -16,8 +16,8 @@ final class ComputerUseRuntimeSmokeTests: XCTestCase {
         let configuration = ComputerUseConfiguration(executable: URL(fileURLWithPath: node), arguments: [server], environment: [
             "PATH": "/usr/bin:/bin", "HOME": root.path,
             "COMPANION_CUA_BINARY": "/unused/native", "COMPANION_CUA_APP": "/unused.app", "COMPANION_CUA_HOME": root.path])
-        let bridge = ComputerUseBridge(configuration: configuration), run = ComputerUseRun(id: UUID())
-        func call(_ run: ComputerUseRun, _ code: String) async throws -> JSONValue {
+        let bridge = LegacyComputerUseBridge(configuration: configuration), run = LegacyComputerUseRun(id: UUID())
+        func call(_ run: LegacyComputerUseRun, _ code: String) async throws -> JSONValue {
             try await bridge.execute("js", arguments: .object(["code": .string(code)]),
                                      context: .init(runID: run.id, threadID: "smoke", turnID: "turn"))
         }
@@ -45,7 +45,7 @@ final class ComputerUseRuntimeSmokeTests: XCTestCase {
         run.revoke()
         try await bridge.end(run, reason: "stop")
         do { _ = try await pending.value; XCTFail("Retired cell published output") } catch { }
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init())
         let result = try await call(next, "nodeRepl.write(typeof persisted)")
         XCTAssertEqual(result.array.first?["text"].string, "undefined")

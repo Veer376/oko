@@ -19,7 +19,7 @@ struct NativeContextAXAccess: ContextAXAccess {
     var uptime: TimeInterval { ProcessInfo.processInfo.systemUptime }
     func processMatches(_ source: WindowContextSource) -> Bool {
         guard let app = NSRunningApplication(processIdentifier: source.processID), !app.isTerminated,
-              app.bundleIdentifier == source.bundleID, let date = app.launchDate else { return false }
+              app.bundleIdentifier == source.bundleID, let date = NativeProcessIdentity.startDate(app) else { return false }
         return WindowContextPacket.timestamp(date) == source.processLaunchedAt
     }
     func application(_ processID: Int32) -> AXUIElement { AXUIElementCreateApplication(processID) }

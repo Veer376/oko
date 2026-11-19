@@ -49,7 +49,7 @@ extension ResourcePermissionRequest {
 
 extension ResourcePermissionResource {
     fileprivate var nativeEntries: [JSONValue] {
-        guard kind != .network else { return [] }
+        guard isFileSystem else { return [] }
         return Set([path, resolvedPath]).sorted().map {
             .object(["path": .object(["type": .string("path"), "path": .string($0)]), "access": .string(access.rawValue)])
         }

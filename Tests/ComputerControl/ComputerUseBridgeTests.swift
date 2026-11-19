@@ -10,12 +10,12 @@ final class ComputerUseBridgeTests: XCTestCase {
         return .init(executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [path.path, mode],
                      environment: ["COMPUTER_USE_FIXTURE_ROOT": root.path], requestTimeout: timeout)
     }
-    private func trackedBridge(configuration: ComputerUseConfiguration, maximumConnectionTurns: Int = 4095) -> ComputerUseBridge {
-        let bridge = ComputerUseBridge(configuration: configuration, maximumConnectionTurns: maximumConnectionTurns)
+    private func trackedBridge(configuration: ComputerUseConfiguration, maximumConnectionTurns: Int = 4095) -> LegacyComputerUseBridge {
+        let bridge = LegacyComputerUseBridge(configuration: configuration, maximumConnectionTurns: maximumConnectionTurns)
         addTeardownBlock { try? await bridge.shutdown() }
         return bridge
     }
-    private func identity(_ bridge: ComputerUseBridge, _ run: ComputerUseRun) async throws -> JSONValue {
+    private func identity(_ bridge: LegacyComputerUseBridge, _ run: LegacyComputerUseRun) async throws -> JSONValue {
         let result = try await call(bridge, run, "identity")
         return try JSONDecoder().decode(JSONValue.self, from: Data(try XCTUnwrap(result.array.first?["text"].string).utf8))
     }
@@ -24,10 +24,10 @@ final class ComputerUseBridgeTests: XCTestCase {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     private func root() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("computer-use-wire-\(UUID())") }
-    private func context(_ run: ComputerUseRun) -> CodexToolContext {
+    private func context(_ run: LegacyComputerUseRun) -> CodexToolContext {
         .init(runID: run.id, threadID: "fixture-thread", turnID: "fixture-turn")
     }
-    private func call(_ bridge: ComputerUseBridge, _ run: ComputerUseRun, _ code: String) async throws -> JSONValue {
+    private func call(_ bridge: LegacyComputerUseBridge, _ run: LegacyComputerUseRun, _ code: String) async throws -> JSONValue {
         try await bridge.execute("js", arguments: .object(["code": .string(code)]), context: context(run))
     }
     private func waitFor(_ name: String, in root: URL) async throws {
@@ -55,7 +55,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         for coordinatesAllowed in [false, true] {
             let directory = root(); defer { try? FileManager.default.removeItem(at: directory) }
             let bridge = trackedBridge(configuration: try fixture(directory))
-            let run = ComputerUseRun(id: UUID())
+            let run = LegacyComputerUseRun(id: UUID())
             try await bridge.register(run, policy: .init(foregroundAllowed: true,
                 visualGroundingEnabled: coordinatesAllowed))
             let reply = try await call(bridge, run, "policy")
@@ -83,7 +83,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let diagnosticRoot = root.appendingPathComponent("diagnostics")
         let store = DiagnosticStore(directory: diagnosticRoot)
-        let run = ComputerUseRun(id: UUID()), callID = UUID()
+        let run = LegacyComputerUseRun(id: UUID()), callID = UUID()
         var diagnostic = store.context(interaction: UUID()); diagnostic.submissionID = UUID(); diagnostic.runID = run.id
         diagnostic.toolCallID = callID; diagnostic.spanID = UUID()
         let context = CodexToolContext(runID: run.id, threadID: "private-thread", turnID: "private-turn", toolCallID: callID,
@@ -112,7 +112,7 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testBootstrapRefusalRetainsOriginalFailureCorrelationWithoutDispatchingJS() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let diagnosticRoot = root.appendingPathComponent("diagnostics"), run = ComputerUseRun(id: UUID())
+        let diagnosticRoot = root.appendingPathComponent("diagnostics"), run = LegacyComputerUseRun(id: UUID())
         let store = DiagnosticStore(directory: diagnosticRoot)
         var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = UUID()
         let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn",
@@ -132,7 +132,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
         let bridge = trackedBridge(configuration: try fixture(root))
-        let original = ComputerUseRun(id: UUID()), oldTool = UUID()
+        let original = LegacyComputerUseRun(id: UUID()), oldTool = UUID()
         var oldDiagnostic = store.context(interaction: UUID()); oldDiagnostic.runID = original.id; oldDiagnostic.toolCallID = oldTool
         let oldContext = CodexToolContext(runID: original.id, threadID: "thread", turnID: "old", toolCallID: oldTool,
             diagnosticContext: oldDiagnostic, diagnostics: store)
@@ -140,7 +140,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let pending = Task { try await bridge.execute("js", arguments: .object(["code": .string("pending")]), context: oldContext) }
         try await waitFor("pending", in: root)
         try await bridge.end(original, reason: "stop")
-        let replacement = ComputerUseRun(id: UUID()), newTool = UUID()
+        let replacement = LegacyComputerUseRun(id: UUID()), newTool = UUID()
         var newDiagnostic = store.context(interaction: UUID()); newDiagnostic.runID = replacement.id; newDiagnostic.toolCallID = newTool
         let newContext = CodexToolContext(runID: replacement.id, threadID: "thread", turnID: "new", toolCallID: newTool,
             diagnosticContext: newDiagnostic, diagnostics: store)
@@ -160,7 +160,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     func testStructuredFailureCorrelationSurvivesTransportWithoutParsingToolText() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
-        let run = ComputerUseRun(id: UUID()), toolID = UUID()
+        let run = LegacyComputerUseRun(id: UUID()), toolID = UUID()
         var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = toolID
         let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
             diagnosticContext: diagnostic, diagnostics: store)
@@ -183,7 +183,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         for mode in ["retry-cleanup", "retry-cleanup-issue"] {
             let root = root(); defer { try? FileManager.default.removeItem(at: root) }
             let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
-            let run = ComputerUseRun(id: UUID()), toolID = UUID()
+            let run = LegacyComputerUseRun(id: UUID()), toolID = UUID()
             var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = toolID
             let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
                 diagnosticContext: diagnostic, diagnostics: store)
@@ -216,10 +216,10 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testFencedControlStillPermitsTextOnlyTurnRetirement() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "bad-cleanup")), old = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "bad-cleanup")), old = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(old, policy: .init())
         do { try await bridge.end(old); XCTFail("Cleanup must fail") } catch { }
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.register(next, policy: .init())
         do { _ = try await call(bridge, next, "echo"); XCTFail("Fenced native control admitted") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
@@ -228,7 +228,7 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testFailedRetirementJoinsConcurrentAttemptsThenReconnectRetriesExactLease() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "retry-cleanup")), old = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "retry-cleanup")), old = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(old, policy: .init())
         let a = Task { try await bridge.end(old) }
         try await waitFor("retirement-1", in: root)
@@ -241,7 +241,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("exited").path), "Retry channel must stay open")
         _ = try await bridge.reconnect()
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("retirement-2").path))
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init())
         do { _ = try await call(bridge, old, "echo"); XCTFail("Old callback inherited authority") } catch { }
         _ = try await call(bridge, next, "echo")
@@ -278,7 +278,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let bridge = trackedBridge(configuration: try fixture(root, mode: "startup-client"))
         for _ in 0..<2 {
-            do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Registered client must refuse") }
+            do { try await bridge.begin(LegacyComputerUseRun(id: UUID()), policy: .init()); XCTFail("Registered client must refuse") }
             catch let issue as ComputerUseIssue {
                 XCTAssertEqual(issue.code, "competing_client")
                 XCTAssertEqual(issue.blocker?.kind, "registered_connection")
@@ -292,7 +292,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let bridge = trackedBridge(configuration: try fixture(root, mode: "startup-client-crash"))
         for _ in 0..<2 {
-            do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Foreign cleanup remains fenced") }
+            do { try await bridge.begin(LegacyComputerUseRun(id: UUID()), policy: .init()); XCTFail("Foreign cleanup remains fenced") }
             catch let issue as ComputerUseIssue {
                 XCTAssertEqual(issue.code, "cleanup_unconfirmed")
                 XCTAssertEqual(issue.blocker?.kind, "registered_connection")
@@ -327,12 +327,12 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testLazyRegistrationDoesNotLaunchForChatOrRetiredRun() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.register(run, policy: .init())
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("started").path))
         try await bridge.end(run)
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("started").path))
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.register(next, policy: .init())
         _ = try await call(bridge, next, "echo")
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("started").path))
@@ -341,12 +341,12 @@ final class ComputerUseBridgeTests: XCTestCase {
     func testConfirmedTurnsReuseProcessWithFreshLeasesAndDisconnectClosesIt() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let bridge = trackedBridge(configuration: try fixture(root))
-        let first = ComputerUseRun(id: UUID())
+        let first = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(first, policy: .init())
         let original = try await identity(bridge, first)
         try await bridge.end(first)
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("exited").path))
-        let second = ComputerUseRun(id: UUID())
+        let second = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(second, policy: .init())
         let next = try await identity(bridge, second)
         XCTAssertEqual(original["pid"], next["pid"])
@@ -356,7 +356,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         try await bridge.end(second)
         try await bridge.disconnect()
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("exited").path))
-        let third = ComputerUseRun(id: UUID())
+        let third = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(third, policy: .init())
         let replacement = try await identity(bridge, third)
         XCTAssertNotEqual(original["pid"], replacement["pid"])
@@ -373,7 +373,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         for index in 0..<4 {
             if index == 2 { try writePrivate(["release": "second", "selectedApps": "fixture.A"], to: profile) }
             if index == 3 { try writePrivate(["release": "second", "selectedApps": "fixture.B"], to: profile) }
-            let run = ComputerUseRun(id: UUID()), policy = ComputerControlPolicy(foregroundAllowed: index > 0)
+            let run = LegacyComputerUseRun(id: UUID()), policy = LegacyComputerControlPolicy(foregroundAllowed: index > 0)
             try await bridge.begin(run, policy: policy)
             identities.append(try await identity(bridge, run))
             let result = try await call(bridge, run, "policy")
@@ -420,7 +420,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let bridge = trackedBridge(configuration: try fixture(root), maximumConnectionTurns: 2)
         var identities: [JSONValue] = []
         for _ in 0..<3 {
-            let run = ComputerUseRun(id: UUID())
+            let run = LegacyComputerUseRun(id: UUID())
             try await bridge.begin(run, policy: .init())
             identities.append(try await identity(bridge, run))
             try await bridge.end(run)
@@ -430,7 +430,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     }
     func testIdleChildCrashCanBeReplacedAfterConfirmedHostRetirement() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), first = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), first = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(first, policy: .init())
         let original = try await identity(bridge, first)
         try await bridge.end(first)
@@ -441,7 +441,7 @@ final class ComputerUseBridgeTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTAssertEqual(kill(pid, 0), -1, "The exact owned idle child must be reaped")
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init())
         let replacement = try await identity(bridge, next)
         XCTAssertNotEqual(original["pid"], replacement["pid"])
@@ -449,13 +449,13 @@ final class ComputerUseBridgeTests: XCTestCase {
     }
     func testNewRunWaitsForIdleDisconnectionWithoutBeingRevoked() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "delayed-exit")), first = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "delayed-exit")), first = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(first, policy: .init())
         let original = try await identity(bridge, first)
         try await bridge.end(first)
         let disconnect = Task { try await bridge.disconnect() }
         try await waitFor("closing", in: root)
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.register(next, policy: .init())
         let result = try await identity(bridge, next)
         try await disconnect.value
@@ -466,7 +466,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     func testWarmTransportDiagnosticsKeepEachRequestWithItsCurrentRun() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
         let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: diagnosticRoot)
-        let bridge = trackedBridge(configuration: try fixture(root)), runs = [ComputerUseRun(id: UUID()), ComputerUseRun(id: UUID())]
+        let bridge = trackedBridge(configuration: try fixture(root)), runs = [LegacyComputerUseRun(id: UUID()), LegacyComputerUseRun(id: UUID())]
         var callIDs: [UUID] = []
         for run in runs {
             let callID = UUID(); callIDs.append(callID)
@@ -491,7 +491,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     }
     func testDisabledRunRefusesWithoutStartingHelper() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.register(run, policy: .init(enabled: false))
         do { _ = try await call(bridge, run, "echo"); XCTFail("Disabled control admitted") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .unavailable) }
@@ -503,7 +503,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let row = CodexTimelineProjection.item(.object(["id": .string("u"), "type": .string("userMessage"), "content": .array([
             .object(["type": .string("text"), "text": .string("Create a note")]),
             .object(["type": .string("text"), "text": .string(runtime)])])]), turnID: "t")
-        XCTAssertEqual(row?.text, "Create a note"); XCTAssertEqual(row?.controlForegroundAllowed, true)
+        XCTAssertEqual(row?.text, "Create a note")
     }
 
     func testRealInheritedDescriptorAndMCPHandshake() async throws {
@@ -525,7 +525,7 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testRunPolicyOutputConversionAndErrorContent() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(run, policy: .init())
         let policy = try await call(bridge, run, "policy")
         XCTAssertEqual(policy.array.first?["text"].string, "deny:deny")
@@ -547,9 +547,9 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testForeignRunAndInjectedCapabilityRefuseBeforeDispatch() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(run, policy: .init())
-        do { _ = try await call(bridge, ComputerUseRun(id: UUID()), "pending"); XCTFail("Wrong run accepted") }
+        do { _ = try await call(bridge, LegacyComputerUseRun(id: UUID()), "pending"); XCTFail("Wrong run accepted") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .retired) }
         do {
             _ = try await bridge.execute("js", arguments: .object(["code": .string("pending"), "lease": .string("injected")]), context: context(run))
@@ -561,7 +561,7 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testHostStopRetiresBlockedCellAndFreshRunDoesNotRenewOldCallback() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), old = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), old = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(old, policy: .init())
         let pending = Task { try await self.call(bridge, old, "pending") }
         try await waitFor("pending", in: root)
@@ -569,7 +569,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         try await bridge.end(old, reason: "stop")
         do { _ = try await pending.value; XCTFail("Stopped cell published output") } catch { }
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("end-stop").path))
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init(foregroundAllowed: true, visualGroundingEnabled: true))
         do { _ = try await call(bridge, old, "pending"); XCTFail("Old callback inherited new run") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .retired) }
@@ -580,7 +580,7 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testStopWhileBeginIsInFlightRetiresLateAuthorityBeforeReusingConnection() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "delayed-begin")), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "delayed-begin")), run = LegacyComputerUseRun(id: UUID())
         let opening = Task { try await bridge.begin(run, policy: .init()) }
         try await waitFor("begin", in: root)
         run.revoke()
@@ -588,7 +588,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         do { try await opening.value; XCTFail("Retired begin published a lease") } catch { }
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("exited").path))
         XCTAssertThrowsError(try run.check())
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init())
         _ = try await call(bridge, next, "echo")
         try await bridge.end(next)
@@ -598,19 +598,19 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testLostAdmissionAcknowledgementStaysFencedEvenAfterZeroExit() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "lost-begin")), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "lost-begin")), run = LegacyComputerUseRun(id: UUID())
         do { try await bridge.begin(run, policy: .init()); XCTFail("Missing begin acknowledgement admitted") } catch { }
         do { try await bridge.reconnect(); XCTFail("Zero exit cleared an unproven admission") } catch { }
-        let chat = ComputerUseRun(id: UUID())
+        let chat = LegacyComputerUseRun(id: UUID())
         try await bridge.register(chat, policy: .init())
         try await bridge.end(chat)
-        do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Unproven fence removed") }
+        do { try await bridge.begin(LegacyComputerUseRun(id: UUID()), policy: .init()); XCTFail("Unproven fence removed") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
     }
 
     func testCancelledBeginRetiresLateAuthorityBeforeDisconnect() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "delayed-begin")), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "delayed-begin")), run = LegacyComputerUseRun(id: UUID())
         let opening = Task { try await bridge.begin(run, policy: .init()) }
         try await waitFor("begin", in: root)
         opening.cancel()
@@ -624,11 +624,11 @@ final class ComputerUseBridgeTests: XCTestCase {
 
     func testCleanupRefusalFencesReplacement() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root, mode: "bad-cleanup")), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root, mode: "bad-cleanup")), run = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(run, policy: .init())
         do { try await bridge.end(run); XCTFail("Unconfirmed cleanup passed") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
-        do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Fenced connection reused") }
+        do { try await bridge.begin(LegacyComputerUseRun(id: UUID()), policy: .init()); XCTFail("Fenced connection reused") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
     }
 
@@ -648,28 +648,28 @@ final class ComputerUseBridgeTests: XCTestCase {
     func testTimeoutAndCrashDoNotReplayOrAllowReplacement() async throws {
         for code in ["pending", "crash"] {
             let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-            let bridge = trackedBridge(configuration: try fixture(root, timeout: .milliseconds(200))), run = ComputerUseRun(id: UUID())
+            let bridge = trackedBridge(configuration: try fixture(root, timeout: .milliseconds(200))), run = LegacyComputerUseRun(id: UUID())
             try await bridge.begin(run, policy: .init())
             do { _ = try await call(bridge, run, code); XCTFail("Expected \(code) failure") } catch { }
             XCTAssertThrowsError(try run.check())
-            do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Uncertain cleanup replaced") }
+            do { try await bridge.begin(LegacyComputerUseRun(id: UUID()), policy: .init()); XCTFail("Uncertain cleanup replaced") }
             catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
         }
     }
 
     func testShutdownRetiresActiveRunAndRefusesAnother() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(run, policy: .init())
         try await bridge.shutdown()
         XCTAssertThrowsError(try run.check())
-        do { try await bridge.begin(ComputerUseRun(id: UUID()), policy: .init()); XCTFail("Closed bridge reopened") }
+        do { try await bridge.begin(LegacyComputerUseRun(id: UUID()), policy: .init()); XCTFail("Closed bridge reopened") }
         catch { XCTAssertEqual(error as? ComputerUseFailure, .cleanupUnconfirmed) }
     }
 
     func testCancelledToolRetiresThroughHostAndAllowsConfirmedRecovery() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(run, policy: .init())
         let pending = Task { try await self.call(bridge, run, "pending") }
         try await waitFor("pending", in: root)
@@ -677,29 +677,14 @@ final class ComputerUseBridgeTests: XCTestCase {
         do { _ = try await pending.value; XCTFail("Cancelled callback returned output") } catch { }
         try await bridge.end(run, reason: "stop")
         XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("end-stop").path))
-        let next = ComputerUseRun(id: UUID())
+        let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init())
         try await bridge.end(next)
     }
 
-    func testActualAppServerToolWireAndTerminalRetirement() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let config = codex(root)
-        let bridge = trackedBridge(configuration: try fixture(root))
-        let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
-        let result = try await worker.run(prompt: "companion-tool:failure", threadID: nil, scene: nil, workspace: config.scratch, onDelta: { _ in })
-        let response = try JSONDecoder().decode(JSONValue.self, from: Data(result.text.utf8))
-        XCTAssertEqual(response["success"], .bool(false))
-        XCTAssertEqual(response["contentItems"].array.first?["text"].string, "failure")
-        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("end-turn_end").path))
-        let next = try await worker.run(prompt: "companion-tool:echo", threadID: result.threadID, scene: nil, workspace: config.scratch, onDelta: { _ in })
-        XCTAssertTrue(next.text.contains("echo"))
-        await worker.shutdown()
-    }
-
     func testDirectAndNestedRoutesUseOneProcessAndLease() async throws {
         let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = ComputerUseRun(id: UUID())
+        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
         try await bridge.register(run, policy: .init())
         let tools = bridge.tools
         let nested = try XCTUnwrap(tools.first { $0.matches(namespace: nil, name: "cua_repl_js") })
@@ -739,69 +724,6 @@ final class ComputerUseBridgeTests: XCTestCase {
                      "features.current_time_reminder=false", "features.sleep_tool=false"] {
             XCTAssertTrue(settings.launchArguments.contains(flag))
         }
-    }
-
-    func testRenamedToolsDispatchNewAndPersistedLegacyNamesWithoutReplacingConversation() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let config = codex(root), bridge = trackedBridge(configuration: try fixture(root))
-        XCTAssertEqual(bridge.tools.map { $0.definition["name"].string }, ["cua_repl_js", "cua_repl_js_reset"])
-        XCTAssertEqual(bridge.tools[0].definition["inputSchema"]["properties"]["timeout_ms"]["maximum"], .integer(90000))
-        let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
-        var thread: String?
-        for (prompt, expected) in [("companion-tool:echo", "echo"), ("companion-legacy-tool:echo", "echo"),
-                                   ("companion-direct-tool:echo", "echo"), ("companion-old-direct-tool:echo", "echo"), ("companion-reset", "reset"), ("companion-direct-reset", "reset"), ("companion-old-direct-reset", "reset"), ("companion-legacy-reset", "reset")] {
-            let result = try await worker.run(prompt: prompt, threadID: thread, scene: nil, workspace: config.scratch, onDelta: { _ in })
-            if let thread { XCTAssertEqual(result.threadID, thread) }
-            thread = result.threadID
-            let response = try JSONDecoder().decode(JSONValue.self, from: Data(result.text.utf8))
-            XCTAssertEqual(response["success"], .bool(true), prompt)
-            XCTAssertEqual(response["contentItems"].array.first?["text"].string, expected, prompt)
-        }
-        await worker.shutdown()
-    }
-
-    func testActualAppServerStopAndRecovery() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let config = codex(root), bridge = trackedBridge(configuration: try fixture(root))
-        let worker = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
-        let running = Task { try await worker.run(prompt: "companion-tool:pending", threadID: nil, scene: nil, workspace: config.scratch, onDelta: { _ in }) }
-        try await waitFor("pending", in: root)
-        worker.stop()
-        do { _ = try await running.value; XCTFail("Stopped run returned success") }
-        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("end-stop").path))
-        let result = try await worker.run(prompt: "companion-tool:echo", threadID: "fixture-thread", scene: nil, workspace: config.scratch, onDelta: { _ in })
-        XCTAssertTrue(result.text.contains("echo"))
-        await worker.shutdown()
-    }
-
-    func testWorkerReplacementPreservesCleanupFence() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let config = codex(root), bridge = trackedBridge(configuration: try fixture(root, mode: "bad-cleanup"))
-        let first = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
-        do { _ = try await first.run(prompt: "companion-tool:echo", threadID: nil, scene: nil, workspace: config.scratch, onDelta: { _ in }); XCTFail("Expected cleanup refusal") }
-        catch { }
-        await first.shutdown()
-        let initialPID = try String(contentsOf: root.appendingPathComponent("started"), encoding: .utf8)
-        let replacement = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
-        do { _ = try await replacement.run(prompt: "companion-tool:pending", threadID: nil, scene: nil, workspace: config.scratch, onDelta: { _ in }); XCTFail("Worker replacement bypassed cleanup fence") }
-        catch { }
-        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("started"), encoding: .utf8), initialPID)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("pending").path))
-        await replacement.shutdown()
-    }
-
-    func testRetiredWorkerShutdownDoesNotStopReplacementRun() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let config = codex(root), bridge = trackedBridge(configuration: try fixture(root))
-        let first = CodexAppServer(settings: config, diagnostics: nil, computerUse: bridge)
-        _ = try await first.run(prompt: "companion-tool:echo", threadID: nil, scene: nil, workspace: config.scratch, onDelta: { _ in })
-        let next = ComputerUseRun(id: UUID())
-        try await bridge.begin(next, policy: .init())
-        await first.shutdown()
-        let value = try await call(bridge, next, "echo")
-        XCTAssertEqual(value.array.first?["text"].string, "echo")
-        try await bridge.end(next)
     }
 
     func testToolBeforeAcknowledgementWaitsAndForeignTurnNeverInvokes() async throws {

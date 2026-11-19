@@ -1,0 +1,35 @@
+# Native CUA integration with main
+
+Updated 2026-11-19. Branch: `codex/cua-native-runtime`. Main base: `253a06bc83d7687dc937e1869432994a7927185c`.
+
+The branch includes current local `main` plus the native CUA implementation through slice 5. Main has not been merged with this branch. The installed Oko was not replaced during this integration.
+
+## Preserved behavior
+
+- Keep main's shared `AgentPrompts`, `JSONValue`, model selection, persistent Responses WebSocket, host-action handling and turn diagnostics.
+- Register native CUA through the shared model adapter. Application grants, background delivery, lazy per-turn sessions, Stop and cleanup fencing retain their slice 5 contracts.
+- Place native fixtures under `Tests/ComputerControl`, signed checks under `Tests/Acceptance/ComputerControl`, and shared support under `Tests/Support`. Use `TestPaths` for fixture lookup.
+- Count native model calls as supported dynamic tools and include screenshots returned by those tools in subsequent request image counts. The model fixture verifies four CUA calls across five model requests and preserved screenshot history.
+- Keep the pinned driver unchanged. Legacy Node files and test-only bridge remain for slice 6 qualification/removal.
+
+## Verification
+
+`scripts/test-integration.sh automated` passed on 2026-11-19: 912 Swift tests executed, 898 passed, 14 opt-in/environment skips, zero failures. All 122 recursive Python contracts and four native-driver embedding tests passed. This uses deterministic model/driver fixtures and an unsigned Debug host; it does not establish signed desktop effects.
+
+Log: `/private/tmp/oko-cua-main-integration-20261119-tests3.log`.
+
+Result bundle: `/private/tmp/oko-cua-main-integration-20261119-derived/Logs/Test/Test-Oko-2026.11.19_14-36-10-+0530.xcresult`.
+
+The unsigned Release build also passed with `CODE_SIGNING_ALLOWED=NO`. Packaging checks verified both embedded executables, an exact copy of the API reference, and the driver's SHA-256 against its bundled manifest. The manifest retains fork commit `15f6e4a68cf2e18359d2070d40ee6acd32e39536` and records `signed:false`. Log: `/private/tmp/oko-cua-main-integration-20261119-release.log`.
+
+The earlier signed and user-confirmed acceptance in [INTEGRATION_TESTING.md](../INTEGRATION_TESTING.md#slice-5-model-tools) belongs to the candidate before this main integration. Signed/live-model acceptance of this integrated candidate remains pending.
+
+## Next acceptance
+
+Evaluate the integrated candidate before a main merge: a disposable TextEdit edit with independent AX read-back, mid-cell Stop without late input, and a recovery turn that reads the expected content. Record the exact source commit, model CUA tool calls, internal native calls, screenshots versus AX use, elapsed time and observed result separately. A completed tool receipt alone is insufficient to pass a task.
+
+Background click/key/scroll effects remain subject to the pinned driver's [recorded limitations](../INTEGRATION_TESTING.md#slice-4-native-api). Drag and unsupported pixel-input routes explicitly refuse. Broad task qualification and slice 6 removal remain unfinished.
+
+## Recovery checkpoint
+
+The original tracked and untracked native work is retained in stash commit `ea67932af0bc2c0bff867878d843cbc91a669513`, also pinned by `refs/oko-checkpoints/cua-native-pre-main-20261119`. Its source base is `cf4d8480df677460f513af09f6333a7e1eaef3fb`. The checkpoint is retained after the integration commit.

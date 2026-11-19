@@ -19,7 +19,7 @@ Selection includes only a standard layer-zero window. Menus, tooltips, separate 
 
 ## Ownership and timing
 
-`SceneTargetTracker` observes external application activation and selects a target using PID, process launch date, bundle identifier, window ID, title and global Quartz bounds. `SceneCaptureLease` owns one invocation's capture task. `RecordingSceneBinding` associates its lease and trace with an explicit recording ID. A stale/duplicate final transcript cannot take another recording's scene. The agent submission queue takes ownership of all accepted leases. Primary and additional scenes serialize independently as adjacent metadata/localImage pairs; history labels each pair rather than assigning the last scene label to an unrelated image. Unavailable evidence remains explicit for each capture.
+`SceneTargetTracker` observes external application activation and selects a target using PID, process birth time, bundle identifier, window ID, title and global Quartz bounds. `NativeProcessIdentity` shares the birth-time lookup with computer-use handles, using kernel process information when LaunchServices omits a launch date (for example, login-launched Finder). `SceneCaptureLease` owns one invocation's capture task. `RecordingSceneBinding` associates its lease and trace with an explicit recording ID. A stale/duplicate final transcript cannot take another recording's scene. The agent submission queue takes ownership of all accepted leases. Primary and additional scenes serialize independently as adjacent metadata/localImage pairs; history labels each pair rather than assigning the last scene label to an unrelated image. Unavailable evidence remains explicit for each capture.
 
 ```mermaid
 flowchart LR

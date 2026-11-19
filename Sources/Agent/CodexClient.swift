@@ -67,11 +67,14 @@ struct CodexToolContext: Sendable {
     let toolCallID: UUID
     let diagnosticContext: DiagnosticContext?
     let diagnostics: DiagnosticStore?
+    let permissionContext: ResourcePermissionContext?
 
     init(runID: UUID, threadID: String, turnID: String, toolCallID: UUID = UUID(),
-         diagnosticContext: DiagnosticContext? = nil, diagnostics: DiagnosticStore? = nil) {
+         diagnosticContext: DiagnosticContext? = nil, diagnostics: DiagnosticStore? = nil,
+         permissionContext: ResourcePermissionContext? = nil) {
         self.runID = runID; self.threadID = threadID; self.turnID = turnID
         self.toolCallID = toolCallID; self.diagnosticContext = diagnosticContext; self.diagnostics = diagnostics
+        self.permissionContext = permissionContext
     }
 
     /// Trusted local correlation, separate from model arguments and host authority.
@@ -786,7 +789,7 @@ actor CodexClient {
         var params: [String: JSONValue] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
             "model": .string(settings.openAIModel),
-            "developerInstructions": .string(try AgentPrompts.instructions(workspace: URL(fileURLWithPath: key.workspace), hostActions: AgentPrompts.hostActions)),
+            "developerInstructions": .string(try AgentPrompts.instructions(workspace: URL(fileURLWithPath: key.workspace), hostActions: AgentPrompts.hostActions) + (key.thread != nil && tools.contains { ComputerUseTools.names.contains($0.name) } ? "\n\n" + ComputerUseTools.reference.get() : "")),
             "modelProvider": .string("openai")]
         if settings.executionSandbox == .resources {
             guard resourceConfigurationReady else { throw CodexAgentError.localRequestFailed("Command permissions are unavailable.") }
@@ -1358,7 +1361,9 @@ actor CodexClient {
                     try Task.checkCancellation()
                     toolTrace?.emit("toolAdmitted", operation: .tool, outcome: .started)
                     let content = try await tool.invoke(params["arguments"], .init(runID: runID, threadID: thread, turnID: turn,
-                        toolCallID: toolCallID, diagnosticContext: capturedDiagnosticContext, diagnostics: diagnostics))
+                        toolCallID: toolCallID, diagnosticContext: capturedDiagnosticContext, diagnostics: diagnostics,
+                        permissionContext: conversationID.map { .init(conversationID: $0, runID: runID,
+                            threadID: thread, turnID: turn, connectionID: token) }))
                     try Task.checkCancellation()
                     toolTrace?.emit("toolCompleted", operation: .tool, outcome: .completed, since: started)
                     response = .init(id: id, result: .object(["success": .bool(true), "contentItems": content]))

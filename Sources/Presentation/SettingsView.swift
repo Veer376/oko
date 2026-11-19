@@ -21,13 +21,10 @@ struct SettingsView: View {
     @State private var section = Section.general
     @State private var permissions: SettingsPermissionState
     private let permissionSnapshot: SettingsPermissionState?
-    private let applicationSnapshot: [String]?
-    private var allowedApplications: [String] { applicationSnapshot ?? coordinator.computerUseApps }
     init(coordinator: AppCoordinator, initialSection: Section = .general,
-         permissionSnapshot: SettingsPermissionState? = nil, applicationSnapshot: [String]? = nil) {
+         permissionSnapshot: SettingsPermissionState? = nil) {
         self.coordinator = coordinator
         self.permissionSnapshot = permissionSnapshot
-        self.applicationSnapshot = applicationSnapshot
         _section = State(initialValue: initialSection)
         _permissions = State(initialValue: permissionSnapshot ?? .read())
     }
@@ -241,12 +238,12 @@ struct SettingsView: View {
                 if let error = coordinator.permissionStore.error { note(error, error: true) }
             }
             settingsGroup("This chat · until \(AppBrand.displayName) quits") {
-                let grants = coordinator.currentPermissionGrants.filter { if case .chat = $0.scope { true } else { false } }
+                let grants = coordinator.currentPermissionGrants.filter { $0.resource.kind != .application && $0.scope != .always }
                 if grants.isEmpty { note("No additional access") }
                 ForEach(grants) { permissionGrantRow($0) }
             }
             settingsGroup("Always · all chats") {
-                let grants = coordinator.currentPermissionGrants.filter { $0.scope == .always }
+                let grants = coordinator.currentPermissionGrants.filter { $0.resource.kind != .application && $0.scope == .always }
                 if grants.isEmpty { note("No saved access") }
                 ForEach(grants) { permissionGrantRow($0) }
             }
@@ -259,32 +256,13 @@ struct SettingsView: View {
                 Spacer(minLength: 8)
                 Toggle("Enable computer use", isOn: $coordinator.computerUseEnabled)
                     .labelsHidden().toggleStyle(.switch).controlSize(.small)
+                    .help("Allow background computer use with per-app permission")
             }
             VStack(alignment: .leading, spacing: 0) {
-                note(coordinator.computerUseStatus)
-                note("Native control only. Coordinate clicks require an app screenshot and the current window binding.")
-                HStack {
-                    Text("Allowed apps")
-                    Spacer(minLength: 8)
-                    iconButton("Select application", symbol: "plus", action: coordinator.selectComputerUseApp)
-                        .disabled(!coordinator.canConfigureComputerUse)
-                    iconButton("Reconnect computer use", symbol: "arrow.clockwise", action: coordinator.reconnectComputerUse)
-                        .disabled(!coordinator.canConfigureComputerUse)
-                }.padding(.top, 10)
-                if !allowedApplications.isEmpty {
-                    SidePanelPillLayout(spacing: 7) {
-                        ForEach(allowedApplications, id: \.self) { identifier in
-                            SettingsAppPill(identifier: identifier, enabled: coordinator.canConfigureComputerUse && applicationSnapshot == nil) {
-                                guard applicationSnapshot == nil else { return }
-                                coordinator.removeComputerUseApp(identifier)
-                            }
-                        }
-                    }.padding(.top, 7)
-                }
-                note(allowedApplications.isEmpty
-                     ? "All apps are available through CuaDriver. Select an app to restrict its scope. Native actions request background delivery."
-                     : "CuaDriver is restricted to these apps. Native actions request background delivery.")
-                actionRow("Helper permissions", symbol: "arrow.up.right", action: coordinator.showComputerUsePermissions)
+                note("Oko asks before it reads or operates an app’s windows in the background.")
+                let apps = coordinator.currentPermissionGrants.filter { $0.resource.kind == .application }
+                if apps.isEmpty { note("No apps allowed") }
+                ForEach(apps) { permissionGrantRow($0) }
             }
         }
     }
@@ -303,7 +281,7 @@ struct SettingsView: View {
     private func permissionGrantRow(_ grant: ResourcePermissionGrant) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(grant.title).lineLimit(2)
+                Text(grant.resource.kind == .application ? "\(grant.title) · \(grant.scopeLabel)" : grant.title).lineLimit(2)
                 Text(grant.detail).font(.system(size: 11)).foregroundStyle(Color(nsColor: SidePanelTokens.secondary))
                     .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
@@ -479,18 +457,5 @@ struct SettingsPermissionState: Equatable, Sendable {
         return .init(microphone: microphone,
                      screen: CGPreflightScreenCaptureAccess() ? .allowed : .denied,
                      accessibility: AXIsProcessTrusted() ? .allowed : .denied)
-    }
-}
-
-private struct SettingsAppPill: View {
-    let identifier: String
-    let enabled: Bool
-    let onRemove: () -> Void
-    private var application: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) }
-    private var name: String { application?.deletingPathExtension().lastPathComponent ?? identifier }
-    var body: some View {
-        SidePanelCapsule(title: name, metadata: "", icon: "app",
-            nativeImage: application.map { NSWorkspace.shared.icon(forFile: $0.path) },
-            onRemove: enabled ? onRemove : nil, detail: identifier)
     }
 }

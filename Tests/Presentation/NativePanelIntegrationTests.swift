@@ -443,8 +443,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         let controller = SidePanelController(composer: .init(), actions: .init(), presentation: presentation,
             defaults: defaults, settingsContent: {
                 AnyView(SettingsView(coordinator: coordinator,
-                    permissionSnapshot: .init(microphone: .denied, screen: .denied, accessibility: .denied),
-                    applicationSnapshot: []))
+                    permissionSnapshot: .init(microphone: .denied, screen: .denied, accessibility: .denied)))
             })
         defer { controller.hide() }
         // Production creates its NSPanel with a zero content rect, mounts both

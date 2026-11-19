@@ -10,6 +10,9 @@ final class OkoAgentRuntime: CodexRunning {
     }
     private(set) var state: State = .idle
     private let client: ModelClient
+    private var computerUse: ComputerUseBridge?
+    private var computerUseRun: ComputerUseRun?
+    private var controlPolicy = ComputerControlPolicy()
     private let commands: HarnessCommandTool
     private let skills: SkillCatalog
     private let permissionStore: ResourcePermissionStore?
@@ -39,6 +42,13 @@ final class OkoAgentRuntime: CodexRunning {
         self.permissionStore = permissionStore; self.diagnostics = diagnostics
         self.configuration = configuration; self.modelCatalog = modelCatalog
     }
+
+    func setComputerUseBridge(_ bridge: ComputerUseBridge?) {
+        precondition(active == nil)
+        computerUse = bridge
+    }
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
+    func revokeComputerControl() { computerUseRun?.revoke() }
 
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { observedThread = handler }
@@ -120,6 +130,9 @@ final class OkoAgentRuntime: CodexRunning {
         let diagnosticContext = context
         let owner = ResourcePermissionContext(conversationID: conversationID, runID: runID,
             threadID: selected, turnID: turn, connectionID: UUID())
+        let bridge = computerUse, policy = controlPolicy
+        let hostRun = bridge.map { _ in ComputerUseRun(id: owner.runID) }
+        computerUseRun = hostRun
         let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
         let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
             diagnostics?.observe("harnessModelConnection", subsystem: .codex, context: diagnosticContext,
@@ -127,10 +140,11 @@ final class OkoAgentRuntime: CodexRunning {
         }
         let work = Task { [content, observedThread, activity, diagnostics, diagnosticContext] in
             let runner = CommandRunner()
-            defer { active = nil; state = .finished }
+            defer { hostRun?.revoke(); computerUseRun = nil; active = nil; state = .finished }
             var started = false
             var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
             do {
+                if let bridge, let hostRun { try bridge.register(hostRun, policy: policy, conversationID: conversationID) }
                 if let configuration {
                     let selected = try await configuration(model, effort)
                     try Task.checkCancellation()
@@ -166,7 +180,7 @@ final class OkoAgentRuntime: CodexRunning {
                     state = .streaming
                     meter.evidence.lastStage = .request
                     let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
-                        thread: selected, model: model, effort: effort)
+                        thread: selected, model: model, effort: effort, computerUse: bridge != nil && policy.enabled)
                     try Task.checkCancellation()
                     let stamp = meter.begin(history: pending, body: body)
                     meter.evidence.lastStage = .model
@@ -205,6 +219,7 @@ final class OkoAgentRuntime: CodexRunning {
                         meter.evidence.lastStage = .answer
                         let answer = try output.finalAnswer()
                         await runner.shutdown()
+                        if let bridge, let hostRun { try await bridge.end(hostRun) }
                         try Task.checkCancellation()
                         pending.append(contentsOf: output.raw)
                         transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
@@ -227,6 +242,27 @@ final class OkoAgentRuntime: CodexRunning {
                     saveUser(); timeline.append(contentsOf: output.rows)
                     var limitReached = false, replan = false
                     for call in output.calls {
+                        if ComputerUseTools.names.contains(call.name) {
+                            let refusal: String?
+                            if consent.authority?.isValid == false { active?.cancel(); refusal = "Access changed" }
+                            else if Task.isCancelled { refusal = "Interrupted by user" }
+                            else if cleanupFailure != nil { refusal = "Previous cleanup could not be confirmed" }
+                            else if replan { refusal = "Skipped after the access decision" }
+                            else if count >= HarnessCommandTool.maximumCalls { limitReached = true; refusal = "Turn tool limit reached" }
+                            else { count += 1; refusal = nil }
+                            let result = await HarnessComputerUse.execute(call, bridge: bridge, context: owner,
+                                diagnostic: diagnosticContext, refusal: refusal) { item in
+                                    state = .runningTool
+                                    content?(.item(turnID: turn, value: item, completed: false))
+                                    content?(.activity("cua_repl_js"))
+                                    activity?(ComputerUseTools.title(item["arguments"], reset: call.name.hasSuffix("reset")))
+                                }
+                            pending.append(result.response)
+                            if let row = CodexTimelineProjection.item(result.item, turnID: turn) { timeline.append(row) }
+                            content?(.item(turnID: turn, value: result.item, completed: true))
+                            if !result.cleanupConfirmed { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }
+                            continue
+                        }
                         var prepared = try? commands.prepare(call)
                         let trace = HarnessCommandTrace(diagnostics, diagnosticContext)
                         let outcome: HarnessCommandOutput
@@ -286,11 +322,16 @@ final class OkoAgentRuntime: CodexRunning {
                     if limitReached { throw CodexAgentError.localRequestFailed("The command limit for this turn was reached. Send another request to continue.") }
                 }
             } catch {
+                hostRun?.revoke()
                 await runner.shutdown()
+                if let bridge, let hostRun {
+                    do { try await bridge.end(hostRun, reason: "stop") }
+                    catch { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }
+                }
                 let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
                 meter.summarize(stopped ? .cancelled : .failed, error: error)
                 if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
-                throw stopped ? CodexAgentError.interrupted : Self.present(error)
+                throw stopped ? CodexAgentError.interrupted : cleanupFailure.map(CodexAgentError.localRequestFailed) ?? Self.present(error)
             }
         }
         state = .streaming; active = work
@@ -298,9 +339,9 @@ final class OkoAgentRuntime: CodexRunning {
         return (answer, selected)
     }
 
-    func stop() { active?.cancel() }
+    func stop() { revokeComputerControl(); active?.cancel() }
     func shutdown() async {
-        let work = active; work?.cancel(); _ = await work?.result
+        let work = active; revokeComputerControl(); work?.cancel(); _ = await work?.result
         await client.closeConnection()
     }
     func retirePermissions() async throws {

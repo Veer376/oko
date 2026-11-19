@@ -142,68 +142,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published var computerUseEnabled = AppCoordinator.preferences.bool(forKey: "ComputerUse.enabled") {
         didSet {
             AppCoordinator.preferences.set(computerUseEnabled, forKey: "ComputerUse.enabled")
-            if !computerUseEnabled { agent.interrupt(); disconnectComputerUse() }
+            if !computerUseEnabled { agent.interrupt() }
         }
     }
-    @Published private(set) var computerUseStatus = "CuaDriver · not connected"
-    @Published private(set) var computerUseApps = AppCoordinator.isTestHost ? [] : ComputerUseInstallation.selectedApps()
-    private var computerUseConnectionTask: Task<Void, Never>?
-    private var computerUseConnectionID = UUID()
-    var canConfigureComputerUse: Bool { canChangePanelConversation && computerUseConnectionTask == nil && !isQuitting }
-    private var nextControlPolicy: ComputerControlPolicy {
-        // The existing Computer Use switch is the explicit authorization gate.
-        // Coordinates still require a current screenshot and bound native window.
-        .init(foregroundAllowed: true, visualGroundingEnabled: computerUseEnabled, enabled: computerUseEnabled)
-    }
-    func selectComputerUseApp() {
-        guard canConfigureComputerUse else { return }
-        let picker = NSOpenPanel(); picker.canChooseDirectories = false; picker.allowsMultipleSelection = false
-        picker.allowedContentTypes = [.applicationBundle]; picker.directoryURL = URL(fileURLWithPath: "/Applications")
-        guard picker.runModal() == .OK, let url = picker.url, let identifier = Bundle(url: url)?.bundleIdentifier else { return }
-        do {
-            try ComputerUseInstallation.selectApp(identifier); computerUseApps = ComputerUseInstallation.selectedApps()
-            computerUseStatus = "App scope saved; applies on the next control turn."
-        } catch { computerUseStatus = "Cannot save helper configuration." }
-    }
-    func removeComputerUseApp(_ identifier: String) {
-        guard canConfigureComputerUse else { return }
-        do { try ComputerUseInstallation.selectApp(identifier, remove: true); computerUseApps = ComputerUseInstallation.selectedApps(); computerUseStatus = "App scope saved; applies on the next control turn." }
-        catch { computerUseStatus = "Cannot save helper configuration." }
-    }
-    func reconnectComputerUse() {
-        guard canConfigureComputerUse else { return }
-        let id = UUID(); computerUseConnectionID = id
-        computerUseStatus = "Connecting…"
-        computerUseConnectionTask = Task { [weak self] in
-            guard let self else { return }
-            defer { if computerUseConnectionID == id { computerUseConnectionTask = nil } }
-            do {
-                _ = try await agent.reconnectComputerUse()
-                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
-                computerUseStatus = "Connected · helper permissions checked on use"
-            } catch {
-                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
-                computerUseStatus = error.localizedDescription
-            }
-        }
-    }
-    private func disconnectComputerUse() {
-        computerUseConnectionTask?.cancel()
-        let id = UUID(); computerUseConnectionID = id
-        computerUseStatus = "Disconnecting…"
-        computerUseConnectionTask = Task { [weak self] in
-            guard let self else { return }
-            defer { if computerUseConnectionID == id { computerUseConnectionTask = nil } }
-            do {
-                try await agent.disconnectComputerUse()
-                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
-                computerUseStatus = "Disconnected"
-            } catch {
-                guard !Task.isCancelled, !isQuitting, computerUseConnectionID == id else { return }
-                computerUseStatus = error.localizedDescription
-            }
-        }
-    }
+    private var nextControlPolicy: ComputerControlPolicy { .init(enabled: computerUseEnabled) }
     func showComputerUsePermissions() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
@@ -607,12 +549,15 @@ final class AppCoordinator: NSObject, ObservableObject {
             configuration: { try await authorization.modelSelection(model: $0, effort: $1) },
             modelCatalog: { try await authorization.models(refresh: $0) })
     }
+    private lazy var nativeComputerUse = ComputerUseBridge(store: permissionStore) { [weak self] in
+        self?.sceneTracker.select() ?? .failure(.noWindow)
+    }
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         defaults: AppCoordinator.preferences,
         settings: initialAgentSettings,
         harness: harnessRuntime,
         diagnostics: .shared,
-        computerUseConfiguration: ComputerUseInstallation.configuration,
+        computerUse: nativeComputerUse,
         permissionStore: permissionStore,
         publish: { [weak self] next in self?.receiveAgentDisplay(next) }
     )
@@ -673,7 +618,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             else if next.phase == .failed || next.phase == .interrupted { onboarding.busy = false; onboarding.note = next.error ?? "Try asking again." }
             else if next.phase.isRunning { onboarding.note = "Waiting for the answer…" }
         }
-        if next.error?.contains("Computer use") == true || next.error?.contains("Computer-use") == true { computerUseStatus = next.error ?? "Unavailable" }
         sidePanel.update(timeline: panelTimeline, agent: next)
         refreshOverlay()
     }
@@ -1185,7 +1129,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     func quit() {
         diagnosticHeartbeat?.cancel()
         isQuitting = true
-        computerUseConnectionTask?.cancel(); modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
+        modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
         cancelSetupStep(); onboarding.hide(); codexAccount.shutdown()
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
         if let observer = composerInsertDebugObserver { DistributedNotificationCenter.default().removeObserver(observer) }

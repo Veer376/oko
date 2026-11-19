@@ -168,6 +168,8 @@ Built and tested alone, so the model never gets an unsandboxed shell.
 
 **Done when** the ask flow and one computer-use task work end to end in the signed app.
 
+**Computer-use implementation, 2026-11-18 (`codex/cua-native-runtime`):** the harness registers `cua_repl_js` and reset through the shared native adapter, includes image outputs in model continuation, and obeys turn policy, Stop and cleanup fencing. Automated integration and signed live-model TextEdit/Stop/recovery acceptance pass. Aryaveer also confirmed a successful real spoken request to focus and enter text in the Codex composer. The ask-tool portion of this step is unchanged. See [slice 5 evidence](INTEGRATION_TESTING.md#slice-5-model-tools).
+
 ### 7. Saving, New chat and interruption
 
 - One append-only transcript file; reloaded at launch; `readHistory` served from it.

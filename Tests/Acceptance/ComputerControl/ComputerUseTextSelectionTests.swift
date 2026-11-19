@@ -30,7 +30,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
         XCTAssertNotEqual(match.location, NSNotFound)
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("companion-selection-\(UUID())")
         defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = ComputerUseBridge(configuration: .init(
+        let bridge = LegacyComputerUseBridge(configuration: .init(
             executable: URL(fileURLWithPath: node), arguments: [server], environment: [
                 "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
                 "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
@@ -41,14 +41,14 @@ final class ComputerUseTextSelectionTests: XCTestCase {
                 "CUA_DRIVER_MCP_ENVELOPES": "1",
             ], requestTimeout: .seconds(45)))
         let tool = try XCTUnwrap(bridge.tools.first { $0.name == "cua_repl_js" })
-        func call(_ run: ComputerUseRun, _ code: String) async throws -> JSONValue {
+        func call(_ run: LegacyComputerUseRun, _ code: String) async throws -> JSONValue {
             try await tool.invoke(.object(["code": .string(code)]),
                 .init(runID: run.id, threadID: "selection-fixture", turnID: run.id.uuidString))
         }
-        func bind(_ run: ComputerUseRun) async throws {
+        func bind(_ run: LegacyComputerUseRun) async throws {
             _ = try await call(run, #"var editor = await cua.getApp({pid:\#(pid),windowId:\#(window)});var rows=(await editor.getAXState({emit:false})).elements.filter(e=>(e.identifier==='selection-editor'||e.label==='selection-editor') && e.element_token);if(rows.length!==1)throw Error('Missing selection fixture');var editorIndex=rows[0].element_token;"#)
         }
-        let run = ComputerUseRun(id: UUID())
+        let run = LegacyComputerUseRun(id: UUID())
         do {
             try await bridge.begin(run, policy: .init())
             try await bind(run)
@@ -99,7 +99,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
                 XCTFail("Retired run acquired control")
             } catch { XCTAssertEqual(error as? ComputerUseFailure, .retired) }
             XCTAssertEqual(try state()["primary"], beforeStop["primary"])
-            let next = ComputerUseRun(id: UUID())
+            let next = LegacyComputerUseRun(id: UUID())
             try await bridge.begin(next, policy: .init())
             let cleared = try await call(next, "nodeRepl.write(typeof editor)")
             XCTAssertTrue(cleared.array.contains { $0["text"] == .string("undefined") })

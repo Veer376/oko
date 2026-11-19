@@ -44,7 +44,7 @@ New access usually adds one permission-tool round trip and the user's decision t
 
 ## Qualification boundary
 
-This milestone constrains native command/filesystem operations. Swift dynamic tools and the computer-use MCP backend have separate authority; application/website grants are not implemented here. Direct AppleScript/JXA, Apple Events, Accessibility and equivalent automation paths still need signed native denial/bypass qualification before claiming the agreed application restriction. A command sandbox does not establish that product guarantee by itself.
+This command milestone constrains native command/filesystem operations. The CUA branch enforces application grants for native scripted window operations in both model runtimes ([application permissions](../cua/PERMISSIONS.md)). Website grants remain unimplemented. Direct AppleScript/JXA, Apple Events, Accessibility and equivalent automation paths still need signed native denial/bypass qualification before claiming the agreed application restriction across every execution route. A command sandbox does not establish that product guarantee by itself.
 
 Process-group termination and native terminal cleanup cover managed command processes. Arbitrary code can detach descendants into other process groups; this implementation does not prove revocation of an untracked process's inherited sandbox rights. Strong hostile-descendant revocation remains a release gate. Shared Scratch also intentionally permits cross-chat artifact access.
 

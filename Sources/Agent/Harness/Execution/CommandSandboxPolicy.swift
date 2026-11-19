@@ -15,7 +15,7 @@ struct CommandSandboxPolicy: Sendable {
         policy.deniedFolders += snapshot.protectedDenied.map { URL(fileURLWithPath: $0) }
         policy.protectedReadOnly += snapshot.protectedReadOnly.map { URL(fileURLWithPath: $0) }
         // A no-longer-representable saved grant confers nothing; never broaden it to its parent.
-        policy.grants += snapshot.resources.filter { $0.kind != .network && (try? SeatbeltProfile.grantPath($0)) != nil }
+        policy.grants += snapshot.resources.filter { $0.isFileSystem && (try? SeatbeltProfile.grantPath($0)) != nil }
         return policy
     }
 

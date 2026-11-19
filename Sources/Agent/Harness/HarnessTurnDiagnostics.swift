@@ -88,7 +88,7 @@ struct HarnessTurnDiagnostics {
                                        requestBytes: body.count, inputItems: history.count)
         for item in history {
             if item["type"].string == "function_call_output" { results += 1 }
-            for part in item["content"].array where part["type"].string == "input_image" {
+            for part in item["content"].array + item["output"].array where part["type"].string == "input_image" {
                 next.images += 1
                 next.imageBytes += part["image_url"].string?.utf8.count ?? 0
             }
@@ -108,6 +108,7 @@ struct HarnessTurnDiagnostics {
         case .item(.functionCall(_, let name, _, _)):
             current.functionCalls += 1; summary.tools.total += 1
             if name == HarnessCommandTool.name { summary.tools.command += 1 }
+            else if ComputerUseTools.names.contains(name) { summary.tools.dynamic += 1 }
             else { current.unsupportedFunctionCalls = (current.unsupportedFunctionCalls ?? 0) + 1 }
         case .item(.webSearch):
             current.webSearches += 1; summary.tools.total += 1; summary.tools.webSearch += 1

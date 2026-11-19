@@ -26,9 +26,9 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
             "COMPANION_CUA_NATIVE_PROVIDER": "upstream",
             "COMPANION_CUA_UPSTREAM_EXECUTABLE": "/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local",
         ], requestTimeout: .seconds(45), profileURL: env["COMPANION_CUA_TEST_PROFILE"].map { URL(fileURLWithPath: $0) })
-        let bridge = ComputerUseBridge(configuration: configuration)
-        let first = ComputerUseRun(id: UUID()), second = ComputerUseRun(id: UUID())
-        func call(_ owner: ComputerUseRun, _ code: String) async throws -> JSONValue {
+        let bridge = LegacyComputerUseBridge(configuration: configuration)
+        let first = LegacyComputerUseRun(id: UUID()), second = LegacyComputerUseRun(id: UUID())
+        func call(_ owner: LegacyComputerUseRun, _ code: String) async throws -> JSONValue {
             var trace = diagnostics.context(interaction: UUID()); trace.runID = owner.id
             return try await bridge.execute("js", arguments: .object(["code": .string(code)]),
                 context: .init(runID: owner.id, threadID: "warm-js-smoke", turnID: owner.id.uuidString,
@@ -99,9 +99,9 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
                 "CUA_DRIVER_RS_TELEMETRY_ENABLED": "0",
                 "CUA_DRIVER_RS_UPDATE_CHECK": "false",
             ], requestTimeout: .seconds(45))
-        let bridge = ComputerUseBridge(configuration: configuration)
-        let run = ComputerUseRun(id: UUID())
-        func call(_ owner: ComputerUseRun, _ code: String) async throws -> JSONValue {
+        let bridge = LegacyComputerUseBridge(configuration: configuration)
+        let run = LegacyComputerUseRun(id: UUID())
+        func call(_ owner: LegacyComputerUseRun, _ code: String) async throws -> JSONValue {
             try await bridge.execute("js", arguments: .object(["code": .string(code)]),
                                      context: .init(runID: owner.id, threadID: "upstream-native-smoke", turnID: owner.id.uuidString))
         }
@@ -130,7 +130,7 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
             do { _ = try await pending.value; XCTFail("A retired cell returned output") }
             catch { }
 
-            let next = ComputerUseRun(id: UUID())
+            let next = LegacyComputerUseRun(id: UUID())
             try await bridge.begin(next, policy: .init())
             let cleared = try await call(next, "nodeRepl.write(typeof upstreamPersisted+':'+typeof upstreamFixtureApp)")
             XCTAssertTrue(hasText(cleared, "undefined:undefined"))
