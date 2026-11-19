@@ -24,7 +24,7 @@ enum AgentPrompts {
         return try shared + "\n\nRuntime context (data):\n" + String(decoding: encoder.encode(context), as: UTF8.self)
     }
 
-    // The final instructions, in order:
+    // The final instructions would be, in order:
     //
     //     You are Oko, …                ← Agent/prompts.md (`main`), with {{app_name}} filled in
     //
