@@ -163,7 +163,7 @@ POST/PUT/PATCH/DELETE methods. Only same-origin GET and HEAD are served.
 Default locations:
 
 - P3 archive: `~/.local-system/scratch/2026-11-04/p3-final`
-- Live Oko app: `~/Library/Application Support/MacVoiceCompanion/Diagnostics`
+- Live Oko app: `~/Library/Application Support/Oko/Diagnostics`
 - CUA backend: `~/Library/Application Support/CompanionComputerUse/upstream-native/diagnostics`
 
 For a local test environment, override these only in the launching shell:

@@ -17,9 +17,10 @@ struct SeatbeltProfile: Sendable {
         let baselineReads = try policy.readableFolders.map { try Self.directory($0) }
         let reads = baselineReads + grants.compactMap { $0.0.kind == .folder && $0.0.access == .read ? $0.1 : nil }
         let denied = try policy.deniedFolders.flatMap(Self.protectedSpellings)
-        // Native workspace metadata is readable but cannot be rewritten by a command.
+        // Native workspace metadata is readable but cannot be rewritten by a command. `.git` is ordinary
+        // project content in a folder the user lets the agent edit (see docs/execution/README.md).
         let metadata = try writes.flatMap { root in
-            try [".git", ".agents", ".codex", ".aws"].flatMap {
+            try [".agents", ".codex", ".aws"].flatMap {
                 try Self.protectedSpellings(URL(fileURLWithPath: root).appendingPathComponent($0))
             }
         }
@@ -42,6 +43,11 @@ struct SeatbeltProfile: Sendable {
         }
         for path in Set(writes).sorted() {
             sections.append("(allow file-write* (subpath \(parameter(path))))")
+        }
+        // Git stops without the user's global config (name, email); read only, and skipped when absent.
+        for url in policy.readableFiles {
+            guard let spellings = try? Self.protectedSpellings(url), FileManager.default.isReadableFile(atPath: url.path) else { continue }
+            for path in spellings { sections.append("(allow file-read* (literal \(parameter(path))))") }
         }
         for (resource, path) in grants where resource.kind == .file {
             let p = parameter(path)

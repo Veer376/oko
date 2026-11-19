@@ -17,11 +17,20 @@ enum AgentPrompts {
     /// Host actions the app carries out from an answer's `oko` blocks. Codex mode and the harness list the same ones.
     static let hostActions = HostActionKind.allCases.map(\.rawValue)
 
-    static func instructions(workspace: URL, hostActions: [String]) throws -> String {
-        let context: JSONValue = .object(["workspace": .string(workspace.path),
-            "host_actions": .array(hostActions.map(JSONValue.string))])
+    /// `granted` lists what commands may already use beyond the workspace. Nil omits the key: Codex mode
+    /// fixes its instructions when a thread starts, so a later grant would make a listing there untrue.
+    static func instructions(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil) throws -> String {
+        var context: [String: JSONValue] = ["workspace": .string(workspace.path),
+            "host_actions": .array(hostActions.map(JSONValue.string))]
+        if let granted {
+            func paths(_ access: ResourcePermissionAccess) -> JSONValue {
+                .array(granted.filter { $0.kind != .network && $0.access == access }.map { .string($0.path) })
+            }
+            context["granted_resources"] = .object(["read": paths(.read), "write": paths(.write),
+                                                    "network": .bool(granted.contains(.network))])
+        }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return try shared + "\n\nRuntime context (data):\n" + String(decoding: encoder.encode(context), as: UTF8.self)
+        return try shared + "\n\nRuntime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
     // The final instructions would be, in order:
@@ -31,7 +40,8 @@ enum AgentPrompts {
     //     …                             ← Agent/Skills/prompts.md (`skills`)
     //
     //     Runtime context (data):
-    //     {"host_actions":["insert_here"],"workspace":"/path/to/workspace"}
+    //     {"granted_resources":{"network":false,"read":[],"write":["/Users/me/Projects"]},
+    //      "host_actions":["insert_here"],"workspace":"/path/to/workspace"}      ← granted_resources: harness only
     //
     // Codex mode sends this as the thread's `developerInstructions`, and Codex adds its own system
     // prompt and tools around it. The harness sends it as the request's `instructions`, followed by

@@ -1,6 +1,14 @@
 # Native CUA integration with main
 
-## Latest main sync — 2026-11-19
+## Latest main sync — 2026-11-19, main 1ff0376
+
+Merged all six new local main commits through `1ff0376dd63b9d3ceaf259463ec7d68ca10fd386`: command descriptions/consent, command access context, removal of model-selected shells, Git access in granted folders and app storage consolidation under Oko. Source merged cleanly; the generated Xcode project was regenerated. Native driver pin and CUA lifecycle remain unchanged. Existing evaluation work was restored exactly from checkpoint `refs/oko-checkpoints/cua-before-main-1ff0376` (`0aa39017fc3085301018f17be5697c85304e1039`) and remains uncommitted.
+
+Validation: full automated integration rerun passed 943 Swift tests executed (928 passed, 15 opt-in/environment skips), zero failures; all 122 Python contracts and four embedding tests passed. The first full run had one unexpected timeout in `NativeDriverClientTests.testTimeoutRetiresBlockedChildBeforeReconnection` with its 250ms fixture deadline. Its source/driver was unchanged and the full rerun passed without changing assertions, limits or source. This is retained as an intermittent validation issue, not an established root cause. Logs: `/private/tmp/oko-cua-sync-1ff0376-tests.log` and `/private/tmp/oko-cua-sync-1ff0376-tests2.log`.
+
+Signed build and install verification are recorded after refresh. Main checkout's uncommitted command-tool edit is excluded and untouched. No new live-agent task acceptance is claimed.
+
+## Previous main sync — 2026-11-19
 
 Integrated local main `99e60a2f88506b7918e42b1abc027d46f4814cf3`, including all 14 commits since `253a06b` (host actions and default user-skill reads). This merges main into the CUA branch; main itself is unchanged. Native CUA remains registered for both adapters, with the same pinned driver, background delivery, grants and diagnostics. Host-action owners and skill discovery match main. The Xcode project was regenerated and automated selectors retain both native and host-action suites.
 

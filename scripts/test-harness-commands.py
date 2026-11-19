@@ -24,7 +24,7 @@ def require_oko_stopped():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", required=True)
-    parser.add_argument("--suite", choices=("commands", "web-search"), default="commands")
+    parser.add_argument("--suite", choices=("commands", "web-search", "access"), default="commands")
     parser.add_argument("--derived-data", type=Path)
     parser.add_argument("--output", type=Path, required=True, help="New directory for results and logs; an existing run is never overwritten.")
     args = parser.parse_args()
@@ -46,6 +46,9 @@ def main():
         if args.suite == "web-search":
             flags = {"OKO_HARNESS_WEB_SEARCH_LIVE": "1", "OKO_HARNESS_WEB_SEARCH_OUTPUT": str(output)}
             selector = "HarnessWebSearchTests/testLiveHostedSearchAndCitations"
+        elif args.suite == "access":
+            flags = {"OKO_HARNESS_ACCESS_LIVE": "1", "OKO_HARNESS_ACCESS_OUTPUT": str(output)}
+            selector = "HarnessCommandLiveTests/testLiveAccessWorkflows"
         else:
             flags = {"OKO_HARNESS_STEP4_LIVE": "1", "OKO_HARNESS_STEP4_OUTPUT": str(output)}
             selector = "HarnessCommandLiveTests/testLiveShellWorkflows"

@@ -18,7 +18,7 @@ final class HarnessPermissionTests: XCTestCase {
     private func access(_ paths: [URL], _ mode: String = "read", network: Bool = false) -> [String: JSONValue] {
         var resources: [String: JSONValue] = [mode: .array(paths.map { .string($0.path) })]
         if network { resources["network"] = .bool(true) }
-        return ["resources": .object(resources), "reason": .string("Complete the requested fixture task")]
+        return ["resources": .object(resources), "description": .string("Complete the requested fixture task")]
     }
     private func store(_ f: CommandTestFixture, timeout: TimeInterval = 300, protected: [URL] = []) -> ResourcePermissionStore {
         .init(storageURL: f.root.appendingPathComponent("Permissions/grants.json"),
@@ -67,6 +67,7 @@ final class HarnessPermissionTests: XCTestCase {
         XCTAssertEqual(runtime.state, .waitingOnUser)
         XCTAssertTrue(card.detail.contains(file.path))
         XCTAssertTrue(card.command?.contains("cat") == true)
+        XCTAssertEqual(card.reason, "Complete the requested fixture task", "The card explains the command with its description")
         XCTAssertFalse(FileManager.default.fileExists(atPath: f.work.appendingPathComponent("count").path))
         XCTAssertEqual(posted.count, 1)
         let before = try await records(diagnostic)
@@ -330,6 +331,28 @@ final class HarnessPermissionTests: XCTestCase {
         assertSuccess(await f.shell("echo again > \"$1\"", [child.path], policy: policy))
         assertDenied(await f.run(["/bin/cat", protected.path], policy: policy))
         assertDenied(await f.run(["/bin/rm", readonly.path], policy: policy))
+    }
+
+    func testAddedFolderIsListedAndUsedWithoutCardAndABlockSaysHowToAsk() async throws {
+        let f = try await CommandTestFixture.make(), store = store(f, timeout: 0.05)
+        try store.addFile(f.outside, access: .write, conversationID: UUID(), decision: .always)
+        let elsewhere = try f.directory("elsewhere").appendingPathComponent("note.txt")
+        try Data("hidden".utf8).write(to: elsewhere)
+        var prompted = false
+        store.onChange = { if !store.pending.isEmpty { prompted = true } }
+        let runtime = runtime(f, store, [
+            reply([HarnessCommandFrames.call("added", "echo saved > '\(f.outside.appendingPathComponent("made.txt").path)'")]),
+            reply([HarnessCommandFrames.call("blocked", "cat '\(elsewhere.path)'")]),
+            reply(answer: "Done.")])
+        let answer = try await run(runtime, f)
+        XCTAssertEqual(answer, "Done."); XCTAssertFalse(prompted)
+        XCTAssertEqual(try String(contentsOf: f.outside.appendingPathComponent("made.txt"), encoding: .utf8), "saved\n")
+        let instructions = try XCTUnwrap(posted[0]["instructions"].string)
+        XCTAssertTrue(instructions.contains("\"granted_resources\":{\"network\":false,\"read\":[],\"write\":[\"\(store.grants[0].resource.path)\"]}"))
+        let blocked = try XCTUnwrap(outputs(2).last)
+        XCTAssertFalse(blocked.contains("hidden"))
+        XCTAssertTrue(blocked.contains("To use another path, retry with it in resources."))
+        XCTAssertTrue(blocked.contains("Internet is off for commands. If this needed it, retry with resources.network"))
     }
 
     func testMixedCardMakesNetworkVisibleAndGrantIsReusedByAnotherCommand() async throws {

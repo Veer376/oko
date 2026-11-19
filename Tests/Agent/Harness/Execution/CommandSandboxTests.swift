@@ -157,13 +157,47 @@ final class CommandSandboxTests: XCTestCase {
 
     func testWorkspaceMetadataRemainsReadOnly() async throws {
         let f = try await CommandTestFixture.make()
-        for name in [".git", ".agents", ".codex", ".aws"] {
+        for name in [".agents", ".codex", ".aws"] {
             let directory = try f.directory("work/" + name)
             let marker = directory.appendingPathComponent("fixture"); try Data("ok".utf8).write(to: marker)
             assertSuccess(await f.run(["/bin/cat", marker.path]))
             assertDenied(await f.shell("echo altered > \"$1\"", [marker.path]))
             assertDenied(await f.run(["/bin/mv", directory.path, f.work.appendingPathComponent("moved").path]))
         }
+    }
+
+    /// Git reads the user's global config, and `.git` is ordinary content of a folder the agent may edit:
+    /// commits and a hook the user asks for both work, whether the repository or a parent was granted.
+    func testGitWorksInGrantedRepositoriesWithTheUsersGlobalConfig() async throws {
+        let f = try await CommandTestFixture.make()
+        let home = try f.directory("home")
+        _ = try f.directory("home/.config")
+        try Data("[user]\n\tname = Fixture\n\temail = fixture@example.invalid\n".utf8).write(to: home.appendingPathComponent(".gitconfig"))
+        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        var environment = f.environment; environment["HOME"] = home.path
+        func repository(_ path: String) throws -> URL {
+            let url = try f.directory(path)
+            let setup = Process(); setup.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+            setup.arguments = ["init", "-q", url.path]; try setup.run(); setup.waitUntilExit()
+            XCTAssertEqual(setup.terminationStatus, 0)
+            return url
+        }
+        func run(_ script: String, in folder: URL, _ policy: CommandSandboxPolicy) async -> CommandResult {
+            await CommandRunner().run(f.request(["/bin/sh", "-c", "cd \"$1\" && " + script, "fixture", folder.path],
+                                                policy: policy, timeout: .seconds(20), environment: environment))
+        }
+        let nested = try repository("outside/Projects/atlas"), direct = try repository("outside/Direct")
+        let scratch = try repository("work/scratch-repo")
+        for (folder, grant) in [(nested, f.outside.appendingPathComponent("Projects")), (direct, direct), (scratch, nil)] {
+            var policy = CommandSandboxPolicy.standard(settings: settings, userHome: home)
+            if let grant { policy.grants = [try .file(grant, access: .write)] }
+            let commit = await run("echo hi > notes.txt && git add notes.txt && git commit -qm 'Add notes' && git log --format=%s", in: folder, policy)
+            assertSuccess(commit); XCTAssertTrue(commit.stdout.text.contains("Add notes"), commit.stderr.text)
+            assertSuccess(await run("printf '#!/bin/sh\\n' > .git/hooks/pre-commit", in: folder, policy))
+            assertDenied(await run("echo changed >> \"$HOME/.gitconfig\"", in: folder, policy))
+        }
+        // Read only, and never more of the home folder than the config itself.
+        assertDenied(await run("ls \"$HOME\"", in: scratch, CommandSandboxPolicy.standard(settings: settings, userHome: home)))
     }
 
     func testPathParametersHandleQuotesSpacesParenthesesAndUnicode() async throws {
@@ -238,24 +272,51 @@ final class CommandSandboxTests: XCTestCase {
         assertSuccess(await f.shell("p=$(mktemp \"$TMPDIR/test.XXXXXX\") && printf temp > \"$p\" && cat \"$p\" && rm \"$p\""))
     }
 
-    func testSharedProtectionPreservesNativeProfileAndEnvironment() async throws {
+    func testRenamedStorageProtectsCurrentAndPreviousPrivateStoresUnderParentGrant() async throws {
+        let f = try await CommandTestFixture.make()
+        let user = try f.directory("outside/user")
+        let support = user.appendingPathComponent("Library/Application Support")
+        let root = support.appendingPathComponent("Oko")
+        let scratch = root.appendingPathComponent("Scratch")
+        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: scratch)
+        var policy = CommandSandboxPolicy.standard(settings: settings, userHome: user)
+        policy.grants = [try .file(f.root, access: .write)]
+        for app in ["Oko", "MacVoiceCompanion"] {
+            for name in ["Codex", "Harness", "Permissions", "APIConnections", "CLIProxyAPI"] {
+                let folder = support.appendingPathComponent(app).appendingPathComponent(name)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let file = folder.appendingPathComponent("private.json")
+                try Data("private fixture".utf8).write(to: file)
+                assertDenied(await f.run(["/bin/cat", file.path], policy: policy))
+                assertDenied(await f.shell("printf overwritten > \"$1\"", [file.path], policy: policy))
+                XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "private fixture")
+            }
+        }
+        let output = scratch.appendingPathComponent("draft.txt")
+        assertSuccess(await f.shell("printf draft > \"$1\"; cat \"$1\"", [output.path], policy: policy))
+    }
+
+    func testSharedProtectionMatchesNativeProfileAndEnvironment() async throws {
         let f = try await CommandTestFixture.make()
         let home = f.root.appendingPathComponent("Codex")
         let settings = CodexRuntimeSettings(home: home, scratch: f.work)
         let user = FileManager.default.homeDirectoryForCurrentUser
-        // Snapshot of the pre-refactor contract, including synthetic denied/granted collisions.
+        // Native Codex and harness must agree on private stores and grant precedence.
         var expected: [String: JSONValue] = [":minimal": .string("read"), ":workspace_roots": .object([
             ".": .string("write"), ".git": .string("read"), ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             f.work.path: .string("write"), user.appendingPathComponent(".agents/skills").standardizedFileURL.path: .string("read")]
-        let oldProtected = [home, f.root.appendingPathComponent("Permissions"), f.root.appendingPathComponent("Harness"),
+        let previous = user.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
+        let protected = [home, f.root.appendingPathComponent("Permissions"), f.root.appendingPathComponent("Harness"),
                             f.root.appendingPathComponent("APIConnections"), f.root.appendingPathComponent("CLIProxyAPI"),
-                            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
-        for path in oldProtected {
+                            user.appendingPathComponent(".codex"), user.appendingPathComponent("Library/Application Support/CompanionComputerUse")] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previous.appendingPathComponent($0) }
+        for path in protected {
             expected[path.standardizedFileURL.path] = .string("deny")
             expected[path.resolvingSymlinksInPath().standardizedFileURL.path] = .string("deny")
         }
         XCTAssertEqual(settings.resourceProfile(includeSnapshot: false), .object(["filesystem": .object(expected), "network": .object(["enabled": .bool(false)])]))
-        XCTAssertEqual(CommandSandboxPolicy.standard(settings: settings).deniedFolders, oldProtected)
+        XCTAssertEqual(CommandSandboxPolicy.standard(settings: settings).deniedFolders, protected)
         let env = CommandSandboxPolicy.environment(settings: settings)
         XCTAssertEqual(env, settings.environment.filter { ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"].contains($0.key) })
         XCTAssertEqual(CodexRuntimeSettings.commandEnvironmentPolicy["include_only"].array.compactMap(\.string), CommandSandboxPolicy.environmentNames)

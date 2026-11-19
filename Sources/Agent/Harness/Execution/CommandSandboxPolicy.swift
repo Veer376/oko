@@ -3,6 +3,7 @@ import Foundation
 /// The baseline plus the effective resource grants for one command.
 struct CommandSandboxPolicy: Sendable {
     var readableFolders: [URL] = []
+    var readableFiles: [URL] = []
     var writableFolders: [URL]
     var deniedFolders: [URL] = []
     var networkAllowed = false
@@ -24,7 +25,7 @@ struct CommandSandboxPolicy: Sendable {
         let writes = writableFolders.map { $0.resolvingSymlinksInPath().standardizedFileURL.path }
         let reads = readableFolders.map { $0.resolvingSymlinksInPath().standardizedFileURL.path }
         let metadata = (writes + grants.filter { $0.kind == .folder && $0.access == .write }.map(\.resolvedPath)).flatMap { root in
-            [".git", ".agents", ".codex", ".aws"].map { URL(fileURLWithPath: root).appendingPathComponent($0).path }
+            [".agents", ".codex", ".aws"].map { URL(fileURLWithPath: root).appendingPathComponent($0).path }
         }
         return try resources.filter { resource in
             if resource.kind == .network { return !networkAllowed }
@@ -48,19 +49,24 @@ struct CommandSandboxPolicy: Sendable {
     /// Shared by the native Codex profile, permission store and harness. Keep legacy stores protected.
     static func protectedFolders(codexHome: URL, userHome: URL) -> [URL] {
         let support = codexHome.deletingLastPathComponent()
+        // The old stores are not loaded or migrated, but must remain private under a broad parent grant.
+        let previousSupport = userHome.appendingPathComponent("Library/Application Support/MacVoiceCompanion")
         return [codexHome, support.appendingPathComponent("Permissions"),
                 support.appendingPathComponent("Harness"), support.appendingPathComponent("APIConnections"),
                 support.appendingPathComponent("CLIProxyAPI"), userHome.appendingPathComponent(".codex"),
-                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
+                userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")] +
+            ["Codex", "Permissions", "Harness", "APIConnections", "CLIProxyAPI"].map { previousSupport.appendingPathComponent($0) }
     }
 
     static func standard(settings: CodexRuntimeSettings,
                          userHome: URL = FileManager.default.homeDirectoryForCurrentUser) -> Self {
         let skills = SkillCatalog.userDirectory(in: userHome)
         // A fresh installation may not have user skills. An absent optional root must not break all commands.
-        let reads = (try? SeatbeltProfile.directory(skills)) == nil ? [] : [skills]
-        return .init(readableFolders: reads, writableFolders: [settings.scratch],
-                     deniedFolders: protectedFolders(codexHome: settings.home, userHome: userHome))
+        let git = userHome.appendingPathComponent(".config/git")
+        let reads = [skills, git].filter { (try? SeatbeltProfile.directory($0)) != nil }
+        // Git reads the global config (name, email) on every command and stops if it is unreadable.
+        return .init(readableFolders: reads, readableFiles: [userHome.appendingPathComponent(".gitconfig")],
+                     writableFolders: [settings.scratch], deniedFolders: protectedFolders(codexHome: settings.home, userHome: userHome))
     }
 
     static func environment(settings: CodexRuntimeSettings) -> [String: String] {

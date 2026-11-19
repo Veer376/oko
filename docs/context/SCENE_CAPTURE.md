@@ -43,7 +43,7 @@ A six-second deadline bounds enumeration, image acquisition and encoding. Cancel
 
 ## Artifacts and diagnostics
 
-Files live in `~/Library/Application Support/MacVoiceCompanion/Scratch/Scenes/<scene UUID>/`: `window.png` and `manifest.json`. Directories are 0700; files are 0600. Encoding/file I/O runs outside the main actor.
+Files live in `~/Library/Application Support/Oko/Scratch/Scenes/<scene UUID>/`: `window.png` and `manifest.json`. Directories are 0700; files are 0600. Encoding/file I/O runs outside the main actor.
 
 Unsubmitted/cancelled captures and cleared queued requests discard only their owned files. An empty/cancelled/failed voice transcription preserves an existing composer draft and sends nothing; its separate recording capture is discarded. Active/queued artifacts are pinned. After running work ends, artifacts remain available for history; unpinned UUID directories older than 24 hours from creation are pruned on subsequent successful captures. This is opportunistic cleanup, not an exact deletion timer or permanent archive. Saved conversation paths can expire; resume does not recreate missing images.
 

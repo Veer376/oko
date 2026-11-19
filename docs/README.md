@@ -11,6 +11,8 @@ Current implementation guides are grouped by subsystem. [Architecture](ARCHITECT
 | Diagnostics | [Capture and inspection](diagnostics/DIAGNOSTICS.md), [timing](diagnostics/AGENT_OBSERVABILITY.md), [viewer](../DeveloperTools/DiagnosticsViewer/README.md) |
 | Product and access | [Product](product/PRODUCT.md), [privacy](product/PRIVACY.md), [resource permissions](product/PERMISSIONS_IMPLEMENTATION.md), [release readiness](product/LAUNCH_READINESS.md) |
 
+App-owned files use `~/Library/Application Support/Oko/`, defined by [AppDirectories](../Sources/AppDirectories.swift). Its subfolders are `Scratch`, `Codex`, `Harness`, `Permissions`, `Diagnostics`, and `VoiceModels`. Agent commands can write to `Scratch` by default; credentials and permission stores stay protected. No data is migrated from the previous `MacVoiceCompanion` root; existing files remain untouched. Existing voice models already use the Oko path.
+
 [Oko harness](oko-harness/benchmark/README.md) and [quick composer insertion](quick-composer-insert/README.md) are maintained independently. Their directory contents and existing entry paths are preserved. The [harness build plan](HARNESS_PLAN.md) remains at its stable location.
 
 [History](history/) contains completed briefs, old milestones, research, and dated investigations; it is not the current implementation contract. [Evaluation evidence](../evaluations/evidence/) retains captures, measurements, and reproduction scripts. Existing evaluation runs remain under [evaluations](../evaluations/).

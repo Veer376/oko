@@ -1,0 +1,44 @@
+# Command execution access
+
+What the agent's shell commands (`exec_command`, harness mode) can touch, and why. For now this is deliberately simple: plain read and write grants, with the edge cases parked below.
+
+## How it works
+
+- Every command runs in a macOS sandbox (Seatbelt). By default it can read and write only the **workspace** (Oko's scratch folder). It can also read the user's skills folder and global git config (`~/.gitconfig`, `~/.config/git`). Everything else is blocked, including the Internet.
+- **Grants** open more. A grant names a file or folder (read, or read and edit) or network access, scoped to *this chat* or *always*. All current grants apply to every command, with no further asking.
+- Grants come from two places:
+  - **Settings → Access → Add file or folder.** Use this to give the agent a place to work freely, e.g. `~/Projects` with *Read and edit · Always*.
+  - **An approval card.** The model lists what it needs in the command's `resources`, and Oko asks before running.
+- The model is told what it can use: the runtime context carries `granted_resources` (read paths, write paths, network).
+- **A failed command explains itself:**
+  - permission-error output adds "retry with it in `resources`";
+  - a failure while Internet is off adds "Internet is off for commands … retry with `resources.network`". Oko states this from its own setting, because the sandbox gives the program no reason.
+- Some folders can never be granted: Oko's own data and Codex home (which holds the ChatGPT login).
+
+## Decisions
+
+1. **Ask in the user's terms: folders and Internet, never commands.** An Oko user can't judge `npm install`, but can judge "change files in Projects".
+2. **The model says what it needs; Oko enforces; the user decides.** Oko can't work out a command's folders from its text, and the path a command was blocked on is a symptom, not the need. So Oko doesn't ask automatically after a block. It tells the model how to ask.
+3. **Reads outside the workspace stay closed.** Opening them would remove most cards, but everything a command reads goes to the model provider.
+4. **The network stays behind a card.** Open files plus the Internet would let a prompt injection send files anywhere, and `npm install` or `curl … | sh` would run strangers' code.
+5. **`.git` is ordinary content.** In a folder the user lets the agent edit, the agent can commit and add hooks the user asks for. A planted hook is no worse than a planted `package.json` script, which that same permission already allows.
+6. **One `description` per command** labels the command row and explains the approval card.
+7. **Harness only.** Codex mode is being left behind.
+
+## Parked (revisit together, as a proper security design)
+
+- **Code the user runs later.** In an editable folder the agent can change things that later run outside the sandbox, as the user:
+  - git hooks, including folders set by `core.hooksPath` such as `.husky/`;
+  - `package.json` scripts and Makefiles;
+  - `.envrc`, editor tasks and CI workflows.
+
+  Options: per-folder "protect run-later files", or reviewing changes before they apply.
+- **Approval model.** Folder-and-network grants versus per-command approval (as in Claude Code), or a mix.
+- **Exact denial reasons.** The system log records what the sandbox blocked (path or network target). Reading it would replace the text-matching hint and give the exact path to ask for. Not yet known: whether Oko can read it reliably and quickly.
+- **False hints.** "Permission denied" from a non-sandbox cause (e.g. a file owned by another user) still suggests asking for access. The Internet-off line appears on every failure while Internet is off, even an unrelated one.
+- **git push and pull.** These need the Internet card and the user's stored git credentials (keychain); not supported.
+- **Git config includes.** If `~/.gitconfig` includes or references a file elsewhere, commands may not be able to read it.
+- **xcrun noise.** Apple's `git` wrapper prints "couldn't create cache file … Operation not permitted" in the sandbox. It is harmless, but it can trigger the permission hint.
+- **Background processes** (servers, watchers). Commands run to completion, at most 120 s, and their children are killed. To be designed together with scheduling.
+
+Code: `Sources/Agent/Harness/Tools/ExecCommand/` (schema, consent, result text), `Sources/Agent/Harness/Execution/` (sandbox), `Sources/Permissions/ResourcePermissions.swift` (grants), `Sources/Agent/AgentPrompts.swift` (runtime context).

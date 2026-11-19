@@ -70,7 +70,7 @@ A microphone press stops local spoken playback while agent work continues. Relea
 
 **Extension point for projects:** keep conversation identity, Codex thread ID and workspace association together in a conversation record. Initially there is one selected record. The session accepts that record rather than looking up a single global thread pointer inside transport code. Later a project picker selects another record; the same client, event routing and per-conversation turn logic continue to operate. This prepares the ownership boundary without implementing project discovery, a sidebar database or multi-agent scheduling now.
 
-**Chat first:** one ordinary chat with follow-ups and New conversation; no project picker yet. Its working directory and default artifact location is `~/Library/Application Support/MacVoiceCompanion/Scratch`. In the user's selected full-access mode this is not a filesystem sandbox: Codex can act elsewhere. General questions require no file operations.
+**Chat first:** one ordinary chat with follow-ups and New conversation; no project picker yet. Its working directory and default artifact location is `~/Library/Application Support/Oko/Scratch`. In the user's selected full-access mode this is not a filesystem sandbox: Codex can act elsewhere. General questions require no file operations.
 
 **Window screenshots (subsequent stage 1):** source now saves a request-bound window image in scratch and attaches structured `localImage` input. Capture timing, retention, unavailable states and pending native acceptance are documented in [SCENE_CAPTURE.md](../context/SCENE_CAPTURE.md). This extends the foundation; accessibility snapshots and native actions remain future work.
 
@@ -111,7 +111,7 @@ A crash or stuck connection can require process termination. Normal Stop first t
 Proposed storage layout:
 
 ```text
-~/Library/Application Support/MacVoiceCompanion/
+~/Library/Application Support/Oko/
     Codex/
         config.toml             # Companion's Codex defaults
         ...                     # Runtime-owned state

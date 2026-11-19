@@ -37,7 +37,7 @@ struct HarnessCommandConsent {
         let needed = try missing(request.policy)
         if !needed.isEmpty {
             guard let store else { throw Failure(cause: .invalidRequest, resources: needed) }
-            let card = try ResourcePermissionRequest(resources: needed, reason: command.reason, command: command.command, context: context)
+            let card = try ResourcePermissionRequest(resources: needed, reason: command.description, command: command.command, context: context)
             onWait()
             trace.emit("harnessConsentRequested", .init(outcome: .started, pendingCount: needed.count))
             let decision = await store.request(card)

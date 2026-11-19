@@ -53,7 +53,7 @@ final class HarnessCommandTests: XCTestCase {
     func testCommandThenAnswerKeepsRawReasoningStableToolsAndSpeechIsolation() async throws {
         let f = try await CommandTestFixture.make()
         let reasoning: JSONValue = .object(["type": .string("reasoning"), "id": .string("r"), "encrypted_content": .string("opaque")])
-        let call = HarnessCommandFrames.call("one", "printf command-only; printf stderr-only >&2", extra: ["title": .string("Checking command output")])
+        let call = HarnessCommandFrames.call("one", "printf command-only; printf stderr-only >&2", extra: ["description": .string("Checking command output")])
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([reasoning, call])), reply(HarnessCommandFrames.response(answer: "Done."))])
         var events: [CodexClientEvent] = [], speech = ""
         runtime.observeContent { events.append($0) }
@@ -86,7 +86,7 @@ final class HarnessCommandTests: XCTestCase {
         let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)
         func call(_ title: JSONValue?) throws -> HarnessFunctionCall {
             var args: [String: JSONValue] = ["cmd": .string("printf actual-command")]
-            if let title { args["title"] = title }
+            if let title { args["description"] = title }
             return .init(id: "label", name: "exec_command",
                 arguments: String(decoding: try JSONEncoder().encode(JSONValue.object(args)), as: UTF8.self))
         }
@@ -95,7 +95,6 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertEqual(titled.request.arguments, original.request.arguments)
         XCTAssertEqual(titled.request.workingDirectory, original.request.workingDirectory)
         XCTAssertEqual(titled.resources, original.resources)
-        XCTAssertEqual(titled.reason, original.reason)
         let missingTitles: [JSONValue?] = [nil, .string(""), .string("   ")]
         for title in missingTitles {
             let invocation = try call(title)
@@ -314,11 +313,16 @@ final class HarnessCommandTests: XCTestCase {
             XCTAssertThrowsError(try tool.prepare(.init(id: "bad", name: "exec_command", arguments: item["arguments"].string!)))
         }
         let outcome = HarnessCommandOutput(result: .empty(.statusUnavailable), tokens: 100, timeoutMS: 10)
+        func offline(_ end: CommandResult.End, network: Bool) -> Bool {
+            HarnessCommandOutput(result: .empty(end), tokens: 100, timeoutMS: 10, networkAllowed: network).text.contains("Internet is off for commands")
+        }
+        XCTAssertTrue(offline(.exited(6), network: false), "A failure while the Internet is off says so")
+        XCTAssertFalse(offline(.exited(6), network: true)); XCTAssertFalse(offline(.exited(0), network: false))
         XCTAssertFalse(outcome.cleanupConfirmed); XCTAssertNil(outcome.exitCode)
         XCTAssertFalse(outcome.text.contains("exited with code"))
         XCTAssertEqual(HarnessCommandOutput.truncate("é🙂tail", bytes: 4).contains("�"), false)
         let properties = HarnessCommandTool.definition["parameters"]["properties"]
         guard case .object(let fields) = properties else { return XCTFail("Missing schema") }
-        XCTAssertEqual(Set(fields.keys), ["cmd", "title", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"])
+        XCTAssertEqual(Set(fields.keys), ["cmd", "description", "workdir", "timeout_ms", "max_output_tokens", "resources"])
     }
 }

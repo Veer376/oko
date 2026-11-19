@@ -87,8 +87,7 @@ struct CodexRuntimeSettings: Sendable {
     var expectedVersion = "0.157.0"
 
     static var standard: Self {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MacVoiceCompanion", isDirectory: true)
+        let base = AppDirectories.root
         return .init(home: base.appendingPathComponent("Codex", isDirectory: true),
                      scratch: base.appendingPathComponent("Scratch", isDirectory: true),
                      executable: CodexAppServer.executable())
