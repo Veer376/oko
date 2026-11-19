@@ -2,7 +2,7 @@ import Foundation
 
 /// Source links are display metadata; raw Responses items remain unchanged in history.
 enum ResponseCitations {
-    static func display(_ item: CodexJSON) -> String? {
+    static func display(_ item: JSONValue) -> String? {
         var hasLinks = false
         let parts = item["content"].array.filter { $0["type"].string == "output_text" }.map { part -> String in
             let text = part["text"].string ?? ""

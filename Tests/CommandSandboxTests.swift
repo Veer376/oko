@@ -206,7 +206,7 @@ final class CommandSandboxTests: XCTestCase {
         let settings = CodexRuntimeSettings(home: home, scratch: f.work)
         let user = FileManager.default.homeDirectoryForCurrentUser
         // Snapshot of the pre-refactor contract, including synthetic denied/granted collisions.
-        var expected: [String: CodexJSON] = [":minimal": .string("read"), ":workspace_roots": .object([
+        var expected: [String: JSONValue] = [":minimal": .string("read"), ":workspace_roots": .object([
             ".": .string("write"), ".git": .string("read"), ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             f.work.path: .string("write"), user.appendingPathComponent(".agents/skills").standardizedFileURL.path: .string("read")]
         let oldProtected = [home, f.root.appendingPathComponent("Permissions"), f.root.appendingPathComponent("Harness"),

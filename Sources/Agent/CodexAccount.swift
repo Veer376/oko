@@ -45,7 +45,7 @@ struct CodexAccountSnapshot: Sendable, Equatable {
         let durationMinutes: Int?
         let resetsAt: Date?
 
-        init?(_ value: CodexJSON) {
+        init?(_ value: JSONValue) {
             guard let percentage = value["usedPercent"].double, percentage.isFinite else { return nil }
             usedPercent = min(100, max(0, percentage))
             durationMinutes = value["windowDurationMins"].int
@@ -82,13 +82,13 @@ struct CodexAccountSnapshot: Sendable, Equatable {
         credits = nil; lifetimeTokens = nil; dailyBucketCount = nil; usageWarning = nil
     }
 
-    init(account: CodexJSON, limits: CodexJSON?, usage: CodexJSON?,
+    init(account: JSONValue, limits: JSONValue?, usage: JSONValue?,
          usageWarning: String? = nil, fetchedAt: Date = Date()) {
         let identity = account["account"]
         authType = identity["type"].string
         email = identity["email"].string
         requiresOpenAIAuth = account["requiresOpenaiAuth"] == .bool(true)
-        let activeLimits: CodexJSON = {
+        let activeLimits: JSONValue = {
             guard let limits else { return .null }
             let named = limits["rateLimitsByLimitId"]["codex"]
             return named == .null ? limits["rateLimits"] : named
@@ -109,7 +109,7 @@ struct CodexAccountSnapshot: Sendable, Equatable {
     }
 }
 
-extension CodexJSON {
+extension JSONValue {
     var double: Double? {
         switch self {
         case .number(let value): value

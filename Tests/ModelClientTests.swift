@@ -96,6 +96,7 @@ final class StubModelProtocol: URLProtocol, @unchecked Sendable {
         var status = 200
         var headers: [String: String] = [:]
         var body = Data()
+        var networkError: URLError.Code?
         var keepOpen = false
         var inspect: (@Sendable (URLRequest) -> Void)? = nil
         var onStop: (@Sendable () -> Void)? = nil
@@ -128,6 +129,10 @@ final class StubModelProtocol: URLProtocol, @unchecked Sendable {
     override func startLoading() {
         guard let url = request.url, let reply = Self.replies.withLock({ $0.removeValue(forKey: url) }) else {
             client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse)); return
+        }
+        if let code = reply.networkError {
+            client?.urlProtocol(self, didFailWithError: URLError(code))
+            return
         }
         let headers = ["Content-Type": reply.status == 200 ? "text/event-stream; charset=utf-8" : "application/json"]
             .merging(reply.headers) { _, provided in provided }

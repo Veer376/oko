@@ -212,6 +212,55 @@ final class ChatGPTAuthorizationTests: XCTestCase {
         XCTAssertEqual(fixture.requests.filter { $0.url?.path.hasSuffix("/token") == true }.count, 1)
     }
 
+    func testCatalogPreservesServerOrderReasoningAndExplicitRefresh() async throws {
+        let fixture = try OAuthFixture(), directory = Self.directory()
+        defer { fixture.remove(); try? FileManager.default.removeItem(at: directory) }
+        let session = Self.session(fixture, directory: directory)
+        try await Self.complete(session.beginLogin(), fixture: fixture)
+        _ = try await Self.settled(session)
+        let initialRequests = fixture.requests.filter { $0.url?.path == "/v1/models" }.count
+        fixture.state.withLock {
+            $0.modelsBody = Data(#"{"models":[{"slug":"hidden","display_name":"Hidden","visibility":"hide"},{"slug":"second","display_name":"Second model","visibility":"list","supported_reasoning_levels":[{"effort":"low"},{"effort":"future-level"},{"effort":"low"}],"default_reasoning_level":"future-level","input_modalities":["text"]},{"slug":"first","display_name":"First model","visibility":"list"},{"slug":"second","display_name":"Duplicate","visibility":"list"}]}"#.utf8)
+        }
+        let cached = try await session.models()
+        XCTAssertEqual(cached.map(\.id), ["fixture-available"])
+        XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/v1/models" }.count, initialRequests)
+        let refreshed = try await session.models(refresh: true)
+        XCTAssertEqual(refreshed.map(\.id), ["second", "first"])
+        XCTAssertEqual(refreshed.map(\.name), ["Second model", "First model"])
+        XCTAssertEqual(refreshed[0].efforts.map(\.rawValue), ["low", "future-level"])
+        XCTAssertEqual(refreshed[0].inputModalities, ["text"])
+        XCTAssertTrue(refreshed[1].efforts.isEmpty)
+        let selected = try await session.modelSelection(model: "second", effort: "future-level")
+        XCTAssertEqual(selected, .init(slug: "second", name: "Second model", effort: "future-level"))
+        let modelDefault = try await session.modelSelection(model: "first", effort: "high")
+        XCTAssertEqual(modelDefault, .init(slug: "first", name: "First model", effort: nil))
+        let fallback = try await session.modelSelection(model: "removed", effort: "unsupported")
+        XCTAssertEqual(fallback.slug, "second"); XCTAssertEqual(fallback.effort, "low")
+        XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/v1/models" }.count, initialRequests + 1)
+    }
+
+    func testLateCatalogCannotRestoreModelsAfterSignOut() async throws {
+        let fixture = try OAuthFixture(), directory = Self.directory()
+        defer { fixture.remove(); try? FileManager.default.removeItem(at: directory) }
+        let session = Self.session(fixture, directory: directory)
+        try await Self.complete(session.beginLogin(), fixture: fixture)
+        _ = try await Self.settled(session)
+        let before = fixture.requests.filter { $0.url?.path == "/v1/models" }.count
+        fixture.state.withLock { $0.modelsDelay = 0.2 }
+        let fetching = Task { try await session.models(refresh: true) }
+        for _ in 0..<100 {
+            if fixture.requests.filter({ $0.url?.path == "/v1/models" }).count > before { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertGreaterThan(fixture.requests.filter { $0.url?.path == "/v1/models" }.count, before)
+        try await session.signOut()
+        do { _ = try await fetching.value; XCTFail("Late catalog survived sign-out") }
+        catch { XCTAssertTrue(error is CancellationError) }
+        do { _ = try await session.models(); XCTFail("Signed-out catalog remained available") }
+        catch { XCTAssertEqual(error as? ChatGPTAuthError, .signInRequired) }
+    }
+
     func testReturningIdentityMismatchDoesNotOverwriteSelectedRegistration() async throws {
         let fixture = try OAuthFixture(), directory = Self.directory()
         defer { fixture.remove(); try? FileManager.default.removeItem(at: directory) }
@@ -381,6 +430,8 @@ private final class OAuthFixture: @unchecked Sendable {
         var tokenStatus = 200
         var revokeStatus = 200
         var modelsStatus = 200
+        var modelsBody: Data?
+        var modelsDelay = 0.0
     }
     let state = Mutex(State())
     let key: SecKey
@@ -442,8 +493,8 @@ private final class OAuthFixture: @unchecked Sendable {
                 data = try JSONSerialization.data(withJSONObject: value)
             }
         case "/v1/models":
-            status = state.modelsStatus
-            data = Data(#"{"models":[{"slug":"hidden","display_name":"Hidden","visibility":"hide"},{"slug":"fixture-available","display_name":"Fixture available","visibility":"list","supported_reasoning_levels":[{"effort":"low"}],"default_reasoning_level":"low"}]}"#.utf8)
+            status = state.modelsStatus; delay = state.modelsDelay
+            data = state.modelsBody ?? Data(#"{"models":[{"slug":"hidden","display_name":"Hidden","visibility":"hide"},{"slug":"fixture-available","display_name":"Fixture available","visibility":"list","supported_reasoning_levels":[{"effort":"low"}],"default_reasoning_level":"low"}]}"#.utf8)
         case "/api/accounts/oauth/revoke": status = state.revokeStatus; data = Data(); delay = state.delay
         case "/v1/responses": data = ModelStreamParserTests.sse(ModelStreamParserTests.completed)
         default: throw URLError(.unsupportedURL)

@@ -61,7 +61,7 @@ final class HarnessCommandLiveTests: XCTestCase {
                 var settings = CodexRuntimeSettings.standard
                 settings.scratch = fixture.work
                 let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
-                    authorizer: authorization, configuration: { model }))
+                    authorizer: authorization, configuration: { _, _ in model }))
                 let baseline = try Self.manifest(fixture.work)
                 var sample = Sample(task: task, prompt: prompt, before: baseline)
                 results.samples.append(sample); try save()

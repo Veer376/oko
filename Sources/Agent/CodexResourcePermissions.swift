@@ -3,9 +3,9 @@ import Foundation
 
 // Native wire formats belong at the Codex boundary. The grant registry and the harness use Oko types.
 extension ResourcePermissionRequest {
-    static let deniedResponse: CodexJSON = .object(["permissions": .object([:]), "scope": .string("turn")])
+    static let deniedResponse: JSONValue = .object(["permissions": .object([:]), "scope": .string("turn")])
 
-    init(params: CodexJSON, context: ResourcePermissionContext, lease: ResourcePermissionLease = .init()) throws {
+    init(params: JSONValue, context: ResourcePermissionContext, lease: ResourcePermissionLease = .init()) throws {
         guard params["threadId"].string == context.threadID, params["turnId"].string == context.turnID,
               case .object(let permissions) = params["permissions"],
               Set(permissions.keys).isSubset(of: ["fileSystem", "network"]) else { throw ResourcePermissionError.invalidRequest }
@@ -41,14 +41,14 @@ extension ResourcePermissionRequest {
                       context: context, lease: lease)
     }
 
-    private static func resource(_ value: CodexJSON, access: ResourcePermissionAccess) throws -> ResourcePermissionResource {
+    private static func resource(_ value: JSONValue, access: ResourcePermissionAccess) throws -> ResourcePermissionResource {
         guard let path = value.string, path.hasPrefix("/") else { throw ResourcePermissionError.invalidRequest }
         return try .file(URL(fileURLWithPath: path), access: access)
     }
 }
 
 extension ResourcePermissionResource {
-    fileprivate var nativeEntries: [CodexJSON] {
+    fileprivate var nativeEntries: [JSONValue] {
         guard kind != .network else { return [] }
         return Set([path, resolvedPath]).sorted().map {
             .object(["path": .object(["type": .string("path"), "path": .string($0)]), "access": .string(access.rawValue)])
@@ -57,21 +57,21 @@ extension ResourcePermissionResource {
 }
 
 extension ResourcePermissionResult {
-    var nativeResponse: CodexJSON {
+    var nativeResponse: JSONValue {
         guard case .granted(let resources) = self else { return ResourcePermissionRequest.deniedResponse }
-        var permissions: [String: CodexJSON] = [:]
+        var permissions: [String: JSONValue] = [:]
         let entries = resources.flatMap(\.nativeEntries)
         if !entries.isEmpty { permissions["fileSystem"] = .object(["entries": .array(entries)]) }
         if resources.contains(.network) { permissions["network"] = .object(["enabled": .bool(true)]) }
         return .object(["permissions": .object(permissions), "scope": .string("session")])
     }
 
-    func feedbackItem(context: ResourcePermissionContext, resources: [ResourcePermissionResource]) throws -> CodexJSON? {
+    func feedbackItem(context: ResourcePermissionContext, resources: [ResourcePermissionResource]) throws -> JSONValue? {
         guard let denial else { return nil }
         let message = denial == .userDeclined && resources.count == 1
             ? "The user declined \(resources[0].title) access. Continue with available resources; do not work around this refusal or repeat the request unless the user asks."
             : denial.message
-        let payload = CodexJSON.object([
+        let payload = JSONValue.object([
             "source": .string("Oko"), "event": .string("resourcePermissionDenied"),
             "turnId": .string(context.turnID), "cause": .string(denial.rawValue),
             "message": .string(message),
@@ -87,16 +87,16 @@ extension ResourcePermissionResult {
 }
 
 extension ResourcePermissionSnapshot {
-    var profileEntries: [CodexJSON] { resources.flatMap(\.nativeEntries) }
-    var protectedEntries: [CodexJSON] {
-        func entry(_ path: String, _ access: String) -> CodexJSON {
+    var profileEntries: [JSONValue] { resources.flatMap(\.nativeEntries) }
+    var protectedEntries: [JSONValue] {
+        func entry(_ path: String, _ access: String) -> JSONValue {
             .object(["path": .object(["type": .string("path"), "path": .string(path)]), "access": .string(access)])
         }
         return protectedReadOnly.map { entry($0, "read") } + protectedDenied.map { entry($0, "deny") }
     }
     var fingerprint: String {
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-        let value = CodexJSON.object(["entries": .array(profileEntries), "protectedEntries": .array(protectedEntries),
+        let value = JSONValue.object(["entries": .array(profileEntries), "protectedEntries": .array(protectedEntries),
             "network": .bool(networkAllowed)])
         return SHA256.hash(data: (try? encoder.encode(value)) ?? Data()).map { String(format: "%02x", $0) }.joined()
     }

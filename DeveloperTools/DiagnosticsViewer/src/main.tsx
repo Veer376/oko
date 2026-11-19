@@ -8,6 +8,7 @@ import {
   Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, X, XCircle,
   BookOpen,
 } from 'lucide-react';
+import { HarnessRunDetails } from './HarnessRunDetails';
 import { ApiExplorer } from './ApiExplorer';
 import { LifecycleExplorer } from './LifecycleExplorer';
 import { tokenizeJavaScript } from './highlight';
@@ -35,7 +36,7 @@ const timeLabel = (value: string | null): string => {
 };
 const friendly = (value: string): string => value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ')
   .replace(/\b\w/g, c => c.toUpperCase());
-const toolStatus = (verdict: string): string => /failed|rejected/.test(verdict) ? 'Failed' :
+const toolStatus = (verdict: string): string => /cancelled/.test(verdict) ? 'Cancelled' : /rejected/.test(verdict) ? 'Rejected' : /failed/.test(verdict) ? 'Failed' :
   /progress|pending/.test(verdict) ? 'Running' :
   /completed/.test(verdict) ? 'Completed · effect unverified' : 'Outcome unknown';
 
@@ -392,7 +393,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
           {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy unavailable' : 'Copy ID'}</button></div>
       <div className="detail-badges"><Status outcome={t.outcome}/><CoverageLabel coverage={t.coverage}/>
         {t.durationMs !== null && <span className="detail-inline-stat"><Clock3 size={13}/>{formatDuration(t.durationMs)} <span>({t.durationKind})</span></span>}
-        <span className="detail-inline-stat">{t.toolCount} tool {t.toolCount === 1 ? 'call' : 'calls'}</span>
+        <span className="detail-inline-stat">{t.toolCount} {trace.harnessRuns?.length ? 'local ' : ''}tool {t.toolCount === 1 ? 'call' : 'calls'}</span>
         <span className="header-source">{timeLabel(t.timestamp)}</span></div>
     </div>
     <div className="tabs detail-tabs" role="tablist" aria-label="Trace detail sections">
@@ -445,29 +446,32 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
             <span className="ao-activity-time">{trace.observability?.acknowledgeToFirstSignalMs == null ? 'First activity timing unavailable' :
               `First activity ${formatDuration(trace.observability.acknowledgeToFirstSignalMs,1)} later`}</span>
           </div>
+          {trace.harnessRuns?.map((run, index) => <HarnessRunDetails key={index} run={run}/>)}
           {capturedError && <div className="inspector-error"><CircleAlert size={15}/>{capturedError}</div>}
           {t.source!=='live' && <p className="ao-muted">Historical fixture: tool code and text results were not retained.</p>}
           {orderedTools.map((tool,index)=>{
             const timing=toolTiming.get(tool.id.toLowerCase());
             const call=captured?.calls.find(item=>item.toolCallID.toLowerCase()===tool.id.toLowerCase());
             const code=typeof call?.arguments?.code==='string' ? call.arguments.code : null;
+            const name = call?.name ?? (tool.events.some(event => event.name.startsWith('harness')) ? 'Command' : undefined);
             const preview=code || (call?.arguments ? JSON.stringify(call.arguments) : null);
             const open=expandedTool===tool.id;
             const failed=call?.response?.success===false || /failed|rejected/.test(tool.verdict);
             return <article key={tool.id} className={`ao-tool ${open?'ao-tool-open':''}`} data-tool-id={tool.id}>
               <button type="button" className="ao-tool-trigger" onClick={()=>setExpandedTool(open?null:tool.id)}
-                aria-expanded={open} aria-label={`${call?.name || 'Tool call'} · ${formatDuration(timing?.durationMs??null,1)} · ${open?'Collapse':'Expand'}`}>
+                aria-expanded={open} aria-label={`${name || 'Tool call'} · ${formatDuration(timing?.durationMs??null,1)} · ${open?'Collapse':'Expand'}`}>
                 <span className="ao-tool-icon"><TerminalSquare size={16}/></span>
                 <span className="ao-tool-heading">
-                  <strong>{call?.name || `Tool call ${index+1}`}</strong>
+                  <strong>{name || `Tool call ${index+1}`}</strong>
                   <span className="ao-tool-preview">{preview ? preview.replace(/\s+/g,' ').slice(0,170) : shortId(tool.id)}</span>
                 </span>
                 <span className="ao-tool-time">{formatDuration(timing?.durationMs??null,1)}</span>
                 <span className={`ao-tool-dot ${failed?'ao-tool-dot-failed':timing?.outcome==='completed'?'ao-tool-dot-complete':''}`}
-                  title={failed?'Reported failure':toolStatus(tool.verdict)}/>
+                  title={toolStatus(tool.verdict)}/>
                 {open?<ChevronDown size={15}/>:<ChevronRight size={15}/>}
               </button>
               {open && <div className="ao-tool-expanded">
+                {name === 'Command' && <p className="ao-muted">{toolStatus(tool.verdict)}</p>}
                 {timing?.executionMs != null && <div className="ao-execution-note">Wall {formatDuration(timing.durationMs,1)} <span>·</span> Execution {formatDuration(timing.executionMs,1)}</div>}
                 {capturedStatus==='loading' ? <p className="ao-muted">Loading tool details…</p>
                   : <CapturedCallDetails call={call}/>}
@@ -483,7 +487,7 @@ function Detail({ id, trace, loading, error }: { id: string | null; trace: Trace
               </div>}
             </article>;
           })}
-          {!trace.tools.length && <div className="ao-empty"><TerminalSquare size={16}/> No correlated tool calls recorded.</div>}
+          {!trace.tools.length && <div className="ao-empty"><TerminalSquare size={16}/> No correlated local tool calls recorded.</div>}
           <section className="ao-message ao-reply">
             <div className="ao-stream-glyph"><CheckCircle2 size={15}/></div>
             <div className="ao-stream-content"><div className="ao-stream-title"><strong>Agent response</strong></div>

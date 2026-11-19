@@ -1,0 +1,2637 @@
+{
+  "conditions": {
+    "conversationRounds": 1,
+    "effort": "low",
+    "gapMS": 1500,
+    "hardware": "Mac17,3",
+    "holdMS": 2100,
+    "mode": "live",
+    "model": "gpt-6-luna",
+    "os": "Version 27.0.1 (Build 26A434)",
+    "rounds": 1,
+    "setups": [
+      "codex",
+      "harness-http",
+      "harness-socket"
+    ],
+    "tasks": [
+      "Q1",
+      "T1",
+      "T3",
+      "C1"
+    ]
+  },
+  "finishedAt": "2026-11-19T02:02:48Z",
+  "runner": {
+    "codexVersion": "codex-cli 0.157.0",
+    "commit": "a656530",
+    "dirty": true,
+    "xcodebuildExit": 0
+  },
+  "startedAt": "2026-11-19T01:59:39Z",
+  "turns": [
+    {
+      "activities": [],
+      "answer": "Hi! What would you like me to do with the grocery list?",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "question",
+      "outcome": "completed",
+      "round": 0,
+      "say": "Hi!",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 2450,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 2436,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 434
+          },
+          "largestRequestInput": 14348,
+          "lastRequest": {
+            "cachedInput": 0,
+            "input": 14348,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 14366
+          },
+          "preparationMS": 0,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 14366,
+          "tokens": {
+            "cachedInput": 0,
+            "input": 14348,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 14366
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "Q1",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 1
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 1
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 6,
+          "outcome": "started"
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 2437
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 2451,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 2450,
+          "event": "turnSummary",
+          "ms": 2451,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 2450,
+        "firstWordMS": 2437,
+        "holdMS": 2101,
+        "inputSentMS": 0,
+        "preparedMS": 1386,
+        "turnStartedMS": 5,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Hi! What would you like me to do with your grocery list?",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 3231,
+            "finishedMS": 3996,
+            "firstTextMS": 3851,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84122,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13327,
+              "output": 18,
+              "reasoningOutput": 0,
+              "total": 13345
+            },
+            "webSearches": 0
+          },
+          "durationMS": 3996,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "question",
+      "outcome": "completed",
+      "round": 0,
+      "say": "Hi!",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 5414,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 5268,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 434
+          },
+          "largestRequestInput": 13327,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 13327,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 13345
+          },
+          "preparationMS": 1416,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 13327,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 13345
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "Q1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 1417
+        },
+        {
+          "durationMS": 3996,
+          "event": "harnessModelCall",
+          "ms": 5414,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 5414,
+          "event": "turnSummary",
+          "ms": 5414,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 5414,
+        "firstWordMS": 5268,
+        "holdMS": 2122,
+        "inputSentMS": 1417,
+        "preparedMS": 0,
+        "turnStartedMS": 1417,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Hi! What would you like me to do with your grocery list?",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 1,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 531,
+            "finishedMS": 1843,
+            "firstTextMS": 1402,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84122,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13321,
+              "output": 18,
+              "reasoningOutput": 0,
+              "total": 13339
+            },
+            "webSearches": 0
+          },
+          "durationMS": 1843,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "question",
+      "outcome": "completed",
+      "round": 0,
+      "say": "Hi!",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 1901,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 1461,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 434
+          },
+          "largestRequestInput": 13321,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 13321,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 13339
+          },
+          "preparationMS": 58,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 13321,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 13339
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "Q1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 61
+        },
+        {
+          "durationMS": 1843,
+          "event": "harnessModelCall",
+          "ms": 1902,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 1901,
+          "event": "turnSummary",
+          "ms": 1903,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 1902,
+        "firstWordMS": 1461,
+        "holdMS": 2121,
+        "inputSentMS": 58,
+        "preparedMS": 0,
+        "turnStartedMS": 58,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Hi! I see your grocery list in TextEdit. What would you like me to do with it?",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 2203,
+            "finishedMS": 4238,
+            "firstTextMS": 3693,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84122,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13325,
+              "output": 25,
+              "reasoningOutput": 0,
+              "total": 13350
+            },
+            "webSearches": 0
+          },
+          "durationMS": 4238,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "question",
+      "outcome": "completed",
+      "round": 1,
+      "say": "Hi!",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 4297,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 3752,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 434
+          },
+          "largestRequestInput": 13325,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 13325,
+            "output": 25,
+            "reasoningOutput": 0,
+            "total": 13350
+          },
+          "preparationMS": 59,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 13325,
+            "output": 25,
+            "reasoningOutput": 0,
+            "total": 13350
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "Q1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 60
+        },
+        {
+          "durationMS": 4238,
+          "event": "harnessModelCall",
+          "ms": 4298,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 4297,
+          "event": "turnSummary",
+          "ms": 4298,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 4298,
+        "firstWordMS": 3752,
+        "holdMS": 2107,
+        "inputSentMS": 59,
+        "preparedMS": 0,
+        "turnStartedMS": 59,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Hi! What would you like me to do with your grocery list?",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 1,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 527,
+            "finishedMS": 2130,
+            "firstTextMS": 1910,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84122,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13326,
+              "output": 18,
+              "reasoningOutput": 0,
+              "total": 13344
+            },
+            "webSearches": 0
+          },
+          "durationMS": 2130,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "question",
+      "outcome": "completed",
+      "round": 1,
+      "say": "Hi!",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 2195,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 1975,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 434
+          },
+          "largestRequestInput": 13326,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 13326,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 13344
+          },
+          "preparationMS": 65,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 13326,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 13344
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "Q1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 67
+        },
+        {
+          "durationMS": 2130,
+          "event": "harnessModelCall",
+          "ms": 2196,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 2195,
+          "event": "turnSummary",
+          "ms": 2196,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 2196,
+        "firstWordMS": 1976,
+        "holdMS": 2119,
+        "inputSentMS": 65,
+        "preparedMS": 0,
+        "turnStartedMS": 65,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Hi! What would you like me to do with your grocery list?",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "question",
+      "outcome": "completed",
+      "round": 1,
+      "say": "Hi!",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 2426,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 2334,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 434
+          },
+          "largestRequestInput": 16632,
+          "lastRequest": {
+            "cachedInput": 0,
+            "input": 16632,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 16650
+          },
+          "preparationMS": 1,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 16650,
+          "tokens": {
+            "cachedInput": 0,
+            "input": 16632,
+            "output": 18,
+            "reasoningOutput": 0,
+            "total": 16650
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "Q1",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 1
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 2
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 15,
+          "outcome": "started"
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 2335
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 2427,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 2426,
+          "event": "turnSummary",
+          "ms": 2427,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 2426,
+        "firstWordMS": 2334,
+        "holdMS": 2186,
+        "inputSentMS": 0,
+        "preparedMS": 64,
+        "turnStartedMS": 14,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [
+        "commandExecution"
+      ],
+      "answer": "There are 7 PDF files in the benchmark-files folder.",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 1,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 523,
+            "finishedMS": 4495,
+            "functionCalls": 1,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84172,
+            "tokens": {
+              "cachedInput": 8320,
+              "input": 13335,
+              "output": 100,
+              "reasoningOutput": 0,
+              "total": 13435
+            },
+            "webSearches": 0
+          },
+          "durationMS": 4495,
+          "outcome": "completed"
+        },
+        {
+          "call": {
+            "connectedMS": 2,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 448,
+            "finishedMS": 2291,
+            "firstTextMS": 1573,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 2,
+            "inputItems": 3,
+            "requestBytes": 84730,
+            "tokens": {
+              "cachedInput": 12416,
+              "input": 13469,
+              "output": 16,
+              "reasoningOutput": 0,
+              "total": 13485
+            },
+            "webSearches": 0
+          },
+          "durationMS": 2291,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "commandExecution": 1,
+        "userMessage": 1
+      },
+      "kind": "tool",
+      "outcome": "completed",
+      "round": 1,
+      "say": "How many PDF files are in the benchmark-files folder?",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 6886,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 6168,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 484
+          },
+          "largestRequestInput": 13469,
+          "lastRequest": {
+            "cachedInput": 12416,
+            "input": 13469,
+            "output": 16,
+            "reasoningOutput": 0,
+            "total": 13485
+          },
+          "preparationMS": 62,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 20736,
+            "input": 26804,
+            "output": 116,
+            "reasoningOutput": 0,
+            "total": 26920
+          },
+          "tools": {
+            "command": 1,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 1,
+            "webSearch": 0
+          },
+          "usageUpdates": 2,
+          "warnings": 0
+        }
+      },
+      "task": "T1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 65
+        },
+        {
+          "durationMS": 4495,
+          "event": "harnessModelCall",
+          "ms": 4559,
+          "outcome": "completed"
+        },
+        {
+          "event": "harnessCommandSpawned",
+          "ms": 4565,
+          "outcome": "started"
+        },
+        {
+          "durationMS": 29,
+          "event": "harnessCommandEnded",
+          "ms": 4594,
+          "outcome": "completed"
+        },
+        {
+          "event": "harnessModelConnection",
+          "ms": 4597
+        },
+        {
+          "durationMS": 2291,
+          "event": "harnessModelCall",
+          "ms": 6887,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 6886,
+          "event": "turnSummary",
+          "ms": 6887,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 6886,
+        "firstToolMS": 4559,
+        "firstWordMS": 6168,
+        "holdMS": 2122,
+        "inputSentMS": 62,
+        "preparedMS": 0,
+        "turnStartedMS": 62,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [
+        "commandExecution"
+      ],
+      "answer": "There are **7 PDF files** in the `benchmark-files` folder.",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "commandExecution": 1,
+        "userMessage": 1
+      },
+      "kind": "tool",
+      "outcome": "completed",
+      "round": 1,
+      "say": "How many PDF files are in the benchmark-files folder?",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 5381,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 5056,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 484
+          },
+          "largestRequestInput": 16791,
+          "lastRequest": {
+            "cachedInput": 16000,
+            "input": 16791,
+            "output": 19,
+            "reasoningOutput": 0,
+            "total": 16810
+          },
+          "preparationMS": 1,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 33552,
+          "tokens": {
+            "cachedInput": 16000,
+            "input": 33432,
+            "output": 120,
+            "reasoningOutput": 0,
+            "total": 33552
+          },
+          "tools": {
+            "command": 1,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 1,
+            "webSearch": 0
+          },
+          "usageUpdates": 2,
+          "warnings": 0
+        }
+      },
+      "task": "T1",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 0
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 1
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 14,
+          "outcome": "started"
+        },
+        {
+          "event": "firstToolActivity",
+          "ms": 3943
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 5056
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 5380,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 5381,
+          "event": "turnSummary",
+          "ms": 5381,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 5381,
+        "firstToolMS": 3943,
+        "firstWordMS": 5056,
+        "holdMS": 2155,
+        "inputSentMS": 0,
+        "preparedMS": 56,
+        "turnStartedMS": 14,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [
+        "commandExecution"
+      ],
+      "answer": "There are **7 PDF files** in the `benchmark-files` folder.",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 7967,
+            "finishedMS": 15698,
+            "functionCalls": 1,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84172,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13335,
+              "output": 93,
+              "reasoningOutput": 0,
+              "total": 13428
+            },
+            "webSearches": 0
+          },
+          "durationMS": 15698,
+          "outcome": "completed"
+        },
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 1959,
+            "finishedMS": 5504,
+            "functionCalls": 1,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 2,
+            "inputItems": 3,
+            "requestBytes": 84717,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13462,
+              "output": 95,
+              "reasoningOutput": 0,
+              "total": 13557
+            },
+            "webSearches": 0
+          },
+          "durationMS": 5504,
+          "outcome": "completed"
+        },
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 1745,
+            "finishedMS": 2713,
+            "firstTextMS": 2290,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 3,
+            "inputItems": 5,
+            "requestBytes": 85259,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 13591,
+              "output": 19,
+              "reasoningOutput": 0,
+              "total": 13610
+            },
+            "webSearches": 0
+          },
+          "durationMS": 2713,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "commandExecution": 2,
+        "userMessage": 1
+      },
+      "kind": "tool",
+      "outcome": "completed",
+      "round": 1,
+      "say": "How many PDF files are in the benchmark-files folder?",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 24049,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 23625,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 484
+          },
+          "largestRequestInput": 13591,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 13591,
+            "output": 19,
+            "reasoningOutput": 0,
+            "total": 13610
+          },
+          "preparationMS": 55,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 12288,
+            "input": 40388,
+            "output": 207,
+            "reasoningOutput": 0,
+            "total": 40595
+          },
+          "tools": {
+            "command": 2,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 2,
+            "webSearch": 0
+          },
+          "usageUpdates": 3,
+          "warnings": 0
+        }
+      },
+      "task": "T1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 56
+        },
+        {
+          "durationMS": 15698,
+          "event": "harnessModelCall",
+          "ms": 15754,
+          "outcome": "completed"
+        },
+        {
+          "event": "harnessCommandSpawned",
+          "ms": 15758,
+          "outcome": "started"
+        },
+        {
+          "durationMS": 35,
+          "event": "harnessCommandEnded",
+          "ms": 15794,
+          "outcome": "completed"
+        },
+        {
+          "event": "harnessModelConnection",
+          "ms": 15795
+        },
+        {
+          "durationMS": 5504,
+          "event": "harnessModelCall",
+          "ms": 21299,
+          "outcome": "completed"
+        },
+        {
+          "event": "harnessCommandSpawned",
+          "ms": 21304,
+          "outcome": "started"
+        },
+        {
+          "durationMS": 31,
+          "event": "harnessCommandEnded",
+          "ms": 21335,
+          "outcome": "completed"
+        },
+        {
+          "event": "harnessModelConnection",
+          "ms": 21335
+        },
+        {
+          "durationMS": 2713,
+          "event": "harnessModelCall",
+          "ms": 24049,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 24049,
+          "event": "turnSummary",
+          "ms": 24050,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 24049,
+        "firstToolMS": 15754,
+        "firstWordMS": 23625,
+        "holdMS": 2123,
+        "inputSentMS": 55,
+        "preparedMS": 0,
+        "turnStartedMS": 55,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [
+        "webSearch"
+      ],
+      "answer": "The latest stable Swift release is **Swift 6.4.2**, according to Swift.org\u2019s current release information and announcement. [Swift.org installer](https://www.swift.org/install/windows/), [Swift Forums announcement](https://forums.swift.org/t/announcing-swift-6-4-2/90337)",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1,
+        "webSearch": 1
+      },
+      "kind": "tool",
+      "outcome": "completed",
+      "round": 1,
+      "say": "Search the web: what's the latest stable version of Swift?",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 9860,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 8578,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 489
+          },
+          "largestRequestInput": 20493,
+          "lastRequest": {
+            "cachedInput": 0,
+            "input": 20493,
+            "output": 70,
+            "reasoningOutput": 0,
+            "total": 20563
+          },
+          "preparationMS": 1,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 37250,
+          "tokens": {
+            "cachedInput": 0,
+            "input": 37135,
+            "output": 115,
+            "reasoningOutput": 0,
+            "total": 37250
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 1,
+            "webSearch": 1
+          },
+          "usageUpdates": 2,
+          "warnings": 0
+        }
+      },
+      "task": "T3",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 0
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 1
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 13,
+          "outcome": "started"
+        },
+        {
+          "event": "firstToolActivity",
+          "ms": 2681
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 8578
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 9860,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 9860,
+          "event": "turnSummary",
+          "ms": 9860,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 9860,
+        "firstToolMS": 2681,
+        "firstWordMS": 8578,
+        "holdMS": 2124,
+        "inputSentMS": 0,
+        "preparedMS": 57,
+        "turnStartedMS": 13,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [
+        "webSearch"
+      ],
+      "answer": "The latest stable Swift release is **Swift 6.4.2**. ([github.com](https://github.com/swiftlang/swift/releases?utm_source=openai))",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 1931,
+            "finishedMS": 7323,
+            "firstTextMS": 6450,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84177,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 17436,
+              "output": 96,
+              "reasoningOutput": 53,
+              "total": 17532
+            },
+            "webSearches": 1
+          },
+          "durationMS": 7323,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1,
+        "webSearch": 1
+      },
+      "kind": "tool",
+      "outcome": "completed",
+      "round": 1,
+      "say": "Search the web: what's the latest stable version of Swift?",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 7384,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 6511,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 489
+          },
+          "largestRequestInput": 17436,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 17436,
+            "output": 96,
+            "reasoningOutput": 53,
+            "total": 17532
+          },
+          "preparationMS": 60,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 17436,
+            "output": 96,
+            "reasoningOutput": 53,
+            "total": 17532
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 1,
+            "webSearch": 1
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "T3",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 61
+        },
+        {
+          "durationMS": 7323,
+          "event": "harnessModelCall",
+          "ms": 7385,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 7384,
+          "event": "turnSummary",
+          "ms": 7385,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 7385,
+        "firstToolMS": 3065,
+        "firstWordMS": 6511,
+        "holdMS": 2121,
+        "inputSentMS": 60,
+        "preparedMS": 0,
+        "turnStartedMS": 60,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [
+        "webSearch"
+      ],
+      "answer": "The latest stable Swift release is **Swift 6.4.2**, released October 30, 2026. ([swift.org](https://www.swift.org/install/windows/manual/?utm_source=openai))",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 1,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 578,
+            "finishedMS": 11641,
+            "firstTextMS": 10714,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84177,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 17556,
+              "output": 92,
+              "reasoningOutput": 41,
+              "total": 17648
+            },
+            "webSearches": 1
+          },
+          "durationMS": 11641,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1,
+        "webSearch": 1
+      },
+      "kind": "tool",
+      "outcome": "completed",
+      "round": 1,
+      "say": "Search the web: what's the latest stable version of Swift?",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 11703,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 10777,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 489
+          },
+          "largestRequestInput": 17556,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 17556,
+            "output": 92,
+            "reasoningOutput": 41,
+            "total": 17648
+          },
+          "preparationMS": 62,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 17556,
+            "output": 92,
+            "reasoningOutput": 41,
+            "total": 17648
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 1,
+            "webSearch": 1
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "T3",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 65
+        },
+        {
+          "durationMS": 11641,
+          "event": "harnessModelCall",
+          "ms": 11704,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 11703,
+          "event": "turnSummary",
+          "ms": 11704,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 11704,
+        "firstToolMS": 5999,
+        "firstWordMS": 10777,
+        "holdMS": 2122,
+        "inputSentMS": 62,
+        "preparedMS": 0,
+        "turnStartedMS": 62,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "You have **26,000** left each month after rent and groceries (50,000 \u2212 18,000 \u2212 6,000).",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 2760,
+            "finishedMS": 4554,
+            "firstTextMS": 3355,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84199,
+            "tokens": {
+              "cachedInput": 8320,
+              "input": 13351,
+              "output": 33,
+              "reasoningOutput": 0,
+              "total": 13384
+            },
+            "webSearches": 0
+          },
+          "durationMS": 4554,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "I earn 50,000 a month. Rent is 18,000 and groceries are 6,000. How much is left?",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 4614,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 3415,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 511
+          },
+          "largestRequestInput": 13351,
+          "lastRequest": {
+            "cachedInput": 8320,
+            "input": 13351,
+            "output": 33,
+            "reasoningOutput": 0,
+            "total": 13384
+          },
+          "preparationMS": 59,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 8320,
+            "input": 13351,
+            "output": 33,
+            "reasoningOutput": 0,
+            "total": 13384
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 59
+        },
+        {
+          "durationMS": 4554,
+          "event": "harnessModelCall",
+          "ms": 4614,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 4614,
+          "event": "turnSummary",
+          "ms": 4614,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 4614,
+        "firstWordMS": 3415,
+        "holdMS": 2122,
+        "inputSentMS": 59,
+        "preparedMS": 0,
+        "turnStartedMS": 59,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Half of 26,000 is **13,000**.",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 2259,
+            "finishedMS": 3956,
+            "firstTextMS": 3699,
+            "functionCalls": 0,
+            "imageBytes": 128612,
+            "images": 2,
+            "index": 1,
+            "inputItems": 3,
+            "requestBytes": 149496,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 18349,
+              "output": 17,
+              "reasoningOutput": 0,
+              "total": 18366
+            },
+            "webSearches": 0
+          },
+          "durationMS": 3956,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "If I save half of that, how much is it?",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 4013,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 3756,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 470
+          },
+          "largestRequestInput": 18349,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 18349,
+            "output": 17,
+            "reasoningOutput": 0,
+            "total": 18366
+          },
+          "preparationMS": 56,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 18349,
+            "output": 17,
+            "reasoningOutput": 0,
+            "total": 18366
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 58
+        },
+        {
+          "durationMS": 3956,
+          "event": "harnessModelCall",
+          "ms": 4014,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 4013,
+          "event": "turnSummary",
+          "ms": 4015,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 4014,
+        "firstWordMS": 3756,
+        "holdMS": 2122,
+        "inputSentMS": 57,
+        "preparedMS": 0,
+        "turnStartedMS": 57,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 2
+    },
+    {
+      "activities": [],
+      "answer": "Rent is **36%** of your monthly income (18,000 \u00f7 50,000 \u00d7 100).",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 0,
+            "connection": {
+              "transport": "http"
+            },
+            "createdMS": 1894,
+            "finishedMS": 3564,
+            "firstTextMS": 3105,
+            "functionCalls": 0,
+            "imageBytes": 192918,
+            "images": 3,
+            "index": 1,
+            "inputItems": 5,
+            "requestBytes": 214724,
+            "tokens": {
+              "cachedInput": 4096,
+              "input": 23320,
+              "output": 28,
+              "reasoningOutput": 0,
+              "total": 23348
+            },
+            "webSearches": 0
+          },
+          "durationMS": 3564,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "What share of my income is rent?",
+      "screen": "plain-window",
+      "setup": "harness-http",
+      "summary": {
+        "durationMS": 3619,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 3160,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 463
+          },
+          "largestRequestInput": 23320,
+          "lastRequest": {
+            "cachedInput": 4096,
+            "input": 23320,
+            "output": 28,
+            "reasoningOutput": 0,
+            "total": 23348
+          },
+          "preparationMS": 54,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 4096,
+            "input": 23320,
+            "output": 28,
+            "reasoningOutput": 0,
+            "total": 23348
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 55
+        },
+        {
+          "durationMS": 3564,
+          "event": "harnessModelCall",
+          "ms": 3620,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 3619,
+          "event": "turnSummary",
+          "ms": 3620,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 3620,
+        "firstWordMS": 3161,
+        "holdMS": 2121,
+        "inputSentMS": 55,
+        "preparedMS": 0,
+        "turnStartedMS": 55,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 3
+    },
+    {
+      "activities": [],
+      "answer": "You have **26,000** left each month after rent and groceries.",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 1,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 451,
+            "finishedMS": 1685,
+            "firstTextMS": 1260,
+            "functionCalls": 0,
+            "imageBytes": 64306,
+            "images": 1,
+            "index": 1,
+            "inputItems": 1,
+            "requestBytes": 84199,
+            "tokens": {
+              "cachedInput": 8320,
+              "input": 13351,
+              "output": 19,
+              "reasoningOutput": 0,
+              "total": 13370
+            },
+            "webSearches": 0
+          },
+          "durationMS": 1685,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "I earn 50,000 a month. Rent is 18,000 and groceries are 6,000. How much is left?",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 1744,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 1319,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 511
+          },
+          "largestRequestInput": 13351,
+          "lastRequest": {
+            "cachedInput": 8320,
+            "input": 13351,
+            "output": 19,
+            "reasoningOutput": 0,
+            "total": 13370
+          },
+          "preparationMS": 59,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 8320,
+            "input": 13351,
+            "output": 19,
+            "reasoningOutput": 0,
+            "total": 13370
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 61
+        },
+        {
+          "durationMS": 1685,
+          "event": "harnessModelCall",
+          "ms": 1745,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 1744,
+          "event": "turnSummary",
+          "ms": 1745,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 1744,
+        "firstWordMS": 1319,
+        "holdMS": 2119,
+        "inputSentMS": 59,
+        "preparedMS": 0,
+        "turnStartedMS": 59,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Half of 26,000 is **13,000**.",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 2,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 529,
+            "finishedMS": 2141,
+            "firstTextMS": 1825,
+            "functionCalls": 0,
+            "imageBytes": 128612,
+            "images": 2,
+            "index": 1,
+            "inputItems": 3,
+            "requestBytes": 149466,
+            "tokens": {
+              "cachedInput": 12416,
+              "input": 18333,
+              "output": 17,
+              "reasoningOutput": 0,
+              "total": 18350
+            },
+            "webSearches": 0
+          },
+          "durationMS": 2141,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "If I save half of that, how much is it?",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 2195,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 1879,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 470
+          },
+          "largestRequestInput": 18333,
+          "lastRequest": {
+            "cachedInput": 12416,
+            "input": 18333,
+            "output": 17,
+            "reasoningOutput": 0,
+            "total": 18350
+          },
+          "preparationMS": 54,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 12416,
+            "input": 18333,
+            "output": 17,
+            "reasoningOutput": 0,
+            "total": 18350
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 57
+        },
+        {
+          "durationMS": 2141,
+          "event": "harnessModelCall",
+          "ms": 2196,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 2195,
+          "event": "turnSummary",
+          "ms": 2196,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 2196,
+        "firstWordMS": 1880,
+        "holdMS": 2119,
+        "inputSentMS": 54,
+        "preparedMS": 0,
+        "turnStartedMS": 54,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 2
+    },
+    {
+      "activities": [],
+      "answer": "Rent is **36% of your income** (18,000 \u00f7 50,000).",
+      "calls": [
+        {
+          "call": {
+            "connectedMS": 3,
+            "connection": {
+              "reused": true,
+              "transport": "socket"
+            },
+            "createdMS": 492,
+            "finishedMS": 1935,
+            "firstTextMS": 1381,
+            "functionCalls": 0,
+            "imageBytes": 192918,
+            "images": 3,
+            "index": 1,
+            "inputItems": 5,
+            "requestBytes": 214694,
+            "tokens": {
+              "cachedInput": 17408,
+              "input": 23304,
+              "output": 24,
+              "reasoningOutput": 0,
+              "total": 23328
+            },
+            "webSearches": 0
+          },
+          "durationMS": 1935,
+          "outcome": "completed"
+        }
+      ],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "What share of my income is rent?",
+      "screen": "plain-window",
+      "setup": "harness-socket",
+      "summary": {
+        "durationMS": 1982,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "errors": 0,
+          "firstAnswerMS": 1428,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 463
+          },
+          "largestRequestInput": 23304,
+          "lastRequest": {
+            "cachedInput": 17408,
+            "input": 23304,
+            "output": 24,
+            "reasoningOutput": 0,
+            "total": 23328
+          },
+          "preparationMS": 47,
+          "reroutes": 0,
+          "retries": 0,
+          "tokens": {
+            "cachedInput": 17408,
+            "input": 23304,
+            "output": 24,
+            "reasoningOutput": 0,
+            "total": 23328
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "harnessModelConnection",
+          "ms": 51
+        },
+        {
+          "durationMS": 1935,
+          "event": "harnessModelCall",
+          "ms": 1983,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 1982,
+          "event": "turnSummary",
+          "ms": 1983,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 1982,
+        "firstWordMS": 1428,
+        "holdMS": 2121,
+        "inputSentMS": 47,
+        "preparedMS": 0,
+        "turnStartedMS": 47,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 3
+    },
+    {
+      "activities": [],
+      "answer": "You have **26,000** left each month after rent and groceries (50,000 \u2212 18,000 \u2212 6,000).",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "I earn 50,000 a month. Rent is 18,000 and groceries are 6,000. How much is left?",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 4876,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 4304,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 511
+          },
+          "largestRequestInput": 16655,
+          "lastRequest": {
+            "cachedInput": 0,
+            "input": 16655,
+            "output": 33,
+            "reasoningOutput": 0,
+            "total": 16688
+          },
+          "preparationMS": 1,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 16688,
+          "tokens": {
+            "cachedInput": 0,
+            "input": 16655,
+            "output": 33,
+            "reasoningOutput": 0,
+            "total": 16688
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 0
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 1
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 10,
+          "outcome": "started"
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 4304
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 4876,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 4876,
+          "event": "turnSummary",
+          "ms": 4876,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 4875,
+        "firstWordMS": 4303,
+        "holdMS": 2106,
+        "inputSentMS": 0,
+        "preparedMS": 53,
+        "turnStartedMS": 10,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 1
+    },
+    {
+      "activities": [],
+      "answer": "Half of 26,000 is **13,000**.",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "If I save half of that, how much is it?",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 1999,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 1779,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 470
+          },
+          "largestRequestInput": 19872,
+          "lastRequest": {
+            "cachedInput": 16000,
+            "input": 19872,
+            "output": 17,
+            "reasoningOutput": 0,
+            "total": 19889
+          },
+          "preparationMS": 1,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 36577,
+          "tokens": {
+            "cachedInput": 16000,
+            "input": 19872,
+            "output": 17,
+            "reasoningOutput": 0,
+            "total": 19889
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 0
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 2
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 16,
+          "outcome": "started"
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 1779
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 1999,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 1999,
+          "event": "turnSummary",
+          "ms": 1999,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 1998,
+        "firstWordMS": 1779,
+        "holdMS": 2122,
+        "inputSentMS": 0,
+        "preparedMS": 0,
+        "turnStartedMS": 16,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 2
+    },
+    {
+      "activities": [],
+      "answer": "Rent is **36% of your monthly income** (18,000 \u00f7 50,000 \u00d7 100).",
+      "calls": [],
+      "check": {
+        "failures": [],
+        "passed": true
+      },
+      "items": {
+        "agentMessage": 1,
+        "userMessage": 1
+      },
+      "kind": "conversation",
+      "outcome": "completed",
+      "round": 1,
+      "say": "What share of my income is rent?",
+      "screen": "plain-window",
+      "setup": "codex",
+      "summary": {
+        "durationMS": 3001,
+        "outcome": "completed",
+        "turn": {
+          "compactions": 0,
+          "contextWindow": 258400,
+          "errors": 0,
+          "firstAnswerMS": 2378,
+          "input": {
+            "imageBytes": 48213,
+            "images": 1,
+            "messages": 1,
+            "skills": 0,
+            "textBytes": 463
+          },
+          "largestRequestInput": 23068,
+          "lastRequest": {
+            "cachedInput": 19200,
+            "input": 23068,
+            "output": 28,
+            "reasoningOutput": 0,
+            "total": 23096
+          },
+          "preparationMS": 1,
+          "reroutes": 0,
+          "retries": 0,
+          "threadTotal": 59673,
+          "tokens": {
+            "cachedInput": 19200,
+            "input": 23068,
+            "output": 28,
+            "reasoningOutput": 0,
+            "total": 23096
+          },
+          "tools": {
+            "command": 0,
+            "dynamic": 0,
+            "fileChange": 0,
+            "mcp": 0,
+            "total": 0,
+            "webSearch": 0
+          },
+          "usageUpdates": 1,
+          "warnings": 0
+        }
+      },
+      "task": "C1",
+      "timeline": [
+        {
+          "event": "clientRunStarted",
+          "ms": 0
+        },
+        {
+          "event": "inputDispatched",
+          "ms": 1
+        },
+        {
+          "event": "turnAcknowledged",
+          "ms": 16,
+          "outcome": "started"
+        },
+        {
+          "event": "firstAnswerReceived",
+          "ms": 2378
+        },
+        {
+          "event": "turnTerminal",
+          "ms": 3000,
+          "outcome": "completed"
+        },
+        {
+          "durationMS": 3001,
+          "event": "turnSummary",
+          "ms": 3001,
+          "outcome": "completed"
+        }
+      ],
+      "timing": {
+        "finishedMS": 3000,
+        "firstWordMS": 2378,
+        "holdMS": 2121,
+        "inputSentMS": 0,
+        "preparedMS": 0,
+        "turnStartedMS": 16,
+        "waitedForPreparationMS": 0
+      },
+      "turn": 3
+    }
+  ]
+}

@@ -28,7 +28,7 @@ enum CodexFailureCategory: String, Codable, Sendable {
     ]
 
     /// Reads a Codex `TurnError`. Nil when there is no error.
-    static func classify(_ error: CodexJSON) -> (category: Self, httpStatus: Int?)? {
+    static func classify(_ error: JSONValue) -> (category: Self, httpStatus: Int?)? {
         guard error != .null else { return nil }
         let info = error["codexErrorInfo"]
         if let name = info.string {
@@ -110,6 +110,7 @@ struct CodexTurnDiagnostic: Codable, Sendable, Equatable {
     var reroutes = 0
     var failure: CodexFailureCategory?
     var httpStatus: Int?
+    var harness: HarnessTurnEvidence?
 }
 
 /// A notification from Codex that is not part of the answer. Fixed labels only.
@@ -125,7 +126,7 @@ struct CodexSignalDiagnostic: Codable, Sendable, Equatable {
 
 extension CodexTurnDiagnostic.Tokens {
     /// Nil unless the value is a Codex `TokenUsageBreakdown`.
-    init?(_ value: CodexJSON) {
+    init?(_ value: JSONValue) {
         guard let total = value["totalTokens"].int else { return nil }
         self.init(input: value["inputTokens"].int ?? 0, cachedInput: value["cachedInputTokens"].int ?? 0,
                   output: value["outputTokens"].int ?? 0, reasoningOutput: value["reasoningOutputTokens"].int ?? 0,
@@ -142,7 +143,7 @@ extension CodexTurnDiagnostic.Tokens {
 
 extension CodexTurnDiagnostic.Input {
     /// Adds one message's input items. Reads sizes only: text length and image file size.
-    mutating func add(_ items: [CodexJSON]) {
+    mutating func add(_ items: [JSONValue]) {
         messages += 1
         for item in items {
             switch item["type"].string {
@@ -177,7 +178,7 @@ struct CodexTurnUsage {
     private var lastFailure: (category: CodexFailureCategory, httpStatus: Int?)?
 
     /// A `thread/tokenUsage/updated` payload: the last request and the thread total.
-    mutating func record(usage: CodexJSON) {
+    mutating func record(usage: JSONValue) {
         guard let last = CodexTurnDiagnostic.Tokens(usage["last"]),
               let total = CodexTurnDiagnostic.Tokens(usage["total"]) else { return }
         usageUpdates += 1
@@ -214,7 +215,7 @@ struct CodexTurnUsage {
 
     mutating func recordReroute() { reroutes += 1 }
 
-    mutating func record(error: CodexJSON, willRetry: Bool) -> CodexSignalDiagnostic {
+    mutating func record(error: JSONValue, willRetry: Bool) -> CodexSignalDiagnostic {
         errors += 1
         if willRetry { retries += 1 }
         let failure = CodexFailureCategory.classify(error)

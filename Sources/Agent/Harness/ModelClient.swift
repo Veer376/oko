@@ -27,6 +27,24 @@ struct ModelStream: AsyncSequence, Sendable {
     func makeAsyncIterator() -> AsyncIterator { .init(base: stream.makeAsyncIterator(), cancel: cancel) }
 }
 
+/// How one model request reached OpenAI. Recorded in diagnostics; carries no content.
+struct ModelConnection: Codable, Sendable, Equatable {
+    enum Transport: String, Codable, Sendable { case socket, http }
+    /// Why a request went over HTTP although a socket was configured.
+    enum Fallback: String, Codable, Sendable {
+        case busy, coolingDown, openFailed, invalidRequest, rejected, dropped, headersRequested
+    }
+
+    var transport: Transport
+    /// Socket only: the connection was already open when the request arrived.
+    var reused: Bool? = nil
+    /// Socket only: how long the request waited for the connection to open.
+    var waitMS: Int? = nil
+    var fallback: Fallback? = nil
+    /// The network error code that ended the socket attempt behind a fallback, when there was one.
+    var failureCode: Int? = nil
+}
+
 struct ModelClient: Sendable {
     // Allow quiet reasoning between SSE frames, but bound a stalled connection.
     static let streamIdleTimeout: TimeInterval = 60
@@ -38,8 +56,10 @@ struct ModelClient: Sendable {
 
     private let authorizer: any ModelAuthorizing
     private let transport: ModelTransport
+    private let socket: ModelSocket?
 
-    init(authorizer: any ModelAuthorizing, configuration: URLSessionConfiguration = .ephemeral) {
+    /// With a socket, requests ride one persistent connection and use HTTP whenever it cannot serve them.
+    init(authorizer: any ModelAuthorizing, configuration: URLSessionConfiguration = .ephemeral, socket: ModelSocket? = nil) {
         self.authorizer = authorizer
         let configuration = configuration.copy() as! URLSessionConfiguration
         configuration.timeoutIntervalForRequest = Self.streamIdleTimeout
@@ -48,22 +68,48 @@ struct ModelClient: Sendable {
         configuration.urlCredentialStorage = nil
         configuration.httpShouldSetCookies = false
         transport = ModelTransport(configuration: configuration)
+        self.socket = socket
     }
 
+    /// Opens the persistent connection ahead of a request, so its sign-in check overlaps
+    /// speech or typing. Does nothing without a socket.
+    func prepareConnection() {
+        guard let socket else { return }
+        Task { [authorizer] in
+            // Signed out or unavailable: release a socket opened with the old credentials.
+            guard let authorization = try? await authorizer.authorization() else { await socket.close(); return }
+            await socket.prepare(authorization)
+        }
+    }
+
+    func closeConnection() async { await socket?.close() }
+
     func stream(_ request: ModelRequest, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
-                record: (@Sendable (CodexJSON) -> Void)? = nil) throws -> ModelStream {
+                record: (@Sendable (JSONValue) -> Void)? = nil) throws -> ModelStream {
         stream(body: try request.encoded(), onHeaders: onHeaders, record: record)
     }
 
     /// Use the same transport for replay without re-encoding the original request.
     func stream(body: Data, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
-                record: (@Sendable (CodexJSON) -> Void)? = nil) -> ModelStream {
+                record: (@Sendable (JSONValue) -> Void)? = nil,
+                onConnection: (@Sendable (ModelConnection) -> Void)? = nil) -> ModelStream {
         let pair = AsyncThrowingStream<ModelEvent, Error>.makeStream()
-        let worker = Task {
+        let worker = Task { [socket] in
             do {
                 try Task.checkCancellation()
                 let authorization = try await authorizer.authorization()
                 try Task.checkCancellation()
+                var connection = ModelConnection(transport: .http)
+                if let socket, onHeaders == nil {
+                    switch try await run(body, on: socket, authorization: authorization, record: record,
+                                         onConnection: onConnection, continuation: pair.continuation) {
+                    case .completed: pair.continuation.finish(); return
+                    case .unavailable(let reason, let code): connection.fallback = reason; connection.failureCode = code
+                    }
+                } else if socket != nil {
+                    connection.fallback = .headersRequested // Response headers exist only over HTTP.
+                }
+                onConnection?(connection)
                 try await receive(body, authorization: authorization, onHeaders: onHeaders, record: record,
                                   continuation: pair.continuation)
                 pair.continuation.finish()
@@ -80,8 +126,29 @@ struct ModelClient: Sendable {
         return .init(stream: pair.stream, cancel: { worker.cancel() })
     }
 
+    private func run(_ body: Data, on socket: ModelSocket, authorization: ModelAuthorization,
+                     record: (@Sendable (JSONValue) -> Void)?, onConnection: (@Sendable (ModelConnection) -> Void)?,
+                     continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation) async throws -> ModelSocket.Outcome {
+        do {
+            return try await socket.run(body, authorization: authorization, record: record,
+                                        onConnected: { onConnection?($0) },
+                                        deliver: { event in
+                                            if case .terminated = continuation.yield(event) { return false }
+                                            return true
+                                        })
+        } catch let error as ModelError { throw Self.redacted(error, by: authorization) }
+    }
+
+    private static func redacted(_ error: ModelError, by authorization: ModelAuthorization) -> ModelError {
+        switch error {
+        case .failed(let code, let message): .failed(code: authorization.redact(code), message: authorization.redact(message))
+        case .incomplete(let reason): .incomplete(reason: authorization.redact(reason))
+        default: error
+        }
+    }
+
     private func receive(_ body: Data, authorization: ModelAuthorization,
-                         onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (CodexJSON) -> Void)?,
+                         onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (JSONValue) -> Void)?,
                          continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation) async throws {
         var request = URLRequest(url: authorization.endpoint)
         request.httpMethod = "POST"
@@ -128,17 +195,15 @@ struct ModelClient: Sendable {
             guard let http else { throw ModelError.invalidResponse }
             if !(200..<300).contains(http.statusCode) { throw Self.httpError(http, details: details, authorization: authorization) }
             try parser.end()
-        } catch ModelError.failed(let code, let message) {
-            throw ModelError.failed(code: authorization.redact(code), message: authorization.redact(message))
-        } catch ModelError.incomplete(let reason) {
-            throw ModelError.incomplete(reason: authorization.redact(reason))
+        } catch let error as ModelError {
+            throw Self.redacted(error, by: authorization)
         } catch let error as URLError where error.code == .networkConnectionLost && http.map({ (200..<300).contains($0.statusCode) }) == true {
             throw ModelError.streamEndedEarly
         }
     }
 
     private static func httpError(_ response: HTTPURLResponse, details: Data, authorization: ModelAuthorization) -> ModelError {
-        let body = (try? JSONDecoder().decode(CodexJSON.self, from: details)) ?? .null
+        let body = (try? JSONDecoder().decode(JSONValue.self, from: details)) ?? .null
         let error = body["error"]
         if response.statusCode == 429 {
             let now = Date()

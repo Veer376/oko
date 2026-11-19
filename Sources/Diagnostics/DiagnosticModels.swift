@@ -93,6 +93,8 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var turn: CodexTurnDiagnostic?
     var signal: CodexSignalDiagnostic?
     var playback: PlaybackDiagnostic?
+    var modelConnection: ModelConnection?
+    var modelCall: ModelCallDiagnostic?
 }
 
 /// One playback from first buffer to stop. Recorded once, when it stops.
@@ -202,10 +204,6 @@ struct DiagnosticBuild: Codable, Sendable {
     let bundleID: String
     let imageUUID: String?
     let osVersion: String
-    let expectedRuntime = "0.157.0"
-    let model = "gpt-6-luna"
-    let approvalPolicy = "never"
-    let sandbox = "danger-full-access"
 
     static func current() -> Self {
         var imageUUID: String?

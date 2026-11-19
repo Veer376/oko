@@ -1,6 +1,6 @@
 import Foundation
 
-/// The app-server advertises effort strings; do not discard future levels.
+/// Model catalogs advertise effort strings; do not discard future levels.
 struct CodexReasoningEffort: RawRepresentable, Codable, Hashable, Sendable {
     let rawValue: String
     init(rawValue: String) { self.rawValue = rawValue }
@@ -19,19 +19,30 @@ struct CodexModel: Sendable, Equatable, Identifiable {
     let defaultEffort: CodexReasoningEffort?
     let efforts: [CodexReasoningEffort]
     let inputModalities: [String]
-    init(_ value: CodexJSON) throws {
-        guard let id = value["model"].string ?? value["id"].string, !id.isEmpty, id.utf8.count <= 512,
-              !id.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
-        self.id = id; name = value["displayName"].string ?? id; hidden = value["hidden"] == .bool(true)
-        defaultEffort = value["defaultReasoningEffort"].string.map { .init(rawValue: $0) }
-        var seen = Set<String>()
-        efforts = try value["supportedReasoningEfforts"].array.compactMap { item in
-            guard let effort = item["reasoningEffort"].string, !effort.isEmpty, effort.utf8.count <= 128,
-                  !effort.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
-            return seen.insert(effort).inserted ? CodexReasoningEffort(rawValue: effort) : nil
+    init(_ value: JSONValue) throws {
+        guard let id = value["model"].string ?? value["id"].string else { throw CodexAgentError.invalidResponse }
+        let efforts = try value["supportedReasoningEfforts"].array.map { item -> CodexReasoningEffort in
+            guard let effort = item["reasoningEffort"].string else { throw CodexAgentError.invalidResponse }
+            return .init(rawValue: effort)
         }
         guard !efforts.isEmpty else { throw CodexAgentError.invalidResponse }
-        inputModalities = value["inputModalities"] == .null ? ["text", "image"] : value["inputModalities"].array.compactMap(\.string)
+        try self.init(id: id, name: value["displayName"].string ?? id, hidden: value["hidden"] == .bool(true),
+            defaultEffort: value["defaultReasoningEffort"].string.map { .init(rawValue: $0) }, efforts: efforts,
+            inputModalities: value["inputModalities"] == .null ? ["text", "image"] : value["inputModalities"].array.compactMap(\.string))
+    }
+    /// SIWC catalogs may omit reasoning levels. An empty list means model default.
+    init(id: String, name: String, hidden: Bool = false, defaultEffort: CodexReasoningEffort?,
+         efforts: [CodexReasoningEffort], inputModalities: [String]) throws {
+        guard !id.isEmpty, id.utf8.count <= 512,
+              !id.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
+        self.id = id; self.name = name; self.hidden = hidden; self.defaultEffort = defaultEffort
+        var seen = Set<String>()
+        self.efforts = try efforts.filter { effort in
+            guard !effort.rawValue.isEmpty, effort.rawValue.utf8.count <= 128,
+                  !effort.rawValue.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { throw CodexAgentError.invalidResponse }
+            return seen.insert(effort.rawValue).inserted
+        }
+        self.inputModalities = inputModalities
     }
     func preferredEffort(_ saved: CodexReasoningEffort?) -> CodexReasoningEffort {
         if let saved, efforts.contains(saved) { return saved }
@@ -44,7 +55,7 @@ struct CodexModel: Sendable, Equatable, Identifiable {
 enum CodexExecutionSandbox: Sendable {
     case resources, fullAccess, readOnly
     var threadValue: String { self == .fullAccess ? "danger-full-access" : "read-only" }
-    var turnPolicy: CodexJSON { .object(["type": .string(self == .fullAccess ? "dangerFullAccess" : "readOnly")]) }
+    var turnPolicy: JSONValue { .object(["type": .string(self == .fullAccess ? "dangerFullAccess" : "readOnly")]) }
 }
 
 struct CodexRuntimeSettings: Sendable {
@@ -52,7 +63,7 @@ struct CodexRuntimeSettings: Sendable {
     var openAIModel = Self.model
     // Full native metadata, changed only for Oko's tool-exposure policy.
     // Captured before worker launch; never rewrite Codex's discovery cache.
-    var nativeToolCatalog: [CodexJSON]?
+    var nativeToolCatalog: [JSONValue]?
     var enforceNativeToolPolicy = true
     var needsNativeToolCatalog: Bool { enforceNativeToolPolicy && arguments.first == "app-server" }
     var diagnosticModel: String { openAIModel == Self.model ? Self.model : "openai-native" }
@@ -97,7 +108,7 @@ struct CodexRuntimeSettings: Sendable {
                                         attributes: [.posixPermissions: 0o700])
         }
         if let nativeToolCatalog {
-            try JSONEncoder().encode(CodexJSON.object(["models": .array(nativeToolCatalog)]))
+            try JSONEncoder().encode(JSONValue.object(["models": .array(nativeToolCatalog)]))
                 .write(to: home.appendingPathComponent("companion-native-models.json"), options: .atomic)
         }
         let config = home.appendingPathComponent("config.toml")
@@ -108,7 +119,7 @@ struct CodexRuntimeSettings: Sendable {
         }
     }
 
-    static func directToolModel(_ model: CodexJSON) throws -> CodexJSON {
+    static func directToolModel(_ model: JSONValue) throws -> JSONValue {
         guard case .object(var fields) = model, let slug = fields["slug"]?.string, !slug.isEmpty else {
             throw CodexAgentError.invalidResponse
         }
@@ -124,7 +135,7 @@ struct CodexRuntimeSettings: Sendable {
         guard needsNativeToolCatalog else { return }
         let cache = home.appendingPathComponent("models_cache.json")
         guard FileManager.default.fileExists(atPath: cache.path) else { nativeToolCatalog = nil; return }
-        let value = try JSONDecoder().decode(CodexJSON.self, from: Data(contentsOf: cache))
+        let value = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: cache))
         guard value["client_version"].string == expectedVersion,
               case .array(let models) = value["models"], !models.isEmpty else {
             throw CodexAgentError.localRequestFailed("Native model metadata is unavailable for this Codex version. Refresh models before submitting.")
@@ -133,18 +144,18 @@ struct CodexRuntimeSettings: Sendable {
     }
 
     static let resourceProfileName = "companion-resources"
-    static var resourceApprovalPolicy: CodexJSON {
+    static var resourceApprovalPolicy: JSONValue {
         .object(["granular": .object(["sandbox_approval": .bool(false), "rules": .bool(false),
             "skill_approval": .bool(false), "request_permissions": .bool(true), "mcp_elicitations": .bool(false)])])
     }
-    static var commandEnvironmentPolicy: CodexJSON {
+    static var commandEnvironmentPolicy: JSONValue {
         .object(["inherit": .string("all"), "include_only": .array(
-            CommandSandboxPolicy.environmentNames.map(CodexJSON.string))])
+            CommandSandboxPolicy.environmentNames.map(JSONValue.string))])
     }
 
     /// Native profiles constrain actual paths reached by a process, not its cwd.
-    func resourceProfile(extraReadRoots: [URL] = [], includeSnapshot: Bool = true) -> CodexJSON {
-        var filesystem: [String: CodexJSON] = [":minimal": .string("read"),
+    func resourceProfile(extraReadRoots: [URL] = [], includeSnapshot: Bool = true) -> JSONValue {
+        var filesystem: [String: JSONValue] = [":minimal": .string("read"),
             ":workspace_roots": .object([".": .string("write"), ".git": .string("read"),
                 ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             scratch.path: .string("write")]

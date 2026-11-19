@@ -1,0 +1,18 @@
+{
+  "id": "Q2",
+  "kind": "question",
+  "title": "Explain an error dialog",
+  "turns": [
+    {
+      "say": "What does this error mean, and how do I fix it?",
+      "screen": "error-dialog",
+      "check": {
+        "any": [
+          "permission",
+          "access"
+        ],
+        "tools": "none"
+      }
+    }
+  ]
+}

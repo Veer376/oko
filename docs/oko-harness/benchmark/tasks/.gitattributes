@@ -1,0 +1,2 @@
+# The test PDFs end index lines with a space, as the format requires. Treat them as binary.
+files/*.pdf binary

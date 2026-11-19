@@ -1,0 +1,22 @@
+{
+  "id": "Q4",
+  "kind": "question",
+  "title": "Short explanation",
+  "turns": [
+    {
+      "say": "Explain how a bicycle's gears work in about 100 words.",
+      "screen": "plain-window",
+      "check": {
+        "words": [
+          60,
+          160
+        ],
+        "any": [
+          "gear",
+          "chain"
+        ],
+        "tools": "none"
+      }
+    }
+  ]
+}

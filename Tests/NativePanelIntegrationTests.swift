@@ -185,7 +185,7 @@ final class NativePanelIntegrationTests: XCTestCase {
         island.dispatch(.interaction(.displayChanged(.physicalNotch)))
         island.dispatch(.interaction(.pointerEntered))
         island.dispatch(.interaction(.hoverDwellDeadlineReached(token: try XCTUnwrap(island.state.dwellToken))))
-        let params = CodexJSON.object(["questions": .array([.object([
+        let params = JSONValue.object(["questions": .array([.object([
             "id": .string("destination"), "question": .string("Where should I save the result?"), "isOther": .bool(true),
             "options": .array([.object(["label": .string("Downloads"), "description": .string("Keep it on this Mac")]),
                 .object(["label": .string("Project folder"), "description": .string("Keep it with the source")])])])])])

@@ -95,7 +95,7 @@ final class ModelStreamParserTests: XCTestCase {
                                   tools: [], reasoning: .init(effort: "low"), promptCacheKey: "thread")
         let bytes = try first.encoded()
         XCTAssertEqual(bytes, try second.encoded())
-        let fields = try JSONDecoder().decode(CodexJSON.self, from: bytes)
+        let fields = try JSONDecoder().decode(JSONValue.self, from: bytes)
         XCTAssertEqual(fields["store"], .bool(false))
         XCTAssertEqual(fields["stream"], .bool(true))
         XCTAssertEqual(fields["include"], .array([.string("reasoning.encrypted_content")]))
@@ -106,14 +106,14 @@ final class ModelStreamParserTests: XCTestCase {
     }
 
     func testToolSchemaPreservesCamelCaseKeys() throws {
-        let schema: CodexJSON = .object([
+        let schema: JSONValue = .object([
             "type": .string("object"), "additionalProperties": .bool(false),
             "properties": .object(["workFolder": .object(["type": .string("string")])]),
             "required": .array([.string("workFolder")])
         ])
-        let tool: CodexJSON = .object(["type": .string("function"), "name": .string("fixture"), "parameters": schema])
+        let tool: JSONValue = .object(["type": .string("function"), "name": .string("fixture"), "parameters": schema])
         let request = ModelRequest(model: "fixture", instructions: "", input: [], tools: [tool], reasoning: .init(effort: "low"))
-        let encoded = try JSONDecoder().decode(CodexJSON.self, from: request.encoded())
+        let encoded = try JSONDecoder().decode(JSONValue.self, from: request.encoded())
         XCTAssertEqual(encoded["tools"].array.first, tool)
         XCTAssertEqual(encoded["tools"].array.first?["parameters"]["additionalProperties"], .bool(false))
         XCTAssertEqual(encoded["tools"].array.first?["parameters"]["properties"]["workFolder"]["type"], .string("string"))

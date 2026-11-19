@@ -31,11 +31,11 @@ final class P5SignedDesktopAcceptanceTests: XCTestCase {
         XCTFail("P5 independent fixture oracle timeout: \(description)")
         throw ComputerUseFailure.timedOut
     }
-    private func code(_ bridge: ComputerUseBridge, run: ComputerUseRun, _ text: String) async throws -> CodexJSON {
+    private func code(_ bridge: ComputerUseBridge, run: ComputerUseRun, _ text: String) async throws -> JSONValue {
         try await bridge.execute("js", arguments: .object(["code": .string(text), "timeout_ms": .integer(8000)]),
                                  context: .init(runID: run.id, threadID: "p5-signed-g2", turnID: "isolated-acceptance"))
     }
-    private func visibleText(_ result: CodexJSON) -> String {
+    private func visibleText(_ result: JSONValue) -> String {
         result.array.compactMap { $0["text"].string }.joined(separator: "\n")
     }
     private func fixtureCommand(_ directory: URL, action: String, extra: [String: Any] = [:]) async throws -> Fixture {

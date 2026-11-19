@@ -1,0 +1,758 @@
+{
+  "route": "oko-signin",
+  "transport": "one WebSocket, IPv4",
+  "prompt": "Hi!",
+  "token_valid_for_minutes": 13,
+  "configs": {
+    "sol medium": {
+      "model": "gpt-6-sol",
+      "effort": "medium",
+      "service_tier": null
+    },
+    "sol none": {
+      "model": "gpt-6-sol",
+      "effort": "none",
+      "service_tier": null
+    },
+    "luna none": {
+      "model": "gpt-6-luna",
+      "effort": "none",
+      "service_tier": null
+    },
+    "6.1-sol low": {
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "service_tier": null
+    },
+    "6.1-sol low ultrafast": {
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "service_tier": "ultrafast"
+    }
+  },
+  "floor": [
+    {
+      "created_ms": 501.9,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_count": 0,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.xapi_validation_time_s": 0.001839343,
+        "timing_metrics.num_engine_calls": 0,
+        "timing_metrics.engine_total_prompt_tokens_total": 144,
+        "timing_metrics.num_sampled_tokens_total": 0,
+        "timing_metrics.critical_path.num_engine_calls": 0,
+        "timing_metrics.server_timing_total_ms": 112.649
+      },
+      "completion_ms": 502.1,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "auto",
+      "effort_returned": "medium",
+      "input_tokens": 2,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "created_ms": 319.1,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_count": 0,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.xapi_validation_time_s": 0.002360581,
+        "timing_metrics.num_engine_calls": 0,
+        "timing_metrics.engine_total_prompt_tokens_total": 144,
+        "timing_metrics.num_sampled_tokens_total": 0,
+        "timing_metrics.critical_path.num_engine_calls": 0,
+        "timing_metrics.server_timing_total_ms": 64.382
+      },
+      "completion_ms": 324.3,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "auto",
+      "effort_returned": "medium",
+      "input_tokens": 2,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    {
+      "created_ms": 227.1,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_count": 0,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.xapi_validation_time_s": 0.001042192,
+        "timing_metrics.num_engine_calls": 0,
+        "timing_metrics.engine_total_prompt_tokens_total": 144,
+        "timing_metrics.num_sampled_tokens_total": 0,
+        "timing_metrics.critical_path.num_engine_calls": 0,
+        "timing_metrics.server_timing_total_ms": 45.168
+      },
+      "completion_ms": 227.3,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "auto",
+      "effort_returned": "medium",
+      "input_tokens": 2,
+      "output_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  ],
+  "turns": [
+    {
+      "config": "sol medium",
+      "round": 1,
+      "created_ms": 707.7,
+      "first_text_ms": 1737.1,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 4.9473761666666665,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 726.974939,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.723674082,
+        "timing_metrics.xapi_validation_time_s": 0.001388233,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1545.29
+      },
+      "completion_ms": 1865.1,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "medium",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol none",
+      "round": 1,
+      "created_ms": 648.2,
+      "first_text_ms": 1456.5,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 14.084345833333332,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 284.31758,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.879378486,
+        "timing_metrics.xapi_validation_time_s": 0.00189075,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1255.703
+      },
+      "completion_ms": 1651.3,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "luna none",
+      "round": 1,
+      "created_ms": 638.6,
+      "first_text_ms": 1237.2,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 16.851716874999997,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 410.490691,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.539314372,
+        "timing_metrics.xapi_validation_time_s": 0.001265067,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1029.112
+      },
+      "completion_ms": 1460.6,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-luna",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low",
+      "round": 1,
+      "created_ms": 748.1,
+      "first_text_ms": 2538.0,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 0.1265405,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 410.586655,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.630419267,
+        "timing_metrics.xapi_validation_time_s": 0.001205372,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 2190.603
+      },
+      "completion_ms": 2610.4,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low ultrafast",
+      "round": 1,
+      "created_ms": 611.6,
+      "first_text_ms": 1798.8,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 0.196540875,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 290.929364,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.003009577,
+        "timing_metrics.xapi_validation_time_s": 0.001228625,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1437.318
+      },
+      "completion_ms": 1799.0,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol none",
+      "round": 2,
+      "created_ms": 572.2,
+      "first_text_ms": 1422.4,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 4.710308166666667,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 329.848295,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.691241216,
+        "timing_metrics.xapi_validation_time_s": 0.00121754,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1116.87
+      },
+      "completion_ms": 1482.0,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "luna none",
+      "round": 2,
+      "created_ms": 409.2,
+      "first_text_ms": 2027.8,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 17.215241833333334,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 241.840349,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.548383212,
+        "timing_metrics.xapi_validation_time_s": 0.001505771,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1884.531
+      },
+      "completion_ms": 2126.3,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-luna",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low",
+      "round": 2,
+      "created_ms": 750.7,
+      "first_text_ms": 1812.5,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 0.09663516666666666,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 252.123286,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.967689384,
+        "timing_metrics.xapi_validation_time_s": 0.001468483,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1368.902
+      },
+      "completion_ms": 1873.0,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low ultrafast",
+      "round": 2,
+      "created_ms": 451.2,
+      "first_text_ms": 1709.1,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 6.8301115,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 260.54281499999996,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.222220048,
+        "timing_metrics.xapi_validation_time_s": 0.001579659,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1598.869
+      },
+      "completion_ms": 1787.7,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol medium",
+      "round": 2,
+      "created_ms": 524.0,
+      "first_text_ms": 1335.1,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 4.979642666666667,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 276.838418,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.721759717,
+        "timing_metrics.xapi_validation_time_s": 0.001630348,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1099.627
+      },
+      "completion_ms": 1397.0,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "medium",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "luna none",
+      "round": 3,
+      "created_ms": 605.9,
+      "first_text_ms": 1064.6,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 17.141597166666667,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 303.207209,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.560672269,
+        "timing_metrics.xapi_validation_time_s": 0.001280898,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1005.81
+      },
+      "completion_ms": 1264.9,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-luna",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low",
+      "round": 3,
+      "created_ms": 456.7,
+      "first_text_ms": 2037.3,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 0.147576375,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 269.319964,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.3609346869999999,
+        "timing_metrics.xapi_validation_time_s": 0.001227325,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1777.732
+      },
+      "completion_ms": 2039.7,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low ultrafast",
+      "round": 3,
+      "created_ms": 776.7,
+      "first_text_ms": 1965.9,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 0.21477274999999998,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 324.8006,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.089215931,
+        "timing_metrics.xapi_validation_time_s": 0.00146279,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1620.126
+      },
+      "completion_ms": 2125.3,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol medium",
+      "round": 3,
+      "created_ms": 602.2,
+      "first_text_ms": 1216.0,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 13.965172,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 329.248359,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.633263397,
+        "timing_metrics.xapi_validation_time_s": 0.001445705,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1059.521
+      },
+      "completion_ms": 1284.0,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "medium",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol none",
+      "round": 3,
+      "created_ms": 452.2,
+      "first_text_ms": 1179.2,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 4.9812865,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 254.166878,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.65947274,
+        "timing_metrics.xapi_validation_time_s": 0.001547291,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1012.96
+      },
+      "completion_ms": 1245.2,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low",
+      "round": 4,
+      "created_ms": 761.8,
+      "first_text_ms": 1926.9,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 0.11064587499999999,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 299.468211,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.000969816,
+        "timing_metrics.xapi_validation_time_s": 0.001580291,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1438.283
+      },
+      "completion_ms": 1941.7,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "6.1-sol low ultrafast",
+      "round": 4,
+      "created_ms": 432.8,
+      "first_text_ms": 1647.8,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 6.550982375,
+        "timing_metrics.websocket_output_text_delta_count": 9,
+        "timing_metrics.pre_inference_ms": 295.38545999999997,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 1.119643957,
+        "timing_metrics.xapi_validation_time_s": 0.001324671,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 13,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1541.276
+      },
+      "completion_ms": 1737.3,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6.1-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "low",
+      "input_tokens": 8,
+      "output_tokens": 13,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol medium",
+      "round": 4,
+      "created_ms": 880.9,
+      "first_text_ms": 1421.1,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 4.827399000000001,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 242.790214,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.691496413,
+        "timing_metrics.xapi_validation_time_s": 0.001157749,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 1025.184
+      },
+      "completion_ms": 1527.5,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "medium",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "sol none",
+      "round": 4,
+      "created_ms": 442.9,
+      "first_text_ms": 1131.6,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 4.980903333333333,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 280.338138,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.606536878,
+        "timing_metrics.xapi_validation_time_s": 0.001707188,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 996.004
+      },
+      "completion_ms": 1244.2,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-sol",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    },
+    {
+      "config": "luna none",
+      "round": 4,
+      "created_ms": 518.6,
+      "first_text_ms": 948.3,
+      "server_timing": {
+        "timing_metrics.responsesapi_chat_runner_streaming_token_batch_size": 0,
+        "timing_metrics.websocket_output_text_delta_tbt_ms": 17.299359833333334,
+        "timing_metrics.websocket_output_text_delta_count": 7,
+        "timing_metrics.pre_inference_ms": 246.57510299999998,
+        "timing_metrics.client_tool_pause_total_ms": 0.0,
+        "timing_metrics.total_turn_time_s": 0.450114501,
+        "timing_metrics.xapi_validation_time_s": 0.001546057,
+        "timing_metrics.num_engine_calls": 1,
+        "timing_metrics.engine_total_prompt_tokens_total": 150,
+        "timing_metrics.num_sampled_tokens_total": 11,
+        "timing_metrics.critical_path.num_engine_calls": 1,
+        "timing_metrics.server_timing_total_ms": 787.286
+      },
+      "completion_ms": 1096.9,
+      "terminal_event": "response.completed",
+      "model_returned": "gpt-6-luna",
+      "service_tier_returned": "default",
+      "effort_returned": "none",
+      "input_tokens": 8,
+      "output_tokens": 11,
+      "reasoning_tokens": 0
+    }
+  ],
+  "open_ms": [
+    1905.9
+  ],
+  "summary": {
+    "floor_ms": {
+      "median": 324,
+      "min": 227,
+      "max": 502
+    },
+    "sol medium": {
+      "first_text_ms": {
+        "median": 1378,
+        "min": 1216,
+        "max": 1737
+      },
+      "created_ms": {
+        "median": 655,
+        "min": 524,
+        "max": 881
+      },
+      "pre_inference_ms": null,
+      "tiers_returned": [
+        "default"
+      ],
+      "errors": []
+    },
+    "sol none": {
+      "first_text_ms": {
+        "median": 1301,
+        "min": 1132,
+        "max": 1456
+      },
+      "created_ms": {
+        "median": 512,
+        "min": 443,
+        "max": 648
+      },
+      "pre_inference_ms": null,
+      "tiers_returned": [
+        "default"
+      ],
+      "errors": []
+    },
+    "luna none": {
+      "first_text_ms": {
+        "median": 1151,
+        "min": 948,
+        "max": 2028
+      },
+      "created_ms": {
+        "median": 562,
+        "min": 409,
+        "max": 639
+      },
+      "pre_inference_ms": null,
+      "tiers_returned": [
+        "default"
+      ],
+      "errors": []
+    },
+    "6.1-sol low": {
+      "first_text_ms": {
+        "median": 1982,
+        "min": 1812,
+        "max": 2538
+      },
+      "created_ms": {
+        "median": 749,
+        "min": 457,
+        "max": 762
+      },
+      "pre_inference_ms": null,
+      "tiers_returned": [
+        "default"
+      ],
+      "errors": []
+    },
+    "6.1-sol low ultrafast": {
+      "first_text_ms": {
+        "median": 1754,
+        "min": 1648,
+        "max": 1966
+      },
+      "created_ms": {
+        "median": 531,
+        "min": 433,
+        "max": 777
+      },
+      "pre_inference_ms": null,
+      "tiers_returned": [
+        "default"
+      ],
+      "errors": []
+    }
+  }
+}

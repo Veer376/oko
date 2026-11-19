@@ -60,6 +60,12 @@ After the browser sign-in completes, confirm the selected account and model in A
 1. Hold **⌘ Option**, ask “What color is a clear daytime sky?”, and release. Listen for the answer and check it against the panel.
 2. Ask for a long list. After speech begins, press **Control Option**. Playback should stop, and late text should not restart it.
 3. Ask another short question. It should receive a fresh spoken answer. Quit and reopen Oko normally to return to Codex and its previous chat.
+4. Persistent connection: open the turns above in the Diagnostics Viewer → Agent Observability → recorded model requests.
+   - Each completed socket request shows the socket route in its `harnessModelCall` record.
+   - The first question after a quiet period may open the socket. Its `waitMS` is the part of opening that speech did not cover.
+   - A follow-up within 10 minutes should show `reused: true`.
+   - An `http` row names its fallback reason. For a dropped socket it also gives the network error code.
+   - Wait more than 2 minutes, then ask again. The talk key should replace a dead socket while you speak, so that turn still shows `transport: socket`.
 
 Step 2's signed OpenAI voice/Stop acceptance remains pending until that check passes. Do not treat a fixture or local-model response as evidence that this requirement is satisfied.
 

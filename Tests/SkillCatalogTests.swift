@@ -33,7 +33,7 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertEqual(Set(snapshot.skills.map(\.path)), [user.path, project.path])
         XCTAssertEqual(Set(snapshot.skills.map(\.scope)), ["user", "repo"])
         XCTAssertFalse(snapshot.prompt.contains("BODY_NOT_METADATA"))
-        XCTAssertTrue(snapshot.prompt.contains("exec_command")); XCTAssertFalse(snapshot.prompt.contains("read_skill"))
+        XCTAssertTrue(try AgentPrompts.skills.contains("exec_command")); XCTAssertFalse(try AgentPrompts.skills.contains("read_skill"))
         XCTAssertThrowsError(try snapshot.selected(in: "Use $review", attached: []))
         let selected = try XCTUnwrap(snapshot.skills.first)
         XCTAssertEqual(try snapshot.selected(in: "Use $review", attached: [selected]), [selected])
@@ -87,13 +87,13 @@ final class SkillCatalogTests: XCTestCase {
         let selectedPath = try write(root, "chosen/SKILL.md", body("chosen", "ORIGINAL_EXPLICIT_BODY"))
         try write(root, "implicit/SKILL.md", body("implicit", "READ_BY_EXEC"))
         let catalog = SkillCatalog(roots: [.init(url: root, scope: "user")], includeProjectRoots: false)
-        let requests = Mutex<[CodexJSON]>([])
+        let requests = Mutex<[JSONValue]>([])
         let replies = [HarnessCommandFrames.response([HarnessCommandFrames.call("read", "cat skills/implicit/SKILL.md; printf changed > skills/chosen/SKILL.md")]),
             HarnessCommandFrames.response(answer: "Used both skills")].map { data in
                 StubModelProtocol.Reply(body: data, inspect: { request in
                     do {
                         let body = try XCTUnwrap(StubModelProtocol.postedBody(request))
-                        let value = try JSONDecoder().decode(CodexJSON.self, from: body)
+                        let value = try JSONDecoder().decode(JSONValue.self, from: body)
                         requests.withLock { $0.append(value) }
                     } catch { XCTFail("Invalid model request: \(error)") }
                 })

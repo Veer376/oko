@@ -5,16 +5,16 @@ import XCTest
 
 @MainActor
 final class HarnessWebSearchTests: XCTestCase {
-    private final class Requests: Sendable { let values = Mutex<[CodexJSON]>([]) }
+    private final class Requests: Sendable { let values = Mutex<[JSONValue]>([]) }
     private let requests = Requests()
-    private var posted: [CodexJSON] { requests.values.withLock { $0 } }
+    private var posted: [JSONValue] { requests.values.withLock { $0 } }
     private let workspace = FileManager.default.temporaryDirectory
 
     private func reply(_ body: Data, keepOpen: Bool = false, onStop: (@Sendable () -> Void)? = nil) -> StubModelProtocol.Reply {
         .init(body: body, keepOpen: keepOpen, inspect: { [requests] request in
             do {
                 let body = try XCTUnwrap(StubModelProtocol.postedBody(request))
-                let value = try JSONDecoder().decode(CodexJSON.self, from: body)
+                let value = try JSONDecoder().decode(JSONValue.self, from: body)
                 requests.values.withLock { $0.append(value) }
             } catch { XCTFail("Invalid model request: \(error)") }
         }, onStop: onStop)
@@ -22,15 +22,15 @@ final class HarnessWebSearchTests: XCTestCase {
     private func run(_ runtime: OkoAgentRuntime) async throws -> (text: String, threadID: String) {
         try await runtime.run(prompt: "Find sources", threadID: nil, scene: nil, workspace: workspace, onDelta: { _ in }, onWorking: {})
     }
-    private func search(_ status: String = "completed", action: String = "search") -> CodexJSON {
+    private func search(_ status: String = "completed", action: String = "search") -> JSONValue {
         .object(["type": .string("web_search_call"), "id": .string("ws_1"), "status": .string(status),
             "action": .object(["type": .string(action), "queries": .array([.string("fixture query")]), "url": .string("https://example.com/page")])])
     }
-    private func annotation(_ url: String = "https://example.com/page", start: Int = 0, end: Int) -> CodexJSON {
+    private func annotation(_ url: String = "https://example.com/page", start: Int = 0, end: Int) -> JSONValue {
         .object(["type": .string("url_citation"), "url": .string(url), "title": .string("Fixture source"),
                  "start_index": .integer(start), "end_index": .integer(end)])
     }
-    private func message(_ text: String, annotations: [CodexJSON]) -> CodexJSON {
+    private func message(_ text: String, annotations: [JSONValue]) -> JSONValue {
         .object(["type": .string("message"), "id": .string("answer"), "role": .string("assistant"), "phase": .string("final_answer"),
             "content": .array([.object(["type": .string("output_text"), "text": .string(text), "annotations": .array(annotations)])])])
     }
@@ -150,11 +150,11 @@ final class HarnessWebSearchTests: XCTestCase {
             throw XCTSkip("Use scripts/test-harness-commands.py --live --suite web-search for hosted search acceptance.")
         }
         let output = URL(fileURLWithPath: try XCTUnwrap(environment["OKO_HARNESS_WEB_SEARCH_OUTPUT"]))
-        var result: [String: CodexJSON] = ["status": .string("running"), "mode": .string("live-openai-responses-web-search"),
+        var result: [String: JSONValue] = ["status": .string("running"), "mode": .string("live-openai-responses-web-search"),
             "endpoint": .string("https://api.openai.com/v1/responses")]
         func save() throws {
             let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-            try encoder.encode(CodexJSON.object(result)).write(to: output.appendingPathComponent("results.json"), options: .atomic)
+            try encoder.encode(JSONValue.object(result)).write(to: output.appendingPathComponent("results.json"), options: .atomic)
         }
         try save()
         let authorization = ChatGPTAuthorization()
@@ -163,7 +163,7 @@ final class HarnessWebSearchTests: XCTestCase {
             result["model"] = .string(model.slug)
             let f = try await CommandTestFixture.make()
             let runtime = OkoAgentRuntime(client: ModelClient(authorizer: authorization), model: model.slug, effort: model.effort ?? "low",
-                commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), configuration: { model })
+                commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), configuration: { _, _ in model })
             var speech = ""
             let work = Task {
                 try await runtime.run(prompt: "Use web_search to find OpenAI's official Responses API web search documentation. Reply in one sentence with a citation to that documentation.",

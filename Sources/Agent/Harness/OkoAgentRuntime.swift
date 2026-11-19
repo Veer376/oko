@@ -19,10 +19,11 @@ final class OkoAgentRuntime: CodexRunning {
     private var cleanupFailure: String?
     private(set) var model: String
     private var effort: String?
-    private let configuration: (@Sendable () async throws -> ChatGPTModelSelection)?
+    private let configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)?
+    private let modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])?
     private var conversationID = UUID()
     private var thread: String { "oko-" + conversationID.uuidString.lowercased() }
-    private var transcript: [CodexJSON] = []
+    private var transcript: [JSONValue] = []
     private var timeline: [CodexTimelineItem] = []
     private var active: Task<String, Error>?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
@@ -31,11 +32,12 @@ final class OkoAgentRuntime: CodexRunning {
 
     init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
          skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
-         configuration: (@Sendable () async throws -> ChatGPTModelSelection)? = nil) {
+         configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
+         modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])? = nil) {
         self.client = client; self.model = model; self.effort = effort
         self.commands = commands; self.skills = skills
         self.permissionStore = permissionStore; self.diagnostics = diagnostics
-        self.configuration = configuration
+        self.configuration = configuration; self.modelCatalog = modelCatalog
     }
 
     func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
@@ -50,7 +52,14 @@ final class OkoAgentRuntime: CodexRunning {
         return snapshot.skills
     }
     func listModels(refresh: Bool) async throws -> [CodexModel] {
-        throw CodexAgentError.localRequestFailed("The development harness uses its launch model; model selection is unavailable.")
+        guard let modelCatalog else { throw CodexAgentError.localRequestFailed("OpenAI model discovery is not configured.") }
+        do { return try await modelCatalog(refresh) }
+        catch { throw Self.present(error) }
+    }
+    @discardableResult func selectModel(_ model: String, effort: CodexReasoningEffort) -> Bool {
+        guard active == nil else { return false }
+        self.model = model; self.effort = effort.rawValue
+        return true
     }
 
     func prepare(conversation: CodexConversation) async throws -> String? {
@@ -60,6 +69,8 @@ final class OkoAgentRuntime: CodexRunning {
             conversationID = conversation.id; transcript = []; timeline = []; callIDs = []; state = .idle
         }
         guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
+        // Preparation runs as the talk key goes down or the panel opens; the model connection opens alongside.
+        client.prepareConnection()
         return conversation.threadID
     }
 
@@ -73,25 +84,25 @@ final class OkoAgentRuntime: CodexRunning {
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: [], skills: [],
-                      workspace: workspace, instructions: .init(), onDelta: onDelta, onWorking: onWorking)
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: [],
-                      workspace: workspace, instructions: .init(), onDelta: onDelta, onWorking: onWorking)
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill],
              workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills,
-                      workspace: workspace, instructions: .init(), onDelta: onDelta, onWorking: onWorking)
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
 
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-             attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, instructions: ResponseStyleContext,
+             attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try Task.checkCancellation()
@@ -103,30 +114,43 @@ final class OkoAgentRuntime: CodexRunning {
             throw CodexAgentError.localRequestFailed("Enter a question or attach an image.")
         }
         let turn = UUID().uuidString, selected = thread
-        let owner = ResourcePermissionContext(conversationID: conversationID, runID: diagnosticContext?.runID ?? UUID(),
+        var context = self.diagnosticContext ?? diagnostics?.context(conversation: conversationID)
+        let runID = context?.runID ?? UUID()
+        context?.runID = runID
+        let diagnosticContext = context
+        let owner = ResourcePermissionContext(conversationID: conversationID, runID: runID,
             threadID: selected, turnID: turn, connectionID: UUID())
         let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
-        let work = Task { [content, observedThread, activity] in
+        let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
+            diagnostics?.observe("harnessModelConnection", subsystem: .codex, context: diagnosticContext,
+                              details: .init(modelConnection: connection))
+        }
+        let work = Task { [content, observedThread, activity, diagnostics, diagnosticContext] in
             let runner = CommandRunner()
             defer { active = nil; state = .finished }
             var started = false
+            var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
             do {
                 if let configuration {
-                    let selected = try await configuration()
+                    let selected = try await configuration(model, effort)
                     try Task.checkCancellation()
                     model = selected.slug; effort = selected.effort
                 }
+                meter.configured(model: model, effort: effort)
+                meter.evidence.lastStage = .input
                 let catalog = try await self.skills.snapshot(workspace: workspace)
                 let selectedSkills = try catalog.selected(in: prompt, attached: skills)
                 let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
-                    style: instructions, skillInstructions: catalog.instructions(for: selectedSkills))
+                    skillInstructions: catalog.instructions(for: selectedSkills))
+                meter.prepared(input, skills: selectedSkills.count)
+                meter.evidence.lastStage = .workspace
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                let instructionText = AgentInstructions.harnessCommands(workspace: commands.workspace) + "\n\n" + catalog.prompt
+                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: AgentPrompts.hostActions) + "\n\n" + catalog.prompt
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0
-                let user = CodexJSON.object(["type": .string("userMessage"), "id": .string("user"),
+                let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
                     "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
                 @MainActor func saveUser() {
                     guard !userSaved else { return }
@@ -140,10 +164,13 @@ final class OkoAgentRuntime: CodexRunning {
                     try Task.checkCancellation()
                     guard thread == selected else { throw CodexAgentError.interrupted }
                     state = .streaming
+                    meter.evidence.lastStage = .request
                     let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
                     try Task.checkCancellation()
-                    let stream = client.stream(body: body)
+                    let stamp = meter.begin(history: pending, body: body)
+                    meter.evidence.lastStage = .model
+                    let stream = client.stream(body: body, onConnection: { stamp.record($0); traceConnection($0) })
                     var complete = false
                     defer { if !complete { stream.cancel() } }
                     if !started {
@@ -159,6 +186,7 @@ final class OkoAgentRuntime: CodexRunning {
                     for try await event in stream {
                         try Task.checkCancellation()
                         guard thread == selected else { throw CodexAgentError.interrupted }
+                        meter.observe(event)
                         if case .finished = event {
                             try output.validateCompletion(previousCalls: callIDs)
                             complete = true
@@ -168,21 +196,32 @@ final class OkoAgentRuntime: CodexRunning {
                             try Task.checkCancellation()
                             content?(update)
                             if case .activity(let name) = update { activity?(name == "webSearch" ? "Searching the web" : name) }
-                            if case .text(let delta) = update { try Task.checkCancellation(); onDelta(delta) }
+                            if case .text(let delta) = update { try Task.checkCancellation(); meter.answered(); onDelta(delta) }
                         }
                     }
                     guard complete else { throw ModelError.streamEndedEarly }
+                    meter.endCall(.completed)
                     if output.calls.isEmpty {
+                        meter.evidence.lastStage = .answer
                         let answer = try output.finalAnswer()
                         await runner.shutdown()
                         try Task.checkCancellation()
                         pending.append(contentsOf: output.raw)
                         transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
+                        meter.evidence.answer = .text
+                        if output.hasAnswerBlock {
+                            meter.evidence.answer = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .blocks : .textAndBlocks
+                        }
+                        if let diagnosticContext {
+                            diagnostics?.content(answer, kind: .agentFinal, context: diagnosticContext)
+                        }
                         content?(.turnEnded(id: turn, status: "completed"))
+                        meter.summarize(.completed)
                         return answer
                     }
                     // Accept the complete batch before execution. Every accepted call is closed,
                     // even if cancellation arrives during a command or a synchronous observer.
+                    meter.evidence.lastStage = .tools
                     pending.append(contentsOf: output.raw)
                     callIDs.formUnion(output.calls.map(\.id))
                     saveUser(); timeline.append(contentsOf: output.rows)
@@ -249,6 +288,7 @@ final class OkoAgentRuntime: CodexRunning {
             } catch {
                 await runner.shutdown()
                 let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
+                meter.summarize(stopped ? .cancelled : .failed, error: error)
                 if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
                 throw stopped ? CodexAgentError.interrupted : Self.present(error)
             }
@@ -259,7 +299,10 @@ final class OkoAgentRuntime: CodexRunning {
     }
 
     func stop() { active?.cancel() }
-    func shutdown() async { let work = active; work?.cancel(); _ = await work?.result }
+    func shutdown() async {
+        let work = active; work?.cancel(); _ = await work?.result
+        await client.closeConnection()
+    }
     func retirePermissions() async throws {
         await shutdown()
         if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }

@@ -59,7 +59,7 @@ actor ChatGPTAuthorization: ModelAuthorizing {
     private var refresh: (id: UUID, task: Task<Void, Error>)?
     private var loginFailure: ChatGPTAuthError?
     private var message: String?
-    private var catalog: (id: String, selection: ChatGPTModelSelection)?
+    private var catalog: (id: String, models: [CodexModel])?
     private var signingOut = false
     private var signOutTask: Task<Void, Error>?
     private var loginRevision = UUID()
@@ -271,20 +271,30 @@ actor ChatGPTAuthorization: ModelAuthorizing {
     private static let terminalRefreshCodes: Set<String> = ["invalid_grant", "invalid_refresh_token", "token_expired",
         "refresh_token_expired", "refresh_token_invalidated", "refresh_token_reused"]
 
-    func modelSelection() async throws -> ChatGPTModelSelection {
+    func models(refresh: Bool = false) async throws -> [CodexModel] {
         let grant = try await accessToken()
         let id = grant.clientID, epoch = grant.epoch
         guard generation == epoch, !signingOut, pending == nil else { throw CancellationError() }
-        if let catalog, catalog.id == id { return catalog.selection }
+        if !refresh, let catalog, catalog.id == id { return catalog.models }
         let response: ChatGPTOAuthHTTP.Models = try await http.json(URL(string: "https://api.openai.com/v1/models")!, bearer: grant.token)
-        let models = response.models.filter { $0.visibility == "list" && !$0.slug.isEmpty }
-        guard let model = models.first(where: { $0.slug == preferredModel }) ?? models.first else { throw ChatGPTAuthError.noModels }
-        let efforts = model.supported_reasoning_levels?.map(\.effort) ?? []
-        let effort = efforts.contains(preferredEffort) ? preferredEffort : model.default_reasoning_level.flatMap { efforts.contains($0) ? $0 : nil }
-        let selected = ChatGPTModelSelection(slug: model.slug, name: model.display_name, effort: effort)
+        var seen = Set<String>()
+        let models = try response.models.filter { $0.visibility == "list" && !$0.slug.isEmpty && seen.insert($0.slug).inserted }.map { model in
+            try CodexModel(id: model.slug, name: model.display_name,
+                defaultEffort: model.default_reasoning_level.map { .init(rawValue: $0) },
+                efforts: (model.supported_reasoning_levels ?? []).map { .init(rawValue: $0.effort) },
+                inputModalities: model.input_modalities ?? ["text", "image"])
+        }
         guard generation == epoch, pending == nil, active?.clientID == id else { throw CancellationError() }
-        catalog = (id, selected)
-        return selected
+        guard !models.isEmpty else { throw ChatGPTAuthError.noModels }
+        catalog = (id, models)
+        return models
+    }
+
+    func modelSelection(model: String? = nil, effort: String? = nil) async throws -> ChatGPTModelSelection {
+        let models = try await self.models()
+        guard let selected = models.first(where: { $0.id == (model ?? preferredModel) }) ?? models.first else { throw ChatGPTAuthError.noModels }
+        let level = selected.efforts.isEmpty ? nil : selected.preferredEffort(.init(rawValue: effort ?? preferredEffort)).rawValue
+        return .init(slug: selected.id, name: selected.name, effort: level)
     }
 
     /// Caller stops turns before entering here. Rotation finishes before revocation
@@ -384,6 +394,7 @@ private final class ChatGPTOAuthHTTP: NSObject, URLSessionTaskDelegate, Sendable
             let visibility: String
             let supported_reasoning_levels: [Effort]?
             let default_reasoning_level: String?
+            let input_modalities: [String]?
         }
         struct Effort: Decodable { let effort: String }
     }

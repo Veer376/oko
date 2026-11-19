@@ -9,8 +9,8 @@ struct ModelRequest: Encodable, Sendable, Equatable {
 
     var model: String
     var instructions: String
-    var input: [CodexJSON]
-    var tools: [CodexJSON]? = nil
+    var input: [JSONValue]
+    var tools: [JSONValue]? = nil
     var reasoning: Reasoning?
     var promptCacheKey: String? = nil
     var parallelToolCalls = false

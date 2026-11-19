@@ -26,7 +26,7 @@ enum ComputerUseFailure: Error, Equatable, LocalizedError {
 struct ComputerUseBlocker: Sendable, Equatable {
     let kind: String
     let pid: Int?
-    init?(_ value: CodexJSON) {
+    init?(_ value: JSONValue) {
         guard case .object(let fields) = value, let kind = fields["kind"]?.string,
               ["executing_request", "registered_connection", "desktop_owner", "bootstrap"].contains(kind) else { return nil }
         if let rawPID = fields["pid"] {
@@ -35,8 +35,8 @@ struct ComputerUseBlocker: Sendable, Equatable {
         } else { self.pid = nil }
         self.kind = kind
     }
-    var wireValue: CodexJSON {
-        var fields: [String: CodexJSON] = ["kind": .string(kind)]
+    var wireValue: JSONValue {
+        var fields: [String: JSONValue] = ["kind": .string(kind)]
         if let pid { fields["pid"] = .integer(pid) }
         return .object(fields)
     }
@@ -56,7 +56,7 @@ struct ComputerUseBlocker: Sendable, Equatable {
 struct ComputerUseIssue: Error, Sendable, Equatable, LocalizedError {
     let code: String, phase: String, delivery: String, cleanup: String, recovery: String, correlationID: String
     let blocker: ComputerUseBlocker?
-    init?(_ value: CodexJSON) {
+    init?(_ value: JSONValue) {
         guard let code = value["code"].string, code.range(of: "^[a-z_]{1,64}$", options: .regularExpression) != nil,
               let phase = value["phase"].string, ["bootstrap", "readiness", "authorization", "dispatch", "evaluation", "cleanup", "transport"].contains(phase),
               let delivery = value["delivery"].string, ["not_dispatched", "dispatched", "unknown"].contains(delivery),
@@ -69,8 +69,8 @@ struct ComputerUseIssue: Error, Sendable, Equatable, LocalizedError {
         } else { self.blocker = nil }
         self.code = code; self.phase = phase; self.delivery = delivery; self.cleanup = cleanup; self.recovery = recovery; self.correlationID = correlationID
     }
-    var wireValue: CodexJSON {
-        var fields: [String: CodexJSON] = ["code": .string(code), "phase": .string(phase), "delivery": .string(delivery), "cleanup": .string(cleanup), "recovery": .string(recovery), "correlationID": .string(correlationID)]
+    var wireValue: JSONValue {
+        var fields: [String: JSONValue] = ["code": .string(code), "phase": .string(phase), "delivery": .string(delivery), "cleanup": .string(cleanup), "recovery": .string(recovery), "correlationID": .string(correlationID)]
         if let blocker { fields["blocker"] = blocker.wireValue }
         return .object(fields)
     }
@@ -174,7 +174,7 @@ private final class ComputerUseWriter: @unchecked Sendable {
 /// capabilities, evaluated code or environment values in diagnostics.
 actor ComputerUseTransport {
     private struct Pending {
-        let continuation: CheckedContinuation<CodexJSON, Error>
+        let continuation: CheckedContinuation<JSONValue, Error>
         let deadline: Task<Void, Never>
         let trace: ComputerUseTrace?
         let operation: ComputerUseExecutionDiagnostic.Operation
@@ -284,11 +284,11 @@ actor ComputerUseTransport {
             throw error
         }
     }
-    func control(_ method: String, fields: [String: CodexJSON] = [:], trace: ComputerUseTrace? = nil) async throws -> CodexJSON {
+    func control(_ method: String, fields: [String: JSONValue] = [:], trace: ComputerUseTrace? = nil) async throws -> JSONValue {
         try await request(channel: .host, method: method, params: .object(fields), trace: trace)
     }
-    func call(_ name: String, arguments: CodexJSON, diagnosticEnvelope: CodexJSON? = nil, trace: ComputerUseTrace? = nil) async throws -> CodexJSON {
-        var params: [String: CodexJSON] = ["name": .string(name), "arguments": arguments]
+    func call(_ name: String, arguments: JSONValue, diagnosticEnvelope: JSONValue? = nil, trace: ComputerUseTrace? = nil) async throws -> JSONValue {
+        var params: [String: JSONValue] = ["name": .string(name), "arguments": arguments]
         if let diagnosticEnvelope { params["_meta"] = .object(["dev.macvoicecompanion/diagnostics": diagnosticEnvelope]) }
         // The agent may request up to 90 s of JavaScript evaluation, whereas
         // startup, host admission and cleanup have independent deadlines.
@@ -298,25 +298,25 @@ actor ComputerUseTransport {
         return try await request(channel: .mcp, method: "tools/call", params: .object(params),
                                  trace: trace, deadlineOverride: deadline)
     }
-    static func evaluationTransportTimeout(name: String, arguments: CodexJSON, base: Duration) -> Duration {
+    static func evaluationTransportTimeout(name: String, arguments: JSONValue, base: Duration) -> Duration {
         guard name == "js", case .integer(let milliseconds) = arguments["timeout_ms"],
               (1...90_000).contains(milliseconds) else { return base }
         let requested = Duration.milliseconds(milliseconds + 15_000)
         return requested > base ? requested : base
     }
     private func notify(_ method: String) async throws {
-        var data = try JSONEncoder().encode(CodexJSON.object(["jsonrpc": .string("2.0"), "method": .string(method)])); data.append(10)
+        var data = try JSONEncoder().encode(JSONValue.object(["jsonrpc": .string("2.0"), "method": .string(method)])); data.append(10)
         try await mcpWriter?.send(data)
     }
-    private func request(channel: ComputerUseChannel, method: String, params: CodexJSON,
-                         trace requestTrace: ComputerUseTrace? = nil, deadlineOverride: Duration? = nil) async throws -> CodexJSON {
+    private func request(channel: ComputerUseChannel, method: String, params: JSONValue,
+                         trace requestTrace: ComputerUseTrace? = nil, deadlineOverride: Duration? = nil) async throws -> JSONValue {
         try Task.checkCancellation()
         guard pid != nil, closing == nil, failure == nil else { throw failure ?? ComputerUseFailure.retired }
         let id = sequence + 1; sequence = id
-        var message: [String: CodexJSON] = ["id": .integer(id), "method": .string(method)]
+        var message: [String: JSONValue] = ["id": .integer(id), "method": .string(method)]
         if channel == .mcp { message["jsonrpc"] = .string("2.0"); message["params"] = params }
         else if case .object(let fields) = params { message.merge(fields) { first, _ in first } }
-        var data = try JSONEncoder().encode(CodexJSON.object(message)); data.append(10)
+        var data = try JSONEncoder().encode(JSONValue.object(message)); data.append(10)
         guard data.count <= 2 * 1024 * 1024 else { throw ComputerUseFailure.invalidResponse }
         let writer = channel == .mcp ? mcpWriter : hostWriter
         let frameData = data
@@ -352,7 +352,7 @@ actor ComputerUseTransport {
     private func receive(_ frame: ComputerUseFrame) async {
         guard failure == nil, closing == nil else { return }
         do {
-            let message = try JSONDecoder().decode(CodexJSON.self, from: frame.data)
+            let message = try JSONDecoder().decode(JSONValue.self, from: frame.data)
             if frame.channel == .host, message["event"].string == "startup_failed", !hostReady,
                let issue = ComputerUseIssue(message["error"]) {
                 await failed(issue); return

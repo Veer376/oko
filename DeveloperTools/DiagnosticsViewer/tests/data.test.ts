@@ -203,3 +203,48 @@ test('time to first model event is measured from acknowledgment, not total task 
   assert.equal(activity.phase, 'Agent completed');
   assert.equal(activity.lastEventAt, '2026-11-04T16:34:48Z');
 });
+
+test('harness metadata preserves failed, completed and partial runs without exposing content',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'oko-export-harness-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const run='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const other='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const command='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const rows=[
+    {event:'turnAcknowledged'},
+    {event:'harnessModelCall',details:{outcome:'completed',modelCall:{index:1,images:2,toolResults:0,
+      connection:{transport:'socket'},functionCalls:1,webSearches:0}}},
+    {event:'harnessCommandSpawned',context:{toolCallID:command}},
+    {event:'harnessCommandEnded',context:{toolCallID:command},details:{outcome:'failed',code:1}},
+    {event:'harnessModelCall',details:{outcome:'failed',modelCall:{index:2,images:2,toolResults:1,connection:{transport:'http',fallback:'coolingDown'}}}},
+    {event:'turnSummary',details:{outcome:'failed',code:-1009,codex:{model:'PRIVATE',effort:'low'},
+      turn:{failure:'httpConnectionFailed',input:{images:1},harness:{lastStage:'model',
+        images:[{source:'scene',width:2560,height:1600,detail:'auto',path:'PRIVATE'}]}}}},
+    {event:'harnessModelCall',context:{runID:other},details:{outcome:'completed',modelCall:{index:1}}},
+  ].map((row,i)=>({...row,context:{interactionID:fixed.interactionId,runID:run,...row.context},sequence:i,elapsedMilliseconds:i}));
+  await writeFile(join(root,'events-'+run+'-00001.jsonl'),rows.map(row=>JSON.stringify(row)).join('\n'));
+  const detail=await traceDetail('live-'+fixed.interactionId,{app:root,evidence:root,backend:root,timelineScript:'/none'});
+  assert.ok(detail);
+  assert.equal(detail.trace.toolCount,1);
+  assert.equal(detail.tools[0].verdict,'app_tool_failed');
+  assert.equal(detail.observability?.tools[0].outcome,'failed');
+  assert.equal(detail.harnessRuns?.length,2);
+  const first=detail.harnessRuns![0];
+  assert.equal(first.summary?.networkCode,-1009);
+  assert.equal(first.calls[1].toolResults,1);
+  assert.equal(first.calls[1].startMs,null);
+  assert.equal(first.summary?.images?.[0].width,2560);
+  assert.equal(detail.harnessRuns![1].summary,null);
+  assert.ok(!JSON.stringify(detail).includes('PRIVATE'));
+});
+
+test('a failed or cancelled harness turn keeps its terminal outcome after interaction cleanup', () => {
+  for (const [outcome, phase] of [['failed','Request failed'], ['cancelled','Stopped'], ['completed','Agent completed']]) {
+    const activity = liveActivity([
+      {event:'turnSummary', sequence:1, details:{outcome, turn:{harness:{lastStage:'model'}}}},
+      {event:'interactionCompleted', sequence:2},
+    ]);
+    assert.equal(activity.terminal,true);
+    assert.equal(activity.phase,phase);
+  }
+});

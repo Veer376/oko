@@ -1,0 +1,13 @@
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #dfe3e8;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; }
+.window { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; }
+.titlebar { height: 52px; flex: none; background: #f5f5f7; border-bottom: 1px solid #d2d2d7;
+  display: flex; align-items: center; padding: 0 18px; gap: 8px; }
+.light { width: 12px; height: 12px; border-radius: 50%; }
+.red { background: #ff5f57; } .yellow { background: #febc2e; } .green { background: #28c840; }
+.title { flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #3a3a3c; margin-right: 52px; }
+.body { flex: 1; position: relative; overflow: hidden; }
+table { border-collapse: collapse; font-size: 15px; }
+th, td { border: 1px solid #d2d2d7; padding: 9px 14px; text-align: left; }
+th { background: #f2f2f7; font-weight: 600; }
+.muted { color: #6e6e73; }

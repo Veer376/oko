@@ -22,13 +22,13 @@ enum ModelMessagePhase: Sendable, Equatable {
 }
 
 enum ModelOutputItem: Sendable, Equatable {
-    case message(text: String, raw: CodexJSON)
-    case reasoning(raw: CodexJSON)
-    case functionCall(callID: String, name: String, arguments: String, raw: CodexJSON)
-    case webSearch(ModelWebSearch, raw: CodexJSON)
-    case other(raw: CodexJSON)
+    case message(text: String, raw: JSONValue)
+    case reasoning(raw: JSONValue)
+    case functionCall(callID: String, name: String, arguments: String, raw: JSONValue)
+    case webSearch(ModelWebSearch, raw: JSONValue)
+    case other(raw: JSONValue)
 
-    var raw: CodexJSON {
+    var raw: JSONValue {
         switch self {
         case .message(_, let raw), .reasoning(let raw), .functionCall(_, _, _, let raw), .webSearch(_, let raw), .other(let raw): raw
         }
@@ -76,7 +76,7 @@ struct ModelStreamParser {
         return events
     }
 
-    mutating func append(_ byte: UInt8, record: ((CodexJSON) -> Void)? = nil) throws -> ModelEvent? {
+    mutating func append(_ byte: UInt8, record: ((JSONValue) -> Void)? = nil) throws -> ModelEvent? {
         guard !finished else { return nil }
         if skipLF {
             skipLF = false
@@ -111,17 +111,23 @@ struct ModelStreamParser {
         guard finished else { throw ModelError.streamEndedEarly }
     }
 
-    private mutating func dispatch(record: ((CodexJSON) -> Void)?) throws -> ModelEvent? {
+    private mutating func dispatch(record: ((JSONValue) -> Void)?) throws -> ModelEvent? {
         defer { payload.removeAll(keepingCapacity: true); eventName = nil; hasData = false }
         guard hasData, !payload.isEmpty, !payload.elementsEqual("[DONE]".utf8) else { return nil }
-        let frame: CodexJSON
-        do { frame = try decoder.decode(CodexJSON.self, from: payload) }
+        let frame: JSONValue
+        do { frame = try decoder.decode(JSONValue.self, from: payload) }
         catch {
             if let eventName, !Self.knownEvents.contains(eventName), eventName != "message" { return nil }
             throw ModelError.malformedEvent
         }
+        return try event(frame, name: eventName, record: record)
+    }
+
+    /// Interprets one decoded event. SSE frames and socket messages share this.
+    mutating func event(_ frame: JSONValue, name: String? = nil, record: ((JSONValue) -> Void)? = nil) throws -> ModelEvent? {
+        guard !finished else { return nil }
         record?(frame)
-        let kind = frame["type"].string ?? eventName ?? ""
+        let kind = frame["type"].string ?? name ?? ""
         let response = frame["response"]
         switch kind {
         case "response.created":
@@ -183,7 +189,7 @@ struct ModelStreamParser {
                                                     "response.completed", "response.failed", "response.incomplete", "error"]
 }
 
-extension CodexJSON {
+extension JSONValue {
     var modelInteger: Int? {
         if case .integer(let value) = self { return value }
         return nil

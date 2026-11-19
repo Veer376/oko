@@ -35,7 +35,7 @@ final class InteractionRequestStore: ObservableObject {
     private(set) var receipt: InteractionReceipt?
     var onChange: (() -> Void)?
     var isCurrent: ((ResourcePermissionContext) -> Bool)?
-    private var waiters: [UUID: CheckedContinuation<CodexJSON, Never>] = [:]
+    private var waiters: [UUID: CheckedContinuation<JSONValue, Never>] = [:]
     var latest: InteractionPrompt? { pending.last }
     var hasBlocking: Bool { pending.contains { $0.blocking } }
 
@@ -51,7 +51,7 @@ final class InteractionRequestStore: ObservableObject {
         if pending != old { onChange?() }
     }
 
-    nonisolated static func questions(_ params: CodexJSON) throws -> [InteractionQuestion] {
+    nonisolated static func questions(_ params: JSONValue) throws -> [InteractionQuestion] {
         guard case .array(let values) = params["questions"], !values.isEmpty else { throw CodexAgentError.invalidResponse }
         var ids = Set<String>()
         return try values.map { value in
@@ -68,8 +68,8 @@ final class InteractionRequestStore: ObservableObject {
         }
     }
 
-    func request(_ params: CodexJSON, context: ResourcePermissionContext) async -> CodexJSON {
-        let empty = CodexJSON.object(["answers": .object([:])])
+    func request(_ params: JSONValue, context: ResourcePermissionContext) async -> JSONValue {
+        let empty = JSONValue.object(["answers": .object([:])])
         guard !Task.isCancelled, isCurrent?(context) != false,
               let questions = try? Self.questions(params),
               params["questions"].array.count <= 3,
@@ -101,7 +101,7 @@ final class InteractionRequestStore: ObservableObject {
     func submit(_ id: UUID) {
         guard latest?.id == id, let prompt = pending.first(where: { $0.id == id }),
               waiters[id] != nil, canSubmit(prompt) else { return }
-        let answers = prompt.answers.mapValues { CodexJSON.object(["answers": .array([.string($0)])]) }
+        let answers = prompt.answers.mapValues { JSONValue.object(["answers": .array([.string($0)])]) }
         finish(id, response: .object(["answers": .object(answers)]), receipt: "Answer submitted")
     }
     func skipDisplayed(_ id: UUID) {
@@ -119,7 +119,7 @@ final class InteractionRequestStore: ObservableObject {
         guard pending.isEmpty, let receipt, isCurrent?(receipt.context) != false else { return nil }
         return receipt
     }
-    func finish(_ id: UUID, response: CodexJSON = .object(["answers": .object([:])]), receipt: String? = nil) {
+    func finish(_ id: UUID, response: JSONValue = .object(["answers": .object([:])]), receipt: String? = nil) {
         if let receipt { recordReceipt(id, title: receipt) }
         pending.removeAll { $0.id == id }
         waiters.removeValue(forKey: id)?.resume(returning: response)

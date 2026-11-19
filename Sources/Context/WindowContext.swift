@@ -138,9 +138,9 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
     /// Historical evidence remains decodable, but the model sees only the compact
     /// screen contract. Acquisition diagnostics remain local to diagnostics.json.
     var evidence: WindowContextEvidence { .init(self) }
-    var json: CodexJSON {
+    var json: JSONValue {
         guard let data = try? JSONEncoder().encode(ScreenContextModel(self)),
-              let value = try? JSONDecoder().decode(CodexJSON.self, from: data) else { return .null }
+              let value = try? JSONDecoder().decode(JSONValue.self, from: data) else { return .null }
         return value
     }
     var prettyJSON: String {

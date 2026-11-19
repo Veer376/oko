@@ -1,0 +1,45 @@
+{
+  "id": "C3",
+  "kind": "conversation",
+  "title": "Files and follow-ups",
+  "turns": [
+    {
+      "say": "List the files in the benchmark-files folder.",
+      "screen": "plain-window",
+      "check": {
+        "any": [
+          "backup.sh",
+          "sales-2026.csv"
+        ],
+        "tools": "command"
+      }
+    },
+    {
+      "say": "Which one changed most recently?",
+      "screen": "plain-window",
+      "check": {
+        "all": [
+          "meeting-notes"
+        ]
+      }
+    },
+    {
+      "say": "What's in it?",
+      "screen": "plain-window",
+      "check": {
+        "all": [
+          "Lisbon"
+        ]
+      }
+    },
+    {
+      "say": "Sum it up in one sentence.",
+      "screen": "plain-window",
+      "check": {
+        "all": [
+          "Lisbon"
+        ]
+      }
+    }
+  ]
+}

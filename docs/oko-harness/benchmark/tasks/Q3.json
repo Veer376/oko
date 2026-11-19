@@ -1,0 +1,17 @@
+{
+  "id": "Q3",
+  "kind": "question",
+  "title": "Read a table on screen",
+  "turns": [
+    {
+      "say": "Which unpaid invoice is the most overdue?",
+      "screen": "invoices",
+      "check": {
+        "all": [
+          "1042"
+        ],
+        "tools": "none"
+      }
+    }
+  ]
+}

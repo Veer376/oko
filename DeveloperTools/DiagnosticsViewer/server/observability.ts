@@ -1,3 +1,4 @@
+import { toolBoundary } from './tool-events.ts';
 import type { InteractionObservability } from '../src/types.ts';
 
 type Row = Record<string, unknown>;
@@ -61,9 +62,10 @@ export function observeInteraction(source: readonly unknown[]): InteractionObser
   const intervals: [number,number][] = [];
   let incompleteIntervals = false;
   const tools: InteractionObservability['tools'] = [...grouped].map(([id, events]) => {
-    const opening = events.find(row => ['toolReceived', 'toolAdmitted', 'computerUseToolStarted'].includes(str(row.event) || ''));
-    const closing = [...events].reverse().find(row => ['toolCompleted', 'toolFailed', 'computerUseToolCompleted', 'computerUseToolFailed'].includes(str(row.event) || ''));
-    let start = clockTime(opening);
+    const state = (row: Row) => toolBoundary(row.event, obj(row.details).outcome);
+    const opening = events.find(row => state(row) === 'started');
+    const closing = [...events].reverse().find(row => state(row) !== undefined && state(row) !== 'started');
+    const start = clockTime(opening);
     const end = clockTime(closing);
     const measured = obj(closing?.details).durationMS;
     const monotonicMs = typeof measured === 'number' && Number.isFinite(measured) && measured >= 0 && measured < 24 * 60 * 60_000
@@ -75,7 +77,8 @@ export function observeInteraction(source: readonly unknown[]): InteractionObser
       const lo = Math.max(ack,start), hi = Math.min(terminal,end);
       if (hi >= lo) intervals.push([lo,hi]);
     } else if (opening || closing) incompleteIntervals = true;
-    const outcome = !closing ? 'pending' : ['toolFailed','computerUseToolFailed'].includes(str(closing.event) || '') ? 'failed' : 'completed';
+    const final = closing && state(closing);
+    const outcome = !final || final === 'started' ? 'pending' : final;
     return { id, startedAt: timestamp(opening) !== null ? utc(timestamp(opening)) : null,
       endedAt: timestamp(closing) !== null ? utc(timestamp(closing)) : null,
       durationMs: elapsed, executionMs: monotonicMs, outcome };

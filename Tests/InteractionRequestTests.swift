@@ -4,7 +4,7 @@ import XCTest
 @MainActor
 final class InteractionRequestTests: XCTestCase {
     private let context = ResourcePermissionContext(conversationID: UUID(), runID: UUID(), threadID: "thread", turnID: "turn", connectionID: UUID())
-    private func params(blocking: Bool = true) -> CodexJSON {
+    private func params(blocking: Bool = true) -> JSONValue {
         .object(["isBlocking": .bool(blocking), "questions": .array([
             .object(["id": .string("choice"), "question": .string("Which destination?"), "isOther": .bool(true),
                 "options": .array([.object(["label": .string("Local"), "description": .string("Save locally")])])])
@@ -103,7 +103,7 @@ final class InteractionRequestTests: XCTestCase {
         XCTAssertTrue(store.pending.isEmpty)
     }
     func testSecretAndOptionMetadataArePreserved() throws {
-        let value: CodexJSON = .object(["questions": .array([.object([
+        let value: JSONValue = .object(["questions": .array([.object([
             "id": .string("secret"), "question": .string("Token?"), "isSecret": .bool(true), "options": .null])])])
         let question = try XCTUnwrap(InteractionRequestStore.questions(value).first)
         XCTAssertTrue(question.secret)

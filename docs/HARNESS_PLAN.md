@@ -13,7 +13,7 @@ The reason is one measurement reported by Aryaveer on 2026-11-16: calling the mo
 | In | Out, until a real need shows up |
 | --- | --- |
 | One chat and one work folder | Multiple chats, chat list, per-chat folders |
-| Streaming answers, Stop | Steering a running turn |
+| Streaming answers, Stop | Steering a running turn (planned as step 9) |
 | Screenshots as model input, local skills | Plugin/MCP skill discovery |
 | `exec_command`, sandboxed | `apply_patch` and other file tools |
 | Hosted `web_search`, source links | Hosted image generation on the ChatGPT sign-in route |
@@ -48,7 +48,7 @@ The catalog handles scalar frontmatter and block descriptions plus `policy.allow
 
 `exec_command` accepts an optional display-only `title`. The panel and notch show that title alone, falling back to the resolved working-folder name and actual status (for example, `Reports · Running`). The existing tool icon and expanded command/output details remain. Titles never affect execution or permissions; `reason` remains the resource-consent explanation.
 
-**Steering limitation:** The harness does not accept mid-turn steering or queue new directions. Stop cancels the active request/command; send a follow-up after it stops. HTTP boundary-based steering remains deferred because it changes which pending commands execute and needs explicit interruption/delivery semantics.
+**Steering limitation:** The harness does not accept mid-turn steering or queue new directions yet. Stop cancels the active request/command; send a follow-up after it stops. [Step 9](#9-steering-a-running-turn) plans steering at model-call boundaries, where a steer never changes which commands run.
 
 Verification and live eligibility: [hosted tools and skills report](../evaluations/harness-tools-2026-11-17/REPORT.md). Oko must release its credential lock before the separate live runner can test the selected account; fixtures do not establish service eligibility.
 
@@ -76,6 +76,35 @@ One exception: steps 0 and 1 are built together. The measurement in step 0 needs
 
 **Done when** the parser passes on recorded streams (no network in tests), including a stream cut off halfway and an error response.
 
+**Persistent connection (November 18).** Over HTTP, OpenAI checks the Oko sign-in on every request. That costs about 1.5 s before it even reads the request, against 0.16 s for an API key ([measurements](../evaluations/harness-latency-2026-11-18/REPORT.md)). A [Responses WebSocket](https://developers.openai.com/api/docs/guides/websocket-mode) pays that check once, when it opens. With it, the first word of a "Hi!" arrived in a median 1.4 s instead of 3.0 s.
+
+- **Ownership.** `ModelSocket` owns the one socket. `URLSessionModelSocket` is the only code that touches Foundation's WebSocket API.
+- **When it opens.** `prepare(conversation:)` runs when the talk key goes down, the panel opens or the model changes. It opens the socket in the background, so the check overlaps speech or typing.
+- **One reader per socket.** URLSession processes nothing that arrives, pongs included, unless a `receive()` is pending.
+  - The first build read only during a request. Its pings went unanswered, and the socket died about 2 minutes into a quiet spell. A Python client that always reads stayed up for 140 s.
+  - Each socket now has one reader that always keeps a receive pending. It hands messages to the request in flight and discards anything between requests.
+  - A server close is noticed at once, and the next prepare opens a fresh socket.
+- **Checking an open socket.** The prepare hook also pings an open socket, and reopens it if it is dead, while the person speaks.
+  - A request whose socket has shown no sign of life for 30 s pings it before use.
+  - A ping that takes longer than 5 s counts as dead.
+- **Requests.** Each request is sent as `response.create` without `stream`, one at a time.
+- **When it closes.**
+  - after 10 quiet minutes, with pings every 25 s to keep it alive;
+  - 50 minutes after opening (OpenAI's limit is 60);
+  - on new credentials, failed authorization, a failure, Stop during a stream, or runtime shutdown.
+- **HTTP fallback.** HTTP serves a request whenever the socket cannot, as long as nothing has been delivered yet:
+  - the socket is busy or cannot open;
+  - the socket refuses or drops the request before `response.created`.
+
+  A failed open or a refusal then rests the socket for two minutes. A reused socket that turns out dead does not: the next prepare opens a fresh one. A drop after `response.created` ends the stream early, as over HTTP; it is never replayed. Header observers, such as the latency benchmark, always use HTTP.
+- **Foundation quirk.** `sendPing` can call its handler a second time, with an error, after the connection aborts. Only the first call resumes the ping. Resuming twice crashed a live probe.
+- **Diagnostics.** While a request is in flight, `harnessModelConnection` updates the component snapshot. When the call ends, `harnessModelCall` records its chosen connection, including:
+  - the transport;
+  - whether the socket was reused;
+  - how long the request waited for the socket;
+  - the fallback reason and the network error code behind it.
+- **Open.** The Sign in with ChatGPT inference guide documents only HTTP; the socket working on that route was verified live on November 18. The next slices are the key-down warm-up and continuing with `previous_response_id`, so earlier screenshots are not re-uploaded. Both are planned in [the harness speed plan](oko-harness/SPEED.md).
+
 ### 2. Turn loop without tools
 
 - `OkoAgentRuntime: CodexRunning`, one actor that owns turn state: idle, streaming, running a tool, waiting on the user, finished.
@@ -88,6 +117,10 @@ One exception: steps 0 and 1 are built together. The measurement in step 0 needs
 **Done when** a spoken question gets a spoken answer in the signed app with the flag on, Stop works mid-answer, and the existing suite passes with the flag off.
 
 **Step-2 baseline:** `OkoAgentRuntime` owns one in-memory chat on the main actor. PNGs are embedded once; a follow-up works even if the original file is gone. Assistant messages and reasoning items are replayed as returned. The panel and speech consume the same events as before: user-facing commentary stays separate from the answer and reasoning is never spoken. Step 2 originally sent an empty tool list and excluded failed/stopped turns from model history. Step 4 below replaces those restrictions with command tools and completed-command checkpoints. New chat and quitting still discard harness history; neither changes the saved Codex chat index.
+
+**Host-action reporting (November 19).** `HarnessTurnOutput` now reports `oko` fences through the same `CodexClientEvent.block` path as Codex: opened and finished stages carry the turn, message, position, source and intact body. Completion reports blocks missing from the stream without repeating a streamed position. Completed timeline items retain drafts for Copy; blocks stay out of visible answer text and speech, and a block-only answer is valid. The existing coordinator gates commentary, unterminated blocks and stopped turns before dispatch. This fixes delivery when a model emits a block; the harness also lists `insert_here` in its runtime context now, as Codex mode does; both read `AgentPrompts.hostActions`. Offline coverage lives in `Tests/HarnessBlockTests.swift`, in the existing `OkoAgentRuntimeTests` suite. Signed composer insertion remains a separate acceptance check.
+
+Validation: focused runtime, coordinator, Codex-client and web-search suites passed 125 tests with one opt-in skip. `scripts/test-integration.sh automated` passed 826 Swift tests with 13 opt-in skips and all 63 Python tests; no failures.
 
 The Debug flag `OKO_HARNESS=1` selects the Responses turn loop and Oko-owned Sign in with ChatGPT. The browser flow uses PKCE and a loopback callback, verifies the ID token, and stores each registration separately under `~/Library/Application Support/MacVoiceCompanion/Harness/accounts.json` with owner-only permissions. Refresh is serialized within the app and an exclusive file lock prevents competing processes. The account catalog selects the preferred available model, or the first visible model, before inference through `https://api.openai.com/v1/responses`. Account changes stop work and start a new in-memory chat. There is no local-model fallback or borrowing of Codex credentials. See the [acceptance boundary](INTEGRATION_TESTING.md#step-2-harness-voice-and-stop).
 
@@ -146,9 +179,27 @@ Built and tested alone, so the model never gets an unsandboxed shell.
 
 ### 8. Compare and switch
 
-- Run the same task subset and the step 0 prompts on both runtimes. Compare pass rate, time to first text and time to finished turn.
+- Run the same task subset and the step 0 prompts on both runtimes. Compare pass rate, time to first text and time to finished turn. The tasks, setups and method are in [the benchmark plan](oko-harness/benchmark/README.md).
 - Decide the default. If the harness wins, make it default and keep Codex behind the flag for one release.
 - Update [DECISIONS.md](DECISIONS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### 9. Steering a running turn
+
+**Today.** A message sent while a harness turn is running never reaches OpenAI. The harness has no `steer`, so the app keeps the input and shows "Direction not confirmed. Your input is preserved and was not retried." Codex mode accepts the same message as a steer.
+
+Two pieces, in this order:
+
+1. **The socket queues a second request instead of refusing it.** Today `ModelSocket` sends a request that arrives while another is in flight over HTTP (`busy`). Instead, it holds the second request and sends it on the same socket when the first finishes. Order is kept, and each answer goes back to the request that asked for it. The warm-up in [SPEED.md](oko-harness/SPEED.md) needs this too, so whichever is built first adds it.
+2. **The turn takes new messages at its next model call.** `OkoAgentRuntime` implements `steer` by adding the message, with its screenshot, to a queue owned by the running turn.
+   - Before each model call, the turn moves queued messages into its history, after any tool results. The model sees them before it chooses its next step.
+   - If the model is already writing its final answer, the answer finishes and the queued messages start the next turn straight away.
+   - A steer never cancels a command. A command that has started finishes, and one the model has already asked for still runs. Only Stop cancels. This settles which pending commands run.
+   - The app shows the message as delivered once the request that carries it is sent. That replaces today's "Direction not confirmed" notice.
+   - Stop, sign-out and errors keep queued messages as preserved, unsent input, as the app already does for Codex.
+
+Steering does not depend on the socket. A queued message rides in the next request, over whichever connection that request uses.
+
+**Done when** a message sent during a command and one sent during an answer each reach the model once and in order in the signed app, Stop with a queued message leaves it preserved and unsent, and tests cover all three.
 
 ## Rules while building
 

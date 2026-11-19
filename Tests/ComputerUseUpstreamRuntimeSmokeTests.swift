@@ -28,13 +28,13 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
         ], requestTimeout: .seconds(45), profileURL: env["COMPANION_CUA_TEST_PROFILE"].map { URL(fileURLWithPath: $0) })
         let bridge = ComputerUseBridge(configuration: configuration)
         let first = ComputerUseRun(id: UUID()), second = ComputerUseRun(id: UUID())
-        func call(_ owner: ComputerUseRun, _ code: String) async throws -> CodexJSON {
+        func call(_ owner: ComputerUseRun, _ code: String) async throws -> JSONValue {
             var trace = diagnostics.context(interaction: UUID()); trace.runID = owner.id
             return try await bridge.execute("js", arguments: .object(["code": .string(code)]),
                 context: .init(runID: owner.id, threadID: "warm-js-smoke", turnID: owner.id.uuidString,
                                diagnosticContext: trace, diagnostics: diagnostics))
         }
-        func hasText(_ output: CodexJSON, _ text: String) -> Bool {
+        func hasText(_ output: JSONValue, _ text: String) -> Bool {
             output.array.contains { $0["type"] == .string("inputText") && $0["text"].string == text }
         }
         do {
@@ -101,11 +101,11 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
             ], requestTimeout: .seconds(45))
         let bridge = ComputerUseBridge(configuration: configuration)
         let run = ComputerUseRun(id: UUID())
-        func call(_ owner: ComputerUseRun, _ code: String) async throws -> CodexJSON {
+        func call(_ owner: ComputerUseRun, _ code: String) async throws -> JSONValue {
             try await bridge.execute("js", arguments: .object(["code": .string(code)]),
                                      context: .init(runID: owner.id, threadID: "upstream-native-smoke", turnID: owner.id.uuidString))
         }
-        func hasText(_ output: CodexJSON, _ text: String) -> Bool {
+        func hasText(_ output: JSONValue, _ text: String) -> Bool {
             output.array.contains { $0["type"] == .string("inputText") && $0["text"].string == text }
         }
         do {
@@ -152,7 +152,7 @@ final class ComputerUseUpstreamRuntimeSmokeTests: XCTestCase {
             var starts = 0
             while let path = files?.nextObject() as? URL {
                 guard path.lastPathComponent == "events.jsonl", let data = try? Data(contentsOf: path) else { continue }
-                starts += data.split(separator: 10).compactMap { try? JSONDecoder().decode(CodexJSON.self, from: Data($0)) }
+                starts += data.split(separator: 10).compactMap { try? JSONDecoder().decode(JSONValue.self, from: Data($0)) }
                     .filter { $0["event"].string == "execution_start" }.count
             }
             if starts >= expected { return }

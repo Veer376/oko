@@ -1,0 +1,89 @@
+{
+  "id": "C4",
+  "kind": "conversation",
+  "title": "Long conversation with recall",
+  "turns": [
+    {
+      "say": "Remember these flight details.",
+      "screen": "flight-booking",
+      "check": {
+        "words": [
+          1,
+          150
+        ]
+      }
+    },
+    {
+      "say": "What do I have on Wednesday?",
+      "screen": "calendar",
+      "check": {
+        "any": [
+          "dentist"
+        ]
+      }
+    },
+    {
+      "say": "Who is this email from?",
+      "screen": "email",
+      "check": {
+        "all": [
+          "Priya"
+        ]
+      }
+    },
+    {
+      "say": "Roughly how long is that flight?",
+      "screen": "plain-window",
+      "check": {
+        "any": [
+          "hour",
+          "hr"
+        ]
+      }
+    },
+    {
+      "say": "What's the largest amount in column C?",
+      "screen": "spreadsheet",
+      "check": {
+        "number": 1750
+      }
+    },
+    {
+      "say": "Remind me, which city am I flying to?",
+      "screen": "plain-window",
+      "check": {
+        "all": [
+          "Lisbon"
+        ]
+      }
+    },
+    {
+      "say": "How many invoices are still unpaid?",
+      "screen": "invoices",
+      "check": {
+        "number": 4
+      }
+    },
+    {
+      "say": "Give me one tip for a long flight.",
+      "screen": "plain-window",
+      "check": {
+        "words": [
+          3,
+          150
+        ]
+      }
+    },
+    {
+      "say": "What were my flight number and departure time?",
+      "screen": "plain-window",
+      "check": {
+        "regex": "AL ?418",
+        "any": [
+          "07:40",
+          "7:40"
+        ]
+      }
+    }
+  ]
+}

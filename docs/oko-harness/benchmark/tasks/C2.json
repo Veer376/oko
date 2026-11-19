@@ -1,0 +1,56 @@
+{
+  "id": "C2",
+  "kind": "conversation",
+  "title": "A new screenshot every turn",
+  "turns": [
+    {
+      "say": "Who sent this, and what do they want?",
+      "screen": "email",
+      "check": {
+        "all": [
+          "Priya"
+        ],
+        "any": [
+          "Thursday",
+          "meet",
+          "budget"
+        ]
+      }
+    },
+    {
+      "say": "Am I free then?",
+      "screen": "calendar",
+      "check": {
+        "any": [
+          "design review",
+          "not free",
+          "busy",
+          "conflict",
+          "booked",
+          "aren't free",
+          "are not free"
+        ]
+      }
+    },
+    {
+      "say": "What's the total in column C?",
+      "screen": "spreadsheet",
+      "check": {
+        "number": 4850
+      }
+    },
+    {
+      "say": "Draft a two-line reply to that email.",
+      "screen": "reply-window",
+      "check": {
+        "any": [
+          "Priya"
+        ],
+        "words": [
+          8,
+          120
+        ]
+      }
+    }
+  ]
+}

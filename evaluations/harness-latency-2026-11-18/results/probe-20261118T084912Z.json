@@ -1,0 +1,608 @@
+{
+  "model": "gpt-6-sol",
+  "effort": "medium",
+  "routes": [
+    "oko-signin",
+    "api-key",
+    "codex-token"
+  ],
+  "warmup": {
+    "oko-signin": {
+      "tcp_connect_ms": 290.9,
+      "tls_ms": 124.6,
+      "first_request_ms": 837.3
+    },
+    "api-key": {
+      "tcp_connect_ms": 311.5,
+      "tls_ms": 41.1,
+      "first_request_ms": 1230.7
+    },
+    "codex-token": {
+      "tcp_connect_ms": 500.1,
+      "tls_ms": 30.0,
+      "first_request_ms": 1205.6
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "at": "2026-11-18T08:49:15+00:00",
+      "oko-signin": {
+        "open": {
+          "status": 401,
+          "headers_ms": 609.6,
+          "processing_ms": "2",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 2403.0,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 1502.4,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 4234.0,
+          "created_ms": 4254.1,
+          "first_text_ms": 5468.3,
+          "completion_ms": 5538.7,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      },
+      "api-key": {
+        "open": {
+          "status": 401,
+          "headers_ms": 963.6,
+          "processing_ms": "2",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1106.6,
+          "processing_ms": "590",
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 2906.1,
+          "processing_ms": "25",
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 3259.2,
+          "created_ms": 3260.8,
+          "first_text_ms": 3579.8,
+          "completion_ms": 3840.2,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": null,
+          "processing_ms": "2864"
+        }
+      },
+      "codex-token": {
+        "open": {
+          "status": 401,
+          "headers_ms": 875.2,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": null
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1132.2,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 572.4,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 1105.0,
+          "created_ms": 1105.9,
+          "first_text_ms": 2157.7,
+          "completion_ms": 2280.7,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      }
+    },
+    {
+      "round": 2,
+      "at": "2026-11-18T08:49:46+00:00",
+      "api-key": {
+        "open": {
+          "status": 401,
+          "headers_ms": 629.6,
+          "processing_ms": "1",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1307.1,
+          "processing_ms": "837",
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 198.8,
+          "processing_ms": "19",
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 1526.7,
+          "created_ms": 1527.3,
+          "first_text_ms": 2400.8,
+          "completion_ms": 2413.0,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": null,
+          "processing_ms": "1261"
+        }
+      },
+      "codex-token": {
+        "open": {
+          "status": 401,
+          "headers_ms": 502.5,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": null
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 296.6,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 407.7,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 1075.3,
+          "created_ms": 1076.3,
+          "first_text_ms": 1955.6,
+          "completion_ms": 1956.7,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      },
+      "oko-signin": {
+        "open": {
+          "status": 401,
+          "headers_ms": 756.1,
+          "processing_ms": "3",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1324.4,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 1747.1,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 2127.2,
+          "created_ms": 2127.8,
+          "first_text_ms": 4419.2,
+          "completion_ms": 4420.7,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      }
+    },
+    {
+      "round": 3,
+      "at": "2026-11-18T08:50:10+00:00",
+      "codex-token": {
+        "open": {
+          "status": 401,
+          "headers_ms": 1374.0,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": null
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 463.1,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 462.3,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 787.1,
+          "created_ms": 787.4,
+          "first_text_ms": 1271.1,
+          "completion_ms": 1358.0,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      },
+      "oko-signin": {
+        "open": {
+          "status": 401,
+          "headers_ms": 1237.6,
+          "processing_ms": "2",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1169.9,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 1787.3,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 2295.9,
+          "created_ms": 2297.7,
+          "first_text_ms": 2733.3,
+          "completion_ms": 2827.2,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      },
+      "api-key": {
+        "open": {
+          "status": 401,
+          "headers_ms": 788.7,
+          "processing_ms": "2",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 870.4,
+          "processing_ms": "426",
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 98.6,
+          "processing_ms": "18",
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 818.0,
+          "created_ms": 820.1,
+          "first_text_ms": 932.2,
+          "completion_ms": 1042.9,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": null,
+          "processing_ms": "403"
+        }
+      }
+    },
+    {
+      "round": 4,
+      "at": "2026-11-18T08:50:32+00:00",
+      "oko-signin": {
+        "open": {
+          "status": 401,
+          "headers_ms": 1513.8,
+          "processing_ms": "2",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1711.8,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 1434.1,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 2251.9,
+          "created_ms": 2252.4,
+          "first_text_ms": 2767.3,
+          "completion_ms": 2856.9,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      },
+      "api-key": {
+        "open": {
+          "status": 401,
+          "headers_ms": 920.3,
+          "processing_ms": "1",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 952.9,
+          "processing_ms": "593",
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 137.7,
+          "processing_ms": "22",
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 385.8,
+          "created_ms": 387.0,
+          "first_text_ms": 763.1,
+          "completion_ms": 1277.1,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": null,
+          "processing_ms": "236"
+        }
+      },
+      "codex-token": {
+        "open": {
+          "status": 401,
+          "headers_ms": 654.8,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": null
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 310.2,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 1317.5,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 810.6,
+          "created_ms": 811.4,
+          "first_text_ms": 1732.0,
+          "completion_ms": 1732.8,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      }
+    },
+    {
+      "round": 5,
+      "at": "2026-11-18T08:50:54+00:00",
+      "api-key": {
+        "open": {
+          "status": 401,
+          "headers_ms": 634.4,
+          "processing_ms": "2",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 748.3,
+          "processing_ms": "189",
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 160.8,
+          "processing_ms": "17",
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 640.8,
+          "created_ms": 642.7,
+          "first_text_ms": 1035.7,
+          "completion_ms": 1293.8,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": null,
+          "processing_ms": "536"
+        }
+      },
+      "codex-token": {
+        "open": {
+          "status": 401,
+          "headers_ms": 557.0,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": null
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 396.4,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 909.0,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 933.4,
+          "created_ms": 934.1,
+          "first_text_ms": 1649.5,
+          "completion_ms": 1798.3,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      },
+      "oko-signin": {
+        "open": {
+          "status": 401,
+          "headers_ms": 977.8,
+          "processing_ms": "3",
+          "pop": "DEL",
+          "error": "invalid_request_error"
+        },
+        "auth": {
+          "status": 200,
+          "headers_ms": 1606.7,
+          "processing_ms": null,
+          "pop": "DEL"
+        },
+        "invalid": {
+          "status": 400,
+          "headers_ms": 2265.7,
+          "processing_ms": null,
+          "pop": "DEL",
+          "error": "invalid_value"
+        },
+        "hi": {
+          "http_status": 200,
+          "headers_ms": 2149.5,
+          "created_ms": 2149.8,
+          "first_text_ms": 2828.9,
+          "completion_ms": 2932.2,
+          "model_returned": "gpt-6-sol",
+          "error": null,
+          "reasoning_tokens": 0,
+          "safety_buffering": "true",
+          "processing_ms": null
+        }
+      }
+    }
+  ],
+  "summary": {
+    "oko-signin": {
+      "open_ms": 978,
+      "auth_ms": 1607,
+      "invalid_ms": 1747,
+      "invalid_status": [
+        [
+          400,
+          "invalid_value"
+        ]
+      ],
+      "hi_created_ms": 2252,
+      "hi_first_text_ms": 2829,
+      "pop": [
+        "DEL"
+      ]
+    },
+    "api-key": {
+      "open_ms": 789,
+      "auth_ms": 953,
+      "invalid_ms": 161,
+      "invalid_status": [
+        [
+          400,
+          "invalid_value"
+        ]
+      ],
+      "hi_created_ms": 820,
+      "hi_first_text_ms": 1036,
+      "pop": [
+        "DEL"
+      ]
+    },
+    "codex-token": {
+      "open_ms": 655,
+      "auth_ms": 396,
+      "invalid_ms": 572,
+      "invalid_status": [
+        [
+          400,
+          "invalid_value"
+        ]
+      ],
+      "hi_created_ms": 934,
+      "hi_first_text_ms": 1732,
+      "pop": [
+        "DEL"
+      ]
+    }
+  }
+}

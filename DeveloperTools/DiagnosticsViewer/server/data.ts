@@ -13,6 +13,8 @@ import type {
   CaptureHealth, CohortMetrics, Coverage, Outcome, Overview,
   TraceDetail, TraceEvent, TraceListItem, TraceStage, TraceTool,
 } from '../src/types.ts';
+import { toolBoundary } from './tool-events.ts';
+import { harnessRuns } from './harness.ts';
 import { observeInteraction } from './observability.ts';
 import { deriveLifecycle } from './lifecycle.ts';
 
@@ -265,7 +267,12 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
   // Later idle/interrupted phase notifications may reuse a completed run ID.
   const completedRow = [...rows].reverse().find(e => e.event === 'interactionCompleted' || e.event === 'runCompleted');
   const failedRow = [...rows].reverse().find(e => e.event === 'runFailed' || e.event === 'preparationFailed');
-  const lastRow = completedRow || failedRow || rows[rows.length - 1];
+  const latestRunEvent = [...rows].reverse().find(row => ['runStarted','harnessModelCall','turnSummary'].includes(String(row.event)));
+  const lastDetails = obj(latestRunEvent?.details);
+  const outcome = lastDetails.outcome;
+  const harnessOutcome = latestRunEvent?.event === 'turnSummary' && obj(lastDetails.turn).harness &&
+    (outcome === 'completed' || outcome === 'failed' || outcome === 'cancelled') ? outcome : null;
+  const lastRow = completedRow || failedRow || (harnessOutcome ? latestRunEvent : rows[rows.length - 1]);
   const times = (r: RecordLike | undefined) => {
     const value = str(r?.timestamp);
     return value && Number.isFinite(Date.parse(value)) ? value : null;
@@ -279,21 +286,16 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
   const gap = acknowledgedAt && firstModelSignalAt ?
     Date.parse(firstModelSignalAt) - Date.parse(acknowledgedAt) : NaN;
   const names = new Set(rows.map(e => e.event));
-  const terminal = names.has('runCompleted') || names.has('interactionCompleted') ||
+  const terminal = harnessOutcome !== null || names.has('runCompleted') || names.has('interactionCompleted') ||
     names.has('runFailed') || names.has('preparationFailed') ||
     rows.some(e => e.event === 'agentPhase' && obj(e.details).phase === 'interrupted');
-  const tools = new Map<string, { state: 'started' | 'completed' | 'failed'; startedAt: string | null }>();
+  const tools = new Map<string, { state: NonNullable<ReturnType<typeof toolBoundary>>; startedAt: string | null }>();
   for (const event of rows) {
     const id = uuid(obj(event.context).toolCallID);
     if (!id) continue;
-    const name = event.event;
-    if (name === 'toolReceived' || name === 'toolAdmitted' || name === 'computerUseToolStarted') {
-      if (!tools.has(id)) tools.set(id, { state: 'started', startedAt: times(event) });
-    } else if (name === 'toolCompleted' || name === 'computerUseToolCompleted') {
-      tools.set(id, { state: 'completed', startedAt: tools.get(id)?.startedAt || times(event) });
-    } else if (name === 'toolFailed' || name === 'computerUseToolFailed') {
-      tools.set(id, { state: 'failed', startedAt: tools.get(id)?.startedAt || times(event) });
-    }
+    const state = toolBoundary(event.event, obj(event.details).outcome);
+    if (state === 'started' && tools.has(id)) continue;
+    if (state) tools.set(id, { state, startedAt: tools.get(id)?.startedAt ?? (state === 'started' ? times(event) : null) });
   }
   const pending = [...tools].reverse().find(([, value]) => value.state === 'started');
   const completedTools = [...tools.values()].filter(v => v.state === 'completed').length;
@@ -303,7 +305,11 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
   const failed = names.has('runFailed') || names.has('preparationFailed');
   let phase: string;
   let explanation: string;
-  if (completedRow) {
+  const isHarness = rows.some(row => String(row.event).startsWith('harness') || obj(obj(row.details).codex).model === 'oko-harness');
+  if (harnessOutcome) {
+    phase = {completed:'Agent completed',failed:'Request failed',cancelled:'Stopped'}[harnessOutcome];
+    explanation = 'The harness recorded a ' + harnessOutcome + ' turn.';
+  } else if (completedRow) {
     phase = 'Agent completed'; explanation = 'Oko emitted a completed run; individual tool failures may have occurred earlier.';
   } else if (interrupted) {
     phase = 'Stopped'; explanation = 'Oko recorded an interrupted agent run.';
@@ -312,11 +318,12 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
   } else if (terminal) {
     phase = 'Agent completed'; explanation = 'Oko emitted a terminal event; individual tool failures may have occurred earlier.';
   } else if (pending) {
-    phase = 'Computer Use call in progress';
-    explanation = 'Oko dispatched a tool call and has not yet recorded its completion or failure.';
+    phase = isHarness ? 'Harness command in progress' : 'Computer Use call in progress';
+    explanation = isHarness ? 'Oko observed a command or its access request. Its terminal outcome is still unavailable.' :
+      'Oko dispatched a tool call and has not yet recorded its completion or failure.';
   } else if (names.has('turnAcknowledged') || names.has('codexWorking') || names.has('firstReasoningEvent')) {
-    phase = 'Codex working';
-    explanation = 'The agent has acknowledged the turn. No Computer Use call is currently pending in the retained app events.';
+    phase = isHarness ? 'Oko harness working' : 'Codex working';
+    explanation = 'The agent acknowledged the turn. The retained records show no pending local tool call.';
   } else if (names.has('submissionAccepted') || names.has('codexSubmitted')) {
     phase = 'Submission accepted'; explanation = 'The request was accepted; waiting for more agent lifecycle evidence.';
   } else {
@@ -326,7 +333,7 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
     phase = 'Last observed state is stale';
     explanation = 'No recent lifecycle event was recorded. This does not establish that Codex is stuck or running.';
   }
-  return { phase, explanation, startedAt, lastEventAt, latestEvent: safeToken(lastRow?.event),
+  return { phase, explanation, harnessOutcome, startedAt, lastEventAt, latestEvent: safeToken(lastRow?.event),
     activeToolId: !terminal ? pending?.[0] || null : null,
     activeToolStartedAt: !terminal ? pending?.[1].startedAt || null : null,
     toolCalls: tools.size, completedTools, failedTools, terminal,
@@ -383,14 +390,17 @@ async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
     }));
     const ageMs = Date.now() - newestEventTime;
     const recentlyObserved = newestEventTime > 0 && ageMs >= -60_000 && ageMs < 120_000;
-    const outcome: Outcome = names.has('runCompleted') || names.has('interactionCompleted') ? 'unverified' :
+    const outcome: Outcome = activity.harnessOutcome === 'failed' ? 'failed' :
+      activity.harnessOutcome === 'cancelled' ? 'interrupted' :
+      activity.harnessOutcome === 'completed' || names.has('runCompleted') || names.has('interactionCompleted') ? 'unverified' :
       names.has('preparationFailed') || names.has('runFailed') ? 'failed' :
       phaseInterrupted ? 'interrupted' :
       recentlyObserved && !names.has('runEnded') ? 'running' : 'unknown';
     const stamp = activity.startedAt;
     const hasCUA = events.some(e => String(e.event).startsWith('computerUse') || String(e.event).startsWith('tool'));
     const title = outcome === 'interrupted' ? 'Interrupted interaction' :
-      hasCUA ? 'Computer Use interaction' : 'Oko interaction';
+      hasCUA ? 'Computer Use interaction' : events.some(row => row.event === 'harnessModelCall' || obj(obj(row.details).turn).harness) ?
+        'Oko harness interaction' : 'Oko interaction';
     return {
       events,
       trace: {
@@ -398,7 +408,8 @@ async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
         outcome, coverage: 'missing', durationMs: null, durationKind: 'unknown',
         timestamp: stamp && !Number.isNaN(Date.parse(stamp)) ? stamp : null,
         toolCount: activity.toolCalls,
-        summary: outcome === 'unverified' ? 'Oko run completed; desktop effect is not independently verified.' :
+        summary: activity.harnessOutcome ? activity.explanation :
+          outcome === 'unverified' ? 'Oko run completed; desktop effect is not independently verified.' :
           phaseInterrupted ? 'The app recorded an interruption.' :
           outcome === 'unknown' ? 'No terminal event in retained records; current execution state is unknown.' :
           activity.explanation,
@@ -468,7 +479,7 @@ export function normalizeDetail(trace: TraceListItem, raw: RecordLike, independe
     { id: 'input', label: 'Input & queue', source: 'Oko',
       events: app.filter(e => /^(interaction|submission|queue|recording|transcript|input)/i.test(e.name)), observed: true },
     { id: 'codex', label: 'Agent runtime', source: 'Oko',
-      events: app.filter(e => /^(codex|agent|run|rpc|context|preparation)/i.test(e.name)), observed: true },
+      events: app.filter(e => /^(codex|agent|run|rpc|context|preparation|harness|turnSummary)/i.test(e.name)), observed: true },
     { id: 'cua', label: 'Computer Use bridge', source: 'Oko + CUA',
       events: [...app.filter(e => /^(tool|computerUse)/i.test(e.name)),
         ...backend.filter(e => !e.name.startsWith('native'))], observed: true },
@@ -572,31 +583,35 @@ export function liveDetail(entry: LiveEntry): TraceDetail {
     grouped.set(id, records);
   }
   const tools = [...grouped].map(([toolCallID, appEvents]) => {
-    const names = new Set(appEvents.map(row => row.event));
-    const verdict = names.has('toolFailed') || names.has('computerUseToolFailed') ? 'app_tool_failed' :
-      names.has('toolCompleted') || names.has('computerUseToolCompleted') ? 'app_tool_completed_unverified' : 'app_tool_in_progress';
+    const terminal = appEvents.map(row => toolBoundary(row.event, obj(row.details).outcome))
+      .filter(state => state && state !== 'started').at(-1);
+    const verdict = terminal === 'completed' ? 'app_tool_completed_unverified' :
+      terminal ? 'app_tool_' + terminal : 'app_tool_in_progress';
     return { toolCallID, diagnosis: { verdict, category: 'app_only' },
       coverage: { appObserved: true, backendObserved: false }, appEvents, backendEvents: [] };
   });
   const start = activity.startedAt ? Date.parse(activity.startedAt) : NaN;
   const observability = observeInteraction(entry.events);
   const lifecycle = deriveLifecycle(entry.events);
-  const terminalEvent = entry.events.find(row => row.event === 'runCompleted' ||
-    row.event === 'runFailed' || row.event === 'interactionCompleted');
+  const terminalEvent = [...entry.events].reverse().find(row => row.event === 'runCompleted' ||
+    row.event === 'runFailed' || row.event === 'interactionCompleted' || (activity.harnessOutcome && row.event === 'turnSummary'));
   const end = activity.terminal ? Date.parse(str(terminalEvent?.timestamp) || activity.lastEventAt || '') : Date.now();
   const interimElapsed = !activity.terminal && Number.isFinite(start) && Number.isFinite(end) && end >= start
     ? Math.min(end - start, 24 * 60 * 60_000) : null;
   const elapsed = lifecycle.totalMs ?? observability.totalMs ?? interimElapsed;
+  const runs = harnessRuns(entry.events);
+  const needsBackend = tools.some(tool => !tool.appEvents.some(event => String(event.event).startsWith('harness')));
   const trace: TraceListItem = { ...entry.trace,
-    coverage: tools.length ? 'incomplete' : 'missing', durationMs: elapsed,
+    coverage: needsBackend ? 'incomplete' : 'missing', durationMs: elapsed,
     durationKind: elapsed === null ? 'unknown' : lifecycle.totalMs !== null ? 'app lifecycle' :
       observability.totalMs !== null ? 'app terminal' : 'app observed' };
   const raw = { interactionEvents: entry.events, tools,
-    incompleteReasons: [tools.length ? 'live_backend_not_certified' : 'live_app_only'],
+    incompleteReasons: [needsBackend ? 'live_backend_not_certified' : 'live_app_only'],
     appCapture: { launchID: entry.events.map(row => uuid(obj(row.context).launchID)).find(Boolean) || null },
     evaluationProjection: 'live_app_only' };
-  return { ...normalizeDetail(trace, raw, false, 'Current Oko journal (bounded)'),
-    liveActivity: activity, observability, lifecycle };
+  const detail = normalizeDetail(trace, raw, false, 'Oko journal (bounded)');
+  if (runs.length) detail.interpretation = 'The harness records whether the run finished. Assess answer quality against the expected answer or observed task result.';
+  return { ...detail, liveActivity: activity, observability, lifecycle, harnessRuns: runs };
 }
 
 export async function traceDetail(id: string, paths: ViewerPaths = defaultPaths()): Promise<TraceDetail | null> {

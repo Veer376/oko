@@ -8,13 +8,16 @@ struct HarnessTurnOutput {
         var scanner = AgentBlockScanner()
         var citations = CitationMarkerFilter()
         var delivered = ""
+        var openedBlocks = 0
+        var finishedBlocks = 0
     }
     let turnID: String
     private var open: [String: Message] = [:]
     private var closed: Set<String> = []
     private var order: [String] = []
     private var answers: [String: String] = [:]
-    private(set) var raw: [CodexJSON] = []
+    private(set) var hasAnswerBlock = false
+    private(set) var raw: [JSONValue] = []
     private(set) var rows: [CodexTimelineItem] = []
     private(set) var calls: [HarnessFunctionCall] = []
     private var searches: [String: ModelWebSearch] = [:]
@@ -33,7 +36,7 @@ struct HarnessTurnOutput {
     func finalAnswer() throws -> String {
         guard open.isEmpty else { throw ModelError.streamEndedEarly }
         let answer = order.compactMap { answers[$0] }.joined(separator: "\n\n")
-        guard !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard hasAnswerBlock || !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw CodexAgentError.localRequestFailed("The model finished without an answer.")
         }
         return answer
@@ -52,12 +55,26 @@ struct HarnessTurnOutput {
         case .textDelta(let id, let phase, let delta):
             if case .other = phase { break } // An unknown channel is not user-facing speech.
             try begin(id, phase: phase, events: &events)
-            let withoutBlocks = open[id]!.scanner.feed(delta).reduce(into: "") { if case .text(let text) = $1 { $0 += text } }
+            let scanned = open[id]!.scanner.feed(delta)
+            let withoutBlocks = scanned.reduce(into: "") { if case .text(let text) = $1 { $0 += text } }
             let visible = open[id]!.citations.feed(withoutBlocks)
             if !visible.isEmpty {
                 open[id]!.delivered += visible
                 events.append(.itemDelta(turnID: turnID, itemID: id, kind: "agentMessage", delta: visible))
                 if phase != .commentary { events.append(.text(visible)) }
+            }
+            for output in scanned {
+                switch output {
+                case .text: break
+                case .opened(let kind, let options):
+                    events.append(blockEvent(.init(kind: kind, options: options, closed: false), id: id,
+                        phase: phase, position: open[id]!.openedBlocks, stage: .opened))
+                    open[id]!.openedBlocks += 1
+                case .block(let block):
+                    events.append(blockEvent(block, id: id, phase: phase,
+                        position: open[id]!.finishedBlocks, stage: .finished))
+                    open[id]!.finishedBlocks += 1
+                }
             }
         case .item(let item):
             switch item {
@@ -66,15 +83,23 @@ struct HarnessTurnOutput {
                 let phase = value["phase"].string.map { ModelMessagePhase($0) } ?? open[id]?.phase ?? .unspecified
                 if case .other = phase { break }
                 try begin(id, phase: phase, events: &events)
-                let previous = open.removeValue(forKey: id)!.delivered
+                let message = open.removeValue(forKey: id)!
+                let previous = message.delivered
                 closed.insert(id)
                 // The completed item is authoritative, also for providers that send no deltas.
-                // Host-action fences are neither spoken nor dispatched by the command-only runtime.
-                let visible = CitationMarkerFilter.visible(AgentBlockScanner.scan(whole).visible)
-                let completed = messageItem(id, phase: phase, text: visible, display: ResponseCitations.display(value))
+                // Keep the fences on the item so the timeline retains drafts as data, like Codex.
+                let scanned = AgentBlockScanner.scan(whole)
+                let visible = CitationMarkerFilter.visible(scanned.visible)
+                let completed = messageItem(id, phase: phase, text: CitationMarkerFilter.visible(whole), display: ResponseCitations.display(value))
                 finish(completed, events: &events)
+                // A streamed block has already acted. Completion may add missing blocks, including
+                // an unterminated one, but must never dispatch a streamed position a second time.
+                for (position, block) in scanned.blocks.enumerated() where position >= message.finishedBlocks {
+                    events.append(blockEvent(block, id: id, phase: phase, position: position, stage: .finished))
+                }
                 if phase != .commentary {
                     answers[id] = visible
+                    hasAnswerBlock = hasAnswerBlock || !scanned.blocks.isEmpty
                     if visible.hasPrefix(previous), visible != previous {
                         events.append(.text(String(visible.dropFirst(previous.count))))
                     }
@@ -85,7 +110,7 @@ struct HarnessTurnOutput {
                 }
                 if let id = value["id"].string, !summary.isEmpty {
                     finish(.object(["id": .string(id), "type": .string("reasoning"),
-                                    "summary": .array(summary.map(CodexJSON.string))]), events: &events)
+                                    "summary": .array(summary.map(JSONValue.string))]), events: &events)
                 }
             case .functionCall(let id, let name, let arguments, let value):
                 guard value["id"].string?.isEmpty == false,
@@ -103,6 +128,12 @@ struct HarnessTurnOutput {
         return events
     }
 
+    private func blockEvent(_ block: AgentBlock, id: String, phase: ModelMessagePhase,
+                            position: Int, stage: AgentBlockEvent.Stage) -> CodexClientEvent {
+        .block(.init(turnID: turnID, itemID: id, position: position, stage: stage,
+                     source: phase == .commentary ? .commentary : .answer, block: block))
+    }
+
     private mutating func begin(_ id: String, phase: ModelMessagePhase, events: inout [CodexClientEvent]) throws {
         guard !closed.contains(id) else { throw ModelError.malformedEvent }
         if let message = open[id] {
@@ -113,15 +144,15 @@ struct HarnessTurnOutput {
         }
     }
 
-    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil) -> CodexJSON {
-        var item: [String: CodexJSON] = ["id": .string(id), "type": .string("agentMessage"), "text": .string(text)]
+    private func messageItem(_ id: String, phase: ModelMessagePhase, text: String, display: String? = nil) -> JSONValue {
+        var item: [String: JSONValue] = ["id": .string(id), "type": .string("agentMessage"), "text": .string(text)]
         if let display { item["displayText"] = .string(display) }
         if phase == .commentary { item["phase"] = .string("commentary") }
         if phase == .finalAnswer { item["phase"] = .string("final_answer") }
         return .object(item)
     }
 
-    private mutating func finish(_ item: CodexJSON, events: inout [CodexClientEvent]) {
+    private mutating func finish(_ item: JSONValue, events: inout [CodexClientEvent]) {
         if let row = CodexTimelineProjection.item(item, turnID: turnID) { rows.append(row) }
         events.append(.item(turnID: turnID, value: item, completed: true))
     }

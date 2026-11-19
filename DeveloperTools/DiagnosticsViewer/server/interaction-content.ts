@@ -15,24 +15,12 @@ export async function interactionMessages(interactionID: string, paths: ViewerPa
   if (!UUID.test(interactionID)) throw new Error('invalid_interaction_id');
   const result = { interactionID, request: null as string|null, response: null as string|null,
     requestTruncated: false, responseTruncated: false };
-  const root = join(paths.app,'sessions');
-  const sessions: {name:string;time:number}[] = [];
-  try {
-    for (const entry of await readdir(root,{withFileTypes:true})) {
-      if (!entry.isDirectory() || !UUID.test(entry.name)) continue;
-      try {
-        const stat = await lstat(join(root,entry.name));
-        if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
-        sessions.push({name:entry.name,time:stat.mtimeMs});
-      } catch { /* A capture may rotate or be pruned while browsing. */ }
-    }
-  } catch { return result; }
-  sessions.sort((a,b)=>b.time-a.time);
+  const files = await messageFiles(paths.app);
   let request: {text:string;at:string;sequence:number} | null = null;
   let response: {text:string;at:string;sequence:number} | null = null;
-  for (const session of sessions.slice(0,24)) {
+  for (const file of files) {
     let content: string;
-    try { content = await internal.boundedJSONLTail(root,[session.name,'text.jsonl'],3_000_000); }
+    try { content = await internal.boundedJSONLTail(paths.app,file,3_000_000); }
     catch { continue; }
     for (const line of content.split('\n').slice(0,3500)) {
       if (line.length>70_000 || !line.trim()) continue;
@@ -54,4 +42,30 @@ export async function interactionMessages(interactionID: string, paths: ViewerPa
   if (request) { result.request = request.text.slice(0,limit);result.requestTruncated=request.text.length>limit; }
   if (response) { result.response = response.text.slice(0,limit);result.responseTruncated=response.text.length>limit; }
   return result;
+}
+
+async function messageFiles(root: string): Promise<string[][]> {
+  // A shared export may contain only the files the user selected. A damaged
+  // manifest must not make a bundle fall back to the live session reader.
+  try {
+    await lstat(join(root, 'manifest.json'));
+    const manifest = JSON.parse(await internal.boundedRead(root, ['manifest.json']));
+    const hasText = manifest.contentIncluded === true && Array.isArray(manifest.files) &&
+      manifest.files.some((entry: unknown) => obj(entry).file === 'content/text.jsonl' && obj(entry).kind === 'text');
+    return hasText ? [['content', 'text.jsonl']] : [];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') return [];
+  }
+  const sessions: {name:string;time:number}[] = [];
+  const directory = join(root, 'sessions');
+  try {
+    for (const entry of await readdir(directory,{withFileTypes:true})) {
+      if (!entry.isDirectory() || !UUID.test(entry.name)) continue;
+      try {
+        const stat = await lstat(join(directory,entry.name));
+        if (stat.isDirectory() && !stat.isSymbolicLink()) sessions.push({name:entry.name,time:stat.mtimeMs});
+      } catch { /* Capture may rotate while browsing. */ }
+    }
+  } catch { return []; }
+  return sessions.sort((a,b)=>b.time-a.time).slice(0,24).map(session=>['sessions',session.name,'text.jsonl']);
 }

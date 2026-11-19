@@ -47,6 +47,8 @@ The native media boundary handles image previews and explicitly played video. Vi
 
 Behind `OKO_HARNESS=1`, tool definitions live in `Agent/Harness/Tools`: local `ExecCommand` delegates to the existing consent owner and `Harness/Execution` runner; hosted `WebSearch` translates Responses lifecycle events without a local executor. `AgentToolPresentation` carries native labels/kinds to UI. Completed answer citations have separate display text; narration consumes the original visible answer. The harness's `Agent/Skills` catalog reuses the slash picker and snapshots user/workspace skill metadata per turn. Explicit selection includes instructions in the input; implicit use and references are read through `exec_command` with normal permissions. See [scope and limits](HARNESS_PLAN.md#hosted-tools-and-skills-november-17-extension).
 
+Model behavior comes from `Sources/Agent/prompts.md` for both typed and spoken input, with skill-use guidance in `Sources/Agent/Skills/prompts.md`. `AgentPrompts` loads those files and appends runtime facts; it contains no alternate behavioral prompt. Native Codex and the direct harness share this text. `JSONValue` is their neutral JSON representation; Codex RPC packet types remain in `CodexPacket.swift`. See [instruction assembly](OKO_INSTRUCTIONS.md).
+
 ## Reliability rules
 - Only one app-owned microphone recording session active at a time.
 - Request/scene/thread ownership must be stable across async callbacks.

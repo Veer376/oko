@@ -1,0 +1,18 @@
+{
+  "id": "Q1",
+  "kind": "question",
+  "title": "Greeting",
+  "turns": [
+    {
+      "say": "Hi!",
+      "screen": "plain-window",
+      "check": {
+        "words": [
+          1,
+          60
+        ],
+        "tools": "none"
+      }
+    }
+  ]
+}

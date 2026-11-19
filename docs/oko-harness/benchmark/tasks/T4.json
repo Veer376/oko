@@ -1,0 +1,19 @@
+{
+  "id": "T4",
+  "kind": "tool",
+  "title": "Debug a script from a screenshot",
+  "turns": [
+    {
+      "say": "Why is this script failing? Check the script in the benchmark-files folder.",
+      "screen": "terminal",
+      "check": {
+        "any": [
+          "DESTINATON",
+          "misspel",
+          "typo"
+        ],
+        "tools": "command"
+      }
+    }
+  ]
+}

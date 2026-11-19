@@ -1,4 +1,6 @@
-# Codex model selection
+# Oko model selection
+
+The Debug custom harness (`OKO_HARNESS=1`) uses the same Settings and composer pickers with Oko's own signed-in account catalog from `GET https://api.openai.com/v1/models`. It preserves visible models in server order and their advertised reasoning levels; models without levels use the model default. Refresh reads metadata only, and account changes invalidate the cache. Selecting a model affects the next turn while retaining the in-memory chat, images and command history. Selection is disabled during a turn; refreshing metadata does not interrupt it. This route does not use Codex's bundled model list or credential home.
 
 Settings → General and the composer's `/model` and `/thinking` commands offer choices from Codex's native catalog. Oko uses its own ChatGPT sign-in and Codex home. `model/list` only reads metadata: refresh does not require sign-in, open a thread or run inference. Hidden models are omitted and supported effort strings are preserved. Defaults prefer Low where supported. Existing native preferences remain under `Codex.openAIModel` and `Codex.reasoningEfforts`; obsolete external selections are ignored.
 

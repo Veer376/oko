@@ -29,7 +29,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         session.submit(submission.text, scene: submission.scene, attachments: submission.attachments)
         await wait { session.display.phase == .completed || session.display.phase == .failed }
         XCTAssertEqual(session.display.phase, .completed, session.display.error ?? "")
-        let wire = try JSONDecoder().decode(CodexJSON.self, from: Data(session.display.answer.utf8))
+        let wire = try JSONDecoder().decode(JSONValue.self, from: Data(session.display.answer.utf8))
         let image = try XCTUnwrap(wire.array.first { $0["type"].string == "localImage" })
         XCTAssertEqual(image["path"].string, shown.path)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: shown.path)),
@@ -146,7 +146,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         XCTAssertTrue(composer.attachments.isEmpty); XCTAssertTrue(composer.skills.isEmpty); XCTAssertNil(composer.context)
         await wait { session.display.phase == .completed || session.display.phase == .failed }
         XCTAssertEqual(session.display.phase, .completed, session.display.error ?? "")
-        let wire = try JSONDecoder().decode(CodexJSON.self, from: Data(session.display.answer.utf8)).array
+        let wire = try JSONDecoder().decode(JSONValue.self, from: Data(session.display.answer.utf8)).array
         XCTAssertEqual(wire.first?["text"].string, "inspect-input\nFinal spoken request")
         XCTAssertEqual(wire.first { $0["type"].string == "skill" }, skill.input)
         guard case .captured(let explicitSnapshot) = shownExplicit else { return XCTFail("Expected a captured draft screenshot") }
@@ -182,7 +182,7 @@ final class SidePanelSubmissionIntegrationTests: XCTestCase {
         }
         await wait { session.display.phase == .completed || session.display.phase == .failed }
         XCTAssertEqual(session.display.phase, .completed, session.display.error ?? "")
-        let wire = try JSONDecoder().decode(CodexJSON.self, from: Data(session.display.answer.utf8)).array
+        let wire = try JSONDecoder().decode(JSONValue.self, from: Data(session.display.answer.utf8)).array
         XCTAssertTrue(wire.contains { $0["text"].string?.contains("unavailable") == true })
         XCTAssertFalse(wire.contains { $0["type"].string == "localImage" })
         await session.shutdown()

@@ -17,7 +17,7 @@ final class ComputerUseRuntimeSmokeTests: XCTestCase {
             "PATH": "/usr/bin:/bin", "HOME": root.path,
             "COMPANION_CUA_BINARY": "/unused/native", "COMPANION_CUA_APP": "/unused.app", "COMPANION_CUA_HOME": root.path])
         let bridge = ComputerUseBridge(configuration: configuration), run = ComputerUseRun(id: UUID())
-        func call(_ run: ComputerUseRun, _ code: String) async throws -> CodexJSON {
+        func call(_ run: ComputerUseRun, _ code: String) async throws -> JSONValue {
             try await bridge.execute("js", arguments: .object(["code": .string(code)]),
                                      context: .init(runID: run.id, threadID: "smoke", turnID: "turn"))
         }
@@ -34,7 +34,7 @@ final class ComputerUseRuntimeSmokeTests: XCTestCase {
             var starts = 0
             while let path = files?.nextObject() as? URL {
                 if path.lastPathComponent == "events.jsonl", let data = try? Data(contentsOf: path) {
-                    starts += data.split(separator: 10).compactMap { try? JSONDecoder().decode(CodexJSON.self, from: Data($0)) }
+                    starts += data.split(separator: 10).compactMap { try? JSONDecoder().decode(JSONValue.self, from: Data($0)) }
                         .filter { $0["event"].string == "execution_start" }.count
                 }
             }

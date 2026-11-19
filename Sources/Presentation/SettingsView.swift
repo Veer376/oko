@@ -170,14 +170,11 @@ struct SettingsView: View {
         }
     }
     @ViewBuilder private var reasoning: some View {
-        if let model = coordinator.harnessModel {
-            row("Model") { Text(model) }
-            row("Reasoning") { Text(coordinator.harnessReasoning) }
-            if coordinator.codexAccount.snapshot?.harness?.permitsInference == true {
-                note("Using ChatGPT plan")
-                Link("Manage usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
-            }
-        } else { codexReasoning }
+        codexReasoning
+        if coordinator.codexAccount.snapshot?.harness?.permitsInference == true {
+            note("Using ChatGPT plan")
+            Link("Manage usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
+        }
     }
     private var codexReasoning: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -192,7 +189,9 @@ struct SettingsView: View {
                 row("Reasoning") {
                     choiceMenu("Reasoning", title: reasoningTitle, selection: Binding(get: { coordinator.selectedReasoningEffort }, set: coordinator.selectReasoningEffort)) {
                         ForEach(coordinator.codexReasoningOptions, id: \.self) { effort in Text(effort.title).tag(effort) }
-                        if !coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) {
+                        if coordinator.usesModelDefaultReasoning {
+                            Text("Model default").tag(coordinator.selectedReasoningEffort)
+                        } else if !coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) {
                             Text(coordinator.selectedReasoningEffort.title + " · Unavailable")
                                 .tag(coordinator.selectedReasoningEffort).disabled(true)
                         }
@@ -201,12 +200,13 @@ struct SettingsView: View {
                 }
                 if let message = coordinator.modelCatalogMessage { note(message) }
                 note("Switching models keeps this chat and draft. The selected model answers your next request.")
-                    .help("Codex checks account access when you send.")
+                    .help("OpenAI checks account access when you send.")
             }
         }
     }
     private var reasoningTitle: String {
-        coordinator.selectedReasoningEffort.title +
+        if coordinator.usesModelDefaultReasoning { return "Model default" }
+        return coordinator.selectedReasoningEffort.title +
             (coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) ? "" : " · Unavailable")
     }
     private var selectedModelTitle: String {

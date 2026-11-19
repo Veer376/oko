@@ -41,17 +41,21 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var modelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
-    var harnessModel: String? { codexAccount.snapshot?.harness?.model?.name ?? agent.harnessModel }
-    var harnessReasoning: String { codexAccount.snapshot?.harness?.model?.effort?.capitalized ?? "Model default" }
-    var canSelectCodexModel: Bool { harnessModel == nil && canChangePanelConversation && !loadingModelCatalog && !isQuitting }
+    var harnessModel: String? { agent.harnessModel }
+    var canSelectCodexModel: Bool {
+        canChangePanelConversation && !loadingModelCatalog && !isQuitting &&
+        (!codexAccount.isHarness || (codexAccount.identityState == .connected && !codexAccount.isChangingAccount))
+    }
     var codexReasoningOptions: [CodexReasoningEffort] {
         openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
+    }
+    var usesModelDefaultReasoning: Bool {
+        openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts.isEmpty == true
     }
     var thinkingChoices: [SidePanelThinkingChoice] {
         codexReasoningOptions.map { .init(selection: $0, selected: $0 == selectedReasoningEffort) }
     }
     var modelChoices: [SidePanelModelChoice] {
-        if let model = harnessModel { return [.init(selection: model, name: model, selected: true)] }
         var models = openAICodexModels.map { SidePanelModelChoice(selection: $0.id, name: $0.name, selected: $0.id == selectedOpenAIModel) }
         if !models.contains(where: \.selected) {
             models.append(.init(selection: selectedOpenAIModel, name: selectedOpenAIModel, available: false, selected: true))
@@ -83,22 +87,31 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     func refreshCodexModels() {
-        guard harnessModel == nil, modelCatalogTask == nil, !isQuitting else { return }
+        loadModelCatalog(refresh: true)
+    }
+
+    private func loadModelCatalog(refresh: Bool) {
+        guard modelCatalogTask == nil, !isQuitting else { return }
         loadingModelCatalog = true
+        publishModelChoices()
         modelCatalogTask = Task { [weak self] in
             guard let self else { return }
             defer { loadingModelCatalog = false; modelCatalogTask = nil; publishModelChoices() }
             do {
-                let models = try await agent.listOpenAIModels()
+                let models = try await agent.listOpenAIModels(refresh: refresh)
                 guard !Task.isCancelled, !isQuitting else { return }
                 openAICodexModels = models.filter { !$0.hidden }
-                modelCatalogMessage = openAICodexModels.isEmpty ? "Codex returned no models for the picker." : nil
-                if !openAICodexModels.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) {
-                    modelCatalogMessage = "Selected Codex model or reasoning level is unavailable. Choose an advertised option."
+                if harnessModel != nil, canChangeAgentSelection,
+                   let model = openAICodexModels.first(where: { $0.id == selectedOpenAIModel }) ?? openAICodexModels.first {
+                    applyModelSelection(model.id, effort: model.preferredEffort(AppCoordinator.savedReasoning(for: model.id)))
+                }
+                modelCatalogMessage = openAICodexModels.isEmpty ? "OpenAI returned no models for the picker." : nil
+                if !openAICodexModels.contains(where: { $0.id == selectedOpenAIModel && ($0.efforts.isEmpty || $0.efforts.contains(selectedReasoningEffort)) }) {
+                    modelCatalogMessage = "Selected model or reasoning level is unavailable. Choose an advertised option."
                 }
             } catch {
                 guard !Task.isCancelled, !isQuitting else { return }
-                modelCatalogMessage = "Could not refresh Codex models. " + ((error as? CodexAgentError)?.userMessage ?? "Try refreshing again.")
+                modelCatalogMessage = "Could not refresh OpenAI models. " + ((error as? CodexAgentError)?.userMessage ?? "Try refreshing again.")
             }
         }
     }
@@ -106,7 +119,12 @@ final class AppCoordinator: NSObject, ObservableObject {
     func selectOpenAIModel(_ id: String) {
         guard canSelectCodexModel, let model = openAICodexModels.first(where: { $0.id == id }) else { return }
         let effort = model.preferredEffort(AppCoordinator.savedReasoning(for: id))
+        applyModelSelection(id, effort: effort)
+    }
+
+    private func applyModelSelection(_ id: String, effort: CodexReasoningEffort) {
         guard agent.selectModel(id, effort: effort) else { return }
+        guard selectedOpenAIModel != id || selectedReasoningEffort != effort else { return }
         selectedOpenAIModel = id; selectedReasoningEffort = effort
         AppCoordinator.preferences.set(id, forKey: "Codex.openAIModel"); saveReasoning()
         modelCatalogMessage = nil; conversationTraceID = UUID(); activeTrace = nil
@@ -352,6 +370,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func accountIdentityChanged() {
         guard !isQuitting else { return }
+        if codexAccount.isHarness, codexAccount.identityState == .connected { loadModelCatalog(refresh: false) }
         onboarding.refreshPrerequisites()
         objectWillChange.send()
     }
@@ -585,7 +604,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         let authorization = harnessAuthorization
         return OkoAgentRuntime.forLaunch(settings: initialAgentSettings, authorizer: authorization,
             permissionStore: permissionStore, diagnostics: .shared,
-            configuration: { try await authorization.modelSelection() })
+            configuration: { try await authorization.modelSelection(model: $0, effort: $1) },
+            modelCatalog: { try await authorization.models(refresh: $0) })
     }
     private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
         defaults: AppCoordinator.preferences,
@@ -635,6 +655,9 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     private func prepareHarnessAccountChange() async throws {
         stopAnswer()
+        modelCatalogTask?.cancel()
+        await modelCatalogTask?.value
+        openAICodexModels = []; modelCatalogMessage = nil; publishModelChoices()
         await agent.shutdown()
         guard !isQuitting, !Task.isCancelled else { throw CancellationError() }
         let old = agent.conversationID
@@ -847,8 +870,6 @@ final class AppCoordinator: NSObject, ObservableObject {
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
         }
         let destination: RecordingContextBinding.Destination = gesture == .composer ? .composerDraft(panelComposer.draftID) : .submit
-        let instructions = ResponseStyleContext.recording(shortcut: !manualRecording,
-            panelVisible: sidePanel.isVisible)
         let source = attachWindowContext ? sceneTracker.contextSource() : nil
         sceneContextMessage = attachWindowContext ? "Capturing invocation context…" : "Voice context is off"
         agent.dismiss()
@@ -879,7 +900,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
         } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
-            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, instructions: instructions, destination: destination)
+            recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, destination: destination)
         } else { context?.discard() }
     }
 
@@ -1067,13 +1088,12 @@ final class AppCoordinator: NSObject, ObservableObject {
                     }
                     if let submitted = self.agent.submit(submission.text, trace: request.trace, scene: submission.scene,
                         attachments: submission.attachments + [attachment].compactMap { $0 }, preview: draftPreview, skills: submission.skills,
-                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy,
-                        instructions: request.instructions) {
+                        additionalScenes: submission.additionalScenes, additionalPreviews: additional, origin: .voice(id), controlPolicy: self.nextControlPolicy) {
                         transferred = true; self.panelPresentation.setFocus(.submission(submitted))
                     }
                 }
             } else if let submitted = agent.submit(text, trace: request.trace,
-                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy, instructions: request.instructions) {
+                attachments: [attachment].compactMap { $0 }, origin: .voice(id), controlPolicy: nextControlPolicy) {
                 transferred = true; panelPresentation.setFocus(.submission(submitted))
             }
         }
@@ -1117,7 +1137,10 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
     private var canChangePanelConversation: Bool {
-        onboarding.isReady && agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !isRecordingHeld &&
+        onboarding.isReady && canChangeAgentSelection
+    }
+    private var canChangeAgentSelection: Bool {
+        agent.canNavigate && panelComposer.voiceAppend == nil && voiceSubmissionTask == nil && !isRecordingHeld &&
         ![.preparing, .listening, .finalizing].contains(voiceDisplay.phase)
     }
     private func changePanelDraft(from old: UUID) {

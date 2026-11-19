@@ -136,7 +136,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(Array(SidePanelActivity.entries(earlier, turns: turns).dropFirst()).map(\.id), entries.map(\.id))
     }
     func testReloadedHistoryKeepsFollowupChronologyWithoutDeliveryBadges() {
-        let history: CodexJSON = .object(["turns": .array([.object([
+        let history: JSONValue = .object(["turns": .array([.object([
             "id": .string("t"), "status": .string("completed"), "items": .array([
                 .object(["id": .string("u1"), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("A")])])]),
                 .object(["id": .string("a"), "type": .string("commandExecution"), "status": .string("completed")]),
@@ -170,7 +170,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(entries.count, 2)
         XCTAssertTrue(entries[0].isActivity); XCTAssertFalse(entries[1].isActivity)
         XCTAssertEqual(SidePanelActivity.responseErrors(items: [tool, error], candidates: [error.text, "Import failed", "Import failed"]), ["Import failed"])
-        let history: CodexJSON = .object(["turns": .array([.object(["id": .string("t"), "status": .string("failed"),
+        let history: JSONValue = .object(["turns": .array([.object(["id": .string("t"), "status": .string("failed"),
             "error": .object(["message": .string(error.text)]), "items": .array([
                 .object(["id": .string("tool"), "type": .string("commandExecution"), "status": .string("completed")])])])])])
         let reopened = CodexTimelineProjection.history(history)

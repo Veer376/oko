@@ -77,7 +77,7 @@ extension CodexTimelineItem {
     }
 }
 
-private extension CodexJSON {
+private extension JSONValue {
     var formattedToolJSON: String {
         if case .string(let value) = self { return value }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]

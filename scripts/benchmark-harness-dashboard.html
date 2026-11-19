@@ -1,0 +1,997 @@
+<!doctype html>
+<!-- The benchmark dashboard. scripts/benchmark-harness-tasks.py fills in the run's data and writes it next to REPORT.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Harness benchmark</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --glass: rgba(249, 249, 247, 0.8);
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --line: rgba(11, 11, 11, 0.10); --wash: rgba(11, 11, 11, 0.045);
+  --good: #006300; --bad: #d03b3b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --violet: #6250d6;
+  --shadow: 0 1px 2px rgba(11, 11, 11, 0.04), 0 10px 30px rgba(11, 11, 11, 0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --glass: rgba(13, 13, 13, 0.76);
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --line: rgba(255, 255, 255, 0.10); --wash: rgba(255, 255, 255, 0.05);
+    --good: #0ca30c; --bad: #e66767;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --violet: #9085e9;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --glass: rgba(13, 13, 13, 0.76);
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --line: rgba(255, 255, 255, 0.10); --wash: rgba(255, 255, 255, 0.05);
+  --good: #0ca30c; --bad: #e66767;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --violet: #9085e9;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; border-radius: 6px; }
+.glow { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 30; opacity: 0.85;
+  background: linear-gradient(90deg, var(--s1), var(--s3), var(--violet), var(--s1)); background-size: 300% 100%; animation: drift 16s linear infinite; }
+@keyframes drift { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } * { transition: none !important; } }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 44px 16px 72px; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; margin: 0; }
+.sub { color: var(--ink-2); margin: 8px 0 0; font-size: 15px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 12.5px; }
+.icon-btn { flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  display: grid; place-items: center; cursor: pointer; transition: background 0.15s, color 0.15s, transform 0.1s; }
+.icon-btn:hover { background: var(--wash); color: var(--ink); }
+.icon-btn:active { transform: scale(0.95); }
+.banner { margin: 18px 0 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--wash); color: var(--ink-2); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 22px 0 0; font-size: 13px; color: var(--ink-2); }
+.key { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.line-key { width: 14px; height: 2px; border-radius: 1px; flex: none; }
+.bar-key { width: 14px; height: 10px; border-radius: 2px; flex: none; background: var(--ink-2); }
+.bar-key.tint { opacity: 0.32; }
+.shape { color: var(--ink-2); flex: none; }
+.sentinel { height: 1px; }
+.filters { position: sticky; top: 2px; z-index: 20; margin: 14px -16px 0; padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--glass); backdrop-filter: saturate(1.5) blur(16px); -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+.filters.stuck { border-bottom-color: var(--line); }
+.filter-note { color: var(--muted); font-size: 12.5px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 11px; background: var(--wash); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; color: var(--ink-2); font-size: 13px; padding: 5px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.seg button:hover { color: var(--ink); background: var(--wash); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 560; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--line); }
+.seg .n { color: var(--muted); font-weight: 400; margin-left: 5px; font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 16px; box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.card-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+h2 { font-size: 16px; font-weight: 620; margin: 0; letter-spacing: -0.005em; }
+h3 { font-size: 13px; font-weight: 600; margin: 0; color: var(--ink); }
+.desc { color: var(--ink-2); margin: 4px 0 0; font-size: 13px; max-width: 700px; }
+.ghost { border: 1px solid var(--line); background: transparent; color: var(--ink-2); font-size: 12.5px; padding: 5px 11px; border-radius: 8px; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.ghost:hover { background: var(--wash); color: var(--ink); }
+.chart { margin-top: 16px; }
+svg { display: block; overflow: visible; }
+svg text { font: 11.5px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg text.label { fill: var(--ink-2); font-size: 12.5px; }
+svg text.value { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
+.grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.hit { cursor: pointer; outline: none; }
+.hit:hover .mark, .hit:focus-visible .mark { filter: brightness(1.12) saturate(1.1); }
+.hit:focus-visible circle.ring-focus { stroke: var(--s1); }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px -20px 0; padding: 0 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+th.num .key { justify-content: flex-end; }
+.score td:first-child { color: var(--ink-2); min-width: 170px; }
+.hint { display: block; color: var(--muted); font-size: 12px; }
+.v { color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.sub2 { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.delta { display: block; font-size: 12px; font-weight: 560; white-space: nowrap; margin-top: 1px; }
+.delta.good { color: var(--good); }
+.delta.bad { color: var(--bad); }
+.delta.same { color: var(--muted); font-weight: 450; }
+.task-id { font-weight: 600; color: var(--ink); }
+.task-say { display: block; color: var(--muted); font-size: 12px; max-width: 260px; }
+.note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font-size: 12.5px;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.chip:hover { background: var(--wash); color: var(--ink); }
+.chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.flow + .flow { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--grid); }
+.flow-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.shapes { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); }
+.multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+.mini { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 8px; }
+.mini h3 { font-size: 12.5px; }
+.mini .task-say { max-width: none; margin-bottom: 6px; }
+.misses { display: grid; gap: 8px; margin-top: 14px; }
+.miss { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 11px 14px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.miss:hover { background: var(--wash); }
+.miss .where { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12.5px; flex-wrap: wrap; }
+.miss .said { display: block; color: var(--ink); margin-top: 4px; }
+.miss .why { display: block; color: var(--bad); font-size: 12.5px; margin-top: 2px; }
+.miss .answer { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.group-title { margin: 18px 0 0; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.group-title:first-child { margin-top: 14px; }
+.turns tbody tr { cursor: pointer; }
+.turns tbody tr:hover td { background: var(--wash); }
+.turns th button { border: 0; background: none; padding: 0; color: inherit; font-size: inherit; cursor: pointer; }
+.turns th[aria-sort] button { color: var(--ink); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.pill.ok::before { content: "✓ "; color: var(--good); }
+.pill.no::before { content: "✕ "; color: var(--bad); }
+.notes { margin: 28px 0 0; padding: 0 4px; color: var(--muted); font-size: 12.5px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; }
+.notes li + li { margin-top: 3px; }
+.tip { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; max-width: 300px; padding: 9px 11px; border-radius: 11px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 12.5px;
+  opacity: 0; transform: translateY(3px); transition: opacity 0.12s, transform 0.12s; }
+.tip.on { opacity: 1; transform: none; }
+.tip strong { display: block; font-size: 14px; font-weight: 650; }
+.tip .row { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.tip .row b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tip .q { color: var(--muted); margin-top: 3px; }
+.scrim { position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, 0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; width: min(540px, 100vw); overflow-y: auto; padding: 18px 22px 40px;
+  background: var(--surface); border-left: 1px solid var(--line); box-shadow: -16px 0 48px rgba(0, 0, 0, 0.14);
+  transform: translateX(102%); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); visibility: hidden; }
+.drawer.open { transform: none; visibility: visible; }
+.drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.drawer h2 { font-size: 18px; }
+.drawer section { margin-top: 18px; }
+.drawer .label { color: var(--muted); font-size: 12px; margin: 0 0 4px; }
+.drawer .said { font-size: 15px; color: var(--ink); }
+.answer-text { white-space: pre-wrap; background: var(--wash); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; color: var(--ink); margin: 0; }
+.block-text { white-space: pre-wrap; border: 1px solid var(--axis); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; margin: 8px 0 0; }
+.block-text::before { content: "Draft for the app to insert"; display: block; color: var(--muted); font-size: 11.5px; margin-bottom: 4px; }
+.turns td, .turns th { white-space: nowrap; }
+#tasks { min-width: 600px; }
+#tasks td:first-child { min-width: 210px; }
+dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 18px; margin: 0; font-size: 13px; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.drawer .scroll { margin: 0 -22px; padding: 0 22px; }
+@media (max-width: 640px) {
+  .wrap { padding-top: 32px; }
+  h1 { font-size: 25px; }
+  .card { padding: 16px; border-radius: 14px; }
+  .scroll { margin: 14px -16px 0; padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<main class="wrap" id="main">
+  <header class="top">
+    <div>
+      <h1 id="title">Harness benchmark</h1>
+      <p class="sub" id="subtitle"></p>
+      <ul class="meta" id="meta"></ul>
+    </div>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+    </button>
+  </header>
+  <div id="banner"></div>
+  <div class="legend" id="legend" aria-label="Setups"></div>
+  <div class="sentinel" id="sentinel"></div>
+  <nav class="filters" id="filters" aria-label="Kind of task">
+    <div class="seg" id="kinds" role="group" aria-label="Kind of task"></div>
+    <span class="filter-note">turns per setup</span>
+  </nav>
+
+  <section class="card">
+    <div class="card-head"><div>
+      <h2>At a glance</h2>
+      <p class="desc">One column per setup. Each harness setup is compared with Codex: green is better, red is worse, and gray is a difference under 10%, which this run can't tell apart from noise.</p>
+    </div></div>
+    <div class="scroll"><table class="score" id="score"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Response time</h2><p class="desc" id="strip-desc"></p></div>
+      <div class="card-tools"><div class="seg" id="metrics" role="group" aria-label="Which time"></div><button class="ghost" type="button" data-table="strip">Table</button></div>
+    </div>
+    <div class="chart" id="strip"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Where the time goes</h2><p class="desc">The median moment each step happened. The harness records every model call, so you can see when OpenAI started replying. Codex makes its own requests, so its calls are hidden from Oko.</p></div>
+      <div class="card-tools"><button class="ghost" type="button" data-table="flow">Table</button></div>
+    </div>
+    <div class="chart" id="flow"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Input tokens per turn</h2><p class="desc">Everything the model read for a turn, as OpenAI counted it. A cached token was already read on an earlier request, so it is quicker for OpenAI to process. Averages, so the two parts add up.</p></div>
+      <div class="card-tools"><button class="ghost" type="button" data-table="tokens">Table</button></div>
+    </div>
+    <div class="chart" id="tokens"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Conversations grow</h2><p class="desc" id="growth-desc">Input tokens at each turn of a conversation, median of the rounds. Every turn sends the earlier turns again, screenshots included.</p></div>
+      <div class="card-tools"><button class="ghost" type="button" data-table="growth">Table</button></div>
+    </div>
+    <div class="chart" id="growth"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div>
+      <h2>By task</h2>
+      <p class="desc">Median time to the first word for each task, with how many turns passed their check and the median input tokens.</p>
+    </div></div>
+    <div class="scroll"><table id="tasks"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div>
+      <h2>Turns that did not pass</h2>
+      <p class="desc">Open one to see the question, the answer and its timing.</p>
+    </div></div>
+    <div id="misses"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Every turn</h2><p class="desc">Sort by any column. Open a row for its model calls and answer.</p></div>
+      <div class="card-tools"><button class="ghost" type="button" id="all-toggle">Show</button></div>
+    </div>
+    <div id="turns"></div>
+  </section>
+
+  <footer class="notes" id="notes"></footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Turn details" aria-hidden="true"></aside>
+<noscript><p style="padding:16px">This page needs JavaScript to draw its charts. REPORT.md in the same folder has the same numbers.</p></noscript>
+<script>
+(() => {
+"use strict";
+const DATA = /*__BENCHMARK_DATA__*/null;
+const $ = id => document.getElementById(id);
+if (!DATA) { $("subtitle").textContent = "No run data. The runner fills it in."; return; }
+const NS = "http://www.w3.org/2000/svg";
+
+// ---------------------------------------------------------------- DOM helpers (data only ever goes in as text)
+
+function h(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else if (key === "style") node.style.cssText = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) node.append(kid instanceof Node ? kid : String(kid));
+  return node;
+}
+function sv(tag, attrs, parent) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs || {})) if (value !== null && value !== undefined) node.setAttribute(key, value);
+  if (parent) parent.append(node);
+  return node;
+}
+function svText(parent, x, y, text, attrs) { const node = sv("text", {x, y, ...(attrs || {})}, parent); node.textContent = text; return node; }
+
+// ---------------------------------------------------------------- the run
+
+const ORDER = ["codex", "harness-http", "harness-socket", "harness-optimized"];
+const NAMES = {"codex": "Codex", "harness-http": "Harness · HTTP", "harness-socket": "Harness · socket", "harness-optimized": "Harness · optimized"};
+const KINDS = [["all", "All tasks"], ["question", "One question"], ["tool", "With tools"], ["conversation", "Conversations"]];
+const KIND_NAMES = {question: "One question", tool: "With tools", conversation: "Conversation"};
+const setupName = s => NAMES[s] || s;
+const color = s => { const i = ORDER.indexOf(s); return i >= 0 ? `var(--s${i + 1})` : "var(--muted)"; };
+const harness = s => s.startsWith("harness");
+const ALL = DATA.turns || [];
+const TURNS = ALL.filter(t => t.round > 0);
+const listed = DATA.conditions.setups || [];
+const SETUPS = [...ORDER.filter(s => listed.includes(s)), ...listed.filter(s => !ORDER.includes(s))];
+const BASE = SETUPS.includes("codex") ? "codex" : null;
+const TASKS = DATA.tasks || {};
+const TASK_ORDER = (DATA.conditions.tasks || Object.keys(TASKS)).filter(id => TURNS.some(t => t.task === id));
+const state = {kind: "all", metric: "firstWord", tables: {}, sort: {key: null, dir: 1}, allOpen: false};
+
+// ---------------------------------------------------------------- numbers (the same rules as REPORT.md)
+
+const isNum = v => typeof v === "number" && Number.isFinite(v);
+function median(values) {
+  const v = values.filter(isNum).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+function p90(values) { const v = values.filter(isNum).sort((a, b) => a - b); return v.length ? v[Math.ceil(0.9 * v.length) - 1] : null; }
+const total = values => values.filter(isNum).reduce((a, b) => a + b, 0);
+// Python's formatting rounds an exact tie to even and JavaScript's rounds it up. Matching Python keeps every
+// number equal to REPORT.md. Only an exact binary tie differs: in seconds, a whole number of ms ending in 125 or 625.
+function roundEven(n) { const f = Math.floor(n), d = n - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : f % 2 === 0 ? f : f + 1; }
+const sec = ms => !isNum(ms) ? "—" : `${Number.isInteger(ms) && ms % 125 === 0 && ms % 10 === 5 ? (roundEven(ms / 10) / 100).toFixed(2) : (ms / 1000).toFixed(2)} s`;
+const secTick = ms => ms === 0 ? "0" : `${+(ms / 1000).toFixed(2)} s`;
+const int = n => isNum(n) ? roundEven(n).toLocaleString("en-US") : "—";
+const compact = n => !isNum(n) ? "—" : Math.abs(n) >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `${+(n / 1e3).toFixed(Math.abs(n) >= 1e4 ? 0 : 1)}K` : `${Math.round(n)}`;
+const share = x => isNum(x) ? `${roundEven(x * 100)}%` : "—";
+const kb = b => isNum(b) ? `${Math.round(b / 1024).toLocaleString("en-US")} KB` : "—";
+const words = s => String(s || "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+function niceTicks(max, count) {
+  const raw = Math.max(max, 1) / count, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(s => s >= raw);
+  const ticks = [];
+  for (let i = 0; ; i++) { const v = i * step; ticks.push(v); if (v >= max) break; }
+  return ticks;
+}
+
+// Only completed turns are timed: a failed turn ends when it gives up.
+const completed = t => t.outcome === "completed";
+const time = (t, key) => completed(t) && isNum(t.timing[key]) ? t.timing[key] : null;
+function openaiStarted(t) {
+  const call = (t.calls || [])[0];
+  return completed(t) && call && isNum(call.startMS) && isNum(call.createdMS) ? call.startMS + call.createdMS : null;
+}
+const tok = (t, key) => t.tokens && isNum(t.tokens[key]) ? t.tokens[key] : null;
+const fresh = t => { const input = tok(t, "input"); return input === null ? null : input - (tok(t, "cachedInput") || 0); };
+const uploaded = t => (t.calls || []).length ? total(t.calls.map(c => c.requestBytes)) : null;
+const inKind = t => state.kind === "all" || t.kind === state.kind;
+const group = s => TURNS.filter(t => t.setup === s && inKind(t));
+const where = t => `${t.task} · turn ${t.turn} · round ${t.round}`;
+
+const METRICS = {
+  firstWord: {label: "First word", get: t => time(t, "firstWordMS"), about: "From releasing the key to the first word of the answer."},
+  finished: {label: "Finished", get: t => time(t, "finishedMS"), about: "From releasing the key to the end of the answer."},
+  started: {label: "OpenAI started", get: openaiStarted, harness: true, about: "From releasing the key until OpenAI began its first response."},
+};
+
+// ---------------------------------------------------------------- tooltip
+
+const tip = $("tip");
+let tipBuild = null;
+function placeTip(x, y) {
+  const pad = 14, rect = tip.getBoundingClientRect();
+  let left = x + pad, top = y + pad;
+  if (left + rect.width > innerWidth - 8) left = x - rect.width - pad;
+  if (top + rect.height > innerHeight - 8) top = y - rect.height - pad;
+  tip.style.left = `${Math.max(8, left)}px`; tip.style.top = `${Math.max(8, top)}px`;
+}
+function showTip(build, x, y) {
+  if (tipBuild !== build) { tip.replaceChildren(); build(tip); tipBuild = build; }
+  tip.classList.add("on"); placeTip(x, y);
+}
+function hideTip() { tip.classList.remove("on"); tipBuild = null; }
+function bindTip(node, build, open) {
+  node.addEventListener("pointerenter", e => showTip(build, e.clientX, e.clientY));
+  node.addEventListener("pointermove", e => showTip(build, e.clientX, e.clientY));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip(build, r.right, r.top); });
+  node.addEventListener("blur", hideTip);
+  if (open) {
+    node.addEventListener("click", () => { hideTip(); open(); });
+    node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hideTip(); open(); } });
+  }
+}
+// Values lead, names follow.
+const tipOf = (value, setup, ...lines) => box => {
+  box.append(h("strong", {text: value}));
+  if (setup) box.append(h("div", {class: "row"}, h("span", {class: "line-key", style: `background:${color(setup)}`}), setupName(setup)));
+  for (const line of lines) if (line) box.append(h("div", {class: "q", text: line}));
+};
+
+// ---------------------------------------------------------------- shared pieces
+
+function delta(value, base, item) {
+  if (!item.better || !isNum(value) || !isNum(base)) return null;
+  if (item.unit === "share") {
+    const pts = Math.round((value - base) * 100);
+    if (!pts) return h("span", {class: "delta same", text: "same as Codex"});
+    const good = item.better === "higher" ? pts > 0 : pts < 0;
+    return h("span", {class: `delta ${Math.abs(pts) < 5 ? "same" : good ? "good" : "bad"}`, text: `${pts > 0 ? "↑" : "↓"} ${Math.abs(pts)} pts`});
+  }
+  if (!base) return null;
+  const change = (value - base) / base, size = Math.round(Math.abs(change) * 100);
+  if (!size) return h("span", {class: "delta same", text: "same as Codex"});
+  const lower = change < 0, good = item.better === "lower" ? lower : !lower;
+  const [less, more] = item.unit === "time" ? ["sooner", "later"] : ["fewer", "more"];
+  return h("span", {class: `delta ${size < 10 ? "same" : good ? "good" : "bad"}`, title: "Against Codex. A difference under 10% is within this run's noise.",
+                    text: `${lower ? "↓" : "↑"} ${size}% ${lower ? less : more}`});
+}
+function seriesLabel(svg, s, x, y) {
+  sv("circle", {cx: x + 4.5, cy: y - 4, r: 4.5, style: `fill:${color(s)}`}, svg);
+  svText(svg, x + 15, y, setupName(s), {class: "label"});
+}
+function shapeIcon(shape) {
+  const svg = sv("svg", {width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true", class: "shape"});
+  if (shape === "ring") sv("circle", {cx: 7, cy: 7, r: 4.5, style: "fill:none;stroke:currentColor;stroke-width:2"}, svg);
+  else if (shape === "dot") sv("circle", {cx: 7, cy: 7, r: 5, style: "fill:currentColor"}, svg);
+  else if (shape === "square") sv("rect", {x: 2.5, y: 2.5, width: 9, height: 9, rx: 2, style: "fill:currentColor"}, svg);
+  else sv("line", {x1: 7, x2: 7, y1: 1.5, y2: 12.5, style: "stroke:currentColor;stroke-width:2;stroke-linecap:round"}, svg);
+  return svg;
+}
+function drawShape(parent, shape, x, y, fill) {
+  const g = sv("g", {class: "hit", tabindex: 0}, parent);
+  sv("circle", {cx: x, cy: y, r: 12, fill: "transparent"}, g);
+  if (shape === "ring") sv("circle", {class: "mark", cx: x, cy: y, r: 5, style: `fill:var(--surface);stroke:${fill};stroke-width:2.25`}, g);
+  else if (shape === "dot") sv("circle", {class: "mark", cx: x, cy: y, r: 5, style: `fill:${fill};stroke:var(--surface);stroke-width:4;paint-order:stroke`}, g);
+  else if (shape === "square") sv("rect", {class: "mark", x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 2, style: `fill:${fill};stroke:var(--surface);stroke-width:4;paint-order:stroke`}, g);
+  else sv("line", {class: "mark", x1: x, x2: x, y1: y - 8, y2: y + 8, style: `stroke:${fill};stroke-width:2.25;stroke-linecap:round`}, g);
+  return g;
+}
+// A bar grows from a square baseline to a 4px rounded end.
+function barPath(x, y, w, hgt, r) {
+  if (w <= 0) return "";
+  r = Math.max(0, Math.min(r, w, hgt / 2));
+  if (!r) return `M${x},${y}H${x + w}V${y + hgt}H${x}Z`;
+  return `M${x},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + hgt - r}A${r},${r} 0 0 1 ${x + w - r},${y + hgt}H${x}Z`;
+}
+function dataTable(head, rows, numeric) {
+  const nums = new Set(numeric || []);
+  return h("div", {class: "scroll"}, h("table", {},
+    h("thead", {}, h("tr", {}, head.map((label, i) => h("th", {class: nums.has(i) ? "num" : null, text: label})))),
+    h("tbody", {}, rows.map(row => h("tr", {}, row.map((cell, i) => h("td", {class: nums.has(i) ? "num" : null}, cell instanceof Node ? cell : String(cell ?? "—"))))))));
+}
+function jitter(t) {
+  let x = 7;
+  for (const ch of `${t.setup}|${t.task}|${t.round}|${t.turn}`) x = (Math.imul(x, 31) + ch.charCodeAt(0)) >>> 0;
+  return (x % 1000) / 500 - 1;
+}
+function widthOf(box) { return Math.max(260, Math.floor(box.clientWidth)); }
+
+// ---------------------------------------------------------------- header
+
+function renderHeader() {
+  const c = DATA.conditions, run = DATA.runner || {};
+  const started = new Date(DATA.startedAt), finished = DATA.finishedAt ? new Date(DATA.finishedAt) : null;
+  if (BASE) $("title").textContent = "Harness vs Codex";
+  $("subtitle").textContent = `${c.mode === "live" ? "Live run" : "Fixture run"}, ${started.toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"})}`;
+  const minutes = finished ? Math.round((finished - started) / 60000) : null;
+  const meta = [`${c.model}, ${c.effort} effort`, `${TURNS.length} turns${minutes ? ` in ${minutes} min` : ""}`,
+    `${c.rounds} rounds, conversations in the first ${c.conversationRounds}`, `key held ${+(c.holdMS / 1000).toFixed(1)} s`,
+    run.codexVersion ? run.codexVersion.replace(/^codex-cli /, "Codex ") : null,
+    run.commit ? `commit ${run.commit}${run.dirty ? " with local changes" : ""}` : null, c.hardware];
+  $("meta").replaceChildren(...meta.filter(Boolean).map(text => h("li", {text})));
+  const warnings = [];
+  if (c.mode !== "live") warnings.push("Fixture run: a stand-in model answered, so the numbers mean nothing.");
+  if (DATA.stopReason) warnings.push(`Stopped early (${DATA.stopReason}). Every turn up to the stop is included.`);
+  else if (!finished) warnings.push("Did not finish. Every turn up to then is included.");
+  $("banner").replaceChildren(...warnings.map(text => h("p", {class: "banner", text})));
+  $("legend").replaceChildren(...SETUPS.map(s => h("span", {class: "key"}, h("span", {class: "dot", style: `background:${color(s)}`}), setupName(s))));
+}
+
+function renderKinds() {
+  const seg = $("kinds");
+  seg.replaceChildren();
+  for (const [kind, label] of KINDS) {
+    const n = TURNS.filter(t => t.setup === SETUPS[0] && (kind === "all" || t.kind === kind)).length;
+    if (kind !== "all" && !n) continue;
+    seg.append(h("button", {type: "button", "aria-pressed": String(state.kind === kind), onclick: () => { state.kind = kind; render(); }},
+      label, h("span", {class: "n", text: String(n)})));
+  }
+}
+
+// ---------------------------------------------------------------- at a glance
+
+const SCORE = [
+  {label: "Passed its check", get: g => g.length ? g.filter(t => t.passed).length / g.length : null,
+   show: (v, g) => `${g.filter(t => t.passed).length} of ${g.length}`, sub: v => isNum(v) ? share(v) : null},
+  {label: "First word", hint: "median, from key release", get: g => median(g.map(t => time(t, "firstWordMS"))), show: sec,
+   sub: (v, g) => `p90 ${sec(p90(g.map(t => time(t, "firstWordMS"))))}`, better: "lower", unit: "time"},
+  {label: "Finished", hint: "median, from key release", get: g => median(g.map(t => time(t, "finishedMS"))), show: sec,
+   sub: (v, g) => `p90 ${sec(p90(g.map(t => time(t, "finishedMS"))))}`, better: "lower", unit: "time"},
+  {label: "OpenAI started replying", hint: "median, from key release", get: g => median(g.map(openaiStarted)), show: sec, harnessOnly: true, better: "lower", unit: "time"},
+  {label: "Input tokens", hint: "median per turn", get: g => median(g.map(t => tok(t, "input"))), show: int, better: "lower", unit: "count"},
+  {label: "Read fresh", hint: "median per turn, not from the cache", get: g => median(g.map(fresh)), show: int, better: "lower", unit: "count"},
+  {label: "From the cache", hint: "share of all input tokens", get: g => { const all = total(g.map(t => tok(t, "input"))); return all ? total(g.map(t => tok(t, "cachedInput"))) / all : null; },
+   show: share, better: "higher", unit: "share"},
+  {label: "Output tokens", hint: "median per turn", get: g => median(g.map(t => tok(t, "output"))), show: int},
+  {label: "Reasoning tokens", hint: "total", get: g => total(g.map(t => tok(t, "reasoningOutput"))), show: int,
+   sub: (v, g) => { const n = g.filter(t => tok(t, "reasoningOutput") > 0).length; return `in ${n} turn${n === 1 ? "" : "s"}`; }},
+  {label: "Model calls", hint: "median per turn", get: g => median(g.map(t => t.modelCalls)), show: int},
+  {label: "Uploaded", hint: "median per turn", get: g => median(g.map(uploaded)), show: kb, harnessOnly: true},
+  {label: "Calls over the socket", get: g => { const calls = g.flatMap(t => t.calls || []); return calls.length ? calls.filter(c => c.transport === "socket").length / calls.length : null; },
+   show: (v, g) => { const calls = g.flatMap(t => t.calls || []); return `${calls.filter(c => c.transport === "socket").length} of ${calls.length}`; },
+   sub: (v, g) => { const n = g.flatMap(t => t.calls || []).filter(c => c.fallback).length; return n ? `${n} fell back to HTTP` : null; }, harnessOnly: true},
+  {label: "Retries", hint: "total", get: g => total(g.map(t => t.retries)), show: int},
+];
+
+function renderScore() {
+  const groups = Object.fromEntries(SETUPS.map(s => [s, group(s)]));
+  const head = h("tr", {}, h("th", {text: "Measure"}), SETUPS.map(s => h("th", {class: "num"}, h("span", {class: "key"}, h("span", {class: "dot", style: `background:${color(s)}`}), setupName(s)))));
+  const body = h("tbody");
+  for (const item of SCORE) {
+    const row = h("tr", {}, h("td", {}, item.label, item.hint ? h("span", {class: "hint", text: item.hint}) : null));
+    const base = BASE && !(item.harnessOnly) ? item.get(groups[BASE]) : null;
+    for (const s of SETUPS) {
+      const g = groups[s];
+      if (item.harnessOnly && !harness(s)) {
+        row.append(h("td", {class: "num"}, h("span", {class: "sub2", text: "not visible", title: "Codex makes its own requests, so Oko can't see this."})));
+        continue;
+      }
+      const value = g.length ? item.get(g) : null;
+      const cell = h("td", {class: "num"}, h("span", {class: "v", text: g.length ? item.show(value, g) : "—"}));
+      const sub = item.sub && g.length ? item.sub(value, g) : null;
+      if (sub) cell.append(h("span", {class: "sub2", text: sub}));
+      if (BASE && s !== BASE) { const d = delta(value, base, item); if (d) cell.append(d); }
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  $("score").replaceChildren(h("thead", {}, head), body);
+}
+
+// ---------------------------------------------------------------- response time: every turn as a dot
+
+function renderMetrics() {
+  const seg = $("metrics");
+  seg.replaceChildren();
+  for (const [key, m] of Object.entries(METRICS)) {
+    if (m.harness && !SETUPS.some(harness)) continue;
+    seg.append(h("button", {type: "button", "aria-pressed": String(state.metric === key), onclick: () => { state.metric = key; renderMetrics(); renderCard("strip"); }}, m.label));
+  }
+  const m = METRICS[state.metric];
+  $("strip-desc").textContent = `${m.about} Each dot is one completed turn. The dark line is the median and the short gray mark is the 90th percentile.`;
+}
+
+function drawStrip(box) {
+  const m = METRICS[state.metric];
+  const W = widthOf(box), narrow = W < 600;
+  const labelW = narrow ? 0 : 140, valueW = narrow ? 0 : 104, head = narrow ? 22 : 0, lane = 42, gap = narrow ? 12 : 8, axisH = 24;
+  const lanes = SETUPS.map(s => ({s, points: group(s).map(t => ({t, v: m.get(t)})).filter(p => isNum(p.v))}));
+  // A few very slow turns would squeeze everything else to the left. The axis covers nearly every turn and every
+  // setup's p90; slower turns sit at its right edge and are listed below the chart.
+  const all = lanes.flatMap(l => l.points.map(p => p.v)).sort((a, b) => a - b);
+  const reach = Math.max(1000, all.length ? all[Math.min(all.length - 1, Math.floor(0.97 * all.length))] * 1.1 : 0,
+                         ...lanes.map(l => (p90(l.points.map(p => p.v)) || 0) * 1.15));
+  const ticks = niceTicks(reach, narrow ? 4 : 8);
+  const xMax = ticks[ticks.length - 1], x0 = labelW + 6, x1 = W - valueW - (narrow ? 16 : 28);
+  const X = v => x0 + (Math.min(v, xMax) / xMax) * (x1 - x0);
+  const beyond = [];
+  const rowH = head + lane, plotH = lanes.length * (rowH + gap) - gap;
+  const svg = sv("svg", {width: W, height: plotH + axisH, role: "img", "aria-label": `${m.label} of every turn, by setup. The table view lists the numbers.`}, box);
+  for (const tick of ticks) {
+    const x = X(tick);
+    sv("line", {x1: x, x2: x, y1: 0, y2: plotH, class: tick ? "grid" : "axis"}, svg);
+    svText(svg, x, plotH + 16, secTick(tick), {"text-anchor": "middle"});
+  }
+  lanes.forEach((laneData, i) => {
+    const top = i * (rowH + gap), laneTop = top + head, mid = laneTop + lane / 2;
+    const values = laneData.points.map(p => p.v), med = median(values), high = p90(values);
+    seriesLabel(svg, laneData.s, narrow ? x0 : 0, narrow ? top + 14 : mid + 4);
+    if (m.harness && !harness(laneData.s)) {
+      svText(svg, (x0 + x1) / 2, mid + 4, "Not visible: Codex makes its own requests", {"text-anchor": "middle"});
+      return;
+    }
+    if (!values.length) { svText(svg, (x0 + x1) / 2, mid + 4, "No completed turns", {"text-anchor": "middle"}); return; }
+    for (const p of laneData.points) {
+      const cy = mid + jitter(p.t) * (lane / 2 - 8);
+      const g = sv("g", {class: "hit"}, svg);
+      if (p.v > xMax) {
+        const cx = x1 + 9;
+        beyond.push(p);
+        sv("circle", {cx, cy, r: 10, fill: "transparent"}, g);
+        sv("path", {class: "mark", d: `M${cx - 4},${cy - 5.5}L${cx + 4},${cy}L${cx - 4},${cy + 5.5}Z`, style: `fill:${color(laneData.s)};stroke:var(--surface);stroke-width:2;paint-order:stroke;stroke-linejoin:round`}, g);
+      } else {
+        const cx = X(p.v);
+        sv("circle", {cx, cy, r: 9, fill: "transparent"}, g);
+        sv("circle", {class: "mark", cx, cy, r: 4, style: `fill:${color(laneData.s)};stroke:var(--surface);stroke-width:3;paint-order:stroke`}, g);
+      }
+      bindTip(g, tipOf(sec(p.v), laneData.s, where(p.t), p.t.say), () => openTurn(p.t));
+    }
+    sv("line", {x1: X(high), x2: X(high), y1: mid - 7, y2: mid + 7, style: "stroke:var(--muted);stroke-width:2;stroke-linecap:round"}, svg);
+    sv("line", {x1: X(med), x2: X(med), y1: laneTop + 3, y2: laneTop + lane - 3, style: "stroke:var(--ink);stroke-width:2.5;stroke-linecap:round"}, svg);
+    if (narrow) {
+      svText(svg, x1, top + 14, `${sec(med)}  ·  p90 ${sec(high)}`, {"text-anchor": "end", class: "label"});
+    } else {
+      svText(svg, W, mid - 1, sec(med), {"text-anchor": "end", class: "value"});
+      svText(svg, W, mid + 14, `p90 ${sec(high)}`, {"text-anchor": "end"});
+    }
+  });
+  if (beyond.length) {
+    beyond.sort((a, b) => b.v - a.v);
+    box.append(h("p", {class: "note", text: `${beyond.length} turn${beyond.length === 1 ? "" : "s"} took longer than ${secTick(xMax)} and sit${beyond.length === 1 ? "s" : ""} at the right edge:`}),
+      h("div", {class: "chips"}, beyond.map(p => h("button", {class: "chip", type: "button", onclick: () => openTurn(p.t)},
+        h("span", {class: "dot", style: `background:${color(p.t.setup)}`}), `${setupName(p.t.setup)} · ${where(p.t)}`, h("b", {text: sec(p.v)})))));
+  }
+}
+function stripTable() {
+  const m = METRICS[state.metric];
+  return dataTable(["Setup", "Turns", "Median", "p90", "Quickest", "Slowest"], SETUPS.map(s => {
+    const v = group(s).map(m.get).filter(isNum);
+    return [setupName(s), v.length, sec(median(v)), sec(p90(v)), sec(v.length ? Math.min(...v) : null), sec(v.length ? Math.max(...v) : null)];
+  }), [1, 2, 3, 4, 5]);
+}
+
+// ---------------------------------------------------------------- where the time goes
+
+function flowRows() {
+  const turn = SETUPS.map(s => {
+    const g = group(s).filter(completed);
+    return {s, n: g.length, sent: median(g.map(t => time(t, "inputSentMS"))), started: harness(s) ? median(g.map(openaiStarted)) : null,
+            tool: median(g.map(t => time(t, "firstToolMS"))), word: median(g.map(t => time(t, "firstWordMS"))), done: median(g.map(t => time(t, "finishedMS")))};
+  });
+  const call = SETUPS.filter(harness).map(s => {
+    const calls = group(s).flatMap(t => t.calls || []).filter(c => c.outcome === "completed");
+    return {s, n: calls.length, connected: median(calls.map(c => c.connectedMS)), started: median(calls.map(c => c.createdMS)),
+            text: median(calls.map(c => c.firstTextMS)), done: median(calls.map(c => c.finishedMS))};
+  });
+  return {turn, call};
+}
+function drawFlow(box, title, rows, marks, note) {
+  const block = h("div", {class: "flow"});
+  box.append(block);
+  block.append(h("div", {class: "flow-head"}, h("h3", {text: title}), h("div", {class: "shapes"}, marks.map(mk => h("span", {class: "key"}, shapeIcon(mk.shape), mk.label)))));
+  const W = widthOf(block), narrow = W < 600, labelW = narrow ? 0 : 140, head = narrow ? 20 : 0, lane = 46, rowH = head + lane;
+  const ticks = niceTicks(Math.max(500, ...rows.flatMap(r => marks.map(mk => r[mk.key])).filter(isNum)), narrow ? 4 : 8);
+  const xMax = ticks[ticks.length - 1], x0 = labelW + 6, x1 = W - 22, X = v => x0 + (v / xMax) * (x1 - x0);
+  const plotH = rows.length * rowH;
+  const svg = sv("svg", {width: W, height: plotH + 22, role: "img", "aria-label": `${title}. The table view lists the numbers.`}, block);
+  for (const tick of ticks) {
+    const x = X(tick);
+    sv("line", {x1: x, x2: x, y1: 0, y2: plotH, class: tick ? "grid" : "axis"}, svg);
+    svText(svg, x, plotH + 15, secTick(tick), {"text-anchor": "middle"});
+  }
+  rows.forEach((row, i) => {
+    const top = i * rowH, y = top + head + 15;
+    seriesLabel(svg, row.s, narrow ? x0 : 0, narrow ? top + 13 : y + 4);
+    const end = row[marks[marks.length - 1].key];
+    if (!isNum(end)) { svText(svg, (x0 + x1) / 2, y + 4, "No completed turns", {"text-anchor": "middle"}); return; }
+    sv("line", {x1: X(0), x2: X(end), y1: y, y2: y, style: `stroke:${color(row.s)};stroke-width:2;stroke-linecap:round;opacity:0.55`}, svg);
+    for (const mk of marks) {
+      if (!isNum(row[mk.key])) continue;
+      const g = drawShape(svg, mk.shape, X(row[mk.key]), y, color(row.s));
+      bindTip(g, tipOf(sec(row[mk.key]), row.s, `${mk.label}, median of ${row.n} ${title.startsWith("One") ? "calls" : "turns"}`));
+    }
+    // Label the important moments; one that would collide is left to the tooltip and the table.
+    const placed = [];
+    for (const mk of [...marks].sort((a, b) => b.rank - a.rank)) {
+      const value = row[mk.key];
+      if (!isNum(value)) continue;
+      const x = X(value), text = sec(value), half = text.length * 3.4 + 4;
+      if (placed.some(([a, b]) => x + half > a && x - half < b)) continue;
+      placed.push([x - half, x + half]);
+      svText(svg, x, y + 23, text, {"text-anchor": "middle", class: "label"});
+    }
+  });
+  if (note) block.append(h("p", {class: "note", text: note}));
+}
+function drawFlows(box) {
+  const {turn, call} = flowRows();
+  const turnMarks = [{key: "started", label: "OpenAI started", shape: "ring", rank: 1}, {key: "tool", label: "First tool", shape: "square", rank: 0},
+                     {key: "word", label: "First word", shape: "dot", rank: 3}, {key: "done", label: "Finished", shape: "tick", rank: 2}]
+    .filter(mk => (mk.key !== "tool" || state.kind === "tool") && turn.some(r => isNum(r[mk.key])));
+  drawFlow(box, "A turn, from key release", turn, turnMarks,
+    BASE ? "Medians of completed turns. Codex doesn't show when OpenAI started, because it makes its own requests." : "Medians of completed turns.");
+  if (call.length) {
+    drawFlow(box, "One model call, from when Oko sends it", call,
+      [{key: "started", label: "OpenAI started", shape: "ring", rank: 2}, {key: "text", label: "First text", shape: "dot", rank: 3}, {key: "done", label: "Finished", shape: "tick", rank: 1}],
+      "Medians of completed model calls. A call that asks for a tool writes no text, so “first text” covers the calls that wrote some.");
+  }
+}
+function flowTable() {
+  const {turn, call} = flowRows();
+  const wrap = h("div");
+  wrap.append(h("h3", {text: "A turn, from key release"}), dataTable(["Setup", "Turns", "Request sent", "OpenAI started", "First tool", "First word", "Finished"],
+    turn.map(r => [setupName(r.s), r.n, sec(r.sent), harness(r.s) ? sec(r.started) : "not visible", sec(r.tool), sec(r.word), sec(r.done)]), [1, 2, 3, 4, 5, 6]));
+  if (call.length) {
+    wrap.append(h("h3", {text: "One model call, from when Oko sends it", style: "margin-top:18px"}), dataTable(["Setup", "Calls", "Connected", "OpenAI started", "First text", "Finished"],
+      call.map(r => [setupName(r.s), r.n, sec(r.connected), sec(r.started), sec(r.text), sec(r.done)]), [1, 2, 3, 4, 5]));
+  }
+  return wrap;
+}
+
+// ---------------------------------------------------------------- tokens
+
+function tokenRows() {
+  return SETUPS.map(s => {
+    const g = group(s).filter(t => isNum(tok(t, "input")));
+    const n = g.length, input = total(g.map(t => tok(t, "input"))), cached = total(g.map(t => tok(t, "cachedInput")));
+    return {s, n, input: n ? input / n : null, cached: n ? cached / n : null, fresh: n ? (input - cached) / n : null, share: input ? cached / input : null,
+            output: n ? total(g.map(t => tok(t, "output"))) / n : null, reasoning: total(g.map(t => tok(t, "reasoningOutput"))), all: input};
+  });
+}
+function drawTokens(box) {
+  const rows = tokenRows();
+  box.append(h("div", {class: "shapes"}, h("span", {class: "key"}, h("span", {class: "bar-key"}), "Read fresh"), h("span", {class: "key"}, h("span", {class: "bar-key tint"}), "From the cache")));
+  const W = widthOf(box), narrow = W < 600, labelW = narrow ? 0 : 140, valueW = narrow ? 0 : 150, head = narrow ? 20 : 0, barH = 20, rowH = head + 42;
+  const ticks = niceTicks(Math.max(1, ...rows.map(r => r.input).filter(isNum)), narrow ? 3 : 6);
+  const xMax = ticks[ticks.length - 1], x0 = labelW + 6, x1 = W - valueW - (narrow ? 4 : 18), scale = v => (v / xMax) * (x1 - x0);
+  const plotH = rows.length * rowH;
+  const svg = sv("svg", {width: W, height: plotH + 22, role: "img", "aria-label": "Average input tokens per turn, split into read fresh and from the cache. The table view lists the numbers.", style: "margin-top:10px"}, box);
+  for (const tick of ticks) {
+    const x = x0 + scale(tick);
+    sv("line", {x1: x, x2: x, y1: 0, y2: plotH, class: tick ? "grid" : "axis"}, svg);
+    svText(svg, x, plotH + 15, compact(tick), {"text-anchor": "middle"});
+  }
+  rows.forEach((row, i) => {
+    const top = i * rowH, y = top + head + 11, mid = y + barH / 2;
+    seriesLabel(svg, row.s, narrow ? x0 : 0, narrow ? top + 13 : mid + 4);
+    if (!isNum(row.input)) { svText(svg, (x0 + x1) / 2, mid + 4, "No tokens recorded", {"text-anchor": "middle"}); return; }
+    const freshW = scale(row.fresh), cachedW = scale(row.cached), hasCache = row.cached > 0 && cachedW > 3;
+    const freshPart = sv("g", {class: "hit", tabindex: 0}, svg);
+    sv("path", {class: "mark", d: barPath(x0, y, Math.max(freshW - (hasCache ? 1 : 0), 1), barH, hasCache ? 0 : 4), style: `fill:${color(row.s)}`}, freshPart);
+    bindTip(freshPart, tipOf(`${int(row.fresh)} tokens`, row.s, "Read fresh, average per turn"));
+    if (hasCache) {
+      const cachePart = sv("g", {class: "hit", tabindex: 0}, svg);
+      sv("path", {class: "mark", d: barPath(x0 + freshW + 1, y, cachedW - 1, barH, 4), style: `fill:${color(row.s)};fill-opacity:0.32`}, cachePart);
+      bindTip(cachePart, tipOf(`${int(row.cached)} tokens`, row.s, `From the cache, average per turn (${share(row.share)} of input)`));
+    }
+    if (narrow) svText(svg, x1, top + 13, `${compact(row.input)} · ${share(row.share)} cached`, {"text-anchor": "end", class: "label"});
+    else {
+      svText(svg, W, mid - 1, `${compact(row.input)} a turn`, {"text-anchor": "end", class: "value"});
+      svText(svg, W, mid + 14, `${share(row.share)} from the cache`, {"text-anchor": "end"});
+    }
+  });
+}
+function tokensTable() {
+  return dataTable(["Setup", "Turns", "Input a turn", "Read fresh", "From the cache", "Cached share", "Output a turn", "Reasoning, total", "Input, total"],
+    tokenRows().map(r => [setupName(r.s), r.n, int(r.input), int(r.fresh), int(r.cached), share(r.share), int(r.output), int(r.reasoning), int(r.all)]), [1, 2, 3, 4, 5, 6, 7, 8]);
+}
+
+// ---------------------------------------------------------------- conversations grow
+
+function growthSeries() {
+  return TASK_ORDER.filter(id => (TASKS[id] || {}).kind === "conversation").map(id => {
+    const length = Math.max(...TURNS.filter(t => t.task === id).map(t => t.turn));
+    return {id, length, lines: SETUPS.map(s => ({s, points: Array.from({length}, (_, i) =>
+      median(TURNS.filter(t => t.setup === s && t.task === id && t.turn === i + 1).map(t => tok(t, "input"))))}))};
+  });
+}
+function stepPerTurn(series, s) {
+  return median(series.flatMap(c => { const p = c.lines.find(l => l.s === s).points; return p.slice(1).map((v, i) => isNum(v) && isNum(p[i]) ? v - p[i] : null); }));
+}
+function drawGrowth(box) {
+  if (state.kind !== "all" && state.kind !== "conversation") { box.append(h("p", {class: "note", text: "Pick All tasks or Conversations above to see this."})); return; }
+  const series = growthSeries();
+  if (!series.length) { box.append(h("p", {class: "note", text: "This run has no conversations."})); return; }
+  box.append(h("div", {class: "shapes"}, SETUPS.map(s => {
+    const step = stepPerTurn(series, s);
+    return h("span", {class: "key"}, h("span", {class: "line-key", style: `background:${color(s)}`}), `${setupName(s)}${isNum(step) ? `: ${step >= 0 ? "+" : "−"}${int(Math.abs(step))} tokens a turn` : ""}`);
+  })));
+  // Setups that send the same requests draw one line over the other; say so rather than hide it.
+  const lines = s => series.flatMap(c => c.lines.find(l => l.s === s).points);
+  const twins = [];
+  SETUPS.forEach((a, i) => SETUPS.slice(i + 1).forEach(b => {
+    const pa = lines(a), pb = lines(b);
+    const close = pa.filter((v, k) => isNum(v) && isNum(pb[k]) && Math.abs(v - pb[k]) <= 0.02 * Math.max(v, pb[k])).length;
+    if (pa.length && close >= 0.8 * pa.length) twins.push(`${setupName(a)} and ${setupName(b)}`);
+  }));
+  if (twins.length) box.append(h("p", {class: "note", text: `${twins.join("; ")} send the same requests, so their lines mostly lie on top of each other.`}));
+  const yTicks = niceTicks(Math.max(1000, ...series.flatMap(c => c.lines.flatMap(l => l.points)).filter(isNum)), 4), yMax = yTicks[yTicks.length - 1];
+  const grid = h("div", {class: "multiples"});
+  box.append(grid);
+  for (const conv of series) {
+    const cell = h("div", {class: "mini"}, h("h3", {text: `${conv.id} · ${(TASKS[conv.id] || {}).title || ""}`}), h("span", {class: "task-say", text: `${conv.length} turns`}));
+    grid.append(cell);
+    const W = widthOf(cell) - 28, H = 172, left = 40, right = 10, top = 8, bottom = 24;
+    const X = n => left + (conv.length === 1 ? (W - left - right) / 2 : ((n - 1) / (conv.length - 1)) * (W - left - right));
+    const Y = v => top + (1 - v / yMax) * (H - top - bottom);
+    const svg = sv("svg", {width: W, height: H, role: "img", "aria-label": `Input tokens at each turn of ${conv.id}. The table view lists the numbers.`}, cell);
+    for (const tick of yTicks) { sv("line", {x1: left, x2: W - right, y1: Y(tick), y2: Y(tick), class: tick ? "grid" : "axis"}, svg); svText(svg, left - 8, Y(tick) + 4, compact(tick), {"text-anchor": "end"}); }
+    for (let n = 1; n <= conv.length; n++) svText(svg, X(n), H - 6, String(n), {"text-anchor": "middle"});
+    const cross = sv("line", {x1: 0, x2: 0, y1: top, y2: H - bottom, style: "stroke:var(--axis);stroke-width:1;opacity:0"}, svg);
+    for (const line of conv.lines) {
+      let d = "", pen = false;
+      line.points.forEach((v, i) => { if (!isNum(v)) { pen = false; return; } d += `${pen ? "L" : "M"}${X(i + 1)},${Y(v)}`; pen = true; });
+      if (d) sv("path", {d, style: `fill:none;stroke:${color(line.s)};stroke-width:2;stroke-linejoin:round;stroke-linecap:round`}, svg);
+      line.points.forEach((v, i) => { if (isNum(v)) sv("circle", {cx: X(i + 1), cy: Y(v), r: 4, style: `fill:${color(line.s)};stroke:var(--surface);stroke-width:3;paint-order:stroke`}, svg); });
+    }
+    // The crosshair finds the turn; the tooltip lists every setup there.
+    const overlay = sv("rect", {x: left, y: top, width: W - left - right, height: H - top - bottom, fill: "transparent", tabindex: 0, class: "hit"}, svg);
+    const at = n => box2 => {
+      box2.append(h("strong", {text: `Turn ${n}`}));
+      for (const line of conv.lines) box2.append(h("div", {class: "row"}, h("span", {class: "line-key", style: `background:${color(line.s)}`}), h("b", {text: int(line.points[n - 1])}), setupName(line.s)));
+      box2.append(h("div", {class: "q", text: (TASKS[conv.id] || {}).says ? TASKS[conv.id].says[n - 1] : ""}));
+    };
+    const builders = Array.from({length: conv.length}, (_, i) => at(i + 1));
+    const move = (clientX, clientY) => {
+      const rect = svg.getBoundingClientRect(), x = clientX - rect.left;
+      let n = 1, best = Infinity;
+      for (let k = 1; k <= conv.length; k++) { const dx = Math.abs(X(k) - x); if (dx < best) { best = dx; n = k; } }
+      cross.setAttribute("x1", X(n)); cross.setAttribute("x2", X(n)); cross.style.opacity = 1;
+      showTip(builders[n - 1], clientX, clientY);
+    };
+    overlay.addEventListener("pointermove", e => move(e.clientX, e.clientY));
+    overlay.addEventListener("pointerleave", () => { cross.style.opacity = 0; hideTip(); });
+    overlay.addEventListener("focus", () => { const r = svg.getBoundingClientRect(); move(r.left + X(conv.length), r.top + 20); });
+    overlay.addEventListener("blur", () => { cross.style.opacity = 0; hideTip(); });
+  }
+}
+function growthTable() {
+  const series = growthSeries();
+  return dataTable(["Conversation", "Turn", ...SETUPS.map(setupName)],
+    series.flatMap(c => Array.from({length: c.length}, (_, i) => [c.id, i + 1, ...c.lines.map(l => int(l.points[i]))])), [1, ...SETUPS.map((_, i) => i + 2)]);
+}
+
+// ---------------------------------------------------------------- by task
+
+function renderTasks() {
+  const ids = TASK_ORDER.filter(id => state.kind === "all" || (TASKS[id] || {}).kind === state.kind);
+  const head = h("tr", {}, h("th", {text: "Task"}), SETUPS.map(s => h("th", {class: "num"}, h("span", {class: "key"}, h("span", {class: "dot", style: `background:${color(s)}`}), setupName(s)))));
+  const item = {better: "lower", unit: "time"};
+  const body = h("tbody", {}, ids.map(id => {
+    const task = TASKS[id] || {};
+    const base = BASE ? median(TURNS.filter(t => t.setup === BASE && t.task === id).map(t => time(t, "firstWordMS"))) : null;
+    return h("tr", {}, h("td", {}, h("span", {class: "task-id", text: id}), ` ${task.title || ""}`, h("span", {class: "task-say", text: `${KIND_NAMES[task.kind] || ""} · “${(task.says || [""])[0]}”`})),
+      SETUPS.map(s => {
+        const g = TURNS.filter(t => t.setup === s && t.task === id);
+        const v = median(g.map(t => time(t, "firstWordMS")));
+        return h("td", {class: "num"}, h("span", {class: "v", text: sec(v)}), s !== BASE ? delta(v, base, item) : null,
+          h("span", {class: "sub2", text: `${g.filter(t => t.passed).length}/${g.length} passed · ${compact(median(g.map(t => tok(t, "input"))))} tokens`}));
+      }));
+  }));
+  $("tasks").replaceChildren(h("thead", {}, head), body);
+}
+
+// ---------------------------------------------------------------- turns that did not pass
+
+function missButton(t, why) {
+  return h("button", {class: "miss", type: "button", onclick: () => openTurn(t)},
+    h("span", {class: "where"}, h("span", {class: "dot", style: `background:${color(t.setup)}`}), `${setupName(t.setup)} · ${where(t)}`),
+    h("span", {class: "said", text: `“${t.say}”`}), h("span", {class: "why", text: why}),
+    t.answer || (t.blocks || []).length ? h("span", {class: "answer", text: [t.answer, ...(t.blocks || [])].filter(Boolean).join("  ·  ")}) : null);
+}
+function renderMisses() {
+  const rows = TURNS.filter(inKind);
+  const failed = rows.filter(t => !completed(t)), missed = rows.filter(t => completed(t) && !t.passed), retried = ALL.filter(t => inKind(t) && t.retries > 0);
+  const box = $("misses");
+  box.replaceChildren();
+  if (!failed.length && !missed.length) box.append(h("p", {class: "note", text: "Every turn here passed its check."}));
+  if (failed.length) box.append(h("p", {class: "group-title", text: `The turn failed (${failed.length})`}), h("div", {class: "misses"}, failed.map(t => missButton(t, t.error || `The turn ${t.outcome}.`))));
+  if (missed.length) box.append(h("p", {class: "group-title", text: `The answer missed its check (${missed.length})`}), h("div", {class: "misses"}, missed.map(t => missButton(t, t.failures.join("; ")))));
+  if (retried.length) box.append(h("p", {class: "group-title", text: "Retried"}), h("div", {class: "misses"}, retried.map(t =>
+    missButton(t, `${setupName(t.setup)} retried ${t.retries} time${t.retries === 1 ? "" : "s"} and ${completed(t) ? `answered after ${sec(time(t, "firstWordMS"))}` : "still failed"}.`))));
+}
+
+// ---------------------------------------------------------------- every turn
+
+const COLUMNS = [
+  {key: "setup", label: "Setup", get: t => ORDER.indexOf(t.setup), show: t => h("span", {class: "key"}, h("span", {class: "dot", style: `background:${color(t.setup)}`}), setupName(t.setup))},
+  {key: "task", label: "Task", get: t => `${t.task}-${String(t.turn).padStart(2, "0")}`, show: t => `${t.task} · ${t.turn}`},
+  {key: "round", label: "Round", get: t => t.round, show: t => t.round, num: true},
+  {key: "result", label: "Result", get: t => (t.passed ? 0 : completed(t) ? 1 : 2), show: t => h("span", {class: `pill ${t.passed ? "ok" : "no"}`, text: t.passed ? "passed" : completed(t) ? "missed" : "failed"})},
+  {key: "word", label: "First word", get: t => time(t, "firstWordMS"), show: t => sec(time(t, "firstWordMS")), num: true},
+  {key: "done", label: "Finished", get: t => time(t, "finishedMS"), show: t => sec(time(t, "finishedMS")), num: true},
+  {key: "started", label: "OpenAI started", get: openaiStarted, show: t => harness(t.setup) ? sec(openaiStarted(t)) : "—", num: true},
+  {key: "input", label: "Input", get: t => tok(t, "input"), show: t => int(tok(t, "input")), num: true},
+  {key: "cached", label: "Cached", get: t => tok(t, "cachedInput"), show: t => int(tok(t, "cachedInput")), num: true},
+  {key: "output", label: "Output", get: t => tok(t, "output"), show: t => int(tok(t, "output")), num: true},
+  {key: "reasoning", label: "Reasoning", get: t => tok(t, "reasoningOutput"), show: t => int(tok(t, "reasoningOutput")), num: true},
+  {key: "calls", label: "Calls", get: t => t.modelCalls, show: t => int(t.modelCalls), num: true},
+];
+function renderTurns() {
+  const box = $("turns"), toggle = $("all-toggle");
+  const rows = TURNS.filter(inKind);
+  toggle.textContent = state.allOpen ? "Hide" : `Show ${rows.length}`;
+  toggle.setAttribute("aria-expanded", String(state.allOpen));
+  box.replaceChildren();
+  if (!state.allOpen) return;
+  const {key, dir} = state.sort, column = COLUMNS.find(c => c.key === key);
+  const sorted = column ? [...rows].sort((a, b) => {
+    const x = column.get(a), y = column.get(b);
+    if (x === y) return 0; if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+    return (x < y ? -1 : 1) * dir;
+  }) : rows;
+  const head = h("tr", {}, COLUMNS.map(c => h("th", {class: c.num ? "num" : null, "aria-sort": c.key === key ? (dir > 0 ? "ascending" : "descending") : null},
+    h("button", {type: "button", onclick: () => { state.sort = {key: c.key, dir: c.key === key ? -dir : 1}; renderTurns(); }}, c.label, c.key === key ? (dir > 0 ? " ↑" : " ↓") : ""))));
+  const body = h("tbody", {}, sorted.map(t => h("tr", {tabindex: 0, onclick: () => openTurn(t), onkeydown: e => { if (e.key === "Enter") openTurn(t); }},
+    COLUMNS.map(c => h("td", {class: c.num ? "num" : null}, c.show(t))))));
+  box.append(h("div", {class: "scroll"}, h("table", {class: "turns"}, h("thead", {}, head), body)));
+}
+$("all-toggle").addEventListener("click", () => { state.allOpen = !state.allOpen; renderTurns(); });
+
+// ---------------------------------------------------------------- one turn, in full
+
+let opener = null;
+function facts(pairs) { return h("dl", {class: "facts"}, pairs.filter(([, v]) => v !== null && v !== undefined).flatMap(([k, v]) => [h("dt", {text: k}), h("dd", {text: v})])); }
+function openTurn(t) {
+  opener = document.activeElement;
+  const drawer = $("drawer"), close = h("button", {class: "icon-btn", type: "button", "aria-label": "Close", title: "Close", onclick: closeTurn},
+    (() => { const s = sv("svg", {width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true"}); sv("path", {d: "M3 3l8 8M11 3l-8 8", style: "stroke:currentColor;stroke-width:1.6;stroke-linecap:round"}, s); return s; })());
+  const status = t.passed ? "Passed its check" : completed(t) ? `Missed its check: ${t.failures.join("; ")}` : `Failed: ${t.error || t.outcome}`;
+  const calls = t.calls || [];
+  drawer.replaceChildren(
+    h("div", {class: "drawer-head"}, h("div", {},
+      h("span", {class: "key", style: "color:var(--ink-2);font-size:12.5px"}, h("span", {class: "dot", style: `background:${color(t.setup)}`}), setupName(t.setup)),
+      h("h2", {text: where(t)}), h("p", {class: "desc", text: `${KIND_NAMES[t.kind] || t.kind} · ${(TASKS[t.task] || {}).title || ""}${t.screen ? ` · screen: ${t.screen}` : ""}`})), close),
+    h("section", {}, h("p", {class: "label", text: "Asked"}), h("div", {class: "said", text: `“${t.say}”`}), h("p", {class: "note", text: status, style: `color:${t.passed ? "var(--good)" : "var(--bad)"}`})),
+    h("section", {}, h("p", {class: "label", text: "Answer"}), h("pre", {class: "answer-text", text: t.answer || "(no shown text)"}),
+      (t.blocks || []).map(b => h("pre", {class: "block-text", text: b, title: "Text in an oko block, which the app acts on instead of showing"}))),
+    h("section", {}, h("p", {class: "label", text: "Timing, from key release"}), facts([
+      ["Key held", sec(t.timing.holdMS)], ["Request sent", sec(t.timing.inputSentMS)], ["Turn acknowledged", sec(t.timing.turnStartedMS)],
+      ["OpenAI started", harness(t.setup) ? sec(openaiStarted(t)) : "not visible"], ["First tool", isNum(t.timing.firstToolMS) ? sec(t.timing.firstToolMS) : null],
+      ["First word", sec(t.timing.firstWordMS)], [completed(t) ? "Finished" : "Gave up", sec(t.timing.finishedMS)]])),
+    h("section", {}, h("p", {class: "label", text: "Tokens"}), facts([["Input", int(tok(t, "input"))], ["From the cache", int(tok(t, "cachedInput"))],
+      ["Output", int(tok(t, "output"))], ["Reasoning", int(tok(t, "reasoningOutput"))], ["Model calls", int(t.modelCalls)], ["Retries", t.retries ? int(t.retries) : null],
+      ["Tools", `${t.tools.command} command${t.tools.command === 1 ? "" : "s"}, ${t.tools.web_search} web search${t.tools.web_search === 1 ? "" : "es"}`]])),
+    calls.length ? h("section", {}, h("p", {class: "label", text: "Model calls, each timed from when Oko sent it"}), dataTable(
+      ["#", "Over", "Sent at", "OpenAI started", "First text", "Finished", "Input", "Cached", "Output", "Size", "Images"],
+      calls.map((c, i) => [i + 1, c.transport === "socket" ? (c.reused ? "socket" : "new socket") : c.fallback ? `HTTP, ${words(c.fallback)}` : "HTTP", sec(c.startMS),
+        sec(c.createdMS), sec(c.firstTextMS), sec(c.finishedMS), int((c.tokens || {}).input), int((c.tokens || {}).cachedInput), int((c.tokens || {}).output), kb(c.requestBytes), int(c.images)]),
+      [0, 2, 3, 4, 5, 6, 7, 8, 9, 10])) : h("section", {}, h("p", {class: "note", text: "Codex makes its own model calls, so Oko sees only the turn."})));
+  drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); drawer.scrollTop = 0;
+  $("scrim").classList.add("open");
+  close.focus();
+}
+function closeTurn() {
+  const drawer = $("drawer");
+  if (!drawer.classList.contains("open")) return;
+  drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); $("scrim").classList.remove("open");
+  if (opener && document.contains(opener)) opener.focus();
+}
+$("scrim").addEventListener("click", closeTurn);
+addEventListener("keydown", e => { if (e.key === "Escape") closeTurn(); });
+
+// ---------------------------------------------------------------- notes
+
+function renderNotes() {
+  const c = DATA.conditions;
+  $("notes").replaceChildren(h("strong", {text: "How to read this"}), h("ul", {}, [
+    "Times run from releasing the talk key, and cover completed turns only. A failed turn ends when it gives up, so it would look quick.",
+    `Round 0 warmed each setup once and is left out, so each setup has ${TURNS.filter(t => t.setup === SETUPS[0]).length} turns here.`,
+    "With 20 to 60 turns per kind of task, a 2× difference is clear and one near 10% is not.",
+    "Tokens are as OpenAI reported them. ChatGPT plans have no per-token price, so cost is counted in tokens.",
+    "Codex makes its own model requests, so its upload sizes and OpenAI start times are not visible to Oko.",
+    `Every number comes from one Mac (${c.hardware}) on one network.`,
+  ].map(text => h("li", {text}))));
+}
+
+// ---------------------------------------------------------------- drawing
+
+const CHARTS = {strip: [drawStrip, stripTable], flow: [drawFlows, flowTable], tokens: [drawTokens, tokensTable], growth: [drawGrowth, growthTable]};
+function renderCard(id) {
+  const box = $(id), [draw, table] = CHARTS[id];
+  const button = document.querySelector(`[data-table="${id}"]`);
+  if (button) { button.textContent = state.tables[id] ? "Chart" : "Table"; button.setAttribute("aria-pressed", String(!!state.tables[id])); }
+  box.replaceChildren();
+  if (state.tables[id]) box.append(table()); else draw(box);
+}
+document.querySelectorAll("[data-table]").forEach(button => button.addEventListener("click", () => {
+  state.tables[button.dataset.table] = !state.tables[button.dataset.table]; renderCard(button.dataset.table);
+}));
+function renderCharts() { hideTip(); Object.keys(CHARTS).forEach(renderCard); }
+function render() {
+  renderKinds(); renderScore(); renderMetrics(); renderCharts(); renderTasks(); renderMisses(); renderTurns();
+}
+
+try { const saved = localStorage.getItem("oko-benchmark-theme"); if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved; } catch (e) { /* storage blocked */ }
+$("theme").addEventListener("click", () => {
+  const now = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = now === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("oko-benchmark-theme", next); } catch (e) { /* storage blocked */ }
+});
+new IntersectionObserver(([entry]) => $("filters").classList.toggle("stuck", !entry.isIntersecting)).observe($("sentinel"));
+let lastWidth = 0, frame = 0;
+new ResizeObserver(([entry]) => {
+  const width = Math.round(entry.contentRect.width);
+  if (width === lastWidth) return;
+  lastWidth = width; cancelAnimationFrame(frame); frame = requestAnimationFrame(renderCharts);
+}).observe($("main"));
+
+renderHeader(); renderNotes(); render();
+})();
+</script>
+</body>
+</html>
