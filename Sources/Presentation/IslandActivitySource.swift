@@ -173,6 +173,7 @@ private extension HostActionKind {
     var cue: (done: String, unconfirmed: String, failed: String, explainsFailure: Bool) {
         switch self {
         case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false)
+        case .open: ("Opened", "Check what opened", "Couldn’t open", true)
         }
     }
 }

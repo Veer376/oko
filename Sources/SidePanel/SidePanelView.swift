@@ -746,6 +746,9 @@ struct SidePanelMessageRow: View {
                         return ["https", "http", "mailto"].contains(url.scheme ?? "") ? .systemAction : .discarded
                     })
                 if let draft = item.draft { SidePanelDraftCard(text: draft, status: item.insertOutcome) }
+                ForEach(Array(item.actions.enumerated()), id: \.offset) { _, outcome in
+                    if outcome.kind == .open { SidePanelActionReceipt(outcome: outcome) }
+                }
             }
             if !item.scenes.isEmpty || item.attachments.contains(where: { $0.context == nil }) || !item.skills.isEmpty {
                 SidePanelPillLayout(spacing: 6) {
@@ -839,6 +842,21 @@ struct SidePanelDraftCard: View {
         .background(Color(nsColor: SidePanelTokens.tint), in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: SidePanelTokens.border), lineWidth: 1))
         .accessibilityElement(children: .contain).accessibilityIdentifier("panel.draft")
+    }
+}
+
+/// One line saying what the host opened for this message, or why it did not.
+struct SidePanelActionReceipt: View {
+    let outcome: HostActionOutcome
+    var body: some View {
+        Label {
+            Text(outcome.message).textSelection(.enabled)
+        } icon: {
+            Image(systemName: outcome.state == .failed ? "exclamationmark.circle" : "arrow.up.forward.app").accessibilityHidden(true)
+        }
+        .font(SidePanelTokens.caption)
+        .foregroundStyle(Color(nsColor: outcome.state == .failed ? SidePanelTokens.error : SidePanelTokens.secondary))
+        .accessibilityIdentifier("panel.action")
     }
 }
 

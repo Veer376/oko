@@ -24,8 +24,11 @@ struct IslandConversationProjection {
                              detail: detail.isEmpty ? nil : detail, status: statuses[item.id])
             case .assistant:
                 let draft = item.draft.map { IslandDraft(text: $0, status: item.insertOutcome?.message, outcome: item.insertOutcome?.state.draftOutcome) }
-                guard !item.text.isEmpty || draft != nil else { return nil }
-                return .init(id: item.id, kind: .assistant, text: item.displayText ?? item.text, canSpeak: item.status == "completed", draft: draft)
+                // What the host opened for this answer, one line each.
+                let opened = item.actions.filter { $0.kind == .open }.map(\.message)
+                guard !item.text.isEmpty || draft != nil || !opened.isEmpty else { return nil }
+                return .init(id: item.id, kind: .assistant, text: item.displayText ?? item.text,
+                             detail: opened.isEmpty ? nil : opened.joined(separator: "\n"), canSpeak: item.status == "completed", draft: draft)
             case .notice:
                 guard !item.text.isEmpty else { return nil }
                 return .init(id: item.id, kind: item.status == "failed" ? .failure : .notice, text: item.text)

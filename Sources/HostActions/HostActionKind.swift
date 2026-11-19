@@ -2,4 +2,5 @@
 /// The prompt advertises exactly these kinds, and the app registers one handler for each.
 enum HostActionKind: String, CaseIterable, Sendable {
     case insertHere = "insert_here"
+    case open
 }

@@ -151,6 +151,11 @@ struct IslandDetailCard: View {
                                     controller.copyDraft(messageID: message.id)
                                 }
                             }
+                            if let detail = message.detail {
+                                Text(detail).font(SignatureTypography.font(size: 10.5, mono: true))
+                                    .foregroundStyle(IslandNotchStyle.secondary).textSelection(.enabled)
+                                    .accessibilityIdentifier("island.message.actions")
+                            }
                         }.padding(.horizontal, 4)
                     case .notice:
                         Text(message.text).foregroundStyle(IslandNotchStyle.secondary)

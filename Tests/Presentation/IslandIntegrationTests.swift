@@ -304,6 +304,9 @@ final class IslandIntegrationTests: XCTestCase {
             (.init(kind: .insertHere, state: .unconfirmed, message: "Inserted in Editor, please check"), "Check insertion",
              .symbol("exclamationmark.triangle"), .completion),
             (.couldNotInsert, "Couldn’t insert", .symbol("exclamationmark.circle"), .failure),
+            (.init(kind: .open, state: .done, message: "Opened Report.pdf in Editor", application: .init(target)), "Opened",
+             .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt), .completion),
+            (.init(kind: .open, state: .failed, message: "Couldn't find it"), "Couldn’t open", .symbol("exclamationmark.circle"), .failure),
         ]
         for (outcome, label, indicator, severity) in cases {
             source.announce(outcome, for: submission)
