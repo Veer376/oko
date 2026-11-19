@@ -13,6 +13,8 @@ npm run preview --prefix Website
 
 ## Waitlist
 
+A saved signup emits `waitlist:joined`. The notch owns the response: it stops any simulated demo and plays the shared eye rig's happy `done` act, which returns to idle. Reduced-motion settings are respected. Failed requests do not celebrate.
+
 The email form posts to `/api/waitlist`. [waitlist.mjs](server/waitlist.mjs) validates requests using standard `Request`/`Response` objects; [supabase-waitlist.mjs](server/supabase-waitlist.mjs) owns storage and the temporary client identifier. [api/waitlist.mjs](../api/waitlist.mjs) supplies Vercel's trusted client IP and allowed origins. A later Next.js route can reuse the handler and storage adapter, changing only that hosting boundary and the form rendering.
 
 Server configuration is listed in [.env.example](.env.example). For local submissions, copy it to `Website/.env.local` and set the database URL, secret key and a random salt of at least 32 characters. `npm run dev` runs the same handler through Vite; `npm run preview` serves static pages only. Production and preview values belong in Vercel's environment settings. `SUPABASE_SECRET_KEY` and `WAITLIST_IP_SALT` are secrets; none of these settings uses the `VITE_` prefix.

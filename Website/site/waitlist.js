@@ -10,6 +10,7 @@ if (form) {
     event.preventDefault();
     if (pending || !form.reportValidity()) return;
     pending = true;
+    email.readOnly = true;
     button.disabled = true;
     button.textContent = 'Joining…';
     form.setAttribute('aria-busy', 'true');
@@ -31,11 +32,13 @@ if (form) {
       status.textContent = result.message;
       status.dataset.state = 'success';
       form.reset();
+      form.dispatchEvent(new CustomEvent('waitlist:joined', { bubbles: true }));
     } catch {
       status.textContent = 'We couldn’t confirm your signup. Please try again. Repeating it won’t add you twice.';
       status.dataset.state = 'error';
     } finally {
       pending = false;
+      email.readOnly = false;
       button.disabled = false;
       button.textContent = 'Join the waitlist';
       form.removeAttribute('aria-busy');

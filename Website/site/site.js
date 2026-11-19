@@ -30,6 +30,14 @@ new ResizeObserver(fit).observe(body);
 function open(...parts) { body.replaceChildren(...parts.filter(Boolean)); shape('open'); fit(); }
 function rest() { asking = false; if (phase === 'page') shape('rest'); }
 
+document.addEventListener('waitlist:joined', () => {
+  if (phase !== 'page') return;
+  stopDemo();
+  rest();
+  mark.spell(false);
+  eyes.act('done');
+});
+
 // --- opening: the hello moment, then the black draws up into the notch --------
 let stopHello = () => {}, leave = 0;
 const skip = (event) => {
