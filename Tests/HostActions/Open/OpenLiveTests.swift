@@ -6,13 +6,14 @@ import XCTest
 /// purpose: `TEST_RUNNER_OKO_OPEN_LIVE=1 xcodebuild test … -only-testing:OkoTests/OpenLiveTests`.
 @MainActor
 final class OpenLiveTests: XCTestCase {
-    func testTheRealOpenerOpensEachKindWithItsDefaultAppAndRefusesAScript() async throws {
+    func testTheRealOpenerOpensEachKindAndSendsACommandFileToAnEditor() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["OKO_OPEN_LIVE"] == "1", "Opens windows; set OKO_OPEN_LIVE=1 to run")
         let files = FileManager.default
         let folder = files.temporaryDirectory.appendingPathComponent("Oko open check " + UUID().uuidString.prefix(4))
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         let pdf = folder.appendingPathComponent("Oko open check.pdf"), text = folder.appendingPathComponent("Oko open check.txt")
         let script = folder.appendingPathComponent("run.command")
+        defer { try? files.removeItem(at: folder) }
         try Self.onePagePDF().write(to: pdf)
         try Data("Opened by Oko's open check. Safe to close.\n".utf8).write(to: text)
         try Data("#!/bin/sh\necho should never run\n".utf8).write(to: script)
@@ -20,7 +21,7 @@ final class OpenLiveTests: XCTestCase {
 
         // The default app for a PDF or a web page is the user's choice, so only some are checked.
         let items: [(String, String?)] = [
-            (pdf.path, nil), (text.path, "com.apple.TextEdit"), (folder.path, "com.apple.finder"),
+            (pdf.path, nil), (text.path, "com.apple.TextEdit"), (script.path, nil), (folder.path, "com.apple.finder"),
             ("/System/Applications/TextEdit.app", "com.apple.TextEdit"), ("https://withoko.com", nil),
             ("x-apple.systempreferences:com.apple.Desktop-Settings.extension", "com.apple.systempreferences"),
         ]
@@ -30,9 +31,9 @@ final class OpenLiveTests: XCTestCase {
             guard case .opened(let app) = await opener.open(target) else { XCTFail("Did not open: \(body)"); continue }
             XCTAssertNotNil(app, body)
             if let bundleID { XCTAssertEqual(app?.bundleID, bundleID, body) }
+            if body == script.path { XCTAssertNotEqual(app?.bundleID, "com.apple.Terminal") }
             print("OPEN-CHECK \(target) -> \(app?.bundleID ?? "unknown")")
         }
-        XCTAssertEqual(OpenTarget.resolve(script.path), .failure(.runsOrInstalls))
     }
 
     private static func onePagePDF() -> Data {

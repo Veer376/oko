@@ -1,4 +1,16 @@
 import AppKit
+import UniformTypeIdentifiers
+
+/// Read-only Launch Services lookup. Rules can use fixture handlers without launching an app.
+struct OpenApplications: Sendable {
+    var defaultForFile: @Sendable (URL) -> URL?
+    var defaultForPlainText: @Sendable () -> URL?
+
+    static let workspace = Self(
+        defaultForFile: { NSWorkspace.shared.urlForApplication(toOpen: $0) },
+        defaultForPlainText: { NSWorkspace.shared.urlForApplication(toOpen: UTType.plainText) }
+    )
+}
 
 /// What opening an allowed target did.
 enum OpenResult: Equatable, Sendable {
@@ -14,16 +26,15 @@ protocol Opening: Sendable {
     @MainActor func open(_ target: OpenTarget) async -> OpenResult
 }
 
-/// Opens with the user's default app for the item, the same as a double-click in Finder, and
-/// brings that app to the front.
+/// Opens with the app the rules picked, or the system handler for a non-document target.
 struct WorkspaceOpener: Opening {
     @MainActor func open(_ target: OpenTarget) async -> OpenResult {
         let workspace = NSWorkspace.shared, configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         let handler: URL
         switch target {
-        case .application(let url): handler = url
-        case .web(let url), .settings(let url), .folder(let url), .document(let url):
+        case .application(let url), .document(_, let url): handler = url
+        case .web(let url), .settings(let url), .folder(let url):
             guard let app = workspace.urlForApplication(toOpen: url) else { return .failed }
             handler = app
         }

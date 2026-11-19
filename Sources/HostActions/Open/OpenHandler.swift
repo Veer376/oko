@@ -28,7 +28,7 @@ extension HostActionOutcome {
     static let notOpened = HostActionOutcome(kind: .open, state: .failed, message: "Not opened")
 }
 
-/// Runs `open`: opens a file, folder, app, web page or Settings pane with the user's default app.
+/// Runs `open` for a file, folder, app, web page or Settings pane.
 ///
 /// `OpenTarget` decides what may open. This handler keeps the limit per turn, hands allowed
 /// items to the opener and records what happened for the chat and the notch.
@@ -109,8 +109,9 @@ extension OpenRefusal {
         case .relativePath, .notFound: "Couldn't find it"
         case .unsupportedLink: "Oko doesn't open that kind of link"
         case .applicationOutsideApplications: "Oko opens only installed apps"
-        case .runsOrInstalls: "Oko doesn't open scripts, installers or archives"
+        case .runsOrInstalls: "Oko can't open programs, installers or settings files"
         case .notADocument: "Oko doesn't open this kind of file"
+        case .noSafeApplication: "Couldn't find an app that can open this file safely"
         }
     }
 }
@@ -122,7 +123,7 @@ private extension OpenTarget {
         case .web(let url): url.host ?? url.absoluteString
         case .settings: "System Settings"
         case .application(let url): url.deletingPathExtension().lastPathComponent
-        case .folder(let url), .document(let url): url.lastPathComponent
+        case .folder(let url), .document(let url, _): url.lastPathComponent
         }
     }
 
@@ -130,7 +131,7 @@ private extension OpenTarget {
     var contentType: String? {
         switch self {
         case .web, .settings: nil
-        case .application(let url), .folder(let url), .document(let url):
+        case .application(let url), .folder(let url), .document(let url, _):
             (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType?.identifier
         }
     }

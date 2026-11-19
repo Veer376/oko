@@ -1,8 +1,6 @@
 import Foundation
-import UniformTypeIdentifiers
 
-/// What an `open` block asks Oko to open, decided before anything opens. Every rule about what
-/// may be opened lives here, and nothing here opens anything.
+/// What an `open` block is allowed to open, decided before anything opens.
 enum OpenTarget: Equatable, Sendable {
     /// An http or https page, for the default browser.
     case web(URL)
@@ -12,12 +10,12 @@ enum OpenTarget: Equatable, Sendable {
     case application(URL)
     /// A folder, for Finder.
     case folder(URL)
-    /// A document, for the default app of its type.
-    case document(URL)
+    /// A document and the app the rules approved to receive it.
+    case document(URL, application: URL)
 
     var url: URL {
         switch self {
-        case .web(let url), .settings(let url), .application(let url), .folder(let url), .document(let url): url
+        case .web(let url), .settings(let url), .application(let url), .folder(let url), .document(let url, _): url
         }
     }
 }
@@ -34,11 +32,12 @@ enum OpenRefusal: String, Error, Codable, Sendable, Equatable {
     case notFound
     /// An app outside the Applications folders, such as one just downloaded.
     case applicationOutsideApplications
-    /// Something that runs, installs or unpacks when opened: a script, an installer, a disk
-    /// image, an archive, a configuration profile or a shortcut.
+    /// A program, installer or other file that can run or change settings when opened.
     case runsOrInstalls
     /// Not a document, folder or app, such as a link file or a file of unknown type.
     case notADocument
+    /// The file is allowed, but there is no app Oko can hand it to safely.
+    case noSafeApplication
 }
 
 /// Where opening is allowed. Tests supply their own folders.
@@ -46,11 +45,30 @@ struct OpenRules: Sendable {
     var home: URL
     /// Apps open only from inside these folders.
     var applicationFolders: [URL]
+    /// System apps installed individually outside those folders (currently Finder).
+    var individualApplications: [URL] = []
+    var applications: OpenApplications = .workspace
 
     static var standard: OpenRules {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        return .init(home: home, applicationFolders: [URL(fileURLWithPath: "/Applications"),
-            URL(fileURLWithPath: "/System/Applications"), home.appendingPathComponent("Applications")])
+        return .init(
+            home: home,
+            applicationFolders: [
+                URL(fileURLWithPath: "/Applications"),
+                URL(fileURLWithPath: "/System/Applications"),
+                URL(fileURLWithPath: "/System/Library/CoreServices/Applications"),
+                home.appendingPathComponent("Applications"),
+            ],
+            individualApplications: [URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")]
+        )
+    }
+
+    func allowsApplication(at url: URL) -> Bool {
+        if individualApplications.contains(where: { $0.resolvingSymlinksInPath().path == url.path }) { return true }
+        return applicationFolders.contains { folder in
+            let path = folder.standardizedFileURL.resolvingSymlinksInPath().path
+            return url.path.hasPrefix(path.hasSuffix("/") ? path : path + "/")
+        }
     }
 }
 
@@ -62,8 +80,10 @@ extension OpenTarget {
         guard let line = lines.first else { return .failure(.empty) }
         guard lines.count == 1 else { return .failure(.severalItems) }
         let text = unwrapped(line)
-        if text.hasPrefix("/") { return file(text, rules: rules) }
-        if text == "~" || text.hasPrefix("~/") { return file(rules.home.path + String(text.dropFirst()), rules: rules) }
+        if text.hasPrefix("/") { return OpenFile.resolve(text, rules: rules) }
+        if text == "~" || text.hasPrefix("~/") {
+            return OpenFile.resolve(rules.home.path + String(text.dropFirst()), rules: rules)
+        }
         switch scheme(of: text) {
         case "http"?, "https"?:
             guard let url = URL(string: text), url.host?.isEmpty == false else { return .failure(.unsupportedLink) }
@@ -73,7 +93,7 @@ extension OpenTarget {
             return .success(.settings(url))
         case "file"?:
             guard let url = URL(string: text), url.isFileURL, url.path.hasPrefix("/") else { return .failure(.unsupportedLink) }
-            return file(url.path, rules: rules)
+            return OpenFile.resolve(url.path, rules: rules)
         case nil:
             return .failure(.relativePath)
         default:
@@ -97,29 +117,5 @@ extension OpenTarget {
         let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789+-.")
         guard let first = scheme.first, first.isASCII, first.isLetter, scheme.allSatisfy(allowed.contains) else { return nil }
         return scheme
-    }
-
-    /// Types that run, install, unpack or change settings when opened. They are refused even
-    /// where macOS also calls them text, as it does for scripts and configuration profiles.
-    private static let runsOrInstalls: [UTType] = [.executable, .script, .diskImage, .archive] +
-        ["com.apple.mobileconfig", "com.apple.shortcut", "com.apple.installer-package-archive",
-         "com.apple.terminal.settings", "com.apple.automator-workflow"].compactMap { UTType($0) }
-
-    private static func file(_ path: String, rules: OpenRules) -> Result<OpenTarget, OpenRefusal> {
-        let given = URL(fileURLWithPath: path).standardizedFileURL
-        guard FileManager.default.fileExists(atPath: given.path) else { return .failure(.notFound) }
-        // A link is judged by what it leads to: a "paper.pdf" that points at a script is a script.
-        let url = given.resolvingSymlinksInPath()
-        let values = try? url.resourceValues(forKeys: [.contentTypeKey, .isDirectoryKey, .isPackageKey, .isApplicationKey])
-        let type = values?.contentType
-        if values?.isApplication == true || type?.conforms(to: .application) == true {
-            let folders = rules.applicationFolders.map { $0.standardizedFileURL.resolvingSymlinksInPath().path }
-            let inside = folders.contains { url.path.hasPrefix($0.hasSuffix("/") ? $0 : $0 + "/") }
-            return inside ? .success(.application(url)) : .failure(.applicationOutsideApplications)
-        }
-        if let type, runsOrInstalls.contains(where: { type.conforms(to: $0) }) { return .failure(.runsOrInstalls) }
-        if values?.isDirectory == true, values?.isPackage != true { return .success(.folder(url)) }
-        if let type, type.conforms(to: .content) { return .success(.document(url)) }
-        return .failure(.notADocument)
     }
 }

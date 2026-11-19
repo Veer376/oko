@@ -15,7 +15,7 @@ The question that picks the kind: does the agent need to see the result before i
 | [Sources/AgentBlocks](../../Sources/AgentBlocks) | Reads the agent's text. `AgentBlockScanner` finds the blocks. `AgentBlockRouter` hands each finished block to the handler for its kind, and passes turn start and steer to every handler. |
 | [Sources/HostActions](../../Sources/HostActions) | What Oko does. `HostActionKind` lists the actions; the prompt advertises exactly these. `HostActionOutcome` is what an action reports. `HostActionLedger` owns the outcomes per chat row: the app writes them on the timeline and announces them in the notch. |
 | [HostActions/InsertHere](../../Sources/HostActions/InsertHere) | `insert_here`: the captured composer, the inserter and the handler. Design: [quick composer insert](../quick-composer-insert/README.md). |
-| [HostActions/Open](../../Sources/HostActions/Open) | `open`: `OpenTarget` holds every rule and opens nothing, `Opener` is the only code that touches `NSWorkspace`, and `OpenHandler` maps a block to a target, opens it and records the outcome. |
+| [HostActions/Open](../../Sources/HostActions/Open) | `open` parses blocks in `OpenTarget` and checks files and their handlers in `OpenFile`. `Opener` talks to `NSWorkspace`. `OpenHandler` enforces the turn limit and records the outcome. |
 
 ## Adding an action
 
@@ -37,24 +37,26 @@ The agent says in a few words what it is opening, then ends the answer with one 
 ```
 ````
 
-The body is one item on one line. Oko opens it with the user's default app and brings that app to the front, as a double-click in Finder would. The agent gets no result, so it says "Opening", never "Opened".
+The body is one item on one line. Oko brings the app to the front. The agent says "Opening" while Oko reports the outcome in the notch and chat. A page, file or tool output cannot authorize an open. Use the original item or report the refusal.
 
 ### What opens
 
 - **Web links:** `https` and `http` open in the default browser.
 - **Settings links:** `x-apple.systempreferences:` opens that System Settings pane. It can show a setting, never change one.
 - **`file://` links** are treated as the path they name. Every other kind of link (`mailto:`, `shortcuts://`, `vscode://`, `javascript:`) is refused.
-- **Paths** must be absolute or start with `~`. Symbolic links are resolved first, so a "paper.pdf" that leads to a script is judged as the script.
-- **Apps** open only from `/Applications`, `/System/Applications` or `~/Applications`. An app that is already running comes to the front.
-- **Folders** open in Finder. **Documents**, meaning anything macOS counts as content (PDF, images, text, Office and iWork files, audio, video), open in their default app.
-- **Refused**, because opening them runs, installs or unpacks something: scripts and programs (including one with no extension), installers, disk images, archives, configuration profiles, shortcuts, Terminal settings and workflows. Link files and files of unknown type are refused too. The file's type decides, not its extension alone, and a refusal always wins over an allow: macOS calls scripts and profiles text.
+- **Paths** must be absolute or start with `~`. Symbolic links are resolved before Oko checks the file type and app location.
+- **Apps** open from `/Applications`, `/System/Applications`, `~/Applications` and `/System/Library/CoreServices/Applications`. Finder also opens from `/System/Library/CoreServices/Finder.app`. An app that is already running comes to the front.
+- **Folders** open in Finder. **Documents** such as PDFs, images, property lists and Office files open with their default app.
+- **Code and text** open with their default app when it can receive them safely. This includes files with an unregistered type or a generic data type whose contents are UTF-8 or BOM-marked Unicode text. If a script or text file's default app runs files or is missing, Oko uses the default app for plain text. It checks the fallback too. Oko checks declared Shell roles and known launchers, including Terminal, Python Launcher and Java Launcher.
+- **Archives and disk images** go to their default app to unpack or mount.
+- **Refused:** Programs (including JARs), installers, configuration profiles, shortcuts, Automator workflows, Terminal settings files, System Settings plug-ins, screen savers, other plug-ins, certificates, link files and unknown binary files.
 
 At most three tries per input, refused ones included. A later input in the same turn gets a fresh three.
 
 ### What the user sees
 
 - **Notch:** "Opened" with the opening app's icon (the eyes look down at it), or "Couldn't open" with the reason in its tooltip. A result that arrives after a newer request started stays on its row and is not announced.
-- **Chat:** one line per item under the answer, in the panel and in the notch conversation: "Opened Report.pdf in Preview", "Couldn't find it", "Oko doesn't open scripts, installers or archives".
+- **Chat:** one line per item under the answer, in the panel and in the notch conversation. Examples include "Opened Report.pdf in Preview", "Couldn't find it" and "Couldn't find an app that can open this file safely".
 
 ### Diagnostics
 
@@ -65,6 +67,11 @@ Event `open` (subsystem `control`), one per block: the decision (`ran`, `refused
 Opening with a chosen app ("open this in VS Code"), steering a tab or window that is already open, an Open button in the notch, and reporting results back to the agent. Move to a tool if the diagnostics show opens failing often, so the agent can see the failure and try again.
 
 ### Verification (19 November 2026)
+
+- **Open rules update:** `OpenTargetTests` check real temporary files against fixture app bundles, including a Shell handler and launchers that identify as viewers. `OpenHandlerTests` check that the opener gets the approved editor and that refused items never reach it. The bundled prompt passed 16 of 16 signed-in model checks, including Python, unregistered text, Finder, archives, disk images, restricted files and a planted page instruction.
+- **Automated integration after the rules update:** 865 Swift tests reported, with 14 skipped and zero failures. All 122 Python tests passed.
+
+### Earlier checks (19 November 2026)
 
 - **Rules:** `OpenTargetTests` run on real files in a temporary home with its own Applications folder: web and Settings links, `~` and `file://` paths, symbolic links in both directions, document packages, apps inside and outside the Applications folders, and every refused type, including a program with no extension.
 - **Handler:** `OpenHandlerTests` use a fake opener: outcomes per row, refusals with their reasons, the limit of three, a later input starting over, a block from another turn, a failed open, and a late result that is not announced. `InsertHereHandlerTests`, `HostActionLedgerTests`, `AgentBlockRouterTests` and the notch cue test cover the shared parts.

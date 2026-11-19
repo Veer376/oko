@@ -22,17 +22,28 @@ final class OpenHandlerTests: XCTestCase {
 
     private let opener = FakeOpener(), ledger = HostActionLedger(), log = Log()
     private var root: URL!
+    private var editor: URL!
+    private var terminal: URL!
     private lazy var handler: OpenHandler = {
         let log = log
         ledger.onRecord = { row, outcome, announce in log.entries.append((row, outcome, announce)) }
-        return OpenHandler(opener: opener, ledger: ledger, rules: .init(home: root, applicationFolders: []), diagnostics: nil)
+        let editor = self.editor!, terminal = self.terminal!
+        let applications = OpenApplications(defaultForFile: { $0.pathExtension == "command" ? terminal : editor },
+                                            defaultForPlainText: { editor })
+        let rules = OpenRules(home: root, applicationFolders: [root.appendingPathComponent("Applications")],
+                              applications: applications)
+        return OpenHandler(opener: opener, ledger: ledger, rules: rules, diagnostics: nil)
     }()
     private var reported: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] { log.entries }
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("OpenHandlerTests-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        for name in ["Report.pdf", "run.command"] { try Data("x".utf8).write(to: root.appendingPathComponent(name)) }
+        for name in ["Report.pdf", "run.command", "Setup.pkg", "backup.zip", ".env"] {
+            try Data("x".utf8).write(to: root.appendingPathComponent(name))
+        }
+        editor = try openTestApp(root, "Applications/Editor.app", id: "oko.test.editor")
+        terminal = try openTestApp(root, "Applications/Terminal.app", id: "com.apple.Terminal", role: "Shell")
     }
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
 
@@ -68,13 +79,24 @@ final class OpenHandlerTests: XCTestCase {
         XCTAssertEqual(message?.detail, "Opened Report.pdf in Preview\nOpened withoko.com in Preview")
     }
 
+    func testCodeTextAndArchiveAreHandedToTheCheckedApp() async {
+        let identity = turn()
+        for (position, name) in ["run.command", ".env", "backup.zip"].enumerated() {
+            run(root.appendingPathComponent(name).path, in: identity, position: position)
+        }
+        await settle(3)
+        XCTAssertEqual(Set(opener.opened.map(\.url.lastPathComponent)), ["run.command", ".env", "backup.zip"])
+        for case .document(_, let app) in opener.opened { XCTAssertEqual(app, editor) }
+        XCTAssertEqual(reported.map(\.outcome.state), [.done, .done, .done])
+    }
+
     func testRefusedItemsOpenNothingAndSayWhy() {
         let identity = turn()
-        run(root.appendingPathComponent("run.command").path, in: identity)
+        run(root.appendingPathComponent("Setup.pkg").path, in: identity)
         run("mailto:someone@example.com", in: identity, position: 1)
         run("Report.pdf", in: identity, position: 2)
         XCTAssertTrue(opener.opened.isEmpty)
-        XCTAssertEqual(reported.map(\.outcome.message), ["Oko doesn't open scripts, installers or archives",
+        XCTAssertEqual(reported.map(\.outcome.message), ["Oko can't open programs, installers or settings files",
                                                          "Oko doesn't open that kind of link", "Couldn't find it"])
         XCTAssertEqual(Set(reported.map(\.outcome.state)), [.failed])
         XCTAssertEqual(reported.map(\.announce), [identity, identity, identity], "The user asked, so the notch says why")
