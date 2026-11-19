@@ -786,7 +786,7 @@ actor CodexClient {
         var params: [String: JSONValue] = ["cwd": .string(key.workspace),
             "approvalPolicy": settings.executionSandbox == .resources ? CodexRuntimeSettings.resourceApprovalPolicy : .string("never"),
             "model": .string(settings.openAIModel),
-            "developerInstructions": .string(try AgentPrompts.instructions(workspace: URL(fileURLWithPath: key.workspace), hostActions: ["insert_here"])),
+            "developerInstructions": .string(try AgentPrompts.instructions(workspace: URL(fileURLWithPath: key.workspace), hostActions: AgentPrompts.hostActions)),
             "modelProvider": .string("openai")]
         if settings.executionSandbox == .resources {
             guard resourceConfigurationReady else { throw CodexAgentError.localRequestFailed("Command permissions are unavailable.") }

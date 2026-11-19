@@ -139,7 +139,7 @@ final class OkoAgentRuntime: CodexRunning {
                 meter.sent(input.user, skills: selectedSkills.count)
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: []) + "\n\n" + catalog.prompt
+                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: AgentPrompts.hostActions) + "\n\n" + catalog.prompt
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0

@@ -13,20 +13,21 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertEqual(try AgentPrompts.skills, try AgentPrompts.render(skillDocument))
         XCTAssertEqual(try AgentPrompts.shared, try AgentPrompts.main + "\n\n" + AgentPrompts.skills)
         let workspace = URL(fileURLWithPath: "/tmp/Project with spaces")
-        let harness = try AgentPrompts.instructions(workspace: workspace, hostActions: [])
-        let native = try AgentPrompts.instructions(workspace: workspace, hostActions: ["insert_here"])
+        XCTAssertEqual(AgentPrompts.hostActions, ["insert_here"])
+        let none = try AgentPrompts.instructions(workspace: workspace, hostActions: [])
+        let listed = try AgentPrompts.instructions(workspace: workspace, hostActions: AgentPrompts.hostActions)
         let boundary = "\n\nRuntime context (data):\n"
-        for (instructions, actions) in [(harness, [String]()), (native, ["insert_here"])] {
+        for (instructions, actions) in [(none, [String]()), (listed, ["insert_here"])] {
             let end = try XCTUnwrap(instructions.range(of: boundary, options: .backwards))
             XCTAssertEqual(String(instructions[..<end.lowerBound]), try AgentPrompts.shared)
             let context = try JSONDecoder().decode(JSONValue.self, from: Data(instructions[end.upperBound...].utf8))
             XCTAssertEqual(context["workspace"].string, workspace.path)
             XCTAssertEqual(context["host_actions"].array.compactMap(\.string), actions)
         }
-        XCTAssertTrue(harness.contains("one short line"))
-        XCTAssertTrue(harness.contains("one or two short sentences"))
-        XCTAssertTrue(harness.contains("transcription mistakes"))
-        XCTAssertFalse(harness.contains("responseMode"))
+        XCTAssertTrue(listed.contains("one short line"))
+        XCTAssertTrue(listed.contains("one or two short sentences"))
+        XCTAssertTrue(listed.contains("transcription mistakes"))
+        XCTAssertFalse(listed.contains("responseMode"))
     }
 
     func testPlainMarkdownRenderingAndInvalidResources() throws {

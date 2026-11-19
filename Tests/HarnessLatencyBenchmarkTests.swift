@@ -302,7 +302,7 @@ private struct HarnessLatencyBenchmark {
     }
 
     private mutating func captureFixtures(direct: ModelClient, needed: Set<String>) async throws {
-        let instructions = try AgentPrompts.instructions(workspace: CodexRuntimeSettings.standard.scratch, hostActions: [])
+        let instructions = try AgentPrompts.instructions(workspace: CodexRuntimeSettings.standard.scratch, hostActions: AgentPrompts.hostActions)
         let dummy = HarnessBenchmarkRequests.function("benchmark_accept_word", "Return the word from the request.",
                                                       HarnessBenchmarkRequests.schema(["word": "string"], required: ["word"]))
         for kind in ["text", "reasoning", "function"] where needed.contains(kind) {

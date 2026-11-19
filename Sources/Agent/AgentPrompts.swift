@@ -14,12 +14,29 @@ enum AgentPrompts {
     static var skills: String { get throws { try skillsDocument.get() } }
     static var shared: String { get throws { try main + "\n\n" + skills } }
 
+    /// Host actions the app carries out from an answer's `oko` blocks. Codex mode and the harness list the same ones.
+    static let hostActions = ["insert_here"]
+
     static func instructions(workspace: URL, hostActions: [String]) throws -> String {
         let context: JSONValue = .object(["workspace": .string(workspace.path),
             "host_actions": .array(hostActions.map(JSONValue.string))])
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return try shared + "\n\nRuntime context (data):\n" + String(decoding: encoder.encode(context), as: UTF8.self)
     }
+
+    // The final instructions, in order:
+    //
+    //     You are Oko, …                ← Agent/prompts.md (`main`), with {{app_name}} filled in
+    //
+    //     …                             ← Agent/Skills/prompts.md (`skills`)
+    //
+    //     Runtime context (data):
+    //     {"host_actions":["insert_here"],"workspace":"/path/to/workspace"}
+    //
+    // Codex mode sends this as the thread's `developerInstructions`, and Codex adds its own system
+    // prompt and tools around it. The harness sends it as the request's `instructions`, followed by
+    // a blank line and the skill catalog (`catalog.prompt`). The user's words, screenshots and chosen
+    // skills go in the request's input, not here.
 
     static func load(subdirectory: String, bundle: Bundle = .main) throws -> String {
         guard let url = bundle.url(forResource: "prompts", withExtension: "md", subdirectory: subdirectory) else {
