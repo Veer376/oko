@@ -57,8 +57,11 @@ struct SkillCatalog: Sendable {
     let roots: [Root]
     var includeProjectRoots = true
     var disabledPaths: Set<String> = []
+    static func userDirectory(in home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+        home.appendingPathComponent(".agents/skills")
+    }
     static var standard: Self {
-        .init(roots: [.init(url: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".agents/skills"), scope: "user")])
+        .init(roots: [.init(url: userDirectory(), scope: "user")])
     }
     static let empty = Self(roots: [], includeProjectRoots: false)
 

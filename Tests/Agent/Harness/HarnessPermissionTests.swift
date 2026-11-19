@@ -93,6 +93,30 @@ final class HarnessPermissionTests: XCTestCase {
         XCTAssertFalse(encoded.contains(file.path)); XCTAssertFalse(encoded.contains("echo once"))
     }
 
+    func testUserSkillReadsWithAndWithoutDeclarationsNeverRequestConsent() async throws {
+        let f = try await CommandTestFixture.make(), store = store(f, timeout: 0.05)
+        let folder = try f.directory("outside/.agents/skills/example")
+        let file = folder.appendingPathComponent("SKILL.md")
+        try Data("fixture skill instructions\n".utf8).write(to: file)
+        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let policy = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
+        var prompted = false
+        store.onChange = { if !store.pending.isEmpty { prompted = true } }
+        let runtime = HarnessTestModel.runtime([
+            reply([HarnessCommandFrames.call("metadata", "ls -l '\(file.path)'")]),
+            reply([HarnessCommandFrames.call("read", "sed -n '1,16p' '\(file.path)'", extra: access([file]))]),
+            reply(answer: "Read the skill.")],
+            commands: .init(workspace: f.work, policy: policy, environment: f.environment), permissionStore: store)
+        addTeardownBlock { await runtime.shutdown() }
+
+        let answer = try await run(runtime, f)
+        XCTAssertEqual(answer, "Read the skill.")
+        XCTAssertFalse(prompted)
+        XCTAssertTrue(store.pending.isEmpty); XCTAssertTrue(store.grants.isEmpty)
+        XCTAssertTrue(outputs(1)[0].contains("Process exited with code 0"))
+        XCTAssertTrue(outputs(2)[1].contains("fixture skill instructions"))
+    }
+
     func testDeclineClosesBatchContinuesAndDoesNotCreateABlocklist() async throws {
         let f = try await CommandTestFixture.make(), store = store(f)
         let file = f.outside.appendingPathComponent("future.txt")

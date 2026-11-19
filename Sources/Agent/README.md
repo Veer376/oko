@@ -16,6 +16,8 @@ This module connects Oko's conversation UI to two agent runtimes. Both implement
 
 `AgentPrompts` loads `prompts.md` and `Skills/prompts.md`, then appends the workspace and host-action list. Both runtimes list `insert_here`. The harness additionally appends the skill catalog; selected skill bodies, user text, and captured context/images travel as input. Tool descriptions and schemas belong to their tool definitions. This README is developer documentation, not model prompt content.
 
+Both runtimes allow reading the user skill directory, `~/.agents/skills`, by default. Reading a skill needs no resource approval; writes and access to other locations still follow the normal resource policy. Skill instructions do not grant additional access.
+
 `oko` fences stay out of answer text and speech. Runtime adapters publish block events; the coordinator gates their source, turn, completion, and Stop state. [AgentBlocks](../AgentBlocks/) parses/routes them, and [ComposerInsert](../ComposerInsert/) owns insertion into the captured field.
 
 Fixture coverage lives in [OkoAgentRuntimeTests](../../Tests/Agent/Harness/OkoAgentRuntimeTests.swift), [HarnessBlockTests](../../Tests/Agent/Harness/HarnessBlockTests.swift), [CodexClientTests](../../Tests/Agent/Codex/CodexClientTests.swift), and [CodexAgentCoordinatorTests](../../Tests/Agent/CodexAgentCoordinatorTests.swift). Test modes and signed Mac acceptance are described in [INTEGRATION_TESTING.md](../../docs/INTEGRATION_TESTING.md).
