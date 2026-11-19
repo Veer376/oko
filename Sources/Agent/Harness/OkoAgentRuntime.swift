@@ -121,10 +121,11 @@ final class OkoAgentRuntime: CodexRunning {
             diagnostics?.emit("harnessModelConnection", subsystem: .codex, context: diagnosticContext,
                               details: .init(modelConnection: connection))
         }
-        let work = Task { [content, observedThread, activity] in
+        let work = Task { [content, observedThread, activity, diagnostics, diagnosticContext] in
             let runner = CommandRunner()
             defer { active = nil; state = .finished }
             var started = false
+            var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
             do {
                 if let configuration {
                     let selected = try await configuration(model, effort)
@@ -135,6 +136,7 @@ final class OkoAgentRuntime: CodexRunning {
                 let selectedSkills = try catalog.selected(in: prompt, attached: skills)
                 let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
                     skillInstructions: catalog.instructions(for: selectedSkills))
+                meter.sent(input.user, skills: selectedSkills.count)
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
                 let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: []) + "\n\n" + catalog.prompt
@@ -158,7 +160,8 @@ final class OkoAgentRuntime: CodexRunning {
                     let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
                     try Task.checkCancellation()
-                    let stream = client.stream(body: body, onConnection: traceConnection)
+                    let stamp = meter.begin(history: pending, body: body)
+                    let stream = client.stream(body: body, onConnection: { stamp.record($0); traceConnection($0) })
                     var complete = false
                     defer { if !complete { stream.cancel() } }
                     if !started {
@@ -174,6 +177,7 @@ final class OkoAgentRuntime: CodexRunning {
                     for try await event in stream {
                         try Task.checkCancellation()
                         guard thread == selected else { throw CodexAgentError.interrupted }
+                        meter.observe(event)
                         if case .finished = event {
                             try output.validateCompletion(previousCalls: callIDs)
                             complete = true
@@ -183,10 +187,11 @@ final class OkoAgentRuntime: CodexRunning {
                             try Task.checkCancellation()
                             content?(update)
                             if case .activity(let name) = update { activity?(name == "webSearch" ? "Searching the web" : name) }
-                            if case .text(let delta) = update { try Task.checkCancellation(); onDelta(delta) }
+                            if case .text(let delta) = update { try Task.checkCancellation(); meter.answered(); onDelta(delta) }
                         }
                     }
                     guard complete else { throw ModelError.streamEndedEarly }
+                    meter.endCall(.completed)
                     if output.calls.isEmpty {
                         let answer = try output.finalAnswer()
                         await runner.shutdown()
@@ -194,6 +199,7 @@ final class OkoAgentRuntime: CodexRunning {
                         pending.append(contentsOf: output.raw)
                         transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
                         content?(.turnEnded(id: turn, status: "completed"))
+                        meter.summarize(.completed)
                         return answer
                     }
                     // Accept the complete batch before execution. Every accepted call is closed,
@@ -264,6 +270,7 @@ final class OkoAgentRuntime: CodexRunning {
             } catch {
                 await runner.shutdown()
                 let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
+                meter.summarize(stopped ? .cancelled : .failed, error: error)
                 if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
                 throw stopped ? CodexAgentError.interrupted : Self.present(error)
             }

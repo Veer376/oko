@@ -247,4 +247,46 @@ final class OkoAgentRuntimeTests: XCTestCase {
         await agent.shutdown()
         XCTAssertEqual(agent.conversationID, conversation)
     }
+
+    func testEachModelCallAndTurnRecordTokensSizesAndTiming() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("oko-harness-diagnostics-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root)
+        let runtime = try HarnessTestModel.runtime([
+            reply(HarnessTestModel.recording("function")), reply(HarnessTestModel.recording("text")),
+            reply(ModelStreamParserTests.sse(#"{"type":"response.output_text.delta","item_id":"m","delta":"unfinished"}"#))],
+            diagnostics: store)
+        let first = try await run(runtime, "Use the tool.")
+        do { _ = try await run(runtime, "Again", thread: first.threadID); XCTFail("Expected the broken stream to fail") } catch {}
+        await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let records = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }
+            .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+            .sorted { $0.sequence < $1.sequence }
+
+        let calls = records.filter { $0.event == "harnessModelCall" }
+        XCTAssertEqual(calls.map(\.details.outcome), [.completed, .completed, .failed])
+        let call = calls.compactMap(\.details.modelCall)
+        XCTAssertEqual(call.map(\.index), [1, 2, 1])
+        XCTAssertEqual(call.map(\.inputItems), [1, 3, 5])
+        XCTAssertEqual(call.map(\.functionCalls), [1, 0, 0])
+        XCTAssertEqual(call.map(\.tokens), [.init(input: 973, cachedInput: 0, output: 20, reasoningOutput: 0, total: 993),
+                                            .init(input: 854, cachedInput: 0, output: 6, reasoningOutput: 0, total: 860), nil])
+        XCTAssertEqual(call.map { $0.connection?.transport }, [.http, .http, .http])
+        XCTAssertTrue(call.allSatisfy { $0.requestBytes > 0 && $0.finishedMS != nil && $0.connectedMS != nil })
+        XCTAssertNotNil(call[1].firstTextMS); XCTAssertNotNil(call[1].createdMS)
+
+        let turns = records.filter { $0.event == "turnSummary" }
+        XCTAssertEqual(turns.map(\.details.outcome), [.completed, .failed])
+        let turn = try XCTUnwrap(turns.first?.details.turn)
+        XCTAssertEqual(turn.tokens, .init(input: 1827, cachedInput: 0, output: 26, reasoningOutput: 0, total: 1853))
+        XCTAssertEqual(turn.lastRequest?.input, 854); XCTAssertEqual(turn.largestRequestInput, 973)
+        XCTAssertEqual(turn.usageUpdates, 2); XCTAssertEqual(turn.tools.command, 1); XCTAssertEqual(turn.tools.total, 1)
+        XCTAssertEqual(turn.input.messages, 1); XCTAssertGreaterThan(turn.input.textBytes, 0)
+        XCTAssertNotNil(turn.preparationMS); XCTAssertNotNil(turn.firstAnswerMS)
+        let failed = try XCTUnwrap(turns.last?.details.turn)
+        XCTAssertEqual(failed.failure, .responseStreamDisconnected); XCTAssertEqual(failed.errors, 1)
+        XCTAssertNil(failed.tokens)
+    }
 }

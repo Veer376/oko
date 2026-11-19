@@ -1,0 +1,35 @@
+{
+  "id": "C1",
+  "kind": "conversation",
+  "title": "Budget follow-ups",
+  "turns": [
+    {
+      "say": "I earn 50,000 a month. Rent is 18,000 and groceries are 6,000. How much is left?",
+      "screen": "plain-window",
+      "check": {
+        "number": 26000,
+        "tools": "none"
+      }
+    },
+    {
+      "say": "If I save half of that, how much is it?",
+      "screen": "plain-window",
+      "check": {
+        "number": 13000,
+        "tools": "none"
+      }
+    },
+    {
+      "say": "What share of my income is rent?",
+      "screen": "plain-window",
+      "check": {
+        "any": [
+          "36%",
+          "36 %",
+          "36 percent"
+        ],
+        "tools": "none"
+      }
+    }
+  ]
+}

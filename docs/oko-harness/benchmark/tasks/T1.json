@@ -1,0 +1,15 @@
+{
+  "id": "T1",
+  "kind": "tool",
+  "title": "Count files with a command",
+  "turns": [
+    {
+      "say": "How many PDF files are in the benchmark-files folder?",
+      "screen": "plain-window",
+      "check": {
+        "number": 7,
+        "tools": "command"
+      }
+    }
+  ]
+}

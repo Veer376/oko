@@ -128,6 +128,13 @@ struct HarnessBenchmarkCodex {
     private var nextID = 1
     private(set) var approachingRateLimit = false
 
+    /// Added to every benchmark's Codex: no analytics or feedback, and commands may only read the
+    /// workspace and the minimal system paths, with no network.
+    static let restrictions = ["-c", "analytics.enabled=false", "-c", "feedback.enabled=false",
+        "-c", "default_permissions=\"harness-benchmark\"",
+        // Codex splits -c paths on dots; quoted map keys belong inside the TOML value.
+        "-c", "permissions.harness-benchmark={filesystem={\":minimal\"=\"read\",\":workspace_roots\"=\"read\"},network={enabled=false}}"]
+
     static func launch(_ settings: CodexRuntimeSettings, childHome: URL, capture: Bool) async throws -> Self {
         if !capture { try HarnessBenchmarkPreflight.requireOkoStopped() }
         let transport = CodexTransport(), generation = UUID()

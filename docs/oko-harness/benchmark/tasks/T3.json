@@ -1,0 +1,15 @@
+{
+  "id": "T3",
+  "kind": "tool",
+  "title": "Web search",
+  "turns": [
+    {
+      "say": "Search the web: what's the latest stable version of Swift?",
+      "screen": "plain-window",
+      "check": {
+        "regex": "\\b\\d+\\.\\d+",
+        "tools": "web_search"
+      }
+    }
+  ]
+}

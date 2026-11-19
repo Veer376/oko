@@ -350,10 +350,7 @@ private struct HarnessLatencyBenchmark {
         settings.home = root.appendingPathComponent("Codex-" + tag)
         settings.scratch = workspace
         settings.executionSandbox = .readOnly
-        settings.arguments += ["-c", "analytics.enabled=false", "-c", "feedback.enabled=false",
-            "-c", "default_permissions=\"harness-benchmark\"",
-            // Codex splits -c paths on dots; quoted map keys belong inside the TOML value.
-            "-c", "permissions.harness-benchmark={filesystem={\":minimal\"=\"read\",\":workspace_roots\"=\"read\"},network={enabled=false}}"]
+        settings.arguments += HarnessBenchmarkCodex.restrictions
         if let capturePort {
             settings.arguments += ["-c", "cli_auth_credentials_store=\"ephemeral\"", "-c", "model_providers.harness_capture.name=\"OpenAI\"",
                 "-c", "model_providers.harness_capture.base_url=\"http://127.0.0.1:\(capturePort)\"",

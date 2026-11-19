@@ -67,6 +67,31 @@
   - The engine sees about 150 prompt tokens for an 8-token `Hi!`. About 142 are added on the server side.
 - **The priority tier is ignored on the Oko sign-in route.** Every response reported `service_tier: default`.
 
+## Can a trivial turn reach its first word in under 1 s?
+
+`speed_probe.py` ran at 17:15 IST on one open Oko sign-in socket over IPv4. It sent 4 interleaved `Hi!` turns for each setting.
+
+| Setting | First word, median (range) |
+|---|---|
+| `gpt-6-sol`, `medium` | 1,378 ms (1,216–1,737) |
+| `gpt-6-sol`, `none` | 1,301 ms (1,132–1,456) |
+| `gpt-6-luna`, `none` | **1,151 ms (948–2,028)** |
+| `gpt-6.1-sol`, `low` | 1,982 ms (1,812–2,538) |
+| `gpt-6.1-sol`, `low`, `service_tier: ultrafast` | 1,754 ms (1,648–1,966); tier returned as `default` |
+
+Where the milliseconds go:
+- **Network, about 250 ms.** A `generate: false` request on the open socket came back in 227–502 ms, and OpenAI reported spending 45–113 ms of that.
+- **OpenAI before the model starts, about 280 ms.** This is `pre_inference_ms`, 240–730 ms across all settings.
+- **The model, the rest.** That is 450–580 ms for Luna (one outlier at 1.5 s) and 620–950 ms for Sol. In that time the model reads the 150 prompt tokens and produces its first phrase.
+  - The short answer left OpenAI as one burst, with deltas 0–17 ms apart.
+  - That matches the phrase-sized hold-back seen in the long-answer test.
+
+Service tiers on this route:
+- `fast` is rejected with `Unsupported service_tier: fast`, and OpenAI then closes the socket. Oko sends no tier, so this cannot happen in the app.
+- `ultrafast` is accepted but ignored, like `priority` earlier. Every response reported `default`.
+
+About 530 ms of every turn is outside Oko's control. To finish under 1 s, the model has to produce its first phrase in under about 470 ms. Only Luna with reasoning off did that, in 1 of 4 runs.
+
 ## Local network: broken IPv6 adds about 0.7 s to every new connection
 
 The Mac is on a phone hotspot that hands out the carrier's IPv6 prefix and route, but IPv6 traffic never gets through.
@@ -90,5 +115,9 @@ The Mac is on a phone hotspot that hands out the carrier's IPv6 prefix and route
 1. Done: the long-answer streaming test on the Oko sign-in route (finding 4). Buffering is not the cause.
 2. Run a token test with one realistic Oko-shaped request (instructions, one screenshot, a question). Send it twice, and read the input, cached and reasoning tokens.
 3. Send 3 × `Hi!` with the Codex token on the same day, to confirm the 1.2 s route gap.
+4. Measure a warm-up for real turns.
+   - While the user is still speaking, send the instructions, tools and screenshot with `generate: false`.
+   - Then send only the transcript with `previous_response_id`.
+   - Compare this against sending everything at once, with the same Oko-shaped request as item 2.
 
-Raw data: `results/oko-signin-20261118T064319Z.json` (Hi!), `results/api-key-20261118T053044Z.json` (Hi!), `results/oko-signin-20261118T081339Z.json` (long answer).
+Raw data: `results/oko-signin-20261118T064319Z.json` (Hi!), `results/api-key-20261118T053044Z.json` (Hi!), `results/oko-signin-20261118T081339Z.json` (long answer), `results/speed-oko-signin-20261118T114530Z.json` (fast settings), `results/speed-oko-signin-20261118T114451Z.json` (the `fast` rejection).

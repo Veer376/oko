@@ -1,0 +1,17 @@
+{
+  "id": "T2",
+  "kind": "tool",
+  "title": "Find the biggest file",
+  "turns": [
+    {
+      "say": "What's the biggest file in the benchmark-files folder, and how big is it?",
+      "screen": "plain-window",
+      "check": {
+        "all": [
+          "sales-2026.csv"
+        ],
+        "tools": "command"
+      }
+    }
+  ]
+}
