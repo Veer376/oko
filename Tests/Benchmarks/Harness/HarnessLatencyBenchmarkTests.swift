@@ -209,7 +209,7 @@ private struct HarnessLatencyBenchmark {
         let workspace = root.appendingPathComponent("Synthetic")
         try fm.createDirectory(at: workspace, withIntermediateDirectories: false)
         let prompts = try HarnessBenchmarkRequests.prompts(workspace: workspace)
-        let instructions = try AgentPrompts.instructions(workspace: workspace, hostActions: ["insert_here"]), tools = HarnessBenchmarkRequests.appTools
+        let instructions = try AgentPrompts.instructions(workspace: workspace, hostActions: AgentPrompts.hostActions), tools = HarnessBenchmarkRequests.appTools
         var standard = CodexRuntimeSettings.standard
         guard standard.home.resolvingSymlinksInPath() == standard.home.standardizedFileURL else { throw HarnessBenchmarkIssue.invalidOutput }
         try standard.captureNativeToolCatalog()

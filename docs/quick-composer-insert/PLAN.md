@@ -50,7 +50,7 @@ Done when, in the signed app, the debug trigger works in TextEdit, Notes, Mail a
 
 #### Slice 1 status
 
-The code is in [Sources/ComposerInsert](../../Sources/ComposerInsert): `ComposerTarget.swift` (handle, pre-checks, store), `ComposerInserter.swift` (method choice, verification, failure record) and `ComposerInsertOS.swift` (accessibility writes, paste key, clipboard). Fixture tests are in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift). They prove the logic, not any real app.
+The code is in [Sources/HostActions/InsertHere](../../Sources/HostActions/InsertHere): `ComposerTarget.swift` (handle, pre-checks, store), `ComposerInserter.swift` (method choice, verification, failure record) and `ComposerInsertOS.swift` (accessibility writes, paste key, clipboard). Fixture tests are in [ComposerInsertTests.swift](../../Tests/ComposerInsertTests.swift). They prove the logic, not any real app.
 
 To run the signed-app checks:
 
@@ -236,7 +236,7 @@ Coded and covered by unit tests: the automated suite ran 696 tests with 8 skippe
 After that run the contract in the agent prompt was cut to about half its length (one lead sentence, the example and three bullets), at Aryaveer's request, and the signed build was rebuilt and installed with it. `AgentInstructionTests` and `CodexClientTests` pass with the shorter text (99 tests, 0 failures); the full suite was not rerun for that change.
 
 - **Contract.** A paragraph, one example and five rules in section 3 of [agent.md](../../Resources/prompts/agent.md). It is part of the shared instructions sent when a chat starts or resumes. The agent learns whether there is a field, a selection or a caret from the window context attached to the request. A chat that is already open keeps its old instructions until it is resumed, which happens when Oko restarts.
-- **Handler.** [InsertHereHandler.swift](../../Sources/ComposerInsert/InsertHereHandler.swift). The target is the composer captured for the voice invocation that the running turn last took in. The target store now records which invocation its composer belongs to, and the handler inserts only when the two match. `replace=all` is the only option read; any other option is ignored and counted.
+- **Handler.** [InsertHereHandler.swift](../../Sources/HostActions/InsertHere/InsertHereHandler.swift). The target is the composer captured for the voice invocation that the running turn last took in. The target store now records which invocation its composer belongs to, and the handler inserts only when the two match. `replace=all` is the only option read; any other option is ignored and counted.
 - **Outcome.** The answer row shows the draft as plain text in a card, with the host's line and a Copy button, in the panel and in the notch. The notch also shows the line as a notice. Nothing about the outcome is spoken. The outcome is kept in memory only, so a reopened chat shows the draft and Copy without it.
 - **Cancellation.** Stop and a superseded turn are refused by the gate from slice 2. Pressing the shortcut again gives up the earlier composer at once, so a draft still being written for it is not inserted and is shown with Copy.
 - **A follow-up taken into a running turn** lets a block run again. A spoken one moves the turn to the composer captured for it; a typed one keeps the composer the turn had.

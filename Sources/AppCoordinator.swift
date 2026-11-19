@@ -245,17 +245,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var narrationPolicy = ConversationSpeechPolicy()
     /// Runs blocks the agent addressed to the host. A kind with no handler is ignored.
     private let agentBlocks = AgentBlockRouter()
-    /// Puts an `insert_here` draft into the composer of the voice invocation behind the turn.
-    private lazy var insertHere: InsertHereHandler = {
-        let handler = InsertHereHandler(targets: composerTargets)
-        handler.onStatus = { [weak self] _, status, notice in
-            guard let self, !isQuitting else { return }
-            // The host reports the outcome itself. It is shown, never spoken.
-            showTimeline(panelTimeline)
-            if let notice { islandModel.announceInsert(status, from: notice) }
-        }
-        return handler
-    }()
+    /// What the host did with each block. Every surface shows it on the agent's timeline.
+    private let hostActions = HostActionLedger()
     private var voiceSubmissionTask: Task<Void, Never>?
     private let panelPresentation = SidePanelPresentation()
     lazy var permissionStore: ResourcePermissionStore = {
@@ -720,7 +711,15 @@ final class AppCoordinator: NSObject, ObservableObject {
                 }
             })
         observeComposerInsertDebugCommands()
-        agentBlocks.register(insertHere)
+        hostActions.onRecord = { [weak self] _, outcome, announce in
+            guard let self, !isQuitting else { return }
+            // The host reports the outcome itself. It is shown, never spoken.
+            showTimeline(panelTimeline)
+            if let announce { islandModel.announce(outcome, for: announce) }
+        }
+        // One handler per `HostActionKind`, the list the prompt advertises.
+        agentBlocks.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
+        agentBlocks.register(OpenHandler(ledger: hostActions))
         _ = voice
         _ = agent
         configurePermissions()
@@ -944,7 +943,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func routeExecution(_ event: CodexExecutionEvent) {
         switch event {
         case .started(let identity, let context):
-            insertHere.turnStarted(identity)
+            agentBlocks.turnStarted(identity)
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
@@ -954,7 +953,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             if case .composer = input.origin { stopSpeech() }
             else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
         case .steered(let input, let turn, let context):
-            insertHere.turnSteered(turn, by: input)
+            agentBlocks.turnSteered(turn, by: input)
             let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
             if case .composer = input.origin { stopSpeech(); return }
             guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
@@ -1298,9 +1297,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         }
     }
 
-    /// Every surface shows the agent's timeline with the host's insert outcomes written on it.
+    /// Every surface shows the agent's timeline with the host's action outcomes written on it.
     private func showTimeline(_ snapshot: CodexTimelineSnapshot) {
-        panelTimeline = insertHere.annotated(snapshot)
+        panelTimeline = hostActions.annotated(snapshot)
         var shown = panelTimeline
         shown.canNavigate = canChangePanelConversation
         sidePanel.update(timeline: shown, agent: agentDisplay)

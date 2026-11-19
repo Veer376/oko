@@ -133,26 +133,29 @@ final class IslandActivitySource: IslandAgentEventSource {
         lastWarning = speechFailure; last = next
         return next
     }
-    /// The outcome of an `insert_here` draft, said by the host and not by the agent.
-    func announceInsert(_ status: InsertHereStatus, from notice: InsertHereHandler.Notice) {
-        let id = IslandActivityProjection.activityID(for: notice.submission)
+    /// The outcome of a host action, said by the host and not by the agent. It is shown only
+    /// while the notch still shows the interaction that asked for it.
+    func announce(_ outcome: HostActionOutcome, for submission: CodexSubmissionIdentity) {
+        let id = IslandActivityProjection.activityID(for: submission)
         guard let last, last.id == id, !last.isVoiceDraft, last.phase != .interrupted, last.phase != .stopping else { return }
+        let words = outcome.kind.cue
         let title: String
         let indicator: IslandCueIndicator
-        switch status.state {
-        case .inserted:
-            title = "Inserted"
-            if let target = notice.target, !target.bundleID.isEmpty {
-                indicator = .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt)
+        switch outcome.state {
+        case .done:
+            title = words.done
+            if let app = outcome.application, !app.bundleID.isEmpty {
+                indicator = .application(bundleID: app.bundleID, processID: app.processID, launchedAt: app.launchedAt)
             } else { indicator = .symbol("arrow.down") }
         case .unconfirmed:
-            title = "Check insertion"; indicator = .symbol("exclamationmark.triangle")
+            title = words.unconfirmed; indicator = .symbol("exclamationmark.triangle")
         case .failed:
-            title = "Couldn’t insert"; indicator = .symbol("exclamationmark.circle")
+            title = words.failed; indicator = .symbol("exclamationmark.circle")
         }
-        continuation?.yield(.notificationReceived(.init(id: "\(id):insert:\(UUID().uuidString)", interactionID: id,
-            title: title, detail: status.state == .failed ? "" : status.message, severity: status.state == .failed ? .failure : .completion,
-            indicator: indicator, warns: status.state == .unconfirmed)))
+        let detail = outcome.state == .failed && !words.explainsFailure ? "" : outcome.message
+        continuation?.yield(.notificationReceived(.init(id: "\(id):\(outcome.kind.rawValue):\(UUID().uuidString)", interactionID: id,
+            title: title, detail: detail, severity: outcome.state == .failed ? .failure : .completion,
+            indicator: indicator, warns: outcome.state == .unconfirmed)))
     }
 
     /// An explicit Stop before agent submission has no terminal agent phase.
@@ -161,5 +164,16 @@ final class IslandActivitySource: IslandAgentEventSource {
         guard let last, !last.microphoneActive, !last.isVoiceDraft else { return }
         continuation?.yield(.notificationReceived(.init(id: "\(invocationID):voice-cancelled", interactionID: last.id,
             title: "Interrupted", detail: "", severity: .progress, indicator: .symbol("stop.fill"))))
+    }
+}
+
+private extension HostActionKind {
+    /// The notch's words for this kind's outcomes. A failure's reason is shown only where it
+    /// helps: a failed insert keeps its draft in the chat with Copy instead.
+    var cue: (done: String, unconfirmed: String, failed: String, explainsFailure: Bool) {
+        switch self {
+        case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false)
+        case .open: ("Opened", "Check what opened", "Couldn’t open", true)
+        }
     }
 }

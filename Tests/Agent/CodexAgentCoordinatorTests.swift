@@ -297,18 +297,18 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
-    /// The wiring the app uses: execution events feed the router and the `insert_here` handler.
+    /// The wiring the app uses: execution events feed the router, which runs the `insert_here`
+    /// handler, and the ledger keeps the outcome for the row.
     func testInsertHereReachesItsHandlerOnlyThroughTheGateAndTheRowKeepsTheDraft() async {
         let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        let router = AgentBlockRouter(diagnostics: nil)
-        let handler = InsertHereHandler(targets: ComposerTargetStore(), diagnostics: nil)
+        let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
         var outcomes: [String] = []
-        handler.onStatus = { row, status, _ in outcomes.append(row + " " + status.message) }
-        router.register(handler)
+        ledger.onRecord = { row, outcome, _ in outcomes.append(row + " " + outcome.message) }
+        router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
         session.observeExecution { event in
             switch event {
-            case .started(let identity, _): handler.turnStarted(identity)
-            case .steered(let input, let turn, _): handler.turnSteered(turn, by: input)
+            case .started(let identity, _): router.turnStarted(identity)
+            case .steered(let input, let turn, _): router.turnSteered(turn, by: input)
             case .block(let identity, let block): router.dispatch(block, identity: identity)
             default: break
             }
@@ -323,14 +323,14 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         // This invocation kept no composer. The draft stays on the row for Copy.
         worker.emit(.block(blockEvent("answer")))
         XCTAssertEqual(outcomes, ["mock-turn-1:answer Couldn't insert"])
-        let row = handler.annotated(session.timeline).items.first { $0.itemID == "answer" }
-        XCTAssertEqual(row?.draft, "Hi Priya,"); XCTAssertEqual(row?.insert, .failed)
+        let row = ledger.annotated(session.timeline).items.first { $0.itemID == "answer" }
+        XCTAssertEqual(row?.draft, "Hi Priya,"); XCTAssertEqual(row?.insertOutcome, .couldNotInsert)
 
         // After Stop a closing block is recorded and not run.
         session.interrupt()
         worker.emit(.block(blockEvent("late")))
         XCTAssertEqual(outcomes.count, 1)
-        XCTAssertNil(handler.annotated(session.timeline).items.first { $0.itemID == "late" }?.insert)
+        XCTAssertNil(ledger.annotated(session.timeline).items.first { $0.itemID == "late" }?.insertOutcome)
         await wait { session.display.phase == .interrupted }
         await session.shutdown()
     }

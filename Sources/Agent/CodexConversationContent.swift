@@ -149,8 +149,8 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var turn: CodexTurnInfo?
     /// Blocks the agent addressed to the host in this message. Data only: a row never acts.
     var blocks: [AgentBlock] = []
-    /// What the host did with this message's `insert_here` block. Set by the app, never by Codex.
-    var insert: InsertHereStatus?
+    /// What the host did with this message's blocks, in block order. Set by the app, never by Codex.
+    var actions: [HostActionOutcome] = []
 }
 
 struct CodexTimelineSnapshot: Equatable, Sendable {

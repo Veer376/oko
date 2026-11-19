@@ -15,7 +15,7 @@ enum AgentPrompts {
     static var shared: String { get throws { try main + "\n\n" + skills } }
 
     /// Host actions the app carries out from an answer's `oko` blocks. Codex mode and the harness list the same ones.
-    static let hostActions = ["insert_here"]
+    static let hostActions = HostActionKind.allCases.map(\.rawValue)
 
     static func instructions(workspace: URL, hostActions: [String]) throws -> String {
         let context: JSONValue = .object(["workspace": .string(workspace.path),

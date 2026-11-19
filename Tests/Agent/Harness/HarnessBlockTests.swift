@@ -115,15 +115,14 @@ extension OkoAgentRuntimeTests {
         let runtime = HarnessTestModel.runtime([.init(body: data)])
         let agent = CodexAgentCoordinator(defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)),
                                         harness: runtime, publish: { _ in })
-        let router = AgentBlockRouter(diagnostics: nil)
-        let handler = InsertHereHandler(targets: ComposerTargetStore(), diagnostics: nil)
-        router.register(handler)
-        var outcomes: [InsertHereStatus] = [], forwarded: [AgentBlockEvent] = []
-        handler.onStatus = { _, status, _ in outcomes.append(status) }
+        let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
+        router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
+        var outcomes: [HostActionOutcome] = [], forwarded: [AgentBlockEvent] = []
+        ledger.onRecord = { _, outcome, _ in outcomes.append(outcome) }
         let done = expectation(description: "harness completed")
         agent.observeExecution { event in
             switch event {
-            case .started(let identity, _): handler.turnStarted(identity)
+            case .started(let identity, _): router.turnStarted(identity)
             case .block(let identity, let block): forwarded.append(block); router.dispatch(block, identity: identity)
             case .completed: done.fulfill()
             default: break
@@ -132,7 +131,7 @@ extension OkoAgentRuntimeTests {
         agent.submit("Draft a reply", origin: .voice(UUID()))
         await fulfillment(of: [done], timeout: 3)
         XCTAssertEqual(forwarded.map(\.source), [.answer, .answer])
-        XCTAssertEqual(outcomes, [.failed], "The handler receives the draft, but this fixture captured no native composer")
+        XCTAssertEqual(outcomes, [.couldNotInsert], "The handler receives the draft, but this fixture captured no native composer")
         XCTAssertEqual(agent.timeline.items.last?.draft, "Draft")
         XCTAssertEqual(agent.display.answer, "Intro\n")
         await agent.shutdown()

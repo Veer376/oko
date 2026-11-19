@@ -54,9 +54,13 @@ struct CommandSandboxPolicy: Sendable {
                 userHome.appendingPathComponent("Library/Application Support/CompanionComputerUse")]
     }
 
-    static func standard(settings: CodexRuntimeSettings) -> Self {
-        .init(writableFolders: [settings.scratch],
-              deniedFolders: protectedFolders(codexHome: settings.home, userHome: FileManager.default.homeDirectoryForCurrentUser))
+    static func standard(settings: CodexRuntimeSettings,
+                         userHome: URL = FileManager.default.homeDirectoryForCurrentUser) -> Self {
+        let skills = SkillCatalog.userDirectory(in: userHome)
+        // A fresh installation may not have user skills. An absent optional root must not break all commands.
+        let reads = (try? SeatbeltProfile.directory(skills)) == nil ? [] : [skills]
+        return .init(readableFolders: reads, writableFolders: [settings.scratch],
+                     deniedFolders: protectedFolders(codexHome: settings.home, userHome: userHome))
     }
 
     static func environment(settings: CodexRuntimeSettings) -> [String: String] {

@@ -268,7 +268,7 @@ final class CodexClientTests: XCTestCase {
         let requests = try await client.configuration()["requests"].array
         let starts = requests.filter { $0["method"].string == "thread/start" }
         XCTAssertEqual(starts.count, 1)
-        XCTAssertEqual(starts.first?["params"]["developerInstructions"].string, try AgentPrompts.instructions(workspace: config.scratch, hostActions: ["insert_here"]))
+        XCTAssertEqual(starts.first?["params"]["developerInstructions"].string, try AgentPrompts.instructions(workspace: config.scratch, hostActions: AgentPrompts.hostActions))
         let turns = requests.filter { $0["method"].string == "turn/start" }
         XCTAssertEqual(turns.count, 2)
         XCTAssertEqual(turns[0]["params"]["input"].array.map { $0["text"].string }, ["Voice question"])
@@ -293,7 +293,7 @@ final class CodexClientTests: XCTestCase {
         _ = try await running.value
         let requests = try await client.configuration()["requests"].array
         let resume = try XCTUnwrap(requests.first { $0["method"].string == "thread/resume" })
-        XCTAssertEqual(resume["params"]["developerInstructions"].string, try AgentPrompts.instructions(workspace: config.scratch, hostActions: ["insert_here"]))
+        XCTAssertEqual(resume["params"]["developerInstructions"].string, try AgentPrompts.instructions(workspace: config.scratch, hostActions: AgentPrompts.hostActions))
         let steer = try XCTUnwrap(requests.first { $0["method"].string == "turn/steer" })
         XCTAssertEqual(steer["params"]["input"].array.first?["text"].string, "inspect-steer")
         XCTAssertEqual(steer["params"]["input"].array.last, .object(["type": .string("localImage"), "path": .string("/tmp/steer-window.png")]))

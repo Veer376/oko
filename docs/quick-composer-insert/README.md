@@ -58,10 +58,10 @@ Thanks for the notes…
 
 ### Code layout
 
-Three pieces in one folder, owned by the Swift host:
+Three pieces, owned by the Swift host. Since 19 November 2026 they sit with the other host actions; see [host actions](../host-actions/README.md).
 
-1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The agent client runs it once per message, so every surface receives text with the blocks already removed. See [BLOCKS.md](BLOCKS.md).
-2. **One handler per kind.** Each validates its block and runs it. A new kind is one new handler.
+1. **Parser.** Turns the message stream into blocks. It knows nothing about kinds. The agent client runs it once per message, so every surface receives text with the blocks already removed. See [BLOCKS.md](BLOCKS.md). It lives in `Sources/AgentBlocks` with the router.
+2. **One handler per kind.** Each validates its block and runs it, and records its outcome in the shared ledger. A new kind is one new handler. `insert_here` is in `Sources/HostActions/InsertHere`.
 3. **Target store.** Holds the live composer handle, runs the checks and produces the receipt.
 
 Unknown kinds are ignored, so kinds can be added one at a time.

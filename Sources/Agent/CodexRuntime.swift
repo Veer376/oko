@@ -160,7 +160,7 @@ struct CodexRuntimeSettings: Sendable {
                 ".agents": .string("read"), ".codex": .string("read"), ".aws": .string("read")]),
             scratch.path: .string("write")]
         let user = FileManager.default.homeDirectoryForCurrentUser
-        for root in extraReadRoots + [user.appendingPathComponent(".agents/skills")] {
+        for root in extraReadRoots + [SkillCatalog.userDirectory(in: user)] {
             filesystem[root.standardizedFileURL.path] = .string("read")
         }
         for entry in includeSnapshot ? permissionSnapshot?.profileEntries ?? [] : [] {

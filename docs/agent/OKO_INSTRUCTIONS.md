@@ -1,6 +1,6 @@
 # Oko instructions
 
-Oko uses one response style for typed and spoken requests. [Sources/Agent/prompts.md](../../Sources/Agent/prompts.md) owns identity, task behavior, access guidance, focused-field insertion and the concise, expressive response style. The first line is the answer or result itself; it also supplies the compact notch answer line.
+Oko uses one response style for typed and spoken requests. [Sources/Agent/prompts.md](../../Sources/Agent/prompts.md) owns identity, task behavior, access guidance, focused-field insertion, opening items for the user and the concise, expressive response style. The first line is the quick answer alone, at most eight words with no sentence attached; it also supplies the compact notch answer line.
 
 [Sources/Agent/Skills/prompts.md](../../Sources/Agent/Skills/prompts.md) owns skill selection and reading guidance. The catalog contributes only generated skill metadata. Explicitly selected skill bodies travel with the user's input; implicit skill and reference reads use `exec_command` with normal resource consent.
 
@@ -10,7 +10,7 @@ Oko uses one response style for typed and spoken requests. [Sources/Agent/prompt
 
 Both runtimes receive the same main and skills text. Native Codex receives it through `developerInstructions` on thread creation/resumption. The direct Responses harness sends it through `instructions`, followed by the skill catalog. Workspace and host-action differences are data; they do not select another behavioral prompt. Tool descriptions and argument schemas remain owned by their tools.
 
-Both runtimes list `insert_here` through `AgentPrompts.hostActions`. The harness's declared tools are `exec_command` and `web_search`; insertion travels through host-action block events. Permissions and actual dispatch remain enforced by Swift.
+Both runtimes list `insert_here` and `open` through `AgentPrompts.hostActions`, which comes from `HostActionKind`. The harness's declared tools are `exec_command` and `web_search`; insertion and opening travel through host-action block events ([host actions](../host-actions/README.md)). Permissions and actual dispatch remain enforced by Swift.
 
 ## Input and history
 

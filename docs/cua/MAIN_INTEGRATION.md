@@ -1,5 +1,15 @@
 # Native CUA integration with main
 
+## Latest main sync — 2026-11-19
+
+Integrated local main `99e60a2f88506b7918e42b1abc027d46f4814cf3`, including all 14 commits since `253a06b` (host actions and default user-skill reads). This merges main into the CUA branch; main itself is unchanged. Native CUA remains registered for both adapters, with the same pinned driver, background delivery, grants and diagnostics. Host-action owners and skill discovery match main. The Xcode project was regenerated and automated selectors retain both native and host-action suites.
+
+Automated integration passed: 938 Swift tests executed, 924 passed, 14 opt-in/environment skips; all 122 Python contracts and four driver embedding tests passed. Log: `/private/tmp/oko-cua-sync-99e60a2-tests.log`. Signed Debug build and application refresh are tracked below after completion.
+
+Evaluation source, task contracts and run evidence were restored from checkpoint `refs/oko-checkpoints/cua-before-main-99e60a2` (`c90b4a641ee9c0efa908d9ae53b6703249a6e432`) and remain separate uncommitted work. Earlier pilot limitations and unresolved recovery acceptance still apply; this sync does not establish a new signed agent-task pass.
+
+## Initial main integration
+
 Updated 2026-11-19. Branch: `codex/cua-native-runtime`. Main base: `253a06bc83d7687dc937e1869432994a7927185c`.
 
 The branch includes current local `main` plus the native CUA implementation through slice 5. Main has not been merged with this branch. The installed Oko was not replaced during this integration.

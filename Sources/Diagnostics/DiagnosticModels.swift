@@ -91,6 +91,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var composerCapture: ComposerCaptureDiagnostic?
     var agentBlock: AgentBlockDiagnostic?
     var insertHere: InsertHereDiagnostic?
+    var open: OpenDiagnostic?
     var turn: CodexTurnDiagnostic?
     var signal: CodexSignalDiagnostic?
     var playback: PlaybackDiagnostic?

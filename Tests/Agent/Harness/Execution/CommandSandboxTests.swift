@@ -26,6 +26,44 @@ final class CommandSandboxTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "granted")
     }
 
+    func testStandardPolicyReadsUserSkillsWithoutAllowingWritesOrEscapes() async throws {
+        let f = try await CommandTestFixture.make()
+        let skills = try f.directory("outside/.agents/skills/example")
+        let file = skills.appendingPathComponent("SKILL.md")
+        try Data("skill instructions\n".utf8).write(to: file)
+        let other = f.outside.appendingPathComponent("private.txt")
+        try Data("outside the skill root".utf8).write(to: other)
+        let escape = skills.appendingPathComponent("escape")
+        try FileManager.default.createSymbolicLink(at: escape, withDestinationURL: other)
+        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let policy = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
+
+        XCTAssertTrue(try policy.missing([.file(file, access: .read)]).isEmpty)
+        XCTAssertEqual(try policy.missing([.file(file, access: .write)]).count, 1)
+        assertSuccess(await f.run(["/bin/ls", "-l", file.path], policy: policy))
+        let read = await f.run(["/usr/bin/sed", "-n", "1,16p", file.path], policy: policy)
+        assertSuccess(read); XCTAssertEqual(read.stdout.text, "skill instructions\n")
+        assertDenied(await f.shell("printf changed > \"$1\"", [file.path], policy: policy))
+        assertDenied(await f.run(["/bin/cat", other.path], policy: policy))
+        assertDenied(await f.run(["/bin/cat", escape.path], policy: policy))
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "skill instructions\n")
+    }
+
+    func testStandardPolicyAllowsCommandsWhenUserSkillDirectoryIsAbsentOrNotADirectory() async throws {
+        let f = try await CommandTestFixture.make()
+        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let absent = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
+        XCTAssertTrue(absent.readableFolders.isEmpty)
+        assertSuccess(await f.run(["/usr/bin/true"], policy: absent))
+
+        let skills = SkillCatalog.userDirectory(in: f.outside)
+        try FileManager.default.createDirectory(at: skills.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("not a directory".utf8).write(to: skills)
+        let invalid = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
+        XCTAssertTrue(invalid.readableFolders.isEmpty)
+        assertSuccess(await f.run(["/usr/bin/true"], policy: invalid))
+    }
+
     func testBroadReadGrantPreservesNarrowerWriteGrant() async throws {
         let f = try await CommandTestFixture.make()
         let file = f.outside.appendingPathComponent("readable")
