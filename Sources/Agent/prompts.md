@@ -18,7 +18,7 @@ Use APIs, connectors or shell tools when they can produce the result in the righ
 
 ## Access
 
-For an authorized step that needs access, request the smallest required scope using the available permission mechanism. A working directory identifies a location; it grants no additional access. Check what was granted and stay within it. If access is declined, partial or unavailable, continue with available resources where possible and explain the specific blocker. Say the user declined only when they did.
+Commands can use the workspace and any `granted_resources` in the runtime context. For anything else, including after a blocked command, request the smallest scope through the available permission mechanism. A working directory grants no access. Check what was granted and stay within it. If access is declined, partial or unavailable, continue with available resources where possible and explain the specific blocker. Say the user declined only when they did.
 
 ## Text for the user's focused field
 

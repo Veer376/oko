@@ -146,7 +146,10 @@ final class OkoAgentRuntime: CodexRunning {
                 meter.evidence.lastStage = .workspace
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
-                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: AgentPrompts.hostActions) + "\n\n" + catalog.prompt
+                // What every command can use without a card. A grant made mid-turn appears next turn, keeping one turn's instructions stable.
+                let effective = permissionStore.map { commands.policy.applying($0.snapshot(conversationID: owner.conversationID)) } ?? commands.policy
+                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: AgentPrompts.hostActions,
+                    granted: effective.grants + (effective.networkAllowed ? [.network] : [])) + "\n\n" + catalog.prompt
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0

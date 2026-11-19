@@ -48,18 +48,18 @@ struct HarnessCommandTool: Sendable {
                      "items": .object(["type": .string("string")])])
         }
         return .object(["type": .string("function"), "name": .string(Self.name), "strict": .bool(false),
-            "description": .string("Runs a command to completion and returns its output. The process is terminated on timeout or cancellation and cannot be resumed."),
+            "description": .string("Runs a shell command and returns its output. Sandboxed to the workspace and granted_resources; request anything else in resources."),
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
                     "cmd": field("string", "Shell command."),
                     "title": .object(["type": .string("string"), "maxLength": .integer(180),
                         "description": .string("Short plain-language title shown to the user.")]),
-                    "workdir": field("string", "Working directory. Defaults to the work folder; grants no access."),
+                    "workdir": field("string", "Working directory. Defaults to the workspace; grants no access."),
                     "resources": .object(["type": .string("object"), "additionalProperties": .bool(false),
-                        "description": .string("Access this command needs beyond the work folder. Existing grants apply automatically; missing access is requested before execution."),
-                        "properties": .object(["read": paths("Absolute paths to files or folders needed for reading."),
-                            "write": paths("Absolute paths to files or folders needed for reading and editing."),
-                            "network": field("boolean", "Set true if the command needs Internet or local network access.")])]),
+                        "description": .string("Extra access; Oko asks the user."),
+                        "properties": .object(["read": paths("Absolute paths to read."),
+                            "write": paths("Absolute paths to read and edit."),
+                            "network": field("boolean", "Internet or local network access.")])]),
                     "reason": field("string", "Briefly explain why the requested resource access is needed."),
                     "timeout_ms": field("integer", "Default 10000, max 120000."),
                     "max_output_tokens": field("integer", "Default 10000.")])])])

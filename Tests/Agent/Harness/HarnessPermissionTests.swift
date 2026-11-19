@@ -332,6 +332,27 @@ final class HarnessPermissionTests: XCTestCase {
         assertDenied(await f.run(["/bin/rm", readonly.path], policy: policy))
     }
 
+    func testAddedFolderIsListedAndUsedWithoutCardAndABlockSaysHowToAsk() async throws {
+        let f = try await CommandTestFixture.make(), store = store(f, timeout: 0.05)
+        try store.addFile(f.outside, access: .write, conversationID: UUID(), decision: .always)
+        let elsewhere = try f.directory("elsewhere").appendingPathComponent("note.txt")
+        try Data("hidden".utf8).write(to: elsewhere)
+        var prompted = false
+        store.onChange = { if !store.pending.isEmpty { prompted = true } }
+        let runtime = runtime(f, store, [
+            reply([HarnessCommandFrames.call("added", "echo saved > '\(f.outside.appendingPathComponent("made.txt").path)'")]),
+            reply([HarnessCommandFrames.call("blocked", "cat '\(elsewhere.path)'")]),
+            reply(answer: "Done.")])
+        let answer = try await run(runtime, f)
+        XCTAssertEqual(answer, "Done."); XCTAssertFalse(prompted)
+        XCTAssertEqual(try String(contentsOf: f.outside.appendingPathComponent("made.txt"), encoding: .utf8), "saved\n")
+        let instructions = try XCTUnwrap(posted[0]["instructions"].string)
+        XCTAssertTrue(instructions.contains("\"granted_resources\":{\"network\":false,\"read\":[],\"write\":[\"\(store.grants[0].resource.path)\"]}"))
+        let blocked = try XCTUnwrap(outputs(2).last)
+        XCTAssertFalse(blocked.contains("hidden"))
+        XCTAssertTrue(blocked.contains("To use another path, retry with it in resources."))
+    }
+
     func testMixedCardMakesNetworkVisibleAndGrantIsReusedByAnotherCommand() async throws {
         let f = try await CommandTestFixture.make(), store = store(f)
         let listener = socket(AF_INET, SOCK_STREAM, 0); XCTAssertGreaterThanOrEqual(listener, 0)

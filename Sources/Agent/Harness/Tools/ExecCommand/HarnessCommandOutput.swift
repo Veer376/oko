@@ -40,7 +40,7 @@ struct HarnessCommandOutput: Sendable {
         if case .exited(let code) = result.end, code != 0 {
             let output = result.combined.text.lowercased()
             if ["permission denied", "operation not permitted", "read-only file system"].contains(where: output.contains) {
-                lines.append("Possible access restriction; this output does not establish its cause. Earlier command steps may have run.")
+                lines.append("Possibly blocked by the sandbox. To use another path, retry with it in resources. Earlier steps may have run.")
             }
         }
         let captured = result.combined

@@ -23,7 +23,16 @@ final class AgentInstructionTests: XCTestCase {
             let context = try JSONDecoder().decode(JSONValue.self, from: Data(instructions[end.upperBound...].utf8))
             XCTAssertEqual(context["workspace"].string, workspace.path)
             XCTAssertEqual(context["host_actions"].array.compactMap(\.string), actions)
+            XCTAssertEqual(context["granted_resources"], .null, "Codex mode passes no grants, so none are claimed")
         }
+        let projects = try ResourcePermissionResource.file(FileManager.default.temporaryDirectory, access: .write)
+        let granted = try AgentPrompts.instructions(workspace: workspace, hostActions: [], granted: [projects, .network])
+        let grantedEnd = try XCTUnwrap(granted.range(of: boundary, options: .backwards))
+        let grants = try JSONDecoder().decode(JSONValue.self, from: Data(granted[grantedEnd.upperBound...].utf8))["granted_resources"]
+        XCTAssertEqual(grants["write"].array.compactMap(\.string), [projects.path])
+        XCTAssertEqual(grants["read"].array, [])
+        XCTAssertEqual(grants["network"], .bool(true))
+        XCTAssertTrue(listed.contains("including after a blocked command, request the smallest scope"))
         XCTAssertTrue(listed.contains("quick answer alone on the first line"))
         XCTAssertTrue(listed.contains("```oko open\n"), "Every advertised action has its contract in the prompt")
         XCTAssertTrue(listed.contains("```oko insert_here\n"))
