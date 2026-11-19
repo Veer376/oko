@@ -1,6 +1,6 @@
 # Oko instructions
 
-Oko uses one response style for typed and spoken requests. [Sources/Agent/prompts.md](../../Sources/Agent/prompts.md) owns identity, task behavior, access guidance, focused-field insertion and the concise, expressive response style. The first line is the answer or result itself; it also supplies the compact notch answer line.
+Oko uses one response style for typed and spoken requests. [Sources/Agent/prompts.md](../../Sources/Agent/prompts.md) owns identity, task behavior, access guidance, focused-field insertion and the concise, expressive response style. The first line is the quick answer alone, at most eight words with no sentence attached; it also supplies the compact notch answer line.
 
 [Sources/Agent/Skills/prompts.md](../../Sources/Agent/Skills/prompts.md) owns skill selection and reading guidance. The catalog contributes only generated skill metadata. Explicitly selected skill bodies travel with the user's input; implicit skill and reference reads use `exec_command` with normal resource consent.
 

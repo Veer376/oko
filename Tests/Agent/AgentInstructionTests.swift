@@ -24,7 +24,7 @@ final class AgentInstructionTests: XCTestCase {
             XCTAssertEqual(context["workspace"].string, workspace.path)
             XCTAssertEqual(context["host_actions"].array.compactMap(\.string), actions)
         }
-        XCTAssertTrue(listed.contains("one short line"))
+        XCTAssertTrue(listed.contains("quick answer alone on the first line"))
         XCTAssertTrue(listed.contains("one or two short sentences"))
         XCTAssertTrue(listed.contains("transcription mistakes"))
         XCTAssertFalse(listed.contains("responseMode"))
