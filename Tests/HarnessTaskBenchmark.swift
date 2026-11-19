@@ -100,7 +100,13 @@ struct HarnessTaskBenchmark {
             var finishedMS: Int?
         }
         struct Call: Encodable { var outcome: DiagnosticOutcome?; var durationMS: Int?; var call: ModelCallDiagnostic }
-        struct Summary: Encodable { var outcome: DiagnosticOutcome?; var durationMS: Int?; var turn: CodexTurnDiagnostic }
+        struct Summary: Encodable {
+            var outcome: DiagnosticOutcome?
+            var durationMS: Int?
+            var code: Int?
+            var codex: CodexLatencyDiagnostic?
+            var turn: CodexTurnDiagnostic
+        }
         /// A diagnostics event, relative to the release.
         struct Mark: Encodable { var event: String; var ms: Int; var outcome: DiagnosticOutcome?; var durationMS: Int? }
 
@@ -279,7 +285,8 @@ struct HarnessTaskBenchmark {
             record.details.modelCall.map { .init(outcome: record.details.outcome, durationMS: record.details.durationMS, call: $0) }
         }
         row.summary = records.last { $0.event == "turnSummary" }.flatMap { record in
-            record.details.turn.map { .init(outcome: record.details.outcome, durationMS: record.details.durationMS, turn: $0) }
+            record.details.turn.map { .init(outcome: record.details.outcome, durationMS: record.details.durationMS,
+                                            code: record.details.code, codex: record.details.codex, turn: $0) }
         }
         row.timeline = records.filter { Self.timelineEvents.contains($0.event) }.map {
             .init(event: $0.event, ms: ($0.details.observedElapsedMS ?? $0.elapsedMilliseconds) - releaseElapsed,

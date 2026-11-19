@@ -1,5 +1,7 @@
 # Oko diagnostics
 
+The custom harness uses the same local store and native exports. The harness guide maps each field to a support question and explains how to review a shared bundle. [Harness diagnostics](oko-harness/DIAGNOSTICS.md)
+
 ## Implemented evidence pipeline
 
 `DiagnosticStore` owns bounded admission, local sequence numbers, manifests, retention and file writes. The admission lock guards sequence/health/capture cutoffs; its utility queue owns files. State/resource owners emit typed metadata or snapshots without awaiting disk. `InteractionTraceStore` preserves its in-memory timeline interface and mirrors events into schema v2; its legacy writer is disabled in the running app, while historical v1 files remain readable by the CLI.
@@ -16,7 +18,7 @@ Content collection begins automatically when Oko starts; there is no manual 15-m
 
 Recording rolls over automatically at one hour or 64 MiB per session; it does not require re-arming. Old sessions are retained for up to 24 hours under a 256 MiB total cap, with collection health surfacing dropped/omitted records. Content is not uploaded. Tool calls/results are retried into the new segment at rollover; an actual filesystem write failure triggers rate-limited recovery, rather than an infinite retry loop. Deleting prior content immediately resumes collection of future interactions. The diagnostic collector does not create any additional microphone tap or hardware route. Synthetic/manual store tests still exercise the legacy audio-prefix export format, but normal continuous capture omits microphone samples.
 
-`status.json` updates after 250 ms coalescing and at five-second heartbeats. Its build identity includes Mach-O UUID and runtime defaults, not account credentials. Per-component timestamps, writer/main-actor heartbeats and collection health support stale-state interpretation. Ten seconds is the CLI freshness threshold, not a turn or microphone timeout.
+`status.json` updates after 250 ms coalescing and at five-second heartbeats. Its build identity records the app version, bundle ID, Mach-O UUID and OS version. Historical snapshots also contain hardcoded Codex defaults. Use the turn evidence for the effective harness configuration. Per-component timestamps, writer/main-actor heartbeats and collection health support stale-state interpretation. Ten seconds is the CLI freshness threshold, not a turn or microphone timeout.
 
 ## Turn summary and Codex signals (November 15, 2026)
 

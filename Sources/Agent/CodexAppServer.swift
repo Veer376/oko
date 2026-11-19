@@ -340,6 +340,7 @@ final class CodexAgentCoordinator {
         self.permissionStore = permissionStore
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
         self.harness = harness
+        diagnostics?.emit(harness == nil ? "codexRuntimeSelected" : "harnessRuntimeSelected", subsystem: .codex)
         let bridge = harness == nil ? computerUseConfiguration.map { ComputerUseBridge(configuration: $0) } : nil
         self.computerUse = bridge
         self.makeWorker = { [weak permissionStore] next in

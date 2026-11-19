@@ -204,10 +204,6 @@ struct DiagnosticBuild: Codable, Sendable {
     let bundleID: String
     let imageUUID: String?
     let osVersion: String
-    let expectedRuntime = "0.157.0"
-    let model = "gpt-6-luna"
-    let approvalPolicy = "never"
-    let sandbox = "danger-full-access"
 
     static func current() -> Self {
         var imageUUID: String?

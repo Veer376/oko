@@ -129,6 +129,7 @@
 		8C9E71F5222307CDDCF329B2 /* IslandComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24A06879CB697DBE0B6AA42B /* IslandComposer.swift */; };
 		8D531A31FB450A09C2E210B6 /* CodexAccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057A558C859E4A684DF3C562 /* CodexAccountStore.swift */; };
 		8F97F2155253DB140E857D67 /* ChatGPTCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3FE54DFEECBB2250D939398 /* ChatGPTCredentials.swift */; };
+		907C3EECE6CC9EE72F46753E /* HarnessTurnEvidence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D7E21CF0F70675783322BCB /* HarnessTurnEvidence.swift */; };
 		918A0A44DB9BA9AEF310748B /* HarnessCommandTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E787AACBB57E6A55D6B15D0 /* HarnessCommandTool.swift */; };
 		91CA637CBF7768322C77BAC9 /* ResourcePermissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB30B8C26F8DAD6F5DD41515 /* ResourcePermissionTests.swift */; };
 		92F325D5A7325FE84A6209B1 /* DiagnosticStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE63C71FA38EB79523FB581E /* DiagnosticStore.swift */; };
@@ -325,6 +326,7 @@
 		2A202CFC4DC0F9ECCBB1E359 /* HarnessTurnInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTurnInput.swift; sourceTree = "<group>"; };
 		2C9BC3A57A6D47C712F713B4 /* HarnessTurnDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTurnDiagnostics.swift; sourceTree = "<group>"; };
 		2D58A9608D9176AAC76D2D8D /* VoiceToAgentIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceToAgentIntegrationTests.swift; sourceTree = "<group>"; };
+		2D7E21CF0F70675783322BCB /* HarnessTurnEvidence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTurnEvidence.swift; sourceTree = "<group>"; };
 		2DCB6FCCB8406680E7B0A3CB /* ModelStreamParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStreamParserTests.swift; sourceTree = "<group>"; };
 		2E0AFAF12B67C269801463FA /* SpokenResponseFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpokenResponseFormatterTests.swift; sourceTree = "<group>"; };
 		2E2E1FFF06679E0E22F5E3CC /* HarnessTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTools.swift; sourceTree = "<group>"; };
@@ -831,6 +833,7 @@
 				C1D37C8E4E94B3F66358BA02 /* ChatGPTIdentity.swift */,
 				ABEA0CB756D10986D412C0B9 /* HarnessLaunch.swift */,
 				2C9BC3A57A6D47C712F713B4 /* HarnessTurnDiagnostics.swift */,
+				2D7E21CF0F70675783322BCB /* HarnessTurnEvidence.swift */,
 				2A202CFC4DC0F9ECCBB1E359 /* HarnessTurnInput.swift */,
 				8E122CFD19540FBA7815A24D /* HarnessTurnOutput.swift */,
 				9533F2CC3BBFA471E47EF4DD /* ModelAuthorization.swift */,
@@ -1269,6 +1272,7 @@
 				D68BB565296315DA357C4B46 /* HarnessLaunch.swift in Sources */,
 				2050CB86136236D822D6C565 /* HarnessTools.swift in Sources */,
 				9872F7887BF91A4998F1A707 /* HarnessTurnDiagnostics.swift in Sources */,
+				907C3EECE6CC9EE72F46753E /* HarnessTurnEvidence.swift in Sources */,
 				C473B8F51A1F1CD37F10651C /* HarnessTurnInput.swift in Sources */,
 				899263E49EE900C136C917EE /* HarnessTurnOutput.swift in Sources */,
 				FB5E899ED0AA8290990CD936 /* HarnessWebSearch.swift in Sources */,

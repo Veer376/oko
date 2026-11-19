@@ -33,3 +33,18 @@ test('message detail shows exact selected interaction, excludes tool/code and fo
   assert.equal(foreign.response,'CROSS_INTERACTION_LEAK');
   await assert.rejects(interactionMessages('not-a-uuid',paths),/invalid_interaction_id/);
 });
+
+test('native content export respects manifest selection and interaction ownership',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'oko-export-messages-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  await mkdir(join(root,'content'));
+  await writeFile(join(root,'content/text.jsonl'),[line(id,'agentFinal','Busy at three.'),
+    line(another,'agentFinal','Different turn')].join('\n'));
+  const paths={app:root,evidence:root,backend:root,timelineScript:'/none'};
+  const manifest={contentIncluded:false, files:[{kind:'text',file:'content/text.jsonl'}]};
+  await writeFile(join(root,'manifest.json'),JSON.stringify(manifest));
+  assert.equal((await interactionMessages(id,paths)).response,null);
+  manifest.contentIncluded=true;
+  await writeFile(join(root,'manifest.json'),JSON.stringify(manifest));
+  assert.equal((await interactionMessages(id,paths)).response,'Busy at three.');
+});

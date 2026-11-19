@@ -863,3 +863,12 @@ h1, h2, h3, p { margin-top: 0; }
   .life-leaf-range { grid-column: 2; grid-row: 2; text-align: left; }
   .life-leaf-duration { grid-column: 3; grid-row: 1; }
 }
+
+.harness-run { min-width: 0; padding: 12px 0; border-block: 1px solid var(--border); }
+.harness-run h4, .harness-run p { margin: 4px 0; }
+.harness-run small, .harness-run p { color: var(--muted); font-size: 12px; }
+.harness-calls { overflow-x: auto; margin-top: 10px; }
+.harness-calls table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.harness-calls th, .harness-calls td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+.harness-calls summary { cursor: pointer; font-weight: 600; }
+.harness-calls small { display: block; }

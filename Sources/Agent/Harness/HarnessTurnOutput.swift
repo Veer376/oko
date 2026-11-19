@@ -16,7 +16,7 @@ struct HarnessTurnOutput {
     private var closed: Set<String> = []
     private var order: [String] = []
     private var answers: [String: String] = [:]
-    private var hasAnswerBlock = false
+    private(set) var hasAnswerBlock = false
     private(set) var raw: [JSONValue] = []
     private(set) var rows: [CodexTimelineItem] = []
     private(set) var calls: [HarnessFunctionCall] = []

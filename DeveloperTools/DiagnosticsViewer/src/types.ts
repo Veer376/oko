@@ -1,3 +1,4 @@
+import type { HarnessRun } from '../server/harness';
 export type Outcome = 'verified' | 'unverified' | 'failed' | 'interrupted' | 'running' | 'unknown';
 export type Coverage = 'complete' | 'incomplete' | 'missing';
 export type TraceSource = 'repeatability' | 'workflows' | 'recovery' | 'live';
@@ -56,7 +57,7 @@ export interface InteractionObservability {
   unclassifiedAgentMs: number | null;
   tools: { id: string; startedAt: string | null; endedAt: string | null;
     durationMs: number | null; executionMs: number | null;
-    outcome: 'completed' | 'failed' | 'pending' }[];
+    outcome: 'completed' | 'failed' | 'cancelled' | 'rejected' | 'pending' }[];
   note: string;
 }
 
@@ -110,10 +111,12 @@ export interface TraceDetail {
   evidence: { label: string; value: string }[];
   independentEffect: boolean;
   clockNote: string;
+  harnessRuns?: HarnessRun[];
   observability?: InteractionObservability;
   lifecycle?: InteractionLifecycle;
   liveActivity?: {
     phase: string;
+    harnessOutcome?: 'completed' | 'failed' | 'cancelled' | null;
     explanation: string;
     startedAt: string | null;
     lastEventAt: string | null;

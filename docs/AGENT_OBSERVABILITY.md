@@ -1,5 +1,7 @@
 # Agent observability — measured time, not event volume
 
+The Agent Observability tab also shows custom harness turns. It joins each model request to its run, summarizes the input and answer, and follows local commands through consent and termination. [Harness diagnostics](oko-harness/DIAGNOSTICS.md)
+
 ## User question
 
 For each interaction: **Where did the time go, what was slow, and what exactly did the agent/tool do?**

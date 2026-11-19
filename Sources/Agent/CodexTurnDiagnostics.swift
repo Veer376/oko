@@ -110,6 +110,7 @@ struct CodexTurnDiagnostic: Codable, Sendable, Equatable {
     var reroutes = 0
     var failure: CodexFailureCategory?
     var httpStatus: Int?
+    var harness: HarnessTurnEvidence?
 }
 
 /// A notification from Codex that is not part of the answer. Fixed labels only.

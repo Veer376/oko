@@ -98,7 +98,7 @@ One exception: steps 0 and 1 are built together. The measurement in step 0 needs
 
   A failed open or a refusal then rests the socket for two minutes. A reused socket that turns out dead does not: the next prepare opens a fresh one. A drop after `response.created` ends the stream early, as over HTTP; it is never replayed. Header observers, such as the latency benchmark, always use HTTP.
 - **Foundation quirk.** `sendPing` can call its handler a second time, with an error, after the connection aborts. Only the first call resumes the ping. Resuming twice crashed a live probe.
-- **Diagnostics.** Each request records `harnessModelConnection`. It records no content. It has:
+- **Diagnostics.** While a request is in flight, `harnessModelConnection` updates the component snapshot. When the call ends, `harnessModelCall` records its chosen connection, including:
   - the transport;
   - whether the socket was reused;
   - how long the request waited for the socket;

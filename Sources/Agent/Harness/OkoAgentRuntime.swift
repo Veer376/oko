@@ -114,11 +114,15 @@ final class OkoAgentRuntime: CodexRunning {
             throw CodexAgentError.localRequestFailed("Enter a question or attach an image.")
         }
         let turn = UUID().uuidString, selected = thread
-        let owner = ResourcePermissionContext(conversationID: conversationID, runID: diagnosticContext?.runID ?? UUID(),
+        var context = self.diagnosticContext ?? diagnostics?.context(conversation: conversationID)
+        let runID = context?.runID ?? UUID()
+        context?.runID = runID
+        let diagnosticContext = context
+        let owner = ResourcePermissionContext(conversationID: conversationID, runID: runID,
             threadID: selected, turnID: turn, connectionID: UUID())
         let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
         let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
-            diagnostics?.emit("harnessModelConnection", subsystem: .codex, context: diagnosticContext,
+            diagnostics?.observe("harnessModelConnection", subsystem: .codex, context: diagnosticContext,
                               details: .init(modelConnection: connection))
         }
         let work = Task { [content, observedThread, activity, diagnostics, diagnosticContext] in
@@ -132,11 +136,14 @@ final class OkoAgentRuntime: CodexRunning {
                     try Task.checkCancellation()
                     model = selected.slug; effort = selected.effort
                 }
+                meter.configured(model: model, effort: effort)
+                meter.evidence.lastStage = .input
                 let catalog = try await self.skills.snapshot(workspace: workspace)
                 let selectedSkills = try catalog.selected(in: prompt, attached: skills)
                 let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
                     skillInstructions: catalog.instructions(for: selectedSkills))
-                meter.sent(input.user, skills: selectedSkills.count)
+                meter.prepared(input, skills: selectedSkills.count)
+                meter.evidence.lastStage = .workspace
                 try await commands.prepareWorkspace()
                 try Task.checkCancellation()
                 let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: AgentPrompts.hostActions) + "\n\n" + catalog.prompt
@@ -157,10 +164,12 @@ final class OkoAgentRuntime: CodexRunning {
                     try Task.checkCancellation()
                     guard thread == selected else { throw CodexAgentError.interrupted }
                     state = .streaming
+                    meter.evidence.lastStage = .request
                     let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
                     try Task.checkCancellation()
                     let stamp = meter.begin(history: pending, body: body)
+                    meter.evidence.lastStage = .model
                     let stream = client.stream(body: body, onConnection: { stamp.record($0); traceConnection($0) })
                     var complete = false
                     defer { if !complete { stream.cancel() } }
@@ -193,17 +202,26 @@ final class OkoAgentRuntime: CodexRunning {
                     guard complete else { throw ModelError.streamEndedEarly }
                     meter.endCall(.completed)
                     if output.calls.isEmpty {
+                        meter.evidence.lastStage = .answer
                         let answer = try output.finalAnswer()
                         await runner.shutdown()
                         try Task.checkCancellation()
                         pending.append(contentsOf: output.raw)
                         transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
+                        meter.evidence.answer = .text
+                        if output.hasAnswerBlock {
+                            meter.evidence.answer = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .blocks : .textAndBlocks
+                        }
+                        if let diagnosticContext {
+                            diagnostics?.content(answer, kind: .agentFinal, context: diagnosticContext)
+                        }
                         content?(.turnEnded(id: turn, status: "completed"))
                         meter.summarize(.completed)
                         return answer
                     }
                     // Accept the complete batch before execution. Every accepted call is closed,
                     // even if cancellation arrives during a command or a synchronous observer.
+                    meter.evidence.lastStage = .tools
                     pending.append(contentsOf: output.raw)
                     callIDs.formUnion(output.calls.map(\.id))
                     saveUser(); timeline.append(contentsOf: output.rows)

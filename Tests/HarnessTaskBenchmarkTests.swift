@@ -93,6 +93,9 @@ final class HarnessTaskBenchmarkTests: XCTestCase {
             let label = "\(row.setup.rawValue) \(row.task) \(row.turn)"
             XCTAssertEqual(row.calls.count, row.task == "T1" ? 2 : 1, label)
             XCTAssertNotNil(row.summary?.turn.tokens, label)
+            XCTAssertEqual(row.summary?.turn.harness?.images?.first?.width, 2560, label)
+            XCTAssertNotNil(row.summary?.codex?.model, label)
+            XCTAssertTrue(row.calls.allSatisfy { $0.call.startedAtTurnMS != nil }, label)
             XCTAssertNotNil(row.timing.firstWordMS, label)
             XCTAssertEqual(Set(row.calls.compactMap { $0.call.connection?.transport }), [row.setup == .harnessSocket ? .socket : .http], label)
             XCTAssertTrue(row.timeline.contains { $0.event == "harnessModelCall" }, label)

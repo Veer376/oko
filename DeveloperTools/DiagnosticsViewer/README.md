@@ -1,17 +1,10 @@
 # Oko Diagnostics — P4 developer-only inspector
 
-This is a **separate, local-only TypeScript application**, not a pane in
-Oko. It provides a familiar trace explorer for examining
-Oko → Codex → Computer Use → native driver diagnostic evidence.
-
-It **never drives the Mac**. It does not modify Swift files, stop services,
-change grants, capture screenshots, access raw prompt/audio content, or call
-Computer Use methods. The existing Oko app and installed signed driver
-continue running independently.
+This local developer tool reads Oko's runtime diagnostics, including Codex, the custom harness and Computer Use. Its overview uses metadata. The authenticated Agent Observability tab can also show retained prompt, response and tool content for the selected interaction. [Harness investigation guide](../../docs/oko-harness/DIAGNOSTICS.md)
 
 ## Run on this Mac
 
-Requires Node 24+ and the existing P2/P3 diagnostic evidence. In Terminal:
+Requires Node 24+ and an Oko diagnostics directory or native export. Historical P2/P3 evidence is optional. In Terminal:
 
 ```bash
 cd /Users/aryaveer/Projects/mac-voice-companion/DeveloperTools/DiagnosticsViewer
@@ -161,7 +154,7 @@ CUA diagnostics.py via existing computer-use-timeline.py
 
 No raw journal, arbitrary file path, microphone recording, screenshot,
 native code payload, authentication token, or captured prompt is returned
-to the browser. The server only serves known sanitized fields, bounded by
+by the overview. The server only serves known sanitized fields, bounded by
 record count and size. It uses regular-file/no-symlink checks for local
 reads and requires a randomly generated session cookie for **all** data
 endpoints. It rejects foreign Origin/Host, cross-site API requests, and all

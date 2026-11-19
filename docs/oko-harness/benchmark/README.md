@@ -1,6 +1,6 @@
 # Custom harness benchmark
 
-**Status:** built on November 18, 2026. The live trial on November 19 passed on all three setups; the baseline is next.
+**Status:** built on November 18, 2026. The baseline ran on November 19; the warm-up and continuation are next.
 
 Oko moved from Codex to its own harness. This benchmark runs one fixed set of tasks through each version of it. Every speed or cost claim about the harness is then measured on the same tasks, on the same day, and can be traced to the change that caused it. It is also how step 8 of the [harness plan](../../HARNESS_PLAN.md#8-compare-and-switch) compares the two runtimes, so its results decide whether the harness becomes Oko's default.
 
@@ -163,11 +163,11 @@ In order:
 - **Live trial.** One round of four tasks on all three setups. T3 is there to show whether Codex mode can search the web.
 - **Baseline.** The full run: 5 rounds, conversations in the first 3, about 300 turns.
 - **Short-hold pass.** The warm-up's worst case, once the optimized setup exists.
-- **Regrade.** Grade an earlier run again and rewrite its report, with no build and no network.
+- **Regrade.** Grade an earlier run again and rewrite its report and dashboard, with no build and no network.
 
 `--model` and `--effort` default to the app's default, gpt-6-luna at low.
 
-Live runs write to `results/<date>-<time>-live/`. Build and test logs stay local.
+Live runs write to `results/<date>-<time>-live/`: `results.json`, `REPORT.md`, and `dashboard.html`, which shows the same numbers as charts in a browser and opens any turn in full. Build and test logs stay local.
 
 ## Order
 
@@ -191,8 +191,8 @@ Sign-in expiry is handled. The driver uses Oko's own sign-in code, which refresh
   - `screens/`: the made-up windows, as HTML and as the PNGs the tasks send, listed in `screens.json`;
   - `files/`: the test folder, with the dates in `files.json`;
   - `make_inputs.py`: regenerates the screens and the test folder.
-- `results/<date>-<time>-live/`: each live run's `results.json` and `REPORT.md`.
-- [`scripts/benchmark-harness-tasks.py`](../../../scripts/benchmark-harness-tasks.py): the runner, grading and report. The November 16 runner stays as it is, because it is built around that benchmark's replay setups.
+- `results/<date>-<time>-live/`: each live run's `results.json`, `REPORT.md` and `dashboard.html`.
+- [`scripts/benchmark-harness-tasks.py`](../../../scripts/benchmark-harness-tasks.py): the runner, grading, report and dashboard. The dashboard's page is [`scripts/benchmark-harness-dashboard.html`](../../../scripts/benchmark-harness-dashboard.html); the runner fills in the run's data. The November 16 runner stays as it is, because it is built around that benchmark's replay setups.
 - [`Tests/HarnessTaskBenchmark.swift`](../../../Tests/HarnessTaskBenchmark.swift): the driver. Next to it are `HarnessTaskBenchmarkFixture.swift`, the offline stand-in, and `HarnessTaskBenchmarkTests.swift`. They live in `Tests/` because they build with the app.
 - [`HarnessTurnDiagnostics.swift`](../../../Sources/Agent/Harness/HarnessTurnDiagnostics.swift): the harness's per-call and per-turn telemetry, in the app.
 
@@ -204,3 +204,17 @@ Sign-in expiry is handled. The driver uses Oko's own sign-in code, which refresh
 - **November 19, first baseline attempt.** Ended after 11 minutes, 74 turns into the first of 5 rounds, when the test copy of Oko was quit. Not kept. It found two problems:
   - **The harness drops `oko` blocks.** Asked to draft a reply, the model writes the draft in an `insert_here` block on both runtimes. Codex mode passes the block to the app, which puts the draft in the composer. The harness removes the block from the text and reports nothing, so in harness mode the draft is lost. Fixed the same day (`d440338`, merged): the harness reports blocks the way `CodexClient` does, and now lists `insert_here` in its instructions like Codex mode.
   - **The driver graded only the shown text,** so C2's draft failed on every setup. Blocks now count as part of the answer.
+- **November 19, baseline** ([report](results/2026-11-19-0856-live/REPORT.md)). All 303 turns ran, in 52 minutes, with Luna at low. The report's "with local changes" refers to the untracked scratch file `oko-mic-probe.swift`, which is not part of the app.
+  - **First word, median, against Codex.** On the socket: 1.76 s against 2.87 s for one question, 39% sooner; 2.04 s against 2.18 s for conversations; 8.29 s against 7.46 s for tool tasks. The last two differences are near 10%, so they count as ties. Over HTTP the harness was 38–98% slower than Codex on every kind of task. The socket does not beat Codex on every kind, so the optimized setup is needed.
+  - **Passed:** Codex 100 of 100, HTTP 97, socket 94.
+    - Four socket turns failed in C2's first round when the Mac briefly lost its network (error -1009, offline). After that, the socket setup sent its next 7 calls over HTTP while the socket cooled down, as designed.
+    - **"Am I free then?" (C2, turn 2) is a real gap.** The harness answered "yes, you're free" in 3 of 5 tries, although the calendar shows a design review from 2 to 4. Codex named the design review in all 3 of its tries. The passing and failing requests carried the same two screenshots, so the harness is not losing the calendar. The cause is not known yet.
+    - The other misses happened once each. The model would not estimate a flight time (C4), and a T2 command did not find the folder.
+  - **Screenshots cost the harness more tokens.** Each conversation turn added about 5,000 input tokens in the harness and 3,200 in Codex, and the new screenshot is most of that.
+    - The harness sends the 2560×1600 capture as it is. Codex probably shrinks it to 2048 pixels wide, which has 1.56 times fewer pixels and matches the gap. This is inferred from the numbers, not read from Codex.
+    - Every earlier screenshot is sent again on each turn. By the ninth turn of C4, the harness sent 53,000 tokens against Codex's 44,000.
+    - On single questions the harness still sends 20–23% fewer tokens, because its instructions and tools are smaller.
+  - **Caching:** 71% of input tokens were cached on the socket and in Codex, but only 39% over HTTP.
+  - **Report fixes,** made before this entry and applied by regrading the saved run:
+    - Times now cover completed turns only.
+    - A block that repeats the shown text counts once. Q4 had failed at 213 words: the model said 111 words, then put the same text in an `insert_here` block.

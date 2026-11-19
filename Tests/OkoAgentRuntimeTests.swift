@@ -271,6 +271,9 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(calls.map(\.details.outcome), [.completed, .completed, .failed])
         let call = calls.compactMap(\.details.modelCall)
         XCTAssertEqual(call.map(\.index), [1, 2, 1])
+        XCTAssertEqual(call.map(\.toolResults), [0, 1, 1])
+        XCTAssertTrue(call.allSatisfy { $0.startedAtTurnMS != nil })
+        XCTAssertFalse(records.contains { $0.event == "harnessModelConnection" })
         XCTAssertEqual(call.map(\.inputItems), [1, 3, 5])
         XCTAssertEqual(call.map(\.functionCalls), [1, 0, 0])
         XCTAssertEqual(call.map(\.tokens), [.init(input: 973, cachedInput: 0, output: 20, reasoningOutput: 0, total: 993),
@@ -282,13 +285,110 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let turns = records.filter { $0.event == "turnSummary" }
         XCTAssertEqual(turns.map(\.details.outcome), [.completed, .failed])
         let turn = try XCTUnwrap(turns.first?.details.turn)
+        XCTAssertEqual(turn.harness?.lastStage, .answer)
+        XCTAssertEqual(turn.harness?.answer, .text)
+        XCTAssertEqual(turns.first?.details.codex?.model, "openai-native")
+        XCTAssertEqual(turns.first?.details.codex?.effort, .low)
+        XCTAssertEqual(turns.last?.details.turn?.harness?.lastStage, .model)
+        XCTAssertNotNil(turns.first?.context.runID)
+        XCTAssertNotEqual(turns.first?.context.runID, turns.last?.context.runID)
         XCTAssertEqual(turn.tokens, .init(input: 1827, cachedInput: 0, output: 26, reasoningOutput: 0, total: 1853))
         XCTAssertEqual(turn.lastRequest?.input, 854); XCTAssertEqual(turn.largestRequestInput, 973)
-        XCTAssertEqual(turn.usageUpdates, 2); XCTAssertEqual(turn.tools.command, 1); XCTAssertEqual(turn.tools.total, 1)
+        XCTAssertEqual(turn.usageUpdates, 2)
+        // The recorded function is benchmark_accept_word, which Oko cannot execute.
+        XCTAssertEqual(call.map(\.unsupportedFunctionCalls), [1, 0, 0])
+        XCTAssertEqual(turn.tools.command, 0)
+        XCTAssertEqual(turn.tools.total, 1)
         XCTAssertEqual(turn.input.messages, 1); XCTAssertGreaterThan(turn.input.textBytes, 0)
         XCTAssertNotNil(turn.preparationMS); XCTAssertNotNil(turn.firstAnswerMS)
         let failed = try XCTUnwrap(turns.last?.details.turn)
         XCTAssertEqual(failed.failure, .responseStreamDisconnected); XCTAssertEqual(failed.errors, 1)
         XCTAssertNil(failed.tokens)
+    }
+
+    func testConfigurationFailureAndCancellationLeaveDistinctSummariesWithoutModelRequests() async throws {
+        let root = workspace.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root)
+        for error in [ChatGPTAuthError.signInRequired as any Error, CancellationError()] {
+            let runtime = HarnessTestModel.runtime([], diagnostics: store, configuration: { _, _ in throw error })
+            do { _ = try await run(runtime, "fixture"); XCTFail("Expected to stop during configuration") } catch {}
+        }
+        await store.flush()
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let rows = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }
+            .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+            .sorted { $0.sequence < $1.sequence }
+        XCTAssertFalse(rows.contains { $0.event == "harnessModelCall" })
+        let turns = rows.filter { $0.event == "turnSummary" }
+        XCTAssertEqual(turns.map(\.details.outcome), [.failed, .cancelled])
+        XCTAssertEqual(turns.map { $0.details.turn?.harness?.lastStage }, [.configuration, .configuration])
+        XCTAssertEqual(turns.map { $0.details.turn?.failure }, [.clientSignInRequired, nil])
+        XCTAssertTrue(turns.allSatisfy { $0.details.codex == nil && $0.details.turn?.harness?.images == nil })
+    }
+
+    func testSharedMetadataDistinguishesOfflineFromWrongAnswerWithoutContent() async throws {
+        let root = workspace.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root, continuousCapture: true)
+        let session = try XCTUnwrap(store.captureSummary?.id)
+        let runtime = try HarnessTestModel.runtime([reply(HarnessTestModel.recording("text")), .init(networkError: .notConnectedToInternet)],
+            diagnostics: store, configuration: { _, _ in .init(slug: "gpt-6-sol", name: "ignored", effort: "high") })
+        let interaction = UUID()
+        var context = store.context(interaction: interaction)
+        context.runID = UUID()
+        runtime.setDiagnosticContext(context)
+        let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let path = fixtures.appendingPathComponent("docs/oko-harness/benchmark/tasks/screens/calendar.png")
+        let date = Date()
+        let target = SceneTarget(processID: 1, processLaunchedAt: date, bundleID: "fixture", application: "fixture",
+            windowID: 1, title: "PRIVATE_WINDOW", bounds: .zero)
+        let scene = SceneEvidence.captured(.init(id: UUID(), invokedAt: date, capturedAt: date, target: target,
+            imageWidth: 1, imageHeight: 1, imagePath: path.path))
+        let missing = SceneEvidence.unavailable(id: UUID(), invokedAt: date, target: nil, reason: .noWindow)
+        let result = try await runtime.run(prompt: "PRIVATE_QUESTION", threadID: nil, scene: scene, additionalScenes: [missing],
+            attachments: [], skills: [], workspace: workspace, onDelta: { _ in }, onWorking: {})
+        XCTAssertEqual(result.text, "Sky.") // An unrelated answer still completed the runtime contract.
+        context.runID = UUID()
+        runtime.setDiagnosticContext(context)
+        do { _ = try await run(runtime, "Try again", thread: result.threadID); XCTFail("Expected offline failure") }
+        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("-1009") == true) }
+
+        let bundle = root.appendingPathComponent("export")
+        await store.flush()
+        try await store.exportBundle(to: bundle)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        var rows: [DiagnosticRecord] = []
+        for file in try FileManager.default.contentsOfDirectory(at: bundle, includingPropertiesForKeys: nil) where file.pathExtension == "jsonl" {
+            let raw = try Data(contentsOf: file)
+            let json = String(decoding: raw, as: UTF8.self)
+            for secret in ["PRIVATE_WINDOW", "PRIVATE_QUESTION", "Sky.", path.path, "data:image"] {
+                XCTAssertFalse(json.contains(secret))
+            }
+            rows += try raw.split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) }
+        }
+        let turns = rows.filter { $0.event == "turnSummary" }.sorted { $0.sequence < $1.sequence }
+        XCTAssertEqual(turns.map(\.details.outcome), [.completed, .failed])
+        let answered = try XCTUnwrap(turns.first)
+        XCTAssertEqual(answered.details.codex?.model, "gpt-6-sol")
+        XCTAssertEqual(answered.details.codex?.effort, .high)
+        let evidence = try XCTUnwrap(answered.details.turn?.harness)
+        XCTAssertEqual(evidence.images?.first?.width, 2560)
+        XCTAssertEqual(evidence.images?.first?.height, 1600)
+        XCTAssertEqual(evidence.images?.first?.detail, .auto)
+        XCTAssertEqual(evidence.images?.first?.source, .scene)
+        XCTAssertEqual(evidence.unavailableScenes, 1)
+        XCTAssertEqual(turns.last?.details.code, -1009)
+        XCTAssertEqual(turns.last?.details.turn?.failure, .httpConnectionFailed)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: bundle.appendingPathComponent("content").path))
+        let withContent = root.appendingPathComponent("with-content")
+        try await store.exportBundle(to: withContent, sessionID: session)
+        let captured = try String(contentsOf: withContent.appendingPathComponent("content/text.jsonl"), encoding: .utf8)
+        XCTAssertTrue(captured.contains("Sky."))
+        XCTAssertTrue(captured.contains(interaction.uuidString))
+        XCTAssertFalse(captured.contains("data:image"))
     }
 }

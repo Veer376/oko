@@ -38,6 +38,7 @@ struct HarnessCommandTool: Sendable {
     // openai/codex rust-v0.157.0: shell_spec.rs + one_shot_exec_command_spec.
     // Apache-2.0, see HarnessSandboxLicenses. Login/environment selection are disabled;
     // Oko adds resource consent and a display title; the runner is always sandboxed.
+    static let name = "exec_command"
     static let definition: JSONValue = {
         func field(_ type: String, _ description: String) -> JSONValue {
             .object(["type": .string(type), "description": .string(description)])
@@ -46,7 +47,7 @@ struct HarnessCommandTool: Sendable {
             .object(["type": .string("array"), "description": .string(description), "maxItems": .integer(32),
                      "items": .object(["type": .string("string")])])
         }
-        return .object(["type": .string("function"), "name": .string("exec_command"), "strict": .bool(false),
+        return .object(["type": .string("function"), "name": .string(Self.name), "strict": .bool(false),
             "description": .string("Runs a command to completion and returns its output. The process is terminated on timeout or cancellation and cannot be resumed."),
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
@@ -77,7 +78,7 @@ struct HarnessCommandTool: Sendable {
     struct Invalid: Error { let message: String }
 
     func prepare(_ call: HarnessFunctionCall) throws -> Prepared {
-        guard call.name == "exec_command" else { throw Invalid(message: "Unsupported tool. Available tool: exec_command.") }
+        guard call.name == Self.name else { throw Invalid(message: "Unsupported tool. Available tool: exec_command.") }
         guard let data = call.arguments.data(using: .utf8),
               let value = try? JSONDecoder().decode(JSONValue.self, from: data), case .object(let fields) = value else {
             throw Invalid(message: "exec_command arguments must be a JSON object.")

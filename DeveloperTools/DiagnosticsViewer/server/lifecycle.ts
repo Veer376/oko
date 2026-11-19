@@ -1,3 +1,4 @@
+import { toolBoundary } from './tool-events.ts';
 import type { InteractionLifecycle, LifecycleStage, LifecycleStageID, LifecycleStep } from '../src/types.ts';
 
 type EventRow = Record<string, unknown>;
@@ -167,12 +168,11 @@ export function deriveLifecycle(input: readonly unknown[]): InteractionLifecycle
   }
   let counter=0;
   for (const [id, group] of grouped) {
-    const match=(names:string[], reverse=false) => (reverse?[...group].reverse():group)
-      .find(row=>names.includes(str(row.event)??''));
-    const start=match(['toolReceived','toolAdmitted','computerUseToolStarted']);
-    const end=match(['toolCompleted','toolFailed','computerUseToolCompleted','computerUseToolFailed'],true);
+    const state = (row: EventRow) => toolBoundary(row.event, asObject(row.details).outcome);
+    const start = group.find(row => state(row) === 'started');
+    const end = [...group].reverse().find(row => state(row) !== undefined && state(row) !== 'started');
     if(!start&&!end) continue;
-    const kind=str(asObject(end?.details).method) ?? 'Tool';
+    const kind = group.some(row => String(row.event).startsWith('harness')) ? 'Command' : str(asObject(end?.details).method) ?? 'Tool';
     pushIf(agentSteps,part(`tool-${++counter}`,`${kind === 'Tool'?'Tool call':kind} · ${counter}`,
       start,end,'tool',end?'Tap to inspect code, result, or failure.':'Tool has not recorded a completion.',id));
   }

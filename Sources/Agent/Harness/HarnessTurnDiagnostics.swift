@@ -6,6 +6,10 @@ import Synchronization
 struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     /// 1 for a turn's first request. Each tool-loop step adds one.
     var index = 1
+    /// From the start of the harness run, on the same clock as firstAnswerMS.
+    var startedAtTurnMS: Int?
+    /// Prior tool results included in this request, including earlier turns.
+    var toolResults: Int?
     var requestBytes = 0
     /// Every history item sent, earlier turns included.
     var inputItems = 0
@@ -20,6 +24,7 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     var finishedMS: Int?
     /// As OpenAI reported them when the response completed.
     var tokens: CodexTurnDiagnostic.Tokens?
+    var unsupportedFunctionCalls: Int?
     var functionCalls = 0
     var webSearches = 0
 }
@@ -38,6 +43,8 @@ struct HarnessTurnDiagnostics {
     private let context: DiagnosticContext?
     private let started: ContinuousClock.Instant
     private var summary = CodexTurnDiagnostic()
+    var evidence = HarnessTurnEvidence()
+    private var configuration: CodexLatencyDiagnostic?
     private var calls = 0
     private var call: ModelCallDiagnostic?
     private var callStarted: ContinuousClock.Instant?
@@ -47,11 +54,20 @@ struct HarnessTurnDiagnostics {
         self.diagnostics = diagnostics; self.context = context; self.started = started
     }
 
-    /// The turn's own user message: its text, images and selected skills.
-    mutating func sent(_ user: JSONValue, skills: Int) {
+    /// The effective selection, after the configuration provider returns.
+    mutating func configured(model: String, effort: String?) {
+        let known = ["gpt-6-luna", "gpt-6-sol", "gpt-6-astra"]
+        configuration = .init(model: known.contains(model) ? model : "openai-native",
+                              effort: effort.flatMap { CodexReasoningEffort(rawValue: $0).diagnosticValue })
+    }
+
+    /// The current input, counted once even when later requests resend history.
+    mutating func prepared(_ input: HarnessTurnInput, skills: Int) {
+        evidence.unavailableScenes = input.unavailableScenes
+        evidence.images = input.images
         summary.input.messages += 1
         summary.input.skills += skills
-        for part in user["content"].array {
+        for part in input.user["content"].array {
             switch part["type"].string {
             case "input_text": summary.input.textBytes += part["text"].string?.utf8.count ?? 0
             case "input_image":
@@ -67,13 +83,18 @@ struct HarnessTurnDiagnostics {
         let now = ContinuousClock.now
         if summary.preparationMS == nil { summary.preparationMS = Self.milliseconds(started, now) }
         calls += 1
-        var next = ModelCallDiagnostic(index: calls, requestBytes: body.count, inputItems: history.count)
+        var results = 0
+        var next = ModelCallDiagnostic(index: calls, startedAtTurnMS: Self.milliseconds(started, now),
+                                       requestBytes: body.count, inputItems: history.count)
         for item in history {
+            if item["type"].string == "function_call_output" { results += 1 }
             for part in item["content"].array where part["type"].string == "input_image" {
                 next.images += 1
                 next.imageBytes += part["image_url"].string?.utf8.count ?? 0
             }
         }
+        next.toolResults = results
+        next.unsupportedFunctionCalls = 0
         let stamp = ConnectionStamp()
         call = next; callStarted = now; self.stamp = stamp
         return stamp
@@ -84,8 +105,10 @@ struct HarnessTurnDiagnostics {
         switch event {
         case .started: current.createdMS = current.createdMS ?? Self.milliseconds(begun, .now)
         case .textDelta: current.firstTextMS = current.firstTextMS ?? Self.milliseconds(begun, .now)
-        case .item(.functionCall):
-            current.functionCalls += 1; summary.tools.total += 1; summary.tools.command += 1
+        case .item(.functionCall(_, let name, _, _)):
+            current.functionCalls += 1; summary.tools.total += 1
+            if name == HarnessCommandTool.name { summary.tools.command += 1 }
+            else { current.unsupportedFunctionCalls = (current.unsupportedFunctionCalls ?? 0) + 1 }
         case .item(.webSearch):
             current.webSearches += 1; summary.tools.total += 1; summary.tools.webSearch += 1
         case .finished(let usage):
@@ -120,11 +143,15 @@ struct HarnessTurnDiagnostics {
     mutating func summarize(_ outcome: DiagnosticOutcome, error: Error? = nil) {
         if call != nil { endCall(outcome) }
         var turn = summary
+        turn.harness = evidence
+        var transportCode: Int?
         if outcome == .failed, let error, let failure = Self.failure(error) {
             turn.failure = failure.category; turn.httpStatus = failure.httpStatus
+            if case ModelError.transport(let code) = error { transportCode = code }
         }
         diagnostics?.emit("turnSummary", subsystem: .codex, context: context,
-                          details: .init(outcome: outcome, durationMS: Self.milliseconds(started, .now), turn: turn))
+                          details: .init(outcome: outcome, code: transportCode, durationMS: Self.milliseconds(started, .now),
+                                         codex: configuration, turn: turn))
     }
 
     private mutating func add(_ tokens: CodexTurnDiagnostic.Tokens) {
@@ -139,7 +166,16 @@ struct HarnessTurnDiagnostics {
 
     /// Fixed labels for a failed turn. Message text never leaves the error.
     static func failure(_ error: Error) -> (category: CodexFailureCategory, httpStatus: Int?)? {
-        switch error as? ModelError {
+        if let auth = error as? ChatGPTAuthError {
+            switch auth {
+            case .signInRequired: return (.clientSignInRequired, nil)
+            case .network: return (.httpConnectionFailed, nil)
+            case .timedOut: return (.clientTimedOut, nil)
+            case .server(let status, _): return (.clientRequestRejected, status)
+            default: return (.clientRequestFailed, nil)
+            }
+        }
+        return switch error as? ModelError {
         case .rateLimited: (.rateLimitExceeded, nil)
         case .signInExpired: (.unauthorized, nil)
         case .http(let status, _):

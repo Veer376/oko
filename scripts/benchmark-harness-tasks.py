@@ -3,7 +3,7 @@
 
   --fixture           Offline: a stand-in model and a fake Codex. Checks the plumbing; numbers mean nothing.
   --live              Real runs on your ChatGPT plan. Quit Oko first; it shares Oko's sign-ins.
-  --report-from FILE  Regrade an existing results.json and rewrite its REPORT.md. No build, no network.
+  --report-from FILE  Regrade an existing results.json and rewrite its REPORT.md and dashboard.html. No build, no network.
 
 The plan and the task list are in docs/oko-harness/benchmark/README.md.
 """
@@ -23,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK = ROOT / "docs/oko-harness/benchmark"
 TASKS = BENCHMARK / "tasks"
+DASHBOARD = ROOT / "scripts/benchmark-harness-dashboard.html"
+DATA_SLOT = "/*__BENCHMARK_DATA__*/null"
 KINDS = {"question": "One question, no tools", "tool": "One question with tools", "conversation": "Conversations"}
 SETUP_ORDER = ["codex", "harness-http", "harness-socket"]
 NUMBER_WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -55,8 +57,11 @@ def grade(row, check):
     """Every condition in the task's check must hold, and the turn must have completed.
 
     Oko acts on its `oko` blocks, such as an insert_here draft, instead of showing them, so the
-    blocks the app received count as part of the answer."""
-    answer = "\n\n".join([row.get("answer") or "", *(row.get("blocks") or [])]).strip()
+    blocks the app received count as part of the answer. A block that repeats the shown text counts once."""
+    shown = row.get("answer") or ""
+    flat = " ".join(shown.split())
+    blocks = [block for block in row.get("blocks") or [] if " ".join(block.split()) not in flat]
+    answer = "\n\n".join([shown, *blocks]).strip()
     text = answer.lower()
     failures = []
     if row.get("outcome") != "completed":
@@ -126,6 +131,11 @@ def plural(number, word):
     return f"{number} {word}{'' if number == 1 else 's'}"
 
 
+def timing(row, key):
+    """Only completed turns are timed: a failed turn ends when it gives up, not when it finishes."""
+    return row["timing"].get(key) if row.get("outcome") == "completed" else None
+
+
 def tokens(row):
     return ((row.get("summary") or {}).get("turn") or {}).get("tokens") or {}
 
@@ -172,7 +182,7 @@ def report(results):
               f"- Started {results['startedAt']}, finished {results.get('finishedAt') or 'not recorded'}.", ""]
 
     lines += ["## Speed and cost by kind of task", "",
-              "Times run from the key release. Tokens are per turn, as OpenAI reported them.", "",
+              "Times run from the key release and cover completed turns only. Tokens are per turn, as OpenAI reported them.", "",
               "| Kind | Setup | Turns | Passed | First word, median (p90) | Finished, median | Model calls | Input tokens | Cached | Output | Reasoning |",
               "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for kind, label in KINDS.items():
@@ -181,8 +191,8 @@ def report(results):
             if not group:
                 continue
             passed = sum(row.get("check", {}).get("passed", False) for row in group)
-            first = [row["timing"].get("firstWordMS") for row in group]
-            done = [row["timing"].get("finishedMS") for row in group]
+            first = [timing(row, "firstWordMS") for row in group]
+            done = [timing(row, "finishedMS") for row in group]
             calls = [model_calls(row) for row in group]
             inputs = sum(tokens(row).get("input", 0) for row in group)
             cached = sum(tokens(row).get("cachedInput", 0) for row in group)
@@ -203,8 +213,8 @@ def report(results):
                     continue
                 def mid(values_of):
                     return median([values_of(r) for r in group]), median([values_of(r) for r in base])
-                first, first_base = mid(lambda r: r["timing"].get("firstWordMS"))
-                done, done_base = mid(lambda r: r["timing"].get("finishedMS"))
+                first, first_base = mid(lambda r: timing(r, "firstWordMS"))
+                done, done_base = mid(lambda r: timing(r, "finishedMS"))
                 spent, spent_base = mid(lambda r: tokens(r).get("input"))
                 lines.append(f"| {label} | {setup} | {change(first, first_base)} | {change(done, done_base)} | {change(spent, spent_base)} |")
 
@@ -252,8 +262,8 @@ def report(results):
             group = [row for row in rows if row["task"] == task and row["setup"] == setup]
             if group:
                 passed = sum(row.get("check", {}).get("passed", False) for row in group)
-                lines.append(f"| {task} | {setup} | {passed}/{len(group)} | {ms(median([r['timing'].get('firstWordMS') for r in group]))} | "
-                             f"{ms(median([r['timing'].get('finishedMS') for r in group]))} | {count(median([tokens(r).get('input') for r in group]))} |")
+                lines.append(f"| {task} | {setup} | {passed}/{len(group)} | {ms(median([timing(r, 'firstWordMS') for r in group]))} | "
+                             f"{ms(median([timing(r, 'finishedMS') for r in group]))} | {count(median([tokens(r).get('input') for r in group]))} |")
 
     failed = [row for row in rows if not row.get("check", {}).get("passed", False)]
     lines += ["", "## Turns that did not pass", ""]
@@ -270,6 +280,44 @@ def report(results):
               "- Plan usage. ChatGPT plans have no per-token price, so cost is counted in tokens.",
               "- Other Macs and networks. Every number here comes from one Mac on one network.", ""]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- dashboard
+
+def dashboard(results, tasks):
+    """The run as a page to open in a browser: the template in DASHBOARD with the graded turns filled in."""
+    turns = []
+    for row in results["turns"]:
+        ends = [event for event in row.get("timeline") or [] if event.get("event") == "harnessModelCall"]
+        calls = []
+        for index, entry in enumerate(row.get("calls") or []):
+            call = entry["call"]
+            connection = call.get("connection") or {}
+            end = ends[index] if index < len(ends) else {}
+            # A call times itself from its own start. Its timeline event places its end after the key release.
+            known = end.get("ms") is not None and end.get("durationMS") is not None and end.get("durationMS") == entry.get("durationMS")
+            calls.append({"outcome": entry.get("outcome"), "startMS": end["ms"] - end["durationMS"] if known else None,
+                          "transport": connection.get("transport"), "reused": connection.get("reused"), "fallback": connection.get("fallback"),
+                          "tokens": call.get("tokens") or {},
+                          **{key: call.get(key) for key in ("connectedMS", "createdMS", "firstTextMS", "finishedMS", "requestBytes",
+                                                            "images", "inputItems", "functionCalls", "webSearches")}})
+        check = row.get("check") or {}
+        turns.append({"setup": row["setup"], "task": row["task"], "kind": row["kind"], "round": row["round"], "turn": row["turn"],
+                      "say": row.get("say"), "screen": row.get("screen"), "outcome": row.get("outcome"), "error": row.get("error"),
+                      "passed": check.get("passed", False), "failures": check.get("failures", []),
+                      "answer": row.get("answer") or "", "blocks": row.get("blocks") or [], "timing": row.get("timing") or {},
+                      "tokens": tokens(row), "modelCalls": model_calls(row), "tools": tools_used(row),
+                      "retries": ((row.get("summary") or {}).get("turn") or {}).get("retries") or 0, "calls": calls})
+    data = {key: results.get(key) for key in ("startedAt", "finishedAt", "stopReason", "conditions", "runner")}
+    data["tasks"] = {task_id: {"title": task.get("title"), "kind": task.get("kind"), "says": [turn.get("say") for turn in task.get("turns", [])]}
+                     for task_id, task in tasks.items()}
+    data["turns"] = turns
+    # In a script element "<" could end the script early. JSON reads the escaped form back unchanged.
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    template = DASHBOARD.read_text(encoding="utf-8")
+    if template.count(DATA_SLOT) != 1:
+        raise SystemExit(f"{DASHBOARD.name} must contain {DATA_SLOT} exactly once.")
+    return template.replace(DATA_SLOT, blob)
 
 
 # ---------------------------------------------------------------- running
@@ -348,10 +396,13 @@ def run(args):
 
 
 def finish(results, results_file):
-    grade_results(results, load_tasks())
+    tasks = load_tasks()
+    grade_results(results, tasks)
     results_file.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     (results_file.parent / "REPORT.md").write_text(report(results))
+    (results_file.parent / "dashboard.html").write_text(dashboard(results, tasks), encoding="utf-8")
     print(f"report: {results_file.parent / 'REPORT.md'}", flush=True)
+    print(f"dashboard: {results_file.parent / 'dashboard.html'}", flush=True)
 
 
 def main():

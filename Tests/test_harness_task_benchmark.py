@@ -1,6 +1,7 @@
 """Contract tests for scripts/benchmark-harness-tasks.py: grading, task files and the report. Offline."""
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -39,6 +40,9 @@ class GradingTests(unittest.TestCase):
         drafted = row(answer="Here's a two-line reply:\n\n", blocks=["Hi Priya, Thursday works.", "Talk soon."])
         self.assertTrue(runner.grade(drafted, {"all": ["Priya"], "words": [8, 120]})["passed"])
         self.assertFalse(runner.grade(row(answer="Here's a two-line reply:\n\n"), {"all": ["Priya"]})["passed"])
+        # Said aloud and also put in a block: the person gets the text once, so it counts once (9 + 3 words).
+        said = "Gears trade effort for distance on every pedal stroke."
+        self.assertTrue(runner.grade(row(answer=said + " Ready to insert:", blocks=[said]), {"words": [5, 14]})["passed"])
 
     def test_numbers_patterns_and_tools(self):
         self.assertTrue(runner.grade(row(answer="Exactly 7 PDF files."), {"number": 7})["passed"])
@@ -67,17 +71,37 @@ class ReportTests(unittest.TestCase):
                    "conditions": {"mode": "live", "model": "gpt-6-luna", "effort": "low", "holdMS": 2100, "gapMS": 1500,
                                   "rounds": 1, "conversationRounds": 1, "setups": ["codex", "harness-socket"],
                                   "tasks": ["Q1"], "hardware": "Mac", "os": "macOS"},
-                   "turns": [row(setup="codex"), row(calls=calls), row(answer="", outcome="failed", error="network")]}
+                   "turns": [row(setup="codex"), row(calls=calls), row(answer="", outcome="failed", error="network", timing={"firstWordMS": None, "finishedMS": 30000})]}
         runner.grade_results(results, {"Q1": {"turns": [{"check": {"words": [1, 60]}}]}})
         text = runner.report(results)
         self.assertIn("## Compared with Codex", text)
-        self.assertIn("| One question, no tools | harness-socket | 2 | 1 |", text)
+        # The failed turn's 30 s is when it gave up, so it stays out of the times.
+        self.assertIn("| One question, no tools | harness-socket | 2 | 1 | 0.90 s (0.90 s) | 1.50 s |", text)
         self.assertIn("| harness-socket | 1 | 1 | 1 | 0 |", text)
         self.assertIn("turn failed", text)
         self.assertNotIn("Did not finish", text)
         json.dumps(results)
         del results["finishedAt"]
         self.assertIn("**Did not finish.**", runner.report(results))
+
+
+
+class DashboardTests(unittest.TestCase):
+    def test_dashboard_carries_every_turn_and_places_calls_after_the_key_release(self):
+        calls = [{"outcome": "completed", "durationMS": 900, "call": {"index": 1, "createdMS": 300, "connection": {"transport": "socket"}}}]
+        results = {"startedAt": "2026-11-18T10:00:00Z", "finishedAt": "2026-11-18T11:00:00Z", "runner": {},
+                   "conditions": {"mode": "live", "setups": ["codex", "harness-socket"], "tasks": ["Q1"]},
+                   "turns": [row(calls=calls, timeline=[{"event": "harnessModelCall", "ms": 1000, "durationMS": 900}]),
+                             row(setup="codex", answer="Ends with </script><b>")]}
+        tasks = {"Q1": {"title": "Hello", "kind": "question", "turns": [{"say": "Hi!", "check": {}}]}}
+        runner.grade_results(results, tasks)
+        page = runner.dashboard(results, tasks)
+        self.assertNotIn(runner.DATA_SLOT, page)
+        self.assertNotIn("</script><b>", page)  # an answer can't end the page's script
+        data = json.loads(re.search(r"const DATA = (.*?);\n", page).group(1))
+        self.assertEqual(data["turns"][0]["calls"][0]["startMS"], 100)  # the call ended 1,000 ms after release and took 900
+        self.assertEqual(data["turns"][1]["answer"], "Ends with </script><b>")
+        self.assertEqual(data["tasks"]["Q1"]["says"], ["Hi!"])
 
 
 if __name__ == "__main__":
