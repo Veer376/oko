@@ -5,14 +5,14 @@
 Native Swift app (one process):
 
 - Versioned `IslandCore/UI` owns only notch/notchless presentation, pointer observation, native surfaces and cancellable event/hover timers. Immutable activity snapshots derive from the existing voice/agent/speech owners; host callbacks open conversation or Stop.
-- `SidePanelController` owns the sole resizable conversation window, its remembered frame and persistent hosted editor. Settings is a sheet on that same panel. There is no compact conversation or pill window. Control–Space toggles the panel; voice leaves it untouched. See [NOTCH_PANEL.md](NOTCH_PANEL.md).
+- `SidePanelController` owns the sole resizable conversation window, its remembered frame and persistent hosted editor. Settings is a sheet on that same panel. There is no compact conversation or pill window. Control–Space toggles the panel; voice leaves it untouched. See [NOTCH_PANEL.md](ui/NOTCH_PANEL.md).
 - Interaction coordinator: allocates interaction ID, manages request lifecycle, rejects stale callbacks.
 - Hotkey / audio input: one recording session at a time; explicit PTT begin/end.
-- Window context: invocation freezes an external source; bounded AX focused-field/selection evidence and an available screenshot pass through recording-ID binding into the submission queue. The screenshot is sent as image input. See [SCENE_CAPTURE.md](SCENE_CAPTURE.md).
+- Window context: invocation freezes an external source; bounded AX focused-field/selection evidence and an available screenshot pass through recording-ID binding into the submission queue. The screenshot is sent as image input. See [SCENE_CAPTURE.md](context/SCENE_CAPTURE.md).
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
 - Conversation coordinator: one selected chat/workspace, indexed ordinary Oko-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
 - Agent client: stream request/response events from replaceable runtime implementation.
-- Resource permissions: one Oko registry owns file/folder/network grants and pending consent. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](PERMISSIONS_IMPLEMENTATION.md).
+- Resource permissions: one Oko registry owns file/folder/network grants and pending consent. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](product/PERMISSIONS_IMPLEMENTATION.md).
 
 Initial runtime implementation: local Codex App Server subprocess. LangGraph/Aegra or another engine is an alternative behind this client, NOT a dependency of the Swift UI.
 
@@ -35,7 +35,7 @@ Automatic narration and manual Speak share `SpokenResponseFormatter` before prov
 
 Speech adapts standalone filenames and paths in prose, short inline references and filename link labels: retain the basename, expand known file types, and speak a readable parent folder. Absolute paths add a cue to see the full path in the conversation. Descriptive link labels retain their wording. Unknown extensions require path/link or explicit file-context evidence; ambiguous dotted prose, versions, decimals and whole inline commands retain their existing treatment. Bare prose recognition is conservative; paths containing spaces should be marked as inline code or links. No filesystem lookup or model rewrite is involved.
 
-Every voice press fixes the external source before UI changes. When context is enabled, the accepted request sends bounded field/selection metadata and any captured screenshot as `localImage`. `/screenshot` supplies a separate image input. Capture is asynchronous, so binding does not establish exact content at shortcut-down. See [invocation context](WINDOW_CONTEXT.md).
+Every voice press fixes the external source before UI changes. When context is enabled, the accepted request sends bounded field/selection metadata and any captured screenshot as `localImage`. `/screenshot` supplies a separate image input. Capture is asynchronous, so binding does not establish exact content at shortcut-down. See [invocation context](context/WINDOW_CONTEXT.md).
 
 Opening the composer captures nothing. Explicit context actions produce draft-owned evidence attachments; explicit screenshots retain their image leases. Send freezes the displayed inputs. Voice begun with the conversation composer visible binds its draft (Settings preserves the hidden draft and submits separately) and combines typed text with final transcription. Draft screenshots remain distinct from the recording-bound semantic context; all leases transfer once to accepted-input ownership. Imports already in progress may finish in that draft, with automatic submission waiting for preparation. Empty/cancelled/failed transcription preserves the original draft. Presentation changes cannot redirect the recording's result.
 
@@ -47,7 +47,7 @@ The native media boundary handles image previews and explicitly played video. Vi
 
 Behind `OKO_HARNESS=1`, tool definitions live in `Agent/Harness/Tools`: local `ExecCommand` delegates to the existing consent owner and `Harness/Execution` runner; hosted `WebSearch` translates Responses lifecycle events without a local executor. `AgentToolPresentation` carries native labels/kinds to UI. Completed answer citations have separate display text; narration consumes the original visible answer. The harness's `Agent/Skills` catalog reuses the slash picker and snapshots user/workspace skill metadata per turn. Explicit selection includes instructions in the input; implicit use and references are read through `exec_command` with normal permissions. See [scope and limits](HARNESS_PLAN.md#hosted-tools-and-skills-november-17-extension).
 
-Model behavior comes from `Sources/Agent/prompts.md` for both typed and spoken input, with skill-use guidance in `Sources/Agent/Skills/prompts.md`. `AgentPrompts` loads those files and appends runtime facts; it contains no alternate behavioral prompt. Native Codex and the direct harness share this text. `JSONValue` is their neutral JSON representation; Codex RPC packet types remain in `CodexPacket.swift`. See [instruction assembly](OKO_INSTRUCTIONS.md).
+Model behavior comes from `Sources/Agent/prompts.md` for both typed and spoken input, with skill-use guidance in `Sources/Agent/Skills/prompts.md`. `AgentPrompts` loads those files and appends runtime facts; it contains no alternate behavioral prompt. Native Codex and the direct harness share this text. `JSONValue` is their neutral JSON representation; Codex RPC packet types remain in `CodexPacket.swift`. See [instruction assembly](agent/OKO_INSTRUCTIONS.md).
 
 ## Reliability rules
 - Only one app-owned microphone recording session active at a time.
@@ -63,12 +63,12 @@ Voice transport is not agent logic. LiveKit can later own VAD, turn detection, W
 
 ## Current verification boundary
 
-Computer use runs through the separately installed MCP backend and signed helper, with accepted-input foreground policy and existing synchronous Stop/cleanup boundaries. Selected apps do not define command/filesystem permissions. See [COMPUTER_USE_MCP.md](COMPUTER_USE_MCP.md).
+Computer use runs through the separately installed MCP backend and signed helper, with accepted-input foreground policy and existing synchronous Stop/cleanup boundaries. Selected apps do not define command/filesystem permissions. See [COMPUTER_USE_MCP.md](computer-use/COMPUTER_USE_MCP.md).
 
 Native command execution now defaults to resource permissions. Its filesystem/network profile does not wrap Swift dynamic tools or MCP operations. App/website enforcement, hostile detached-process revocation and signed native bypass acceptance remain pending; this source milestone is not a claim of complete Mac isolation.
 
-Current notch/panel source, fixture and signed-app evidence are separated in [NOTCH_PANEL.md](NOTCH_PANEL.md). Reducer/native-host passes do not establish real notch hover, menu collisions, Spaces/full-screen, global shortcut focus or hardware voice interruption. Historical slash-freeze fixtures do not establish the reported installed-app failure's cause or resolution.
+Current notch/panel source, fixture and signed-app evidence are separated in [NOTCH_PANEL.md](ui/NOTCH_PANEL.md). Reducer/native-host passes do not establish real notch hover, menu collisions, Spaces/full-screen, global shortcut focus or hardware voice interruption. Historical slash-freeze fixtures do not establish the reported installed-app failure's cause or resolution.
 
 ## Codex and chat identity
 
-Codex uses an app-owned home and ChatGPT sign-in. The app reads its native catalog for model and reasoning choices. Settings and the composer use the same selection owner in AppCoordinator. Chat UUIDs, Codex thread IDs and workspace boundaries are independent of the model. An idle change retires the previous worker through permission cleanup and prepares the same thread with the new selection. Rejected preparation or context is reported without replay. See [model selection](CODEX_MODELS.md).
+Codex uses an app-owned home and ChatGPT sign-in. The app reads its native catalog for model and reasoning choices. Settings and the composer use the same selection owner in AppCoordinator. Chat UUIDs, Codex thread IDs and workspace boundaries are independent of the model. An idle change retires the previous worker through permission cleanup and prepares the same thread with the new selection. Rejected preparation or context is reported without replay. See [model selection](agent/CODEX_MODELS.md).

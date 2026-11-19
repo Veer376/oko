@@ -89,7 +89,7 @@ Rules:
 
 ## 5. The island
 
-It follows [the notch contract](../docs/NOTCH_PANEL.md); this section only says how the signature sits on it.
+It follows [the notch contract](../docs/ui/NOTCH_PANEL.md); this section only says how the signature sits on it.
 
 - **Rest:** the bare notch. No mark, no shoulders.
 - **Live:** two 24 pt shoulders. Left: the eyes. Right: one fact (real input level, playback, or the current tool).
@@ -214,7 +214,7 @@ Change eye behaviour in `engine.js` first, re-export the fixture, then port. The
 ## 10. Open
 
 - **App icon.** Five options on the brand page (Eyes, Name, Paper, Notch, Glance); none chosen, no icon file in the project.
-- **First run.** The [onboarding study](onboarding/README.md) demonstrates waking each sense in the notch, including a simulated background download. See [native setup](../docs/NOTCH_ONBOARDING.md) for required steps, resume behavior, and visual evidence. The study also retains exploratory branches such as skipping; they are not supported by the native setup gate.
+- **First run.** The [onboarding study](onboarding/README.md) demonstrates waking each sense in the notch, including a simulated background download. See [native setup](../docs/ui/NOTCH_ONBOARDING.md) for required steps, resume behavior, and visual evidence. The study also retains exploratory branches such as skipping; they are not supported by the native setup gate.
 - **The site.** `Website/index.html` with `Website/site/`. The page is a light desktop and the notch is the only black thing on it: it opens the page as a full black curtain playing the hello moment, shrinks into a notch that stays at the top, acts out three demonstrations on the page's windows, takes the visitor where they ask, and lowers the curtain again at the end, where the eyes spell the name. The demonstrations are simulations and are labelled so. The lab is `Design/notch/`.
 - **Notch material.** Decided 2026-11-12. The band that joins the hardware is always solid black, and so is the notch at rest. When the notch opens over content, the part below the band is smoked glass: one blur for the whole shell under a black tint that eases to 55% at the bottom edge. No rim, no sheen, no grain. Inner surfaces are tints, never a second blur. Reduce Transparency and Increase Contrast keep it solid. Tokens: `signature.notch.blur` (25 px) and `signature.notch.depth` (0.55). On the site (`Website/site/site.css`) both are used exactly. In the app (`NotchBody` in the notch kit) the depth is used, but the blur is the system's own (`NSVisualEffectView`, HUD material, dark): macOS has no public way to set a blur radius, and the system material adds its own darkening, so the app will read darker than the site. Built and compiled, not yet seen on a real notch. The floating capsule for Macs without a notch stays solid. Study with controls: `Design/notch/glass.html`.
 - **Brand in the app.** The brand page (`Design/brand/`) is a design page. The wordmark, the hello moment, the small marks and the voice wording are not in the app, and no assets are exported.

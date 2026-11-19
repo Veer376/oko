@@ -21,10 +21,10 @@ Final focused run: **95 passed, zero failed or skipped**. Full automated integra
 | `Sources/Agent/Harness/OkoAgentRuntime.swift`, `HarnessLaunch.swift` | Inject store/diagnostics; retain one result per accepted call; close declined batches for replanning; preserve interrupted history and cleanup fencing. |
 | `Sources/Agent/CodexAppServer.swift`, `Sources/AppCoordinator.swift` | Wire the existing store; fence harness admission synchronously on retirement; reuse the same in-memory runtime across grant changes. |
 | `Sources/Agent/AgentInstructions.swift`, `Sources/Diagnostics/DiagnosticModels.swift` | Correct harness capability instructions and add a typed permission-cause field. |
-| `Tests/HarnessPermissionTests.swift` | 16 production-client/parser → real-store → real-sandbox tests, including a real coordinator lifecycle. |
-| `Tests/ResourcePermissionTests.swift`, `CodexClientTests.swift`, `OkoAgentRuntimeTests.swift`, `HarnessCommandTests.swift` | Shared missing-only regression, typed native fixture, test injection and extended schema assertion. |
+| `Tests/Agent/Harness/HarnessPermissionTests.swift` | 16 production-client/parser → real-store → real-sandbox tests, including a real coordinator lifecycle. |
+| `Tests/Permissions/ResourcePermissionTests.swift`, `CodexClientTests.swift`, `OkoAgentRuntimeTests.swift`, `HarnessCommandTests.swift` | Shared missing-only regression, typed native fixture, test injection and extended schema assertion. |
 | `scripts/test-integration.sh`, `Oko.xcodeproj/project.pbxproj` | Include the suite and generated source references. Existing recursive `project.yml` source configuration already includes the new files. |
-| `docs/HARNESS_PLAN.md`, `docs/PERMISSIONS_IMPLEMENTATION.md`, `docs/INTEGRATION_TESTING.md`, sandbox NOTICE | Current behavior, signed acceptance procedure and provenance. |
+| `docs/HARNESS_PLAN.md`, `docs/product/PERMISSIONS_IMPLEMENTATION.md`, `docs/INTEGRATION_TESTING.md`, sandbox NOTICE | Current behavior, signed acceptance procedure and provenance. |
 
 Existing step 3/4 edits and unrelated user changes remain uncommitted and preserved. No commits, pushes, signing-identity/entitlement changes, TCC changes, direct credential access or computer-use driver updates were performed. The signed installation follow-up is recorded below.
 

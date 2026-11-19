@@ -1,0 +1,18 @@
+# Documentation
+
+Current implementation guides are grouped by subsystem. [Architecture](ARCHITECTURE.md), [engineering decisions](DECISIONS.md), and [testing and Mac acceptance](INTEGRATION_TESTING.md) are the main entry points.
+
+| Topic | Guides |
+| --- | --- |
+| Agent | [Code ownership](../Sources/Agent/README.md), [prompts](agent/OKO_INSTRUCTIONS.md), [Codex implementation](agent/CODEX_IMPLEMENTATION_GUIDE.md), [models](agent/CODEX_MODELS.md) |
+| Voice | [Shortcuts](voice/COMMAND_OPTION_SHORTCUT.md), [transcription](voice/LOCAL_STT.md), [speech](voice/LOCAL_TTS.md), [worker packaging](voice/LOCAL_VOICE_PACKAGING.md) |
+| Presentation | [Notch and panel](ui/NOTCH_PANEL.md), [setup](ui/NOTCH_ONBOARDING.md), [Markdown/math](ui/MARKDOWN_MATH.md) |
+| Context and control | [Window context](context/WINDOW_CONTEXT.md), [screenshots](context/SCENE_CAPTURE.md), [computer use](computer-use/COMPUTER_CONTROL.md), [native rewrite](cua/PLAN.md) |
+| Diagnostics | [Capture and inspection](diagnostics/DIAGNOSTICS.md), [timing](diagnostics/AGENT_OBSERVABILITY.md), [viewer](../DeveloperTools/DiagnosticsViewer/README.md) |
+| Product and access | [Product](product/PRODUCT.md), [privacy](product/PRIVACY.md), [resource permissions](product/PERMISSIONS_IMPLEMENTATION.md), [release readiness](product/LAUNCH_READINESS.md) |
+
+[Oko harness](oko-harness/benchmark/README.md) and [quick composer insertion](quick-composer-insert/README.md) are maintained independently. Their directory contents and existing entry paths are preserved. The [harness build plan](HARNESS_PLAN.md) remains at its stable location.
+
+[History](history/) contains completed briefs, old milestones, research, and dated investigations; it is not the current implementation contract. [Evaluation evidence](../evaluations/evidence/) retains captures, measurements, and reproduction scripts. Existing evaluation runs remain under [evaluations](../evaluations/).
+
+Current behavior belongs in the relevant subsystem guide; dated records belong in history. Raw evidence belongs with its evaluation, linked from a short report. Changes to file locations include their links, runners, and fixture paths.

@@ -9,7 +9,7 @@ A **handle** is one exact window. Every verb exists on a handle.
 - `cua.getApp(name | {pid, windowId})` returns an explicit handle. Use it for background work in a named app.
 - `cua` itself is the handle for **the window of the last look** (`cua.screenshot()` or `cua.getAXState()`). Use it for quick navigation. With no prior look in the turn, a direct action is refused.
 
-A look always returns **one window, never the whole display**. A direct look takes the front window of the app the user has in front, chosen the same way as Oko's invocation screenshot ([SCENE_CAPTURE.md](../SCENE_CAPTURE.md)). A handle's look takes that handle's window, even when it is behind other windows.
+A look always returns **one window, never the whole display**. A direct look takes the front window of the app the user has in front, chosen the same way as Oko's invocation screenshot ([SCENE_CAPTURE.md](../context/SCENE_CAPTURE.md)). A handle's look takes that handle's window, even when it is behind other windows.
 
 A **target** is `{role, name}` (found fresh), an element token or row number from the last read, or `[x, y]` pixels from the last screenshot.
 

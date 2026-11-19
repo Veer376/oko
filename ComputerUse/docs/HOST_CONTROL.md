@@ -62,7 +62,7 @@ Ordinary diagnostics retain fixed `host_stop`, `host_turn_end`, `host_expired` a
 
 `mac-voice-companion/Sources/ComputerControl/ComputerUseBridge.swift` owns the accepted-run binding and injected capability. `ComputerUseTransport.swift` owns the MCP child, two protocol lanes, explicit inherited descriptor and child reaping. `CodexClient` checks the captured run/thread/confirmed turn before tool invocation. The coordinator retains one bridge across worker replacement so unresolved cleanup cannot be discarded. Stop/Force Stop, terminal, cancellation and shutdown are wired in source. Foreground/visual policy is injected per accepted run; native coordinate denial is enforced before dispatch. Text/images, error status and structured delivery/effect metadata are preserved.
 
-Current Companion automated integration passes 265 tests; backend Node/Python and signed helper/MCP results are recorded in [lifecycle repair](LIFECYCLE_REPAIR.md). Actual signed Companion Stop/Force Stop acceptance on the repaired pair remains pending safe deployment. The app's `docs/COMPUTER_USE_MCP.md` owns its integration contract.
+Current Companion automated integration passes 265 tests; backend Node/Python and signed helper/MCP results are recorded in [lifecycle repair](LIFECYCLE_REPAIR.md). Actual signed Companion Stop/Force Stop acceptance on the repaired pair remains pending safe deployment. The app's `docs/computer-use/COMPUTER_USE_MCP.md` owns its integration contract.
 
 The real-pipe subprocess tests and disposable Chrome host-gate trial validate different boundaries. The Chrome trial calls the trusted authority owner directly; its transport is in-memory MCP. Neither substitutes for the final signed end-to-end deployment.
 

@@ -26,4 +26,4 @@ Requested 26 October 2026 after slow Chrome acquisition and duplicate-tab behavi
 - [ ] State reproduction limits: arbitrary authenticated pages, network responses, user edits and credentials cannot be recreated from metadata alone. No promise to replay every real interaction or automatically re-execute uncertain input.
 - [ ] Validate cold connection, warm read, stale/wrong target, permission denial, cancellation, late result, worker crash and collection loss; prove the inspector can distinguish their causes.
 
-Source anchors: `Sources/Diagnostics/`, `Sources/Agent/CodexClient.swift`, `Sources/ComputerControl/ComputerUseBridge.swift`, `docs/CODEX_LATENCY.md`; backend `src/diagnostics.ts`, `src/runtime.ts`, `src/extension-worker.ts`, `src/extension-provider.ts`, `scripts/diagnostics.py`.
+Source anchors: `Sources/Diagnostics/`, `Sources/Agent/CodexClient.swift`, `Sources/ComputerControl/ComputerUseBridge.swift`, `docs/agent/CODEX_LATENCY.md`; backend `src/diagnostics.ts`, `src/runtime.ts`, `src/extension-worker.ts`, `src/extension-provider.ts`, `scripts/diagnostics.py`.

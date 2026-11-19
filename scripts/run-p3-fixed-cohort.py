@@ -132,7 +132,7 @@ def main():
     driver = pathlib.Path("/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local")
     server = root / "ComputerUse/dist/server.js"
     fixture = root / "ComputerUse/build/Companion Native Fixture.app/Contents/MacOS/fixture"
-    tests = root / "Tests/ProgrammaticAgentE2ETests.swift"
+    tests = root / "Tests/Acceptance/ComputerControl/ProgrammaticAgentE2ETests.swift"
     for path in (built, server, driver, fixture, tests):
         assert path.is_file(), f"missing candidate: {path}"
     pinned = {path.name + ":" + str(i): digest(path)

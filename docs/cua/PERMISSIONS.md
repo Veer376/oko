@@ -1,6 +1,6 @@
 # Computer use: permissions
 
-Updated 2026-11-17. It extends the agreed requirements in [../PERMISSIONS.md](../PERMISSIONS.md), which already say application grants are owned by Oko, are per resource, and use the Not now / This chat / Always card. macOS privacy permissions (Accessibility, Screen Recording) are a separate prerequisite, granted to Oko.
+Updated 2026-11-17. It extends the agreed requirements in [../PERMISSIONS.md](../product/PERMISSIONS.md), which already say application grants are owned by Oko, are per resource, and use the Not now / This chat / Always card. macOS privacy permissions (Accessibility, Screen Recording) are a separate prerequisite, granted to Oko.
 
 ## The App permission
 

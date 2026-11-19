@@ -122,10 +122,7 @@ else
 fi
 
 if [[ "$mode" == automated || "$mode" == all ]]; then
-  python3 -B -m unittest discover -s Tests -p "test_computer_use_timeline.py"
-  python3 -B -m unittest discover -s Tests -p "test_reliability_*.py"
-  python3 -B -m unittest discover -s Tests -p "test_harness_task_benchmark.py"
-  # These are deterministic contract tests for the P3 runners/scorers, not live
-  # signed-GUI acceptance. Do not start a desktop fixture in this default mode.
-  python3 -B -m unittest discover -s Tests -p "test_p3_*.py"
+  # Recursive discovery includes feature-owned Python contracts and offline benchmark tests.
+  # Native/service acceptance is opt-in in the Swift suites above.
+  python3 -B -m unittest discover -s Tests -p "test_*.py"
 fi

@@ -10,7 +10,7 @@ The agent can look at and operate one app window at a time, in the background, t
 
 Checked on 2026-11-17.
 
-- **Computer use cannot run on this Mac.** The installed runtime points at `/Applications/CuaDriverLocal.app`, which no longer exists. On 2026-11-16 it had already failed `codesign --verify` ([cleanup validation](../reviews/CUA_CLEANUP_VALIDATION_2026-11-16.md)).
+- **Computer use cannot run on this Mac.** The installed runtime points at `/Applications/CuaDriverLocal.app`, which no longer exists. On 2026-11-16 it had already failed `codesign --verify` ([cleanup validation](../history/computer-use/reviews/CUA_CLEANUP_VALIDATION_2026-11-16.md)).
 - **The chain is long.** Swift starts `/usr/bin/python3 bootstrap.py`, which starts Node 24 from `/usr/local/bin/node`, which reaches the driver through a daemon started by LaunchServices. A user without Node cannot run it.
 - **The custom harness switches computer use off** ([CodexAppServer.swift:345](../../Sources/Agent/CodexAppServer.swift)) until its [step 6](../HARNESS_PLAN.md), which takes the tools from slice 5 of this plan.
 - **The tool seam already fits.** `ComputerUseBridge` hands Codex two `CodexDynamicTool` values: a name, a schema and a Swift closure. The harness can register the same values, so the rewrite changes what runs behind them, not how they are registered.

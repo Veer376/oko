@@ -1,6 +1,6 @@
 # Oko
 
-Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes Account, General, Access and Diagnostics settings. First-run setup is required: saved ChatGPT sign-in is checked before offering login, and both voice models and the required permissions must be ready before normal interaction. See [the current notch/panel contract and evidence](docs/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
+Status: a native notch activity surface and **one resizable conversation panel**. The notch uses the black/ink signature, animated eyes and icons, bundled Geist, a conversation reader and the panel's shared draft. The panel includes Account, General, Access and Diagnostics settings. First-run setup is required: saved ChatGPT sign-in is checked before offering login, and both voice models and the required permissions must be ready before normal interaction. See [the current notch/panel contract and evidence](docs/ui/NOTCH_PANEL.md) and [the visual signature](Design/SIGNATURE.md). Signed installed-app and hardware acceptance is recorded separately from automated/fixture checks.
 
 ## Purpose
 
@@ -8,46 +8,22 @@ Build a native macOS voice assistant. Hold Command–Option, speak and release t
 
 Command–Option silences speech and starts capture immediately while the agent and its tools keep running. Release within 250 ms to latch listening on; a longer hold sends on release. While latched, the next press sends immediately. Final transcripts steer an active turn or start a new turn in the same conversation. Control–Option or the Stop button cancels recording, pending handoff, speech and agent work. The modifier monitor polls every 25 ms, so presses/releases entirely between samples can be missed.
 
-Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Native commands use resource permissions; the selected-app list manages a separate authority boundary. See [permissions and limits](docs/PERMISSIONS_IMPLEMENTATION.md), [privacy data flows](docs/PRIVACY.md) and [computer-use setup and ownership](docs/COMPUTER_USE_MCP.md).
+Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Native commands use resource permissions; the selected-app list manages a separate authority boundary. See [permissions and limits](docs/product/PERMISSIONS_IMPLEMENTATION.md), [privacy data flows](docs/product/PRIVACY.md) and [computer-use setup and ownership](docs/computer-use/COMPUTER_USE_MCP.md).
 
 ## Project map
-- [Product contract](docs/PRODUCT.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Computer control: ownership, commands and acceptance](docs/COMPUTER_CONTROL.md)
-- [Decisions](docs/DECISIONS.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Test plan](docs/TEST_PLAN.md)
-- [Integration tests and native Mac acceptance checklist](docs/INTEGRATION_TESTING.md)
-- [Speech synthesis status and Phonon handoff](docs/LOCAL_TTS.md)
-- [Local voice setup and worker packaging](docs/LOCAL_VOICE_PACKAGING.md)
-- [Shared spoken-text formatting and streaming limits](docs/SPEECH_TEXT_FORMATTING.md)
-- [Voice capture and transcription recovery diagnostics](docs/VOICE_RELIABILITY.md)
-- [OpenClicky evaluation](docs/REFERENCE_OPENCLICKY.md)
-- [Risks and questions](docs/QUESTIONS.md)
-- [M0 shortcut/overlay research](docs/M0_RESEARCH.md)
-- [Current Command + Option modifier-only shortcut](docs/COMMAND_OPTION_SHORTCUT.md)
-- [Interaction tracing, timeline export and diagnostic logs](docs/INTERACTION_TRACING.md)
-- [Correlated diagnostics, manual content capture and bounded agent inspection](docs/DIAGNOSTICS.md)
-- [M0 run and manual verification](docs/M0_RUN.md)
-- [M1 live transcription — implementation, validation and run guide](docs/M1_IMPLEMENTATION.md)
-- [Historical M1 Gemini Live experiments](docs/M1_GEMINI_LIVE.md)
-- [M2 Codex App Server agent, UI and test guide](docs/M2_CODEX_INTEGRATION.md)
-- [Codex client design, runtime ownership and implementation](docs/CODEX_CLIENT_DESIGN.md)
-- [Read the Codex implementation: roles, RPC, lifecycle and streaming](docs/CODEX_IMPLEMENTATION_GUIDE.md)
-- [Memory architecture research: OpenAI, Claude Code and OpenClaw](docs/MEMORY_ARCHITECTURE_RESEARCH.md)
-- [Oko instruction assembly and response styles](docs/OKO_INSTRUCTIONS.md)
-- [Current notch, conversation panel, settings and acceptance](docs/NOTCH_PANEL.md)
-- [Historical Paper & Ink implementation record](docs/SIDE_PANEL.md)
-- [M1 background voice research](docs/M1_VOICE_RESEARCH.md)
-- [M1 same-audio provider benchmarks — Groq/Gemini/Codex](docs/M1_AUDIO_BENCHMARK_2026-10-10.md)
-- [Inside Codex — interactive architecture guide](docs/codex/atlas.html)
+
+- [Documentation index](docs/README.md)
+- [Agent code and runtime ownership](Sources/Agent/README.md)
+- [Tests and verification](Tests/README.md)
+- [Computer-use module](ComputerUse/README.md)
+- [Visual design](Design/README.md)
 
 ## Principle
 Own the interaction and context boundaries. Keep the agent engine replaceable until experiments establish evidence. Expose a working demo publicly within a bounded seven-day probe; do not confuse a demo with validated product demand.
 
 ## Native M0 foundation (implemented)
 
-The `Oko.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Oko menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Capture, model loading and inference report separate errors. See the [current shortcut guide](docs/COMMAND_OPTION_SHORTCUT.md).
+The `Oko.xcodeproj` is generated from `project.yml` with XcodeGen. The talk shortcut is **Command + Option on either side of the keyboard**, supporting both tap-to-toggle and hold-to-talk with a 250 ms recognition threshold. **Control + Option** stops the interaction. It polls the macOS login session's modifier state rather than installing global keyboard event monitors. No keyboard permission prompt is requested. A Start/Stop recording action in the Oko menu provides a keyboard-independent fallback. Recording has no app-enforced duration limit; release or Stop ends capture. Capture, model loading and inference report separate errors. See the [current shortcut guide](docs/voice/COMMAND_OPTION_SHORTCUT.md).
 
 The native app and [public website](Website/README.md) share the `APP_DISPLAY_NAME` default in [Brand.xcconfig](Configuration/Brand.xcconfig). Override it for a native build:
 
@@ -68,15 +44,15 @@ The [design index](Design/README.md) links to the onboarding replica, notch and 
 - The panel starts at 440 × 620 points, resizes from 360–640 points wide and remembers size/position per display. Only its header drags the window. The gear opens settings over the same editor and reading position.
 - Notchless Macs use a stationary top-center activity surface while active and for event notifications; it hides while idle. There is no cursor-follow fallback.
 
-The composer microphone dictates into the existing draft; clicking its waveform finishes capture without submitting. The global talk shortcut retains its existing send-on-completion behavior. See [the panel presence contract](docs/PANEL_PRESENCE.md).
+The composer microphone dictates into the existing draft; clicking its waveform finishes capture without submitting. The global talk shortcut retains its existing send-on-completion behavior. See [the panel presence contract](docs/history/ui/PANEL_PRESENCE.md).
 
 System appearance is the default, with explicit Light/Dark choices; the notch stays black. Portable values live in [Design/tokens.json](Design/tokens.json); deterministic generators produce native tokens, matching [CSS variables](Design/oko.css) and the signature icon paths. The eye engine has a web/native frame parity fixture.
 
 ### Voice and reasoning
 
-Voice uses **Parakeet Ultra** for recognition and **Phonon 31M English** for playback on Apple Silicon (macOS 15+). Onboarding prepares the two local models; the app ships both workers and one fixed voice. See [voice setup and packaging](docs/LOCAL_VOICE_PACKAGING.md), [local STT](docs/LOCAL_STT.md), and [local TTS](docs/LOCAL_TTS.md).
+Voice uses **Parakeet Ultra** for recognition and **Phonon 31M English** for playback on Apple Silicon (macOS 15+). Onboarding prepares the two local models; the app ships both workers and one fixed voice. See [voice setup and packaging](docs/voice/LOCAL_VOICE_PACKAGING.md), [local STT](docs/voice/LOCAL_STT.md), and [local TTS](docs/voice/LOCAL_TTS.md).
 
-Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/PERMISSIONS_IMPLEMENTATION.md). Codex is the default runtime and uses its own home and ChatGPT sign-in inside Oko. A [Debug-only direct Responses runtime](docs/HARNESS_PLAN.md#2-turn-loop-without-tools) implements streaming, screenshots and an in-memory chat; it has an independent Continue with ChatGPT flow using the public Responses API. Its signed voice/Stop acceptance is pending. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/CODEX_CLIENT_DESIGN.md) and [model selection](docs/CODEX_MODELS.md).
+Requests share one Codex conversation; new input steers an acknowledged active turn. Historical queue recovery remains explicit. Stop/Force Stop and history retain their existing owners. New conversations use shared Scratch; historical chats retain their folders. The source default now constrains commands through native resource permissions, with This chat / Always grants for additional files, folders and network access. Application/website enforcement and signed acceptance remain separate work. See [permissions implementation and limits](docs/product/PERMISSIONS_IMPLEMENTATION.md). Codex is the default runtime and uses its own home and ChatGPT sign-in inside Oko. A [Debug-only direct Responses runtime](docs/HARNESS_PLAN.md#2-turn-loop-without-tools) implements streaming, screenshots and an in-memory chat; it has an independent Continue with ChatGPT flow using the public Responses API. Its signed voice/Stop acceptance is pending. Switching models preserves the current chat and draft. Opening the panel prepares the runtime without submitting a prompt. See [the Codex client](docs/agent/CODEX_CLIENT_DESIGN.md) and [model selection](docs/agent/CODEX_MODELS.md).
 
 ## Computer Use module
 
@@ -90,9 +66,9 @@ Native Computer Use source now lives in [`ComputerUse/`](ComputerUse/README.md) 
 
 ## Invocation context
 
-Voice context and `/context` send bounded focused-field/selection evidence and the captured window image to Codex on submission. Source identity is selected before presentation; field and image acquisition are independent. `/screenshot` attaches just the window image and its source metadata. Context is historical evidence; existing computer-use tools acquire fresh action references. See [the context contract](docs/WINDOW_CONTEXT.md) and [explicit screenshot behavior](docs/SCENE_CAPTURE.md). Signed capture previously passed for a native text-view fixture and Chrome New Tab. That capture check predates direct image delivery for `/context`.
+Voice context and `/context` send bounded focused-field/selection evidence and the captured window image to Codex on submission. Source identity is selected before presentation; field and image acquisition are independent. `/screenshot` attaches just the window image and its source metadata. Context is historical evidence; existing computer-use tools acquire fresh action references. See [the context contract](docs/context/WINDOW_CONTEXT.md) and [explicit screenshot behavior](docs/context/SCENE_CAPTURE.md). Signed capture previously passed for a native text-view fixture and Chrome New Tab. That capture check predates direct image delivery for `/context`.
 
-See [M2 architecture, safety boundaries, verification and manual checklist](docs/M2_CODEX_INTEGRATION.md).
+See [M2 architecture, safety boundaries, verification and manual checklist](docs/history/milestones/M2_CODEX_INTEGRATION.md).
 
 ## Draft and conversation ownership
 
@@ -100,4 +76,4 @@ Opening the panel captures nothing. `/context` stages invocation evidence and th
 
 Voice binds the visible conversation draft at shortcut press. When Settings is open, the hidden draft is preserved and voice submits separately. Later presentation changes cannot redirect that recording. Silence, failure or cancellation preserves the bound draft. Hiding presentation never cancels speech/work; explicit Stop does.
 
-See [the current ownership and verification record](docs/NOTCH_PANEL.md). Earlier [M0](docs/M0_RUN.md), [M1](docs/M1_IMPLEMENTATION.md), [M2](docs/M2_CODEX_INTEGRATION.md), [pill](docs/PILL_MAIN_INTEGRATION.md) and [Paper & Ink](docs/SIDE_PANEL.md) documents/images are historical implementation evidence, not the current UI.
+See [the current ownership and verification record](docs/ui/NOTCH_PANEL.md). Earlier [M0](docs/history/milestones/M0_RUN.md), [M1](docs/history/milestones/M1_IMPLEMENTATION.md), [M2](docs/history/milestones/M2_CODEX_INTEGRATION.md), [pill](docs/history/ui/PILL_MAIN_INTEGRATION.md) and [Paper & Ink](docs/history/ui/SIDE_PANEL.md) documents/images are historical implementation evidence, not the current UI.

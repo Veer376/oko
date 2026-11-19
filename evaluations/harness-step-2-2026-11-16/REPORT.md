@@ -26,19 +26,19 @@ Protocol references: [registration and sign-in](https://developers.openai.com/si
 Added for step 2:
 
 - `Sources/Agent/Harness/OkoAgentRuntime.swift`, `HarnessTurnInput.swift`, `HarnessTurnOutput.swift`, `HarnessLaunch.swift`.
-- `Sources/Agent/Harness/ChatGPTAuthorization.swift`, `ChatGPTCallback.swift`, `ChatGPTCredentials.swift`, `ChatGPTIdentity.swift`.
-- `Tests/OkoAgentRuntimeTests.swift`, `Tests/ChatGPTAuthorizationTests.swift`.
+- `Sources/Agent/Harness/Auth/ChatGPTAuthorization.swift`, `ChatGPTCallback.swift`, `ChatGPTCredentials.swift`, `ChatGPTIdentity.swift`.
+- `Tests/Agent/Harness/OkoAgentRuntimeTests.swift`, `Tests/Agent/Harness/Auth/ChatGPTAuthorizationTests.swift`.
 
 Updated:
 
-- `Sources/Agent/Harness/ModelRequest.swift` and `ModelStreamParser.swift`: optional catalog-driven reasoning and explicit missing-authorization error.
+- `Sources/Agent/Harness/Transport/ModelRequest.swift` and `ModelStreamParser.swift`: optional catalog-driven reasoning and explicit missing-authorization error.
 - `Sources/Agent/AgentInstructions.swift`: shared response text and tool-free instructions.
 - `Sources/Agent/CodexAppServer.swift`: worker selection and harness history isolation.
 - `Sources/Agent/CodexAccount.swift`, `CodexRuntime.swift`, and `Sources/Permissions/ResourcePermissions.swift`: typed account translation and credential protection.
 - `Sources/AppCoordinator.swift`: runtime/account ownership, onboarding and cancellation integration.
 - `Sources/Presentation/AccountSettingsView.swift`, `CodexAccountStore.swift`, `NotchOnboarding.swift`, `SettingsView.swift`: runtime-specific account controls and accurate model/plan display.
-- `Tests/ModelClientTests.swift`, `SpeechCoordinatorTests.swift`, `CodexAccountTests.swift`, `ResourcePermissionTests.swift`.
-- `scripts/test-integration.sh`, generated `Oko.xcodeproj/project.pbxproj`, `README.md`, `docs/HARNESS_PLAN.md`, `docs/INTEGRATION_TESTING.md`, `docs/PRIVACY.md`, and this report.
+- `Tests/Agent/Harness/Transport/ModelClientTests.swift`, `SpeechCoordinatorTests.swift`, `CodexAccountTests.swift`, `ResourcePermissionTests.swift`.
+- `scripts/test-integration.sh`, generated `Oko.xcodeproj/project.pbxproj`, `README.md`, `docs/HARNESS_PLAN.md`, `docs/INTEGRATION_TESTING.md`, `docs/product/PRIVACY.md`, and this report.
 
 `project.yml` already recursively includes Sources and Tests. No dependency or build configuration change was needed. Existing unrelated changes, including the voice prompt, Parakeet evaluation and separate Claude worktrees, were preserved.
 

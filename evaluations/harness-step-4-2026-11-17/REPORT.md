@@ -13,9 +13,9 @@ Implementation is behind `OKO_HARNESS=1`. The model endpoint is OpenAI Responses
 | `Sources/Agent/Harness/OkoAgentRuntime.swift` | Repeated response/command cycles, sequential calls, single-turn runner ownership, history checkpoints and cancellation/cleanup fences. |
 | `Sources/Agent/Harness/HarnessTurnInput.swift`, `HarnessTurnOutput.swift`, `HarnessLaunch.swift` | Freeze user/image input once, encode continuation requests, validate completed call batches, inject runtime settings. |
 | `Sources/Agent/AgentInstructions.swift` | Harness-only command capability text and work-folder context; shared voice/presentation text is unchanged by this step. |
-| `Tests/HarnessCommandTests.swift`, `Tests/OkoAgentRuntimeTests.swift` | Deterministic SSE → real runner tests and existing runtime regressions updated for command capability. |
-| `Tests/HarnessCommandLiveTests.swift`, `scripts/test-harness-commands.py` | Explicitly opted-in real OpenAI workflow runner, temporary task fixtures and independent artifact oracles. |
-| `Tests/CommandRunnerTests.swift` | Existing ignored-TERM test receives a one-second startup allowance, preserving its grace-period/partial-output assertions. |
+| `Tests/Agent/Harness/HarnessCommandTests.swift`, `Tests/Agent/Harness/OkoAgentRuntimeTests.swift` | Deterministic SSE → real runner tests and existing runtime regressions updated for command capability. |
+| `Tests/Agent/Harness/HarnessCommandLiveTests.swift`, `scripts/test-harness-commands.py` | Explicitly opted-in real OpenAI workflow runner, temporary task fixtures and independent artifact oracles. |
+| `Tests/Agent/Harness/Execution/CommandRunnerTests.swift` | Existing ignored-TERM test receives a one-second startup allowance, preserving its grace-period/partial-output assertions. |
 | `scripts/test-integration.sh`, `Oko.xcodeproj/project.pbxproj` | Include new suites and source files in the generated project and integration run. |
 | `Resources/HarnessSandboxLicenses/NOTICE.txt`, `docs/HARNESS_PLAN.md`, this evaluation | Source attribution, corrected tool spelling, implementation status and evidence. |
 

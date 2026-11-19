@@ -7,8 +7,10 @@ on:
       - 'scripts/computer-use-timeline.py'
       - 'scripts/reliability_*.py'
       - 'scripts/evaluate-reliability.py'
-      - 'Tests/test_computer_use_timeline.py'
-      - 'Tests/test_reliability_*.py'
+      - 'Tests/**'
+      - 'scripts/test-integration.sh'
+      - 'scripts/test-p0-p4-source.sh'
+      - 'project.yml'
       - '.github/workflows/computer-use-quality.yml'
   pull_request:
     paths:
@@ -17,8 +19,10 @@ on:
       - 'scripts/computer-use-timeline.py'
       - 'scripts/reliability_*.py'
       - 'scripts/evaluate-reliability.py'
-      - 'Tests/test_computer_use_timeline.py'
-      - 'Tests/test_reliability_*.py'
+      - 'Tests/**'
+      - 'scripts/test-integration.sh'
+      - 'scripts/test-p0-p4-source.sh'
+      - 'project.yml'
       - '.github/workflows/computer-use-quality.yml'
 jobs:
   validate:

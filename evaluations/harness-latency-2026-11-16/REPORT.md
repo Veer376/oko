@@ -126,8 +126,8 @@ After Aryaveer's instruction to run automation here, these commands used approve
 
 **Files added or changed**
 
-- `Sources/Agent/Harness/ModelRequest.swift`, `ModelAuthorization.swift`, `ModelStreamParser.swift`, `ModelClient.swift`.
-- `Tests/HarnessBenchmarkRequests.swift`, `HarnessBenchmarkCodex.swift`, `HarnessLatencyBenchmarkTests.swift`, `ModelClientTests.swift`, `ModelStreamParserTests.swift`.
+- `Sources/Agent/Harness/Transport/ModelRequest.swift`, `ModelAuthorization.swift`, `ModelStreamParser.swift`, `ModelClient.swift`.
+- `Tests/Benchmarks/Harness/HarnessBenchmarkRequests.swift`, `HarnessBenchmarkCodex.swift`, `HarnessLatencyBenchmarkTests.swift`, `ModelClientTests.swift`, `ModelStreamParserTests.swift`.
 - `Tests/Fixtures/model-recorded-text.sse`, `model-recorded-reasoning.sse`, `model-recorded-function.sse`.
 - `scripts/benchmark-harness-latency.py`, `scripts/test-integration.sh`, regenerated `Oko.xcodeproj/project.pbxproj`, `docs/HARNESS_PLAN.md`, this report and `results.json`.
 

@@ -7,7 +7,7 @@ This module connects Oko's conversation UI to two agent runtimes. Both implement
 | [CodexAppServer.swift](CodexAppServer.swift) | Runtime protocol, native Codex adapter, and shared `CodexAgentCoordinator`: accepted inputs, queues, steering, chat selection, Stop, and block gating. |
 | [CodexClient.swift](CodexClient.swift), [CodexTransport.swift](CodexTransport.swift), [CodexPacket.swift](CodexPacket.swift) | Codex App Server requests, streaming, subprocess ownership, and JSON-RPC. The shared event enum currently lives in `CodexClient.swift`. |
 | `CodexConversation*`, `CodexTimelineReducer.swift`, `CodexNarrationAccumulator.swift` | Conversation models, Codex chat persistence, and the app's shared timeline and narration projections. |
-| [Harness/](Harness/) | `OkoAgentRuntime`: direct Responses loop with in-memory history; `ModelClient`/`ModelSocket`: HTTP and WebSocket delivery; `ChatGPT*`: independent authorization. |
+| [Harness/](Harness/), [Harness/Auth/](Harness/Auth/), [Harness/Transport/](Harness/Transport/) | `OkoAgentRuntime` owns the direct Responses loop and in-memory history. `Auth/` owns independent ChatGPT authorization; `Transport/` owns HTTP, WebSocket, request encoding, and stream parsing. |
 | [Harness/Tools/](Harness/Tools/), [Harness/Execution/](Harness/Execution/) | Tool definitions and dispatch, resource consent, sandboxed commands, and child-process cleanup. The declared tools are `exec_command` and hosted `web_search`. |
 | [AgentPrompts.swift](AgentPrompts.swift), [prompts.md](prompts.md), [Skills/](Skills/) | Shared behavior text, prompt assembly, skill discovery, catalog, and selected skill contents. |
 | `CodexAccount.swift`, `CodexRuntime.swift`, `CodexProtocol.swift`, `CodexTurnDiagnostics.swift` | Account, settings, model, display, error, and diagnostic types; these files currently mix shared values with Codex-specific translation. |
@@ -18,4 +18,12 @@ This module connects Oko's conversation UI to two agent runtimes. Both implement
 
 `oko` fences stay out of answer text and speech. Runtime adapters publish block events; the coordinator gates their source, turn, completion, and Stop state. [AgentBlocks](../AgentBlocks/) parses/routes them, and [ComposerInsert](../ComposerInsert/) owns insertion into the captured field.
 
-Fixture coverage lives in [OkoAgentRuntimeTests](../../Tests/OkoAgentRuntimeTests.swift), [HarnessBlockTests](../../Tests/HarnessBlockTests.swift), [CodexClientTests](../../Tests/CodexClientTests.swift), and [CodexAgentCoordinatorTests](../../Tests/CodexAgentCoordinatorTests.swift). Test modes and signed Mac acceptance are described in [INTEGRATION_TESTING.md](../../docs/INTEGRATION_TESTING.md).
+Fixture coverage lives in [OkoAgentRuntimeTests](../../Tests/Agent/Harness/OkoAgentRuntimeTests.swift), [HarnessBlockTests](../../Tests/Agent/Harness/HarnessBlockTests.swift), [CodexClientTests](../../Tests/Agent/Codex/CodexClientTests.swift), and [CodexAgentCoordinatorTests](../../Tests/Agent/CodexAgentCoordinatorTests.swift). Test modes and signed Mac acceptance are described in [INTEGRATION_TESTING.md](../../docs/INTEGRATION_TESTING.md).
+
+## Deferred ownership decisions
+
+Codex retention is undecided. Keep the current adapter and shared types together until that decision is made. If Codex stays, the proposed split is a shared runtime protocol, coordinator, events, and models, with Codex-specific client, transport, RPC, and adapter code under `Agent/Codex/`. If Codex is removed, retire its adapter first and retain the shared conversation and lifecycle behavior the harness still uses. Neither migration is implemented by this folder reorganization.
+
+The proposed extraction of model selection, onboarding, and composer-debug ownership from `AppCoordinator`, and message rows/tool details from `SidePanelView`, is also deferred while the side-panel product direction is undecided.
+
+Four compatibility symlinks preserve links in the independently managed harness/composer guides: `Harness/ModelSocket.swift` and three test entry paths. `project.yml` excludes the aliases so only their feature-owned targets compile.

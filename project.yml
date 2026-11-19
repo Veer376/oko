@@ -32,6 +32,8 @@ targets:
           - Agent/README.md
           - Agent/prompts.md
           - Agent/Skills/prompts.md
+          # Stable links from managed documentation; their targets compile under Transport/.
+          - Agent/Harness/ModelSocket.swift
       - path: Sources/Agent/prompts.md
         buildPhase:
           copyFiles:
@@ -109,6 +111,10 @@ targets:
           - "**/test_*.py"
           - "**/__init__.py"
           - CommandProbe
+          # Stable links from managed documentation; compile the feature-owned targets once.
+          - HarnessTaskBenchmark.swift
+          - ComposerInsertTests.swift
+          - CodexAgentCoordinatorTests.swift
     dependencies:
       - target: Oko
       - target: OkoCommandProbe
@@ -117,6 +123,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype.tests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_STRICT_CONCURRENCY: complete
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/Sources/Voice/Capture"
   OkoCommandProbe:
     type: tool
     platform: macOS

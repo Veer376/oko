@@ -16,7 +16,7 @@ The runner and Seatbelt boundary are implemented without app call sites. `OkoAge
 | `Sources/Agent/CodexRuntime.swift`, `Sources/Permissions/ResourcePermissions.swift` | Consume the shared protection list; the native Codex profile and permission-store behavior are preserved. |
 | `Resources/HarnessSandbox/` | Three pinned Codex `.sbpl` files, unchanged after their two-line provenance headers. |
 | `Resources/HarnessSandboxLicenses/` | Upstream Apache-2.0 license and NOTICE, with adaptation provenance. |
-| `Tests/CommandRunnerTests.swift`, `Tests/CommandSandboxTests.swift`, `Tests/CommandTestFixture.swift`, `Tests/CommandProbe/main.c` | 30 tests, cached real-sandbox availability probe, isolated temporary fixtures and a test-only process executable. |
+| `Tests/Agent/Harness/Execution/CommandRunnerTests.swift`, `Tests/Agent/Harness/Execution/CommandSandboxTests.swift`, `Tests/Support/CommandTestFixture.swift`, `Tests/CommandProbe/main.c` | 30 tests, cached real-sandbox availability probe, isolated temporary fixtures and a test-only process executable. |
 | `.gitignore`, `project.yml`, `Oko.xcodeproj/project.pbxproj` | Track/package the policies and notices; build the probe only as a test dependency. |
 | `scripts/test-integration.sh`, `docs/HARNESS_PLAN.md`, this report | Include the new suites in automated integration and record step status/evidence. |
 

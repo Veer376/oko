@@ -1,6 +1,6 @@
 # Listening, in color
 
-Start the [Design preview](../../README.md) and open [`/icons/listen/`](./index.html). Quiet, Soft voice, and Speaking are fixed input snapshots. Play phrase drives all four styles from the same 6.25-second synthetic input, with an opening pause, softer syllables, a gap, and stronger syllables before settling. The preview does not use the microphone. Reduce Motion uses stable poses for each phase. The selected style is shown enlarged, in the 16 × 18 pt notch glyph slot, and in the 46 × 22 pt composer slot.
+Start the [Design preview](../../README.md) and open [`/icons/listen/`](index.html). Quiet, Soft voice, and Speaking are fixed input snapshots. Play phrase drives all four styles from the same 6.25-second synthetic input, with an opening pause, softer syllables, a gap, and stronger syllables before settling. The preview does not use the microphone. Reduce Motion uses stable poses for each phase. The selected style is shown enlarged, in the 16 × 18 pt notch glyph slot, and in the 46 × 22 pt composer slot.
 
 **Selected for Oko: Citrus Tide.** Lemon, lime, mint, and lagoon sit at the centers of the four capsules. The horizontal sweep stays visible at the 3 pt quiet height; a lighter tip and deeper base follow each capsule as it grows. The cream composer uses deeper stops for contrast. The alternatives compare Daybreak’s warm sweep, Glacier’s center crest, and Orchid’s thicker three-bar silhouette.
 

@@ -2,7 +2,7 @@
 
 ### M1 voice research update (same date)
 
-The user paused voice implementation before any code changes. **Live partial transcription is NOT an M1 prerequisite.** First compare direct recorded audio into a Codex App Server turn (`localAudio` is present in the installed v2 schema, model compatibility untested) against Groq full-utterance Whisper STT followed by text input. A transcript below the pill appears only if there is a real ASR text result. Details, edge cases and future test design: [M1 Voice Research](M1_VOICE_RESEARCH.md).
+The user paused voice implementation before any code changes. **Live partial transcription is NOT an M1 prerequisite.** First compare direct recorded audio into a Codex App Server turn (`localAudio` is present in the installed v2 schema, model compatibility untested) against Groq full-utterance Whisper STT followed by text input. A transcript below the pill appears only if there is a real ASR text result. Details, edge cases and future test design: [M1 Voice Research](history/milestones/M1_VOICE_RESEARCH.md).
 
 **Settled** means currently agreed; **Working** means initial experiment; **Open** means no final decision; **Later** means deliberately deferred.
 

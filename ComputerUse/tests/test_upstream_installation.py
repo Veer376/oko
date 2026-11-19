@@ -163,19 +163,25 @@ class ForkDriverPolicyTests(unittest.TestCase):
 
     def test_real_installer_refuses_wrong_source_before_mutating_target(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory) / "unchanged"
+            root = Path(directory)
+            base = root / "unchanged"
+            node, driver = root / "node", root / "driver"
+            for executable in (node, driver):
+                executable.write_text("#!/bin/sh\nexit 0\n")
+                executable.chmod(0o700)
             with patch.object(
                 INSTALL.SOURCE_IDENTITY,
                 "source_identity",
                 side_effect=SystemExit("wrong fork"),
-            ):
+            ) as identity:
                 with patch.object(INSTALL.BOOT, "verify_fork_driver"):
                     with self.assertRaises(SystemExit):
                         INSTALL.install(
                             base,
-                            Path("/usr/local/bin/node"),
-                            Path(INSTALL.BOOT.FORK_DRIVER),
+                            node,
+                            driver,
                         )
+                identity.assert_called_once()
             self.assertFalse(base.exists())
 
     def test_other_driver_paths_are_rejected(self):

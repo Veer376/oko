@@ -12,7 +12,7 @@ import unittest
 
 groups = {
     'test_reliability_*.py': 29,
-    'test_computer_use_timeline.py': 9,
+    'test_computer_use_timeline.py': 11,
     'test_p3_*.py': 23,
     'test_wrapper_release_gate.py': 7,
 }

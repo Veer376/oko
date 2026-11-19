@@ -4,7 +4,7 @@ Open `/notch/` on the [design preview](../README.md). This folder owns the notch
 
 ## Ownership and workflow
 
-Prototype new notch or floating panel behavior here first. Add the relevant scenarios to `scenes.js`, implement the behavior in its existing surface or shared component, and inspect both surfaces before porting it to the native app. Keep state changes, cancellation, failures, keyboard interaction, motion preferences and product-size layout reviewable. Browser fixtures are simulations; [the native notch/panel contract](../../docs/NOTCH_PANEL.md) and `Sources/` establish production behavior.
+Prototype new notch or floating panel behavior here first. Add the relevant scenarios to `scenes.js`, implement the behavior in its existing surface or shared component, and inspect both surfaces before porting it to the native app. Keep state changes, cancellation, failures, keyboard interaction, motion preferences and product-size layout reviewable. Browser fixtures are simulations; [the native notch/panel contract](../../docs/ui/NOTCH_PANEL.md) and `Sources/` establish production behavior.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -37,4 +37,4 @@ Open [Attachments](./?scene=context#product) to try the shared attachment row. E
 
 Native `ConversationDraftAttachments` reads the existing `ComposerModel` in both surfaces. `ConversationAttachmentPill` supplies the separate preview/remove targets; notch clicks open the existing panel preview. Background context is excluded from the row. Removing an explicit attachment does not alter automatic context capture or its settings. Submitted attachments cannot be retracted. The voice shortcut keeps its existing submission flow. Source and fixture checks are separate from signed-app acceptance.
 
-Open `/notch/glass.html` to compare surface materials over sample windows. See the [native notch contract](../../docs/NOTCH_PANEL.md) for production behavior.
+Open `/notch/glass.html` to compare surface materials over sample windows. See the [native notch contract](../../docs/ui/NOTCH_PANEL.md) for production behavior.

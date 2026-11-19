@@ -2,7 +2,7 @@
 
 Written 11 November 2026. This is the single ordered list from today's build to a public download. It is a plan, not a record of work done: nothing below is implemented unless ticked. Facts under "today" were read from the source on branch `website-signature` at `8e502af`.
 
-Detail and reasoning live in the older documents and are not repeated here: [launch scope](docs/LAUNCH_SCOPE_2026-10-31.md), [launch readiness](docs/LAUNCH_READINESS.md), [signature contract](Design/SIGNATURE.md).
+Detail and reasoning live in the older documents and are not repeated here: [launch scope](docs/history/product/LAUNCH_SCOPE_2026-10-31.md), [launch readiness](docs/product/LAUNCH_READINESS.md), [signature contract](Design/SIGNATURE.md).
 
 The rule for every item: **the less the better.** Remove or hide before polishing. Nothing new is added for launch unless a step here needs it.
 
@@ -96,7 +96,7 @@ Today the app only runs on a developer Mac. It expects:
 - [ ] Ship Codex at a pinned version. Confirm a ChatGPT account signs in and completes a task through our path, on each plan we name.
 - [ ] Ship the computer-use service without system Python or Node. On a clean Mac `/usr/bin/python3` only offers to install developer tools.
 - [ ] Ship the driver from the pinned `Veer376/cua` fork, signed by us. Work out exactly which app name asks for Accessibility and Screen Recording.
-- [ ] Verify the two bundled speech workers and pinned model files in a clean signed installation. See [local voice packaging](docs/LOCAL_VOICE_PACKAGING.md).
+- [ ] Verify the two bundled speech workers and pinned model files in a clean signed installation. See [local voice packaging](docs/voice/LOCAL_VOICE_PACKAGING.md).
 - [ ] Accept model setup in the signed build: size, disk check, progress, cancel, retry, integrity check and offline speech.
 - [ ] One release script: build, sign every executable, notarize, staple, make the disk image.
 - [ ] Updates with Sparkle: signed feed, "Check for Updates", and a tested update from build 1 to build 2 that keeps permissions and history.
@@ -108,7 +108,7 @@ Done when: a clean Apple Silicon Mac installs from the disk image, with no devel
 
 ## 4. Onboarding
 
-Required native setup is implemented in the notch and floating capsule, with no skip or close-to-chat path. See [the native flow and acceptance cases](docs/NOTCH_ONBOARDING.md). The boxes below track release acceptance on the packaged app. The interactive study is in [`Design/onboarding/`](Design/onboarding/README.md).
+Required native setup is implemented in the notch and floating capsule, with no skip or close-to-chat path. See [the native flow and acceptance cases](docs/ui/NOTCH_ONBOARDING.md). The boxes below track release acceptance on the packaged app. The interactive study is in [`Design/onboarding/`](Design/onboarding/README.md).
 
 - [ ] Welcome: the eyes, one sentence, one button.
 - [ ] Unsupported Mac: a clear message, not a crash.

@@ -1,12 +1,12 @@
 # macOS integration testing
 
-Computer-control transport/session/clipboard/geometry tests are included in `automated`. These use a controlled executor and fake pasteboard; no external application is operated. The separate [native acceptance matrix](COMPUTER_CONTROL.md#gates-and-acceptance) requires signed Oko, explicit permission setup, disposable app content and recorded model grounding. Fixture passes do not prove native background compatibility.
+Computer-control transport/session/clipboard/geometry tests are included in `automated`. These use a controlled executor and fake pasteboard; no external application is operated. The separate [native acceptance matrix](computer-use/COMPUTER_CONTROL.md#gates-and-acceptance) requires signed Oko, explicit permission setup, disposable app content and recorded model grounding. Fixture passes do not prove native background compatibility.
 
-Resource-permission tests are also included: conversation/Always scopes, read/write overlap, protected paths, symlink changes while consent is pending, persistence failures, stale/late consent, worker retirement and unconfirmed-cleanup fencing. Codex wire tests use a Python fixture; the installed-runtime check loads disposable configuration without a model turn. See [implementation and remaining acceptance](PERMISSIONS_IMPLEMENTATION.md).
+Resource-permission tests are also included: conversation/Always scopes, read/write overlap, protected paths, symlink changes while consent is pending, persistence failures, stale/late consent, worker retirement and unconfirmed-cleanup fencing. Codex wire tests use a Python fixture; the installed-runtime check loads disposable configuration without a model turn. See [implementation and remaining acceptance](product/PERMISSIONS_IMPLEMENTATION.md).
 
-Window-context stage 1 has a separate [signed-app checklist](SCENE_CAPTURE.md#signed-app-acceptance-checklist). `automated` includes simulated scene lifecycle/geometry/privacy tests; it does not exercise Screen Recording, real screenshots or model vision.
+Window-context stage 1 has a separate [signed-app checklist](context/SCENE_CAPTURE.md#signed-app-acceptance-checklist). `automated` includes simulated scene lifecycle/geometry/privacy tests; it does not exercise Screen Recording, real screenshots or model vision.
 
-The notch and single resizable panel have a [current contract and flow checklist](NOTCH_PANEL.md). Package reducers, hosted native input/windows, service doubles and signed hardware prove different boundaries.
+The notch and single resizable panel have a [current contract and flow checklist](ui/NOTCH_PANEL.md). Package reducers, hosted native input/windows, service doubles and signed hardware prove different boundaries.
 
 ## What is actually covered
 
@@ -72,7 +72,7 @@ Step 2's signed OpenAI voice/Stop acceptance remains pending until that check pa
 ## Manual macOS acceptance checklist (still required)
 
 - [ ] Run the consistently signed app. Confirm microphone authorization and a held Command+Option recording; release while startup is pending, then immediately record again.
-- [ ] Switch the selected input or unplug/reconnect a headset **during** a held recording; inspect the relevant interaction through the [diagnostic CLI](DIAGNOSTICS.md). Current source bounds recovery before real frames and rejects gaps after recording begins; signed hardware acceptance must verify the route behavior.
+- [ ] Switch the selected input or unplug/reconnect a headset **during** a held recording; inspect the relevant interaction through the [diagnostic CLI](diagnostics/DIAGNOSTICS.md). Current source bounds recovery before real frames and rejects gaps after recording begins; signed hardware acceptance must verify the route behavior.
 - [ ] Start local transcription, interrupt a response with another press, release, and confirm only the newest Codex answer remains visible.
 - [ ] Open the panel, scroll/select/copy a long reply, open/close Settings, hide/reopen and verify editor identity and reading position. Header dragging must not interfere with text selection.
 - [ ] Check Copy beneath responses, on drafts in both surfaces, code blocks, tool details and the diagnostic trace. Only the rear sheet cap moves on hover/focus; successful writes show a check for 1.5 seconds. Repeat Copy before expiry, change the payload, remove/reopen the surface, and verify reset ownership. Check keyboard focus, Light/Dark, Reduce Motion and truthful failure feedback with an injected rejected write. Menu items and `/copy` retain native presentation.
@@ -93,11 +93,11 @@ Record pass/fail, macOS version, input device and code-signing identity for real
 
 ## Historical slash investigation and verification
 
-Baseline hosted-native fixture with 1,000 skills, `/fix` typing and deletion passed without a hang: measured editor exercise 2,179 ms; XCTest duration 2.332 s. Log: `/private/tmp/companion-slash-baseline/test.log`. This does not identify the cause of the reported signed-app freeze. Bounded lazy menu rows, stable identities, height deduplication and numeric layout diagnostics are implemented. Final automated integration passed 172 tests; the full Debug suite passed 331 tests with four opt-in skips, zero failures. Native slash/IME/large-catalog checks ran under the external watchdog. Logs and remaining signed acceptance are in [SIDE_PANEL.md](SIDE_PANEL.md); those passes do not establish the reported freeze's cause or signed resolution.
+Baseline hosted-native fixture with 1,000 skills, `/fix` typing and deletion passed without a hang: measured editor exercise 2,179 ms; XCTest duration 2.332 s. Log: `/private/tmp/companion-slash-baseline/test.log`. This does not identify the cause of the reported signed-app freeze. Bounded lazy menu rows, stable identities, height deduplication and numeric layout diagnostics are implemented. Final automated integration passed 172 tests; the full Debug suite passed 331 tests with four opt-in skips, zero failures. Native slash/IME/large-catalog checks ran under the external watchdog. Logs and remaining signed acceptance are in [SIDE_PANEL.md](history/ui/SIDE_PANEL.md); those passes do not establish the reported freeze's cause or signed resolution.
 
 ## Historical compact polish acceptance (15 October 2026; superseded)
 
-The old compact/pill controls below no longer exist. Current acceptance is in [NOTCH_PANEL.md](NOTCH_PANEL.md). These unchecked items are retained as history.
+The old compact/pill controls below no longer exist. Current acceptance is in [NOTCH_PANEL.md](ui/NOTCH_PANEL.md). These unchecked items are retained as history.
 
 - [ ] Approach the compact card from each screen edge without chasing it; hover/scroll/select text, drag selection outside, return within the 150 ms exit grace, and leave deliberately.
 - [ ] Open image/video/context previews and keep them open past eight seconds. Close and leave: restart idle grace. Late deltas after dismissal must not reopen content.
@@ -109,6 +109,6 @@ Automated pointer/idle policies, hosted native fixtures and monotonic timing fix
 
 ## Local speech checks
 
-After preparing the packs with [voice setup](LOCAL_VOICE_PACKAGING.md), run `scripts/test-integration.sh local-stt` or `scripts/test-integration.sh local-phonon` to exercise the bundled workers without microphone or speakers. The first uses a WAV fixture; the second discards synthesized PCM. Set `OKO_TEST_VOICE_MODELS` for a prepared isolated cache. Automated tests cover capture, worker ownership, playback coordination and cancellation/verification in model setup with deterministic fixtures.
+After preparing the packs with [voice setup](voice/LOCAL_VOICE_PACKAGING.md), run `scripts/test-integration.sh local-stt` or `scripts/test-integration.sh local-phonon` to exercise the bundled workers without microphone or speakers. The first uses a WAV fixture; the second discards synthesized PCM. Set `OKO_TEST_VOICE_MODELS` for a prepared isolated cache. Automated tests cover capture, worker ownership, playback coordination and cancellation/verification in model setup with deterministic fixtures.
 
 Required setup fixtures cover cursor migration, hidden-card bypasses, blocked normal entry points without draft consumption, readiness restoration, account coalescing/timeouts, late identity/browser callbacks and voice download cancellation/retry. They use injected prerequisite snapshots and synthetic workers, without account login, permission prompts, microphone capture or speaker output.
