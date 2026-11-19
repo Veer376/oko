@@ -29,6 +29,7 @@ targets:
     sources:
       - path: Sources
         excludes:
+          - Agent/README.md
           - Agent/prompts.md
           - Agent/Skills/prompts.md
       - path: Sources/Agent/prompts.md
