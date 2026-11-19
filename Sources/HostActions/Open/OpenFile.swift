@@ -24,7 +24,17 @@ enum OpenFile {
         "com.apple.finder", "com.apple.installer", "com.apple.keychainaccess",
     ]
 
-    static func resolve(_ path: String, rules: OpenRules) -> Result<OpenTarget, OpenRefusal> {
+    static func chosenApplication(at path: String, rules: OpenRules) -> Result<URL, OpenRefusal> {
+        let url = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
+        guard let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isApplicationKey, .contentTypeKey]),
+              isApplication(values), let bundle = Bundle(url: url), bundle.bundleIdentifier?.isEmpty == false,
+              let executable = bundle.executableURL, FileManager.default.isExecutableFile(atPath: executable.path) else {
+            return .failure(.invalidApplication)
+        }
+        return rules.allowsApplication(at: url) ? .success(url) : .failure(.applicationOutsideApplications)
+    }
+
+    static func resolve(_ path: String, application: URL?, rules: OpenRules) -> Result<OpenTarget, OpenRefusal> {
         // A link is judged by its destination, including the destination app's location.
         let url = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
         guard FileManager.default.fileExists(atPath: url.path) else { return .failure(.notFound) }
@@ -35,7 +45,8 @@ enum OpenFile {
         let ext = url.pathExtension.lowercased()
         let scriptBundle = type?.identifier == "com.apple.applescript.script-bundle"
         let script = scriptBundle || type?.conforms(to: .script) == true
-        if values.isDirectory == true && (values.isApplication == true || type?.conforms(to: .applicationBundle) == true) {
+        if isApplication(values) {
+            guard application == nil else { return .failure(.applicationNotSupported) }
             return rules.allowsApplication(at: url) ? .success(.application(url)) : .failure(.applicationOutsideApplications)
         }
         if refusedExtensions.contains(ext) ||
@@ -46,7 +57,7 @@ enum OpenFile {
         if linkExtensions.contains(ext) || linkTypes.contains(where: { type?.conforms(to: $0) == true }) {
             return .failure(.notADocument)
         }
-        if values.isDirectory == true, values.isPackage != true { return .success(.folder(url)) }
+        if values.isDirectory == true, values.isPackage != true { return .success(.folder(url, application: application)) }
         guard values.isRegularFile == true || values.isPackage == true else { return .failure(.notADocument) }
 
         let text: Bool
@@ -60,6 +71,10 @@ enum OpenFile {
                 return .failure(.notADocument)
             }
         }
+        if let application {
+            guard let app = safeFileHandler(application) else { return .failure(.unsafeApplication) }
+            return .success(.document(url, application: app))
+        }
         // Pass the checked app to the opener. Letting Launch Services choose again could pick
         // a different handler and bypass the check.
         if let app = safeFileHandler(rules.applications.defaultForFile(url)) {
@@ -69,6 +84,11 @@ enum OpenFile {
             return .success(.document(url, application: app))
         }
         return .failure(.noSafeApplication)
+    }
+
+    private static func isApplication(_ values: URLResourceValues) -> Bool {
+        values.isDirectory == true &&
+            (values.isApplication == true || values.contentType?.conforms(to: .applicationBundle) == true)
     }
 
     private static func safeFileHandler(_ candidate: URL?) -> URL? {

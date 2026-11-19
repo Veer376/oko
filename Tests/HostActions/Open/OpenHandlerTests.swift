@@ -24,6 +24,7 @@ final class OpenHandlerTests: XCTestCase {
     private var root: URL!
     private var editor: URL!
     private var terminal: URL!
+    private var chosenApp: URL!
     private lazy var handler: OpenHandler = {
         let log = log
         ledger.onRecord = { row, outcome, announce in log.entries.append((row, outcome, announce)) }
@@ -44,6 +45,7 @@ final class OpenHandlerTests: XCTestCase {
         }
         editor = try openTestApp(root, "Applications/Editor.app", id: "oko.test.editor")
         terminal = try openTestApp(root, "Applications/Terminal.app", id: "com.apple.Terminal", role: "Shell")
+        chosenApp = try openTestApp(root, "Applications/Chosen App.app", id: "oko.test.chosen")
     }
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
 
@@ -52,8 +54,10 @@ final class OpenHandlerTests: XCTestCase {
         handler.turnStarted(identity)
         return identity
     }
-    private func run(_ body: String, in identity: CodexSubmissionIdentity, item: String = "answer", position: Int = 0) {
-        handler.run(.init(kind: "open", body: body), context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
+    private func run(_ body: String, in identity: CodexSubmissionIdentity, item: String = "answer", position: Int = 0,
+                     options: [String: String] = [:]) {
+        handler.run(.init(kind: "open", options: options, body: body),
+                    context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
     }
     private func settle(_ count: Int, file: StaticString = #filePath, line: UInt = #line) async {
         for _ in 0..<200 where reported.count < count { try? await Task.sleep(for: .milliseconds(5)) }
@@ -88,6 +92,34 @@ final class OpenHandlerTests: XCTestCase {
         XCTAssertEqual(Set(opener.opened.map(\.url.lastPathComponent)), ["run.command", ".env", "backup.zip"])
         for case .document(_, let app) in opener.opened { XCTAssertEqual(app, editor) }
         XCTAssertEqual(reported.map(\.outcome.state), [.done, .done, .done])
+    }
+
+    func testAChosenAppReachesTheOpenerForTheOriginalItem() async throws {
+        let identity = turn()
+        let link = try XCTUnwrap(URL(string: "https://example.com"))
+        run(report + "\nwith: " + chosenApp.path, in: identity)
+        run("~\nwith: " + terminal.path, in: identity, position: 1)
+        run(link.absoluteString + "\nwith: " + chosenApp.path, in: identity, position: 2)
+        await settle(3)
+        XCTAssertTrue(opener.opened.contains(.document(URL(fileURLWithPath: report).resolvingSymlinksInPath(),
+                                                      application: chosenApp)))
+        XCTAssertTrue(opener.opened.contains(.folder(root.resolvingSymlinksInPath(), application: terminal)))
+        XCTAssertTrue(opener.opened.contains(.web(link, application: chosenApp)))
+        XCTAssertEqual(reported.map(\.outcome.state), [.done, .done, .done])
+    }
+
+    func testAChosenAppCanBeRefusedWithoutCallingTheOpener() {
+        let identity = turn()
+        run("~/run.command\nwith: " + terminal.path, in: identity)
+        run(report + "\nwith: " + report, in: identity, position: 1)
+        run(report + "\nwith: " + chosenApp.path + "\nextra", in: identity, position: 2)
+        XCTAssertEqual(reported.map(\.outcome.message), ["The chosen app can run files. Choose an editor or viewer",
+                                                         "The with: line needs the full path to an installed app",
+                                                         "Use one item followed by an optional with: line"])
+        let next = turn()
+        run(report, in: next, options: ["with": chosenApp.path])
+        XCTAssertEqual(reported.last?.outcome.message, "Use one item followed by an optional with: line")
+        XCTAssertTrue(opener.opened.isEmpty)
     }
 
     func testRefusedItemsOpenNothingAndSayWhy() {

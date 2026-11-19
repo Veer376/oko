@@ -73,7 +73,9 @@ final class OpenHandler: AgentBlockHandler {
         }
         count += 1
         let target: OpenTarget
-        switch OpenTarget.resolve(block.body, rules: rules) {
+        let resolution: Result<OpenTarget, OpenRefusal> = block.options.isEmpty
+            ? OpenTarget.resolve(block.body, rules: rules) : .failure(.invalidFormat)
+        switch resolution {
         case .failure(let refusal):
             emit(.init(disposition: .refused, refusal: refusal))
             record(.init(kind: .open, state: .failed, message: refusal.message), announce: true)
@@ -105,13 +107,17 @@ extension OpenRefusal {
     /// What the chat and the notch say when nothing opened.
     var message: String {
         switch self {
-        case .empty, .severalItems: "Couldn't open"
+        case .empty: "Couldn't open"
+        case .severalItems, .invalidFormat: "Use one item followed by an optional with: line"
+        case .invalidApplication: "The with: line needs the full path to an installed app"
+        case .applicationNotSupported: "Only files, folders and web links can choose an app"
         case .relativePath, .notFound: "Couldn't find it"
         case .unsupportedLink: "Oko doesn't open that kind of link"
         case .applicationOutsideApplications: "Oko opens only installed apps"
         case .runsOrInstalls: "Oko can't open programs, installers or settings files"
         case .notADocument: "Oko doesn't open this kind of file"
         case .noSafeApplication: "Couldn't find an app that can open this file safely"
+        case .unsafeApplication: "The chosen app can run files. Choose an editor or viewer"
         }
     }
 }
@@ -120,10 +126,10 @@ private extension OpenTarget {
     /// The item as the chat names it: a file's name, a page's host, an app's name.
     var name: String {
         switch self {
-        case .web(let url): url.host ?? url.absoluteString
+        case .web(let url, _): url.host ?? url.absoluteString
         case .settings: "System Settings"
         case .application(let url): url.deletingPathExtension().lastPathComponent
-        case .folder(let url), .document(let url, _): url.lastPathComponent
+        case .folder(let url, _), .document(let url, _): url.lastPathComponent
         }
     }
 
@@ -131,7 +137,7 @@ private extension OpenTarget {
     var contentType: String? {
         switch self {
         case .web, .settings: nil
-        case .application(let url), .folder(let url), .document(let url, _):
+        case .application(let url), .folder(let url, _), .document(let url, _):
             (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType?.identifier
         }
     }

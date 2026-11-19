@@ -33,8 +33,14 @@ struct WorkspaceOpener: Opening {
         configuration.activates = true
         let handler: URL
         switch target {
-        case .application(let url), .document(_, let url): handler = url
-        case .web(let url), .settings(let url), .folder(let url):
+        case .application(let url), .document(_, let url):
+            configuration.allowsRunningApplicationSubstitution = false
+            handler = url
+        case .web(let url, let application), .folder(let url, let application):
+            guard let app = application ?? workspace.urlForApplication(toOpen: url) else { return .failed }
+            configuration.allowsRunningApplicationSubstitution = application == nil
+            handler = app
+        case .settings(let url):
             guard let app = workspace.urlForApplication(toOpen: url) else { return .failed }
             handler = app
         }

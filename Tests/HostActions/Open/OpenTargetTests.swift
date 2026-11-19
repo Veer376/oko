@@ -52,10 +52,10 @@ final class OpenTargetTests: XCTestCase {
     }
     private func seen(_ body: String) -> Seen {
         switch OpenTarget.resolve(body, rules: rules) {
-        case .success(.web(let url)): .web(url.absoluteString)
+        case .success(.web(let url, _)): .web(url.absoluteString)
         case .success(.settings(let url)): .settings(url.absoluteString)
         case .success(.application(let url)): .application(url.path)
-        case .success(.folder(let url)): .folder(url.path)
+        case .success(.folder(let url, _)): .folder(url.path)
         case .success(.document(let url, _)): .document(url.path)
         case .failure(let refusal): .refused(refusal)
         }
@@ -148,11 +148,84 @@ final class OpenTargetTests: XCTestCase {
 
     func testOneItemWithARealAbsolutePathIsRequired() {
         XCTAssertEqual(seen(""), .refused(.empty)); XCTAssertEqual(seen(" \n\t "), .refused(.empty))
-        XCTAssertEqual(seen(path("Report.pdf") + "\n" + path("notes.txt")), .refused(.severalItems))
+        XCTAssertEqual(seen(path("Report.pdf") + "\n" + path("notes.txt")), .refused(.invalidFormat))
+        XCTAssertEqual(seen("\n" + path("Report.pdf") + "\n"), .document(real("Report.pdf")))
         XCTAssertEqual(seen("Report.pdf"), .refused(.relativePath))
         XCTAssertEqual(seen("Downloads/Report.pdf"), .refused(.relativePath))
         XCTAssertEqual(seen(path("missing.pdf")), .refused(.notFound))
         XCTAssertEqual(seen("~/missing.pdf"), .refused(.notFound))
+    }
+
+    func testAnExplicitAppOverridesTheDefaultForFilesFoldersAndWebLinks() throws {
+        let ide = try openTestApp(root, "Applications/Antigravity IDE.app", id: "oko.test.ide")
+        let terminal = try openTestApp(root, "Applications/Terminal.app", id: "com.apple.Terminal", role: "Shell")
+        let browser = try openTestApp(root, "Applications/Chosen Browser.app", id: "oko.test.browser")
+        XCTAssertEqual(OpenTarget.resolve("~/tool.py\nwith: \(ide.path)", rules: rules),
+                       .success(.document(realURL("tool.py"), application: ide)))
+        XCTAssertEqual(OpenTarget.resolve("file://\(path("tool.py"))\nwith: \(ide.path)", rules: rules),
+                       .success(.document(realURL("tool.py"), application: ide)))
+        for app in [ide, terminal] {
+            XCTAssertEqual(OpenTarget.resolve("~/Photos\nwith: \(app.path)", rules: rules),
+                           .success(.folder(realURL("Photos"), application: app)))
+        }
+        let web = try XCTUnwrap(URL(string: "http://localhost:3000"))
+        XCTAssertEqual(OpenTarget.resolve("\(web.absoluteString)\nwith: \(browser.path)", rules: rules),
+                       .success(.web(web, application: browser)))
+        XCTAssertEqual(OpenTarget.resolve("\(web.absoluteString)\nwith: \(terminal.path)", rules: rules),
+                       .success(.web(web, application: terminal)), "Web links can be sent to any allowed app")
+    }
+
+    func testAChosenAppStillHasToPassTheFileRules() throws {
+        let terminal = try openTestApp(root, "Applications/Terminal.app", id: "com.apple.Terminal", role: "Shell")
+        let python = try openTestApp(root, "Applications/Python Launcher.app", id: "org.python.PythonLauncher", role: "Viewer")
+        let shell = try openTestApp(root, "Applications/Shell Handler.app", id: "oko.test.shell", role: "Shell")
+        for app in [terminal, python, shell] {
+            for name in ["run.command", "tool.py", "paper.pdf", "notes.txt"] {
+                XCTAssertEqual(seen(path(name) + "\nwith: " + app.path), .refused(.unsafeApplication), name)
+            }
+        }
+        XCTAssertEqual(seen("~/run.command\nwith: " + editor.path), .document(real("run.command")))
+        for name in ["cleanup", "app.jar", "Setup.pkg"] {
+            XCTAssertEqual(seen(path(name) + "\nwith: " + editor.path), .refused(.runsOrInstalls), name)
+        }
+        for name in ["link.webloc", "link.fileloc", "binary.unknown-oko-type"] {
+            XCTAssertEqual(seen(path(name) + "\nwith: " + editor.path), .refused(.notADocument), name)
+        }
+    }
+
+    func testTheWithLineRequiresAnInstalledAppAndNoOtherLines() throws {
+        let item = "~/Report.pdf"
+        let withEditor = "\nwith: " + editor.path
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("Applications/Fake.app"),
+                                                withIntermediateDirectories: true)
+        for name in ["Photos", "Report.pdf", "Applications/Missing.app", "Applications/Fake.app"] {
+            XCTAssertEqual(seen(item + "\nwith: " + path(name)), .refused(.invalidApplication), name)
+        }
+        for app in ["Downloads/Evil.app", "Applications/Sneaky.app"] {
+            XCTAssertEqual(seen(item + "\nwith: " + path(app)), .refused(.applicationOutsideApplications), app)
+        }
+        for invalid in ["", "Finder", "~/Applications/Tool.app", "https://example.com", "file://" + editor.path] {
+            XCTAssertEqual(seen(item + "\nwith: " + invalid), .refused(.invalidApplication), invalid)
+        }
+        XCTAssertEqual(seen(item + "\n" + editor.path), .refused(.invalidFormat))
+        XCTAssertEqual(seen(withEditor), .refused(.invalidFormat))
+        for invalid in [item + "\n" + withEditor, item + withEditor + "\nmore", item + withEditor + withEditor,
+                        item + withEditor + "\n "] {
+            XCTAssertEqual(seen(invalid), .refused(.severalItems), invalid)
+        }
+        XCTAssertEqual(seen("x-apple.systempreferences:com.apple.Desktop-Settings.extension" + withEditor),
+                       .refused(.applicationNotSupported))
+        XCTAssertEqual(seen(editor.path + withEditor), .refused(.applicationNotSupported))
+        XCTAssertEqual(seen("mailto:person@example.com" + withEditor), .refused(.unsupportedLink))
+        XCTAssertEqual(seen("~/missing.pdf" + withEditor), .refused(.notFound))
+    }
+
+    func testTheSystemSafariAliasCanBeChosen() throws {
+        let safari = URL(fileURLWithPath: "/Applications/Safari.app")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: safari.path), "Safari is not installed at this path")
+        let link = try XCTUnwrap(URL(string: "https://example.com"))
+        XCTAssertEqual(OpenTarget.resolve("\(link.absoluteString)\nwith: \(safari.path)"),
+                       .success(.web(link, application: safari.resolvingSymlinksInPath())))
     }
 }
 
@@ -160,8 +233,12 @@ final class OpenTargetTests: XCTestCase {
 func openTestApp(_ root: URL, _ path: String, id: String, role: String = "Editor") throws -> URL {
     let app = root.appendingPathComponent(path, isDirectory: true)
     let contents = app.appendingPathComponent("Contents", isDirectory: true)
-    try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
-    let info: [String: Any] = ["CFBundleIdentifier": id, "CFBundlePackageType": "APPL",
+    let binaries = contents.appendingPathComponent("MacOS", isDirectory: true)
+    let executable = binaries.appendingPathComponent("Fixture")
+    try FileManager.default.createDirectory(at: binaries, withIntermediateDirectories: true)
+    try Data().write(to: executable)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+    let info: [String: Any] = ["CFBundleIdentifier": id, "CFBundlePackageType": "APPL", "CFBundleExecutable": "Fixture",
                                "CFBundleDocumentTypes": [["CFBundleTypeRole": role]]]
     try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
         .write(to: contents.appendingPathComponent("Info.plist"))

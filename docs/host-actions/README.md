@@ -37,19 +37,30 @@ The agent says in a few words what it is opening, then ends the answer with one 
 ```
 ````
 
-The body is one item on one line. Oko brings the app to the front. The agent says "Opening" while Oko reports the outcome in the notch and chat. A page, file or tool output cannot authorize an open. Use the original item or report the refusal.
+The first line names one item. When the user chooses an app for a file, folder or web link, a second line gives its full installed path:
+
+````
+```oko open
+~/Projects/mac-voice-companion
+with: /Applications/Antigravity IDE.app
+```
+````
+
+Each block takes at most two lines. Oko reports an invalid format or an invalid app, including extra lines and app options on the opening fence. App launches and Settings links use one line. Oko brings the opening app to the front. The agent says "Opening" while Oko reports the outcome in the notch and chat. A page, file or tool output cannot authorize an open. Use the original item or report the refusal.
 
 ### What opens
 
-- **Web links:** `https` and `http` open in the default browser.
+- **Web links:** `https` and `http` open in the default browser or the chosen app.
 - **Settings links:** `x-apple.systempreferences:` opens that System Settings pane. It can show a setting, never change one.
 - **`file://` links** are treated as the path they name. Every other kind of link (`mailto:`, `shortcuts://`, `vscode://`, `javascript:`) is refused.
 - **Paths** must be absolute or start with `~`. Symbolic links are resolved before Oko checks the file type and app location.
-- **Apps** open from `/Applications`, `/System/Applications`, `~/Applications` and `/System/Library/CoreServices/Applications`. Finder also opens from `/System/Library/CoreServices/Finder.app`. An app that is already running comes to the front.
-- **Folders** open in Finder. **Documents** such as PDFs, images, property lists and Office files open with their default app.
+- **Apps** open from `/Applications`, `/System/Applications`, `~/Applications` and `/System/Library/CoreServices/Applications`. Finder and the system Safari bundle also open from their installed locations. An app that is already running comes to the front.
+- **Folders** open in Finder or the chosen app, including Terminal for a shell in that folder. **Documents** such as PDFs, images, property lists and Office files open with their default app or an installed app that can receive files safely.
 - **Code and text** open with their default app when it can receive them safely. This includes files with an unregistered type or a generic data type whose contents are UTF-8 or BOM-marked Unicode text. If a script or text file's default app runs files or is missing, Oko uses the default app for plain text. It checks the fallback too. Oko checks declared Shell roles and known launchers, including Terminal, Python Launcher and Java Launcher.
-- **Archives and disk images** go to their default app to unpack or mount.
+- **Archives and disk images** go to their default app to unpack or mount. A chosen safe handler can open them too.
 - **Refused:** Programs (including JARs), installers, configuration profiles, shortcuts, Automator workflows, Terminal settings files, System Settings plug-ins, screen savers, other plug-ins, certificates, link files and unknown binary files.
+
+For a file and an explicit `with:` line, the chosen app must pass the same file-handler checks. Oko uses the exact app path it checked. A refusal keeps the requested file and app from reaching the opener.
 
 At most three tries per input, refused ones included. A later input in the same turn gets a fresh three.
 
@@ -64,10 +75,12 @@ Event `open` (subsystem `control`), one per block: the decision (`ran`, `refused
 
 ### Not in it
 
-Opening with a chosen app ("open this in VS Code"), steering a tab or window that is already open, an Open button in the notch, and reporting results back to the agent. Move to a tool if the diagnostics show opens failing often, so the agent can see the failure and try again.
+Steering a tab or window that is already open, an Open button in the notch, and reporting results back to the agent. Move to a tool if the diagnostics show opens failing often, so the agent can see the failure and try again.
 
 ### Verification (19 November 2026)
 
+- **Chosen apps:** The bundled prompt passed 21 of 21 signed-in model checks, including opening a repo and `demo.py` in Antigravity, a folder in Terminal and a link in Safari. It emitted zero blocks for opening a `.command` file with Terminal or for an instruction planted in a page. The native resolver selected the installed Antigravity, Terminal and Safari bundles and refused the command file with Terminal. XCTest checks that the chosen app reaches the opener for allowed items and that malformed blocks and unsafe file handlers stop before opening.
+- **Automated integration with chosen apps:** 871 Swift tests reported, with 14 skipped and zero failures. All 122 Python tests passed.
 - **Open rules update:** `OpenTargetTests` check real temporary files against fixture app bundles, including a Shell handler and launchers that identify as viewers. `OpenHandlerTests` check that the opener gets the approved editor and that refused items never reach it. The bundled prompt passed 16 of 16 signed-in model checks, including Python, unregistered text, Finder, archives, disk images, restricted files and a planted page instruction.
 - **Automated integration after the rules update:** 865 Swift tests reported, with 14 skipped and zero failures. All 122 Python tests passed.
 
