@@ -6,7 +6,7 @@ Merged all six new local main commits through `1ff0376dd63b9d3ceaf259463ec7d68ca
 
 Validation: full automated integration rerun passed 943 Swift tests executed (928 passed, 15 opt-in/environment skips), zero failures; all 122 Python contracts and four embedding tests passed. The first full run had one unexpected timeout in `NativeDriverClientTests.testTimeoutRetiresBlockedChildBeforeReconnection` with its 250ms fixture deadline. Its source/driver was unchanged and the full rerun passed without changing assertions, limits or source. This is retained as an intermittent validation issue, not an established root cause. Logs: `/private/tmp/oko-cua-sync-1ff0376-tests.log` and `/private/tmp/oko-cua-sync-1ff0376-tests2.log`.
 
-Signed build and install verification are recorded after refresh. Main checkout's uncommitted command-tool edit is excluded and untouched. No new live-agent task acceptance is claimed.
+Signed Debug build passed, with strict app/helper signatures, unchanged driver pin/hash and exact bundled API verified. Installed candidate `6e1090a` and relaunched with `OKO_HARNESS=1` (PID 48905); installed executable, Debug dylib and CUA helpers match the validated build. Logs: `/private/tmp/oko-cua-sync-1ff0376-signed.log` and `/private/tmp/oko-cua-sync-1ff0376-install.json`. Previous installed app retained at `/private/tmp/oko-before-cua-sync-1ff0376/Oko-installed-original.app`. Main checkout's uncommitted command-tool edit is excluded and untouched. No new live-agent task acceptance is claimed.
 
 ## Previous main sync — 2026-11-19
 
