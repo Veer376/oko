@@ -319,6 +319,6 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertEqual(HarnessCommandOutput.truncate("é🙂tail", bytes: 4).contains("�"), false)
         let properties = HarnessCommandTool.definition["parameters"]["properties"]
         guard case .object(let fields) = properties else { return XCTFail("Missing schema") }
-        XCTAssertEqual(Set(fields.keys), ["cmd", "title", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"])
+        XCTAssertEqual(Set(fields.keys), ["cmd", "title", "workdir", "timeout_ms", "max_output_tokens", "resources", "reason"])
     }
 }

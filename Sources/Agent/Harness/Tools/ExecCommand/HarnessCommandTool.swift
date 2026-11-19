@@ -61,7 +61,6 @@ struct HarnessCommandTool: Sendable {
                             "write": paths("Absolute paths to files or folders needed for reading and editing."),
                             "network": field("boolean", "Set true if the command needs Internet or local network access.")])]),
                     "reason": field("string", "Briefly explain why the requested resource access is needed."),
-                    "shell": field("string", "Shell binary to launch. Defaults to the user's default shell."),
                     "timeout_ms": field("integer", "Default 10000, max 120000."),
                     "max_output_tokens": field("integer", "Default 10000.")])])])
     }()
@@ -83,7 +82,7 @@ struct HarnessCommandTool: Sendable {
               let value = try? JSONDecoder().decode(JSONValue.self, from: data), case .object(let fields) = value else {
             throw Invalid(message: "exec_command arguments must be a JSON object.")
         }
-        let allowed: Set<String> = ["cmd", "title", "workdir", "shell", "timeout_ms", "max_output_tokens", "resources", "reason"]
+        let allowed: Set<String> = ["cmd", "title", "workdir", "timeout_ms", "max_output_tokens", "resources", "reason"]
         guard Set(fields.keys).isSubset(of: allowed) else { throw Invalid(message: "Unsupported exec_command argument.") }
         func string(_ key: String, fallback: String? = nil) throws -> String {
             guard let value = fields[key] else {
@@ -112,8 +111,8 @@ struct HarnessCommandTool: Sendable {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             title = trimmed.isEmpty ? nil : trimmed
         }
-        let shell = try string("shell", fallback: environment["SHELL"].flatMap { $0.isEmpty ? nil : $0 } ?? "/bin/zsh")
-        guard shell.hasPrefix("/") else { throw Invalid(message: "shell must be an absolute executable path.") }
+        // The user's login shell, never a model choice.
+        let shell = environment["SHELL"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? "/bin/zsh"
         let path = try string("workdir", fallback: workspace.path)
         let cwd = URL(fileURLWithPath: path.hasPrefix("/") ? path : workspace.appendingPathComponent(path).path).standardizedFileURL
         let timeout = try number("timeout_ms", fallback: Self.defaultTimeoutMS)
