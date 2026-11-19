@@ -23,7 +23,7 @@ struct IslandConversationProjection {
                 return .init(id: id, kind: .user, text: item.text,
                              detail: detail.isEmpty ? nil : detail, status: statuses[item.id])
             case .assistant:
-                let draft = item.draft.map { IslandDraft(text: $0, status: item.insert?.message, outcome: item.insert?.state.draftOutcome) }
+                let draft = item.draft.map { IslandDraft(text: $0, status: item.insertOutcome?.message, outcome: item.insertOutcome?.state.draftOutcome) }
                 guard !item.text.isEmpty || draft != nil else { return nil }
                 return .init(id: item.id, kind: .assistant, text: item.displayText ?? item.text, canSpeak: item.status == "completed", draft: draft)
             case .notice:
@@ -83,10 +83,10 @@ struct IslandConversationProjection {
     }
 }
 
-extension InsertHereStatus.State {
+extension HostActionOutcome.State {
     var draftOutcome: IslandDraft.Outcome {
         switch self {
-        case .inserted: .inserted
+        case .done: .inserted
         case .unconfirmed: .unconfirmed
         case .failed: .failed
         }

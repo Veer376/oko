@@ -297,27 +297,27 @@ final class IslandIntegrationTests: XCTestCase {
                 preparingSubmission: false, preview: "", captureActive: false, speechWarning: nil)
         }
         publish(submission)
-        let cases: [(InsertHereStatus, WindowContextSource?, String, IslandCueIndicator, IslandNotificationSeverity)] = [
-            (.init(state: .inserted, message: "Inserted in Editor"), target, "Inserted",
+        let cases: [(HostActionOutcome, String, IslandCueIndicator, IslandNotificationSeverity)] = [
+            (.init(kind: .insertHere, state: .done, message: "Inserted in Editor", application: .init(target)), "Inserted",
              .application(bundleID: target.bundleID, processID: target.processID, launchedAt: target.processLaunchedAt), .completion),
-            (.init(state: .inserted, message: "Inserted"), nil, "Inserted", .symbol("arrow.down"), .completion),
-            (.init(state: .unconfirmed, message: "Inserted in Editor, please check"), nil, "Check insertion",
+            (.init(kind: .insertHere, state: .done, message: "Inserted"), "Inserted", .symbol("arrow.down"), .completion),
+            (.init(kind: .insertHere, state: .unconfirmed, message: "Inserted in Editor, please check"), "Check insertion",
              .symbol("exclamationmark.triangle"), .completion),
-            (.failed, nil, "Couldn’t insert", .symbol("exclamationmark.circle"), .failure),
+            (.couldNotInsert, "Couldn’t insert", .symbol("exclamationmark.circle"), .failure),
         ]
-        for (status, destination, label, indicator, severity) in cases {
-            source.announceInsert(status, from: .init(submission: submission, target: destination))
+        for (outcome, label, indicator, severity) in cases {
+            source.announce(outcome, for: submission)
             await settle()
             let cue = try XCTUnwrap(controller.state.headerCue)
             XCTAssertEqual(cue.title, label)
             XCTAssertEqual(cue.indicator, indicator)
             XCTAssertEqual(cue.severity, severity)
-            XCTAssertEqual(cue.warns, status.state == .unconfirmed)
+            XCTAssertEqual(cue.warns, outcome.state == .unconfirmed)
             XCTAssertFalse(cue.requiresAttention, "An insertion warning does not block the turn")
             controller.dispatch(.interaction(.attentionDeadlineReached(token: try XCTUnwrap(controller.state.attentionToken))))
         }
         publish(.init(id: UUID(), origin: .composer))
-        source.announceInsert(cases[0].0, from: .init(submission: submission, target: target))
+        source.announce(cases[0].0, for: submission)
         await settle()
         XCTAssertNil(controller.state.headerCue)
     }

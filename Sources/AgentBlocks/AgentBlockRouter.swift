@@ -14,8 +14,17 @@ struct AgentBlockContext: Equatable, Sendable {
 @MainActor
 protocol AgentBlockHandler: AnyObject {
     var kind: String { get }
+    /// A turn started from this input. Rules that count blocks per turn start over.
+    func turnStarted(_ identity: CodexSubmissionIdentity)
+    /// The running turn took in a later input, which may be answered with new blocks.
+    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity)
     /// Called once, for a closed block in a live answer of the running turn.
     func run(_ block: AgentBlock, context: AgentBlockContext)
+}
+
+extension AgentBlockHandler {
+    func turnStarted(_ identity: CodexSubmissionIdentity) {}
+    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) {}
 }
 
 /// Hands each allowed block to the handler registered for its kind. A kind with no handler is
@@ -28,6 +37,15 @@ final class AgentBlockRouter {
     init(diagnostics: DiagnosticStore? = .shared) { self.diagnostics = diagnostics }
 
     func register(_ handler: any AgentBlockHandler) { handlers[handler.kind] = handler }
+
+    /// Every handler hears about each turn, whether or not its kind appears in it.
+    func turnStarted(_ identity: CodexSubmissionIdentity) {
+        for handler in handlers.values { handler.turnStarted(identity) }
+    }
+
+    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) {
+        for handler in handlers.values { handler.turnSteered(turn, by: input) }
+    }
 
     func dispatch(_ event: AgentBlockEvent, identity: CodexSubmissionIdentity) {
         // The opening of a block is announced, but no handler reacts to it yet.

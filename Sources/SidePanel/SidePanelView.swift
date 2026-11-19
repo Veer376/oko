@@ -745,7 +745,7 @@ struct SidePanelMessageRow: View {
                         if url.isFileURL { onPreview(.init(path: url.path, title: url.lastPathComponent, isImage: false)); return .handled }
                         return ["https", "http", "mailto"].contains(url.scheme ?? "") ? .systemAction : .discarded
                     })
-                if let draft = item.draft { SidePanelDraftCard(text: draft, status: item.insert) }
+                if let draft = item.draft { SidePanelDraftCard(text: draft, status: item.insertOutcome) }
             }
             if !item.scenes.isEmpty || item.attachments.contains(where: { $0.context == nil }) || !item.skills.isEmpty {
                 SidePanelPillLayout(spacing: 6) {
@@ -808,7 +808,7 @@ struct SidePanelMessageRow: View {
 /// with it, and Copy. It is plain text, so it is never rendered as Markdown.
 struct SidePanelDraftCard: View {
     let text: String
-    let status: InsertHereStatus?
+    let status: HostActionOutcome?
     private var statusColor: NSColor {
         switch status?.state {
         case .failed: SidePanelTokens.error
