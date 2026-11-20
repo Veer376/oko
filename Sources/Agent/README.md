@@ -16,6 +16,8 @@ This module connects Oko's conversation UI to two agent runtimes. Both implement
 
 `AgentPrompts` loads `prompts.md` and `Skills/prompts.md`. Codex appends workspace and host-action facts as before. The harness prepends those unchanged rules and the skill catalog as one developer message on each request; current workspace, host actions and resource grants go in per-turn `instructions`. Both runtimes list `HostActionKind`: `insert_here`, `open` and `copy_to_clipboard`. Selected skill bodies, user text and captured context/images remain user input. Tool descriptions and schemas belong to their definitions. This README is developer documentation, not model prompt content.
 
+In the harness, `HarnessTurnInput` freezes captured screens as JPEG quality 80 at a maximum 1280-pixel long side; ordinary image attachments keep their original PNG bytes. `HarnessHistory` stores full messages plus capture provenance and replaces only earlier turns' captured images with `[Earlier screenshot removed]` in outgoing requests. All captures from the newest turn remain through tool calls. Diagnostics report the dimensions actually sent.
+
 Both runtimes allow reading the user skill directory, `~/.agents/skills`, by default. Reading a skill needs no resource approval; writes and access to other locations still follow the normal resource policy. Skill instructions do not grant additional access.
 
 `oko` fences stay out of answer text and speech. Runtime adapters publish block events, and the coordinator gates their source, turn, completion, and Stop state. [AgentBlocks](../AgentBlocks/) parses and routes them. [HostActions](../HostActions/) inserts text into the captured field and opens items with the default or chosen app.

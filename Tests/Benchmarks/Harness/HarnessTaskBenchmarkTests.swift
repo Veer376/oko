@@ -93,7 +93,7 @@ final class HarnessTaskBenchmarkTests: XCTestCase {
             let label = "\(row.setup.rawValue) \(row.task) \(row.turn)"
             XCTAssertEqual(row.calls.count, row.task == "T1" ? 2 : 1, label)
             XCTAssertNotNil(row.summary?.turn.tokens, label)
-            XCTAssertEqual(row.summary?.turn.harness?.images?.first?.width, 2560, label)
+            XCTAssertEqual(row.summary?.turn.harness?.images?.first?.width, 1280, label)
             XCTAssertNotNil(row.summary?.codex?.model, label)
             XCTAssertTrue(row.calls.allSatisfy { $0.call.startedAtTurnMS != nil }, label)
             XCTAssertNotNil(row.timing.firstWordMS, label)
@@ -105,7 +105,7 @@ final class HarnessTaskBenchmarkTests: XCTestCase {
         XCTAssertEqual(tool.items["commandExecution"], 1)
         let followUp = try XCTUnwrap(rows.first { $0.setup == .harnessSocket && $0.task == "C1" && $0.turn == 3 })
         XCTAssertEqual(followUp.calls.first?.call.inputItems, 6) // Developer prefix plus the complete earlier turns.
-        XCTAssertEqual(followUp.calls.first?.call.images, 3)
+        XCTAssertEqual(followUp.calls.first?.call.images, 1)
         XCTAssertGreaterThan(followUp.calls.first?.call.tokens?.cachedInput ?? 0, 0)
         for row in rows where row.setup == .codex { XCTAssertNotNil(row.summary, "codex \(row.task) \(row.turn)") }
 

@@ -7,6 +7,8 @@ struct HarnessTurnInput {
     let images: [HarnessImageDiagnostic]
     let unavailableScenes: Int
     var hasFocusedField = false
+    /// Content offsets of captured screens, distinct from ordinary image attachments.
+    var capturedImageParts: Set<Int> = []
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
                                     skillInstructions: [String] = []) async throws -> Self {
@@ -16,18 +18,26 @@ struct HarnessTurnInput {
         func image(_ path: String, source: HarnessImageDiagnostic.Source) throws -> JSONValue {
             try Task.checkCancellation()
             // AttachmentStore and SceneArtifactStore both stage PNGs.
-            guard let bytes = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
+            guard var bytes = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
                   bytes.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else {
                 throw CodexAgentError.localRequestFailed("The attached image could not be read. Capture or attach it again.")
             }
             let detail = HarnessImageDiagnostic.Detail.auto
-            if images.count < HarnessImageDiagnostic.sampleLimit {
+            var mime = "image/png"
+            if source != .attachment {
+                let encoded = try HarnessScreenshot.encode(bytes)
+                bytes = encoded.bytes; mime = "image/jpeg"
+                if images.count < HarnessImageDiagnostic.sampleLimit {
+                    images.append(.init(width: encoded.width, height: encoded.height, source: source, detail: detail))
+                }
+            } else if images.count < HarnessImageDiagnostic.sampleLimit {
                 images.append(.init(png: bytes, source: source, detail: detail))
             }
             return .object(["type": .string("input_image"), "detail": .string(detail.rawValue),
-                            "image_url": .string("data:image/png;base64," + bytes.base64EncodedString())])
+                            "image_url": .string("data:" + mime + ";base64," + bytes.base64EncodedString())])
         }
         var parts: [JSONValue] = []
+        var capturedParts: Set<Int> = []
         if !prompt.isEmpty { parts.append(text(prompt)) }
         parts += skillInstructions.map(text)
         for attachment in attachments {
@@ -36,7 +46,10 @@ struct HarnessTurnInput {
                 // The model receives the image itself, never a reference to a local file.
                 context.screenshotPath = nil
                 parts.append(text("Captured window context:\n" + context.prettyJSON))
-                if let screenshot { parts.append(try image(screenshot.path, source: .window)) }
+                if let screenshot {
+                    capturedParts.insert(parts.count)
+                    parts.append(try image(screenshot.path, source: .window))
+                }
             } else if attachment.kind == .image {
                 parts.append(try image(attachment.path, source: .attachment))
             } else {
@@ -49,14 +62,17 @@ struct HarnessTurnInput {
                 if let metadata = item["text"].string { parts.append(text(metadata)) }
             }
             switch scene {
-            case .captured(let snapshot): parts.append(try image(snapshot.imagePath, source: .scene))
+            case .captured(let snapshot):
+                capturedParts.insert(parts.count)
+                parts.append(try image(snapshot.imagePath, source: .scene))
             case .unavailable: unavailableScenes += 1
             }
         }
         let user = JSONValue.object(["type": .string("message"), "role": .string("user"), "content": .array(parts)])
         try Task.checkCancellation()
         return .init(user: user, images: images, unavailableScenes: unavailableScenes,
-                     hasFocusedField: attachments.contains { $0.context?.focusedField.map { !$0.protectedContent } == true })
+                     hasFocusedField: attachments.contains { $0.context?.focusedField.map { !$0.protectedContent } == true },
+                     capturedImageParts: capturedParts)
     }
 
     @concurrent static func body(history: [JSONValue], instructions: String, thread: String,

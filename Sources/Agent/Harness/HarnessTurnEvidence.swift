@@ -1,7 +1,6 @@
 import Foundation
 
-/// Metadata from the same PNG buffer that goes into the request. Read only IHDR,
-/// so even a very large screenshot needs no second decode or file access.
+/// Dimensions of the bytes sent: the encoder supplies JPEG sizes, attachments read PNG IHDR.
 struct HarnessImageDiagnostic: Codable, Sendable, Equatable {
     enum Source: String, Codable, Sendable { case scene, window, attachment }
     enum Detail: String, Codable, Sendable { case auto }
@@ -10,6 +9,11 @@ struct HarnessImageDiagnostic: Codable, Sendable, Equatable {
     let detail: Detail
     var width: UInt32?
     var height: UInt32?
+
+    init(width: Int, height: Int, source: Source, detail: Detail) {
+        self.source = source; self.detail = detail
+        self.width = UInt32(exactly: width); self.height = UInt32(exactly: height)
+    }
 
     init(png: Data, source: Source, detail: Detail) {
         self.source = source

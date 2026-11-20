@@ -22,7 +22,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         try await runtime.run(prompt: prompt, threadID: thread, scene: nil, workspace: workspace, onDelta: { _ in }, onWorking: {})
     }
 
-    func testFollowUpKeepsExactRawHistoryAndImageAfterItsFileIsRemoved() async throws {
+    func testFollowUpPreservesRawOutputsButRemovesEarlierCaptureAfterItsFileIsRemoved() async throws {
         let dir = workspace.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -49,12 +49,17 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let developer = try XCTUnwrap(posted[0]["input"].array.first)
         XCTAssertEqual(developer["role"].string, "developer")
         let user = try XCTUnwrap(posted[0]["input"].array.dropFirst().first)
-        XCTAssertTrue(user["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() })
+        XCTAssertTrue(user["content"].array.contains { $0["image_url"].string?.hasPrefix("data:image/jpeg;base64,") == true })
         let texts = user["content"].array.compactMap { $0["text"].string }.joined()
         XCTAssertFalse(texts.contains("responseMode")); XCTAssertTrue(texts.contains("noWindow")); XCTAssertFalse(texts.contains(dir.path))
         var parser = ModelStreamParser()
         let raw = try parser.append(stream).compactMap { event -> JSONValue? in if case .item(let item) = event { item.raw } else { nil } }
-        XCTAssertEqual(Array(posted[1]["input"].array.dropLast()), [developer, user] + raw)
+        guard case .object(var oldUser) = user else { return XCTFail("Missing user message") }
+        oldUser["content"] = .array(user["content"].array.map { part in
+            part["type"].string == "input_image"
+                ? .object(["type": .string("input_text"), "text": .string("[Earlier screenshot removed]")]) : part
+        })
+        XCTAssertEqual(Array(posted[1]["input"].array.dropLast()), [developer, .object(oldUser)] + raw)
         XCTAssertEqual(raw.first?["encrypted_content"].string, "fixture-opaque")
         XCTAssertEqual(posted[1]["input"].array.last?["content"].array.compactMap { $0["text"].string }, ["Again?"])
         XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
@@ -378,8 +383,8 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(answered.details.codex?.model, "gpt-6-sol")
         XCTAssertEqual(answered.details.codex?.effort, .high)
         let evidence = try XCTUnwrap(answered.details.turn?.harness)
-        XCTAssertEqual(evidence.images?.first?.width, 2560)
-        XCTAssertEqual(evidence.images?.first?.height, 1600)
+        XCTAssertEqual(evidence.images?.first?.width, 1280)
+        XCTAssertEqual(evidence.images?.first?.height, 800)
         XCTAssertEqual(evidence.images?.first?.detail, .auto)
         XCTAssertEqual(evidence.images?.first?.source, .scene)
         XCTAssertEqual(evidence.unavailableScenes, 1)

@@ -23,7 +23,7 @@ final class OkoAgentRuntime: CodexRunning {
     private let modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])?
     private var conversationID = UUID()
     private var thread: String { "oko-" + conversationID.uuidString.lowercased() }
-    private var transcript: [JSONValue] = []
+    private var transcript = HarnessHistory()
     private var timeline: [CodexTimelineItem] = []
     private var active: Task<String, Error>?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
@@ -66,7 +66,7 @@ final class OkoAgentRuntime: CodexRunning {
         try Task.checkCancellation()
         if conversation.id != conversationID {
             guard active == nil, conversation.threadID == nil else { throw unavailableHistory }
-            conversationID = conversation.id; transcript = []; timeline = []; callIDs = []; state = .idle
+            conversationID = conversation.id; transcript = .init(); timeline = []; callIDs = []; state = .idle
         }
         guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
         // Preparation runs as the talk key goes down or the panel opens; the model connection opens alongside.
@@ -154,7 +154,8 @@ final class OkoAgentRuntime: CodexRunning {
                 let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
                     "content": .array([.object(["type": .string("input_text"),
                                                "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt)])])])
-                var pending = transcript + [input.user]
+                var pending = transcript
+                pending.append(input)
                 var userSaved = false
                 var count = 0
                 let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
@@ -173,7 +174,7 @@ final class OkoAgentRuntime: CodexRunning {
                     state = .streaming
                     meter.evidence.lastStage = .request
                     // Prepend once per request, never to the saved transcript or tool-loop history.
-                    let history = [developer] + pending
+                    let history = [developer] + pending.requestItems
                     let body = try await HarnessTurnInput.body(history: history, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
                     try Task.checkCancellation()

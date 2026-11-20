@@ -5,6 +5,40 @@ import XCTest
 /// Small opt-in route/contract checks. No comparative benchmark or real desktop actions.
 @MainActor
 final class HarnessRequestLiveTests: XCTestCase {
+    func testLiveDenseScreens() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else { throw XCTSkip("Opt-in request acceptance.") }
+        let output = URL(fileURLWithPath: try XCTUnwrap(env["OKO_REQUEST_ACCEPTANCE_OUTPUT"]))
+        let work = output.appendingPathComponent("ImageScratch")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        let authorization = ChatGPTAuthorization()
+        do {
+            let model = try await authorization.modelSelection()
+            let store = DiagnosticStore(directory: output.appendingPathComponent("ImageDiagnostics"))
+            var settings = CodexRuntimeSettings.standard; settings.scratch = work
+            let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }))
+            var rows: [JSONValue] = []
+            do {
+                for kind in ["editor", "spreadsheet"] {
+                    let fixture = try HarnessDenseScreens.write(kind, to: work)
+                    let answer = try await runtime.run(prompt: fixture.prompt, threadID: nil,
+                        scene: HarnessDenseScreens.scene(fixture.file), workspace: work, onDelta: { _ in }, onWorking: {})
+                    let normalized = answer.text.replacingOccurrences(of: ",", with: "")
+                    let passed = fixture.expected.allSatisfy { normalized.contains($0) }
+                    rows.append(.object(["case": .string(kind), "passed": .bool(passed), "answer": .string(answer.text)]))
+                    try JSONEncoder().encode(rows).write(to: output.appendingPathComponent("dense-screens.json"), options: .atomic)
+                    XCTAssertTrue(passed, "Dense \(kind) values were not all read correctly")
+                }
+                await runtime.shutdown(); await store.flush()
+            } catch { await runtime.shutdown(); throw error }
+            await authorization.shutdown()
+        } catch {
+            await authorization.shutdown()
+            XCTFail("Live dense-screen check failed. See the acceptance output.")
+        }
+    }
+
     func testLiveHostActionContracts() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else { throw XCTSkip("Opt-in request acceptance.") }
