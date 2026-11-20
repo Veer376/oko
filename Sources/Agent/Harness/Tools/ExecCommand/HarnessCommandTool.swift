@@ -53,7 +53,7 @@ struct HarnessCommandTool: Sendable {
                 "additionalProperties": .bool(false), "properties": .object([
                     "cmd": field("string", "Shell command."),
                     "description": .object(["type": .string("string"), "maxLength": .integer(180),
-                        "description": .string("What this does, in a few plain words. Shown to the user, including on access requests.")]),
+                        "description": .string("What this does, in a few plain words. Shown to the user")]),
                     "workdir": field("string", "Working directory. Defaults to the workspace; grants no access."),
                     "resources": .object(["type": .string("object"), "additionalProperties": .bool(false),
                         "description": .string("Extra access; Oko asks the user."),
