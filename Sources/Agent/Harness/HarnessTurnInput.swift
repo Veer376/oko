@@ -3,6 +3,13 @@ import Foundation
 /// Freeze the image bytes in the user message once. Follow-ups never re-open a
 /// screenshot path: the attachment owner may already have pruned the file.
 struct HarnessTurnInput {
+    // One new role=user message, content in this order (absent parts are omitted):
+    //   words -> selected skill bodies -> attachments in their supplied order -> captured scenes
+    //   context attachment: [window context text, captured screenshot if available]
+    //   image attachment:   [original PNG]
+    //   captured scene:     [scene metadata text, captured screenshot]
+    // Captured screenshots become <=1280px JPEGs once here; attachments keep their bytes.
+    // capturedImageParts remembers which content offsets are captures, for HarnessHistory.
     let user: JSONValue
     let images: [HarnessImageDiagnostic]
     let unavailableScenes: Int

@@ -3,6 +3,11 @@ import Foundation
 /// Owns captured-image provenance alongside the full transcript. Request projection never
 /// mutates saved content, guesses from data URLs, or reopens a capture's file.
 struct HarnessHistory {
+    // Stored:    [user A: words + capture + attached image, answer A, user B: words + capture]
+    // Outgoing:  [user A: words + removal marker + attached image, answer A, user B: words + capture]
+    // Text-only user C: A and B captures become markers; the attached image still remains.
+    // Tool follow-ups: B stays the latest user until C is appended, so all B captures remain.
+    // The stored transcript keeps every image. OkoAgentRuntime owns the developer prefix.
     private(set) var stored: [JSONValue] = []
     private var capturedParts: [Int: Set<Int>] = [:]
     private var latestUser: Int?

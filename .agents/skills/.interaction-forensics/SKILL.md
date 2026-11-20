@@ -7,7 +7,7 @@ description: Review one completed, failed or interrupted Oko interaction end-to-
 
 Use this project-local skill to analyze **one particular Oko interaction or numbered CUA evaluation run**. This is a forensic review, not a computer-use executor, production fixer, or cross-interaction aggregation agent. Do not delegate, replay actions, touch personal apps, or modify production CUA/Oko code.
 
-First read root AGENTS.md, ComputerUse/AGENTS.md, .agents/skills/diagnose/SKILL.md, and [the taxonomy](references/taxonomy.md). Reuse existing diagnostic readers rather than making a parallel instrumentation pipeline.
+First read root AGENTS.md, ComputerUse/AGENTS.md, .agents/skills/.diagnose/SKILL.md, and [the taxonomy](references/taxonomy.md). Reuse existing diagnostic readers rather than making a parallel instrumentation pipeline.
 
 ## 1. Identify one interaction
 
@@ -15,13 +15,13 @@ Obtain exact interaction ID or RUN-... benchmark ID. If only time or a descripti
 
 Initialize a persistent case without overwriting older analysis:
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py init --interaction <ID> [--run <RUN_ID>]`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py init --interaction <ID> [--run <RUN_ID>]`
 
 The reporter creates `evaluations/interaction-reviews/<ID>/report.md` and `findings.json`. The ID can be a native interaction UUID or benchmark RUN ID.
 
 ## 2. Reconstruct the complete evidence chain
 
-Use `python3 scripts/diagnostics.py inspect --interaction <ID>`, `inspect --run <RUN_ID>`, and filtered `timeline` as applicable. Follow relevant correlation IDs with cursors until all material pages are read. See the existing [diagnostics inspection guide](../diagnose/references/inspection.md). Check collection health, truncation, dropped events, source/build/driver identity and timestamp alignment before drawing conclusions.
+Use `python3 scripts/diagnostics.py inspect --interaction <ID>`, `inspect --run <RUN_ID>`, and filtered `timeline` as applicable. Follow relevant correlation IDs with cursors until all material pages are read. See the existing [diagnostics inspection guide](../.diagnose/references/inspection.md). Check collection health, truncation, dropped events, source/build/driver identity and timestamp alignment before drawing conclusions.
 
 Reconstruct: user goal → context/target → model decision → tool call/arguments → JS wrapper → bridge/IPC → native validation/dispatch → UI effect → recovery → task stop. For each action distinguish **requested, admitted, dispatched, acknowledged, and independently observed**. A successful tool return does not prove a correct UI effect. Explicitly track `not_dispatched`, `dispatched` and `unknown` delivery and possible repeated effects.
 
@@ -65,31 +65,31 @@ The script mirrors status changes in report.md and findings.json, preserves time
 
 Get report inventory and filter actionable findings:
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py list`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py list`
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py list --review-status unreviewed`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py list --review-status unreviewed`
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py list --action-status new`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py list --action-status new`
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py show --interaction <ID>`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py show --interaction <ID>`
 
 Mark consideration or implementation explicitly:
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py set-review-status --interaction <ID> --status reviewed --note "Reviewed case"`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py set-review-status --interaction <ID> --status reviewed --note "Reviewed case"`
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py set-action-status --interaction <ID> --finding IF-001 --status considered --note "API review pending"`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py set-action-status --interaction <ID> --finding IF-001 --status considered --note "API review pending"`
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py set-action-status --interaction <ID> --finding IF-001 --status implemented --reference "commit-or-test-reference"`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py set-action-status --interaction <ID> --finding IF-001 --status implemented --reference "commit-or-test-reference"`
 
 Consult existing finding IDs and their histories before proposing duplicate work. Old cases migrate in place on `init` without losing analysis; since earlier consideration cannot be reconstructed, migrated findings default to `new` and are not falsely marked implemented.
 
 Append one traceable issue/opportunity at a time:
 
-`python3 .agents/skills/interaction-forensics/scripts/report.py add-finding --interaction <ID> --category semantic_alias --confidence medium --evidence <source-ref> --summary "..." --proposal "..."`
+`python3 .agents/skills/.interaction-forensics/scripts/report.py add-finding --interaction <ID> --category semantic_alias --confidence medium --evidence <source-ref> --summary "..." --proposal "..."`
 
 Categories are defined in the taxonomy. Each finding requires an evidence pointer, competing explanation and test to promote a proposal to a validated fix. Record per-review dated revisions rather than overwriting contradictory older conclusions. Mark estimated token/latency savings as **hypotheses**, not measured reductions.
 
-Validate the case: `python3 .agents/skills/interaction-forensics/scripts/report.py check --interaction <ID>`. The skill should report gaps frankly rather than manufacture tests, metrics or screenshots.
+Validate the case: `python3 .agents/skills/.interaction-forensics/scripts/report.py check --interaction <ID>`. The skill should report gaps frankly rather than manufacture tests, metrics or screenshots.
 
 ## 6. Privacy, retention and handoff
 

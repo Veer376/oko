@@ -2,6 +2,8 @@
 
 **Status:** plan, November 18, 2026. Only the persistent socket it builds on exists so far ([HARNESS_PLAN.md, step 1](../HARNESS_PLAN.md#1-model-client)). Measurements are in [the latency report](../../evaluations/harness-latency-2026-11-18/REPORT.md). The [benchmark](benchmark/README.md) will measure both levers before and after they are built.
 
+**Update, November 20:** screenshot prewarming and continuation are deferred. [REQUEST_PLAN.md](REQUEST_PLAN.md) implements cacheable instructions, smaller captures and only the latest turn's screenshots in outgoing requests. The [harness-only comparison](benchmark/results/2026-11-20-harness-updated/comparison/REPORT.md) records measured sizes, timings and remaining quality gaps. Revisit these levers if measurements justify them; conversation text and ordinary attachments still accumulate.
+
 ## Where the time goes
 
 - The persistent socket already removed OpenAI's sign-in check from every request, which took about 1.5 s.

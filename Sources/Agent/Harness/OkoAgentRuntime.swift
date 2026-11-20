@@ -150,6 +150,10 @@ final class OkoAgentRuntime: CodexRunning {
                 // What every command can use without a card. A grant made mid-turn appears next turn, keeping one turn's instructions stable.
                 let effective = permissionStore.map { commands.policy.applying($0.snapshot(conversationID: owner.conversationID)) } ?? commands.policy
                 let hostActions = AgentPrompts.hostActions.filter { $0 != "insert_here" || input.hasFocusedField }
+                // One turn -> one instruction snapshot, reused through its tool loop:
+                //   developer = shared behavior + skill catalog
+                //   instructions = workspace + available host actions + granted resources
+                // Selected skill bodies belong to input.user, not the reusable developer prefix.
                 let instructionText = try AgentPrompts.runtimeContext(workspace: commands.workspace, hostActions: hostActions,
                     granted: effective.grants + (effective.networkAllowed ? [.network] : []))
                 let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
@@ -174,7 +178,12 @@ final class OkoAgentRuntime: CodexRunning {
                     guard thread == selected else { throw CodexAgentError.interrupted }
                     state = .streaming
                     meter.evidence.lastStage = .request
-                    // Prepend once per request, never to the saved transcript or tool-loop history.
+                    // Request input, in order:
+                    //   [developer] + [earlier user/model/tool items] + [this turn's user message]
+                    // Tool follow-up: append raw model items (including function_call), execute
+                    // accepted calls, then append function_call_output before the next request:
+                    //   [..., user, function_call, function_call_output] -> model -> answer or more calls
+                    // Only pending is saved. The developer message is prepended anew, never accumulated.
                     let history = [developer] + pending.requestItems
                     let body = try await HarnessTurnInput.body(history: history, instructions: instructionText,
                         thread: selected, model: model, effort: effort)

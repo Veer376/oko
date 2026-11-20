@@ -13,11 +13,11 @@ Diagnosis is read-only by default. Follow the current task's authorization and r
 
 - State the expected user-visible outcome and the invariant that must hold. Separate the symptom, directly observed facts, source-derived facts, and assumptions. A visible error label is evidence of a reporting path, not proof of its underlying cause.
 - Locate the actual state/resource owner and follow the relevant calls, suspension points, external boundaries, and cleanup. Compare current source and build identity with the failing run; retain uncertainty when that identity is unavailable. Existing documentation and reference implementations supply context, not proof of current behavior.
-- Form only plausible competing explanations supported by the artifacts or reachable code. Identify the observation that would distinguish them. For timing-sensitive paths, use the existing [flow-trace method](../audit/references/flow-traces.md); a source walk does not reproduce hardware or service behavior.
+- Form only plausible competing explanations supported by the artifacts or reachable code. Identify the observation that would distinguish them. For timing-sensitive paths, use the existing [flow-trace method](../.audit/references/flow-traces.md); a source walk does not reproduce hardware or service behavior.
 
 ## Decide whether the evidence can answer the question
 
-Start with `python3 .agents/skills/diagnose/scripts/diagnostics.py summary` from the repository root. Follow the returned interaction/RPC identifiers with `inspect`, then request only the relevant timeline page, subsystem, or artifact. Use cursors/filters instead of dumping files. Read [inspection commands](references/inspection.md) when choosing selectors, exporting, or handling incomplete evidence. If the inspected build predates this instrumentation, report unavailable evidence rather than infer absence of behavior.
+Start with `python3 .agents/skills/.diagnose/scripts/diagnostics.py summary` from the repository root. Follow the returned interaction/RPC identifiers with `inspect`, then request only the relevant timeline page, subsystem, or artifact. Use cursors/filters instead of dumping files. Read [inspection commands](references/inspection.md) when choosing selectors, exporting, or handling incomplete evidence. If the inspected build predates this instrumentation, report unavailable evidence rather than infer absence of behavior.
 
 Inspect available traces, snapshots, test results, and crash/performance evidence relevant to the failure. Check correlation, ordering, build/configuration identity, and capture completeness before interpreting missing events. Absence from a log proves absence of behavior only when that path was instrumented and capture was reliable.
 

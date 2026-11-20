@@ -14,7 +14,7 @@ enum AgentPrompts {
     static var skills: String { get throws { try skillsDocument.get() } }
     static var shared: String { get throws { try main + "\n\n" + skills } }
 
-    /// Host actions the app carries out from an answer's `oko` blocks. Codex mode and the harness list the same ones.
+    /// Supported `oko` actions. The harness filters insertion availability for the current turn.
     static let hostActions = HostActionKind.allCases.map(\.rawValue)
 
     /// `granted` lists what commands may already use beyond the workspace. Nil omits the key: Codex mode
@@ -38,20 +38,24 @@ enum AgentPrompts {
         return try "Runtime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
-    // The final instructions would be, in order:
+    // Instruction text map (abbreviated examples; this comment is not sent to the model):
     //
-    //     You are Oko, …                ← Agent/prompts.md (`main`), with {{app_name}} filled in
+    //   shared = Agent/prompts.md + Agent/Skills/prompts.md
+    //            "You are Oko, ..." + skill-use rules
     //
-    //     …                             ← Agent/Skills/prompts.md (`skills`)
+    //   Codex developerInstructions = shared + Runtime context (data):
+    //     {"host_actions":["insert_here","open","copy_to_clipboard"],"workspace":"/work"}
     //
-    //     Runtime context (data):
-    //     {"granted_resources":{"network":false,"read":[],"write":["/Users/me/Projects"]},
-    //      "host_actions":["insert_here"],"workspace":"/path/to/workspace"}      ← granted_resources: harness only
+    //   Harness request (assembled in Harness/OkoAgentRuntime.swift):
+    //     input[0], role=developer: shared + skill catalog (names/descriptions, not all bodies)
+    //     instructions: Runtime context (data):
+    //       {"granted_resources":{"network":false,"read":[],"write":["/work"]},
+    //        "host_actions":["open","copy_to_clipboard"],"workspace":"/work"}
     //
-    // Codex mode sends this as the thread's `developerInstructions`, and Codex adds its own system
-    // prompt and tools around it. The harness puts `shared` and the skill catalog in the first
-    // developer message, with runtimeContext in `instructions`. User words, screenshots and chosen
-    // skill bodies remain user input. The insertion rule stays in the unchanged shared prompt.
+    // The harness adds insert_here to that action list only with a current unprotected focused field.
+    // Its rule stays in shared on every request. Runtime facts are frozen through one turn's tool
+    // loop and refreshed next turn. Codex omits granted_resources and fixes instructions at thread start.
+    // User words, selected skill bodies and captured evidence remain user input, outside this text.
 
     static func load(subdirectory: String, bundle: Bundle = .main) throws -> String {
         guard let url = bundle.url(forResource: "prompts", withExtension: "md", subdirectory: subdirectory) else {

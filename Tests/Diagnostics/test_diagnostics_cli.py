@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 import uuid
 
-SCRIPT = Path(__file__).resolve().parents[2] / '.agents/skills/diagnose/scripts/diagnostics.py'
+SCRIPT = Path(__file__).resolve().parents[2] / '.agents/skills/.diagnose/scripts/diagnostics.py'
 spec = importlib.util.spec_from_file_location('diagnostics', SCRIPT)
 diagnostics = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(diagnostics)

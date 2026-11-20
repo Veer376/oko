@@ -47,7 +47,7 @@ Speech playback writes its totals once, on `playbackStopped`, in `details.playba
 
 ## Agent and menu access
 
-Start with `python3 scripts/diagnostics.py summary`; drill down with `inspect`, `timeline`, `sessions` and `artifact`. [Command reference](../../.agents/skills/diagnose/references/inspection.md) describes pagination, output bounds, selectors and content flags. The implementation lives with `$diagnose`; the repository CLI delegates to it. JSON defaults to 20 records/8 KiB, with explicit limits up to 64 KiB.
+Start with `python3 scripts/diagnostics.py summary`; drill down with `inspect`, `timeline`, `sessions` and `artifact`. [Command reference](../../.agents/skills/.diagnose/references/inspection.md) describes pagination, output bounds, selectors and content flags. The implementation lives with `$diagnose`; the repository CLI delegates to it. JSON defaults to 20 records/8 KiB, with explicit limits up to 64 KiB.
 
 Menu exports use the same metadata/content distinction. Ordinary bundles exclude captured text/audio. The menu selects the current/latest capture from this launch; CLI `sessions` can discover older retained sessions. Selecting captured-content export or the CLI's `--include-content --session ID` includes the chosen session without preview. Both write completeness manifests and committed prefixes; WAV headers are reconstructed for copied prefixes. Missing artifacts, incomplete audio, collection loss and unreadable crash evidence stay labeled. Offline replay checks every manifest-listed file and reconstructs events only. Deterministic fake-server cases exercise event orders without live Codex/model/tool actions.
 
