@@ -8,4 +8,12 @@ enum ClipboardCopy {
         pasteboard.clearContents()
         return pasteboard.setString(text, forType: .string)
     }
+
+    /// Files and folders as Finder copies them, so pasting attaches or copies the items.
+    @discardableResult
+    static func write(files: [URL], to pasteboard: NSPasteboard = .general) -> Bool {
+        guard !files.isEmpty else { return false }
+        pasteboard.clearContents()
+        return pasteboard.writeObjects(files.map { $0 as NSURL })
+    }
 }

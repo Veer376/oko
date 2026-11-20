@@ -146,7 +146,7 @@ final class IslandActivitySource: IslandAgentEventSource {
             title = words.done
             if let app = outcome.application, !app.bundleID.isEmpty {
                 indicator = .application(bundleID: app.bundleID, processID: app.processID, launchedAt: app.launchedAt)
-            } else { indicator = .symbol("arrow.down") }
+            } else { indicator = .symbol(words.symbol) }
         case .unconfirmed:
             title = words.unconfirmed; indicator = .symbol("exclamationmark.triangle")
         case .failed:
@@ -169,11 +169,13 @@ final class IslandActivitySource: IslandAgentEventSource {
 
 private extension HostActionKind {
     /// The notch's words for this kind's outcomes. A failure's reason is shown only where it
-    /// helps: a failed insert keeps its draft in the chat with Copy instead.
-    var cue: (done: String, unconfirmed: String, failed: String, explainsFailure: Bool) {
+    /// helps: a failed insert keeps its draft in the chat with Copy instead. `symbol` stands in
+    /// for a success that reached no app.
+    var cue: (done: String, unconfirmed: String, failed: String, explainsFailure: Bool, symbol: String) {
         switch self {
-        case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false)
-        case .open: ("Opened", "Check what opened", "Couldn’t open", true)
+        case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down")
+        case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down")
+        case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
         }
     }
 }

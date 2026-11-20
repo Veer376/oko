@@ -93,13 +93,13 @@ extension OpenTarget {
         let items = lines.filter { !$0.isEmpty }
         guard let item = items.first else { return .failure(.empty) }
         if item.hasPrefix("with:") { return .failure(.invalidFormat) }
-        if items.count == 1 { return resolveItem(unwrapped(item), application: nil, rules: rules) }
+        if items.count == 1 { return resolveItem(HostActionItem.unwrapped(item), application: nil, rules: rules) }
         guard lines.count <= 2 else { return .failure(.severalItems) }
         guard lines[1].hasPrefix("with:") else { return .failure(.invalidFormat) }
-        let path = unwrapped(String(lines[1].dropFirst("with:".count)).trimmingCharacters(in: .whitespaces))
+        let path = HostActionItem.unwrapped(String(lines[1].dropFirst("with:".count)).trimmingCharacters(in: .whitespaces))
         guard path.hasPrefix("/") else { return .failure(.invalidApplication) }
         return OpenFile.chosenApplication(at: path, rules: rules).flatMap {
-            resolveItem(unwrapped(item), application: $0, rules: rules)
+            resolveItem(HostActionItem.unwrapped(item), application: $0, rules: rules)
         }
     }
 
@@ -125,14 +125,6 @@ extension OpenTarget {
         default:
             return .failure(.unsupportedLink)
         }
-    }
-
-    /// One pair of quotes, backticks or angle brackets around the item is not part of it.
-    private static func unwrapped(_ text: String) -> String {
-        let pairs: [(Character, Character)] = [("\"", "\""), ("'", "'"), ("`", "`"), ("<", ">"), ("“", "”"), ("‘", "’")]
-        guard text.count > 1, let first = text.first, let last = text.last,
-              pairs.contains(where: { $0.0 == first && $0.1 == last }) else { return text }
-        return String(text.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
     }
 
     /// The lowercased scheme of a link: an ASCII letter, then letters, digits, `+`, `-` or `.`,

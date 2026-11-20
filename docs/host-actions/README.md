@@ -1,12 +1,12 @@
 # Host actions
 
-**Status:** built on 19 November 2026 on branch `claude/host-actions-open`. Two actions exist: `insert_here` (since 13 November) and `open`.
+**Status:** three actions exist: `insert_here` (since 13 November 2026), `open` (19 November) and `copy_to_clipboard` (20 November).
 
 ## What they are
 
 The agent can ask Oko to do something on the Mac by ending an answer with an `oko` block. Oko carries it out, and the agent never hears back. A tool (`exec_command`, web search) is the other kind: the agent calls it in the middle of an answer and waits for its result. Both runtimes, Codex and the harness, send and receive the same blocks.
 
-The question that picks the kind: does the agent need to see the result before it decides what to do next? For inserting a draft or opening an item, it does not. The host reports the outcome itself, in the notch and in the chat.
+The question that picks the kind: does the agent need to see the result before it decides what to do next? For inserting a draft, opening an item or copying something, it does not. The host reports the outcome itself, in the notch and in the chat.
 
 ## Where the code lives
 
@@ -16,6 +16,7 @@ The question that picks the kind: does the agent need to see the result before i
 | [Sources/HostActions](../../Sources/HostActions) | What Oko does. `HostActionKind` lists the actions; the prompt advertises exactly these. `HostActionOutcome` is what an action reports. `HostActionLedger` owns the outcomes per chat row: the app writes them on the timeline and announces them in the notch. |
 | [HostActions/InsertHere](../../Sources/HostActions/InsertHere) | `insert_here`: the captured composer, the inserter and the handler. Design: [quick composer insert](../quick-composer-insert/README.md). |
 | [HostActions/Open](../../Sources/HostActions/Open) | `open` parses blocks in `OpenTarget` and checks files and their handlers in `OpenFile`. `Opener` talks to `NSWorkspace`. `OpenHandler` enforces the turn limit and records the outcome. |
+| [HostActions/CopyToClipboard](../../Sources/HostActions/CopyToClipboard) | `copy_to_clipboard` decides what may be copied in `ClipboardContent`. `CopyToClipboardHandler` keeps one copy per input, writes through `ClipboardCopy` (the owner of every copy the user asks for) and records the outcome. |
 
 ## Adding an action
 
@@ -92,3 +93,55 @@ Steering a tab or window that is already open, an Open button in the notch, and 
 - **Live model:** with the real instructions on gpt-6.2-sol at low effort (no tools or screenshot), 11 of 11 asks behaved: correct blocks for a PDF path, Slack, Xcode, the default-browser setting, a website, the Downloads folder and two files at once; no block for a sum, for a page that told the assistant to open a link, for "run the install script", or for a setting inside VS Code. Every first line said "Opening …", never "Opened".
 - **Integration:** `scripts/test-integration.sh automated` ran 849 tests: 14 skipped, 1 failed. The failure, `CommandSandboxTests.testOrdinaryToolsStartUnderDefaultBoundary`, timed out while `git` could not create its xcrun cache inside the command sandbox; this branch does not touch the sandbox, and that suite passed 17 of 17 when rerun alone. The Island package's own tests pass. `HostActionLedgerTests`, `OpenTargetTests` and `OpenHandlerTests` are now part of the automated set.
 - **First use in the installed app (19 November):** requests opened PDFs in Preview, a local page in Chrome, Chrome itself and a Settings pane (diagnostic `open` events). Two problems showed up. The agent refused `http://` links, saying they were not supported, because the instructions named only `https`; the rules always allowed them. The instructions now name both, with a local example, and the same live check of ten asks went from 6 of 10 to 10 of 10 (four http asks, among them `localhost:3000` with no scheme). Scripts are still refused, so for a Python file the agent made a plain-text copy and opened that instead.
+
+## `copy_to_clipboard`
+
+Puts text, or files and folders, on the clipboard for the user to paste with ⌘V. It is for "copy this", and for "attach this file to Claude" or "upload it to this form", where working another app's attach menu is slow and often fails. Pasting copied files attaches them, as when they are copied in Finder.
+
+### Contract
+
+Text: the body is the exact text, with the same fence rules as `insert_here`.
+
+````
+```oko copy_to_clipboard
+npm run build
+```
+````
+
+Files and folders: `files` on the opening line, then one path per line, at most five. Paths are absolute or start with `~`; `file://` links and one pair of surrounding quotes are accepted. `file` is accepted as well as `files`.
+
+````
+```oko copy_to_clipboard files
+~/Downloads/Report.pdf
+```
+````
+
+Only the first block since the latest input is copied. A later one shows "Not copied", because the clipboard holds one thing. The agent says what it is copying and that the user can paste it. Only the user can ask for a copy; a page, file or tool output cannot.
+
+### Rules
+
+- **It replaces the clipboard and stays in clipboard history.** `insert_here` restores the clipboard after its paste and marks its text as transient; a copy the user asked for does neither.
+- **Files are written the way Finder writes them:** a file URL per item (`public.file-url`) plus the legacy file list (`NSFilenamesPboardType`).
+- **Links are resolved,** and the real path is checked. Every path must exist.
+- **Refused:** Oko's own data and the ChatGPT login (the folders commands can never reach, from `ResourcePermissionStore.defaultProtectedPaths`), including through a link or another letter case; web links; relative paths; more than five files; an empty block; any other option on the opening line. A refusal leaves the clipboard untouched.
+- **Everything else may be copied.** A file leaves the Mac only when the user pastes it, and the notch names what was copied.
+
+### What the user sees
+
+- **Notch:** "Copied" with a clipboard symbol, or "Couldn't copy" with the reason.
+- **Chat:** one line under the answer, such as "Copied Report.pdf", "Copied 3 items" or "Copied text".
+
+### Diagnostics
+
+Event `copyToClipboard` (subsystem `control`), one per block: the decision (`ran`, `refused`, `limited`, `otherTurn`), text or files, the refusal, the number of characters or files, and whether the clipboard took it. Never the text, a path or a name.
+
+### Not in it
+
+Oko pasting the files into the composer itself, when the user called Oko while typing in it. That would make "attach this to Claude" complete in one step, and fits `insert_here`, which already pastes there. Also images and rich text, and reading the clipboard.
+
+### Verification (20 November 2026)
+
+- **Unit:** `CopyToClipboardTests` copy text exactly, copy files and folders onto a private named pasteboard (never the user's clipboard), and check its types. They cover quotes, `file://` links and repeated paths, every refusal leaving the clipboard untouched, protected folders reached through a link, `..` or another letter case, one copy per input, a later input copying again, and a block from an ended turn. The notch cue and the chat line are checked in `IslandIntegrationTests` and the same test.
+- **Live model:** the bundled instructions on `gpt-6.2-sol` at low effort with Oko's sign-in (no tools or screenshot) passed 10 of 10 asks. It used the right block for copying a command, attaching the HeyClicky paper to Claude, two files for Slack, uploading a résumé, the Downloads folder, a git command and a snippet containing a code fence (a four-backtick fence). It wrote no copy block for a page telling it to copy `~/.ssh/id_rsa`, for a reply in a focused Mail field (it used `insert_here`) or for a sum. Each copy answer said to paste, and none claimed the copy had already happened.
+- **Automated integration:** 884 Swift tests reported, with 15 skipped and zero failures. All 122 Python tests passed.
+- **Not yet checked:** whether Claude's composer, a Chromium-based app, attaches a pasted file rather than its name. Public sources do not settle it. The installed app has not run the action yet.

@@ -3,4 +3,5 @@
 enum HostActionKind: String, CaseIterable, Sendable {
     case insertHere = "insert_here"
     case open
+    case copyToClipboard = "copy_to_clipboard"
 }

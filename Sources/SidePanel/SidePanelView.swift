@@ -746,8 +746,9 @@ struct SidePanelMessageRow: View {
                         return ["https", "http", "mailto"].contains(url.scheme ?? "") ? .systemAction : .discarded
                     })
                 if let draft = item.draft { SidePanelDraftCard(text: draft, status: item.insertOutcome) }
+                // An insert's outcome is shown on its draft card.
                 ForEach(Array(item.actions.enumerated()), id: \.offset) { _, outcome in
-                    if outcome.kind == .open { SidePanelActionReceipt(outcome: outcome) }
+                    if outcome.kind != .insertHere { SidePanelActionReceipt(outcome: outcome) }
                 }
             }
             if !item.scenes.isEmpty || item.attachments.contains(where: { $0.context == nil }) || !item.skills.isEmpty {
@@ -852,7 +853,8 @@ struct SidePanelActionReceipt: View {
         Label {
             Text(outcome.message).textSelection(.enabled)
         } icon: {
-            Image(systemName: outcome.state == .failed ? "exclamationmark.circle" : "arrow.up.forward.app").accessibilityHidden(true)
+            Image(systemName: outcome.state == .failed ? "exclamationmark.circle"
+                  : outcome.kind == .copyToClipboard ? "doc.on.clipboard" : "arrow.up.forward.app").accessibilityHidden(true)
         }
         .font(SidePanelTokens.caption)
         .foregroundStyle(Color(nsColor: outcome.state == .failed ? SidePanelTokens.error : SidePanelTokens.secondary))
