@@ -80,6 +80,14 @@ class ReportTests(unittest.TestCase):
         self.assertIn("| harness-socket | 1 | 1 | 1 | 0 |", text)
         self.assertIn("turn failed", text)
         self.assertNotIn("Did not finish", text)
+        self.assertIn("Written", text)
+        results["turns"][0]["summary"]["turn"]["tokens"]["cacheWriteInput"] = 600
+        results["turns"][1]["summary"]["turn"]["tokens"]["cacheWriteInput"] = 0
+        written = runner.report(results)
+        self.assertIn("| 40% | 600 |", written)
+        self.assertIn("| 40% | 0 |", written)
+        # A missing field must not become a complete setup total of zero.
+        self.assertIn("| 40% | — |", text)
         json.dumps(results)
         del results["finishedAt"]
         self.assertIn("**Did not finish.**", runner.report(results))

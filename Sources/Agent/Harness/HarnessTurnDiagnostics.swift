@@ -158,6 +158,11 @@ struct HarnessTurnDiagnostics {
         var total = summary.tokens ?? .init()
         total.input += tokens.input; total.cachedInput += tokens.cachedInput
         total.output += tokens.output; total.reasoningOutput += tokens.reasoningOutput; total.total += tokens.total
+        // A partial sum would look like a complete turn count. Keep unknown if any call omitted it.
+        if summary.usageUpdates == 0 { total.cacheWriteInput = tokens.cacheWriteInput }
+        else if let previous = total.cacheWriteInput, let written = tokens.cacheWriteInput {
+            total.cacheWriteInput = previous + written
+        } else { total.cacheWriteInput = nil }
         summary.tokens = total
         summary.lastRequest = tokens
         summary.largestRequestInput = max(summary.largestRequestInput ?? 0, tokens.input)
@@ -211,6 +216,7 @@ extension CodexTurnDiagnostic.Tokens {
         guard usage.inputTokens != nil || usage.outputTokens != nil else { return nil }
         let input = usage.inputTokens ?? 0, output = usage.outputTokens ?? 0
         self.init(input: input, cachedInput: usage.cachedInputTokens ?? 0, output: output,
-                  reasoningOutput: usage.reasoningTokens ?? 0, total: input + output)
+                  reasoningOutput: usage.reasoningTokens ?? 0, total: input + output,
+                  cacheWriteInput: usage.cacheWriteInputTokens)
     }
 }

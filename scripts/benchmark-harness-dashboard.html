@@ -922,14 +922,14 @@ function openTurn(t) {
       ["Key held", sec(t.timing.holdMS)], ["Request sent", sec(t.timing.inputSentMS)], ["Turn acknowledged", sec(t.timing.turnStartedMS)],
       ["OpenAI started", harness(t.setup) ? sec(openaiStarted(t)) : "not visible"], ["First tool", isNum(t.timing.firstToolMS) ? sec(t.timing.firstToolMS) : null],
       ["First word", sec(t.timing.firstWordMS)], [completed(t) ? "Finished" : "Gave up", sec(t.timing.finishedMS)]])),
-    h("section", {}, h("p", {class: "label", text: "Tokens"}), facts([["Input", int(tok(t, "input"))], ["From the cache", int(tok(t, "cachedInput"))],
+    h("section", {}, h("p", {class: "label", text: "Tokens"}), facts([["Input", int(tok(t, "input"))], ["From the cache", int(tok(t, "cachedInput"))], ["Cache writes", int(tok(t, "cacheWriteInput"))],
       ["Output", int(tok(t, "output"))], ["Reasoning", int(tok(t, "reasoningOutput"))], ["Model calls", int(t.modelCalls)], ["Retries", t.retries ? int(t.retries) : null],
       ["Tools", `${t.tools.command} command${t.tools.command === 1 ? "" : "s"}, ${t.tools.web_search} web search${t.tools.web_search === 1 ? "" : "es"}`]])),
     calls.length ? h("section", {}, h("p", {class: "label", text: "Model calls, each timed from when Oko sent it"}), dataTable(
-      ["#", "Over", "Sent at", "OpenAI started", "First text", "Finished", "Input", "Cached", "Output", "Size", "Images"],
+      ["#", "Over", "Sent at", "OpenAI started", "First text", "Finished", "Input", "Cached", "Written", "Output", "Size", "Images"],
       calls.map((c, i) => [i + 1, c.transport === "socket" ? (c.reused ? "socket" : "new socket") : c.fallback ? `HTTP, ${words(c.fallback)}` : "HTTP", sec(c.startMS),
-        sec(c.createdMS), sec(c.firstTextMS), sec(c.finishedMS), int((c.tokens || {}).input), int((c.tokens || {}).cachedInput), int((c.tokens || {}).output), kb(c.requestBytes), int(c.images)]),
-      [0, 2, 3, 4, 5, 6, 7, 8, 9, 10])) : h("section", {}, h("p", {class: "note", text: "Codex makes its own model calls, so Oko sees only the turn."})));
+        sec(c.createdMS), sec(c.firstTextMS), sec(c.finishedMS), int((c.tokens || {}).input), int((c.tokens || {}).cachedInput), int((c.tokens || {}).cacheWriteInput), int((c.tokens || {}).output), kb(c.requestBytes), int(c.images)]),
+      [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])) : h("section", {}, h("p", {class: "note", text: "Codex makes its own model calls, so Oko sees only the turn."})));
   drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); drawer.scrollTop = 0;
   $("scrim").classList.add("open");
   close.focus();

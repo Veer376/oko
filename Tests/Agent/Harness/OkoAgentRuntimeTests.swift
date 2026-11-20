@@ -277,6 +277,33 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertNil(failed.tokens)
     }
 
+    func testCacheWritesSumAcrossCallsOnlyWhenEveryCallReportsThem() async throws {
+        for values: [Int?] in [[120, 0], [nil, 80], [120, nil]] {
+            let root = workspace.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let store = DiagnosticStore(directory: root)
+            var meter = HarnessTurnDiagnostics(diagnostics: store, context: nil)
+            for value in values {
+                _ = meter.begin(history: [], body: Data())
+                meter.observe(.finished(.init(inputTokens: 200, cachedInputTokens: 40, reasoningTokens: 0,
+                                             outputTokens: 10, cacheWriteInputTokens: value)))
+                meter.endCall(.completed)
+            }
+            meter.summarize(.completed)
+            await store.flush()
+            let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+            let records = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+                .filter { $0.pathExtension == "jsonl" }
+                .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+                .sorted { $0.sequence < $1.sequence }
+            XCTAssertEqual(records.filter { $0.event == "harnessModelCall" }.map { $0.details.modelCall?.tokens?.cacheWriteInput }, values)
+            let summary = try XCTUnwrap(records.first { $0.event == "turnSummary" }?.details.turn)
+            XCTAssertEqual(summary.tokens?.cacheWriteInput, values.allSatisfy { $0 != nil } ? 120 : nil)
+            XCTAssertEqual(summary.lastRequest?.cacheWriteInput, values.last!)
+            XCTAssertEqual(summary.tokens?.input, 400); XCTAssertEqual(summary.tokens?.cachedInput, 80)
+        }
+    }
+
     func testConfigurationFailureAndCancellationLeaveDistinctSummariesWithoutModelRequests() async throws {
         let root = workspace.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }

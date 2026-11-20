@@ -69,6 +69,8 @@ struct CodexTurnDiagnostic: Codable, Sendable, Equatable {
         var output = 0
         var reasoningOutput = 0
         var total = 0
+        /// Harness cache writes, if reported. Absent in older diagnostics and Codex records.
+        var cacheWriteInput: Int? = nil
     }
     /// What the app sent, summed over the turn's first message and any added to it.
     struct Input: Codable, Sendable, Equatable {

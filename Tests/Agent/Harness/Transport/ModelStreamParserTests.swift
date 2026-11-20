@@ -3,6 +3,24 @@ import XCTest
 @testable import Oko
 
 final class ModelStreamParserTests: XCTestCase {
+    func testCacheWritesPreserveReportedZeroAndMissingOnBothTransports() throws {
+        for (field, expected): (String, Int?) in [("192", 192), ("0", 0), ("null", nil), ("\"192\"", nil)] {
+            let json = Self.completed.replacingOccurrences(of: "\"cached_tokens\":8", with: "\"cached_tokens\":8,\"cache_write_tokens\":" + field)
+            var socketParser = ModelStreamParser()
+            let socket = try socketParser.event(JSONDecoder().decode(JSONValue.self, from: Data(json.utf8)))
+            let sse = try Self.parse(Self.sse(json), chunkSize: 1)
+            XCTAssertEqual(sse, [try XCTUnwrap(socket)])
+            guard case .finished(let usage) = socket else { return XCTFail("Missing usage") }
+            XCTAssertEqual(usage.cacheWriteInputTokens, expected)
+            XCTAssertEqual(usage.inputTokens, 24); XCTAssertEqual(usage.cachedInputTokens, 8)
+        }
+        let old = try JSONDecoder().decode(ModelUsage.self, from: Data(#"{"inputTokens":24,"outputTokens":6}"#.utf8))
+        XCTAssertNil(old.cacheWriteInputTokens)
+        let tokens = try JSONDecoder().decode(CodexTurnDiagnostic.Tokens.self,
+            from: Data(#"{"input":24,"cachedInput":8,"output":6,"reasoningOutput":2,"total":30}"#.utf8))
+        XCTAssertNil(tokens.cacheWriteInput)
+    }
+
     func testTextAndUsageAcrossByteBoundaries() throws {
         let text = "Café 🌙"
         let body = Self.sse(

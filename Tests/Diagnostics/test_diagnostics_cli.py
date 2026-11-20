@@ -37,7 +37,7 @@ class DiagnosticsCLI(unittest.TestCase):
                         details={'outcome': outcome, 'durationMS': 4200,
                                  'codex': {'model': 'openai-native', 'effort': 'medium'}, 'turn': turn})
         first = summary(1, '2026-11-15T10:00:00Z', 'completed', {
-            'tokens': {'input': 4600, 'cachedInput': 3500, 'output': 100, 'reasoningOutput': 5, 'total': 4700,
+            'tokens': {'input': 4600, 'cachedInput': 3500, 'cacheWriteInput': 800, 'output': 100, 'reasoningOutput': 5, 'total': 4700,
                        'prompt': 'private text'},
             'lastRequest': {'input': 2600, 'cachedInput': 2000, 'output': 60, 'reasoningOutput': 5, 'total': 2660},
             'input': {'messages': 1, 'textBytes': 900, 'images': 1, 'imageBytes': 1234, 'skills': 0,
@@ -67,7 +67,7 @@ class DiagnosticsCLI(unittest.TestCase):
         self.assertEqual(completed['durationMS'], 4200)
         self.assertEqual(completed['codex'], {'model': 'openai-native', 'effort': 'medium'})
         self.assertEqual(completed['turn']['tokens'],
-                         {'input': 4600, 'cachedInput': 3500, 'output': 100, 'reasoningOutput': 5, 'total': 4700})
+                         {'input': 4600, 'cachedInput': 3500, 'cacheWriteInput': 800, 'output': 100, 'reasoningOutput': 5, 'total': 4700})
         self.assertEqual(completed['turn']['input']['imageBytes'], 1234)
         self.assertEqual(completed['turn']['tools']['total'], 2)
         self.assertEqual(completed['context']['interactionID'], self.interaction)

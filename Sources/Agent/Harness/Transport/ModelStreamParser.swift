@@ -40,6 +40,8 @@ struct ModelUsage: Sendable, Equatable, Codable {
     let cachedInputTokens: Int?
     let reasoningTokens: Int?
     let outputTokens: Int?
+    /// Nil when the route does not report cache writes; zero is a reported zero.
+    var cacheWriteInputTokens: Int? = nil
 }
 
 enum ModelError: Error, Equatable {
@@ -173,7 +175,8 @@ struct ModelStreamParser {
             return .finished(.init(inputTokens: usage["input_tokens"].modelInteger,
                                    cachedInputTokens: usage["input_tokens_details"]["cached_tokens"].modelInteger,
                                    reasoningTokens: usage["output_tokens_details"]["reasoning_tokens"].modelInteger,
-                                   outputTokens: usage["output_tokens"].modelInteger))
+                                   outputTokens: usage["output_tokens"].modelInteger,
+                                   cacheWriteInputTokens: usage["input_tokens_details"]["cache_write_tokens"].modelInteger))
         case "response.failed", "error":
             let error = kind == "response.failed" ? response["error"]
                 : (frame["error"] == .null ? frame : frame["error"])

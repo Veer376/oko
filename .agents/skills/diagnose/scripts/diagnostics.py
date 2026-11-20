@@ -40,8 +40,8 @@ FAILURES = {'contextWindowExceeded', 'sessionBudgetExceeded', 'usageLimitExceede
 SIGNALS = {'error', 'warning', 'configWarning', 'deprecationNotice', 'modelRerouted', 'contextCompacted'}
 TURN_INTS = {'largestRequestInput', 'threadTotal', 'contextWindow', 'usageUpdates', 'preparationMS',
              'firstAnswerMS', 'errors', 'retries', 'warnings', 'compactions', 'reroutes', 'httpStatus'}
-TURN_GROUPS = {'tokens': {'input', 'cachedInput', 'output', 'reasoningOutput', 'total'},
-               'lastRequest': {'input', 'cachedInput', 'output', 'reasoningOutput', 'total'},
+TURN_GROUPS = {'tokens': {'input', 'cachedInput', 'cacheWriteInput', 'output', 'reasoningOutput', 'total'},
+               'lastRequest': {'input', 'cachedInput', 'cacheWriteInput', 'output', 'reasoningOutput', 'total'},
                'input': {'messages', 'textBytes', 'images', 'imageBytes', 'skills'},
                'tools': {'total', 'command', 'mcp', 'dynamic', 'webSearch', 'fileChange'}}
 PLAYBACK_INTS = {'buffers', 'frames', 'peakQueuedFrames', 'backpressureWaits', 'gaps'}

@@ -183,8 +183,8 @@ def report(results):
 
     lines += ["## Speed and cost by kind of task", "",
               "Times run from the key release and cover completed turns only. Tokens are per turn, as OpenAI reported them.", "",
-              "| Kind | Setup | Turns | Passed | First word, median (p90) | Finished, median | Model calls | Input tokens | Cached | Output | Reasoning |",
-              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+              "| Kind | Setup | Turns | Passed | First word, median (p90) | Finished, median | Model calls | Input tokens | Cached | Written | Output | Reasoning |",
+              "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for kind, label in KINDS.items():
         for setup in setups:
             group = [row for row in rows if row["kind"] == kind and row["setup"] == setup]
@@ -198,7 +198,7 @@ def report(results):
             cached = sum(tokens(row).get("cachedInput", 0) for row in group)
             lines.append(f"| {label} | {setup} | {len(group)} | {passed} | {ms(median(first))} ({ms(p90(first))}) | {ms(median(done))} | "
                          f"{count(median(calls))} | {count(median([tokens(r).get('input') for r in group]))} | {share(cached, inputs)} | "
-                         f"{count(median([tokens(r).get('output') for r in group]))} | {count(median([tokens(r).get('reasoningOutput') for r in group]))} |")
+                         f"{count(median([tokens(r).get('cacheWriteInput') for r in group]))} | {count(median([tokens(r).get('output') for r in group]))} | {count(median([tokens(r).get('reasoningOutput') for r in group]))} |")
 
     if "codex" in setups and len(setups) > 1:
         lines += ["", "## Compared with Codex", "", "Change in the median against Codex for the same kind of task. Negative is faster or cheaper.", "",
@@ -219,19 +219,22 @@ def report(results):
                 lines.append(f"| {label} | {setup} | {change(first, first_base)} | {change(done, done_base)} | {change(spent, spent_base)} |")
 
     lines += ["", "## Totals by setup", "",
-              "| Setup | Turns | Passed | Input tokens | Cached | Output | Reasoning | Uploaded | Images sent |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+              "| Setup | Turns | Passed | Input tokens | Cached | Written | Output | Reasoning | Uploaded | Images sent |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for setup in setups:
         group = [row for row in rows if row["setup"] == setup]
         total = defaultdict(int)
         for row in group:
             for key, value in tokens(row).items():
-                total[key] += value
+                if isinstance(value, (int, float)):
+                    total[key] += value
+        writes = [tokens(row).get("cacheWriteInput") for row in group]
+        written = sum(writes) if writes and all(v is not None for v in writes) else None
         calls = [call["call"] for row in group for call in row.get("calls") or []]
         upload = f"{sum(c.get('requestBytes', 0) for c in calls) / 1e6:.1f} MB" if calls else "not seen"
         images = count(sum(c.get("images", 0) for c in calls)) if calls else "not seen"
         lines.append(f"| {setup} | {len(group)} | {sum(r.get('check', {}).get('passed', False) for r in group)} | {count(total['input'])} | "
-                     f"{share(total['cachedInput'], total['input'])} | {count(total['output'])} | {count(total['reasoningOutput'])} | {upload} | {images} |")
+                     f"{share(total['cachedInput'], total['input'])} | {count(written)} | {count(total['output'])} | {count(total['reasoningOutput'])} | {upload} | {images} |")
     lines += ["", "Codex sends its requests itself, so its upload size and images are not visible to Oko."]
 
     harness = [setup for setup in setups if setup.startswith("harness")]
