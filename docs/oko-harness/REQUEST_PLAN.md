@@ -1,6 +1,6 @@
 # Oko harness: smaller, cacheable requests
 
-**Status:** four implementation slices committed in order on `codex/harness-request-layout`, from main; not merged. Verification and the remaining host-action acceptance issue are recorded below. Scope updated on 20 November: shortcut preparation opens/checks the connection only. Screenshot prewarming stays deferred. A harness-only benchmark comparison against the saved November 19 baseline was authorized after the four slices. Continuation with `previous_response_id` stays out.
+**Status:** implemented and merged into main on 20 November 2026. The implementation branch and worktree were removed. Shortcut preparation is connection-only; screenshot prewarming and `previous_response_id` stay out. See the verification record and remaining quality issues below.
 
 ## Why
 
@@ -126,3 +126,5 @@ Retain the existing key-down path: `AppCoordinator` → agent preparation → `O
 The live checks live in `Tests/Agent/Harness/HarnessRequestLiveTests.swift`. They require Oko stopped so the test host can exclusively acquire its normal sign-in owner. Inject `OKO_REQUEST_ACCEPTANCE=1` and an empty absolute `OKO_REQUEST_ACCEPTANCE_OUTPUT` directory into the generated `.xctestrun` target's `EnvironmentVariables` and `TestingEnvironmentVariables`; run `xcodebuild test-without-building` for the individual method. The methods cover usage, host contracts, dense screens and connection preparation separately. Routine automated integration leaves these service checks skipped.
 
 - **Connection recovery follow-up:** implemented bounded pre-response transport retries, with per-retry diagnostics and cancellation. Focused 70 Swift tests and automated integration pass; simulated outages recover without repeating a completed command. Post-response resume remains out of scope.
+
+- **Merged benchmark follow-up:** [100-turn harness-only run](benchmark/results/2026-11-20-harness-updated/REPORT.md), [dated comparison columns](benchmark/results/2026-11-20-harness-updated/comparison/REPORT.md). 96/100 existing checks passed against the saved Codex baseline's 100/100. Questions/conversations were faster in this run; tool time was tied. Record the four failures and a grader-accepted contradiction before claiming a quality improvement. See [quality notes](benchmark/results/2026-11-20-harness-updated/QUALITY.md).
