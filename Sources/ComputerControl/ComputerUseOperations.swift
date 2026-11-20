@@ -180,7 +180,9 @@ final class ComputerUseOperations {
             args["element_token"] = .string(try observation.token(for: input.target))
             args["pid"] = .integer(Int(binding.target.processID)); args["window_id"] = .integer(Int(binding.target.windowID))
         }
-        if ![.setValue, .selectText].contains(request.method) { args["delivery_mode"] = .string("background") }
+        if ![.setValue, .selectText].contains(request.method) {
+            args["delivery_mode"] = .string(ComputerUseInput.deliveryMode(for: input.tool))
+        }
         try Task.checkCancellation()
         guard current(binding), access.turnIsCurrent else { throw ResourcePermissionDenial.staleRequest }
         admission.beginMutation()

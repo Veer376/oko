@@ -28,7 +28,7 @@ final class ComputerUseAppPermissionTests: XCTestCase {
         XCTAssertEqual(invalid.value["effect"], .string("refused")); XCTAssertTrue(f.store.pending.isEmpty)
         let task = Task { await f.session.evaluate("const [img, action] = await Promise.all([cua.screenshot(), cua.click([1, 2])]); return [img.width, action.dispatch];") }
         let card = try await pending(f)
-        XCTAssertTrue(card.detail.contains("background")); XCTAssertTrue(card.detail.contains(ComputerUseScriptFixture.editor.bundleID))
+        XCTAssertTrue(card.detail.contains("foreground")); XCTAssertTrue(card.detail.contains(ComputerUseScriptFixture.editor.bundleID))
         XCTAssertFalse(card.detail.contains(ComputerUseScriptFixture.editor.title))
         XCTAssertEqual(f.store.interactions.latest?.id, card.id)
         XCTAssertTrue(f.calls.isEmpty); XCTAssertFalse(FileManager.default.fileExists(atPath: f.root.appendingPathComponent("pids").path))

@@ -1,6 +1,6 @@
 # Oko computer use
 
-Reference for Oko's native JavaScriptCore runtime. Every look is one exact app window; every operation is background only.
+Reference for Oko's native JavaScriptCore runtime. Every look is one exact app window. This demo build defaults clicks, typing, keys and scrolling to foreground delivery: the driver may activate the target and move the pointer, then attempts to restore the prior app. App grants and Stop still apply. No separate foreground approval is shown. `setValue` and `selectText` remain AX-only and do not request activation.
 
 ## Cells
 
@@ -64,7 +64,7 @@ Coordinates require a current single-use full screenshot from the same window an
 
 AX click actions: `press`, `show_menu`, `pick`, `confirm`, `cancel`, `open`, `show_alternate_ui`, `show_default_ui`. Use actions observed on the control. Click modifiers and middle-button input are not exposed.
 
-Pixel typing, keys, scrolling, set-value and selection return `unsupportedTarget`. These routes lack capture-bound admission; Oko does not synthesize click-plus-input fallbacks. Foreground, desktop, clipboard, browser, raw-driver and file-output options are absent.
+Pixel typing, keys, scrolling, set-value and selection return `unsupportedTarget`. These routes lack capture-bound admission; Oko does not synthesize click-plus-input fallbacks. Delivery mode is fixed by Oko, not selectable in a cell. Desktop, clipboard, browser, raw-driver and file-output options are absent.
 
 Direct methods: `cua.screenshot`/`getScreenshot`, `click`, `doubleClick`, `typeText`, `pressKey`/`hotkey`, plus discovery and sleep. Direct input requires a fresh observation and uses its window. Other methods require a handle.
 
@@ -98,4 +98,4 @@ Actions/refusals return `{effect,dispatch,route?,delivery?:{mode},code?,hint?,de
 - Missing/unusable mutation receipts retain uncertainty. Oko never repeats the mutation.
 - Stop during a preparatory read is distinct from Stop after any mutation bytes reached the pipe.
 
-Observe effects before deciding on another action. A background refusal never authorizes foreground input.
+Observe effects before deciding on another action. A refusal does not authorize a retry; observe the state before deciding on another action. Foreground is already the demo default for supported input.

@@ -18,7 +18,8 @@ enum ComputerUseReceipt {
         guard let effect, effect != .unknown, data["execution_state"] != .string("unknown"),
               (effect == .refused && data["delivery"]["delivered_count"].int ?? 0 == 0 &&
                data["delivered_chars"].int ?? 0 == 0 && data["dispatched"] != .bool(true)) ||
-              (effect != .refused && (result["isError"] != .bool(true) || effect == .partial) && route != nil && delivery == "background") else {
+              (effect != .refused && (result["isError"] != .bool(true) || effect == .partial) && route != nil &&
+               delivery == ComputerUseInput.deliveryMode(for: tool)) else {
             return .init(effect: .unknown, dispatch: .unknown, route: route, deliveryMode: delivery, code: code,
                          hint: hint ?? "Driver returned no usable input receipt. Do not retry; observe the effect.")
         }

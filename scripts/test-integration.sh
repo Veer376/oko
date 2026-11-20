@@ -85,8 +85,13 @@ if [[ "$mode" != automated && "$mode" != all ]]; then
         echo "Signed API acceptance needs explicit opt-in and a new absolute OKO_CUA_SCRIPT_RESULT path." >&2; exit 1;
       }
       flag=OKO_RUN_CUA_API_ACCEPTANCE
-      suite=ComputerUseAPIAcceptanceTests/testSignedNativeAPI
-      echo "Signed API qualification: disposable TextEdit and Finder windows; Notes observation only."
+      if [[ "${OKO_CUA_DEMO_ACCEPTANCE:-0}" == 1 ]]; then
+        suite=ComputerUseAPIAcceptanceTests/testForegroundDemoInDisposableTextEdit
+        echo "Signed foreground demo qualification: disposable TextEdit click/type, focus restoration and Stop."
+      else
+        suite=ComputerUseAPIAcceptanceTests/testSignedNativeAPI
+        echo "Signed API qualification: disposable TextEdit and Finder windows; Notes observation only."
+      fi
       ;;
     native-cua-permission)
       [[ "${OKO_RUN_APP_PERMISSION_ACCEPTANCE:-0}" == 1 && "${OKO_CUA_SCRIPT_RESULT:-}" == /* && ! -e "$OKO_CUA_SCRIPT_RESULT" ]] || {

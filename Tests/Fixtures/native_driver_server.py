@@ -169,13 +169,13 @@ for line in sys.stdin:
     elif mode.startswith("api") and name in ("click", "double_click", "right_click", "type_text", "press_key", "hotkey", "scroll", "set_value", "select_text"):
         args = request["params"]["arguments"]
         assert "scope" not in args and "session" not in args
-        assert args.get("delivery_mode", "background") == "background"
+        assert args.get("delivery_mode", "background") == ("background" if name in ("set_value", "select_text") else "foreground")
         if "x" in args:
             assert name == "click" and args["capture_id"] == "private-fixture-capture"
         if mode == "api-input-blocked":
             time.sleep(60)
         effect = {"api-refused": "refused", "api-partial": "partial", "api-unverified": "unverified"}.get(mode, "confirmed")
-        emit(request, {"structuredContent": {"effect": effect, "route": "accessibility", "delivery": {"mode": "background"},
+        emit(request, {"structuredContent": {"effect": effect, "route": "accessibility", "delivery": {"mode": args.get("delivery_mode", "background")},
                                             "delivered_chars": 0 if effect == "refused" else 3, "code": "fixture", "hint": "Observe the effect."}})
     elif mode.startswith("script") and name == "get_window_state":
         if mode == "script-blocked":
@@ -193,18 +193,18 @@ for line in sys.stdin:
     elif mode.startswith("script") and name == "click":
         args = request["params"]["arguments"]
         assert args["capture_id"] == "private-fixture-capture"
-        assert args["delivery_mode"] == "background"
+        assert args["delivery_mode"] == "foreground"
         assert args["target"] == {"kind": "window", "pid": 12345, "window_id": 6789}
         if mode == "script-click-blocked":
             time.sleep(60)
         if mode == "script-resized":
             emit(request, {"isError": True, "structuredContent": {"effect": "refused", "code": "capture_frame_mismatch"}})
         elif mode == "script-partial":
-            emit(request, {"isError": True, "structuredContent": {"effect": "partial", "route": "synthetic_events", "delivery": {"mode": "background"}, "hint": "Some input was delivered."}})
+            emit(request, {"isError": True, "structuredContent": {"effect": "partial", "route": "synthetic_events", "delivery": {"mode": "foreground"}, "hint": "Some input was delivered."}})
         elif mode == "script-malformed":
             emit(request, {"structuredContent": {"ok": True}})
         else:
-            emit(request, {"structuredContent": {"effect": "unverifiable", "route": "synthetic_events", "delivery": {"mode": "background"}, "hint": "Observe the requested effect."}})
+            emit(request, {"structuredContent": {"effect": "unverifiable", "route": "synthetic_events", "delivery": {"mode": "foreground"}, "hint": "Observe the requested effect."}})
     elif name == "environment":
         emit(request, {"structuredContent": dict(os.environ)})
     elif name == "die":

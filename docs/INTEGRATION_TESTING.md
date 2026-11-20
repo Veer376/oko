@@ -35,6 +35,14 @@ Tests do not share the signed application's build directory. The automated run d
 
 **Test-host permissions:** The running development app and the XCTest host may have different signing identities and microphone permissions. If the host is not already authorized, the opt-in microphone test **skips**, rather than requesting access. This is not evidence that the real app's permission is broken or working. A signed, interactive app test is still needed.
 
+## Foreground demo qualification (2026-11-20)
+
+The CUA branch intentionally defaults supported input to foreground while full slice 8 permission arbitration remains pending. `ComputerUseAPIAcceptanceTests.testForegroundDemoInDisposableTextEdit` owns a fresh rich-text document and temporary App grant. It uses the production JavaScriptCore/native operation route, observes TextEdit activation, checks selection collapse and exact inserted text independently through AX, checks prior-focus restoration and interrupts a sleeping cell before queued input. It requires existing macOS permissions; no model call, microphone, Finder or Notes access is involved. Close only its owned TextEdit instance on exit. A signature/permission skip or missing independent observation is not acceptance.
+
+After specific signed desktop authorization, supply `OKO_RUN_CUA_API_ACCEPTANCE=1`, `OKO_CUA_DEMO_ACCEPTANCE=1`, a new absolute `OKO_CUA_SCRIPT_RESULT` and an isolated `COMPANION_TEST_DERIVED_DATA`, then run `scripts/test-integration.sh native-cua-api`. Historic background gates below retain their original scope and do not prove this foreground behavior.
+
+Status: automated integration passed on 2026-11-20: 944 Swift tests executed, 929 passed, 15 opt-in/environment skips; all 122 Python contracts and four embedding tests passed. Log: `/private/tmp/oko-cua-foreground-demo-tests.log`. Signed desktop qualification was explicitly skipped by Aryaveer (prepare only); no native foreground effect or original Claude attachment outcome is claimed. The signed build passed, and an app-only candidate is prepared at `/private/tmp/oko-cua-foreground-demo-20261120/Oko.app`: strict app/helper signatures, the unchanged pinned-driver hash and the exact bundled API reference passed verification. Build log: `/private/tmp/oko-cua-foreground-demo-signed.log`; proof: `/private/tmp/oko-cua-foreground-demo-20261120/verification.json`. It was not launched or installed. The additional activation-observer reset in the opt-in test compiled with the signed build but was not executed.
+
 ## Slice 1 bundled computer-use driver
 
 Prepare the native build in the CUA worktree. The first command installs the pinned Rust toolchain inside `ComputerUse/tools`; the second checks out the pinned fork and builds it with its locked dependencies.

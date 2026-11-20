@@ -88,7 +88,7 @@ struct ResourcePermissionResource: Codable, Hashable, Sendable {
         return URL(fileURLWithPath: path).lastPathComponent.nonempty ?? path
     }
     var detail: String {
-        if kind == .application { return "Read and operate this app’s windows in the background · \(bundleID ?? "")" }
+        if kind == .application { return "Read and operate this app’s windows; actions may bring it to the foreground · \(bundleID ?? "")" }
         return kind == .network ? "Internet and local network services for internal commands" : "\(access.title) · \(path)"
     }
 

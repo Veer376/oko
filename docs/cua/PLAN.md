@@ -2,9 +2,17 @@
 
 Written 2026-11-17, after the harness work landed on `main`. Decisions are in [DECISIONS.md](DECISIONS.md), the `cua` contract in [API.md](API.md) and the permission in [PERMISSIONS.md](PERMISSIONS.md).
 
+## Temporary foreground demo policy — 2026-11-20
+
+Aryaveer explicitly authorized foreground-by-default control for use and demos while slice 8 is deferred. This is intentional on `codex/cua-native-runtime`: clicks, typing, keys and scrolling request the pinned driver's foreground route. `setValue` and `selectText` remain AX-only. Reads and closed-app launch retain their existing behavior. App grants, exact-window targeting, capture freshness, Stop and unknown-effect handling remain enforced. File/network permissions are separate.
+
+No per-action foreground approval or user-input/idle monitor is implemented by this exception. The driver attempts to restore the prior app after each action; interruption of an already-dispatched action can leave an uncertain effect or focus. This build is for attended demos, not unattended mixed user/agent input. The rollback switch is the single `ComputerUseInput.deliveryMode` owner; receipt admission follows that policy. Slice 8 must replace the temporary default with scoped foreground admission, user-input interruption handling and visible activity. The exception does not mark slice 8 complete.
+
+Qualification: signed task-owned TextEdit click/type, independent activation/selection/value checks, prior-focus restoration and Stop before queued input. `OKO_CUA_DEMO_ACCEPTANCE=1 scripts/test-integration.sh native-cua-api` selects only this check with the existing opt-in and a new result path. Signed native results are recorded in `docs/INTEGRATION_TESTING.md`; fixture results alone do not establish native effects. Current status: automated checks and signed packaging passed; native foreground testing was explicitly skipped (prepare only), so the installed app was not switched to this candidate.
+
 ## Goal
 
-The agent can look at and operate one app window at a time, in the background, through the one `cua_repl_js` tool. Oko carries the driver itself. Node, the Python bootstrap and `/Applications/CuaDriverLocal.app` are gone. Foreground comes after that works, then the browser.
+The agent can look at and operate one app window at a time through the one `cua_repl_js` tool. Delivery follows the temporary demo policy above until slice 8. Oko carries the driver itself. Node, the Python bootstrap and `/Applications/CuaDriverLocal.app` are gone. Scoped foreground consent comes in slice 8, then the browser.
 
 ## Where things stand
 
@@ -16,7 +24,7 @@ Updated 2026-11-19 on `codex/cua-native-runtime`.
 - **Slice 5 is implemented for both model runtimes.** `Agent/ComputerUseTools` owns schemas, the bundled API reference, aliases and model result envelopes. `ComputerUseBridge` owns one lazy native session per user turn. There is no production Node fallback.
 - **The harness registers the same native tools.** This implements the computer-use half of [harness step 6](../HARNESS_PLAN.md#6-ask-tool-and-computer-use-tools); its ask tool remains separate.
 - **Calls use the existing computer activity presentation**, with a bounded title. Stop, New chat and permission retirement fence native work and await cleanup. Each new turn starts with empty script state.
-- **Application grants appear in Settings.** The selected-apps list is not imported. Foreground policy and its timeline row are removed; delivery remains background only.
+- **Application grants appear in Settings.** The selected-apps list is not imported. The old foreground policy and timeline row were removed; the temporary demo default above now controls delivery.
 - **Slice 5 passes its automated, signed harness and spoken-request gates.** The live model edited disposable TextEdit content, Stop interrupted a confirmed sleeping cell, and a later turn recovered. Aryaveer then confirmed that a real spoken request focused the Codex composer and entered text. [Evidence](../INTEGRATION_TESTING.md#slice-5-model-tools).
 - **Legacy Node files remain for slice 6 qualification/removal.** Its bridge is test-only. The old installed driver path was unavailable at the rewrite baseline ([cleanup validation](../history/computer-use/reviews/CUA_CLEANUP_VALIDATION_2026-11-16.md)).
 
@@ -126,7 +134,7 @@ Measure first.
 
 ### 8. Foreground
 
-Design parked in [PERMISSIONS.md](PERMISSIONS.md#parked-foreground). Starts with a test that tells the user's own input apart from the driver's.
+The full permission-backed design remains parked in [PERMISSIONS.md](PERMISSIONS.md#parked-foreground). The temporary demo default is not this slice. Start with a test that tells the user's own input apart from the driver's.
 
 ### 9. Browser
 
@@ -134,7 +142,7 @@ The driver's browser tools behind the same `cua` contract first. A Chrome extens
 
 ## Rules while building
 
-- Background only until slice 8. The contract has no foreground option.
+- The temporary foreground demo policy above supersedes background-only delivery until slice 8. The model cannot override delivery mode.
 - Model code never reaches the driver; every call passes through Oko's checks.
 - An action whose effect is unknown is never retried.
 - No screenshots, accessibility text, evaluated code or clipboard content in logs.

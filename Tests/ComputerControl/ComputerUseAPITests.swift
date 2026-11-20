@@ -89,13 +89,19 @@ final class ComputerUseAPITests: XCTestCase {
             return results;
             """, f)
         XCTAssertEqual(result.actions.count, 10)
-        for action in result.actions {
+        for (index, action) in result.actions.enumerated() {
             XCTAssertEqual(action.effect, .confirmed); XCTAssertEqual(action.dispatch, .completed)
-            XCTAssertEqual(action.route, "accessibility"); XCTAssertEqual(action.deliveryMode, "background")
+            XCTAssertEqual(action.route, "accessibility"); XCTAssertEqual(action.deliveryMode, index < 8 ? "foreground" : "background")
             XCTAssertEqual(action.code, "fixture"); XCTAssertEqual(action.deliveredCount, 3)
         }
         XCTAssertEqual(try arguments(f, "hotkey").count, 2)
+        for tool in ["click", "double_click", "right_click", "type_text", "press_key", "hotkey", "scroll"] {
+            let sent = try arguments(f, tool)
+            XCTAssertFalse(sent.isEmpty)
+            XCTAssertTrue(sent.allSatisfy { $0["delivery_mode"] == .string("foreground") }, tool)
+        }
         XCTAssertEqual(try arguments(f, "set_value").first?["delivery_mode"], .null)
+        XCTAssertEqual(try arguments(f, "select_text").first?["delivery_mode"], .null)
         XCTAssertEqual(try arguments(f, "scroll").first?["amount"], .number(2))
         XCTAssertEqual(f.store.grants.count, 1)
     }
@@ -116,6 +122,17 @@ final class ComputerUseAPITests: XCTestCase {
         XCTAssertEqual(args[0]["count"], .number(2)); XCTAssertEqual(args[1]["button"], .string("right"))
         XCTAssertTrue(args.allSatisfy { $0["capture_id"] == .string("private-fixture-capture") })
         XCTAssertFalse(f.calls.contains("double_click")); XCTAssertFalse(f.calls.contains("right_click"))
+    }
+
+    func testUnexpectedDeliveryReceiptRetainsUncertainty() {
+        func receipt(_ mode: String) -> NativeDriverValue {
+            .object(["structuredContent": .object(["effect": .string("confirmed"), "route": .string("accessibility"),
+                "delivery": .object(["mode": .string(mode)])])])
+        }
+        XCTAssertEqual(ComputerUseReceipt.action(receipt("foreground"), tool: "click").dispatch, .completed)
+        XCTAssertEqual(ComputerUseReceipt.action(receipt("background"), tool: "click").dispatch, .unknown)
+        XCTAssertEqual(ComputerUseReceipt.action(receipt("background"), tool: "set_value").dispatch, .completed)
+        XCTAssertEqual(ComputerUseReceipt.action(receipt("foreground"), tool: "set_value").dispatch, .unknown)
     }
 
     func testUnsupportedPixelTargetsAndOptionsNeverDispatchInput() async throws {

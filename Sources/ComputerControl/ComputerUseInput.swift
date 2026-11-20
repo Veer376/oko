@@ -35,6 +35,12 @@ enum ComputerUseTarget {
 
 /// Validated action intent, independent of transport and permission ownership.
 struct ComputerUseInput {
+    // Temporary demo policy, explicitly authorized on 2026-11-20. Slice 8
+    // replaces this default with permission-backed foreground admission.
+    static func deliveryMode(for tool: String) -> String {
+        ["set_value", "select_text"].contains(tool) ? "background" : "foreground"
+    }
+
     let target: ComputerUseTarget
     var tool: String
     var arguments: [String: NativeDriverValue] = [:]

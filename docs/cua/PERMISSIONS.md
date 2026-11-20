@@ -1,6 +1,6 @@
 # Computer use: permissions
 
-Updated 2026-11-18. It extends the agreed requirements in [../product/PERMISSIONS.md](../product/PERMISSIONS.md), which already say application grants are owned by Oko, are per resource, and use the Not now / This chat / Always card. macOS privacy permissions (Accessibility, Screen Recording) are a separate prerequisite, granted to Oko.
+Updated 2026-11-20. It extends the agreed requirements in [../product/PERMISSIONS.md](../product/PERMISSIONS.md), which already say application grants are owned by Oko, are per resource, and use the Not now / This chat / Always card. macOS privacy permissions (Accessibility, Screen Recording) are a separate prerequisite, granted to Oko.
 
 ## The App permission
 
@@ -8,9 +8,9 @@ The only computer-use permission for now.
 
 | What the user allows | Asked when | Choices | Lasts |
 | --- | --- | --- | --- |
-| Oko may read and operate this app's windows in the background, where the user may not see it. | The first look or action in that app, including the invocation app. | Not now, This chat, Always. | This chat: that conversation until quit; a new chat starts without it. Always: until revoked in Settings. |
+| Oko may read and operate this app's windows; demo input can bring them to the foreground. | The first look or action in that app, including the invocation app. | Not now, This chat, Always. | This chat: that conversation until quit; a new chat starts without it. Always: until revoked in Settings. |
 
-Delivery is always background. When the driver can act only in the foreground it refuses, nothing happens on screen, and the refusal goes back to the model, which tries another background route or tells the user.
+For this explicitly authorized demo build, clicks, typing, keys and scrolling default to foreground delivery. The driver attempts to restore the prior app afterward. App grants still gate all access; there is no separate foreground card. `setValue` and `selectText` remain AX-only. The temporary policy and its attended-use limits are recorded in [PLAN.md](PLAN.md#temporary-foreground-demo-policy--2026-11-20).
 
 ## Rules
 
@@ -32,11 +32,11 @@ Slice 4 discovery exposes app names and window selectors without prompting, but 
 
 The invocation screenshot is context supplied with the user's request. It creates no application grant. The first scripted look still asks.
 
-Settings lists application grants and their scope with revoke. Application grants confer no command filesystem or network access. The legacy selected-apps list is not imported; first use asks again. Both model runtimes now use the native bridge and the same grant owner. Script reset preserves a turn's decline/revocation; New chat starts without the previous chat's grants. The signed Debug entry point uses a temporary store and presents the production permission card in its own fixture window.
+Existing application grants continue to apply under the user-authorized demo policy; new cards disclose possible foreground activation. Settings lists application grants and their scope with revoke. Application grants confer no command filesystem or network access. The legacy selected-apps list is not imported; first use asks again. Both model runtimes now use the native bridge and the same grant owner. Script reset preserves a turn's decline/revocation; New chat starts without the previous chat's grants. The signed Debug entry point uses a temporary store and presents the production permission card in its own fixture window.
 
 ## Parked: foreground
 
-Kept for when foreground returns (slice 8 of [PLAN.md](PLAN.md)). Nothing here is built.
+Kept for when foreground returns (slice 8 of [PLAN.md](PLAN.md)). The scoped consent/idle/interruption flow here is not built. The temporary foreground default does not implement it.
 
 - **Grant.** Oko may briefly bring an allowed app's window to the front to act, then restore what was in front. It never covers an app without the App permission. Choices: Once, This turn, This chat; never Always.
 - **Ending.** Stop, the end of the turn (for This turn), and the user's own mouse or keyboard input.

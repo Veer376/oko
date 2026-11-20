@@ -2,6 +2,10 @@
 
 Short log for the computer-use rewrite. One line per decision plus the reason. The build order is in [PLAN.md](PLAN.md), the API in [API.md](API.md) and the permission in [PERMISSIONS.md](PERMISSIONS.md).
 
+## Temporary override, 2026-11-20
+
+For attended use/demos, Aryaveer authorized foreground delivery by default before slice 8. The single policy owner is `ComputerUseInput.deliveryMode`; AX-only set-value and selection stay background. Keep App consent, exact targets, Stop and uncertainty intact. The earlier background-only decisions below describe the original rollout and are superseded for this build. Scoped foreground cards, idle/user-input arbitration and activity treatment remain slice 8. See [the current exception](PLAN.md#temporary-foreground-demo-policy--2026-11-20).
+
 ## Decided
 
 | Date | Decision | Why |
