@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Capsule Eyes Collection — Oko</title>
+  <link rel="icon" id="favicon" href="../../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="capsule.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../../">Oko / Design / Eyes</a>
+    <div class="study-nav__links">
+      <a href="../">Original Rig (0.43)</a>
+      <a href="./" aria-current="page">Capsule Rig (0.74)</a>
+      <a href="../../notch/">Notch &amp; Panel</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="intro">
+      <div class="intro__top">
+        <h1>Capsule Eyes</h1>
+        <span class="spec-pill">ratio 0.74 · gap 1.26×H · 3D sphere · 120 Hz springs</span>
+      </div>
+      <p class="lede">
+        The full Oko eye rig—3D spherical projection, 2nd-order spring physics, thick-curve spine morphing, asymmetric lids, and flowing notch-fixed signal light—recalibrated microscopically for the short capsule proportion with an intelligently tightened optical gap.
+      </p>
+    </header>
+
+    <!-- HERO STAGE -->
+    <section class="stage" aria-label="Live Capsule Eyes Stage">
+      <svg id="hero" class="eyes eyes--hero" viewBox="-175 -118 350 236" role="img" aria-label="Capsule eyes animated hero"></svg>
+      <p class="caption" id="caption" aria-live="polite">
+        <span class="caption__name" id="scene-name">Idle</span>
+        <span class="caption__note" id="scene-note">Whole 0.74 capsules on a 3D sphere. Uneven blinks, glances, your pointer, and subtle idle bits.</span>
+      </p>
+    </section>
+
+    <!-- PRODUCT SCALE SPECIMENS -->
+    <section class="compare" aria-label="Product scale specimens">
+      <figure class="specimen-card">
+        <div class="shoulders">
+          <div class="shoulder shoulder--x3" title="Notch shoulder 3×">
+            <svg id="notch-x3" class="eyes" viewBox="-122 -76 244 152" aria-hidden="true"></svg>
+          </div>
+          <div class="shoulder shoulder--x1" title="True notch shoulder 1×">
+            <svg id="notch-true" class="eyes" viewBox="-122 -76 244 152" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <figcaption>Notch · 3× and true size</figcaption>
+      </figure>
+
+      <figure class="specimen-card">
+        <div class="tab-mock">
+          <span class="tab-mock__icon">
+            <svg id="tab-eyes" class="eyes" viewBox="-116 -116 232 232" aria-hidden="true"></svg>
+          </span>
+          <span>Oko</span>
+          <span class="tab-mock__close">×</span>
+        </div>
+        <figcaption>Tab · 16 px</figcaption>
+      </figure>
+
+      <figure class="specimen-card">
+        <div class="app-icon">
+          <svg id="icon-eyes" class="eyes" viewBox="-126 -126 252 252" aria-hidden="true"></svg>
+        </div>
+        <figcaption>Icon · 64 px</figcaption>
+      </figure>
+
+      <figure class="specimen-card">
+        <div class="gap-compare" aria-label="Gap proportion comparison">
+          <div class="gap-row">
+            <span class="gap-label">Initial (1.69×H)</span>
+            <svg viewBox="0 0 64 20" width="64" height="20" aria-hidden="true">
+              <rect x="8.5" y="3.5" width="9.6" height="13" rx="4.8" fill="rgba(244,243,238,0.42)"/>
+              <rect x="45.9" y="3.5" width="9.6" height="13" rx="4.8" fill="rgba(244,243,238,0.42)"/>
+            </svg>
+          </div>
+          <div class="gap-row is-active">
+            <span class="gap-label">Tuned (1.26×H)</span>
+            <svg viewBox="0 0 64 20" width="64" height="20" aria-hidden="true">
+              <rect x="19" y="3.5" width="9.6" height="13" rx="4.8" fill="#F4F3EE"/>
+              <rect x="35.4" y="3.5" width="9.6" height="13" rx="4.8" fill="#F4F3EE"/>
+            </svg>
+          </div>
+        </div>
+        <figcaption>Optical gap tuning</figcaption>
+      </figure>
+    </section>
+
+    <!-- INTERACTIVE STATE & ACT BOARD -->
+    <section class="board" aria-label="States and acts">
+      <div class="board__bar">
+        <button type="button" class="pill pill--solid" id="story" aria-pressed="false">Play a whole turn</button>
+        <button type="button" class="pill" id="slow" aria-pressed="false" title="Quarter speed (S)">Slow motion (S)</button>
+        <button type="button" class="pill" id="sphere-guide" aria-pressed="false" title="Show 3D sphere projection guide">Sphere guide</button>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <button type="button" class="pill" id="signal-none" aria-pressed="true">Signal: Auto</button>
+        <button type="button" class="pill" id="signal-amber" aria-pressed="false">Amber light</button>
+        <button type="button" class="pill" id="signal-red" aria-pressed="false">Red light</button>
+      </div>
+      <div class="board__groups" id="groups"></div>
+    </section>
+
+    <!-- EVERY STATE AT ONCE WALL -->
+    <section class="study-section" aria-labelledby="wall-title">
+      <div class="section-head">
+        <div>
+          <h2 id="wall-title">Every state at once</h2>
+          <p class="section-sub">All 28 states, tool gestures, and one-shot acts running on the full 120 Hz spherical rig. Click any specimen to inspect on the hero stage.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Wall size">
+          <button type="button" data-wall="1" aria-pressed="true">True size</button>
+          <button type="button" data-wall="3" aria-pressed="false">3×</button>
+        </div>
+      </div>
+      <div class="wall" id="wall" data-size="1"></div>
+    </section>
+
+    <!-- STILL EXPRESSION SHEET -->
+    <section class="study-section" aria-labelledby="shapes-title">
+      <div class="section-head">
+        <div>
+          <h2 id="shapes-title">Expressions</h2>
+          <p class="section-sub">All 12 calibrated capsule silhouettes drawn through the true curve &amp; lid engine at 3× and true notch size.</p>
+        </div>
+      </div>
+      <div class="sheet" id="sheet"></div>
+    </section>
+  </main>
+
+  <script src="capsule-engine.js"></script>
+</body>
+</html>
