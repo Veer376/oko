@@ -18,6 +18,8 @@ This module connects Oko's conversation UI to two agent runtimes. Both implement
 
 In the harness, `HarnessTurnInput` freezes captured screens as JPEG quality 80 at a maximum 1280-pixel long side; ordinary image attachments keep their original PNG bytes. `HarnessHistory` stores full messages plus capture provenance and replaces only earlier turns' captured images with `[Earlier screenshot removed]` in outgoing requests. All captures from the newest turn remain through tool calls. Diagnostics report the dimensions actually sent.
 
+At shortcut press, `OkoAgentRuntime.prepare` asks `ModelClient` to prepare the connection. `ModelSocket` owns authorization, opening and health checks; close cancels/fences pending preparation. It opens or pings only, without a model request or screenshot upload. The real turn retains the existing HTTP fallback.
+
 Both runtimes allow reading the user skill directory, `~/.agents/skills`, by default. Reading a skill needs no resource approval; writes and access to other locations still follow the normal resource policy. Skill instructions do not grant additional access.
 
 `oko` fences stay out of answer text and speech. Runtime adapters publish block events, and the coordinator gates their source, turn, completion, and Stop state. [AgentBlocks](../AgentBlocks/) parses and routes them. [HostActions](../HostActions/) inserts text into the captured field and opens items with the default or chosen app.

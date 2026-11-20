@@ -36,12 +36,97 @@ final class ModelSocketTests: XCTestCase {
     func testPrepareOpensTheSocketBeforeTheRequest() async throws {
         let sockets = FakeSockets([[Self.turn]])
         let client = Self.client(sockets)
-        client.prepareConnection()
+        await client.prepareConnection()
         try await Self.until { sockets.requests.count == 1 }
         let result = try await Self.collect(client)
         XCTAssertEqual(result.events, Self.answer)
         XCTAssertEqual(sockets.requests.count, 1)
         XCTAssertEqual(result.connections.map(\.transport), [.socket])
+    }
+
+    func testPreparationSendsNoModelRequestAndRepeatedPressesReuseTheReadySocket() async throws {
+        let sockets = FakeSockets([[Self.turn]])
+        let client = Self.client(sockets)
+        await client.prepareConnection()
+        try await Self.until { sockets.requests.count == 1 }
+        // A second press checks the connection with a ping, without a response.create.
+        for _ in 0..<200 {
+            await client.prepareConnection()
+            if (sockets.opened.first?.pings ?? 0) > 0 { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertGreaterThan(sockets.opened.first?.pings ?? 0, 0)
+        XCTAssertTrue(sockets.opened.first?.sent.isEmpty == true)
+        XCTAssertEqual(sockets.requests.count, 1)
+        let result = try await Self.collect(client)
+        XCTAssertEqual(result.events, Self.answer)
+        XCTAssertEqual(result.connections, [.init(transport: .socket, reused: true)])
+        XCTAssertEqual(sockets.opened.first?.sent.count, 1)
+        await client.closeConnection()
+    }
+
+    func testClosingWhilePreparationAuthorizesCannotReopenTheSocket() async throws {
+        let sockets = FakeSockets([[Self.turn]])
+        let authorization = HeldPreparationAuthorization()
+        let client = ModelClient(authorizer: authorization, socket: ModelSocket(connector: sockets.connector))
+        await client.prepareConnection()
+        for _ in 0..<200 {
+            if await authorization.waiting { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let waiting = await authorization.waiting
+        XCTAssertTrue(waiting)
+        await client.prepareConnection(); await client.prepareConnection()
+        try await Task.sleep(for: .milliseconds(10))
+        let calls = await authorization.calls
+        XCTAssertEqual(calls, 1, "Repeated presses coalesce preparation while authorization is pending")
+        await client.closeConnection()
+        await authorization.release()
+        // Allow the deliberately cancellation-insensitive authorizer to return after close.
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertTrue(sockets.requests.isEmpty, "Late authentication must not resurrect a retired connection")
+        await client.closeConnection()
+    }
+
+    func testPreparationOpeningFailureStillAllowsTheRealRequestOverHTTP() async throws {
+        let sockets = FakeSockets([], failing: true)
+        let client = Self.client(sockets, http: [nil, Self.httpAnswer])
+        await client.prepareConnection()
+        try await Self.until { sockets.requests.count == 1 }
+        let result = try await Self.collect(client)
+        XCTAssertEqual(result.events, Self.httpEvents)
+        XCTAssertEqual(result.connections.map(\.transport), [.http])
+        XCTAssertTrue([ModelConnection.Fallback.openFailed, .coolingDown].contains(result.connections.first?.fallback ?? .busy))
+        XCTAssertEqual(sockets.requests.count, 1)
+        await client.closeConnection()
+    }
+
+    func testClosingDuringHandshakeClosesLateConnectionAndNextPressCanPrepare() async throws {
+        let sockets = FakeSockets([[Self.turn], [Self.turn]])
+        let gate = PreparationHandshakeGate()
+        let connector = sockets.connector
+        let socket = ModelSocket(connector: { request in
+            let connection = try await connector(request)
+            await gate.wait()
+            return connection
+        })
+        let client = ModelClient(authorizer: Credentials(endpoints: [], tokens: ["fixture"]), socket: socket)
+        await client.prepareConnection()
+        for _ in 0..<200 {
+            if await gate.waiting { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let waiting = await gate.waiting; XCTAssertTrue(waiting)
+        await client.closeConnection()
+        await gate.release()
+        try await Self.until { sockets.opened.first?.closed == true }
+        XCTAssertTrue(sockets.opened.first?.sent.isEmpty == true)
+        await client.prepareConnection()
+        try await Self.until { sockets.requests.count == 2 }
+        let result = try await Self.collect(client)
+        XCTAssertEqual(result.events, Self.answer)
+        XCTAssertEqual(result.connections.map(\.transport), [.socket])
+        await client.closeConnection()
     }
 
     func testSocketThatCannotOpenFallsBackToHTTPAndRestsBeforeRetrying() async throws {
@@ -99,7 +184,7 @@ final class ModelSocketTests: XCTestCase {
         let client = Self.client(sockets)
         _ = try await Self.collect(client)
         sockets.opened.first?.breakPings()
-        client.prepareConnection() // The talk key goes down.
+        await client.prepareConnection() // The talk key goes down.
         try await Self.until { sockets.requests.count == 2 }
         let next = try await Self.collect(client)
         XCTAssertEqual(next.events, Self.answer)
@@ -176,6 +261,7 @@ final class ModelSocketTests: XCTestCase {
             }
         }
         await fulfillment(of: [received], timeout: 2)
+        await client.prepareConnection() // A shortcut during streaming must not send a model warm-up.
         let second = try await Self.collect(client)
         XCTAssertEqual(second.events, Self.httpEvents)
         XCTAssertEqual(second.connections, [.init(transport: .http, fallback: .busy)])
@@ -249,6 +335,34 @@ private actor Credentials: ModelAuthorizing {
         let endpoint = (endpoints.isEmpty ? nil : endpoints.removeFirst()) ?? URL(string: "https://model.invalid/unregistered")!
         let token = tokens.count > 1 ? tokens.removeFirst() : tokens[0]
         return .init(endpoint: endpoint, headers: ["Authorization": "Bearer " + token])
+    }
+}
+
+/// Ignores cancellation intentionally, to reproduce a late authorization callback.
+private actor HeldPreparationAuthorization: ModelAuthorizing {
+    private var continuation: CheckedContinuation<ModelAuthorization, Never>?
+    private(set) var calls = 0
+    var waiting: Bool { continuation != nil }
+    func authorization() async -> ModelAuthorization {
+        calls += 1
+        return await withCheckedContinuation { continuation = $0 }
+    }
+    func release() {
+        continuation?.resume(returning: .init(endpoint: URL(string: "https://model.invalid/responses")!, headers: [:]))
+        continuation = nil
+    }
+}
+
+private actor PreparationHandshakeGate {
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var released = false
+    var waiting: Bool { continuation != nil }
+    func wait() async {
+        guard !released else { return }
+        await withCheckedContinuation { continuation = $0 }
+    }
+    func release() {
+        released = true; continuation?.resume(); continuation = nil
     }
 }
 

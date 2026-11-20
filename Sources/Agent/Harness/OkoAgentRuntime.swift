@@ -70,7 +70,8 @@ final class OkoAgentRuntime: CodexRunning {
         }
         guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
         // Preparation runs as the talk key goes down or the panel opens; the model connection opens alongside.
-        client.prepareConnection()
+        await client.prepareConnection()
+        try Task.checkCancellation()
         return conversation.threadID
     }
 

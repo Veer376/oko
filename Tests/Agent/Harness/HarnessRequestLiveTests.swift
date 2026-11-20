@@ -1,10 +1,58 @@
 import Foundation
+import Synchronization
 import XCTest
 @testable import Oko
 
 /// Small opt-in route/contract checks. No comparative benchmark or real desktop actions.
 @MainActor
 final class HarnessRequestLiveTests: XCTestCase {
+    func testLiveConnectionPreparation() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else { throw XCTSkip("Opt-in request acceptance.") }
+        let output = URL(fileURLWithPath: try XCTUnwrap(env["OKO_REQUEST_ACCEPTANCE_OUTPUT"]))
+        let authorization = ChatGPTAuthorization()
+        let probe = PreparationSocketProbe()
+        let store = DiagnosticStore(directory: output.appendingPathComponent("ConnectionDiagnostics"))
+        do {
+            let model = try await authorization.modelSelection()
+            let client = ModelClient(authorizer: authorization, socket: ModelSocket(connector: probe.connector))
+            var settings = CodexRuntimeSettings.standard; settings.scratch = output.appendingPathComponent("Scratch")
+            let runtime = OkoAgentRuntime(client: client, model: model.slug, effort: model.effort ?? "low",
+                commands: .init(settings: settings), diagnostics: store, configuration: { _, _ in model })
+            do {
+                let conversation = CodexConversation(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+                _ = try await runtime.prepare(conversation: conversation)
+                for _ in 0..<200 where probe.opens == 0 { try await Task.sleep(for: .milliseconds(50)) }
+                XCTAssertEqual(probe.opens, 1, "The route must accept a connection-only handshake")
+                XCTAssertEqual(probe.sends, 0, "Opening a connection must send no model request")
+                _ = try await runtime.prepare(conversation: conversation)
+                for _ in 0..<100 where probe.pings == 0 { try await Task.sleep(for: .milliseconds(20)) }
+                XCTAssertGreaterThan(probe.pings, 0, "An existing connection must answer a health check")
+                XCTAssertEqual(probe.sends, 0)
+                let answer = try await runtime.run(prompt: "Reply with exactly OK. Do not use tools.", threadID: nil,
+                    scene: nil, workspace: settings.scratch, onDelta: { _ in }, onWorking: {})
+                XCTAssertTrue(answer.text.contains("OK"))
+                XCTAssertEqual(probe.opens, 1); XCTAssertEqual(probe.sends, 1)
+                XCTAssertFalse(probe.fields.contains("prompt_cache_options")); XCTAssertFalse(probe.fields.contains("previous_response_id"))
+                await runtime.shutdown(); await store.flush()
+            } catch { await runtime.shutdown(); throw error }
+            let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+            let rows = try FileManager.default.contentsOfDirectory(at: store.directory, includingPropertiesForKeys: nil)
+                .filter { $0.pathExtension == "jsonl" }
+                .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+            let call = try XCTUnwrap(rows.compactMap(\.details.modelCall).first)
+            XCTAssertEqual(call.connection?.transport, .socket); XCTAssertEqual(call.connection?.reused, true)
+            let report: JSONValue = .object(["connections": .integer(probe.opens), "healthPings": .integer(probe.pings),
+                "modelRequests": .integer(probe.sends), "reused": .bool(call.connection?.reused == true),
+                "fields": .array(probe.fields.sorted().map(JSONValue.string))])
+            try JSONEncoder().encode(report).write(to: output.appendingPathComponent("connection.json"), options: .atomic)
+            await authorization.shutdown()
+        } catch {
+            await authorization.shutdown()
+            XCTFail("Live connection preparation failed. See the bounded acceptance diagnostics.")
+        }
+    }
+
     func testLiveDenseScreens() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else { throw XCTSkip("Opt-in request acceptance.") }
@@ -152,5 +200,42 @@ final class HarnessRequestLiveTests: XCTestCase {
             // No raw server error or credential material reaches test output.
             XCTFail("Live request acceptance failed. Check the bounded diagnostics in the acceptance output.")
         }
+    }
+}
+
+/// Observe transport calls without recording credentials, prompt contents or images.
+private final class PreparationSocketProbe: Sendable {
+    private struct State { var opens = 0; var pings = 0; var sends = 0; var fields: Set<String> = [] }
+    private let state = Mutex(State())
+    var opens: Int { state.withLock { $0.opens } }
+    var pings: Int { state.withLock { $0.pings } }
+    var sends: Int { state.withLock { $0.sends } }
+    var fields: Set<String> { state.withLock { $0.fields } }
+    var connector: ModelSocketConnector {
+        let connect = URLSessionModelSocket.connector()
+        return { [self] request in
+            let connection = try await connect(request)
+            state.withLock { $0.opens += 1 }
+            return Connection(base: connection, probe: self)
+        }
+    }
+    private final class Connection: ModelSocketConnection {
+        let base: any ModelSocketConnection
+        let probe: PreparationSocketProbe
+        init(base: any ModelSocketConnection, probe: PreparationSocketProbe) { self.base = base; self.probe = probe }
+        func send(_ data: Data) async throws {
+            let value = try JSONDecoder().decode(JSONValue.self, from: data)
+            probe.state.withLock {
+                $0.sends += 1
+                if case .object(let fields) = value { $0.fields.formUnion(fields.keys) }
+            }
+            try await base.send(data)
+        }
+        func receive() async throws -> Data { try await base.receive() }
+        func ping() async throws {
+            try await base.ping()
+            probe.state.withLock { $0.pings += 1 }
+        }
+        func close() { base.close() }
     }
 }

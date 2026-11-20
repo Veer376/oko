@@ -64,6 +64,8 @@ actor ModelSocket {
     private let clock = ContinuousClock()
     private var open: Open?
     private var opening: Opening?
+    /// The socket owns authorization work too, so close() fences late completions.
+    private var preparation: (id: UUID, task: Task<Void, Never>)?
     private var busy = false
     private var retryAt: ContinuousClock.Instant?
     /// Set only while a request is in flight; messages between requests are discarded.
@@ -76,6 +78,7 @@ actor ModelSocket {
     }
 
     deinit {
+        preparation?.task.cancel()
         opening?.task.cancel()
         open?.check?.cancel()
         open?.reader.cancel()
@@ -85,7 +88,32 @@ actor ModelSocket {
 
     /// Opens the socket ahead of a request. An open socket is kept for another idle period
     /// and checked, because sockets can die quietly; a dead one is reopened while the person speaks.
-    func prepare(_ authorization: ModelAuthorization) {
+    func prepare(using authorizer: any ModelAuthorizing) {
+        guard !busy, !coolingDown, preparation == nil else { return }
+        let id = UUID()
+        let task = Task { [weak self] in
+            let authorization = try? await authorizer.authorization()
+            guard !Task.isCancelled else { return }
+            await self?.finishPreparation(id, authorization: authorization)
+        }
+        preparation = (id, task)
+    }
+
+    private func finishPreparation(_ id: UUID, authorization: ModelAuthorization?) {
+        guard preparation?.id == id else { return }
+        preparation = nil
+        guard !busy else { return }
+        // Signed out or unavailable: release a socket opened with the old credentials.
+        guard let authorization else { close(); return }
+        prepare(authorization)
+    }
+
+    private func cancelPreparation() {
+        preparation?.task.cancel()
+        preparation = nil
+    }
+
+    private func prepare(_ authorization: ModelAuthorization) {
         guard !busy, !coolingDown else { return }
         if let current = open, usable(current, for: authorization) {
             open?.lastUsed = clock.now
@@ -96,6 +124,7 @@ actor ModelSocket {
     }
 
     func close() {
+        cancelPreparation()
         opening?.task.cancel()
         opening = nil
         drop()
@@ -109,6 +138,8 @@ actor ModelSocket {
         guard !busy else { return .unavailable(.busy) }
         guard !coolingDown else { return .unavailable(.coolingDown) }
         guard let message = Self.createEvent(from: body) else { return .unavailable(.invalidRequest) }
+        // The real request has its own authorization. A late speculative result cannot affect it.
+        cancelPreparation()
         busy = true
         defer { busy = false }
         let waitStarted = clock.now

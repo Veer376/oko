@@ -73,14 +73,7 @@ struct ModelClient: Sendable {
 
     /// Opens the persistent connection ahead of a request, so its sign-in check overlaps
     /// speech or typing. Does nothing without a socket.
-    func prepareConnection() {
-        guard let socket else { return }
-        Task { [authorizer] in
-            // Signed out or unavailable: release a socket opened with the old credentials.
-            guard let authorization = try? await authorizer.authorization() else { await socket.close(); return }
-            await socket.prepare(authorization)
-        }
-    }
+    func prepareConnection() async { await socket?.prepare(using: authorizer) }
 
     func closeConnection() async { await socket?.close() }
 
