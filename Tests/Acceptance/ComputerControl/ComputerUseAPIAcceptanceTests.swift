@@ -17,13 +17,17 @@ final class ComputerUseAPIAcceptanceTests: XCTestCase {
         let output = URL(fileURLWithPath: try XCTUnwrap(env["OKO_CUA_SCRIPT_RESULT"]))
         let root = output.deletingLastPathComponent().appendingPathComponent("Foreground demo \(UUID())")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let document = root.appendingPathComponent("Oko foreground fixture.rtf")
+        let document = root.appendingPathComponent("Oko-FG-\(UUID().uuidString.prefix(8)).rtf")
         let initial = "Disposable foreground fixture"
+        let replacement = "Oko foreground replacement"
+        let replacementJSON = String(decoding: try JSONEncoder().encode(replacement), as: UTF8.self)
+        let expected = "Oko foreground replacement / Oko foreground verified"
         let rich = NSAttributedString(string: initial, attributes: [.font: NSFont.systemFont(ofSize: 14)])
         try rich.data(from: NSRange(location: 0, length: rich.length),
             documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf]).write(to: document)
         let options = NSWorkspace.OpenConfiguration()
         options.activates = false; options.addsToRecentItems = false; options.createsNewApplicationInstance = true
+        options.arguments = ["-ApplePersistenceIgnoreState", "YES"]
         let editor = try await NSWorkspace.shared.open([document], withApplicationAt:
             XCTUnwrap(NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TextEdit")), configuration: options)
         let originalFront = NSWorkspace.shared.frontmostApplication
@@ -41,46 +45,117 @@ final class ComputerUseAPIAcceptanceTests: XCTestCase {
             if !editor.isTerminated { editor.forceTerminate() }
             if let originalFront, !originalFront.isTerminated { originalFront.activate() }
         }
-        let target = try await waitForWindow(editor.processIdentifier, title: document.lastPathComponent)
-        let (_, body) = try await waitForEditor(target.processID, document: document)
-        let live = try ComputerUseScriptDebug.session(access: consent.access) { .success(target) }
+        let target: SceneTarget
+        do { target = try await waitForDocumentWindow(editor.processIdentifier, document: document) }
+        catch {
+            let app = AXUIElementCreateApplication(editor.processIdentifier)
+            let windows = attribute(app,kAXWindowsAttribute) as? [AXUIElement] ?? []
+            let rows = windows.map { window -> ScriptValue in
+                .object(["title": .string(attribute(window,kAXTitleAttribute) as? String ?? ""),
+                         "document": .string(attribute(window,kAXDocumentAttribute) as? String ?? "")])
+            }
+            try ComputerUseScriptDebug.write(.init(value: .object(["stage": .string("setup"), "pid": .number(Double(editor.processIdentifier)),
+                "expectedDocument": .string(document.path), "windows": .array(rows)]), failure: .init(.unavailable)), to: output)
+            throw error
+        }
+        _ = try await waitForEditor(target.processID, document: document)
+        // TextEdit may restore windows from earlier force-terminated fixture
+        // instances. Never choose among identically titled documents.
+        let ownedWindow = try XCTUnwrap(axWindow(target.processID, document: document))
+        XCTAssertEqual(attribute(ownedWindow, kAXTitleAttribute) as? String, target.title)
+        func diskText() -> String? {
+            guard let bytes = try? Data(contentsOf: document) else { return nil }
+            return try? NSAttributedString(data: bytes, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil).string
+        }
+        func saved(_ expected: String) async throws -> Bool {
+            for _ in 0..<60 {
+                if diskText() == expected { return true }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            return false
+        }
+        var calls: [ScriptOperation] = []
+        let driver = NativeDriverClient(configuration: try .bundled())
+        let operations = ComputerUseOperations(driver: driver, access: consent.access, select: { .success(target) },
+            record: { calls.append($0.name) })
+        let live = ComputerUseScriptSession(configuration: try .bundled(), operations: operations)
         var result = ScriptCellResult()
+        var checks: [String: ScriptValue] = [:]
         var stage = "consent"
+        func run(_ name: String, _ code: String) async throws {
+            stage = name
+            let cell = await live.evaluate(code)
+            result.actions += cell.actions; result.outputs += cell.outputs
+            guard cell.failure == nil, !cell.actions.isEmpty,
+                  cell.actions.allSatisfy({ $0.dispatch == .completed && $0.deliveryMode == "foreground" }) else {
+                throw ComputerUseProcessFailure.unavailable
+            }
+        }
         do {
-            let first = Task { await live.evaluate("state.h = await cua.getApp({pid:\(target.processID),windowId:\(target.windowID)}); return await state.h.getAXState();") }
+            let first = Task { await live.evaluate("state.h = await cua.getApp({pid:\(target.processID),windowId:\(target.windowID)}); show(await state.h.screenshot()); return await state.h.getAXState();") }
             try await consent.allowFixtureApp("com.apple.TextEdit")
-            guard await first.value.failure == nil else { throw ComputerUseProcessFailure.unavailable }
-            let inputFront = NSWorkspace.shared.frontmostApplication?.processIdentifier
-            guard inputFront != target.processID else { throw ComputerUseProcessFailure.unavailable }
-            stage = "select fixture"
-            let selected = await live.evaluate("return await state.h.selectText({role:'AXTextArea'}, '\(initial)');")
-            guard selected.failure == nil, attribute(body, kAXSelectedTextAttribute) as? String == initial else {
-                throw ComputerUseProcessFailure.unavailable
-            }
-            stage = "foreground click"
-            observed.activated = false
-            let clicked = await live.evaluate("const image = await state.h.screenshot(); return await state.h.click([image.width / 2, image.height / 2]);")
-            result.actions += clicked.actions
-            guard clicked.failure == nil, clicked.actions.last?.dispatch == .completed,
-                  clicked.actions.last?.deliveryMode == "foreground",
-                  attribute(body, kAXSelectedTextAttribute) as? String != initial else {
-                throw ComputerUseProcessFailure.unavailable
-            }
-            stage = "foreground type"
-            let expected = "Oko foreground verified"
-            let typed = await live.evaluate("await state.h.setValue({role:'AXTextArea'}, ''); return await state.h.typeText('\(expected)', {role:'AXTextArea'});")
-            result.actions += typed.actions
-            guard typed.failure == nil, typed.actions.last?.dispatch == .completed,
-                  typed.actions.last?.deliveryMode == "foreground", attribute(body, kAXValueAttribute) as? String == expected else {
-                throw ComputerUseProcessFailure.unavailable
-            }
+            let firstResult = await first.value
+            result.outputs += firstResult.outputs
+            guard firstResult.failure == nil else { throw ComputerUseProcessFailure.unavailable }
+            let inputFront = try XCTUnwrap(NSWorkspace.shared.frontmostApplication?.processIdentifier)
+            checks["targetStartedInBackground"] = .bool(inputFront != target.processID)
+            guard inputFront != target.processID, diskText() == initial else { throw ComputerUseProcessFailure.unavailable }
+
+            // Persisted RTF is independent of the driver. Exact replacement
+            // proves Cmd+A and real typing in this uniquely owned document.
+            try await run("foreground selection and typing", """
+                await state.h.pressKey('cmd+a', {role:'AXTextArea'});
+                await state.h.typeText(\(replacementJSON), {role:'AXTextArea'});
+                return await state.h.pressKey('cmd+s', {role:'AXTextArea'});
+                """)
+            checks["hotkeyAndTypingObserved"] = .bool(try await saved(replacement))
+            checks["savedAfterReplacement"] = diskText().map(ScriptValue.string) ?? .null
+            guard checks["hotkeyAndTypingObserved"] == .bool(true) else { throw ComputerUseProcessFailure.unavailable }
+            checks["keyboardForegroundActivated"] = .bool(observed.activated)
+            checks["keyboardPriorFrontRestored"] = .bool(NSWorkspace.shared.frontmostApplication?.processIdentifier == inputFront)
+            var pixelFailure: String?
+            do {
+                try await run("select before click", "return await state.h.pressKey('cmd+a', {role:'AXTextArea'});")
+
+                // Use AX window-local geometry: Stage Manager's composited CG frame
+                // can differ from the editor's canonical screen position.
+                let window = try XCTUnwrap(axWindow(target.processID, document: document))
+                let body = try XCTUnwrap(find(window, role: kAXTextAreaRole))
+                func rect(_ element: AXUIElement) throws -> CGRect {
+                    let position = try XCTUnwrap(attribute(element, kAXPositionAttribute))
+                    let size = try XCTUnwrap(attribute(element, kAXSizeAttribute))
+                    guard CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID() else { throw ComputerUseProcessFailure.unavailable }
+                    var point = CGPoint.zero, dimensions = CGSize.zero
+                    guard AXValueGetValue(position as! AXValue, .cgPoint, &point),
+                          AXValueGetValue(size as! AXValue, .cgSize, &dimensions) else { throw ComputerUseProcessFailure.unavailable }
+                    return CGRect(origin: point, size: dimensions)
+                }
+                let frame = try rect(window), visible = try rect(body).intersection(frame)
+                guard !visible.isNull, !visible.isEmpty else { throw ComputerUseProcessFailure.unavailable }
+                let x = (visible.midX - frame.minX) / frame.width
+                let y = (visible.minY + min(14, visible.height / 2) - frame.minY) / frame.height
+                guard (0..<1).contains(x), (0..<1).contains(y) else { throw ComputerUseProcessFailure.unavailable }
+                observed.activated = false
+                try await run("foreground pixel click", "const image = await state.h.screenshot(); return await state.h.click([image.width * \(x), image.height * \(y)]);")
+                try await run("type after click and save", """
+                    await state.h.typeText(' / Oko foreground verified', {role:'AXTextArea'});
+                    return await state.h.pressKey('cmd+s', {role:'AXTextArea'});
+                    """)
+                // Clicking beyond the first line must collapse the selection at its
+                // end. If it did not, this suffix would replace the whole fixture.
+                checks["clickAndTypingObserved"] = .bool(try await saved(expected))
+                checks["savedAfterClick"] = diskText().map(ScriptValue.string) ?? .null
+                guard checks["clickAndTypingObserved"] == .bool(true) else { throw ComputerUseProcessFailure.unavailable }
+            } catch { pixelFailure = stage }
+            stage = "focus restoration"
             for _ in 0..<100 {
-                if observed.activated { break }
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier == inputFront { break }
                 try await Task.sleep(for: .milliseconds(20))
             }
-            guard observed.activated, NSWorkspace.shared.frontmostApplication?.processIdentifier == inputFront else {
-                throw ComputerUseProcessFailure.unavailable
-            }
+            checks["foregroundActivated"] = .bool(observed.activated)
+            checks["priorFrontRestored"] = .bool(NSWorkspace.shared.frontmostApplication?.processIdentifier == inputFront)
+            guard checks["keyboardForegroundActivated"] == .bool(true), checks["priorFrontRestored"] == .bool(true) else { throw ComputerUseProcessFailure.unavailable }
+            let textBeforeStop = try XCTUnwrap(diskText())
             stage = "Stop"
             let waiting = Task { await live.evaluate("await cua.sleep(60000); await state.h.typeText('LATE INPUT');") }
             for _ in 0..<100 {
@@ -88,18 +163,26 @@ final class ComputerUseAPIAcceptanceTests: XCTestCase {
                 try await Task.sleep(for: .milliseconds(20))
             }
             guard live.isSleeping else { throw ComputerUseProcessFailure.unavailable }
+            let callsBeforeStop = calls.filter(\.mayMutate).count
             live.stop()
             let stopped = await waiting.value
-            guard stopped.failure?.reason == .stopped, attribute(body, kAXValueAttribute) as? String == expected else {
+            checks["stopReason"] = .string(stopped.failure?.reason.rawValue ?? "none")
+            checks["noNativeCallAfterStop"] = .bool(calls.filter(\.mayMutate).count == callsBeforeStop && stopped.actions.isEmpty)
+            checks["savedTextUnchangedAfterStop"] = .bool(diskText() == textBeforeStop)
+            guard stopped.failure?.reason == .stopped, checks["noNativeCallAfterStop"] == .bool(true), diskText() == textBeforeStop else {
                 throw ComputerUseProcessFailure.unavailable
             }
             try await live.shutdown()
             guard live.helperProcessIdentifier == nil else { throw ComputerUseProcessFailure.cleanupUnconfirmed }
-            result.value = .object(["foregroundActivated": .bool(true), "clickSelectionObserved": .bool(true),
-                "typedTextObserved": .bool(true), "priorFrontRestored": .bool(true), "stopVerified": .bool(true)])
+            checks["stopVerified"] = .bool(true); checks["helperExited"] = .bool(true)
+            if let pixelFailure {
+                stage = pixelFailure
+                throw ComputerUseProcessFailure.unavailable
+            }
+            result.value = .object(checks)
         } catch {
             try? await live.shutdown()
-            result.value = .object(["stage": .string(stage), "foregroundActivated": .bool(observed.activated)])
+            result.value = .object(["stage": .string(stage), "foregroundActivated": .bool(observed.activated), "checks": .object(checks)])
             result.failure = .init(.unavailable, message: "Foreground fixture failed at \(stage)")
             XCTFail("Foreground fixture failed at \(stage): \(type(of: error))")
         }
@@ -265,6 +348,22 @@ final class ComputerUseAPIAcceptanceTests: XCTestCase {
             let rows = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]] ?? []
             for row in rows where row[kCGWindowOwnerPID as String] as? Int32 == pid {
                 if let id = row[kCGWindowNumber as String] as? UInt32, let target = native.window(pid,id), target.title.contains(title) { return target }
+            }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        throw ComputerUseProcessFailure.timedOut
+    }
+    private func waitForDocumentWindow(_ pid: Int32, document: URL) async throws -> SceneTarget {
+        typealias WindowID = @convention(c) (AXUIElement, UnsafeMutablePointer<CGWindowID>) -> AXError
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "_AXUIElementGetWindow") else {
+            throw ComputerUseProcessFailure.unavailable
+        }
+        let getWindowID = unsafeBitCast(symbol, to: WindowID.self)
+        let native = ComputerUseNativeEnvironment()
+        for _ in 0..<100 {
+            if let window = axWindow(pid, document: document) {
+                var id: CGWindowID = 0
+                if getWindowID(window, &id) == .success, let target = native.window(pid, id) { return target }
             }
             try await Task.sleep(for: .milliseconds(50))
         }

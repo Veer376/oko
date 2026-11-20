@@ -6,7 +6,7 @@ Merged both new local main commits through `f9bba11` (clipboard host actions and
 
 Automated integration passed: 949 Swift tests executed (934 passed, 15 opt-in/environment skips), zero failures; all 122 Python contracts and four embedding tests passed. Log: `/private/tmp/oko-cua-clipboard-foreground-tests.log`.
 
-Signed foreground qualification exposed input that activated TextEdit without changing its selection. The installed app has been preserved while that driver issue is investigated; this merge does not establish a foreground desktop pass. Evidence is retained under `/private/tmp/oko-cua-clipboard-foreground-20261120/`.
+Signed foreground qualification remains failed. Corrected fixture identity proved keyboard replacement/save, activation, focus restoration and Stop with the original driver pin, but the Stage Manager pixel click refused before dispatch with `capture_frame_mismatch`. Earlier repeated-title fixture readings were not reliable evidence of selection effects. Experimental driver changes were kept separate and the original pin retained. Installed Oko was preserved. Final evidence: `/private/tmp/oko-cua-clipboard-foreground-20261120/final-baseline/result.json`; see [foreground qualification](../INTEGRATION_TESTING.md#foreground-demo-qualification-2026-11-20) for the diagnosis and pending driver work.
 
 ## Previous main sync — 2026-11-19, main 1ff0376
 
