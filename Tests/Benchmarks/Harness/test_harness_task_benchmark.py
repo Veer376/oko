@@ -112,5 +112,43 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(data["tasks"]["Q1"]["says"], ["Hi!"])
 
 
+class HistoricalComparisonTests(unittest.TestCase):
+    def sources(self):
+        baseline = json.loads((ROOT / "docs/oko-harness/benchmark/results/2026-11-19-0856-live/results.json").read_text())
+        current = json.loads(json.dumps(baseline))
+        current["conditions"]["setups"] = ["harness-socket"]
+        current["startedAt"] = "2026-11-20T10:00:00Z"
+        current["turns"] = [r for r in current["turns"] if r["setup"] == "harness-socket"]
+        return baseline, current
+
+    def test_new_column_preserves_sources_dates_and_every_failed_turn(self):
+        baseline, current = self.sources()
+        original = json.dumps([baseline, current], sort_keys=True)
+        combined = runner.historical_comparison(baseline, current)
+        self.assertEqual(json.dumps([baseline, current], sort_keys=True), original)
+        self.assertEqual(combined["turns"][:len(baseline["turns"])], baseline["turns"])
+        added = combined["turns"][len(baseline["turns"]):]
+        self.assertEqual(len(added), len(current["turns"]))
+        self.assertEqual({r["setup"] for r in added}, {"harness-updated"})
+        self.assertEqual({r["sourceSetup"] for r in added}, {"harness-socket"})
+        self.assertEqual(sum(r["outcome"] == "failed" for r in added), sum(r["outcome"] == "failed" for r in current["turns"]))
+        text = runner.report(combined)
+        self.assertIn("Historical comparison", text)
+        self.assertIn("Codex · 2026-11-19", text)
+        self.assertIn("Harness updated · 2026-11-20", text)
+        self.assertIn("| Conversations: Passed | 60/60 | 58/60 | 54/60 | 54/60 |", text)
+        page = runner.dashboard(combined, runner.load_tasks())
+        data = json.loads(re.search(r"const DATA = (.*?);\n", page).group(1))
+        self.assertEqual(len(data["conditions"]["setups"]), 4)
+        self.assertIn("only the updated harness was run", data["comparison"]["notice"])
+
+    def test_mismatched_conditions_and_fixture_sources_are_rejected(self):
+        for key, wrong in [("model", "other"), ("rounds", 1), ("mode", "fixture"), ("setups", ["codex"])]:
+            baseline, current = self.sources()
+            current["conditions"][key] = wrong
+            with self.assertRaises(ValueError):
+                runner.historical_comparison(baseline, current)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,7 @@
 The plan and the task list are in docs/oko-harness/benchmark/README.md.
 """
 import argparse
+import copy
 import datetime
 import json
 import math
@@ -156,6 +157,37 @@ def setups_in(rows):
     return [setup for setup in SETUP_ORDER if setup in seen] + sorted(seen - set(SETUP_ORDER))
 
 
+def historical_comparison(baseline, current):
+    """Add a dated harness column without relabeling or replacing the saved baseline."""
+    old, new = baseline["conditions"], current["conditions"]
+    if old.get("mode") != "live" or new.get("mode") != "live":
+        raise ValueError("Historical comparisons require live results.")
+    for key in ("model", "effort", "tasks", "rounds", "conversationRounds", "holdMS", "gapMS", "hardware", "os"):
+        if old.get(key) != new.get(key):
+            raise ValueError(f"Comparison conditions differ: {key}")
+    if set(new["setups"]) != {"harness-socket"} or "codex" not in old["setups"]:
+        raise ValueError("Compare one new harness-socket run against an archived Codex baseline.")
+    updated = "harness-updated"
+    old_date, new_date = baseline["startedAt"][:10], current["startedAt"][:10]
+    combined = copy.deepcopy(current)
+    combined["conditions"]["setups"] = old["setups"] + [updated]
+    combined["turns"] = copy.deepcopy(baseline["turns"])
+    for turn in current["turns"]:
+        row = copy.deepcopy(turn)
+        row["sourceSetup"] = row["setup"]; row["setup"] = updated
+        combined["turns"].append(row)
+    combined["comparison"] = {
+        "updatedSetup": updated,
+        "labels": {"codex": f"Codex · {old_date}", "harness-http": f"Harness HTTP · {old_date}",
+                   "harness-socket": f"Harness socket · {old_date}", updated: f"Harness updated · {new_date}"},
+        "notice": f"Historical comparison: Codex, HTTP and socket baseline from {old_date}; only the updated harness was run on {new_date}. "
+                  "Different days, prompts and service conditions can affect the result; this does not isolate the cause of a change.",
+        "baseline": {key: baseline.get(key) for key in ("startedAt", "finishedAt", "runner")},
+        "current": {key: current.get(key) for key in ("startedAt", "finishedAt", "runner")},
+    }
+    return combined
+
+
 # ---------------------------------------------------------------- report
 
 def report(results):
@@ -164,6 +196,8 @@ def report(results):
     runner = results.get("runner", {})
     setups = setups_in(rows)
     lines = [f"# Harness benchmark, {results['startedAt'][:10]} ({conditions['mode']})", ""]
+    if results.get("comparison"):
+        lines += ["**" + results["comparison"]["notice"] + "**", ""]
     if conditions["mode"] != "live":
         lines += ["**Fixture run.** A stand-in model and a fake Codex answered. It checks the plumbing; the numbers mean nothing.", ""]
     if results.get("stopReason"):
@@ -180,6 +214,20 @@ def report(results):
               f"- {conditions['hardware']}, {conditions['os']}. Codex {runner.get('codexVersion', 'unknown')}. "
               f"Commit {runner.get('commit', 'unknown')}{' with local changes' if runner.get('dirty') else ''}.",
               f"- Started {results['startedAt']}, finished {results.get('finishedAt') or 'not recorded'}.", ""]
+
+    if results.get("comparison"):
+        labels = results["comparison"]["labels"]
+        lines += ["## Dated comparison columns", "", "| Measure | " + " | ".join(labels.get(s, s) for s in setups) + " |",
+                  "|---|" + "---:|" * len(setups)]
+        for kind, label in KINDS.items():
+            groups = [[r for r in rows if r["kind"] == kind and r["setup"] == s] for s in setups]
+            measures = [("Passed", lambda g: f"{sum(r.get('check', {}).get('passed', False) for r in g)}/{len(g)}"),
+                        ("First word, median", lambda g: ms(median([timing(r, "firstWordMS") for r in g]))),
+                        ("Finished, median", lambda g: ms(median([timing(r, "finishedMS") for r in g]))),
+                        ("Input tokens, median", lambda g: count(median([tokens(r).get("input") for r in g])))]
+            for name, show in measures:
+                lines.append(f"| {label}: {name} | " + " | ".join(show(g) for g in groups) + " |")
+        lines += [""]
 
     lines += ["## Speed and cost by kind of task", "",
               "Times run from the key release and cover completed turns only. Tokens are per turn, as OpenAI reported them.", "",
@@ -311,7 +359,7 @@ def dashboard(results, tasks):
                       "answer": row.get("answer") or "", "blocks": row.get("blocks") or [], "timing": row.get("timing") or {},
                       "tokens": tokens(row), "modelCalls": model_calls(row), "tools": tools_used(row),
                       "retries": ((row.get("summary") or {}).get("turn") or {}).get("retries") or 0, "calls": calls})
-    data = {key: results.get(key) for key in ("startedAt", "finishedAt", "stopReason", "conditions", "runner")}
+    data = {key: results.get(key) for key in ("startedAt", "finishedAt", "stopReason", "conditions", "runner", "comparison")}
     data["tasks"] = {task_id: {"title": task.get("title"), "kind": task.get("kind"), "says": [turn.get("say") for turn in task.get("turns", [])]}
                      for task_id, task in tasks.items()}
     data["turns"] = turns
@@ -393,6 +441,8 @@ def run(args):
     results["runner"] = {"codexVersion": codex_version(), "commit": git("rev-parse", "--short", "HEAD"),
                          "dirty": bool(git("status", "--porcelain")), "xcodebuildExit": result.returncode}
     finish(results, results_file)
+    if args.compare_with:
+        write_comparison(args.compare_with, results_file)
     if not args.derived_data:
         shutil.rmtree(build, ignore_errors=True)
     return result.returncode
@@ -406,6 +456,15 @@ def finish(results, results_file):
     (results_file.parent / "dashboard.html").write_text(dashboard(results, tasks), encoding="utf-8")
     print(f"report: {results_file.parent / 'REPORT.md'}", flush=True)
     print(f"dashboard: {results_file.parent / 'dashboard.html'}", flush=True)
+
+
+def write_comparison(baseline_file, current_file):
+    combined = historical_comparison(json.loads(baseline_file.read_text()), json.loads(current_file.read_text()))
+    folder = current_file.parent / "comparison"
+    folder.mkdir(exist_ok=True)
+    # The source files stay unchanged; all derived artifacts live under this run.
+    combined["comparison"]["sourceFiles"] = {"baseline": str(baseline_file), "current": str(current_file)}
+    finish(combined, folder / "results.json")
 
 
 def main():
@@ -424,9 +483,12 @@ def main():
     parser.add_argument("--effort", default="low")
     parser.add_argument("--output", type=Path, help="A new folder for results. Live runs default to docs/oko-harness/benchmark/results.")
     parser.add_argument("--derived-data", type=Path, help="Reuse a build folder instead of building from scratch.")
+    parser.add_argument("--compare-with", type=Path, help="Add an archived live baseline as separate, dated comparison columns. Does not run Codex.")
     args = parser.parse_args()
     if args.report_from:
         finish(json.loads(args.report_from.read_text()), args.report_from)
+        if args.compare_with:
+            write_comparison(args.compare_with, args.report_from)
         return 0
     return run(args)
 

@@ -302,11 +302,11 @@ function svText(parent, x, y, text, attrs) { const node = sv("text", {x, y, ...(
 // ---------------------------------------------------------------- the run
 
 const ORDER = ["codex", "harness-http", "harness-socket", "harness-optimized"];
-const NAMES = {"codex": "Codex", "harness-http": "Harness · HTTP", "harness-socket": "Harness · socket", "harness-optimized": "Harness · optimized"};
+const NAMES = {"codex": "Codex", "harness-http": "Harness · HTTP", "harness-socket": "Harness · socket", "harness-optimized": "Harness · optimized", ...(DATA.comparison?.labels || {})};
 const KINDS = [["all", "All tasks"], ["question", "One question"], ["tool", "With tools"], ["conversation", "Conversations"]];
 const KIND_NAMES = {question: "One question", tool: "With tools", conversation: "Conversation"};
 const setupName = s => NAMES[s] || s;
-const color = s => { const i = ORDER.indexOf(s); return i >= 0 ? `var(--s${i + 1})` : "var(--muted)"; };
+const color = s => { if (s === DATA.comparison?.updatedSetup) return "var(--s4)"; const i = ORDER.indexOf(s); return i >= 0 ? `var(--s${i + 1})` : "var(--muted)"; };
 const harness = s => s.startsWith("harness");
 const ALL = DATA.turns || [];
 const TURNS = ALL.filter(t => t.round > 0);
@@ -473,6 +473,7 @@ function renderHeader() {
     run.commit ? `commit ${run.commit}${run.dirty ? " with local changes" : ""}` : null, c.hardware];
   $("meta").replaceChildren(...meta.filter(Boolean).map(text => h("li", {text})));
   const warnings = [];
+  if (DATA.comparison) warnings.push(DATA.comparison.notice);
   if (c.mode !== "live") warnings.push("Fixture run: a stand-in model answered, so the numbers mean nothing.");
   if (DATA.stopReason) warnings.push(`Stopped early (${DATA.stopReason}). Every turn up to the stop is included.`);
   else if (!finished) warnings.push("Did not finish. Every turn up to then is included.");

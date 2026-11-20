@@ -23,6 +23,18 @@ What was measured before this benchmark, oldest first:
 
 None of these ran the same tasks through Codex and the harness on the same day, so none of them shows how much faster or cheaper the harness is. That is the gap this benchmark fills.
 
+## November 20 harness-only follow-up
+
+Run the updated socket harness only: smaller/latest captures, developer-prefix instructions, connection-only shortcut preparation and bounded pre-response network retries. Use the original model, effort, tasks and repeats. Codex is not rerun. The saved November 19 results remain unchanged; the new run has its own `results.json`, report and dashboard, plus a `comparison/` folder with four separately dated setup columns. These are historical comparisons; different days, prompts and service conditions prevent causal attribution.
+
+```bash
+python3 scripts/benchmark-harness-tasks.py --live --setups harness-socket \
+  --model gpt-6-luna --effort low --rounds 5 --conversation-rounds 3 \
+  --compare-with docs/oko-harness/benchmark/results/2026-11-19-0856-live/results.json
+```
+
+Add `--compare-with BASELINE/results.json` to `--report-from NEW/results.json` to regenerate the comparison without another service call. Fixture or mismatched model/task/repeat/hold/hardware/OS inputs are rejected. Failed turns are retained; only completed turns contribute finish/first-word timings.
+
 ## Setups
 
 | Setup | What it is | What it shows |
