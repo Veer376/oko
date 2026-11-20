@@ -141,6 +141,18 @@ final class ModelSocketTests: XCTestCase {
         XCTAssertEqual(sockets.requests.count, 1)
     }
 
+    func testOfflineSocketAndHTTPRecoverWithinTheSameTurn() async throws {
+        let sockets = FakeSockets([], failing: true)
+        let client = Self.client(sockets, http: [.init(networkError: .notConnectedToInternet), Self.httpAnswer],
+                                 retry: .init(delays: [.zero]))
+        let result = try await Self.collect(client)
+        XCTAssertEqual(result.events, [.retrying(.init(attempt: 1, delayMS: 0, code: -1009))] + Self.httpEvents)
+        XCTAssertEqual(result.connections.map(\.transport), [.http, .http])
+        XCTAssertEqual(result.connections.map(\.fallback), [.openFailed, .coolingDown])
+        XCTAssertEqual(sockets.requests.count, 1, "Socket cooldown does not prevent the HTTP recovery")
+        await client.closeConnection()
+    }
+
     func testRejectionBeforeTheResponseStartsRetriesOverHTTP() async throws {
         let refusal = #"{"type":"error","status":400,"error":{"code":"websocket_connection_limit_reached","message":"limit"}}"#
         let sockets = FakeSockets([[[.frame(refusal)]]])
@@ -309,12 +321,12 @@ final class ModelSocketTests: XCTestCase {
 
     /// `http` lists one endpoint per authorization, in order; nil leaves that endpoint without an HTTP reply.
     private static func client(_ sockets: FakeSockets, http: [StubModelProtocol.Reply?] = [], tokens: [String] = ["fixture-secret"],
-                               policy: ModelSocket.Policy = .init()) -> ModelClient {
+                               policy: ModelSocket.Policy = .init(), retry: ModelRetryPolicy = .init()) -> ModelClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubModelProtocol.self]
         configuration.timeoutIntervalForRequest = 5
         return ModelClient(authorizer: Credentials(endpoints: http.map { $0.map(StubModelProtocol.register) }, tokens: tokens),
-                           configuration: configuration, socket: ModelSocket(connector: sockets.connector, policy: policy))
+                           configuration: configuration, socket: ModelSocket(connector: sockets.connector, policy: policy), retry: retry)
     }
 
     private static func until(_ condition: @Sendable () -> Bool, file: StaticString = #filePath, line: UInt = #line) async throws {

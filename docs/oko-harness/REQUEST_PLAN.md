@@ -1,6 +1,6 @@
 # Oko harness: smaller, cacheable requests
 
-**Status:** four implementation slices committed in order on `codex/harness-request-layout`, from main; not merged. Verification and the remaining host-action acceptance issue are recorded below. Scope updated on 20 November: shortcut preparation opens/checks the connection only. Screenshot prewarming and benchmark comparisons are deferred until explicitly requested. Continuation with `previous_response_id` stays out.
+**Status:** four implementation slices committed in order on `codex/harness-request-layout`, from main; not merged. Verification and the remaining host-action acceptance issue are recorded below. Scope updated on 20 November: shortcut preparation opens/checks the connection only. Screenshot prewarming stays deferred. A harness-only benchmark comparison against the saved November 19 baseline was authorized after the four slices. Continuation with `previous_response_id` stays out.
 
 ## Why
 
@@ -94,7 +94,7 @@ Retain the existing key-down path: `AppCoordinator` → agent preparation → `O
 
 - **Each slice:** focused unit tests, `scripts/test-integration.sh automated`, then a Debug build installed and relaunched with `open --env OKO_HARNESS=1 /Applications/Oko.app`.
 - Small live correctness/route checks are acceptance checks, not baseline-versus-changed benchmarks. They use synthetic inputs, Oko's authorization owner and isolated temporary workspaces.
-- Benchmark comparisons and performance claims wait for an explicit request. No full benchmark run is part of this implementation.
+- Follow-up benchmark: run only `harness-socket`, with the November 19 model, tasks, hold and repeat counts. Keep the saved Codex/HTTP/socket baseline unchanged and add the new harness as a separate, dated comparison column. The cross-day comparison cannot isolate the cause of a difference.
 
 ## Out of scope
 
@@ -124,3 +124,5 @@ Retain the existing key-down path: `AppCoordinator` → agent preparation → `O
 - **Slice 4:** the late-authentication regression failed before the fix and passes after it. 51 focused Swift tests (4 opt-in skips), automated integration 899 Swift tests (19 skips) and 122 Python tests, zero failures. Live connection-only preparation opened one socket, completed one health ping, sent zero model requests before the real turn, and reused the same socket for its one normal request. No prewarm or continuation fields were sent. Signed Debug installed/relaunched with `OKO_HARNESS=1`. Evidence: `/private/tmp/oko-request-layout-20261120/slice4-*`.
 
 The live checks live in `Tests/Agent/Harness/HarnessRequestLiveTests.swift`. They require Oko stopped so the test host can exclusively acquire its normal sign-in owner. Inject `OKO_REQUEST_ACCEPTANCE=1` and an empty absolute `OKO_REQUEST_ACCEPTANCE_OUTPUT` directory into the generated `.xctestrun` target's `EnvironmentVariables` and `TestingEnvironmentVariables`; run `xcodebuild test-without-building` for the individual method. The methods cover usage, host contracts, dense screens and connection preparation separately. Routine automated integration leaves these service checks skipped.
+
+- **Connection recovery follow-up:** implemented bounded pre-response transport retries, with per-retry diagnostics and cancellation. Focused 70 Swift tests and automated integration pass; simulated outages recover without repeating a completed command. Post-response resume remains out of scope.

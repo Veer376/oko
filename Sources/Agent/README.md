@@ -33,3 +33,5 @@ Codex retention is undecided. Keep the current adapter and shared types together
 The proposed extraction of model selection, onboarding, and composer-debug ownership from `AppCoordinator`, and message rows/tool details from `SidePanelView`, is also deferred while the side-panel product direction is undecided.
 
 Four compatibility symlinks preserve links in the independently managed harness/composer guides: `Harness/ModelSocket.swift` and three test entry paths. `project.yml` excludes the aliases so only their feature-owned targets compile.
+
+`ModelClient` retries transient network errors only before a response event is delivered, using `ModelRetryPolicy`'s bounded, cancellable backoff. It resends the same request bytes, including saved tool results; response delivery closes the retry window. Per-call and turn diagnostics count retries.

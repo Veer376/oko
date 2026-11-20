@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// AsyncThrowingStream can return nil when its consumer is cancelled. Keep cancellation
 /// distinct from a successful end of stream, including between calls to next().
@@ -57,10 +58,14 @@ struct ModelClient: Sendable {
     private let authorizer: any ModelAuthorizing
     private let transport: ModelTransport
     private let socket: ModelSocket?
+    private let retry: ModelRetryPolicy
+    private let sleep: @Sendable (Duration) async throws -> Void
 
     /// With a socket, requests ride one persistent connection and use HTTP whenever it cannot serve them.
-    init(authorizer: any ModelAuthorizing, configuration: URLSessionConfiguration = .ephemeral, socket: ModelSocket? = nil) {
+    init(authorizer: any ModelAuthorizing, configuration: URLSessionConfiguration = .ephemeral, socket: ModelSocket? = nil,
+         retry: ModelRetryPolicy = .init(), sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
         self.authorizer = authorizer
+        self.retry = retry; self.sleep = sleep
         let configuration = configuration.copy() as! URLSessionConfiguration
         configuration.timeoutIntervalForRequest = Self.streamIdleTimeout
         configuration.urlCache = nil
@@ -88,24 +93,39 @@ struct ModelClient: Sendable {
                 onConnection: (@Sendable (ModelConnection) -> Void)? = nil) -> ModelStream {
         let pair = AsyncThrowingStream<ModelEvent, Error>.makeStream()
         let worker = Task { [socket] in
+            let begun = Mutex(false), started = ContinuousClock.now
+            var retries = 0
+            let onEvent: @Sendable () -> Void = { begun.withLock { $0 = true } }
             do {
-                try Task.checkCancellation()
-                let authorization = try await authorizer.authorization()
-                try Task.checkCancellation()
-                var connection = ModelConnection(transport: .http)
-                if let socket, onHeaders == nil {
-                    switch try await run(body, on: socket, authorization: authorization, record: record,
-                                         onConnection: onConnection, continuation: pair.continuation) {
-                    case .completed: pair.continuation.finish(); return
-                    case .unavailable(let reason, let code): connection.fallback = reason; connection.failureCode = code
+                while true {
+                    do {
+                        try Task.checkCancellation()
+                        let authorization = try await authorizer.authorization()
+                        try Task.checkCancellation()
+                        var connection = ModelConnection(transport: .http)
+                        if let socket, onHeaders == nil {
+                            switch try await run(body, on: socket, authorization: authorization, record: record,
+                                                 onConnection: onConnection, continuation: pair.continuation, onEvent: onEvent) {
+                            case .completed: pair.continuation.finish(); return
+                            case .unavailable(let reason, let code): connection.fallback = reason; connection.failureCode = code
+                            }
+                        } else if socket != nil {
+                            connection.fallback = .headersRequested // Response headers exist only over HTTP.
+                        }
+                        onConnection?(connection)
+                        try await receive(body, authorization: authorization, onHeaders: onHeaders, record: record,
+                                          continuation: pair.continuation, onEvent: onEvent)
+                        pair.continuation.finish()
+                        return
+                    } catch {
+                        try Task.checkCancellation()
+                        guard let next = retry.next(error: error, retries: retries, elapsed: started.duration(to: .now),
+                                                    responseStarted: begun.withLock({ $0 })) else { throw error }
+                        retries = next.attempt
+                        if case .terminated = pair.continuation.yield(.retrying(next)) { throw CancellationError() }
+                        try await sleep(.milliseconds(next.delayMS))
                     }
-                } else if socket != nil {
-                    connection.fallback = .headersRequested // Response headers exist only over HTTP.
                 }
-                onConnection?(connection)
-                try await receive(body, authorization: authorization, onHeaders: onHeaders, record: record,
-                                  continuation: pair.continuation)
-                pair.continuation.finish()
             } catch {
                 if Task.isCancelled || error is CancellationError {
                     pair.continuation.finish(throwing: CancellationError())
@@ -121,11 +141,13 @@ struct ModelClient: Sendable {
 
     private func run(_ body: Data, on socket: ModelSocket, authorization: ModelAuthorization,
                      record: (@Sendable (JSONValue) -> Void)?, onConnection: (@Sendable (ModelConnection) -> Void)?,
-                     continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation) async throws -> ModelSocket.Outcome {
+                     continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation,
+                     onEvent: @Sendable () -> Void) async throws -> ModelSocket.Outcome {
         do {
             return try await socket.run(body, authorization: authorization, record: record,
                                         onConnected: { onConnection?($0) },
                                         deliver: { event in
+                                            onEvent()
                                             if case .terminated = continuation.yield(event) { return false }
                                             return true
                                         })
@@ -142,7 +164,8 @@ struct ModelClient: Sendable {
 
     private func receive(_ body: Data, authorization: ModelAuthorization,
                          onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (JSONValue) -> Void)?,
-                         continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation) async throws {
+                         continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation,
+                         onEvent: @Sendable () -> Void) async throws {
         var request = URLRequest(url: authorization.endpoint)
         request.httpMethod = "POST"
         request.httpBody = body
@@ -174,6 +197,7 @@ struct ModelClient: Sendable {
                     guard !parser.finished else { continue }
                     for byte in data {
                         guard let event = try parser.append(byte, record: record) else { continue }
+                        onEvent()
                         if case .terminated = continuation.yield(event) { throw CancellationError() }
                         if case .finished = event {
                             // Finish promptly, then drain the HTTP body so the connection is reusable.

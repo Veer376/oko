@@ -27,6 +27,7 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     var unsupportedFunctionCalls: Int?
     var functionCalls = 0
     var webSearches = 0
+    var retries: Int?
 }
 
 /// Measures one harness turn: each model request as `harnessModelCall`, and the turn as
@@ -95,6 +96,7 @@ struct HarnessTurnDiagnostics {
         }
         next.toolResults = results
         next.unsupportedFunctionCalls = 0
+        next.retries = 0
         let stamp = ConnectionStamp()
         call = next; callStarted = now; self.stamp = stamp
         return stamp
@@ -103,6 +105,10 @@ struct HarnessTurnDiagnostics {
     mutating func observe(_ event: ModelEvent) {
         guard var current = call, let begun = callStarted else { return }
         switch event {
+        case .retrying(let retry):
+            current.retries = retry.attempt; summary.retries += 1
+            diagnostics?.emit("harnessModelRetry", subsystem: .codex, context: context,
+                details: .init(outcome: .started, code: retry.code, durationMS: retry.delayMS, modelCall: current))
         case .started: current.createdMS = current.createdMS ?? Self.milliseconds(begun, .now)
         case .textDelta: current.firstTextMS = current.firstTextMS ?? Self.milliseconds(begun, .now)
         case .item(.functionCall(_, let name, _, _)):

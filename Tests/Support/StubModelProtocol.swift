@@ -9,6 +9,7 @@ final class StubModelProtocol: URLProtocol, @unchecked Sendable {
         var networkError: URLError.Code?
         var keepOpen = false
         var inspect: (@Sendable (URLRequest) -> Void)? = nil
+        var onStart: (@Sendable (StubModelProtocol) -> Void)? = nil
         var onStop: (@Sendable () -> Void)? = nil
     }
 
@@ -40,6 +41,9 @@ final class StubModelProtocol: URLProtocol, @unchecked Sendable {
         guard let url = request.url, let reply = Self.replies.withLock({ $0.removeValue(forKey: url) }) else {
             client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse)); return
         }
+        stopped.withLock { $0 = reply.onStop }
+        reply.inspect?(request)
+        reply.onStart?(self)
         if let code = reply.networkError {
             client?.urlProtocol(self, didFailWithError: URLError(code))
             return
@@ -47,12 +51,12 @@ final class StubModelProtocol: URLProtocol, @unchecked Sendable {
         let headers = ["Content-Type": reply.status == 200 ? "text/event-stream; charset=utf-8" : "application/json"]
             .merging(reply.headers) { _, provided in provided }
         let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: headers)!
-        stopped.withLock { $0 = reply.onStop }
-        reply.inspect?(request)
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         if !reply.body.isEmpty { client?.urlProtocol(self, didLoad: reply.body) }
         if !reply.keepOpen { client?.urlProtocolDidFinishLoading(self) }
     }
+
+    func fail(with code: URLError.Code) { client?.urlProtocol(self, didFailWithError: URLError(code)) }
 
     override func stopLoading() {
         let callback = stopped.withLock { value in let callback = value; value = nil; return callback }

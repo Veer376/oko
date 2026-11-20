@@ -50,6 +50,35 @@ final class HarnessCommandTests: XCTestCase {
     }
     private func results(_ request: JSONValue) -> [JSONValue] { request["input"].array.filter { $0["type"].string == "function_call_output" } }
 
+    func testNetworkRecoveryAfterACommandDoesNotExecuteItAgainAndRecordsRetries() async throws {
+        let f = try await CommandTestFixture.make()
+        let store = DiagnosticStore(directory: f.root.appendingPathComponent("RetryDiagnostics"))
+        var offline = reply(Data()); offline.networkError = .notConnectedToInternet
+        let runtime = HarnessTestModel.runtime([
+            reply(HarnessCommandFrames.response([HarnessCommandFrames.call("once", "printf x >> count")])),
+            offline, reply(HarnessCommandFrames.response(answer: "Recovered."))],
+            commands: .init(workspace: f.work, policy: f.policy, environment: f.environment), diagnostics: store,
+            retry: .init(delays: [.milliseconds(1)]))
+        let answer = try await run(runtime, f)
+        XCTAssertEqual(answer, "Recovered.")
+        XCTAssertEqual(try String(contentsOf: f.work.appendingPathComponent("count"), encoding: .utf8), "x")
+        XCTAssertEqual(posted.count, 3)
+        XCTAssertEqual(posted[1], posted[2], "Retry resends the saved tool result rather than rerunning the command")
+        await runtime.shutdown(); await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let records = try FileManager.default.contentsOfDirectory(at: store.directory, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }
+            .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+        let retry = try XCTUnwrap(records.first { $0.event == "harnessModelRetry" })
+        XCTAssertEqual(retry.details.code, -1009); XCTAssertEqual(retry.details.durationMS, 1)
+        XCTAssertEqual(retry.details.modelCall?.retries, 1)
+        let calls = records.filter { $0.event == "harnessModelCall" }.sorted { $0.sequence < $1.sequence }
+        XCTAssertEqual(calls.map { $0.details.modelCall?.retries }, [0, 1])
+        let turn = try XCTUnwrap(records.first { $0.event == "turnSummary" })
+        XCTAssertEqual(turn.details.outcome, .completed); XCTAssertEqual(turn.details.turn?.retries, 1)
+        XCTAssertEqual(turn.details.turn?.errors, 0)
+    }
+
     func testCommandThenAnswerKeepsRawReasoningStableToolsAndSpeechIsolation() async throws {
         let f = try await CommandTestFixture.make()
         let reasoning: JSONValue = .object(["type": .string("reasoning"), "id": .string("r"), "encrypted_content": .string("opaque")])

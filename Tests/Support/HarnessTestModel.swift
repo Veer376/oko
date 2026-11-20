@@ -17,11 +17,12 @@ struct HarnessTestModel {
     }
     @MainActor static func runtime(_ replies: [StubModelProtocol.Reply], commands: HarnessCommandTool? = nil,
                                   permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil, skills: SkillCatalog = .empty,
+                                  retry: ModelRetryPolicy = .disabled,
                                   configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
                                   modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])? = nil) -> OkoAgentRuntime {
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [StubModelProtocol.self]
-        let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: sessionConfiguration)
+        let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: sessionConfiguration, retry: retry)
         let work = FileManager.default.temporaryDirectory
         return .init(client: client, model: "fixture", effort: "low", commands: commands ?? .init(workspace: work,
             policy: .init(writableFolders: [work]), environment: ["PATH": "/usr/bin:/bin", "HOME": work.path, "SHELL": "/bin/sh"]),

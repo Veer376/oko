@@ -45,7 +45,7 @@ struct HarnessTurnOutput {
     mutating func receive(_ event: ModelEvent) throws -> [CodexClientEvent] {
         var events: [CodexClientEvent] = []
         switch event {
-        case .started, .finished: break
+        case .started, .finished, .retrying: break
         case .webSearchProgress(let search):
             guard !completedSearches.contains(search.id) else { return [] }
             if search.action != .null || searches[search.id] == nil { searches[search.id] = search }

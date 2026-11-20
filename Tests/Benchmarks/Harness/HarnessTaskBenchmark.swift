@@ -142,7 +142,7 @@ struct HarnessTaskBenchmark {
     static let timelineEvents: Set<String> = [
         "clientRunStarted", "inputDispatched", "turnAcknowledged", "firstReasoningEvent", "firstToolActivity",
         "firstAnswerReceived", "turnTerminal", "turnSummary", "codexSignal", "harnessModelConnection", "harnessModelCall",
-        "harnessCommandSpawned", "harnessCommandEnded", "harnessCommandNotStarted"]
+        "harnessCommandSpawned", "harnessCommandEnded", "harnessCommandNotStarted", "harnessModelRetry"]
 
     let options: Options
     let catalog: Catalog

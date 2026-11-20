@@ -1,6 +1,7 @@
 import Foundation
 
 enum ModelEvent: Sendable, Equatable {
+    case retrying(ModelRetry)
     case started(responseID: String)
     case textDelta(itemID: String, phase: ModelMessagePhase, text: String)
     case item(ModelOutputItem)
