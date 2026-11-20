@@ -104,7 +104,7 @@ final class HarnessTaskBenchmarkTests: XCTestCase {
         XCTAssertEqual(tool.summary?.turn.tools.command, 1)
         XCTAssertEqual(tool.items["commandExecution"], 1)
         let followUp = try XCTUnwrap(rows.first { $0.setup == .harnessSocket && $0.task == "C1" && $0.turn == 3 })
-        XCTAssertEqual(followUp.calls.first?.call.inputItems, 5) // Earlier turns ride along in full today.
+        XCTAssertEqual(followUp.calls.first?.call.inputItems, 6) // Developer prefix plus the complete earlier turns.
         XCTAssertEqual(followUp.calls.first?.call.images, 3)
         XCTAssertGreaterThan(followUp.calls.first?.call.tokens?.cachedInput ?? 0, 0)
         for row in rows where row.setup == .codex { XCTAssertNotNil(row.summary, "codex \(row.task) \(row.turn)") }

@@ -14,7 +14,7 @@ This module connects Oko's conversation UI to two agent runtimes. Both implement
 
 `CodexAgentCoordinator` owns the selected conversation and forwards runtime events to the timeline and execution observer. `AppCoordinator` routes those execution events to presentation, speech, and host actions. Codex is the default runtime; Debug launches with `OKO_HARNESS=1` select the direct harness through [HarnessLaunch.swift](Harness/HarnessLaunch.swift).
 
-`AgentPrompts` loads `prompts.md` and `Skills/prompts.md`, then appends the workspace and host-action list. Both runtimes list the actions in `HostActionKind`: `insert_here`, `open` and `copy_to_clipboard`. The harness additionally appends the skill catalog; selected skill bodies, user text, and captured context/images travel as input. Tool descriptions and schemas belong to their tool definitions. This README is developer documentation, not model prompt content.
+`AgentPrompts` loads `prompts.md` and `Skills/prompts.md`. Codex appends workspace and host-action facts as before. The harness prepends those unchanged rules and the skill catalog as one developer message on each request; current workspace, host actions and resource grants go in per-turn `instructions`. Both runtimes list `HostActionKind`: `insert_here`, `open` and `copy_to_clipboard`. Selected skill bodies, user text and captured context/images remain user input. Tool descriptions and schemas belong to their definitions. This README is developer documentation, not model prompt content.
 
 Both runtimes allow reading the user skill directory, `~/.agents/skills`, by default. Reading a skill needs no resource approval; writes and access to other locations still follow the normal resource policy. Skill instructions do not grant additional access.
 

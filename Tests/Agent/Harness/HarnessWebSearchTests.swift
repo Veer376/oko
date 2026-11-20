@@ -58,7 +58,7 @@ final class HarnessWebSearchTests: XCTestCase {
         XCTAssertEqual(activity.last?.toolPresentation.subtitle, "fixture query")
         XCTAssertEqual(rows.last?.displayText, "A source. [1](<https://example.com/page>)")
         _ = try await run(runtime)
-        XCTAssertEqual(Array(posted[1]["input"].array.dropFirst().dropLast()), [search(), answer])
+        XCTAssertEqual(Array(posted[1]["input"].array.dropFirst(2).dropLast()), [search(), answer])
         XCTAssertFalse(posted[1]["input"].array.contains { $0["type"].string == "function_call_output" })
         XCTAssertEqual(posted[0]["tools"], .array(HarnessTools.definitions))
         XCTAssertEqual(HarnessTools.definitions.compactMap { $0["name"].string }, ["exec_command"])
@@ -74,7 +74,7 @@ final class HarnessWebSearchTests: XCTestCase {
             commands: .init(workspace: f.work, policy: f.policy, environment: f.environment))
         _ = try await run(runtime)
         let input = posted[1]["input"].array
-        XCTAssertEqual(Array(input.dropFirst().prefix(2)), [search(), call])
+        XCTAssertEqual(Array(input.dropFirst(2).prefix(2)), [search(), call])
         XCTAssertEqual(input.filter { $0["type"].string == "function_call_output" }.map { $0["call_id"].string }, ["local"])
         XCTAssertTrue(input.last?["output"].string?.hasSuffix("checked") == true)
     }
@@ -97,7 +97,7 @@ final class HarnessWebSearchTests: XCTestCase {
         await fulfillment(of: [stopped], timeout: 3)
         XCTAssertEqual(posted.count, 1)
         _ = try await run(runtime)
-        XCTAssertEqual(posted[1]["input"].array.count, 1)
+        XCTAssertEqual(posted[1]["input"].array.count, 2)
         XCTAssertEqual(ended, ["interrupted", "completed"])
     }
 

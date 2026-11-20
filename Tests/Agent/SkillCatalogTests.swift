@@ -107,7 +107,10 @@ final class SkillCatalogTests: XCTestCase {
         XCTAssertEqual(posted[0]["instructions"], posted[1]["instructions"])
         XCTAssertEqual(posted[0]["input"].array.first, posted[1]["input"].array.first)
         XCTAssertFalse(posted[0]["instructions"].string?.contains("READ_BY_EXEC") == true)
-        XCTAssertTrue(posted[0]["input"].array.first?["content"].array.contains { $0["text"].string?.contains("ORIGINAL_EXPLICIT_BODY") == true } == true)
+        XCTAssertFalse(posted[0]["input"].array.first?["content"].array.contains { $0["text"].string?.contains("ORIGINAL_EXPLICIT_BODY") == true } == true)
+        let user = posted[0]["input"].array.dropFirst().first
+        XCTAssertEqual(user, posted[1]["input"].array.dropFirst().first)
+        XCTAssertTrue(user?["content"].array.contains { $0["text"].string?.contains("ORIGINAL_EXPLICIT_BODY") == true } == true)
         XCTAssertTrue(posted[1]["input"].array.last?["output"].string?.contains("READ_BY_EXEC") == true)
         XCTAssertEqual(try String(contentsOf: selectedPath, encoding: .utf8), "changed")
         let history = try await runtime.readHistory(threadID: result.threadID)

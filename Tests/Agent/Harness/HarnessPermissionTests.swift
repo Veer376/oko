@@ -42,6 +42,55 @@ final class HarnessPermissionTests: XCTestCase {
     private func outputs(_ index: Int) -> [String] {
         posted[index]["input"].array.filter { $0["type"].string == "function_call_output" }.compactMap { $0["output"].string }
     }
+
+    func testDeveloperPrefixStaysStableWhileNextTurnSeesNewGrants() async throws {
+        let f = try await CommandTestFixture.make(), store = store(f)
+        let chat = CodexConversation(runtimeHome: f.root.path, workspace: f.work.path)
+        let runtime = runtime(f, store, [reply(answer: "First."), reply(answer: "Second.")])
+        _ = try await runtime.prepare(conversation: chat)
+        _ = try await run(runtime, f)
+        try store.addFile(f.outside, access: .read, conversationID: chat.id, decision: .thisChat)
+        _ = try await run(runtime, f)
+        XCTAssertEqual(posted.count, 2)
+        let first = try XCTUnwrap(posted.first), second = try XCTUnwrap(posted.last)
+        XCTAssertEqual(first["tools"], .array(HarnessTools.definitions))
+        XCTAssertEqual(first["tools"], second["tools"])
+        let prefix = try XCTUnwrap(first["input"].array.first)
+        XCTAssertEqual(prefix["role"].string, "developer")
+        XCTAssertEqual(second["input"].array.first, prefix)
+        XCTAssertTrue(prefix["content"].array.first?["text"].string?.contains("```oko insert_here") == true,
+                      "The insertion rule is present even without a captured field")
+        XCTAssertTrue(first["instructions"].string?.hasPrefix("Runtime context (data):") == true)
+        XCTAssertNotEqual(first["instructions"], second["instructions"])
+        XCTAssertTrue(second["instructions"].string?.contains(store.grants[0].resource.path) == true)
+        XCTAssertEqual(second["input"].array.map { $0["role"].string }, ["developer", "user", "assistant", "user"])
+        XCTAssertEqual(second["tool_choice"].string, "auto")
+        XCTAssertEqual(second["previous_response_id"], .null)
+        XCTAssertEqual(second["prompt_cache_options"], .null)
+    }
+
+    func testInsertionAvailabilityTracksThisTurnNotHistoricalFocus() async throws {
+        let f = try await CommandTestFixture.make(), store = store(f)
+        let runtime = runtime(f, store, [reply(answer: "First."), reply(answer: "Second."), reply(answer: "Third.")])
+        var context = WindowContextPacket(source: nil, invokedAt: Date())
+        context.focusedField = .init(signature: .init(role: "AXTextArea"),
+            text: .init(status: "available", text: "Draft", startUTF16: 0),
+            selection: .init(status: "caret", startUTF16: 5, lengthUTF16: 0))
+        func attachment(_ context: WindowContextPacket) -> CodexAttachment {
+            .init(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: context)
+        }
+        _ = try await runtime.run(prompt: "First", threadID: nil, scene: nil, attachments: [attachment(context)],
+            workspace: f.work, onDelta: { _ in }, onWorking: {})
+        _ = try await run(runtime, f)
+        context.focusedField?.protectedContent = true
+        _ = try await runtime.run(prompt: "Third", threadID: nil, scene: nil, attachments: [attachment(context)],
+            workspace: f.work, onDelta: { _ in }, onWorking: {})
+        XCTAssertTrue(posted[0]["instructions"].string?.contains("\"insert_here\"") == true)
+        for request in posted.dropFirst() {
+            XCTAssertFalse(request["instructions"].string?.contains("\"insert_here\"") == true)
+            XCTAssertEqual(request["input"].array.first, posted[0]["input"].array.first)
+        }
+    }
     private func records(_ diagnostics: DiagnosticStore) async throws -> [DiagnosticRecord] {
         await diagnostics.flush()
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601

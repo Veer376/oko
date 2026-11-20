@@ -6,6 +6,7 @@ struct HarnessTurnInput {
     let user: JSONValue
     let images: [HarnessImageDiagnostic]
     let unavailableScenes: Int
+    var hasFocusedField = false
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
                                     skillInstructions: [String] = []) async throws -> Self {
@@ -54,7 +55,8 @@ struct HarnessTurnInput {
         }
         let user = JSONValue.object(["type": .string("message"), "role": .string("user"), "content": .array(parts)])
         try Task.checkCancellation()
-        return .init(user: user, images: images, unavailableScenes: unavailableScenes)
+        return .init(user: user, images: images, unavailableScenes: unavailableScenes,
+                     hasFocusedField: attachments.contains { $0.context?.focusedField.map { !$0.protectedContent } == true })
     }
 
     @concurrent static func body(history: [JSONValue], instructions: String, thread: String,

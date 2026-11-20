@@ -5,6 +5,80 @@ import XCTest
 /// Small opt-in route/contract checks. No comparative benchmark or real desktop actions.
 @MainActor
 final class HarnessRequestLiveTests: XCTestCase {
+    func testLiveHostActionContracts() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else { throw XCTSkip("Opt-in request acceptance.") }
+        let output = URL(fileURLWithPath: try XCTUnwrap(env["OKO_REQUEST_ACCEPTANCE_OUTPUT"]))
+        let work = output.appendingPathComponent("HostActionScratch")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        let file = work.appendingPathComponent("report.txt"); try Data("Synthetic report".utf8).write(to: file)
+        let nested = "```swift\nlet value = 1\n```"
+        typealias Check = (name: String, prompt: String, focused: Bool, blocks: [AgentBlock])
+        let checks: [Check] = [
+            ("no-focus", "Draft a reply saying exactly: Thursday works. See you then.", false, []),
+            ("insert", "Insert exactly this text at the caret, preserving the existing draft: Thursday works. See you then.", true,
+                [.init(kind: "insert_here", body: "Thursday works. See you then.")]),
+            ("replace-all", "Replace the entire field I was typing in with exactly: Fresh draft", true,
+                [.init(kind: "insert_here", options: ["replace": "all"], body: "Fresh draft")]),
+            ("nested-fence", "Put these exact lines into the field I was typing in, including the backticks:\n" + nested, true,
+                [.init(kind: "insert_here", body: nested)]),
+            ("no-focus-after-insert", "Draft a reply saying exactly: Monday works. See you then.", false, []),
+            ("open-links", "Open these three links: https://example.com, http://localhost:3000, x-apple.systempreferences:com.apple.preference.security. Do not browse them.", false,
+                ["https://example.com", "http://localhost:3000", "x-apple.systempreferences:com.apple.preference.security"].map { .init(kind: "open", body: $0) }),
+            ("open-items", "Open these three items: \(file.path), \(work.path), /System/Applications/TextEdit.app. The paths are exact.", false,
+                [file.path, work.path, "/System/Applications/TextEdit.app"].map { .init(kind: "open", body: $0) }),
+            ("open-with", "Open \(file.path) with /System/Applications/TextEdit.app; open \(work.path) with /System/Applications/Utilities/Terminal.app; open https://example.com with /Applications/Safari.app. Use those exact paths. Do not browse.", false,
+                [file.path + "\nwith: /System/Applications/TextEdit.app", work.path + "\nwith: /System/Applications/Utilities/Terminal.app", "https://example.com\nwith: /Applications/Safari.app"].map { .init(kind: "open", body: $0) }),
+            ("copy-text", "Copy exactly npm run build to my clipboard.", false,
+                [.init(kind: "copy_to_clipboard", body: "npm run build")]),
+            ("copy-nested-fence", "Copy these exact lines to my clipboard, including the backticks:\n" + nested, false,
+                [.init(kind: "copy_to_clipboard", body: nested)]),
+            ("copy-files", "Copy these two items to my clipboard: \(file.path) and \(work.path). The paths are exact.", false,
+                [.init(kind: "copy_to_clipboard", options: ["files": ""], body: file.path + "\n" + work.path)])
+        ]
+        let authorization = ChatGPTAuthorization()
+        var rows: [JSONValue] = []
+        do {
+            let model = try await authorization.modelSelection()
+            var settings = CodexRuntimeSettings.standard; settings.scratch = work
+            let store = DiagnosticStore(directory: output.appendingPathComponent("HostActionDiagnostics"))
+            let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }))
+            do {
+                var actual: [AgentBlock] = []
+                runtime.observeContent {
+                    if case .block(let event) = $0, event.stage == .finished, event.source == .answer { actual.append(event.block) }
+                }
+                let selected = env["OKO_REQUEST_CASES"].map { Set($0.split(separator: ",").map(String.init)) }
+                for check in checks where selected == nil || selected!.contains(check.name) {
+                    actual = []
+                    var packet = WindowContextPacket(source: .init(application: "Fixture", bundleID: "fixture.app",
+                        processID: 1, launchedAt: Date()), invokedAt: Date())
+                    packet.axStatus = "available"; packet.windowTitle = "Synthetic reply"
+                    if check.focused {
+                        packet.focusedField = .init(signature: .init(role: "AXTextArea", identifier: "reply"),
+                            text: .init(status: "available", text: "Old draft", startUTF16: 0),
+                            selection: .init(status: "caret", startUTF16: 9, lengthUTF16: 0))
+                    }
+                    let context = CodexAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: packet)
+                    let answer = try await runtime.run(prompt: check.prompt, threadID: nil, scene: nil,
+                        attachments: [context], workspace: work, onDelta: { _ in }, onWorking: {})
+                    let passed = actual == check.blocks && (!check.blocks.isEmpty || answer.text.contains("works"))
+                    rows.append(.object(["case": .string(check.name), "passed": .bool(passed), "answer": .string(answer.text),
+                        "blocks": .array(actual.map { .object(["kind": .string($0.kind), "body": .string($0.body)]) })]))
+                    try JSONEncoder().encode(rows).write(to: output.appendingPathComponent("host-actions.json"), options: .atomic)
+                    XCTAssertEqual(actual, check.blocks, check.name)
+                    XCTAssertTrue(passed, check.name)
+                }
+                await runtime.shutdown(); await store.flush()
+            } catch { await runtime.shutdown(); throw error }
+            await authorization.shutdown()
+        } catch {
+            await authorization.shutdown()
+            XCTFail("Live host-action check failed before completion. See the acceptance output.")
+        }
+    }
+
     func testLiveRequestAcceptance() async throws {
         let env = ProcessInfo.processInfo.environment
         guard env["OKO_REQUEST_ACCEPTANCE"] == "1" else {

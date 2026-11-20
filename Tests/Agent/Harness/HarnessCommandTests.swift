@@ -64,7 +64,7 @@ final class HarnessCommandTests: XCTestCase {
         for key in ["instructions", "tools", "model", "reasoning", "prompt_cache_key", "parallel_tool_calls"] { XCTAssertEqual(posted[0][key], posted[1][key]) }
         XCTAssertEqual(posted[0]["tools"], .array(HarnessTools.definitions))
         XCTAssertEqual(posted[0]["parallel_tool_calls"], .bool(false))
-        XCTAssertEqual(Array(posted[1]["input"].array.dropFirst().prefix(2)), [reasoning, call])
+        XCTAssertEqual(Array(posted[1]["input"].array.dropFirst(2).prefix(2)), [reasoning, call])
         let output = try XCTUnwrap(results(posted[1]).first)
         XCTAssertEqual(output["call_id"].string, "one")
         XCTAssertTrue(output["output"].string?.contains("command-only") == true)
@@ -157,7 +157,7 @@ final class HarnessCommandTests: XCTestCase {
         }
         XCTAssertFalse(FileManager.default.fileExists(atPath: f.work.appendingPathComponent("marker").path))
         _ = try await run(runtime, f)
-        XCTAssertEqual(posted.map { $0["input"].array.count }, [1, 1, 1])
+        XCTAssertEqual(posted.map { $0["input"].array.count }, [2, 2, 2])
     }
 
     func testReusedCallIDAndFailedContinuationKeepEarlierCommandCheckpoint() async throws {
@@ -194,8 +194,8 @@ final class HarnessCommandTests: XCTestCase {
         _ = try await runtime.run(prompt: "Remove the attached fixture", threadID: nil, scene: nil,
             attachments: [attachment], workspace: f.work, onDelta: { _ in }, onWorking: {})
         XCTAssertFalse(FileManager.default.fileExists(atPath: path.path))
-        XCTAssertEqual(posted[0]["input"].array.first, posted[1]["input"].array.first)
-        XCTAssertTrue(posted[1]["input"].array.first?["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() } == true)
+        XCTAssertEqual(posted[0]["input"].array.dropFirst().first, posted[1]["input"].array.dropFirst().first)
+        XCTAssertTrue(posted[1]["input"].array.dropFirst().first?["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() } == true)
     }
 
     func testStopDuringCommandClosesBatchAndNextTurnRemembersPartialOutput() async throws {
@@ -299,7 +299,7 @@ final class HarnessCommandTests: XCTestCase {
         do { _ = try await task.value; XCTFail("Shutdown ignored") } catch {}
         _ = try await runtime.prepare(conversation: .init(runtimeHome: "fixture", workspace: f.work.path))
         _ = try await run(runtime, f)
-        XCTAssertEqual(posted[1]["input"].array.count, 1)
+        XCTAssertEqual(posted[1]["input"].array.count, 2)
         XCTAssertTrue(FileManager.default.fileExists(atPath: f.work.appendingPathComponent("new").path))
     }
 

@@ -1,5 +1,9 @@
 # Oko harness open issues
 
+## Open block and narration consistency
+
+November 20 request-layout acceptance: a three-item file/folder/app request emitted only two `open` blocks. An isolated repeat emitted all three, but the answer also claimed the system app could not be opened. Other open forms passed. The harness preserved the emitted blocks; cause and baseline frequency remain unconfirmed. Reproduce before changing the shared host-action prompt. Evidence: `/private/tmp/oko-request-layout-20261120/slice2-verified-acceptance/host-actions.json` and `slice2-open-acceptance/host-actions.json`.
+
 ## Measure screenshot size and test a smaller capture
 
 The harness sends the benchmark’s 2560 × 1600 PNG with image detail set to `auto`. Each additional conversation turn added about 4,980 input tokens in the harness and 3,206 in Codex. Oko can measure the tokens for the whole request. Codex’s outgoing image dimensions are unknown. [November 19 baseline](benchmark/README.md#results)

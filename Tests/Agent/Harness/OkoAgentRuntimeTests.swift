@@ -46,19 +46,23 @@ final class OkoAgentRuntimeTests: XCTestCase {
         guard posted.count == 2 else { return }
         for key in ["model", "instructions", "tools", "reasoning", "prompt_cache_key"] { XCTAssertEqual(posted[0][key], posted[1][key]) }
         XCTAssertEqual(posted[0]["tools"], .array(HarnessTools.definitions)); XCTAssertEqual(posted[0]["tool_choice"].string, "auto")
-        let user = try XCTUnwrap(posted[0]["input"].array.first)
+        let developer = try XCTUnwrap(posted[0]["input"].array.first)
+        XCTAssertEqual(developer["role"].string, "developer")
+        let user = try XCTUnwrap(posted[0]["input"].array.dropFirst().first)
         XCTAssertTrue(user["content"].array.contains { $0["image_url"].string == "data:image/png;base64," + png.base64EncodedString() })
         let texts = user["content"].array.compactMap { $0["text"].string }.joined()
         XCTAssertFalse(texts.contains("responseMode")); XCTAssertTrue(texts.contains("noWindow")); XCTAssertFalse(texts.contains(dir.path))
         var parser = ModelStreamParser()
         let raw = try parser.append(stream).compactMap { event -> JSONValue? in if case .item(let item) = event { item.raw } else { nil } }
-        XCTAssertEqual(Array(posted[1]["input"].array.dropLast()), [user] + raw)
+        XCTAssertEqual(Array(posted[1]["input"].array.dropLast()), [developer, user] + raw)
         XCTAssertEqual(raw.first?["encrypted_content"].string, "fixture-opaque")
         XCTAssertEqual(posted[1]["input"].array.last?["content"].array.compactMap { $0["text"].string }, ["Again?"])
-        XCTAssertTrue(posted[0]["instructions"].string?.hasPrefix(try AgentPrompts.shared) == true)
-        let actions = "\"host_actions\":[" + AgentPrompts.hostActions.map { "\"\($0)\"" }.joined(separator: ",") + "]"
+        XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
+        XCTAssertFalse(posted[0]["instructions"].string?.contains(try AgentPrompts.shared) == true)
+        XCTAssertTrue(posted.allSatisfy { $0["input"].array.filter { $0["role"].string == "developer" }.count == 1 })
+        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\"]"
         XCTAssertTrue(posted[0]["instructions"].string?.contains(actions) == true,
-                      "The harness lists the same host actions as Codex mode")
+                      "Insertion is unavailable without a captured field")
         let rows = try await runtime.readHistory(threadID: first.threadID)
         XCTAssertEqual(rows.map(\.text), ["Count.", "157", "Again?", "Sky."])
         XCTAssertEqual(rows.first?.scene, scene)
@@ -83,7 +87,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         await fulfillment(of: [cancelled], timeout: 3)
         XCTAssertEqual(visible, "Partial."); XCTAssertEqual(next.text, "Sky.")
         XCTAssertEqual(terminals, ["interrupted", "completed"])
-        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [1, 1])
+        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [2, 2])
     }
 
     func testBrokenStreamDoesNotEnterTheNextRequest() async throws {
@@ -100,7 +104,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let history = try await runtime.readHistory(threadID: result.threadID)
         XCTAssertEqual(history.map(\.text), ["Recover", "Sky."])
         XCTAssertEqual(endings, ["failed", "completed"])
-        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [1, 1])
+        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [2, 2])
     }
 
     func testCancellingCallerFencesOldConversationBeforePreparingAnother() async throws {
@@ -122,7 +126,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertNotEqual(next.threadID, previous)
         do { _ = try await runtime.readHistory(threadID: previous); XCTFail("Old chat was restored") }
         catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("not in the harness") == true) }
-        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [1, 1])
+        XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [2, 2])
     }
 
     func testHarnessChatDoesNotReadOrChangeNativeChatIndexAndNewChatResetsHistory() async throws {
@@ -148,7 +152,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
             await fulfillment(of: [done], timeout: 3)
         }
         let wire = requests.values.withLock { $0 }
-        XCTAssertEqual(wire.map { $0["input"].array.count }, [1, 3, 1])
+        XCTAssertEqual(wire.map { $0["input"].array.count }, [2, 4, 2])
         XCTAssertEqual(wire.first?["prompt_cache_key"], wire.dropFirst().first?["prompt_cache_key"])
         XCTAssertNotEqual(wire.first?["prompt_cache_key"], wire.last?["prompt_cache_key"])
         XCTAssertEqual(agent.timeline.chats.count, 1)
@@ -206,7 +210,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let posted = requests.values.withLock { $0 }
         XCTAssertEqual(posted.map { $0["model"].string }, ["fixture", "other"])
         XCTAssertEqual(posted.map { $0["reasoning"]["effort"].string }, ["low", "high"])
-        XCTAssertEqual(posted.map { $0["input"].array.count }, [1, 3])
+        XCTAssertEqual(posted.map { $0["input"].array.count }, [2, 4])
         XCTAssertEqual(posted.first?["prompt_cache_key"], posted.last?["prompt_cache_key"])
         agent.submit("Wait")
         await fulfillment(of: [streamed], timeout: 3)
@@ -245,7 +249,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(call.map(\.toolResults), [0, 1, 1])
         XCTAssertTrue(call.allSatisfy { $0.startedAtTurnMS != nil })
         XCTAssertFalse(records.contains { $0.event == "harnessModelConnection" })
-        XCTAssertEqual(call.map(\.inputItems), [1, 3, 5])
+        XCTAssertEqual(call.map(\.inputItems), [2, 4, 6])
         XCTAssertEqual(call.map(\.functionCalls), [1, 0, 0])
         XCTAssertEqual(call.map(\.tokens), [.init(input: 973, cachedInput: 0, output: 20, reasoningOutput: 0, total: 993),
                                             .init(input: 854, cachedInput: 0, output: 6, reasoningOutput: 0, total: 860), nil])

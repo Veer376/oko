@@ -148,8 +148,12 @@ final class OkoAgentRuntime: CodexRunning {
                 try Task.checkCancellation()
                 // What every command can use without a card. A grant made mid-turn appears next turn, keeping one turn's instructions stable.
                 let effective = permissionStore.map { commands.policy.applying($0.snapshot(conversationID: owner.conversationID)) } ?? commands.policy
-                let instructionText = try AgentPrompts.instructions(workspace: commands.workspace, hostActions: AgentPrompts.hostActions,
-                    granted: effective.grants + (effective.networkAllowed ? [.network] : [])) + "\n\n" + catalog.prompt
+                let hostActions = AgentPrompts.hostActions.filter { $0 != "insert_here" || input.hasFocusedField }
+                let instructionText = try AgentPrompts.runtimeContext(workspace: commands.workspace, hostActions: hostActions,
+                    granted: effective.grants + (effective.networkAllowed ? [.network] : []))
+                let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
+                    "content": .array([.object(["type": .string("input_text"),
+                                               "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt)])])])
                 var pending = transcript + [input.user]
                 var userSaved = false
                 var count = 0
@@ -168,10 +172,12 @@ final class OkoAgentRuntime: CodexRunning {
                     guard thread == selected else { throw CodexAgentError.interrupted }
                     state = .streaming
                     meter.evidence.lastStage = .request
-                    let body = try await HarnessTurnInput.body(history: pending, instructions: instructionText,
+                    // Prepend once per request, never to the saved transcript or tool-loop history.
+                    let history = [developer] + pending
+                    let body = try await HarnessTurnInput.body(history: history, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
                     try Task.checkCancellation()
-                    let stamp = meter.begin(history: pending, body: body)
+                    let stamp = meter.begin(history: history, body: body)
                     meter.evidence.lastStage = .model
                     let stream = client.stream(body: body, onConnection: { stamp.record($0); traceConnection($0) })
                     var complete = false

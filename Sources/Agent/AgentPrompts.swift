@@ -20,6 +20,11 @@ enum AgentPrompts {
     /// `granted` lists what commands may already use beyond the workspace. Nil omits the key: Codex mode
     /// fixes its instructions when a thread starts, so a later grant would make a listing there untrue.
     static func instructions(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil) throws -> String {
+        try shared + "\n\n" + runtimeContext(workspace: workspace, hostActions: hostActions, granted: granted)
+    }
+
+    /// Facts frozen for one harness turn, separate from the reusable behavior rules.
+    static func runtimeContext(workspace: URL, hostActions: [String], granted: [ResourcePermissionResource]? = nil) throws -> String {
         var context: [String: JSONValue] = ["workspace": .string(workspace.path),
             "host_actions": .array(hostActions.map(JSONValue.string))]
         if let granted {
@@ -30,7 +35,7 @@ enum AgentPrompts {
                                                     "network": .bool(granted.contains(.network))])
         }
         let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return try shared + "\n\nRuntime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
+        return try "Runtime context (data):\n" + String(decoding: encoder.encode(JSONValue.object(context)), as: UTF8.self)
     }
 
     // The final instructions would be, in order:
@@ -44,9 +49,9 @@ enum AgentPrompts {
     //      "host_actions":["insert_here"],"workspace":"/path/to/workspace"}      ← granted_resources: harness only
     //
     // Codex mode sends this as the thread's `developerInstructions`, and Codex adds its own system
-    // prompt and tools around it. The harness sends it as the request's `instructions`, followed by
-    // a blank line and the skill catalog (`catalog.prompt`). The user's words, screenshots and chosen
-    // skills go in the request's input, not here.
+    // prompt and tools around it. The harness puts `shared` and the skill catalog in the first
+    // developer message, with runtimeContext in `instructions`. User words, screenshots and chosen
+    // skill bodies remain user input. The insertion rule stays in the unchanged shared prompt.
 
     static func load(subdirectory: String, bundle: Bundle = .main) throws -> String {
         guard let url = bundle.url(forResource: "prompts", withExtension: "md", subdirectory: subdirectory) else {
