@@ -92,6 +92,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var agentBlock: AgentBlockDiagnostic?
     var insertHere: InsertHereDiagnostic?
     var open: OpenDiagnostic?
+    var copyToClipboard: CopyToClipboardDiagnostic?
     var turn: CodexTurnDiagnostic?
     var signal: CodexSignalDiagnostic?
     var playback: PlaybackDiagnostic?

@@ -13,11 +13,11 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertEqual(try AgentPrompts.skills, try AgentPrompts.render(skillDocument))
         XCTAssertEqual(try AgentPrompts.shared, try AgentPrompts.main + "\n\n" + AgentPrompts.skills)
         let workspace = URL(fileURLWithPath: "/tmp/Project with spaces")
-        XCTAssertEqual(AgentPrompts.hostActions, ["insert_here", "open"])
+        XCTAssertEqual(AgentPrompts.hostActions, ["insert_here", "open", "copy_to_clipboard"])
         let none = try AgentPrompts.instructions(workspace: workspace, hostActions: [])
         let listed = try AgentPrompts.instructions(workspace: workspace, hostActions: AgentPrompts.hostActions)
         let boundary = "\n\nRuntime context (data):\n"
-        for (instructions, actions) in [(none, [String]()), (listed, ["insert_here", "open"])] {
+        for (instructions, actions) in [(none, [String]()), (listed, ["insert_here", "open", "copy_to_clipboard"])] {
             let end = try XCTUnwrap(instructions.range(of: boundary, options: .backwards))
             XCTAssertEqual(String(instructions[..<end.lowerBound]), try AgentPrompts.shared)
             let context = try JSONDecoder().decode(JSONValue.self, from: Data(instructions[end.upperBound...].utf8))
@@ -36,6 +36,9 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertTrue(listed.contains("quick answer alone on the first line"))
         XCTAssertTrue(listed.contains("```oko open\n"), "Every advertised action has its contract in the prompt")
         XCTAssertTrue(listed.contains("```oko insert_here\n"))
+        XCTAssertTrue(listed.contains("```oko copy_to_clipboard\n"))
+        XCTAssertTrue(listed.contains("```oko copy_to_clipboard files\n"), "File copies have their own opening line")
+        XCTAssertTrue(listed.contains("instead of working another app's attach or upload controls"))
         XCTAssertTrue(listed.contains("`http://localhost:3000`"), "The open contract names http links, so the agent does not refuse them")
         XCTAssertTrue(listed.contains("open at their original path"))
         XCTAssertTrue(listed.contains("/System/Library/CoreServices/Finder.app"))

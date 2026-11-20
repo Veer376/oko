@@ -720,6 +720,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // One handler per `HostActionKind`, the list the prompt advertises.
         agentBlocks.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
         agentBlocks.register(OpenHandler(ledger: hostActions))
+        agentBlocks.register(CopyToClipboardHandler(ledger: hostActions))
         _ = voice
         _ = agent
         configurePermissions()

@@ -1,6 +1,14 @@
 # Native CUA integration with main
 
-## Latest main sync — 2026-11-19, main 1ff0376
+## Latest main sync — 2026-11-20, main f9bba11
+
+Merged both new local main commits through `f9bba11` (clipboard host actions and UI notes). The integration script retains both native CUA and clipboard suites, and the generated Xcode project was regenerated. Main itself is unchanged. Prior evaluation work was restored from `refs/oko-checkpoints/cua-before-main-f9bba11` (`916304e724d726a712be548b8c5d8e4cda2927c9`) and remains separate uncommitted work.
+
+Automated integration passed: 949 Swift tests executed (934 passed, 15 opt-in/environment skips), zero failures; all 122 Python contracts and four embedding tests passed. Log: `/private/tmp/oko-cua-clipboard-foreground-tests.log`.
+
+Signed foreground qualification exposed input that activated TextEdit without changing its selection. The installed app has been preserved while that driver issue is investigated; this merge does not establish a foreground desktop pass. Evidence is retained under `/private/tmp/oko-cua-clipboard-foreground-20261120/`.
+
+## Previous main sync — 2026-11-19, main 1ff0376
 
 Merged all six new local main commits through `1ff0376dd63b9d3ceaf259463ec7d68ca10fd386`: command descriptions/consent, command access context, removal of model-selected shells, Git access in granted folders and app storage consolidation under Oko. Source merged cleanly; the generated Xcode project was regenerated. Native driver pin and CUA lifecycle remain unchanged. Existing evaluation work was restored exactly from checkpoint `refs/oko-checkpoints/cua-before-main-1ff0376` (`0aa39017fc3085301018f17be5697c85304e1039`) and remains uncommitted.
 
