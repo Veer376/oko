@@ -8,7 +8,6 @@ import {
   Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, XCircle,
 } from 'lucide-react';
 import { HarnessRunDetails } from './HarnessRunDetails';
-import { ApiExplorer } from './ApiExplorer';
 import { LifecycleExplorer } from './LifecycleExplorer';
 import { tokenizeJavaScript } from './highlight';
 import { ComparePage } from './turns/ComparePage';
@@ -624,7 +623,7 @@ function Capture({ health, onRefresh, refreshing }: { health: CaptureHealth; onR
   </div>;
 }
 
-type Route = { screen: 'overview' | 'turns' | 'compare' | 'evaluations' | 'api' | 'capture' | 'legacy' } | { screen: 'turn'; id: string };
+type Route = { screen: 'overview' | 'turns' | 'compare' | 'evaluations' | 'capture' | 'legacy' } | { screen: 'turn'; id: string };
 type Theme = 'auto' | 'light' | 'dark';
 
 function parseHash(hash: string): Route {
@@ -633,7 +632,6 @@ function parseHash(hash: string): Route {
   if (parts[0] === 'turns') return { screen: 'turns' };
   if (parts[0] === 'compare') return { screen: 'compare' };
   if (parts[0] === 'evaluations') return { screen: 'evaluations' };
-  if (parts[0] === 'api') return { screen: 'api' };
   if (parts[0] === 'capture') return { screen: 'capture' };
   if (parts[0] === 'legacy') return { screen: 'legacy' };
   return { screen: 'overview' };
@@ -685,7 +683,6 @@ function App() {
       compare: 'Compare · Oko Diagnostics',
       turn: 'Turn · Oko Diagnostics',
       evaluations: 'Evaluations · Oko Diagnostics',
-      api: 'API Explorer · Oko Diagnostics',
       capture: 'Capture Health · Oko Diagnostics',
       legacy: 'P3 Traces · Oko Diagnostics',
     };
@@ -813,8 +810,6 @@ function App() {
           <span className="obs-tabs__sep" aria-hidden="true" />
           <a href="#/evaluations" className="obs-tab obs-tab--secondary" aria-current={route.screen === 'evaluations' || route.screen === 'legacy' ? 'page' : undefined}
             onClick={e => { e.preventDefault(); navigate('#/evaluations'); }}>Evaluations</a>
-          <a href="#/api" className="obs-tab obs-tab--secondary" aria-current={route.screen === 'api' ? 'page' : undefined}
-            onClick={e => { e.preventDefault(); navigate('#/api'); }}>API explorer</a>
           <a href="#/capture" className="obs-tab obs-tab--secondary" aria-current={route.screen === 'capture' ? 'page' : undefined}
             onClick={e => { e.preventDefault(); navigate('#/capture'); }}>Capture health</a>
         </nav>
@@ -935,8 +930,7 @@ function App() {
       </main>
     ) : (
       <main className="obs-legacy">
-        {route.screen === 'api' ? <ApiExplorer />
-          : overviewData ? route.screen === 'evaluations' ? <Evaluations data={overviewData} onSelect={legacyViewHandler} />
+        {overviewData ? route.screen === 'evaluations' ? <Evaluations data={overviewData} onSelect={legacyViewHandler} />
           : route.screen === 'capture' ? <Capture health={overviewData.health} onRefresh={() => void refreshOverview()} refreshing={overviewRefreshing} />
           : <TraceExplorer data={overviewData} onRefresh={() => void refreshOverview()} refreshing={overviewRefreshing} error={overviewError} />
           : <div className="initial-loading"><span className="initial-mark"><Activity size={26} /></span>

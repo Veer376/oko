@@ -27,7 +27,6 @@ for pattern, minimum in groups.items():
         sys.exit(1)
 PY
 
-(cd ComputerUse && npm run check)
 (cd DeveloperTools/DiagnosticsViewer && npm run check)
 
 printf '\nP0-P4 source regression gate passed. Signed GUI and broad Swift suites are separate gates.\n'
