@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Cursor studio · Oko Design</title>
+  <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../">Oko / Design</a>
+    <div><a href="../icons/listen/">Listening in color</a><a href="geometry.html">Earlier cursor study</a></div>
+  </nav>
+  <main id="oko-cursor-studio" class="cursor-studio">
+    <header class="studio-heading"><h1>Cursor studio</h1><p>Choose a finish, then point anywhere in the scene.</p></header>
+
+    <div class="finishes" role="group" aria-label="Cursor finish">
+      <button type="button" data-finish="edge" aria-pressed="false">
+        <canvas aria-hidden="true"></canvas><span><strong>Edge</strong><small>Color along the heel</small></span>
+      </button>
+      <button type="button" data-finish="sweep" aria-pressed="true">
+        <canvas aria-hidden="true"></canvas><span><strong>Sweep</strong><small>Light travels toward the tip</small></span>
+      </button>
+      <button type="button" data-finish="full" aria-pressed="false">
+        <canvas aria-hidden="true"></canvas><span><strong>Full color</strong><small>Gradient across the face</small></span>
+      </button>
+    </div>
+
+    <div class="studio-workbench">
+      <section class="playground" aria-label="Pointing playground">
+        <div class="scene-toolbar">
+          <label class="scene-field">Backdrop
+            <select name="backdrop"><option value="coast">Coast wallpaper</option><option value="paper">Document</option><option value="editor">Code editor</option><option value="white">Pure white</option><option value="black">Pure black</option><option value="split">Black / white</option></select>
+          </label>
+          <div class="zoom" role="group" aria-label="Arrow magnification">
+            <button type="button" data-zoom="1" aria-pressed="true">1×</button><button type="button" data-zoom="4" aria-pressed="false">4×</button>
+          </div>
+        </div>
+        <div class="scene" data-backdrop="coast">
+          <button type="button" class="point-surface" aria-label="Point here. Click to place the cursor, use arrow keys to move, or press Space to replay."></button>
+          <div class="pointer-anchor" aria-hidden="true"><div class="pointer-direction"><div class="pointer-pose"><canvas></canvas></div></div></div>
+          <span class="glass-label" data-glass="smoke">Look here</span>
+        </div>
+        <div class="playback">
+          <button type="button" class="replay"><span aria-hidden="true">▶</span> Replay point</button>
+          <label class="timeline"><span>Gesture <output data-readout="phase">Midpoint</output></span>
+            <input type="range" name="phase" min="0" max="100" step="1" value="42" aria-label="Scrub pointing gesture">
+          </label>
+        </div>
+        <div class="corner-row"><span>Test an edge</span><div role="group" aria-label="Place cursor in a corner">
+          <button type="button" data-corner="tl" aria-label="Top left">↖</button><button type="button" data-corner="tr" aria-label="Top right">↗</button><button type="button" data-corner="bl" aria-label="Bottom left">↙</button><button type="button" data-corner="br" aria-label="Bottom right">↘</button>
+        </div></div>
+        <div class="design-notes" aria-live="polite"><h2>Design notes</h2><p data-note="finish"></p><p data-note="gesture"></p></div>
+      </section>
+
+      <form class="inspector" aria-label="Cursor parameters" onsubmit="return false">
+        <fieldset><legend>Cursor</legend>
+          <label class="field"><span>Gradient</span><span class="palette-field"><i aria-hidden="true"></i><select name="palette"></select></span></label>
+          <label class="range-field"><span>Rear radius <output for="rear-radius"></output></span><input id="rear-radius" type="range" name="radius" min="0.5" max="3.5" step="0.1" value="2.7"></label>
+          <label class="range-field"><span>Surface depth <output for="surface-depth"></output></span><input id="surface-depth" type="range" name="depth" min="0" max="100" step="5" value="40"></label>
+          <label class="range-field"><span>Edge glow <output for="edge-glow"></output></span><input id="edge-glow" type="range" name="glow" min="0" max="100" step="5" value="20"></label>
+          <label class="field"><span>Border</span><select name="border"><option value="hairline">Hairline</option><option value="dual">Double contrast</option><option value="off">Off</option></select></label>
+        </fieldset>
+        <fieldset><legend>Pointing</legend>
+          <label class="field"><span>Gesture</span><select name="gesture"><option value="double">Double nudge</option><option value="glide">Glide in</option><option value="pivot">Planted tip</option></select></label>
+          <label class="check-field"><input type="checkbox" name="reduced"> Reduce motion</label>
+        </fieldset>
+        <fieldset><legend>Label</legend>
+          <label class="field"><span>Glass</span><select name="glass"><option value="smoke">Smoked</option><option value="frost">Frosted</option><option value="solid">Solid obsidian</option></select></label>
+          <label class="field"><span>Text</span><input type="text" name="label" value="Look here" placeholder="No label" autocomplete="off" maxlength="120"></label>
+        </fieldset>
+      </form>
+    </div>
+  </main>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

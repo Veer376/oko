@@ -157,6 +157,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let sceneStore = SceneArtifactStore()
     private let recordingContext = RecordingContextBinding()
     private let composerTargets = ComposerTargetStore()
+    private let displaySnapshots = DisplaySnapshotStore()
+    private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, ledger: hostActions)
     @Published private(set) var composerInsertDebugStatus = "No insert run yet"
     private var composerInsertDebugTask: Task<Void, Never>?
     private var composerSkipReason: String?
@@ -694,6 +696,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         agentBlocks.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
         agentBlocks.register(OpenHandler(ledger: hostActions))
         agentBlocks.register(CopyToClipboardHandler(ledger: hostActions))
+        let callBlockHandler = OkoCallBlockHandler()
+        callBlockHandler.register(pointOnScreenHandler)
+        agentBlocks.register(callBlockHandler)
         _ = voice
         _ = agent
         configurePermissions()
@@ -782,6 +787,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         // The composer of an earlier invocation is given up now: a draft that is still
         // being written for it is not inserted.
         composerTargets.replace(nil, invocation: invocationID)
+        displaySnapshots.replace(nil, invocation: invocationID)
+        pointOnScreenHandler.dismiss()
         if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
             onboarding.questionID = invocationID
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
@@ -806,7 +813,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         voice.setTrace(trace)
         voice.press()
         agent.prepare()
-        let context = attachWindowContext ? InvocationContextLease(source: source, store: panelComposer.contextStore) { [weak self] attachment, error in
+        let context = attachWindowContext ? InvocationContextLease(
+            source: source,
+            store: panelComposer.contextStore,
+            capturer: NativeWindowContext(displayCapture: NativeDisplayCapture())
+        ) { [weak self] attachment, error in
             guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID,
                   panelPresentation.contentFocus == .voice(invocationID) else { return }
             panelPresentation.updateVoiceContext(attachment)
@@ -815,6 +826,9 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
             composerTargets.replace(target, invocation: invocationID); composerSkipReason = skipped
             composerTargets.recordCapture(bundleID: source?.bundleID, skipped: skipped)
+        } onDisplaySnapshot: { [weak self] snapshot in
+            guard let self, !isQuitting, narrationPolicy.latestVoice == invocationID else { return }
+            displaySnapshots.replace(snapshot, invocation: invocationID)
         } : nil
         if let id = voice.recordingID, voiceDisplay.phase != .failed, voiceDisplay.phase != .idle {
             recordingContext.bind(id, invocationID: invocationID, context: context, trace: trace, destination: destination)
@@ -840,6 +854,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
+        pointOnScreenHandler.dismiss()
         audioDucking.reset()
         agent.resetRuntime()
         agent.dismiss()
@@ -1092,6 +1107,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         let agentWasActive = agentDisplay.phase.isRunning || agentDisplay.phase == .stopping
         cancelVoiceInput()
         stopSpeech()
+        pointOnScreenHandler.dismiss()
         agent.interrupt()
         refreshOverlay()
         if let voiceToCancel, !agentWasActive { islandModel.announceVoiceCancellation(voiceToCancel) }

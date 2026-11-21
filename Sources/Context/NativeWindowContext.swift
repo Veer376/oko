@@ -53,11 +53,12 @@ struct NativeContextAXAccess: ContextAXAccess {
 struct NativeWindowContext: WindowContextCapturing {
     private static let lane = DispatchQueue(label: "oko.invocation-context.ax", qos: .userInitiated)
     var screenshots: any WindowScreenshotCapturing = NativeWindowCapture()
+    var displayCapture: (any DisplayCapturing)? = nil
 
     func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
         let started = ProcessInfo.processInfo.systemUptime, cancellation = ContextCancellation()
         // The immutable Quartz target is chosen at the gesture, independently of AX.
-        async let image = captureImage(source?.screenshotTarget)
+        async let imageOutcome = captureVisual(source: source, invokedAt: invokedAt)
         var result = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<WindowContextCapture, Error>) in
                 Self.lane.async {
@@ -66,23 +67,48 @@ struct NativeWindowContext: WindowContextCapturing {
                 }
             }
         } onCancel: { cancellation.cancel() }
-        let outcome = await image
+        let outcome = await imageOutcome
         try Task.checkCancellation()
         result.image = outcome.image
         result.packet.screenshotStatus = outcome.status
         if let pixels = outcome.image {
             result.packet.screenshotStatus = "captured"
+            result.packet.screenshotScope = outcome.displaySignature == nil ? "window" : "display"
             result.packet.screenshotWindowID = source?.screenshotTarget?.windowID
             result.packet.imageWidth = pixels.width; result.packet.imageHeight = pixels.height
             result.packet.imageCapturedAt = WindowContextPacket.timestamp(pixels.capturedAt)
+            if let signature = outcome.displaySignature {
+                let snapshot = DisplaySnapshot(
+                    invokedAt: invokedAt,
+                    capturedAt: pixels.capturedAt,
+                    signature: signature,
+                    encodedWidth: min(1280, pixels.width),
+                    encodedHeight: min(1280, pixels.height),
+                    imagePath: ""
+                )
+                result.packet.displaySignature = signature
+                result.packet.displaySnapshotID = snapshot.shortID
+                result.displaySnapshot = snapshot
+            }
         }
         result.packet.durationMS = max(0, Int((ProcessInfo.processInfo.systemUptime - started) * 1000))
         return result
     }
-    private func captureImage(_ target: SceneTarget?) async -> (image: SceneImage?, status: String) {
-        guard let target else { return (nil, CGPreflightScreenCaptureAccess() ? "targetUnavailable" : "permissionDenied") }
-        do { return (try await screenshots.capture(target), "captured") }
-        catch { return (nil, (error as? SceneCaptureFailure)?.rawValue ?? "captureFailed") }
+
+    private func captureVisual(source: WindowContextSource?, invokedAt: Date) async -> (image: SceneImage?, status: String, displaySignature: DisplaySignature?) {
+        if let displayCapture {
+            do {
+                let captured = try await displayCapture.captureDisplay(for: source, invokedAt: invokedAt)
+                return (captured.image, "captured", captured.signature)
+            } catch {
+                return (nil, (error as? SceneCaptureFailure)?.rawValue ?? "captureFailed", nil)
+            }
+        }
+        guard let target = source?.screenshotTarget else {
+            return (nil, CGPreflightScreenCaptureAccess() ? "targetUnavailable" : "permissionDenied", nil)
+        }
+        do { return (try await screenshots.capture(target), "captured", nil) }
+        catch { return (nil, (error as? SceneCaptureFailure)?.rawValue ?? "captureFailed", nil) }
     }
 }
 

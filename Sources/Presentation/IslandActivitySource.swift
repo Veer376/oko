@@ -176,6 +176,7 @@ private extension HostActionKind {
         case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down")
         case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down")
         case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
+        case .pointOnScreen: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
         }
     }
 }

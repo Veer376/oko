@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Cursor — Oko Design</title>
+  <link rel="icon" id="favicon" href="../brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+  <link rel="stylesheet" href="../signature.css">
+  <link rel="stylesheet" href="../study.css">
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+  <nav class="study-nav" aria-label="Design studies">
+    <a class="study-nav__home" href="../">Oko / Design</a>
+    <div>
+      <a href="../icons/">Icons</a>
+      <a href="../eyes/">Eyes</a>
+      <a href="../notch/">Notch &amp; panel</a>
+      <a href="./" aria-current="page">Cursor</a>
+    </div>
+  </nav>
+
+  <main class="cursor-page">
+    <header class="cursor-header">
+      <div>
+        <h1>Tailless Pointer, Eye Orb &amp; Label</h1>
+        <p>Smooth-fillet tailless dart with zero click squish, instant back-and-forth pointing gesture, separate circular Oko eyes (live engine), and a clean label pill to the right.</p>
+      </div>
+      <div class="cursor-actions">
+        <button class="btn btn--primary" id="btnTour" type="button">Play 3-Step Demo</button>
+        <button class="btn" id="btnGesture" type="button">Replay Point Gesture</button>
+        <button class="btn" id="btnDismiss" type="button">Simulate Stale Dismiss</button>
+      </div>
+    </header>
+
+    <section class="stage-shell" aria-label="Interactive cursor stage">
+      <div class="stage-toolbar">
+        <div class="stage-toolbar__group">
+          <div class="seg" role="group" aria-label="Backdrop">
+            <button type="button" data-bg-btn="dark" aria-pressed="true">Dark UI</button>
+            <button type="button" data-bg-btn="light" aria-pressed="false">Light UI</button>
+            <button type="button" data-bg-btn="photo" aria-pressed="false">Color</button>
+            <button type="button" data-bg-btn="split" aria-pressed="false">Split</button>
+          </div>
+          <input id="labelInput" class="label-input" type="text" value="Enable Screen Access" aria-label="Cursor label text" placeholder="Label text…">
+        </div>
+        <div class="stage-toolbar__group">
+          <button class="btn" type="button" data-corner="tl">TL</button>
+          <button class="btn" type="button" data-corner="tr">TR</button>
+          <button class="btn" type="button" data-corner="bl">BL</button>
+          <button class="btn" type="button" data-corner="br">BR</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" data-bg="dark">
+        <div class="mock-menubar">
+          <div class="mock-menubar__items">
+            <strong>Oko</strong>
+            <span>File</span>
+            <span>Edit</span>
+            <span>View</span>
+            <span>Window</span>
+          </div>
+          <div class="mock-menubar__items">
+            <span>Wi-Fi</span>
+            <span>13:35</span>
+          </div>
+        </div>
+
+        <div class="mock-window">
+          <div class="mock-window__head">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span class="mock-title">System Settings · Privacy</span>
+          </div>
+          <div class="mock-row">
+            <span>Microphone</span>
+            <span class="mock-chip">Allowed</span>
+          </div>
+          <div class="mock-row">
+            <span>Screen &amp; System Audio Recording</span>
+            <span class="mock-chip">Enable</span>
+          </div>
+          <div class="mock-row">
+            <span>Accessibility</span>
+            <span class="mock-chip">Allowed</span>
+          </div>
+        </div>
+
+        <div class="mock-card">
+          <h3>Ready to guide</h3>
+          <p>Click anywhere on this canvas to send the Oko pointer flying with an instant back-and-forth pointing gesture.</p>
+          <span class="mock-card__btn">Continue</span>
+        </div>
+
+        <span class="stage-hint">Click anywhere to point · corner buttons test edge-flip clamping</span>
+
+        <div class="oko-cursor-layer">
+          <div class="oko-cursor-anchor" id="cursorAnchor" data-finish="obsidian" data-eyes="on">
+            <div class="oko-cursor-origin">
+              <div class="oko-cursor-body" id="cursorBody">
+                <div class="oko-cursor-point-loop">
+                  <svg class="oko-cursor-svg" id="cursorSvg" viewBox="0 0 24 24" width="22" height="22">
+                    <defs>
+                      <linearGradient id="okoDartFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop id="gradTop" offset="0%" stop-color="#222226"></stop>
+                        <stop id="gradBot" offset="100%" stop-color="#09090B"></stop>
+                      </linearGradient>
+                    </defs>
+                    <path id="cursorPath" fill="url(#okoDartFill)" stroke="#F4F3EE" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="oko-companion" id="cursorCompanion" data-quadrant="br">
+                <div class="oko-eye-orb" id="cursorEyeOrb" aria-hidden="true">
+                  <svg class="oko-eye-orb__svg" id="cursorEyesSvg" viewBox="-112 -72 224 144"></svg>
+                </div>
+                <div class="oko-label-pill" id="cursorLabelPill">
+                  <span id="cursorLabelText">Enable Screen Access</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-grid">
+      <div class="panel">
+        <h2>Form &amp; Behavior</h2>
+        <div class="control-row">
+          <span>Silhouette</span>
+          <div class="seg">
+            <button type="button" data-variant="dart" aria-pressed="true">Dart</button>
+            <button type="button" data-variant="pebble" aria-pressed="false">Soft Pebble</button>
+            <button type="button" data-variant="wing" aria-pressed="false">Sleek Wing</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>Surface</span>
+          <div class="seg">
+            <button type="button" data-finish="obsidian" aria-pressed="true">Obsidian</button>
+            <button type="button" data-finish="alabaster" aria-pressed="false">Alabaster</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>Eye orb animation</span>
+          <div class="seg">
+            <button type="button" data-eye-state="idle" aria-pressed="true">Idle</button>
+            <button type="button" data-eye-state="speaking" aria-pressed="false">Speaking</button>
+            <button type="button" data-eye-state="point" aria-pressed="false">Point</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>Inspection scale</span>
+          <div class="seg">
+            <button type="button" data-scale="1" aria-pressed="true">1×</button>
+            <button type="button" data-scale="1.5" aria-pressed="false">1.5×</button>
+            <button type="button" data-scale="2" aria-pressed="false">2×</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="toggleReduced">Reduced motion</label>
+          <input id="toggleReduced" type="checkbox">
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Enlarged Specimens (Smooth Inner Fillet · Hotspot in Red)</h2>
+        <div class="specimen-row" id="specimenRow"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Live Motion Telemetry</h2>
+        <dl class="telemetry">
+          <dt>Target</dt><dd id="telCoords">—</dd>
+          <dt>Quadrant</dt><dd id="telQuad">BR</dd>
+          <dt>Flight</dt><dd id="telFlight">—</dd>
+          <dt>State</dt><dd id="telState">initializing</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="study.js"></script>
+</body>
+</html>

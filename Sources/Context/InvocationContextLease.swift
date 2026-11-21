@@ -12,10 +12,12 @@ final class InvocationContextLease {
     init(source: WindowContextSource?, invokedAt: Date = Date(), store: any AttachmentStoring,
          capturer: any WindowContextCapturing = NativeWindowContext(),
          onReady: @escaping @MainActor (AgentAttachment?, String?) -> Void = { _, _ in },
-         onComposer: @escaping @MainActor (ComposerTarget?, _ skipped: String?) -> Void = { _, _ in }) {
+         onComposer: @escaping @MainActor (ComposerTarget?, _ skipped: String?) -> Void = { _, _ in },
+         onDisplaySnapshot: @escaping @MainActor (DisplaySnapshot?) -> Void = { _ in }) {
         self.store = store
         let composer = ComposerTargetBox()
-        let capturer = ComposerRecordingCapturer(base: capturer, composer: composer)
+        let displayBox = DisplaySnapshotBox()
+        let capturer = ComposerRecordingCapturer(base: capturer, composer: composer, displayBox: displayBox)
         task = Task {
             var attachment: AgentAttachment?, failure: String?
             do { attachment = try await store.stageContext(source, invokedAt: invokedAt, capturer: capturer) }
@@ -24,7 +26,10 @@ final class InvocationContextLease {
             // finished stays usable, and one that did not says why.
             let cancelled = Task.isCancelled, target = composer.value
             onComposer(target, target == nil ? composer.skipped ?? (cancelled ? "captureCancelled" : "captureFailed") : nil)
-            if !cancelled { onReady(attachment, failure) }
+            if !cancelled {
+                onDisplaySnapshot(displayBox.value)
+                onReady(attachment, failure)
+            }
             return attachment
         }
     }
@@ -59,12 +64,21 @@ private final class ComposerTargetBox: @unchecked Sendable {
     func set(_ target: ComposerTarget?, skipped: String?) { lock.withLock { self.target = target; reason = skipped } }
 }
 
+private final class DisplaySnapshotBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var snapshot: DisplaySnapshot?
+    var value: DisplaySnapshot? { lock.withLock { snapshot } }
+    func set(_ snapshot: DisplaySnapshot?) { lock.withLock { self.snapshot = snapshot } }
+}
+
 private struct ComposerRecordingCapturer: WindowContextCapturing {
     let base: any WindowContextCapturing
     let composer: ComposerTargetBox
+    let displayBox: DisplaySnapshotBox
     func capture(_ source: WindowContextSource?, invokedAt: Date) async throws -> WindowContextCapture {
         let capture = try await base.capture(source, invokedAt: invokedAt)
         composer.set(capture.composer, skipped: capture.composerSkip)
+        displayBox.set(capture.displaySnapshot)
         return capture
     }
 }

@@ -109,8 +109,11 @@ struct WindowContextPacket: Codable, Equatable, Sendable {
     var nodesPath: String?
     var screenshotPath: String?
     var screenshotStatus = "unavailable"
+    var screenshotScope = "window"
     var screenshotWindowID: UInt32?
     var screenshotWindowAssociation = "unverified"
+    var displaySignature: DisplaySignature?
+    var displaySnapshotID: String?
     var imageWidth: Int?
     var imageHeight: Int?
     var imageCapturedAt: String?
@@ -183,6 +186,8 @@ struct ScreenContextModel: Codable, Sendable {
         let scope: String
         let path: String
         let pixels: [Int]
+        let snapshotId: String?
+        let coordinateSpace: String?
     }
 
     let app: App?
@@ -220,7 +225,14 @@ struct ScreenContextModel: Codable, Sendable {
             focusedField = nil
         }
         if let captured = packet.capturedScreenshot {
-            screenshot = Screenshot(scope: "window", path: captured.path, pixels: [captured.width, captured.height])
+            let isDisplay = packet.screenshotScope == "display"
+            screenshot = Screenshot(
+                scope: packet.screenshotScope,
+                path: captured.path,
+                pixels: [captured.width, captured.height],
+                snapshotId: isDisplay ? packet.displaySnapshotID : nil,
+                coordinateSpace: isDisplay ? "normalized 0..1000, top-left origin" : nil
+            )
         } else { screenshot = nil }
     }
 
@@ -245,10 +257,12 @@ struct ScreenContextModel: Codable, Sendable {
                                  startUTF16: field.caret, lengthUTF16: field.caret == nil ? nil : 0,
                                  text: field.selected))
         }
-        if let screenshot, screenshot.scope == "window", screenshot.pixels.count == 2,
+        if let screenshot, (screenshot.scope == "window" || screenshot.scope == "display"), screenshot.pixels.count == 2,
            screenshot.pixels.allSatisfy({ $0 > 0 }) {
             packet.screenshotPath = screenshot.path
             packet.screenshotStatus = "captured"
+            packet.screenshotScope = screenshot.scope
+            packet.displaySnapshotID = screenshot.snapshotId
             packet.imageWidth = screenshot.pixels[0]; packet.imageHeight = screenshot.pixels[1]
         }
         return packet
@@ -381,6 +395,8 @@ struct WindowContextCapture: Sendable {
     var composer: ComposerTarget? = nil
     /// Why no composer was kept: a capture status or a role, never content.
     var composerSkip: String? = nil
+    /// Captured full-display snapshot & signature when full-display capture is active.
+    var displaySnapshot: DisplaySnapshot? = nil
 }
 
 protocol WindowContextCapturing: Sendable {
