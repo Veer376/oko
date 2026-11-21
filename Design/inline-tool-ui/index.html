@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oko — Inline Actions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../signature.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-surface="notch">
+  <div class="studio">
+    <aside class="rail">
+      <header class="rail-head">
+        <div class="brand-lockup">
+          <span class="oko-eyes-mini" aria-hidden="true"><span></span><span></span></span>
+          <div>
+            <h1>Inline Actions</h1>
+            <p>Minimal monochrome study</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="rail-group">
+        <div class="rail-label">Scenarios</div>
+        <div class="seg-list" id="scenario-list" role="tablist">
+          <button class="seg-item active" data-scenario="interleaved" role="tab">
+            <span class="seg-title">Interleaved Flow</span>
+            <span class="seg-sub">Prose, drafts, and inline actions in place</span>
+          </button>
+          <button class="seg-item" data-scenario="live" role="tab">
+            <span class="seg-title">Live Stream</span>
+            <span class="seg-sub">Thinking → Worked → inline actions</span>
+          </button>
+          <button class="seg-item" data-scenario="states" role="tab">
+            <span class="seg-title">Outcome States</span>
+            <span class="seg-sub">Done · Unconfirmed · Failed</span>
+          </button>
+          <button class="seg-item" data-scenario="compare" role="tab">
+            <span class="seg-title">Before vs. After</span>
+            <span class="seg-sub">Old receipts vs. minimal inline</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="rail-group">
+        <div class="rail-label">Cursor Finish</div>
+        <div class="pill-toggle" id="finish-toggle">
+          <button class="pill-btn active" data-finish="sweep">Sweep</button>
+          <button class="pill-btn" data-finish="plain">Plain</button>
+          <button class="pill-btn" data-finish="full">Glacier</button>
+        </div>
+      </section>
+
+      <section class="rail-group">
+        <div class="rail-label">Surface</div>
+        <div class="pill-toggle" id="surface-toggle">
+          <button class="pill-btn active" data-surface="notch">Notch (520px)</button>
+          <button class="pill-btn" data-surface="panel">Side Panel</button>
+        </div>
+      </section>
+
+      <section class="rail-group">
+        <div class="rail-label">Outcome</div>
+        <div class="pill-toggle" id="outcome-toggle">
+          <button class="pill-btn active" data-outcome="done">Done</button>
+          <button class="pill-btn" data-outcome="unconfirmed">Unconfirmed</button>
+          <button class="pill-btn" data-outcome="failed">Failed</button>
+        </div>
+      </section>
+
+      <section class="rail-group">
+        <button class="action-trigger" id="replay-btn">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8a4.5 4.5 0 1 1 1.2 3.1"/><path d="M3.5 11.5V8.3h3.2"/></svg>
+          <span>Replay</span>
+        </button>
+      </section>
+
+      <footer class="rail-foot">
+        <p>Reuses <code>Design/cursor/arrow.js</code> directly. Click any cursor line to replay its single light sweep.</p>
+      </footer>
+    </aside>
+
+    <main class="stage">
+      <div class="desktop-backdrop" aria-hidden="true">
+        <div class="desktop-menubar">
+          <div class="menubar-left">
+            <span class="apple-dot"></span>
+            <span>Finder</span>
+            <span class="dim">File</span>
+            <span class="dim">Edit</span>
+            <span class="dim">View</span>
+          </div>
+          <div class="menubar-right">
+            <span>Wi-Fi</span>
+            <span>Sat 7:40 PM</span>
+          </div>
+        </div>
+        <div class="desktop-window-ghost">
+          <div class="ghost-bar"><span></span><span></span><span></span></div>
+          <div class="ghost-lines">
+            <div class="ghost-line w60"></div>
+            <div class="ghost-line w85"></div>
+            <div class="ghost-line w45"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-wrap">
+        <div class="notch-shell">
+          <div class="notch-topband">
+            <div class="notch-wing-left">
+              <span class="oko-eyes-header" aria-hidden="true"><span></span><span></span></span>
+            </div>
+            <div class="notch-camera" aria-hidden="true"></div>
+            <div class="notch-wing-right">
+              <span class="surface-badge" id="scenario-badge">Interleaved Flow</span>
+            </div>
+          </div>
+
+          <div class="reader" id="reader"></div>
+
+          <div class="composer-wrap">
+            <div class="composer">
+              <span class="composer-placeholder">Ask, or type / for commands</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>

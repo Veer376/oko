@@ -10,7 +10,17 @@ const count = (value: unknown): number | null => (integer(value) ?? -1) >= 0 ? v
 const label = (value: unknown, allowed: readonly string[]) =>
   typeof value === 'string' && allowed.includes(value) ? value : null;
 const outcomes = ['completed', 'failed', 'cancelled'];
-const models = ['gpt-6-luna', 'gpt-6-astra', 'gpt-6-sol', 'openai-native'];
+const modelLabel = /^(?:gpt-[0-9]+(?:\.[0-9]+)?(?:-[a-z][a-z0-9]{0,15})?|openai-native|oko-harness)$/;
+
+/** Native journals use `agent`. Older journals and benchmark exports use `codex`. */
+export function recordedAgentSettings(details: Row): { model: string | null; effort: string | null } {
+  const settings = object(details.agent ?? details.codex);
+  const model = settings.model;
+  return {
+    model: typeof model === 'string' && model.length <= 32 && modelLabel.test(model) ? model : null,
+    effort: label(settings.effort, ['none','minimal','low','medium','high','xhigh','max','ultra']),
+  };
+}
 
 export function projectSocketTiming(value: unknown): TurnSocketTiming | null {
   const timing = object(value), provider = object(timing.provider);
@@ -41,14 +51,13 @@ function modelCall(details: Row) {
 }
 
 function turnSummary(details: Row) {
-  const turn = object(details.turn), harness = object(turn.harness), settings = object(details.codex);
+  const turn = object(details.turn), harness = object(turn.harness);
   return {
     outcome: label(details.outcome, outcomes),
     durationMs: count(details.durationMS), firstAnswerMs: count(turn.firstAnswerMS),
     stage: label(harness.lastStage, ['configuration','input','workspace','request','model','tools','answer']),
     answer: label(harness.answer, ['text', 'blocks', 'textAndBlocks']),
-    model: label(settings.model, models),
-    effort: label(settings.effort, ['none','minimal','low','medium','high','xhigh','max','ultra']),
+    ...recordedAgentSettings(details),
     networkCode: turn.failure === 'httpConnectionFailed' ? integer(details.code) : null,
     httpStatus: count(turn.httpStatus),
     failure: label(turn.failure, ['httpConnectionFailed','responseStreamDisconnected','clientSignInRequired',

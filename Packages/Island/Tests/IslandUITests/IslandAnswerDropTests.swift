@@ -4,15 +4,21 @@ import IslandCore
 
 @MainActor
 final class IslandAnswerDropTests: XCTestCase {
-    func testShellWidensOnlyAsFarAsTheLineNeeds() {
-        let base = CompactWingMotion.liveWidth
-        XCTAssertEqual(IslandAnswerDrop.shoulderWidth(for: "Yes.", notchWidth: 185, base: base), base,
-                       "A short line fits under the resting shoulders")
-        let medium = IslandAnswerDrop.shoulderWidth(for: "It’s 9:30 AM in San Francisco, 13 hours behind you.", notchWidth: 185, base: base)
-        XCTAssertGreaterThan(medium, base); XCTAssertLessThan(medium, CompactWingMotion.maximumShoulderWidth)
-        let long = IslandAnswerDrop.shoulderWidth(for: String(repeating: "A long answer ", count: 12), notchWidth: 185, base: base)
-        XCTAssertEqual(long, CompactWingMotion.maximumShoulderWidth, "A longer line is cut, never wider than a cue may be")
-        XCTAssertEqual(IslandAnswerDrop.shoulderWidth(for: "Yes.", notchWidth: 185, base: 120), 120, "A cue keeps its own width")
+    func testPillWidthFitsTextDynamicallyUpToMaximum() {
+        let tiny = IslandAnswerDrop.pillWidth(for: "Hi!")
+        XCTAssertGreaterThanOrEqual(tiny, IslandAnswerDrop.minimumPillWidth)
+        XCTAssertLessThan(tiny, 120, "A short greeting hugs the text instead of stretching to the notch width")
+        XCTAssertFalse(IslandAnswerDrop.overflows(line: "Hi!"))
+
+        let medium = IslandAnswerDrop.pillWidth(for: "It’s 9:30 AM in San Francisco, 13 hours behind you.")
+        XCTAssertGreaterThan(medium, tiny)
+        XCTAssertLessThan(medium, IslandAnswerDrop.maximumPillWidth)
+        XCTAssertFalse(IslandAnswerDrop.overflows(line: "It’s 9:30 AM in San Francisco, 13 hours behind you."))
+
+        let longLine = String(repeating: "A long answer ", count: 12)
+        XCTAssertEqual(IslandAnswerDrop.pillWidth(for: longLine), IslandAnswerDrop.maximumPillWidth,
+                       "A longer line clamps cleanly at the maximum pill width")
+        XCTAssertTrue(IslandAnswerDrop.overflows(line: longLine))
     }
 
     func testLineBelongsToCompactSurfacesOnly() {

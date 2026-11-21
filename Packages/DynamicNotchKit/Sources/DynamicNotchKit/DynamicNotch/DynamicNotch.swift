@@ -22,6 +22,9 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     public var expandedHeader: ((CGSize) -> AnyView)?
     /// Host ornament and controls inside the shell's mask, with its side inset.
     public var surfaceOverlay: ((_ sideInset: CGFloat) -> AnyView)?
+    /// Detached compact overlay rendered outside the notch mask in the same
+    /// backing window, participating in measured hit-testing bounds.
+    public var detachedOverlay: ((_ notchSize: CGSize) -> AnyView)?
     let expandedContent: Expanded
     let compactLeadingContent: CompactLeading
     let compactTrailingContent: CompactTrailing

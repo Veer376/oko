@@ -91,7 +91,7 @@ export function type(l: Launch, t: Turn): number {
 
 export function summary(l: Launch, t: Turn, at: number, runStart: number, outcome: string, turn: Row = {}): void {
   l.add(at, 'turnSummary', { interactionID: t.interaction, runID: t.run }, {
-    outcome, durationMS: at - runStart, codex: { model: 'gpt-6.2-sol', effort: 'low' },
+    outcome, durationMS: at - runStart, agent: { model: 'gpt-6.2-sol', effort: 'low' },
     turn: { preparationMS: 50, firstAnswerMS: 1200, input: { images: 1 }, tokens: tokens(9000, 4000, 30),
       tools: { command: 0, webSearch: 0 }, harness: { lastStage: 'answer', answer: 'text' }, ...turn },
   });

@@ -218,7 +218,7 @@ test('harness metadata preserves failed, completed and partial runs without expo
     {event:'harnessCommandSpawned',context:{toolCallID:command}},
     {event:'harnessCommandEnded',context:{toolCallID:command},details:{outcome:'failed',code:1}},
     {event:'harnessModelCall',details:{outcome:'failed',modelCall:{index:2,images:2,toolResults:1,connection:{transport:'http',fallback:'coolingDown'}}}},
-    {event:'turnSummary',details:{outcome:'failed',code:-1009,codex:{model:'PRIVATE',effort:'low'},
+    {event:'turnSummary',details:{outcome:'failed',code:-1009,agent:{model:'gpt-6.2-sol',effort:'low'},
       turn:{failure:'httpConnectionFailed',input:{images:1},harness:{lastStage:'model',
         images:[{source:'scene',width:2560,height:1600,detail:'auto',path:'PRIVATE'}]}}}},
     {event:'harnessModelCall',context:{runID:other},details:{outcome:'completed',modelCall:{index:1}}},
@@ -232,6 +232,8 @@ test('harness metadata preserves failed, completed and partial runs without expo
   assert.equal(detail.harnessRuns?.length,2);
   const first=detail.harnessRuns![0];
   assert.equal(first.summary?.networkCode,-1009);
+  assert.equal(first.summary?.model,'gpt-6.2-sol');
+  assert.equal(first.summary?.effort,'low');
   assert.deepEqual(first.calls[0].socketTiming,{sentMS:5,firstFrameMS:130,metadataMS:130,lastFrameBeforeCreatedMS:null,
     createdMS:null,provider:{preInferenceMS:null,totalMS:900.5}});
   assert.equal(first.calls[1].socketTiming,null);

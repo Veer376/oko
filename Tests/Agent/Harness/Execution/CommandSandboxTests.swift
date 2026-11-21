@@ -317,6 +317,7 @@ final class CommandSandboxTests: XCTestCase {
         }
         XCTAssertEqual(CommandSandboxPolicy.standard(settings: settings).deniedFolders, protected)
         let env = CommandSandboxPolicy.environment(settings: settings)
-        XCTAssertEqual(env, settings.environment.filter { ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"].contains($0.key) })
+        XCTAssertEqual(env, settings.environment.filter { ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TMPPREFIX", "LANG", "LC_ALL"].contains($0.key) })
+        XCTAssertEqual(env["TMPPREFIX"], f.work.appendingPathComponent("Temporary/zsh").path)
     }
 }

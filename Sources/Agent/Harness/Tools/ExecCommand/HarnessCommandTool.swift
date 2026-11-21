@@ -51,7 +51,7 @@ struct HarnessCommandTool: Sendable {
             "description": .string("Runs a shell command and returns its output. Sandboxed to the workspace and granted_resources; request anything else in resources."),
             "parameters": .object(["type": .string("object"), "required": .array([.string("cmd")]),
                 "additionalProperties": .bool(false), "properties": .object([
-                    "cmd": field("string", "Shell command."),
+                    "cmd": field("string", "Shell command. For generated files, chain the write and checks for the expected artifact with &&."),
                     "description": .object(["type": .string("string"), "maxLength": .integer(180),
                         "description": .string("What this does, in a few plain words. Shown to the user")]),
                     "workdir": field("string", "Working directory. Defaults to the workspace; grants no access."),
@@ -111,13 +111,15 @@ struct HarnessCommandTool: Sendable {
         }
         // The user's login shell, never a model choice.
         let shell = environment["SHELL"].flatMap { $0.hasPrefix("/") ? $0 : nil } ?? "/bin/zsh"
+        // Non-interactive zsh still evaluates ~/.zshenv. Use Oko's command environment.
+        let shellFlags = shell.hasSuffix("/zsh") ? ["-f", "-c"] : ["-c"]
         let path = try string("workdir", fallback: workspace.path)
         let cwd = URL(fileURLWithPath: path.hasPrefix("/") ? path : workspace.appendingPathComponent(path).path).standardizedFileURL
         let timeout = try number("timeout_ms", fallback: Self.defaultTimeoutMS)
         guard (1...Self.maximumTimeoutMS).contains(timeout) else { throw Invalid(message: "timeout_ms must be between 1 and 120000.") }
         let tokens = min(try number("max_output_tokens", fallback: Self.defaultOutputTokens), Self.captureBytes / 4)
         let resources = try Self.resources(fields["resources"])
-        return .init(command: command, description: description, request: .init(arguments: [shell, "-c", command], workingDirectory: cwd,
+        return .init(command: command, description: description, request: .init(arguments: [shell] + shellFlags + [command], workingDirectory: cwd,
             environment: environment, timeout: .milliseconds(timeout), outputByteLimit: Self.captureBytes, policy: policy),
             outputTokens: tokens, timeoutMS: timeout, resources: resources)
     }

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oko — Quick Answer Pill Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../signature.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <div class="oko-eyes" aria-hidden="true"><span class="oko-eye"></span><span class="oko-eye"></span></div>
+      <h1>Quick Answer</h1>
+      <span class="badge">Liquid Detach · Squeeze-In</span>
+    </div>
+
+    <div class="controls">
+      <div class="seg" id="weightSeg" role="tablist" aria-label="Answer length">
+        <button data-weight="tiny">Hi!</button>
+        <button data-weight="short">Short</button>
+        <button data-weight="medium" class="active">Medium</button>
+        <button data-weight="long">Long</button>
+      </div>
+
+      <div class="seg" id="speedSeg" role="tablist" aria-label="Playback speed">
+        <button data-speed="1" class="active">1.0×</button>
+        <button data-speed="0.4">0.4× Slow</button>
+        <button data-speed="0.2">0.2× Study</button>
+      </div>
+
+      <div class="seg" id="viscSeg" role="tablist" aria-label="Viscosity">
+        <button data-visc="snappy">Snappy</button>
+        <button data-visc="ink" class="active">Balanced Ink</button>
+        <button data-visc="heavy">Heavy</button>
+      </div>
+
+      <div class="seg" id="bgSeg" role="tablist" aria-label="Backdrop">
+        <button data-bg="light" class="active">Light</button>
+        <button data-bg="dark">Dark</button>
+        <button data-bg="code">Code</button>
+      </div>
+
+      <button class="primary-btn" id="toggleBtn">
+        <span id="toggleLabel">Squeeze In</span>
+        <span class="kbd">Space</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="stage-header">
+      <h2>Detached Liquid Pill — Dynamic Width, Straight Edges, Downward Open Arrow</h2>
+      <span class="phase-pill" id="phaseLabel">SETTLED</span>
+    </div>
+
+    <section class="screen" id="screen" data-bg="light" title="Click anywhere to Drop / Squeeze In">
+      <div class="menubar" aria-hidden="true">
+        <div class="mb-g"><span></span><strong>Cursor</strong><span>File</span><span>Edit</span><span>Selection</span><span>View</span></div>
+        <div class="mb-g"><span>Wi-Fi</span><span>94%</span><span>Sat 7:29 PM</span></div>
+      </div>
+
+      <pre class="code-bg" aria-hidden="true">// SwiftUI Canvas port (IslandAnswerDrop.swift):
+// 1. Dynamic width: hugs "Hi!" (~76pt) up to maximumPillWidth (468pt)
+// 2. Drop + pinch-off: blur(6.5) + alphaThreshold(min: 0.5)
+// 3. Settled pill: blurRadius -> 0 (straight edges, zero upper bump)
+// 4. Click anywhere on pill -> controller.openCompactSurface()</pre>
+
+      <div class="liquid-host">
+        <svg class="liquid-svg" viewBox="0 0 600 160" aria-hidden="true">
+          <defs>
+            <filter id="goo" x="-20%" y="-25%" width="140%" height="190%">
+              <feGaussianBlur id="gooBlur" in="SourceGraphic" stdDeviation="0" result="blur" />
+              <feColorMatrix id="gooMatrix" in="blur" mode="matrix"
+                values="1 0 0 0 0
+                        0 1 0 0 0
+                        0 0 1 0 0
+                        0 0 0 28 -13" result="goo" />
+              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+          </defs>
+          <g id="gooGroup" filter="url(#goo)" fill="#000000">
+            <rect id="x-notch" x="169" y="-12" width="262" height="46" rx="13" />
+            <ellipse id="x-nub" cx="300" cy="24" rx="16" ry="2" />
+            <ellipse id="x-bridge" cx="300" cy="34" rx="0" ry="0" />
+            <rect id="x-pill" x="274" y="10" width="52" height="24" rx="12" />
+          </g>
+        </svg>
+
+        <div class="fg-layer">
+          <div class="notch-chrome" id="x-chrome" style="width: 262px;">
+            <div class="oko-eyes"><span class="oko-eye"></span><span class="oko-eye"></span></div>
+            <div class="bars"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="pill-overlay" id="x-overlay" role="button" tabindex="0" aria-label="Open conversation">
+            <div class="pill-text" id="x-text"></div>
+            <span class="pill-arrow" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M6 2.5V9.25M6 9.25L3.25 6.5M6 9.25L8.75 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <div class="stage-note">
+          <strong>Dynamic pill + downward arrow:</strong> Pill width fits the actual text (from <code>76pt</code> for <code>Hi!</code> up to <code>468pt</code> max), drops cleanly with zero upper bump, and clicking anywhere on the pill opens the conversation.
+        </div>
+        <span class="click-hint">Click stage or press Space</span>
+      </div>
+    </section>
+
+    <section class="spec-grid">
+      <div class="spec-card">
+        <div class="kicker">Open · 0–130ms</div>
+        <h3>1. Bulge &amp; Stretch</h3>
+        <p>An ink droplet swells from the center of the compact notch while the eyes and right-shoulder icon stay tight beside the camera.</p>
+      </div>
+      <div class="spec-card">
+        <div class="kicker">Open · 130–230ms</div>
+        <h3>2. Pinch-Off Snap</h3>
+        <p>The liquid bridge thins and snaps cleanly; the notch nub recoils upward while the detached drop expands to match the text width.</p>
+      </div>
+      <div class="spec-card">
+        <div class="kicker">Settled · Dynamic Width</div>
+        <h3>3. Straight Pill + ↓</h3>
+        <p>Metaball blur relaxes to <code>0</code>—straight top/bottom edges, zero upper bump, dynamic width from <code>76pt</code> to <code>468pt</code>, and a downward arrow affordance.</p>
+      </div>
+      <div class="spec-card">
+        <div class="kicker">Close · Squeeze-In</div>
+        <h3>4. Compress &amp; Swallow</h3>
+        <p>Text clears, the pill squeezes inward horizontally (elongating slightly to conserve volume), kisses the notch lip, and gets absorbed cleanly.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="./studio.js"></script>
+</body>
+</html>

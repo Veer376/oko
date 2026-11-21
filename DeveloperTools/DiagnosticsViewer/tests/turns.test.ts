@@ -7,6 +7,7 @@ import { readJournal } from '../server/journal.ts';
 import { launchSource, projectTurns, summaryOf } from '../server/turns.ts';
 import { buildReport, formatReport } from '../server/report.ts';
 import { LIST_LIMIT, questionList, readTurnText, turnText } from '../server/turn-text.ts';
+import { turnCost } from '../src/turns/model.ts';
 import {
   BASE, Launch, failed, id, modelCall, speak, stopped, summary, tempRoot, threeCalls, type, typedCommand,
   typedSearch, voiceAnswer, writeStatus,
@@ -85,6 +86,8 @@ test('each kind of turn is projected on one clock from key-down', async t => {
   assert.equal(voice.kind, 'answer');
   assert.equal(voice.outcome, 'completed');
   assert.equal(voice.model, 'gpt-6.2-sol');
+  assert.equal(voice.effort, 'low');
+  assert.deepEqual(turnCost(voice), { dollars: 0.0107, partial: false });
   assert.deepEqual(voice.voice, { keyUpMS: 1500, transcribedMS: 1700 });
   // Run start = turnSummary time − its duration = 1710 ms after key-down.
   assert.deepEqual(voice.prep, { startMS: 1710, durationMS: 50, captureStartMS: 1712, captureMS: 240,
@@ -421,6 +424,9 @@ test('slice 8 ledger fallback reads historical ledger-only launches and imports 
   assert.equal(turns[0].source, 'mine');
   assert.equal(turns[0].build, 'old-build-1111');
   assert.equal(turns[0].calls.length, 1);
+  assert.equal(turns[0].model, 'gpt-6.2-sol');
+  assert.equal(turns[0].effort, 'low');
+  assert.deepEqual(turnCost(turns[0]), { dollars: 0.00565, partial: false });
 
   // Benchmark run import
   const benchRoot = join(root, 'benchmarks', '2026-11-20-sample');
@@ -441,7 +447,7 @@ test('slice 8 ledger fallback reads historical ledger-only launches and imports 
         tokens: { input: 4000, cachedInput: 2000, output: 12, reasoningOutput: 0 },
         webSearches: 0, functionCalls: 0,
       }],
-      summary: { durationMS: 800, outcome: 'completed', codex: { model: 'gpt-6-luna', effort: 'medium' }, turn: { preparationMS: 50 } },
+      summary: { durationMS: 800, outcome: 'completed', agent: { model: 'gpt-6.2-sol', effort: 'low' }, turn: { preparationMS: 50 } },
       timing: { firstWordMS: 650, finishedMS: 800, turnStartedMS: 0 },
       timeline: [{ event: 'turnSummary', ms: 800, durationMS: 800, outcome: 'completed' }],
     }],
@@ -450,7 +456,8 @@ test('slice 8 ledger fallback reads historical ledger-only launches and imports 
   assert.equal(imported.turns.length, 1);
   assert.equal(imported.turns[0].source, 'benchmark');
   assert.equal(imported.turns[0].build, 'abc12345');
-  assert.equal(imported.turns[0].model, 'gpt-6-luna');
+  assert.equal(imported.turns[0].model, 'gpt-6.2-sol');
+  assert.equal(imported.turns[0].effort, 'low');
   assert.equal(imported.turns[0].firstWordMS, 650);
   assert.equal(imported.turns[0].totalMS, 800);
   assert.equal(imported.questions[imported.turns[0].id], '[quick-math] What is 17 times 19?');

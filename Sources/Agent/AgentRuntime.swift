@@ -79,8 +79,11 @@ struct AgentRuntimeSettings: Sendable {
         // Scratch is the default cwd, not a security boundary.
         // Do not inherit provider keys or unrelated tool roots.
         let original = ProcessInfo.processInfo.environment
-        var env = original.filter { ["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL"].contains($0.key) }
-        env["TMPDIR"] = scratch.appendingPathComponent("Temporary", isDirectory: true).path
+        var env = original.filter { ["HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "SHELL"].contains($0.key) }
+        let temporary = scratch.appendingPathComponent("Temporary", isDirectory: true)
+        env["TMPDIR"] = temporary.path
+        // zsh uses TMPPREFIX for here-documents even when TMPDIR is set.
+        env["TMPPREFIX"] = temporary.appendingPathComponent("zsh").path
         env["PATH"] = [original["PATH"] ?? "", FileManager.default.homeDirectoryForCurrentUser.path + "/.npm-global/bin",
                        "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].joined(separator: ":")
         return env

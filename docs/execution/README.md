@@ -5,6 +5,8 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 ## How it works
 
 - Every command runs in a macOS sandbox (Seatbelt). By default it can read and write only the **workspace** (Oko's scratch folder). It can also read the user's skills folder and global git config (`~/.gitconfig`, `~/.config/git`). Everything else is blocked, including the Internet.
+- Oko uses `zsh -f` to skip user startup files and runs commands with its supplied environment.
+- Oko sets `TMPDIR` and zsh's `TMPPREFIX` inside `Scratch/Temporary` so tools and shell here-documents can create temporary files within the workspace.
 - **Grants** open more. A grant names a file or folder (read, or read and edit) or network access, scoped to *this chat* or *always*. All current grants apply to every command, with no further asking.
 - Grants come from two places:
   - **Settings → Access → Add file or folder.** Use this to give the agent a place to work freely, e.g. `~/Projects` with *Read and edit · Always*.
@@ -13,6 +15,7 @@ What the agent's shell commands (`exec_command`, harness mode) can touch, and wh
 - **A failed command explains itself:**
   - permission-error output adds "retry with it in `resources`";
   - a failure while Internet is off adds "Internet is off for commands … retry with `resources.network`". Oko states this from its own setting, because the sandbox gives the program no reason.
+- Oko reports the shell's exit status. The tool asks the agent to chain writes with artifact checks using `&&` so an earlier failure reaches that status.
 - Some folders can never be granted: Oko's own data and Codex home (which holds the ChatGPT login).
 
 ## Decisions

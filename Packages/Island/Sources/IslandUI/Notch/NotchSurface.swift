@@ -23,10 +23,10 @@ final class NotchSurface {
         // compact. A direct morph keeps the hover target stable on re-entry.
         notch.expandedHeader = { size in AnyView(IslandTopBand(controller: controller, cameraWidth: size.width, height: size.height)) }
         notch.surfaceOverlay = { sideInset in
-            AnyView(ZStack {
-                IslandSetupShellOverlay(controller: controller, sideInset: sideInset)
-                IslandAnswerDropView(controller: controller)
-            })
+            AnyView(IslandSetupShellOverlay(controller: controller, sideInset: sideInset))
+        }
+        notch.detachedOverlay = { notchSize in
+            AnyView(IslandAnswerDropView(controller: controller, notchSize: notchSize))
         }
         notch.transitionConfiguration.skipIntermediateHides = true
         notch.backingHeightFraction = IslandLayout.backingHeightFraction
@@ -53,20 +53,13 @@ final class NotchSurface {
 
     func update(_ state: IslandViewState) {
         // Rest keeps a physical-notch hover target, without empty black wings.
-        let base = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
-        let line = IslandAnswerDrop.line(in: state)
-        // The shell widens only as far as the line needs, and opens one band for it.
-        let notchWidth = notch.notchSize.width > 0 ? notch.notchSize.width : 185
-        let width = line.map { IslandAnswerDrop.shoulderWidth(for: $0, notchWidth: notchWidth, base: base) } ?? base
-        let setupInset = state.setupMode == .background ? IslandLiveActivityProgress.compactExtension : 0
-        let bottomInset = line == nil ? setupInset : IslandAnswerDrop.height
-        // The setup line keeps its unanimated inset. The drop opens and closes with the shell.
-        let dropMoves = (notch.compactBottomInset == IslandAnswerDrop.height) != (bottomInset == IslandAnswerDrop.height)
-        if !dropMoves, notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
-        if notch.compactBottomInset != bottomInset || notch.compactContentWidth != width {
+        // The answer pill detaches below the notch, so the top shoulders stay tight.
+        let width = CompactWingContent(state)?.shoulderWidth ?? wingMotion.shoulderWidth
+        let bottomInset = state.setupMode == .background ? IslandLiveActivityProgress.compactExtension : 0
+        if notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
+        if notch.compactContentWidth != width {
             withAnimation(CompactWingMotion.shape(reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)) {
-                if notch.compactBottomInset != bottomInset { notch.compactBottomInset = bottomInset }
-                if notch.compactContentWidth != width { notch.compactContentWidth = width }
+                notch.compactContentWidth = width
             }
         }
         wingMotion.update(from: state, deferInitialReveal: notch.windowController == nil)

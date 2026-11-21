@@ -29,7 +29,7 @@
  *   notRecorded  none of those: this code path does not write the event
  */
 import type { Journal, Launch, Row } from './journal.ts';
-import { projectSocketTiming } from './harness.ts';
+import { projectSocketTiming, recordedAgentSettings } from './harness.ts';
 import type {
   GapCause, TurnAction, TurnCall, TurnCommand, TurnDetail, TurnEventRow, TurnKind,
   TurnOutcome, TurnRecord, TurnSource, TurnTokens, UnsentInteraction,
@@ -331,10 +331,10 @@ function projectTurn(id: string, rows: Row[], place: Placement): Projected {
   }
 
   const summary = last('turnSummary');
-  const sd = details(summary), turn = obj(sd.turn), harness = obj(turn.harness), settings = obj(sd.codex);
-  // Harness turns also write the older codexSubmitted, so it only decides when nothing else does.
+  const sd = details(summary), turn = obj(sd.turn), harness = obj(turn.harness);
+  // Older harness turns also wrote codexSubmitted, so it only decides when nothing else does.
   const runtime: TurnRecord['runtime'] = names.has('harnessModelCall') || 'harness' in turn ||
-    rows.some(row => row.event === 'contextReady' && obj(details(row).codex).model === 'oko-harness') ? 'harness' :
+    rows.some(row => row.event === 'contextReady' && recordedAgentSettings(details(row)).model === 'oko-harness') ? 'harness' :
     place.runtime ?? (names.has('codexSubmitted') && !names.has('runStarted') ? 'codex' : 'harness');
   // Voice means someone spoke: the microphone started. A scripted press sends text.
   const input: TurnRecord['input'] = names.has('voicePreparing') || names.has('microphoneEngineStarting') ||
@@ -415,7 +415,7 @@ function projectTurn(id: string, rows: Row[], place: Placement): Projected {
   const cancelReason = token(turn.cancelReason);
   const record: TurnRecord = {
     id, launchID: place.launch.id, at, source: place.source, sourceReason: place.sourceReason, build: place.build,
-    runtime, input, model: token(settings.model), effort: token(settings.effort), outcome, kind, lastStage,
+    runtime, input, ...recordedAgentSettings(sd), outcome, kind, lastStage,
     failure: token(turn.failure) ?? token(failureRow?.failure), cancelReason,
     stopped: names.has('stopRequested') || cancelReason === 'userStop',
     totalMS, firstWordMS: shown,

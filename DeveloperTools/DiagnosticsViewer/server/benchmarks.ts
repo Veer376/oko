@@ -7,6 +7,7 @@
 import { createHash } from 'node:crypto';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { recordedAgentSettings } from './harness.ts';
 import type {
   TurnCall, TurnCommand, TurnDetail, TurnEventRow, TurnKind, TurnOutcome, TurnTextResult, TurnTokens,
 } from '../src/types.ts';
@@ -77,7 +78,7 @@ function projectBenchmarkRun(runName: string, raw: Row): {
     const id = stableUuid(`benchmark-turn:${runName}:${setup}:${round}:${task}:${turnNum}:${idx}`);
 
     const summary = obj(item.summary);
-    const codex = obj(summary.codex);
+    const settings = recordedAgentSettings(summary);
     const sTurn = obj(summary.turn);
     const timing = obj(item.timing);
     const timeline = Array.isArray(item.timeline) ? item.timeline.map(obj) : [];
@@ -168,8 +169,8 @@ function projectBenchmarkRun(runName: string, raw: Row): {
       outcome: str(ev.outcome),
     }));
 
-    const model = str(codex.model) ?? str(conditions.model);
-    const effort = str(codex.effort) ?? str(conditions.effort);
+    const model = settings.model ?? str(conditions.model);
+    const effort = settings.effort ?? str(conditions.effort);
     const runtime: 'harness' | 'codex' = setup.includes('codex') && !calls.length ? 'codex' : 'harness';
     const turnTokens = tokensOf(sTurn.tokens);
     const inputObj = obj(sTurn.input);

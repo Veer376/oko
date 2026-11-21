@@ -15,7 +15,7 @@ import type {
 import { toolBoundary } from './tool-events.ts';
 import { boundedJSONLTail, boundedRead } from './files.ts';
 import { readJournal } from './journal.ts';
-import { harnessRuns } from './harness.ts';
+import { harnessRuns, recordedAgentSettings } from './harness.ts';
 import { observeInteraction } from './observability.ts';
 import { deriveLifecycle } from './lifecycle.ts';
 
@@ -236,7 +236,7 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
   const failed = names.has('runFailed') || names.has('preparationFailed');
   let phase: string;
   let explanation: string;
-  const isHarness = rows.some(row => String(row.event).startsWith('harness') || obj(obj(row.details).codex).model === 'oko-harness');
+  const isHarness = rows.some(row => String(row.event).startsWith('harness') || recordedAgentSettings(obj(row.details)).model === 'oko-harness');
   if (harnessOutcome) {
     phase = {completed:'Agent completed',failed:'Request failed',cancelled:'Stopped'}[harnessOutcome];
     explanation = 'The harness recorded a ' + harnessOutcome + ' turn.';

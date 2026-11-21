@@ -110,6 +110,44 @@ final class HarnessCommandTests: XCTestCase {
         XCTAssertEqual(events.filter { if case .turnEnded = $0 { true } else { false } }.count, 1)
     }
 
+    func testZshRunsWithoutUserStartupAndWritesVerifiedArtifact() async throws {
+        let f = try await CommandTestFixture.make()
+        let scratch = try f.directory("work/Scratch with spaces")
+        let settings = AgentRuntimeSettings(home: f.root.appendingPathComponent("Harness"), scratch: scratch)
+        var environment = CommandSandboxPolicy.environment(settings: settings)
+        environment["SHELL"] = "/bin/zsh"
+        environment["HOME"] = scratch.path
+        try "printf 'unexpected startup output\\n' >&2\n".write(
+            to: scratch.appendingPathComponent(".zshenv"), atomically: true, encoding: .utf8)
+        let write = """
+        cat > demo.html <<'HTML' && test -s demo.html && cat demo.html && printf 'command stderr\\n' >&2
+        <p>fixture</p>
+        HTML
+        """
+        let denied = "printf fixture > ../../outside/denied.html && printf verified"
+        let commands = HarnessCommandTool(workspace: scratch, policy: .standard(settings: settings, userHome: scratch),
+                                          environment: environment)
+        let runtime = HarnessTestModel.runtime([
+            reply(HarnessCommandFrames.response([HarnessCommandFrames.call("write", write), HarnessCommandFrames.call("denied", denied)])),
+            reply(HarnessCommandFrames.response(answer: "Done."))], commands: commands)
+        let result = try await runtime.run(prompt: "Write a fixture", threadID: nil, scene: nil, workspace: scratch,
+                                           onDelta: { _ in }, onWorking: {})
+        let artifact = scratch.appendingPathComponent("demo.html")
+        XCTAssertEqual(try String(contentsOf: artifact, encoding: .utf8), "<p>fixture</p>\n")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: f.outside.appendingPathComponent("denied.html").path))
+        let rows = try await runtime.readHistory(threadID: result.threadID).filter { $0.kind == .tool }
+        XCTAssertEqual(rows.map(\.status), ["completed", "failed"])
+        let check = try XCTUnwrap(rows.last?.tool?.exitCode)
+        XCTAssertNotEqual(check, 0)
+        let continuation = try XCTUnwrap(posted.last)
+        let outputs = results(continuation).compactMap { $0["output"].string }
+        XCTAssertEqual(outputs.count, 2)
+        XCTAssertTrue(outputs.first?.contains("<p>fixture</p>") == true)
+        XCTAssertTrue(outputs.first?.contains("command stderr") == true)
+        XCTAssertFalse(outputs.contains { $0.contains("unexpected startup output") })
+        XCTAssertFalse(outputs.last?.contains("verified") == true)
+    }
+
     func testCommandTitleFallbackTracksStatusWithoutChangingExecutionOrIcon() async throws {
         let f = try await CommandTestFixture.make()
         let tool = HarnessCommandTool(workspace: f.work, policy: f.policy, environment: f.environment)

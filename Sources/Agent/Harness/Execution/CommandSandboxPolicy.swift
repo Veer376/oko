@@ -44,7 +44,7 @@ struct CommandSandboxPolicy: Sendable {
         }
     }
 
-    static let environmentNames = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"]
+    static let environmentNames = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TMPPREFIX", "LANG", "LC_ALL"]
 
     /// Shared by the permission store and harness. Keep app-owned and legacy stores protected.
     static func protectedFolders(agentHome: URL, userHome: URL) -> [URL] {

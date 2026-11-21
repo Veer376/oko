@@ -42,8 +42,11 @@ struct NotchContentView<Expanded, CompactLeading, CompactTrailing>: View where E
     }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             if style.isNotch {
+                if dynamicNotch.state == .compact, let detached = dynamicNotch.detachedOverlay {
+                    detached(dynamicNotch.notchSize)
+                }
                 NotchView(dynamicNotch: dynamicNotch)
                     .foregroundStyle(.white)
             } else {
