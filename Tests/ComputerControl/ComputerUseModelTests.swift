@@ -33,11 +33,6 @@ final class ComputerUseModelFixture {
         test.addTeardownBlock { [root] in try? FileManager.default.removeItem(at: root) }
         test.addTeardownBlock { [weak self] in try? await self?.bridge.shutdown() }
     }
-    var settings: CodexRuntimeSettings {
-        let server = TestPaths.fixture("codex_app_server.py")
-        return .init(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"),
-                     executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [server.path])
-    }
     func wait(_ condition: @escaping @MainActor () -> Bool) async throws {
         for _ in 0..<300 {
             if condition() { return }
@@ -125,27 +120,6 @@ final class ComputerUseModelTests: XCTestCase {
         XCTAssertEqual(turn.tools.dynamic, 4)
     }
 
-    func testCodexWireAliasesErrorsAndTerminalRetirementUseNativeHelper() async throws {
-        let f = try ComputerUseModelFixture(self)
-        let worker = CodexAppServer(settings: f.settings, diagnostics: nil, computerUse: f.bridge)
-        var thread: String?
-        for prefix in ["companion-tool:", "companion-direct-tool:", "companion-legacy-tool:", "companion-old-direct-tool:"] {
-            let done = try await worker.run(prompt: prefix + "return state.old===undefined;", threadID: thread,
-                scene: nil, workspace: f.settings.scratch, onDelta: { _ in })
-            thread = done.threadID
-            let value = try JSONDecoder().decode(JSONValue.self, from: Data(done.text.utf8))
-            XCTAssertEqual(value["success"], .bool(true))
-            XCTAssertEqual(try summary(value, responses: false).value, .bool(true))
-        }
-        let failed = try await worker.run(prompt: "companion-tool:throw Error('fixture failure');", threadID: thread,
-            scene: nil, workspace: f.settings.scratch, onDelta: { _ in })
-        let value = try JSONDecoder().decode(JSONValue.self, from: Data(failed.text.utf8))
-        XCTAssertEqual(value["success"], .bool(false))
-        XCTAssertEqual(try summary(value, responses: false).failure?.reason, .scriptError)
-        XCTAssertTrue(f.sessions.allSatisfy { $0.session.helperProcessIdentifier == nil })
-        await worker.shutdown()
-    }
-
     func testStopDuringPendingConsentDispatchesNothingAndClosesRemainingBatch() async throws {
         let f = try ComputerUseModelFixture(self, approve: false)
         let runtime = harness(f, [
@@ -157,7 +131,7 @@ final class ComputerUseModelTests: XCTestCase {
         let card = try XCTUnwrap(f.store.pending.last)
         runtime.stop()
         f.store.resolve(card.id, decision: .always)
-        do { _ = try await task.value; XCTFail("Stopped turn completed") } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        do { _ = try await task.value; XCTFail("Stopped turn completed") } catch { XCTAssertEqual(error as? AgentError, .interrupted) }
         XCTAssertTrue(f.store.grants.isEmpty); XCTAssertTrue(f.store.pending.isEmpty)
         XCTAssertTrue(f.sessions.allSatisfy { $0.calls.isEmpty && $0.session.helperProcessIdentifier == nil })
         _ = try await run(runtime, "Next")
@@ -179,7 +153,7 @@ final class ComputerUseModelTests: XCTestCase {
         try await f.wait { f.sessions.first?.calls.contains("click") == true }
         runtime.revokeComputerControl(); runtime.stop()
         do { _ = try await task.value; XCTFail("Forced driver exit was accepted") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("cleanup") == true) }
+        catch { XCTAssertTrue((error as? AgentError)?.userMessage.contains("cleanup") == true) }
         let rows = try await runtime.readHistory(threadID: XCTUnwrap(thread))
         let row = try XCTUnwrap(rows.first { $0.itemID == "input" })
         let result = try JSONDecoder().decode(ScriptCellResult.self, from: Data(try XCTUnwrap(row.tool?.result.array.last?["text"].string).utf8))
@@ -189,23 +163,6 @@ final class ComputerUseModelTests: XCTestCase {
         XCTAssertThrowsError(try f.bridge.register(ComputerUseRun(id: UUID()), policy: .init(), conversationID: UUID()))
         XCTAssertEqual(f.sessions.flatMap(\.calls).filter { $0 == "click" }.count, 1)
         await runtime.shutdown()
-    }
-
-    func testCodexStopAndReplacementWorkerCannotRetireNewTurn() async throws {
-        let f = try ComputerUseModelFixture(self)
-        let first = CodexAppServer(settings: f.settings, diagnostics: nil, computerUse: f.bridge)
-        let task = Task { try await first.run(prompt: "companion-tool:await new Promise(()=>{});",
-            threadID: nil, scene: nil, workspace: f.settings.scratch, onDelta: { _ in }) }
-        try await f.wait { f.sessions.first?.session.helperProcessIdentifier != nil }
-        first.stop()
-        do { _ = try await task.value; XCTFail("Stopped turn completed") } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
-        let next = ComputerUseRun(id: UUID()), chat = UUID()
-        try f.bridge.register(next, policy: .init(), conversationID: chat)
-        await first.shutdown()
-        let context = ResourcePermissionContext(conversationID: chat, runID: next.id, threadID: "next", turnID: "next", connectionID: UUID())
-        let result = await f.bridge.execute(code: "return 42;", context: context)
-        XCTAssertEqual(result.value, .number(42))
-        try await f.bridge.end(next)
     }
 
     func testDeclineSurvivesResetAndNewTurnCanAskAgain() async throws {
@@ -268,7 +225,7 @@ final class ComputerUseModelTests: XCTestCase {
             HarnessCommandFrames.response(answer: "Done \(i)")
         ] })
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let agent = CodexAgentCoordinator(defaults: defaults, harness: runtime, computerUse: f.bridge,
+        let agent = AgentCoordinator(defaults: defaults, harness: runtime, computerUse: f.bridge,
                                           permissionStore: f.store, publish: { _ in })
         f.store.isContextCurrent = { [weak agent] context in agent?.isCurrentPermissionContext(context) == true }
         var cards = 0, activity: [String] = []
@@ -312,7 +269,7 @@ final class ComputerUseModelTests: XCTestCase {
             let item: JSONValue = .object(["id": .string("look"), "type": .string("dynamicToolCall"),
                 "tool": .string(direct ? "js" : "cua_repl_js"), "namespace": direct ? .string("cua_repl") : .null,
                 "arguments": .object(["title": .string("Looking at Notes\nnow"), "code": .string("show(await cua.screenshot())")])])
-            let row = try XCTUnwrap(CodexTimelineProjection.item(item, turnID: "t", completed: false))
+            let row = try XCTUnwrap(AgentTimelineProjection.item(item, turnID: "t", completed: false))
             XCTAssertEqual(row.toolPresentation.kind, .computer)
             XCTAssertEqual(row.toolActivityTitle, "Looking at Notes now")
             XCTAssertEqual(row.toolJavaScript, "show(await cua.screenshot())")

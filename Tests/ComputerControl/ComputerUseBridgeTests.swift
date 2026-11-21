@@ -24,7 +24,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     private func root() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("computer-use-wire-\(UUID())") }
-    private func context(_ run: LegacyComputerUseRun) -> CodexToolContext {
+    private func context(_ run: LegacyComputerUseRun) -> TestToolContext {
         .init(runID: run.id, threadID: "fixture-thread", turnID: "fixture-turn")
     }
     private func call(_ bridge: LegacyComputerUseBridge, _ run: LegacyComputerUseRun, _ code: String) async throws -> JSONValue {
@@ -36,11 +36,6 @@ final class ComputerUseBridgeTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTFail("Missing fixture marker: \(name)"); throw ComputerUseFailure.timedOut
-    }
-    private func codex(_ root: URL) -> CodexRuntimeSettings {
-        let path = TestPaths.fixture("codex_app_server.py")
-        return .init(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"),
-                     executable: URL(fileURLWithPath: "/usr/bin/python3"), arguments: [path.path])
     }
 
     private func records(_ root: URL) throws -> [DiagnosticRecord] {
@@ -86,7 +81,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let run = LegacyComputerUseRun(id: UUID()), callID = UUID()
         var diagnostic = store.context(interaction: UUID()); diagnostic.submissionID = UUID(); diagnostic.runID = run.id
         diagnostic.toolCallID = callID; diagnostic.spanID = UUID()
-        let context = CodexToolContext(runID: run.id, threadID: "private-thread", turnID: "private-turn", toolCallID: callID,
+        let context = TestToolContext(runID: run.id, threadID: "private-thread", turnID: "private-turn", toolCallID: callID,
             diagnosticContext: diagnostic, diagnostics: store)
         let bridge = trackedBridge(configuration: try fixture(root))
         try await bridge.register(run, policy: .init())
@@ -115,7 +110,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let diagnosticRoot = root.appendingPathComponent("diagnostics"), run = LegacyComputerUseRun(id: UUID())
         let store = DiagnosticStore(directory: diagnosticRoot)
         var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = UUID()
-        let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn",
+        let context = TestToolContext(runID: run.id, threadID: "thread", turnID: "turn",
             toolCallID: try XCTUnwrap(diagnostic.toolCallID), diagnosticContext: diagnostic, diagnostics: store)
         let bridge = trackedBridge(configuration: try fixture(root, mode: "startup-failure"))
         try await bridge.register(run, policy: .init())
@@ -134,7 +129,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         let bridge = trackedBridge(configuration: try fixture(root))
         let original = LegacyComputerUseRun(id: UUID()), oldTool = UUID()
         var oldDiagnostic = store.context(interaction: UUID()); oldDiagnostic.runID = original.id; oldDiagnostic.toolCallID = oldTool
-        let oldContext = CodexToolContext(runID: original.id, threadID: "thread", turnID: "old", toolCallID: oldTool,
+        let oldContext = TestToolContext(runID: original.id, threadID: "thread", turnID: "old", toolCallID: oldTool,
             diagnosticContext: oldDiagnostic, diagnostics: store)
         try await bridge.register(original, policy: .init())
         let pending = Task { try await bridge.execute("js", arguments: .object(["code": .string("pending")]), context: oldContext) }
@@ -142,7 +137,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         try await bridge.end(original, reason: "stop")
         let replacement = LegacyComputerUseRun(id: UUID()), newTool = UUID()
         var newDiagnostic = store.context(interaction: UUID()); newDiagnostic.runID = replacement.id; newDiagnostic.toolCallID = newTool
-        let newContext = CodexToolContext(runID: replacement.id, threadID: "thread", turnID: "new", toolCallID: newTool,
+        let newContext = TestToolContext(runID: replacement.id, threadID: "thread", turnID: "new", toolCallID: newTool,
             diagnosticContext: newDiagnostic, diagnostics: store)
         try await bridge.register(replacement, policy: .init())
         _ = try await bridge.execute("js", arguments: .object(["code": .string("echo")]), context: newContext)
@@ -162,12 +157,12 @@ final class ComputerUseBridgeTests: XCTestCase {
         let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
         let run = LegacyComputerUseRun(id: UUID()), toolID = UUID()
         var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = toolID
-        let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
+        let context = TestToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
             diagnosticContext: diagnostic, diagnostics: store)
         let bridge = trackedBridge(configuration: try fixture(root))
         try await bridge.register(run, policy: .init())
         do { _ = try await bridge.execute("js", arguments: .object(["code": .string("structured-failure")]), context: context); XCTFail("Expected tool failure") }
-        catch { XCTAssertTrue(error is CodexToolOutputFailure) }
+        catch { XCTAssertTrue(error is TestToolOutputFailure) }
         _ = try await bridge.execute("js", arguments: .object(["code": .string("echo")]), context: context)
         try await bridge.end(run); await store.flush()
         let rows = try records(diagnosticRoot)
@@ -185,7 +180,7 @@ final class ComputerUseBridgeTests: XCTestCase {
             let diagnosticRoot = root.appendingPathComponent("diagnostics"), store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
             let run = LegacyComputerUseRun(id: UUID()), toolID = UUID()
             var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = toolID
-            let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
+            let context = TestToolContext(runID: run.id, threadID: "thread", turnID: "turn", toolCallID: toolID,
                 diagnosticContext: diagnostic, diagnostics: store)
             let bridge = trackedBridge(configuration: try fixture(root, mode: mode))
             try await bridge.register(run, policy: .init())
@@ -312,17 +307,6 @@ final class ComputerUseBridgeTests: XCTestCase {
             XCTAssertEqual(issue.delivery, "not_dispatched")
             XCTAssertEqual(issue.recovery, "reconnect")
         }
-    }
-
-    func testPreparingFreshWorkerDoesNotPublishUndurableThread() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let settings = codex(root), worker = CodexAppServer(settings: settings, diagnostics: nil)
-        let conversation = CodexConversation(runtimeHome: settings.home.path, workspace: settings.scratch.path)
-        let prepared = try await worker.prepare(conversation: conversation)
-        XCTAssertNil(prepared)
-        let answer = try await worker.run(prompt: "fresh", threadID: nil, scene: nil, workspace: settings.scratch, onDelta: { _ in })
-        XCTAssertFalse(answer.threadID.isEmpty)
-        await worker.shutdown()
     }
 
     func testLazyRegistrationDoesNotLaunchForChatOrRetiredRun() async throws {
@@ -471,7 +455,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         for run in runs {
             let callID = UUID(); callIDs.append(callID)
             var diagnostic = store.context(interaction: UUID()); diagnostic.runID = run.id; diagnostic.toolCallID = callID
-            let context = CodexToolContext(runID: run.id, threadID: "thread", turnID: run.id.uuidString, toolCallID: callID,
+            let context = TestToolContext(runID: run.id, threadID: "thread", turnID: run.id.uuidString, toolCallID: callID,
                 diagnosticContext: diagnostic, diagnostics: store)
             try await bridge.register(run, policy: .init())
             _ = try await bridge.execute("js", arguments: .object(["code": .string("echo")]), context: context)
@@ -500,7 +484,7 @@ final class ComputerUseBridgeTests: XCTestCase {
     }
     func testLegacyRuntimeMetadataRemainsRedacted() {
         let runtime = "Computer control runtime for this accepted turn (data; old turn sessions are revoked):\n" + "{\"sessionFile\":\"/private/session\",\"foregroundAllowed\":true}"
-        let row = CodexTimelineProjection.item(.object(["id": .string("u"), "type": .string("userMessage"), "content": .array([
+        let row = AgentTimelineProjection.item(.object(["id": .string("u"), "type": .string("userMessage"), "content": .array([
             .object(["type": .string("text"), "text": .string("Create a note")]),
             .object(["type": .string("text"), "text": .string(runtime)])])]), turnID: "t")
         XCTAssertEqual(row?.text, "Create a note")
@@ -533,7 +517,7 @@ final class ComputerUseBridgeTests: XCTestCase {
         XCTAssertEqual(image.array.first?["type"].string, "inputImage")
         XCTAssertEqual(image.array.first?["imageUrl"].string, "data:image/png;base64,aGVsbG8=")
         do { _ = try await call(bridge, run, "failure"); XCTFail("MCP isError must not become success") }
-        catch let error as CodexToolOutputFailure { XCTAssertEqual(error.content.array.first?["text"].string, "failure") }
+        catch let error as TestToolOutputFailure { XCTAssertEqual(error.content.array.first?["text"].string, "failure") }
         let reset = try await bridge.execute("js_reset", arguments: .object([:]), context: context(run))
         XCTAssertEqual(reset.array.first?["text"].string, "reset")
         let receipt = try await call(bridge, run, "receipt")
@@ -680,83 +664,5 @@ final class ComputerUseBridgeTests: XCTestCase {
         let next = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(next, policy: .init())
         try await bridge.end(next)
-    }
-
-    func testDirectAndNestedRoutesUseOneProcessAndLease() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root)), run = LegacyComputerUseRun(id: UUID())
-        try await bridge.register(run, policy: .init())
-        let tools = bridge.tools
-        let nested = try XCTUnwrap(tools.first { $0.matches(namespace: nil, name: "cua_repl_js") })
-        let direct = try XCTUnwrap(tools.first { $0.matches(namespace: "cua_repl", name: "js") })
-        let arguments: JSONValue = .object(["code": .string("identity")])
-        let first = try await nested.invoke(arguments, context(run))
-        let second = try await direct.invoke(arguments, context(run))
-        XCTAssertEqual(first, second, "Both routes must see the same process and active lease")
-        try await bridge.end(run)
-        do {
-            _ = try await direct.invoke(arguments, context(run)); XCTFail("Direct alias cannot outlive its run")
-        } catch { }
-        try await bridge.shutdown()
-    }
-
-    func testDirectAliasesShareCanonicalHandlerAndDoNotMatchForeignNamespaces() throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let bridge = trackedBridge(configuration: try fixture(root))
-        let tools = bridge.tools
-        let definitions = CodexDynamicTool.definitions(tools)
-        XCTAssertEqual(definitions.count, 2)
-        XCTAssertTrue(definitions.allSatisfy { $0["type"].string == "function" })
-        XCTAssertEqual(definitions.map { $0["name"].string }, ["cua_repl_js", "cua_repl_js_reset"])
-        XCTAssertTrue(tools[0].matches(namespace: "cua_repl", name: "js"))
-        XCTAssertTrue(tools[0].matches(namespace: nil, name: "cua_repl_js"))
-        XCTAssertTrue(tools[0].matches(namespace: "companion_cua", name: "js"))
-        XCTAssertTrue(tools[1].matches(namespace: "companion_cua", name: "js_reset"))
-        XCTAssertEqual(definitions[0]["inputSchema"], tools[0].inputSchema)
-        XCTAssertEqual(definitions[1]["inputSchema"], tools[1].inputSchema)
-        XCTAssertFalse(tools[0].matches(namespace: "foreign", name: "cua_repl_js"))
-        XCTAssertFalse(tools[0].matches(namespace: nil, name: "js"))
-        let settings = CodexRuntimeSettings.standard
-        XCTAssertTrue(settings.launchArguments.contains("agents.enabled=false"))
-        XCTAssertTrue(settings.launchArguments.contains("features.multi_agent=false"))
-        XCTAssertTrue(settings.launchArguments.contains("features.multi_agent_v2=false"))
-        for flag in ["features.code_mode.enabled=false", "features.code_mode_only=false", "features.goals=false",
-                     "features.current_time_reminder=false", "features.sleep_tool=false"] {
-            XCTAssertTrue(settings.launchArguments.contains(flag))
-        }
-    }
-
-    func testToolBeforeAcknowledgementWaitsAndForeignTurnNeverInvokes() async throws {
-        let root = root(); defer { try? FileManager.default.removeItem(at: root) }
-        let marker = root.appendingPathComponent("tool-acknowledged")
-        let store = DiagnosticStore(directory: root.appendingPathComponent("diagnostics"))
-        var diagnostic = store.context(interaction: UUID()); diagnostic.submissionID = UUID()
-        let tool = CodexDynamicTool(name: "fixture", description: "fixture", inputSchema: .object([:]), runWithContext: { _, context in
-            guard FileManager.default.fileExists(atPath: marker.path) else { throw ComputerUseFailure.invalidResponse }
-            try Data(context.turnID.utf8).write(to: root.appendingPathComponent("invoked"))
-            try JSONEncoder().encode(context.diagnosticEnvelope).write(to: root.appendingPathComponent("tool-context"))
-            return .array([])
-        })
-        let client = CodexClient(settings: codex(root), tools: [tool], diagnostics: store)
-        let runID = UUID()
-        let early = try await client.run(prompt: "early-tool", threadID: nil, runID: runID, diagnosticContext: diagnostic) { _ in }
-        XCTAssertEqual(early.0, "early tool response received")
-        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("invoked").path))
-        try FileManager.default.removeItem(at: root.appendingPathComponent("invoked"))
-        _ = try await client.run(prompt: "foreign-tool", threadID: early.1) { _ in }
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("invoked").path))
-        await client.close()
-        await store.flush()
-        let envelope = try JSONDecoder().decode(JSONValue.self, from: Data(contentsOf: root.appendingPathComponent("tool-context")))
-        let localToolID = try XCTUnwrap(envelope["toolCallID"].string.flatMap(UUID.init(uuidString:)))
-        XCTAssertEqual(envelope["runID"], .string(runID.uuidString))
-        XCTAssertEqual(envelope["interactionID"], diagnostic.interactionID.map { .string($0.uuidString) })
-        let rows = try records(root.appendingPathComponent("diagnostics"))
-        let linked = rows.filter { $0.context.toolCallID == localToolID }
-        XCTAssertTrue(linked.contains { $0.event == "toolReceived" })
-        XCTAssertTrue(linked.contains { $0.event == "toolAdmitted" })
-        XCTAssertTrue(linked.contains { $0.event == "toolCompleted" })
-        XCTAssertTrue(linked.allSatisfy { $0.context.runID == runID && $0.context.interactionID == diagnostic.interactionID })
-        XCTAssertTrue(rows.contains { $0.event == "toolFailed" && $0.details.outcome == .rejected && $0.context.toolCallID != localToolID })
     }
 }

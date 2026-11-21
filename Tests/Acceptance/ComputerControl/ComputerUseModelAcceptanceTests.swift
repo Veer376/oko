@@ -24,7 +24,7 @@ final class ComputerUseModelAcceptanceTests: XCTestCase {
             documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf]).write(to: document)
         var editor: NSRunningApplication?
         let consent = ComputerUseConsentPanel()
-        var agent: CodexAgentCoordinator?
+        var agent: AgentCoordinator?
         let authorization = ChatGPTAuthorization()
         var result = ScriptCellResult()
         var sessions: [ComputerUseScriptSession] = []
@@ -53,14 +53,14 @@ final class ComputerUseModelAcceptanceTests: XCTestCase {
                 sessions.append(session)
                 return session
             }
-            var settings = CodexRuntimeSettings.standard
+            var settings = AgentRuntimeSettings.standard
             settings.scratch = root.appendingPathComponent("Scratch")
             let runtime = OkoAgentRuntime(client: .init(authorizer: authorization), model: settings.openAIModel,
                 effort: settings.effort.rawValue, commands: .init(settings: settings), permissionStore: consent.store,
                 configuration: { try await authorization.modelSelection(model: $0, effort: $1) },
                 modelCatalog: { try await authorization.models(refresh: $0) })
             let defaults = try XCTUnwrap(UserDefaults(suiteName: "OkoNativeModelAcceptance.\(UUID())"))
-            let coordinator = CodexAgentCoordinator(defaults: defaults, settings: settings, harness: runtime,
+            let coordinator = AgentCoordinator(defaults: defaults, settings: settings, harness: runtime,
                 computerUse: bridge, permissionStore: consent.store, publish: { _ in })
             agent = coordinator
             consent.store.isContextCurrent = { [weak coordinator] in coordinator?.isCurrentPermissionContext($0) == true }
@@ -141,7 +141,7 @@ final class ComputerUseModelAcceptanceTests: XCTestCase {
         try ComputerUseScriptDebug.write(result, to: output)
     }
 
-    private func settled(_ agent: CodexAgentCoordinator) async throws {
+    private func settled(_ agent: AgentCoordinator) async throws {
         for _ in 0..<1800 {
             if !agent.display.phase.isRunning && agent.display.phase != .stopping { return }
             try await Task.sleep(for: .milliseconds(50))

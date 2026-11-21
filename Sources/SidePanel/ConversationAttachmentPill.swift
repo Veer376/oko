@@ -78,7 +78,7 @@ struct ConversationDraftAttachments: View {
 }
 
 extension ComposerModel {
-    var explicitAttachments: [CodexAttachment] { attachments.filter { $0.context == nil } }
+    var explicitAttachments: [AgentAttachment] { attachments.filter { $0.context == nil } }
     var hasVisibleAttachments: Bool {
         context != nil || !additionalContext.isEmpty || !explicitAttachments.isEmpty || !skills.isEmpty
     }

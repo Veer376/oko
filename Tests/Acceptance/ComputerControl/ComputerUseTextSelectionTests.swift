@@ -82,7 +82,7 @@ final class ComputerUseTextSelectionTests: XCTestCase {
                 do {
                     _ = try await call(run, "await editor.selectText(editorIndex,'\(text)');")
                     XCTFail("Expected selection refusal")
-                } catch let error as CodexToolOutputFailure {
+                } catch let error as TestToolOutputFailure {
                     let output = try JSONEncoder().encode(error.content)
                     XCTAssertTrue(String(decoding: output, as: UTF8.self).contains(code))
                 }

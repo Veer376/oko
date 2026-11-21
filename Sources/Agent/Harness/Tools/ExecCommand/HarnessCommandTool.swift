@@ -12,7 +12,7 @@ struct HarnessCommandTool: Sendable {
     let policy: CommandSandboxPolicy
     let environment: [String: String]
 
-    init(settings: CodexRuntimeSettings) {
+    init(settings: AgentRuntimeSettings) {
         self.init(workspace: settings.scratch, policy: .standard(settings: settings),
                   environment: CommandSandboxPolicy.environment(settings: settings))
     }

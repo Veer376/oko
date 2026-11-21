@@ -51,12 +51,12 @@ final class SidePanelTests: XCTestCase {
     }
     func testPreviewSelectionCannotBorrowOldAnswerWhileQueued() {
         let id = UUID()
-        var user = CodexTimelineItem(id: id.uuidString, itemID: id.uuidString, kind: .user, text: "New question", status: "queued")
-        let old = CodexTimelineItem(id: "old", turnID: "old-turn", itemID: "old", kind: .assistant, text: "Older answer")
-        var timeline = CodexTimelineSnapshot(items: [old, user])
+        var user = AgentTimelineItem(id: id.uuidString, itemID: id.uuidString, kind: .user, text: "New question", status: "queued")
+        let old = AgentTimelineItem(id: "old", turnID: "old-turn", itemID: "old", kind: .assistant, text: "Older answer")
+        var timeline = AgentTimelineSnapshot(items: [old, user])
         XCTAssertEqual(ConversationPreviewSelection.items(in: timeline, focus: .submission(id)), [user])
         user.turnID = "new-turn"
-        let current = CodexTimelineItem(id: "current", turnID: "new-turn", itemID: "current", kind: .assistant, text: "Current answer")
+        let current = AgentTimelineItem(id: "current", turnID: "new-turn", itemID: "current", kind: .assistant, text: "Current answer")
         timeline.items = [old, user, current]
         XCTAssertEqual(ConversationPreviewSelection.items(in: timeline, focus: .submission(id)), [user, current])
         XCTAssertTrue(ConversationPreviewSelection.items(in: timeline, focus: .voice(UUID())).isEmpty)
@@ -91,10 +91,10 @@ final class SidePanelTests: XCTestCase {
         XCTAssertTrue(presentation.voice.transcript.isEmpty)
     }
     func testActivityPreservesIdenticalExecutionsAndChronologicalBoundaries() {
-        let first = CodexTimelineItem(id: "1", turnID: "turn", itemID: "1", kind: .tool,
+        let first = AgentTimelineItem(id: "1", turnID: "turn", itemID: "1", kind: .tool,
             title: "pwd", tool: .init(family: "commandExecution"))
         var second = first; second.id = "2"; second.itemID = "2"
-        let commentary = CodexTimelineItem(id: "c", turnID: "turn", itemID: "c", kind: .commentary, text: "Checking")
+        let commentary = AgentTimelineItem(id: "c", turnID: "turn", itemID: "c", kind: .commentary, text: "Checking")
         var third = first; third.id = "3"; third.itemID = "3"
         let steps = SidePanelActivity.steps([first, second, commentary, third])
         XCTAssertEqual(steps.map { $0.items.count }, [2, 1, 1])
@@ -103,7 +103,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(steps.first?.items.map(\.itemID), ["1", "2"])
     }
     func testWorkingSectionDoesNotIncludeFinalAnswerOrEmptyNotice() {
-        let rows: [CodexTimelineItem] = [
+        let rows: [AgentTimelineItem] = [
             .init(id: "u", turnID: "t", itemID: "u", kind: .user, text: "Question"),
             .init(id: "empty", turnID: "t", itemID: "empty", kind: .notice),
             .init(id: "tool", turnID: "t", itemID: "tool", kind: .tool, title: "pwd"),
@@ -117,12 +117,12 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(entries[2].items.first?.kind, .assistant)
     }
     func testActivitySegmentsRespectFollowupsAnswersAndTurnsWithStableIdentity() {
-        func row(_ id: String, _ kind: CodexTimelineItem.Kind, _ turn: String = "t") -> CodexTimelineItem {
+        func row(_ id: String, _ kind: AgentTimelineItem.Kind, _ turn: String = "t") -> AgentTimelineItem {
             .init(id: id, turnID: turn, itemID: id, kind: kind, text: id)
         }
         let rows = [row("u", .user), row("a", .tool), row("v", .user), row("b", .tool),
                     row("c", .commentary), row("answer", .assistant), row("d", .tool), row("e", .tool, "other")]
-        let turns: [CodexTurnInfo] = [.init(id: "t", status: "inProgress", startedAt: .now)]
+        let turns: [AgentTurnInfo] = [.init(id: "t", status: "inProgress", startedAt: .now)]
         let entries = SidePanelActivity.entries(rows, turns: turns)
         XCTAssertEqual(entries.map { $0.items.map(\.id) }, [["u"], ["a"], ["v"], ["b", "c"], ["answer"], ["d"], ["e"]])
         XCTAssertEqual(Set(entries.map(\.id)).count, entries.count)
@@ -142,14 +142,14 @@ final class SidePanelTests: XCTestCase {
                 .object(["id": .string("a"), "type": .string("commandExecution"), "status": .string("completed")]),
                 .object(["id": .string("u2"), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string("B")])])]),
                 .object(["id": .string("b"), "type": .string("commandExecution"), "status": .string("completed")])])])])])
-        let rows = CodexTimelineProjection.history(history)
+        let rows = AgentTimelineProjection.history(history)
         let entries = SidePanelActivity.entries(rows, turns: [.init(id: "t", status: "completed")])
         XCTAssertEqual(entries.map { $0.items.map(\.itemID) }, [["u1"], ["a"], ["u2"], ["b"]])
         XCTAssertTrue(rows.allSatisfy { $0.delivery == nil })
     }
     func testFailedChildCannotTerminateOrCollapseActiveOrRecoveredTurn() {
-        let failed = CodexTimelineItem(id: "bad", turnID: "t", itemID: "bad", kind: .tool, status: "failed")
-        let retry = CodexTimelineItem(id: "retry", turnID: "t", itemID: "retry", kind: .tool, status: "inProgress")
+        let failed = AgentTimelineItem(id: "bad", turnID: "t", itemID: "bad", kind: .tool, status: "failed")
+        let retry = AgentTimelineItem(id: "retry", turnID: "t", itemID: "retry", kind: .tool, status: "inProgress")
         let active = SidePanelActivity.entries([failed, retry], turns: [.init(id: "t", status: "inProgress")])
         XCTAssertEqual(active[0].turn?.status, "inProgress")
         var disclosure = SidePanelDisclosureState(status: "inProgress", working: true)
@@ -163,8 +163,8 @@ final class SidePanelTests: XCTestCase {
         }
     }
     func testTerminalErrorIsOutsideActivityAndNotRepeatedByOwnerError() {
-        let tool = CodexTimelineItem(id: "tool", turnID: "t", itemID: "tool", kind: .tool)
-        let error = CodexTimelineItem(id: "error", turnID: "t", itemID: "failure", kind: .notice,
+        let tool = AgentTimelineItem(id: "tool", turnID: "t", itemID: "tool", kind: .tool)
+        let error = AgentTimelineItem(id: "error", turnID: "t", itemID: "failure", kind: .notice,
                                      text: "Connection failed", status: "failed")
         let entries = SidePanelActivity.entries([tool, error], turns: [.init(id: "t", status: "failed")])
         XCTAssertEqual(entries.count, 2)
@@ -173,11 +173,11 @@ final class SidePanelTests: XCTestCase {
         let history: JSONValue = .object(["turns": .array([.object(["id": .string("t"), "status": .string("failed"),
             "error": .object(["message": .string(error.text)]), "items": .array([
                 .object(["id": .string("tool"), "type": .string("commandExecution"), "status": .string("completed")])])])])])
-        let reopened = CodexTimelineProjection.history(history)
+        let reopened = AgentTimelineProjection.history(history)
         XCTAssertEqual(SidePanelActivity.entries(reopened, turns: [.init(id: "t", status: "failed")]).count, 2)
     }
     func testEarlierFailedSegmentDoesNotFailLaterSegmentOrHideNotices() {
-        let rows: [CodexTimelineItem] = [
+        let rows: [AgentTimelineItem] = [
             .init(id: "a", turnID: "t", itemID: "a", kind: .tool, status: "failed"),
             .init(id: "u", turnID: "t", itemID: "u", kind: .user),
             .init(id: "b", turnID: "t", itemID: "b", kind: .tool),
@@ -190,7 +190,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(entries.suffix(2).map { $0.items.first?.text }, ["First", "Second"])
     }
     func testOnlyLastActivitySegmentShowsTotalTurnDuration() {
-        let rows: [CodexTimelineItem] = [
+        let rows: [AgentTimelineItem] = [
             .init(id: "a", turnID: "t", itemID: "a", kind: .tool),
             .init(id: "u", turnID: "t", itemID: "u", kind: .user),
             .init(id: "b", turnID: "t", itemID: "b", kind: .tool)]
@@ -200,7 +200,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertEqual(entries[2].turn?.status, "completed")
     }
     func testEmptyReasoningIsSuppressedAndUnknownMeaningfulItemsRemain() {
-        let rows: [CodexTimelineItem] = [
+        let rows: [AgentTimelineItem] = [
             .init(id: "reason", itemID: "reason", kind: .commentary, text: "  "),
             .init(id: "unknown", itemID: "unknown", kind: .notice, text: "Unsupported activity payload")
         ]
@@ -211,15 +211,15 @@ final class SidePanelTests: XCTestCase {
         XCTAssertTrue(waiting.isEmpty, "Waiting without actual activity must not synthesize a Worked section")
         XCTAssertTrue(SidePanelActivity.entries([], turns: [.init(id: "older", status: "completed")]).isEmpty,
             "Incremental history must not reintroduce hidden turns as empty Working rows")
-        let unclassified = [CodexTimelineItem(id: "a", itemID: "a", kind: .tool),
-            CodexTimelineItem(id: "b", itemID: "b", kind: .tool)]
+        let unclassified = [AgentTimelineItem(id: "a", itemID: "a", kind: .tool),
+            AgentTimelineItem(id: "b", itemID: "b", kind: .tool)]
         XCTAssertEqual(SidePanelActivity.steps(unclassified).count, 2, "Do not invent a common tool family")
     }
     func testAnswerOnlyHasNoWorkSectionButFinalResponseHasTotalTime() {
-        let user = CodexTimelineItem(id: "u", turnID: "t", itemID: "u", kind: .user, text: "Hi")
-        let first = CodexTimelineItem(id: "a1", turnID: "t", itemID: "a1", kind: .assistant, text: "First", status: "completed")
-        let last = CodexTimelineItem(id: "a2", turnID: "t", itemID: "a2", kind: .assistant, text: "Final", status: "completed")
-        var snapshot = CodexTimelineSnapshot(items: [user, first, last], turns: [.init(id: "t", status: "completed", durationMS: 842)])
+        let user = AgentTimelineItem(id: "u", turnID: "t", itemID: "u", kind: .user, text: "Hi")
+        let first = AgentTimelineItem(id: "a1", turnID: "t", itemID: "a1", kind: .assistant, text: "First", status: "completed")
+        let last = AgentTimelineItem(id: "a2", turnID: "t", itemID: "a2", kind: .assistant, text: "Final", status: "completed")
+        var snapshot = AgentTimelineSnapshot(items: [user, first, last], turns: [.init(id: "t", status: "completed", durationMS: 842)])
         XCTAssertFalse(SidePanelActivity.entries(snapshot.items, turns: snapshot.turns).contains(where: \.isActivity))
         XCTAssertNil(SidePanelActivity.responseDuration(first, in: snapshot))
         XCTAssertEqual(SidePanelActivity.responseDuration(last, in: snapshot), "<1s")
@@ -227,7 +227,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertNil(SidePanelActivity.responseDuration(last, in: snapshot))
         snapshot.turns[0].durationMS = 73200; snapshot.turns[0].status = "interrupted"
         XCTAssertEqual(SidePanelActivity.responseDuration(last, in: snapshot), "1m 13s")
-        let failure = CodexTimelineItem(id: "error", turnID: "t", itemID: "error", kind: .notice, text: "Network failed")
+        let failure = AgentTimelineItem(id: "error", turnID: "t", itemID: "error", kind: .notice, text: "Network failed")
         let entries = SidePanelActivity.entries([user, failure], turns: snapshot.turns)
         XCTAssertEqual(entries.count, 2)
         XCTAssertFalse(entries[1].isActivity)
@@ -261,7 +261,7 @@ final class SidePanelTests: XCTestCase {
         XCTAssertTrue(html.contains("href=\"https://chatgpt.com/explore/pro\""))
         XCTAssertTrue(html.contains("href=\"https://chatgpt.com/codex/settings/usage\""))
         XCTAssertFalse(html.contains("href=\"https://chatgpt.com/explore/pro),\""))
-        let item = CodexTimelineItem(id: "error", itemID: "error", kind: .notice, text: source)
+        let item = AgentTimelineItem(id: "error", itemID: "error", kind: .notice, text: source)
         let presentation = SidePanelPresentation()
         XCTAssertTrue(presentation.markdown(for: item).renderHTML().contains("href="))
     }

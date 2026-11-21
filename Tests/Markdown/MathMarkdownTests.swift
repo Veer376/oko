@@ -97,7 +97,7 @@ final class MathMarkdownTests: XCTestCase {
     func testPresentationPreservesSourceAndReusesProjection() {
         let presentation = SidePanelPresentation()
         let source = #"The result is \[x=\frac{1}{2}\]."#
-        let item = CodexTimelineItem(id: "math", itemID: "math", kind: .assistant, text: source)
+        let item = AgentTimelineItem(id: "math", itemID: "math", kind: .assistant, text: source)
         presentation.update(timeline: .init(items: [item]), agent: .init())
         _ = presentation.markdown(for: item); _ = presentation.markdown(for: item)
         XCTAssertEqual(presentation.timeline.items.first?.text, source)

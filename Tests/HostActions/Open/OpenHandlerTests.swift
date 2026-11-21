@@ -18,7 +18,7 @@ final class OpenHandlerTests: XCTestCase {
         }
         func release() { waiting.forEach { $0.resume() }; waiting = [] }
     }
-    @MainActor private final class Log { var entries: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] = [] }
+    @MainActor private final class Log { var entries: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] = [] }
 
     private let opener = FakeOpener(), ledger = HostActionLedger(), log = Log()
     private var root: URL!
@@ -35,7 +35,7 @@ final class OpenHandlerTests: XCTestCase {
                               applications: applications)
         return OpenHandler(opener: opener, ledger: ledger, rules: rules, diagnostics: nil)
     }()
-    private var reported: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] { log.entries }
+    private var reported: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] { log.entries }
 
     override func setUpWithError() throws {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("OpenHandlerTests-" + UUID().uuidString)
@@ -49,12 +49,12 @@ final class OpenHandlerTests: XCTestCase {
     }
     override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
 
-    private func turn() -> CodexSubmissionIdentity {
-        let identity = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+    private func turn() -> AgentSubmissionIdentity {
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         handler.turnStarted(identity)
         return identity
     }
-    private func run(_ body: String, in identity: CodexSubmissionIdentity, item: String = "answer", position: Int = 0,
+    private func run(_ body: String, in identity: AgentSubmissionIdentity, item: String = "answer", position: Int = 0,
                      options: [String: String] = [:]) {
         handler.run(.init(kind: "open", options: options, body: body),
                     context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
@@ -76,7 +76,7 @@ final class OpenHandlerTests: XCTestCase {
         XCTAssertEqual(reported.first?.outcome.application?.bundleID, "com.apple.Preview")
         XCTAssertEqual(reported.map(\.announce), [identity, identity])
 
-        let row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Opening both.")
+        let row = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Opening both.")
         let shown = ledger.annotated(.init(items: [row])).items
         XCTAssertEqual(shown.first?.actions.map(\.message), ["Opened Report.pdf in Preview", "Opened withoko.com in Preview"])
         let message = IslandConversationProjection.conversation(shown).first

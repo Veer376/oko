@@ -168,9 +168,8 @@ final class ComputerUseAppPermissionTests: XCTestCase {
         let persistent = try XCTUnwrap(restored.grants.first)
         XCTAssertEqual(persistent.resource, resource); XCTAssertEqual(persistent.scope, .always)
         let snapshot = restored.snapshot(conversationID: UUID())
-        XCTAssertTrue(snapshot.resources.isEmpty); XCTAssertTrue(snapshot.profileEntries.isEmpty)
+        XCTAssertTrue(snapshot.resources.isEmpty)
         XCTAssertFalse(snapshot.networkAllowed)
-        XCTAssertEqual(ResourcePermissionResult.granted([resource]).nativeResponse["permissions"], .object([:]))
         XCTAssertThrowsError(try SeatbeltProfile.grantPath(resource))
         XCTAssertThrowsError(try ResourcePermissionRequest(resources: [resource, .network], context: f.context))
         for invalid in ["", "com.bad/../path", ".com.bad", "com..bad", "com.bad\n", String(repeating: "a", count: 256)] {

@@ -4,7 +4,7 @@ import Foundation
 /// first wire item, so streaming output and newly formed groups retain identity.
 enum SidePanelActivity {
     struct Step: Identifiable, Equatable {
-        var items: [CodexTimelineItem]
+        var items: [AgentTimelineItem]
         var id: String { items[0].id }
         var family: String? { items[0].kind == .tool ? items[0].tool?.family : nil }
         var title: String {
@@ -19,16 +19,16 @@ enum SidePanelActivity {
         }
     }
     struct Entry: Identifiable {
-        var items: [CodexTimelineItem]
-        var turn: CodexTurnInfo?
+        var items: [AgentTimelineItem]
+        var turn: AgentTurnInfo?
         var showsDuration = false
         var id: String { turn.map { "activity:\($0.id):\(items[0].id)" } ?? items[0].id }
         var isActivity: Bool { turn != nil || items[0].kind == .tool || items[0].kind == .commentary }
     }
-    static func hasActivity(_ items: [CodexTimelineItem]) -> Bool {
+    static func hasActivity(_ items: [AgentTimelineItem]) -> Bool {
         items.contains { $0.kind == .tool || ($0.kind == .commentary && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
     }
-    static func entries(_ items: [CodexTimelineItem], turns: [CodexTurnInfo]) -> [Entry] {
+    static func entries(_ items: [AgentTimelineItem], turns: [AgentTurnInfo]) -> [Entry] {
         let visible = items.filter { ($0.kind != .notice && $0.kind != .commentary) || !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         var result: [Entry] = []
         // Only adjacent activity belongs together. A user/assistant row or a
@@ -55,7 +55,7 @@ enum SidePanelActivity {
             let owner = turns.first { $0.id == turnID } ?? members.first?.turn
             let latest = latestActivity[turnID] == index
             let unfinished = members.contains { !["completed", "failed", "interrupted", "cancelled", "declined"].contains($0.status) }
-            var info = owner ?? CodexTurnInfo(id: turnID)
+            var info = owner ?? AgentTurnInfo(id: turnID)
             // Child outcomes never terminate the owning turn. Earlier segments
             // are complete; only the latest segment follows the turn lifecycle.
             if latest, let owner { info.status = owner.status }
@@ -65,11 +65,11 @@ enum SidePanelActivity {
         }
         return result
     }
-    static func responseErrors(items: [CodexTimelineItem], candidates: [String?]) -> [String] {
+    static func responseErrors(items: [AgentTimelineItem], candidates: [String?]) -> [String] {
         var seen = Set(items.filter { $0.kind == .notice && $0.status == "failed" }.map(\.text))
         return candidates.compactMap { $0 }.filter { seen.insert($0).inserted }
     }
-    static func responseDuration(_ item: CodexTimelineItem, in timeline: CodexTimelineSnapshot) -> String? {
+    static func responseDuration(_ item: AgentTimelineItem, in timeline: AgentTimelineSnapshot) -> String? {
         guard item.kind == .assistant, ["completed", "failed", "interrupted"].contains(item.status),
               let turn = item.turnID,
               timeline.items.last(where: { $0.turnID == turn && $0.kind == .assistant })?.id == item.id,
@@ -77,7 +77,7 @@ enum SidePanelActivity {
               info.status != "inProgress" else { return nil }
         return duration(info, now: .now)
     }
-    static func steps(_ items: [CodexTimelineItem]) -> [Step] {
+    static func steps(_ items: [AgentTimelineItem]) -> [Step] {
         var result: [Step] = []
         for item in items {
             if item.kind == .tool, let family = item.tool?.family, let last = result.last, last.family == family {
@@ -86,7 +86,7 @@ enum SidePanelActivity {
         }
         return result
     }
-    static func duration(_ info: CodexTurnInfo, now: Date) -> String? {
+    static func duration(_ info: AgentTurnInfo, now: Date) -> String? {
         let seconds: Int
         if let duration = info.durationMS { seconds = max(0, duration / 1000) }
         else if let start = info.startedAt, info.completedAt != nil || info.status == "inProgress" { seconds = max(0, Int((info.completedAt ?? now).timeIntervalSince(start))) }

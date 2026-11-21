@@ -30,7 +30,7 @@ enum HarnessScreenshot {
         return .init(bytes: output as Data, width: image.width, height: image.height)
     }
 
-    private static var unreadable: CodexAgentError {
+    private static var unreadable: AgentError {
         .localRequestFailed("The captured screenshot could not be prepared. Capture it again.")
     }
 }

@@ -52,16 +52,16 @@ final class OpenHandler: AgentBlockHandler {
         self.opener = opener; self.ledger = ledger; self.rules = rules; self.diagnostics = diagnostics
     }
 
-    func turnStarted(_ identity: CodexSubmissionIdentity) { owner = identity.id; count = 0 }
+    func turnStarted(_ identity: AgentSubmissionIdentity) { owner = identity.id; count = 0 }
 
     /// A later input may ask for more, so it gets a fresh limit.
-    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) {
+    func turnSteered(_ turn: AgentSubmissionIdentity, by input: AgentSubmissionIdentity) {
         guard owner == turn.id else { return }
         count = 0
     }
 
     func run(_ block: AgentBlock, context: AgentBlockContext) {
-        let row = CodexTimelineProjection.identity(context.turnID, context.itemID)
+        let row = AgentTimelineProjection.identity(context.turnID, context.itemID)
         func record(_ outcome: HostActionOutcome, announce: Bool) {
             ledger.record(outcome, row: row, position: context.position, announce: announce ? context.submission : nil)
         }

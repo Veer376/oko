@@ -83,7 +83,7 @@ final class AgentInstructionTests: XCTestCase {
         let suite = "ComposerVoice." + UUID().uuidString, defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let worker = InstructionWorker(), voice = InstructionVoice()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
         app.attachWindowContext = false
         app.testPanelComposer.text = "Existing question"
@@ -114,7 +114,7 @@ final class AgentInstructionTests: XCTestCase {
         let suite = "ComposerCancel." + UUID().uuidString, defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let worker = InstructionWorker(), voice = InstructionVoice()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
         app.attachWindowContext = false; app.testPanelComposer.text = "Keep me"
         app.toggleComposerVoiceInput()
@@ -137,7 +137,7 @@ final class AgentInstructionTests: XCTestCase {
                        "Companion response instructions:\n" + payload, "Actual request"]
         let value: JSONValue = .object(["id": .string("user"), "type": .string("userMessage"),
             "content": .array(content.map { .object(["type": .string("text"), "text": .string($0)]) })])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(value, turnID: "turn"))
+        let row = try XCTUnwrap(AgentTimelineProjection.item(value, turnID: "turn"))
         XCTAssertEqual(row.text, literal + "\n\nActual request")
         XCTAssertFalse(AgentPrompts.isLegacyPresentation("Oko response instructions:\n{\"version\":99}"))
     }
@@ -147,7 +147,7 @@ final class AgentInstructionTests: XCTestCase {
             let suite = "Instructions." + UUID().uuidString, defaults = UserDefaults(suiteName: suite)!
             defer { defaults.removePersistentDomain(forName: suite) }
             let worker = InstructionWorker(), voice = InstructionVoice()
-            let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+            let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
             let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
             app.attachWindowContext = false
             if visibleAtStart { app.showConversation() }
@@ -178,7 +178,7 @@ final class AgentInstructionTests: XCTestCase {
         let suite = "NotchVoicePreview." + UUID().uuidString, defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let worker = InstructionWorker(), voice = InstructionVoice()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, setup: .completedFixture())
         app.attachWindowContext = false
         let composer = app.testPanelComposer, presentation = app.testPanelPresentation
@@ -217,13 +217,13 @@ private final class InstructionVoice: VoiceInteractionHandling {
 }
 
 @MainActor
-private final class InstructionWorker: CodexRunning {
+private final class InstructionWorker: AgentRunning {
     var prompts: [String] = []
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         XCTFail("Instruction context was lost at the worker boundary"); return ("", "fixture")
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         prompts.append(prompt); onWorking(); return ("Fixture answer", "fixture")
     }

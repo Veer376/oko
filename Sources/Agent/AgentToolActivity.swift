@@ -13,7 +13,7 @@ struct AgentToolPresentation: Sendable, Equatable {
     }
 }
 
-extension CodexTimelineItem {
+extension AgentTimelineItem {
     var toolPresentation: AgentToolPresentation {
         if let presentation = tool?.presentation {
             guard presentation.kind == .command, presentation.title.isEmpty else { return presentation }

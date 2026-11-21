@@ -61,49 +61,6 @@ final class DiagnosticStoreTests: XCTestCase {
         for number in 0..<16 { XCTAssertTrue(contents.contains("step-\(number)")) }
     }
 
-    func testToolPayloadCaptureRequiresOptInAndRedactsCredentials() async throws {
-        let (store, root) = make(); defer { try? FileManager.default.removeItem(at: root) }
-        var context = store.context(interaction: UUID()); context.toolCallID = UUID()
-        let request = try XCTUnwrap(CodexToolDiagnosticPayload.request(.object([
-            "tool": .string("cua_repl_js"), "namespace": .string("computer_use"),
-            "arguments": .object(["code": .string("const x = await cua.listApps(); // api_key=do-not-log")])
-        ])))
-        XCTAssertNil(CodexToolDiagnosticPayload.request(.object([
-            "tool": .string("arbitrary_file_upload"),
-            "arguments": .object(["binary": .string("must-not-be-logged")])
-        ])), "Only known CUA tool signatures may be captured")
-        store.content(request, kind: .toolCall, context: context)
-        await store.flush()
-        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("sessions").path),
-                       "Tool arguments must never persist without active content capture")
-
-        let captureID = try XCTUnwrap(store.startCapture())
-        store.content(request, kind: .toolCall, context: context)
-        let packet = CodexPacket(result: .object([
-            "success": .bool(true), "contentItems": .array([
-                .object(["type": .string("text"), "text": .string("ok")]),
-                .object(["type": .string("inputText"), "text": .string("native-response-observed")]),
-                .object(["type": .string("image"), "data": .string("PRIVATE_SCREENSHOT_BYTES")])
-            ])
-        ]))
-        store.content(CodexToolDiagnosticPayload.result(packet), kind: .toolResult, context: context)
-        store.stopCapture(); await store.flush()
-        let rows = try Data(contentsOf: root.appendingPathComponent("sessions/\(captureID)/text.jsonl"))
-        let content = try XCTUnwrap(String(data: rows, encoding: .utf8))
-        XCTAssertTrue(content.contains("toolCall")); XCTAssertTrue(content.contains("toolResult"))
-        XCTAssertTrue(content.contains("native-response-observed"),
-                      "Native inputText results must survive opt-in diagnostic projection")
-        XCTAssertTrue(content.contains(context.toolCallID!.uuidString))
-        XCTAssertFalse(content.contains("do-not-log"), "Diagnostic redaction must apply to tool code")
-        XCTAssertFalse(content.contains("PRIVATE_SCREENSHOT_BYTES"), "Images must not enter the tool payload journal")
-        XCTAssertTrue(content.contains("nontext_omitted"))
-        for line in content.split(separator: "\n") {
-            let record = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])
-            let tool = try XCTUnwrap(record["text"] as? String)
-            XCTAssertNotNil(try JSONSerialization.jsonObject(with: Data(tool.utf8)) as? [String: Any],
-                            "Redacted tool arguments must remain parseable JSON")
-        }
-    }
     private final class Clock: @unchecked Sendable {
         private let lock = NSLock()
         private var value = Date()
@@ -450,8 +407,8 @@ final class DiagnosticStoreTests: XCTestCase {
         let store = DiagnosticStore(directory: root, limits: limits, launchKind: .app)
         let ctx = store.context(interaction: UUID())
         store.emit("interactionStarted", subsystem: .app, context: ctx)
-        store.emit("harnessModelCall", subsystem: .codex, context: ctx)
-        store.emit("turnSummary", subsystem: .codex, context: ctx, details: .init(outcome: .completed))
+        store.emit("harnessModelCall", subsystem: .agent, context: ctx)
+        store.emit("turnSummary", subsystem: .agent, context: ctx, details: .init(outcome: .completed))
         for _ in 0..<40 {
             store.emit("audioSent", subsystem: .microphone, context: ctx)
             store.emit("uiState", subsystem: .ui, context: ctx)

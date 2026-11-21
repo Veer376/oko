@@ -19,7 +19,7 @@ struct HarnessTestModel {
                                   permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil, skills: SkillCatalog = .empty,
                                   retry: ModelRetryPolicy = .disabled,
                                   configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
-                                  modelCatalog: (@Sendable (Bool) async throws -> [CodexModel])? = nil) -> OkoAgentRuntime {
+                                  modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil) -> OkoAgentRuntime {
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.protocolClasses = [StubModelProtocol.self]
         let client = ModelClient(authorizer: Endpoints(replies.map(StubModelProtocol.register)), configuration: sessionConfiguration, retry: retry)

@@ -5,7 +5,7 @@ import IslandCore
 import IslandUI
 @testable import Oko
 
-func activityFixture(voice: VoiceDisplay, agent: CodexAgentDisplay) -> IslandActivitySnapshot {
+func activityFixture(voice: VoiceDisplay, agent: AgentDisplay) -> IslandActivitySnapshot {
     IslandActivityProjection.snapshot(id: "fixture", revision: 1, voice: voice, voiceRelevant: true, agent: agent,
         speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: agent.answer)
 }
@@ -46,7 +46,7 @@ final class IslandIntegrationTests: XCTestCase {
     }
     func testNotchConversationRetainsAllMessagesAndVoiceInvocationIdentity() {
         let invocation = UUID()
-        let rows: [CodexTimelineItem] = [
+        let rows: [AgentTimelineItem] = [
             .init(id: "u1", itemID: "u1", kind: .user, text: "First question"),
             .init(id: "a1", itemID: "a1", kind: .assistant, text: "First answer"),
             .init(id: "submission", itemID: "submission", kind: .user, text: "Follow-up", origin: .voice(invocation)),
@@ -131,23 +131,23 @@ final class IslandIntegrationTests: XCTestCase {
     }
     func testComputerUseHasPointerIdentityWithoutMislabelingOtherTools() {
         for (family, symbol) in [("cua_repl · js", "cursorarrow"), ("companion_js", "cursorarrow"), ("files · read", "gearshape")] {
-            let item = CodexTimelineItem(id: "tool", turnID: "t", itemID: "tool", kind: .tool,
+            let item = AgentTimelineItem(id: "tool", turnID: "t", itemID: "tool", kind: .tool,
                 status: "inProgress", tool: .init(family: family))
             XCTAssertEqual(IslandConversationProjection(items: [item], turns: [.init(id: "t")]).work.first?.symbol, symbol)
         }
     }
     func testDeclinedToolsNeverRemainTheCurrentNotchAction() {
         for family in ["commandExecution", "fileChange"] {
-            let declined = CodexTimelineItem(id: "denied", turnID: "t", itemID: "denied", kind: .tool,
+            let declined = AgentTimelineItem(id: "denied", turnID: "t", itemID: "denied", kind: .tool,
                 status: "declined", tool: .init(family: family))
             XCTAssertTrue(IslandConversationProjection(items: [declined], turns: [.init(id: "t")]).work.isEmpty)
         }
     }
     func testOnlyCurrentRealActionRemainsAndFinishedTurnCannotLeakToolRows() {
-        let command = CodexTimelineItem(id: "command", turnID: "t", itemID: "command", kind: .tool,
+        let command = AgentTimelineItem(id: "command", turnID: "t", itemID: "command", kind: .tool,
             title: "TOKEN=private swift test", status: "inProgress",
             tool: .init(family: "commandExecution", arguments: .object(["command": .string("TOKEN=private swift test")])))
-        let image = CodexTimelineItem(id: "image", turnID: "t", itemID: "image", kind: .tool,
+        let image = AgentTimelineItem(id: "image", turnID: "t", itemID: "image", kind: .tool,
             status: "inProgress", tool: .init(family: "imageGeneration"))
         let current = IslandConversationProjection(items: [command, image], turns: [.init(id: "t")])
         XCTAssertEqual(current.work.count, 1); XCTAssertEqual(current.work.first?.title, "Generating image")
@@ -160,8 +160,8 @@ final class IslandIntegrationTests: XCTestCase {
         let source = IslandActivitySource()
         let controller = IslandController(eventSource: source) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }; await settle()
-        let identity = CodexSubmissionIdentity(id: UUID(), origin: .composer)
-        func publish(_ phase: CodexAgentPhase, tool: String = "photo") {
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .composer)
+        func publish(_ phase: AgentPhase, tool: String = "photo") {
             source.publish(id: "fallback", voice: .init(), voiceRelevant: false,
                 agent: .init(phase: phase, submissionIdentity: identity), speechPlaying: false, speechBusy: false,
                 preparingSubmission: false, preview: "", captureActive: false, speechWarning: nil,
@@ -205,7 +205,7 @@ final class IslandIntegrationTests: XCTestCase {
         source.announceVoiceCancellation("invocation"); await settle()
         XCTAssertEqual(controller.state.attentionToken, token)
     }
-    private func notchItem(_ id: String, turn: String, kind: CodexTimelineItem.Kind, text: String, status: String = "completed") -> CodexTimelineItem {
+    private func notchItem(_ id: String, turn: String, kind: AgentTimelineItem.Kind, text: String, status: String = "completed") -> AgentTimelineItem {
         .init(id: id, turnID: turn, itemID: id, kind: kind, text: text, status: status)
     }
     func testNewCaptureDoesNotBorrowPriorTurnWorkOrSpeechFailure() {
@@ -219,7 +219,7 @@ final class IslandIntegrationTests: XCTestCase {
         let source = IslandActivitySource(), invocation = UUID(), submission = UUID()
         let controller = IslandController(eventSource: source) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }; await settle()
-        for phase in [CodexAgentPhase.working, .completed] {
+        for phase in [AgentPhase.working, .completed] {
             source.publish(id: invocation.uuidString, voice: .init(), voiceRelevant: false,
                 agent: .init(phase: phase, submissionIdentity: .init(id: submission, origin: .voice(invocation))),
                 speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "Answer", captureActive: false,
@@ -230,7 +230,7 @@ final class IslandIntegrationTests: XCTestCase {
         XCTAssertEqual(controller.state.snapshot.speechNote, "Speech length limited")
     }
     func testActualPlaybackIsDistinctFromSynthesisAndTextGeneration() {
-        func phase(agent: CodexAgentDisplay, playing: Bool, busy: Bool) -> AgentActivityPhase {
+        func phase(agent: AgentDisplay, playing: Bool, busy: Bool) -> AgentActivityPhase {
             IslandActivityProjection.snapshot(id: "request", revision: 1, voice: .init(), voiceRelevant: false,
                 agent: agent, speechPlaying: playing, speechBusy: busy, preparingSubmission: false, preview: "").phase
         }
@@ -289,9 +289,9 @@ final class IslandIntegrationTests: XCTestCase {
         let source = IslandActivitySource()
         let controller = IslandController(eventSource: source) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }; await settle()
-        let submission = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+        let submission = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         let target = WindowContextSource(application: "Editor", bundleID: "example.editor", processID: 42, launchedAt: .init(timeIntervalSince1970: 10))
-        func publish(_ submission: CodexSubmissionIdentity) {
+        func publish(_ submission: AgentSubmissionIdentity) {
             source.publish(id: "fallback", voice: .init(), voiceRelevant: false,
                 agent: .init(phase: .working, submissionIdentity: submission), speechPlaying: false, speechBusy: false,
                 preparingSubmission: false, preview: "", captureActive: false, speechWarning: nil)
@@ -327,7 +327,7 @@ final class IslandIntegrationTests: XCTestCase {
     }
     func testAgentIdentitySurvivesQueuedRequestsAndVoiceHandoff() {
         let active = UUID(), queued = UUID(), invocation = UUID()
-        let working = CodexAgentDisplay(phase: .working, queuedQuestions: ["Next"], submissionIdentity: .init(id: active, origin: .composer))
+        let working = AgentDisplay(phase: .working, queuedQuestions: ["Next"], submissionIdentity: .init(id: active, origin: .composer))
         let snapshot = IslandActivityProjection.snapshot(id: queued.uuidString, revision: 1, voice: .init(), voiceRelevant: false,
             agent: working, speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "")
         XCTAssertEqual(snapshot.id, active.uuidString)
@@ -335,7 +335,7 @@ final class IslandIntegrationTests: XCTestCase {
             agent: working, speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "Previous turn's answer")
         XCTAssertEqual(capture.id, invocation.uuidString)
         XCTAssertEqual(capture.responsePreview, "", "Current capture cannot borrow another turn's answer")
-        let voiceAgent = CodexAgentDisplay(phase: .working, submissionIdentity: .init(id: active, origin: .voice(invocation)))
+        let voiceAgent = AgentDisplay(phase: .working, submissionIdentity: .init(id: active, origin: .voice(invocation)))
         let handoff = IslandActivityProjection.snapshot(id: "fallback", revision: 3, voice: .init(phase: .ready), voiceRelevant: false,
             agent: voiceAgent, speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: "")
         XCTAssertEqual(handoff.id, invocation.uuidString, "Agent handoff keeps the invocation identity")
@@ -353,7 +353,7 @@ final class IslandIntegrationTests: XCTestCase {
         XCTAssertEqual(value.responsePreview, "Typed answer")
     }
     func testRelevantVoiceFailureIsVisibleWhilePriorAgentWorkContinues() {
-        let prior = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        let prior = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         let value = IslandActivityProjection.snapshot(id: "new-voice", revision: 1,
             voice: .init(phase: .failed, transcript: "New request", warning: "No input frames"), voiceRelevant: true,
             agent: .init(phase: .working, submissionIdentity: prior), speechPlaying: false, speechBusy: false,
@@ -367,7 +367,7 @@ final class IslandIntegrationTests: XCTestCase {
         let source = IslandActivitySource()
         let controller = IslandController(eventSource: source) { _ in }
         controller.start(observeDesktop: false); defer { controller.stop() }
-        func publish(_ phase: CodexAgentPhase, speaking: Bool = false) {
+        func publish(_ phase: AgentPhase, speaking: Bool = false) {
             source.publish(id: "request", voice: .init(), voiceRelevant: false, agent: .init(phase: phase, submissionIdentity: .init(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, origin: .composer)), speechPlaying: speaking,
                 speechBusy: speaking, preparingSubmission: false, preview: "Answer", captureActive: false, speechWarning: nil)
         }
@@ -391,8 +391,8 @@ final class IslandIntegrationTests: XCTestCase {
     }
     func testAnswerLineIsWithheldWhileThePanelIsOpenOrARecordingOwnsTheNotch() {
         let source = IslandActivitySource()
-        let submission = CodexSubmissionIdentity(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, origin: .composer)
-        func line(_ phase: CodexAgentPhase, preview: String, panel: Bool = false, voice: VoiceDisplay = .init()) -> String {
+        let submission = AgentSubmissionIdentity(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, origin: .composer)
+        func line(_ phase: AgentPhase, preview: String, panel: Bool = false, voice: VoiceDisplay = .init()) -> String {
             source.publish(id: "request", voice: voice, voiceRelevant: false, agent: .init(phase: phase, submissionIdentity: submission),
                 speechPlaying: false, speechBusy: false, preparingSubmission: false, preview: preview, captureActive: false,
                 speechWarning: nil, panelVisible: panel).answerLine

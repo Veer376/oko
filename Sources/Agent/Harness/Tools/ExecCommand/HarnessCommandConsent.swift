@@ -78,7 +78,7 @@ struct HarnessCommandTrace: Sendable {
     func emit(_ event: String, _ details: DiagnosticDetails) {
         var enriched = details
         if enriched.modelCallIndex == nil { enriched.modelCallIndex = modelCallIndex }
-        diagnostics?.emit(event, subsystem: .codex, context: context, details: enriched)
+        diagnostics?.emit(event, subsystem: .agent, context: context, details: enriched)
     }
     func spawned(_ pid: Int32) { emit("harnessCommandSpawned", .init(outcome: .started, pid: pid, running: true)) }
     func ended(_ result: CommandResult, durationMS: Int, outputBytes: Int? = nil, truncated: Bool? = nil) {

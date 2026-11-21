@@ -1,3 +1,55 @@
+import Foundation
+@testable import Oko
+
+struct TestToolOutputFailure: Error, Sendable { let content: JSONValue }
+
+struct TestToolContext: Sendable {
+    let runID: UUID
+    let threadID: String
+    let turnID: String
+    let toolCallID: UUID
+    let diagnosticContext: DiagnosticContext?
+    let diagnostics: DiagnosticStore?
+    let permissionContext: ResourcePermissionContext?
+    init(runID: UUID, threadID: String, turnID: String, toolCallID: UUID = UUID(),
+         diagnosticContext: DiagnosticContext? = nil, diagnostics: DiagnosticStore? = nil,
+         permissionContext: ResourcePermissionContext? = nil) {
+        self.runID = runID; self.threadID = threadID; self.turnID = turnID
+        self.toolCallID = toolCallID; self.diagnosticContext = diagnosticContext
+        self.diagnostics = diagnostics; self.permissionContext = permissionContext
+    }
+    var diagnosticEnvelope: JSONValue {
+        var fields: [String: JSONValue] = ["v": .integer(1), "runID": .string(runID.uuidString),
+            "toolCallID": .string(toolCallID.uuidString)]
+        if let id = diagnosticContext?.interactionID { fields["interactionID"] = .string(id.uuidString) }
+        if let id = diagnosticContext?.submissionID { fields["submissionID"] = .string(id.uuidString) }
+        return .object(fields)
+    }
+}
+
+struct TestDynamicTool: Sendable {
+    struct DirectAlias: Hashable, Sendable { let namespace: String; let name: String }
+    let directAlias: DirectAlias?
+    let legacyDirectAliases: [DirectAlias]
+    let name: String
+    let legacyNames: [String]
+    let description: String
+    let inputSchema: JSONValue
+    let invoke: @Sendable (JSONValue, TestToolContext) async throws -> JSONValue
+    init(name: String, legacyNames: [String] = [], directAlias: DirectAlias? = nil, legacyDirectAliases: [DirectAlias] = [],
+         description: String, inputSchema: JSONValue,
+         runWithContext: @escaping @Sendable (JSONValue, TestToolContext) async throws -> JSONValue) {
+        self.name = name; self.directAlias = directAlias; self.legacyDirectAliases = legacyDirectAliases
+        self.legacyNames = legacyNames; self.description = description; self.inputSchema = inputSchema
+        self.invoke = runWithContext
+    }
+    var definition: JSONValue {
+        .object(["type": .string("function"), "name": .string(name),
+                 "description": .string(description), "inputSchema": inputSchema])
+    }
+    static func definitions(_ tools: [Self]) -> [JSONValue] { tools.map(\.definition) }
+}
+
 // Historical Node bridge, retained only for legacy transport qualification until slice 6.
 import Foundation
 @testable import Oko
@@ -63,21 +115,21 @@ actor LegacyComputerUseBridge {
         self.maximumConnectionTurns = maximumConnectionTurns
     }
 
-    nonisolated var tools: [CodexDynamicTool] {
-        [CodexDynamicTool(name: "cua_repl_js", legacyNames: ["companion_js"], directAlias: .init(namespace: "cua_repl", name: "js"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js")], description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed runtime's actual API contract. Use cua.getApp(name) for native AX/screenshots/actions, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
+    nonisolated var tools: [TestDynamicTool] {
+        [TestDynamicTool(name: "cua_repl_js", legacyNames: ["companion_js"], directAlias: .init(namespace: "cua_repl", name: "js"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js")], description: "Execute persistent JavaScript for this accepted turn. Start with await cua.rewriteDocumentation() for the installed runtime's actual API contract. Use cua.getApp(name) for native AX/screenshots/actions, and nodeRepl.write(value) or nodeRepl.emitImage(bytes) for output. Observe before input. Unknown effects must not be replayed. Unsupported capabilities refuse explicitly.",
             inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false),
                 "properties": .object(["code": .object(["type": .string("string")]),
                     "timeout_ms": .object(["type": .string("integer"), "minimum": .integer(1), "maximum": .integer(90000)])]),
                 "required": .array([.string("code")])]), runWithContext: { [self] arguments, context in
                     try await self.executeTool("js", arguments: arguments, context: context)
                 }),
-         CodexDynamicTool(name: "cua_repl_js_reset", legacyNames: ["companion_js_reset"], directAlias: .init(namespace: "cua_repl", name: "js_reset"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js_reset")], description: "Clear this turn's JavaScript bindings and retire pending computer-use work. Already delivered effects may be unknown; never replay them.",
+         TestDynamicTool(name: "cua_repl_js_reset", legacyNames: ["companion_js_reset"], directAlias: .init(namespace: "cua_repl", name: "js_reset"), legacyDirectAliases: [.init(namespace: "companion_cua", name: "js_reset")], description: "Clear this turn's JavaScript bindings and retire pending computer-use work. Already delivered effects may be unknown; never replay them.",
             inputSchema: .object(["type": .string("object"), "additionalProperties": .bool(false), "properties": .object([:])]),
             runWithContext: { [self] arguments, context in try await self.executeTool("js_reset", arguments: arguments, context: context) })]
     }
-    private func executeTool(_ name: String, arguments: JSONValue, context: CodexToolContext) async throws -> JSONValue {
+    private func executeTool(_ name: String, arguments: JSONValue, context: TestToolContext) async throws -> JSONValue {
         do { return try await execute(name, arguments: arguments, context: context) }
-        catch let output as CodexToolOutputFailure { throw output }
+        catch let output as TestToolOutputFailure { throw output }
         catch {
             let issue: JSONValue
             if let failure = error as? ComputerUseIssue {
@@ -87,7 +139,7 @@ actor LegacyComputerUseBridge {
                 issue = .object(["code": .string(cleanup ? "cleanup_unconfirmed" : "transport_failure"), "phase": .string(cleanup ? "cleanup" : "transport"), "delivery": .string("unknown"), "cleanup": .string("unconfirmed"), "recovery": .string(cleanup ? "reconnect" : "inspect_native_retirement"), "correlationID": .string(UUID().uuidString)])
             }
             let text = String(decoding: try JSONEncoder().encode(JSONValue.object(["error": issue])), as: UTF8.self)
-            throw CodexToolOutputFailure(content: .array([.object(["type": .string("inputText"), "text": .string(text)])]))
+            throw TestToolOutputFailure(content: .array([.object(["type": .string("inputText"), "text": .string(text)])]))
         }
     }
     func register(_ run: LegacyComputerUseRun, policy: LegacyComputerControlPolicy) throws {
@@ -199,7 +251,7 @@ actor LegacyComputerUseBridge {
         }
         if connection?.id == existing.id { connection = nil }
     }
-    func execute(_ name: String, arguments: JSONValue, context: CodexToolContext) async throws -> JSONValue {
+    func execute(_ name: String, arguments: JSONValue, context: TestToolContext) async throws -> JSONValue {
         let trace = context.diagnostics.flatMap { store in context.diagnosticContext.map { ComputerUseTrace(store: store, context: $0).child() } }
         let operation: ComputerUseExecutionDiagnostic.Operation = name == "js_reset" ? .reset : .js
         let started = ContinuousClock.now
@@ -214,7 +266,7 @@ actor LegacyComputerUseBridge {
             throw error
         }
     }
-    private func perform(_ name: String, arguments: JSONValue, context: CodexToolContext, trace: ComputerUseTrace?) async throws -> JSONValue {
+    private func perform(_ name: String, arguments: JSONValue, context: TestToolContext, trace: ComputerUseTrace?) async throws -> JSONValue {
         if session == nil, let pending = registered, pending.run.id == context.runID {
             guard pending.policy.enabled else { throw ComputerUseFailure.unavailable }
             try await begin(pending.run, policy: pending.policy, trace: trace)
@@ -240,7 +292,7 @@ actor LegacyComputerUseBridge {
         try current.run.check(); try Task.checkCancellation()
         guard session?.run === current.run, session?.retirement == nil else { throw ComputerUseFailure.retired }
         let content = try Self.content(response)
-        if response["isError"] == .bool(true) { throw CodexToolOutputFailure(content: content) }
+        if response["isError"] == .bool(true) { throw TestToolOutputFailure(content: content) }
         return content
     }
     func end(_ run: LegacyComputerUseRun, reason: String = "turn_end") async throws {

@@ -29,7 +29,7 @@ struct SidePanelView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var commands: [SlashCommand] { commandsDismissed || transientVoice || !composer.canEdit ? [] : SlashCommand.token(in: composer.text, selection: composerSelection).map { SlashCommand.matching($0.query, skills: presentation.availableSkills, models: presentation.modelChoices, thinking: presentation.thinkingChoices, chats: presentation.timeline.chats) } ?? [] }
     private var transientVoice: Bool { presentation.hasVoiceInput(in: composer) }
-    private var plainTurn: CodexTurnInfo? {
+    private var plainTurn: AgentTurnInfo? {
         guard let turn = presentation.timeline.turns.last,
               !SidePanelActivity.hasActivity(presentation.timeline.items.filter { $0.turnID == turn.id }),
               !presentation.timeline.items.contains(where: { $0.turnID == turn.id && $0.kind == .notice && ["failed", "interrupted"].contains($0.status) }) else { return nil }
@@ -428,7 +428,7 @@ struct SidePanelView: View {
             .accessibilityLabel(command.title + (command.isSelected ? " · Selected" : ""))
     }
     private var workspaceName: String {
-        presentation.timeline.workspace == CodexRuntimeSettings.standard.scratch.path ? "Scratch" : URL(fileURLWithPath: presentation.timeline.workspace).lastPathComponent
+        presentation.timeline.workspace == AgentRuntimeSettings.standard.scratch.path ? "Scratch" : URL(fileURLWithPath: presentation.timeline.workspace).lastPathComponent
     }
     private func chooseCommand() { if !commands.isEmpty { run(commands[min(commandIndex, commands.count - 1)]) } }
     private func run(_ command: SlashCommand) {
@@ -591,7 +591,7 @@ struct SidePanelActivityDisclosureStyle: DisclosureGroupStyle {
 }
 
 private struct SidePanelToolRow: View {
-    let item: CodexTimelineItem
+    let item: AgentTimelineItem
     let onPreview: @MainActor (SidePanelPreview) -> Void
     var visible: Bool
     @State private var expanded = false
@@ -609,7 +609,7 @@ private struct SidePanelToolRow: View {
                 SidePanelToolDetails(text: item.toolDetailText, javascript: item.toolJavaScript)
                 ForEach(item.tool?.files ?? [], id: \.path) { file in
                     Button {
-                        let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? CodexRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
+                        let path = file.path.hasPrefix("/") ? file.path : URL(fileURLWithPath: item.workspace ?? item.tool?.cwd ?? AgentRuntimeSettings.standard.scratch.path).appendingPathComponent(file.path).path
                         onPreview(.init(path: path, title: URL(fileURLWithPath: path).lastPathComponent, isImage: false))
                     } label: { Label(file.path, systemImage: "doc") }
                     .buttonStyle(.plain).font(SidePanelTokens.caption).help("Open file")
@@ -714,7 +714,7 @@ struct SidePanelToolDetails: View {
 }
 
 struct SidePanelMessageRow: View {
-    let item: CodexTimelineItem
+    let item: AgentTimelineItem
     let markdown: MarkdownContent
     @ObservedObject var presentation: SidePanelPresentation
     let actions: SidePanelActions

@@ -15,7 +15,7 @@ final class SlashMenuNativeTests: XCTestCase {
         let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
         presentation.updateSkills((0..<1000).map {
-            CodexSkill(name: "fixture-\($0)", path: "/fixture/\($0)/SKILL.md", description: "Fixture command")
+            AgentSkill(name: "fixture-\($0)", path: "/fixture/\($0)/SKILL.md", description: "Fixture command")
         }, error: nil)
         let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 700),
                              styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -53,7 +53,7 @@ final class SlashMenuNativeTests: XCTestCase {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
-        let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
+        let skill = AgentSkill(name: "fixture", path: "/fixture/SKILL.md")
         presentation.updateSkills([skill], error: nil)
         var captures = 0, sends = 0
         let actions = SidePanelActions(onSend: { sends += 1 }, onAddContext: { captures += 1 })
@@ -134,7 +134,7 @@ final class SlashMenuNativeTests: XCTestCase {
     }
 
     func testDuplicateSkillPathsHaveStableSingleCommandIdentity() {
-        let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
+        let skill = AgentSkill(name: "fixture", path: "/fixture/SKILL.md")
         XCTAssertEqual(SlashCommand.matching("/fixture", skills: [skill, skill]), [.skill(skill)])
     }
 
@@ -175,7 +175,7 @@ final class SlashMenuNativeTests: XCTestCase {
         let model = SidePanelModelChoice(selection: "fixture-work", name: "Fixture model", selected: true)
         let thinking = SidePanelThinkingChoice(selection: .medium, selected: true)
         presentation.updateModelChoices([model], thinking: [thinking], canSelect: true)
-        var selectedModels: [String] = [], levels: [CodexReasoningEffort] = [], sends = 0
+        var selectedModels: [String] = [], levels: [AgentReasoningEffort] = [], sends = 0
         let actions = SidePanelActions(onSend: { sends += 1 }, onSelectModel: { selectedModels.append($0); return true }, onSelectThinking: { levels.append($0); return true })
         let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 700), styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
         let host = NSHostingView(rootView: SidePanelView(composer: composer, presentation: presentation, actions: actions, onClose: {}))
@@ -199,7 +199,7 @@ final class SlashMenuNativeTests: XCTestCase {
         guard !NSScreen.screens.isEmpty else { throw XCTSkip("Native window server unavailable") }
         let composer = ComposerModel(), presentation = SidePanelPresentation()
         presentation.visible = true
-        let skill = CodexSkill(name: "fixture", path: "/fixture/SKILL.md")
+        let skill = AgentSkill(name: "fixture", path: "/fixture/SKILL.md")
         presentation.updateSkills([skill], error: nil)
         let window = NSPanel(contentRect: .init(x: 0, y: 0, width: 440, height: 700),
             styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)

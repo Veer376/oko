@@ -48,16 +48,16 @@ final class CopyToClipboardHandler: AgentBlockHandler {
         self.pasteboard = pasteboard; self.ledger = ledger; self.rules = rules; self.diagnostics = diagnostics
     }
 
-    func turnStarted(_ identity: CodexSubmissionIdentity) { owner = identity.id; tried = false }
+    func turnStarted(_ identity: AgentSubmissionIdentity) { owner = identity.id; tried = false }
 
     /// A later input may ask for something else to be copied.
-    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) {
+    func turnSteered(_ turn: AgentSubmissionIdentity, by input: AgentSubmissionIdentity) {
         guard owner == turn.id else { return }
         tried = false
     }
 
     func run(_ block: AgentBlock, context: AgentBlockContext) {
-        let row = CodexTimelineProjection.identity(context.turnID, context.itemID)
+        let row = AgentTimelineProjection.identity(context.turnID, context.itemID)
         func record(_ outcome: HostActionOutcome, announce: Bool) {
             ledger.record(outcome, row: row, position: context.position, announce: announce ? context.submission : nil)
         }

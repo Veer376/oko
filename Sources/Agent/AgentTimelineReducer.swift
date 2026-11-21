@@ -4,10 +4,10 @@ private let legacyControlMetadataPrefix = "Computer control runtime for this acc
 import CryptoKit
 
 /// Converts App Server items into a stable native projection. Completion is authoritative.
-enum CodexTimelineProjection {
-    static func item(_ value: JSONValue, turnID: String, completed: Bool = true) -> CodexTimelineItem? {
+enum AgentTimelineProjection {
+    static func item(_ value: JSONValue, turnID: String, completed: Bool = true) -> AgentTimelineItem? {
         guard let itemID = value["id"].string, let type = value["type"].string else { return nil }
-        var row = CodexTimelineItem(id: identity(turnID, itemID), turnID: turnID, itemID: itemID,
+        var row = AgentTimelineItem(id: identity(turnID, itemID), turnID: turnID, itemID: itemID,
                                    kind: .notice, title: type, status: completed ? "completed" : "inProgress")
         switch type {
         case "userMessage":
@@ -48,9 +48,9 @@ enum CodexTimelineProjection {
                    (try? JSONDecoder().decode(JSONValue.self, from: data)) != nil {
                     continue
                 }
-                if text.hasPrefix(CodexAttachment.metadataPrefix),
-                   let data = text.dropFirst(CodexAttachment.metadataPrefix.count).data(using: .utf8),
-                   let attachments = try? JSONDecoder().decode([CodexAttachment].self, from: data) {
+                if text.hasPrefix(AgentAttachment.metadataPrefix),
+                   let data = text.dropFirst(AgentAttachment.metadataPrefix.count).data(using: .utf8),
+                   let attachments = try? JSONDecoder().decode([AgentAttachment].self, from: data) {
                     row.attachments += attachments; continue
                 }
                 if let metadata = sceneMetadata(text) {
@@ -159,9 +159,9 @@ enum CodexTimelineProjection {
 
     static func identity(_ turnID: String, _ itemID: String) -> String { turnID + ":" + itemID }
 
-    static func history(_ thread: JSONValue) -> [CodexTimelineItem] {
+    static func history(_ thread: JSONValue) -> [AgentTimelineItem] {
         thread["turns"].array.flatMap { turn in
-            guard let id = turn["id"].string else { return [CodexTimelineItem]() }
+            guard let id = turn["id"].string else { return [AgentTimelineItem]() }
             let status = turn["status"].string ?? "completed"
             let info = turnInfo(turn)
             var rows = turn["items"].array.compactMap { item($0, turnID: id, completed: status == "completed") }
@@ -172,7 +172,7 @@ enum CodexTimelineProjection {
             }
             if status == "failed" {
                 rows.append(.init(id: id + ":failure", turnID: id, itemID: "failure", kind: .notice,
-                    title: "Turn failed", text: turn["error"]["message"].string ?? "Codex could not complete this turn.", status: "failed"))
+                    title: "Turn failed", text: turn["error"]["message"].string ?? "\(AppBrand.displayName) could not complete this turn.", status: "failed"))
             } else if status == "interrupted" {
                 rows.append(.init(id: id + ":interrupted", turnID: id, itemID: "interrupted", kind: .notice,
                     title: "Turn interrupted", text: "Turn interrupted.", status: "interrupted"))
@@ -186,7 +186,7 @@ enum CodexTimelineProjection {
         }
     }
 
-    static func turnInfo(_ value: JSONValue) -> CodexTurnInfo {
+    static func turnInfo(_ value: JSONValue) -> AgentTurnInfo {
         .init(id: value["id"].string ?? "", status: value["status"].string ?? "inProgress",
               startedAt: timestamp(value["startedAt"]), completedAt: timestamp(value["completedAt"]),
               durationMS: integer(value["durationMs"]))

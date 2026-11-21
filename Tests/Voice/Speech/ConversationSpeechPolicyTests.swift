@@ -5,7 +5,7 @@ import XCTest
 final class ConversationSpeechPolicyTests: XCTestCase {
     func testSilencingPreventsDelayedNarrationButPreservesTranscriptIdentity() {
         var policy = ConversationSpeechPolicy()
-        let invocation = UUID(), voice = CodexSubmissionIdentity(id: UUID(), origin: .voice(invocation))
+        let invocation = UUID(), voice = AgentSubmissionIdentity(id: UUID(), origin: .voice(invocation))
         policy.voiceInvoked(invocation); policy.start(voice); policy.silence()
         XCTAssertNil(policy.target)
         XCTAssertEqual(policy.latestVoice, invocation)
@@ -17,7 +17,7 @@ final class ConversationSpeechPolicyTests: XCTestCase {
         var policy = ConversationSpeechPolicy()
         let invocation = UUID(), request = UUID()
         policy.voiceInvoked(invocation)
-        let voice = CodexSubmissionIdentity(id: request, origin: .voice(invocation))
+        let voice = AgentSubmissionIdentity(id: request, origin: .voice(invocation))
         XCTAssertFalse(policy.canStart(voice, microphoneBlocked: true))
         XCTAssertFalse(policy.canStart(.init(id: UUID(), origin: .composer), microphoneBlocked: false))
         XCTAssertTrue(policy.canStart(voice, microphoneBlocked: false))
@@ -28,7 +28,7 @@ final class ConversationSpeechPolicyTests: XCTestCase {
     func testNewHoldRejectsQueuedOldVoiceAndOldCallbacks() {
         var policy = ConversationSpeechPolicy()
         let old = UUID(), latest = UUID()
-        let first = CodexSubmissionIdentity(id: UUID(), origin: .voice(old))
+        let first = AgentSubmissionIdentity(id: UUID(), origin: .voice(old))
         policy.voiceInvoked(old); policy.start(first)
         policy.voiceInvoked(latest)
         XCTAssertNil(policy.target)
@@ -38,7 +38,7 @@ final class ConversationSpeechPolicyTests: XCTestCase {
     }
     func testManualPlaybackReplacesAutomaticTargetAndEndClearsOnlyPlayback() {
         var policy = ConversationSpeechPolicy()
-        let invocation = UUID(), voice = CodexSubmissionIdentity(id: UUID(), origin: .voice(invocation))
+        let invocation = UUID(), voice = AgentSubmissionIdentity(id: UUID(), origin: .voice(invocation))
         policy.voiceInvoked(invocation); policy.start(voice)
         policy.selectManual("reply")
         XCTAssertEqual(policy.target, .manual("reply"))

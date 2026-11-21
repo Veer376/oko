@@ -8,11 +8,11 @@ import XCTest
 @testable import Oko
 
 /// A deliberately opt-in, headless *real Codex* exercise: production
-/// CodexAgentCoordinator -> CodexAppServer -> ComputerUseBridge -> signed CUA
+/// AgentCoordinator -> CodexAppServer -> ComputerUseBridge -> signed CUA
 /// driver -> independently observed disposable fixture. No test HTTP server,
 /// Apple Events injection, global listener, or changes to the installed app.
 ///
-/// The `CodexRuntimeSettings.standard.home` is the app-owned Codex home, NOT
+/// The `AgentRuntimeSettings.standard.home` is the app-owned Codex home, NOT
 /// the user's `~/.codex`; test conversation storage and scratch are isolated.
 @MainActor
 final class ProgrammaticAgentE2ETests: XCTestCase {
@@ -228,7 +228,7 @@ final class ProgrammaticAgentE2ETests: XCTestCase {
         let traces = InteractionTraceStore(
             writer: TraceFileWriter(directory: output.appendingPathComponent("app-diagnostics")),
             diagnostics: diagnostics, persistLegacy: false)
-        var settings = CodexRuntimeSettings.standard
+        var settings = AgentRuntimeSettings.standard
         settings.scratch = output.appendingPathComponent("scratch")
         // The Codex auth/config is MVC's own app-owned runtime, not the CLI.
         XCTAssertNotEqual(settings.home.standardizedFileURL.path,
@@ -237,7 +237,7 @@ final class ProgrammaticAgentE2ETests: XCTestCase {
         let domain = "dev.macvoicecompanion.p3-agent-e2e." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
         defer { defaults.removePersistentDomain(forName: domain) }
-        let agent = CodexAgentCoordinator(defaults: defaults, settings: settings,
+        let agent = AgentCoordinator(defaults: defaults, settings: settings,
             diagnostics: diagnostics, computerUseConfiguration: native, publish: { _ in })
 
         let prefix = #"var p3App=await cua.getApp({pid:\#(initial.pid),windowId:\#(targetWindowID)});var p3State=await p3App.getAXState({emit:false});"#
@@ -319,7 +319,7 @@ final class ProgrammaticAgentE2ETests: XCTestCase {
             provider: "codex", trigger: .typedQuestion)
         let submitted = freshSafe ? agent.submit(prompt, trace: trace, origin: .composer,
             controlPolicy: .init()) : nil
-        var finalPhase: CodexAgentPhase = agent.display.phase
+        var finalPhase: AgentPhase = agent.display.phase
         let deadline = before + 110
         while ProcessInfo.processInfo.systemUptime < deadline {
             finalPhase = agent.display.phase

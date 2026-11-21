@@ -16,8 +16,8 @@ extension OkoAgentRuntimeTests {
             var context = WindowContextPacket(source: nil, invokedAt: Date())
             context.screenshotStatus = "captured"; context.screenshotPath = file.path
             context.imageWidth = width; context.imageHeight = height
-            let captured = CodexAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: context)
-            let attached = CodexAttachment(id: UUID(), name: "Image", path: file.path, kind: .image, createdAt: Date())
+            let captured = AgentAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: context)
+            let attached = AgentAttachment(id: UUID(), name: "Image", path: file.path, kind: .image, createdAt: Date())
             let input = try await HarnessTurnInput.prepare(prompt: "Look", scenes: [], attachments: [captured, attached])
             let content = input.user["content"].array
             XCTAssertEqual(input.capturedImageParts, [2])
@@ -45,7 +45,7 @@ extension OkoAgentRuntimeTests {
         try HarnessDenseScreens.png(width: 40, height: 20, lines: []).write(to: file)
         let scene = HarnessDenseScreens.scene(file, width: 40, height: 20)
         let unavailable = SceneEvidence.unavailable(id: UUID(), invokedAt: Date(), target: nil, reason: .noWindow)
-        let attached = CodexAttachment(id: UUID(), name: "Image", path: file.path, kind: .image, createdAt: Date())
+        let attached = AgentAttachment(id: UUID(), name: "Image", path: file.path, kind: .image, createdAt: Date())
         let first = try await HarnessTurnInput.prepare(prompt: "First", scenes: [scene], attachments: [attached])
         let next = try await HarnessTurnInput.prepare(prompt: "Next", scenes: [scene, scene, unavailable], attachments: [])
         var history = HarnessHistory(); history.append(first)

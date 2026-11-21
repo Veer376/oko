@@ -44,7 +44,7 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     var lastTextMS: Int?
     var finishedMS: Int?
     /// As OpenAI reported them when the response completed.
-    var tokens: CodexTurnDiagnostic.Tokens?
+    var tokens: AgentTurnDiagnostic.Tokens?
     var planUsage: PlanUsage?
     var unsupportedFunctionCalls: Int?
     var functionCalls = 0
@@ -75,9 +75,9 @@ struct HarnessTurnDiagnostics {
     private let diagnostics: DiagnosticStore?
     private let context: DiagnosticContext?
     private let started: ContinuousClock.Instant
-    private var summary = CodexTurnDiagnostic()
+    private var summary = AgentTurnDiagnostic()
     var evidence = HarnessTurnEvidence()
-    private var configuration: CodexLatencyDiagnostic?
+    private var configuration: AgentLatencyDiagnostic?
     private var calls = 0
     private var call: ModelCallDiagnostic?
     private var callStarted: ContinuousClock.Instant?
@@ -104,7 +104,7 @@ struct HarnessTurnDiagnostics {
     /// The effective selection, after the configuration provider returns.
     mutating func configured(model: String, effort: String?) {
         configuration = .init(model: Self.diagnosticModel(model),
-                              effort: effort.flatMap { CodexReasoningEffort(rawValue: $0).diagnosticValue })
+                              effort: effort.flatMap { AgentReasoningEffort(rawValue: $0).diagnosticValue })
     }
 
     /// The current input, counted once even when later requests resend history.
@@ -196,7 +196,7 @@ struct HarnessTurnDiagnostics {
         switch event {
         case .retrying(let retry):
             current.retries = retry.attempt; summary.retries += 1
-            diagnostics?.emit("harnessModelRetry", subsystem: .codex, context: context,
+            diagnostics?.emit("harnessModelRetry", subsystem: .agent, context: context,
                 details: .init(outcome: .started, code: retry.code, durationMS: retry.delayMS, modelCall: current))
         case .started: current.createdMS = current.createdMS ?? Self.milliseconds(begun, .now)
         case .textDelta:
@@ -223,7 +223,7 @@ struct HarnessTurnDiagnostics {
             }
             current.webSearches += 1; summary.tools.total += 1; summary.tools.webSearch += 1
         case .finished(let usage):
-            current.tokens = CodexTurnDiagnostic.Tokens(usage)
+            current.tokens = AgentTurnDiagnostic.Tokens(usage)
             if let tokens = current.tokens { add(tokens) }
         case .item: break
         }
@@ -256,12 +256,12 @@ struct HarnessTurnDiagnostics {
         if outcome == .failed { summary.errors += 1 }
         call = nil; callStarted = nil; stamp = nil
         activeWebSearches = [:]; webSearchIntervals = []
-        diagnostics?.emit("harnessModelCall", subsystem: .codex, context: context,
+        diagnostics?.emit("harnessModelCall", subsystem: .agent, context: context,
                           details: .init(outcome: outcome, durationMS: finished, modelCall: current))
     }
 
     /// Records the turn once, on whichever path ends it.
-    mutating func summarize(_ outcome: DiagnosticOutcome, error: Error? = nil, cancelReason: CodexTurnDiagnostic.CancelReason? = nil) {
+    mutating func summarize(_ outcome: DiagnosticOutcome, error: Error? = nil, cancelReason: AgentTurnDiagnostic.CancelReason? = nil) {
         if call != nil { endCall(outcome) }
         var turn = summary
         turn.harness = evidence
@@ -271,12 +271,12 @@ struct HarnessTurnDiagnostics {
             turn.failure = failure.category; turn.httpStatus = failure.httpStatus
             if case ModelError.transport(let code) = error { transportCode = code }
         }
-        diagnostics?.emit("turnSummary", subsystem: .codex, context: context,
+        diagnostics?.emit("turnSummary", subsystem: .agent, context: context,
                           details: .init(outcome: outcome, code: transportCode, durationMS: Self.milliseconds(started, .now),
-                                         codex: configuration, turn: turn))
+                                         agent: configuration, turn: turn))
     }
 
-    private mutating func add(_ tokens: CodexTurnDiagnostic.Tokens) {
+    private mutating func add(_ tokens: AgentTurnDiagnostic.Tokens) {
         var total = summary.tokens ?? .init()
         total.input += tokens.input; total.cachedInput += tokens.cachedInput
         total.output += tokens.output; total.reasoningOutput += tokens.reasoningOutput; total.total += tokens.total
@@ -292,7 +292,7 @@ struct HarnessTurnDiagnostics {
     }
 
     /// Fixed labels for a failed turn. Message text never leaves the error.
-    static func failure(_ error: Error) -> (category: CodexFailureCategory, httpStatus: Int?)? {
+    static func failure(_ error: Error) -> (category: AgentFailureCategory, httpStatus: Int?)? {
         if let auth = error as? ChatGPTAuthError {
             switch auth {
             case .signInRequired: return (.clientSignInRequired, nil)
@@ -314,7 +314,7 @@ struct HarnessTurnDiagnostics {
         case .transport: (.httpConnectionFailed, nil)
         case .invalidResponse, .malformedEvent: (.clientInvalidResponse, nil)
         case .authorizationNotConfigured: (.clientSignInRequired, nil)
-        case nil: CodexFailureCategory.client(error).map { ($0, nil) }
+        case nil: AgentFailureCategory.client(error).map { ($0, nil) }
         }
     }
 
@@ -332,7 +332,7 @@ struct HarnessTurnDiagnostics {
     }
 }
 
-extension CodexTurnDiagnostic.Tokens {
+extension AgentTurnDiagnostic.Tokens {
     /// Nil when OpenAI reported no usage. The total is input plus output, as OpenAI counts it.
     init?(_ usage: ModelUsage) {
         guard usage.inputTokens != nil || usage.outputTokens != nil else { return nil }

@@ -232,13 +232,13 @@ final class ResourcePermissionStore: ObservableObject {
         AppDirectories.root.appendingPathComponent("Permissions/grants.json")
     }
     static var defaultProtectedPaths: [URL] {
-        let settings = CodexRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser
-        return CommandSandboxPolicy.protectedFolders(codexHome: settings.home, userHome: home) +
+        let settings = AgentRuntimeSettings.standard, home = FileManager.default.homeDirectoryForCurrentUser
+        return CommandSandboxPolicy.protectedFolders(agentHome: settings.home, userHome: home) +
             [home.appendingPathComponent("Library/Preferences/dev.macvoicecompanion.prototype.plist")]
     }
 
     static var defaultProtectedReadablePaths: [URL] {
-        [Bundle.main.bundleURL] + [CodexRuntimeSettings.standard.executable].compactMap { $0 }
+        [Bundle.main.bundleURL]
     }
 
     init(storageURL: URL = ResourcePermissionStore.defaultStorageURL,

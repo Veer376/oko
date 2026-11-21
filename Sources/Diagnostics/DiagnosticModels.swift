@@ -2,7 +2,7 @@ import Foundation
 import MachO
 
 enum DiagnosticSubsystem: String, Codable, Sendable {
-    case app, shortcut, microphone, transcription, codex, rpc, process, speech, playback, ui, collection, scene, control, ducking
+    case app, shortcut, microphone, transcription, agent, rpc, process, speech, playback, ui, collection, scene, control, ducking
 }
 
 enum DiagnosticOutcome: String, Codable, Sendable {
@@ -95,7 +95,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var notchLayout: NotchLayoutDiagnostic?
     var notchState: NotchStateDiagnostic?
     var observedElapsedMS: Int?
-    var codex: CodexLatencyDiagnostic?
+    var agent: AgentLatencyDiagnostic?
     var control: ControlExecutionDiagnostic?
     var computerUse: ComputerUseExecutionDiagnostic?
     var computerUseCall: ComputerUseCallDiagnostic?
@@ -106,8 +106,8 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var insertHere: InsertHereDiagnostic?
     var open: OpenDiagnostic?
     var copyToClipboard: CopyToClipboardDiagnostic?
-    var turn: CodexTurnDiagnostic?
-    var signal: CodexSignalDiagnostic?
+    var turn: AgentTurnDiagnostic?
+    var signal: AgentSignalDiagnostic?
     var playback: PlaybackDiagnostic?
     var modelConnection: ModelConnection?
     var modelCall: ModelCallDiagnostic?
@@ -180,9 +180,9 @@ struct ControlExecutionDiagnostic: Codable, Sendable, Equatable {
 }
 
 /// Fixed provider labels and supported effort only; no arbitrary model names.
-struct CodexLatencyDiagnostic: Codable, Sendable, Equatable {
-    var model: String = CodexRuntimeSettings.model
-    let effort: CodexReasoningEffort?
+struct AgentLatencyDiagnostic: Codable, Sendable, Equatable {
+    var model: String = AgentRuntimeSettings.model
+    let effort: AgentReasoningEffort?
     var warm: Bool?
 }
 

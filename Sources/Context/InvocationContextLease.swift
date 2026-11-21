@@ -6,18 +6,18 @@ final class InvocationContextLease {
     let id = UUID()
     private enum State { case owned, transferred, discarded }
     private var state = State.owned
-    private let task: Task<CodexAttachment?, Never>
+    private let task: Task<AgentAttachment?, Never>
     private let store: any AttachmentStoring
 
     init(source: WindowContextSource?, invokedAt: Date = Date(), store: any AttachmentStoring,
          capturer: any WindowContextCapturing = NativeWindowContext(),
-         onReady: @escaping @MainActor (CodexAttachment?, String?) -> Void = { _, _ in },
+         onReady: @escaping @MainActor (AgentAttachment?, String?) -> Void = { _, _ in },
          onComposer: @escaping @MainActor (ComposerTarget?, _ skipped: String?) -> Void = { _, _ in }) {
         self.store = store
         let composer = ComposerTargetBox()
         let capturer = ComposerRecordingCapturer(base: capturer, composer: composer)
         task = Task {
-            var attachment: CodexAttachment?, failure: String?
+            var attachment: AgentAttachment?, failure: String?
             do { attachment = try await store.stageContext(source, invokedAt: invokedAt, capturer: capturer) }
             catch { failure = error.localizedDescription }
             // The composer is reported even when the request was dropped: a capture that

@@ -16,7 +16,7 @@ final class ModelStreamParserTests: XCTestCase {
         }
         let old = try JSONDecoder().decode(ModelUsage.self, from: Data(#"{"inputTokens":24,"outputTokens":6}"#.utf8))
         XCTAssertNil(old.cacheWriteInputTokens)
-        let tokens = try JSONDecoder().decode(CodexTurnDiagnostic.Tokens.self,
+        let tokens = try JSONDecoder().decode(AgentTurnDiagnostic.Tokens.self,
             from: Data(#"{"input":24,"cachedInput":8,"output":6,"reasoningOutput":2,"total":30}"#.utf8))
         XCTAssertNil(tokens.cacheWriteInput)
     }

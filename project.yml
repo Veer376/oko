@@ -140,9 +140,7 @@ targets:
           - "**/__init__.py"
           - CommandProbe
           # Stable links from managed documentation; compile the feature-owned targets once.
-          - HarnessTaskBenchmark.swift
           - ComposerInsertTests.swift
-          - CodexAgentCoordinatorTests.swift
     dependencies:
       - target: Oko
       - target: OkoCommandProbe

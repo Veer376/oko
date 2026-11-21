@@ -12,13 +12,13 @@ struct ConversationSpeechPolicy {
     private var silencedVoice: UUID?
 
     mutating func voiceInvoked(_ id: UUID) { latestVoice = id; silencedVoice = nil; target = nil }
-    func canStart(_ identity: CodexSubmissionIdentity, microphoneBlocked: Bool) -> Bool {
+    func canStart(_ identity: AgentSubmissionIdentity, microphoneBlocked: Bool) -> Bool {
         guard !microphoneBlocked, case .voice(let id) = identity.origin else { return false }
         return id == latestVoice && id != silencedVoice
     }
-    mutating func start(_ identity: CodexSubmissionIdentity) { target = .automatic(identity.id) }
+    mutating func start(_ identity: AgentSubmissionIdentity) { target = .automatic(identity.id) }
     mutating func selectManual(_ message: String) { target = .manual(message) }
-    func accepts(_ identity: CodexSubmissionIdentity) -> Bool { target == .automatic(identity.id) }
+    func accepts(_ identity: AgentSubmissionIdentity) -> Bool { target == .automatic(identity.id) }
     mutating func end() { target = nil }
     /// Mute delayed start/steer callbacks without invalidating transcript handoff.
     mutating func silence() { silencedVoice = latestVoice; target = nil }

@@ -378,9 +378,9 @@ final class InsertHereHandlerTests: XCTestCase {
     private let os = FixtureComposerOS()
     private let store = ComposerTargetStore()
     private let ledger = HostActionLedger()
-    @MainActor private final class Log { var entries: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] = [] }
+    @MainActor private final class Log { var entries: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] = [] }
     private let log = Log()
-    private var reported: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] { log.entries }
+    private var reported: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] { log.entries }
     private lazy var handler: InsertHereHandler = {
         let os = os, log = log
         store.makeInserter = { ComposerInserter(os: os) }
@@ -389,13 +389,13 @@ final class InsertHereHandlerTests: XCTestCase {
     }()
 
     /// A voice invocation that kept the fixture field, and the turn started from it.
-    private func voiceTurn(composer: Bool = true) -> (identity: CodexSubmissionIdentity, invocation: UUID) {
-        let invocation = UUID(), identity = CodexSubmissionIdentity(id: UUID(), origin: .voice(invocation))
+    private func voiceTurn(composer: Bool = true) -> (identity: AgentSubmissionIdentity, invocation: UUID) {
+        let invocation = UUID(), identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(invocation))
         store.replace(composer ? os.target() : nil, invocation: invocation)
         handler.turnStarted(identity)
         return (identity, invocation)
     }
-    private func run(_ identity: CodexSubmissionIdentity, body: String = "Hi Priya,", options: [String: String] = [:],
+    private func run(_ identity: AgentSubmissionIdentity, body: String = "Hi Priya,", options: [String: String] = [:],
                      item: String = "answer", position: Int = 0) {
         handler.run(.init(kind: "insert_here", options: options, body: body),
                     context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
@@ -416,9 +416,9 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(reported.first?.announce, turn.identity)
         XCTAssertEqual(reported.first?.outcome.application?.bundleID, os.target().source.bundleID)
 
-        var row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Here's a draft.")
+        var row = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Here's a draft.")
         row.blocks = [.init(kind: "insert_here", body: "Hi Priya,"), .init(kind: "insert_here", body: "Second")]
-        let other = CodexTimelineItem(id: "turn:other", turnID: "turn", itemID: "other", kind: .assistant, text: "Plain answer.")
+        let other = AgentTimelineItem(id: "turn:other", turnID: "turn", itemID: "other", kind: .assistant, text: "Plain answer.")
         let shown = ledger.annotated(.init(items: [row, other])).items
         XCTAssertEqual(shown[0].insertOutcome?.message, "Inserted in Fixture"); XCTAssertEqual(shown[0].draft, "Hi Priya,")
         XCTAssertNil(shown[1].insertOutcome); XCTAssertNil(shown[1].draft)
@@ -441,7 +441,7 @@ final class InsertHereHandlerTests: XCTestCase {
     func testTypedTurnMissingComposerAndEmptyTextInsertNothing() async {
         // A composer left over from an earlier invocation is not the typed request's target.
         store.replace(os.target(), invocation: UUID())
-        let typed = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        let typed = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         handler.turnStarted(typed); run(typed)
         XCTAssertEqual(reported.last?.outcome, .couldNotInsert)
 
@@ -528,7 +528,7 @@ final class InsertHereHandlerTests: XCTestCase {
         await settle(1)
         XCTAssertEqual(reported.first?.outcome, .couldNotInsert)
         XCTAssertEqual(os.value, "the user kept typing")
-        var row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
+        var row = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
         row.blocks = [.init(kind: "insert_here", body: "Hi Priya,")]
         let message = IslandConversationProjection.conversation(ledger.annotated(.init(items: [row])).items)
         XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Couldn't insert", outcome: .failed))

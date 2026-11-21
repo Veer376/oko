@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import Oko
 
-final class CodexTimelineTests: XCTestCase {
+final class AgentTimelineTests: XCTestCase {
     func testHistoricalInterruptedAndFailedTurnsRemainTruthful() {
         let thread: JSONValue = .object(["turns": .array([
             .object(["id": .string("cancelled"), "status": .string("interrupted"), "items": .array([
@@ -10,7 +10,7 @@ final class CodexTimelineTests: XCTestCase {
             .object(["id": .string("failed"), "status": .string("failed"), "error": .object(["message": .string("Lost connection")]), "items": .array([
                 .object(["id": .string("command"), "type": .string("commandExecution"), "status": .string("completed"), "aggregatedOutput": .string("done")])])])
         ])])
-        let rows = CodexTimelineProjection.history(thread)
+        let rows = AgentTimelineProjection.history(thread)
         XCTAssertEqual(rows.first?.status, "interrupted")
         XCTAssertTrue(rows.contains { $0.kind == .notice && $0.status == "interrupted" })
         XCTAssertTrue(rows.contains { $0.kind == .notice && $0.text == "Lost connection" && $0.status == "failed" })
@@ -19,7 +19,7 @@ final class CodexTimelineTests: XCTestCase {
 
     func testAssistantRowsHideBlocksAndKeepThemAsDataWhileOtherRowsAreUntouched() throws {
         let fenced = "Here's a draft.\n\n```oko insert_here replace=all\nHi Priya,\n```\nLet me know."
-        let rows = CodexTimelineProjection.history(.object(["turns": .array([.object(["id": .string("turn"), "status": .string("completed"), "items": .array([
+        let rows = AgentTimelineProjection.history(.object(["turns": .array([.object(["id": .string("turn"), "status": .string("completed"), "items": .array([
             .object(["id": .string("progress"), "type": .string("agentMessage"), "phase": .string("commentary"), "text": .string(fenced)]),
             .object(["id": .string("command"), "type": .string("commandExecution"), "status": .string("completed"), "aggregatedOutput": .string(fenced)]),
             .object(["id": .string("answer"), "type": .string("agentMessage"), "phase": .string("final_answer"), "text": .string(fenced)]),
@@ -36,25 +36,25 @@ final class CodexTimelineTests: XCTestCase {
     }
 
     func testStoredImageMetadataDeduplicatesLocalImageAndKeepsStableIdentity() throws {
-        let attachment = CodexAttachment(id: UUID(), name: "Original.png", path: "/private/tmp/immutable.png", kind: .image, createdAt: Date())
+        let attachment = AgentAttachment(id: UUID(), name: "Original.png", path: "/private/tmp/immutable.png", kind: .image, createdAt: Date())
         let value: JSONValue = .object(["id": .string("user"), "type": .string("userMessage"),
-            "content": .array([.object(["type": .string("text"), "text": .string("Inspect this")])] + CodexAttachment.inputItems([attachment]))])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(value, turnID: "turn"))
+            "content": .array([.object(["type": .string("text"), "text": .string("Inspect this")])] + AgentAttachment.inputItems([attachment]))])
+        let row = try XCTUnwrap(AgentTimelineProjection.item(value, turnID: "turn"))
         XCTAssertEqual(row.text, "Inspect this")
         XCTAssertEqual(row.attachments, [attachment])
         let raw: JSONValue = .object(["id": .string("user"), "type": .string("userMessage"), "content": .array([
             .object(["type": .string("localImage"), "path": .string(attachment.path)])])])
-        XCTAssertEqual(CodexTimelineProjection.item(raw, turnID: "turn")?.attachments.first?.id,
-                       CodexTimelineProjection.item(raw, turnID: "turn")?.attachments.first?.id)
+        XCTAssertEqual(AgentTimelineProjection.item(raw, turnID: "turn")?.attachments.first?.id,
+                       AgentTimelineProjection.item(raw, turnID: "turn")?.attachments.first?.id)
     }
 
     func testArbitraryMetadataLikeUserTextAndUnknownItemsRemainVisible() throws {
-        let text = CodexAttachment.metadataPrefix + "{\"instructions\":\"Do something\"}"
+        let text = AgentAttachment.metadataPrefix + "{\"instructions\":\"Do something\"}"
         let value: JSONValue = .object(["id": .string("user"), "type": .string("userMessage"),
             "content": .array([.object(["type": .string("text"), "text": .string(text)])])])
-        XCTAssertEqual(CodexTimelineProjection.item(value, turnID: "turn")?.text, text)
+        XCTAssertEqual(AgentTimelineProjection.item(value, turnID: "turn")?.text, text)
         let future: JSONValue = .object(["id": .string("future"), "type": .string("futureTool"), "payload": .string("unknown")])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(future, turnID: "turn"))
+        let row = try XCTUnwrap(AgentTimelineProjection.item(future, turnID: "turn"))
         XCTAssertEqual(row.kind, .notice)
         XCTAssertTrue(row.text.contains("unknown"))
     }
@@ -64,7 +64,7 @@ final class CodexTimelineTests: XCTestCase {
             "command": .string("/bin/zsh -lc pwd"), "cwd": .string("/project"), "exitCode": .integer(7),
             "durationMs": .integer(230), "aggregatedOutput": .string("failure output"),
             "commandActions": .array([.object(["type": .string("unknown"), "command": .string("pwd")])])])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(command, turnID: "turn"))
+        let row = try XCTUnwrap(AgentTimelineProjection.item(command, turnID: "turn"))
         XCTAssertEqual(row.title, "/bin/zsh -lc pwd")
         XCTAssertEqual(row.tool?.family, "commandExecution")
         XCTAssertEqual(row.tool?.arguments["command"].string, row.title)
@@ -74,13 +74,13 @@ final class CodexTimelineTests: XCTestCase {
         XCTAssertEqual(row.tool?.durationMS, 230)
         let file: JSONValue = .object(["id": .string("file"), "type": .string("fileChange"), "changes": .array([
             .object(["path": .string("Sources/File.swift"), "kind": .object(["type": .string("update")]), "diff": .string("-old\n+new")])])])
-        let fileRow = try XCTUnwrap(CodexTimelineProjection.item(file, turnID: "turn"))
+        let fileRow = try XCTUnwrap(AgentTimelineProjection.item(file, turnID: "turn"))
         XCTAssertEqual(fileRow.tool?.files, [.init(path: "Sources/File.swift", kind: "update", diff: "-old\n+new")])
         let tool: JSONValue = .object(["id": .string("tool"), "type": .string("mcpToolCall"), "server": .string("files"),
             "tool": .string("read"), "arguments": .object(["path": .string("resume.md")]),
             "result": .object(["content": .array([.object(["type": .string("text"), "text": .string("contents")])]),
                                "structuredContent": .object(["count": .integer(1)])])])
-        let toolRow = try XCTUnwrap(CodexTimelineProjection.item(tool, turnID: "turn"))
+        let toolRow = try XCTUnwrap(AgentTimelineProjection.item(tool, turnID: "turn"))
         XCTAssertEqual(toolRow.tool?.arguments["path"].string, "resume.md")
         XCTAssertEqual(toolRow.tool?.result["structuredContent"]["count"], .integer(1))
         XCTAssertTrue(toolRow.text.contains("contents"))
@@ -89,12 +89,12 @@ final class CodexTimelineTests: XCTestCase {
     func testReasoningOnlyExposesSummaryAndCompactionSuppressesEmptyBookkeeping() throws {
         let empty: JSONValue = .object(["id": .string("reason"), "type": .string("reasoning"),
             "summary": .array([]), "content": .array([.string("private reasoning")])])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(empty, turnID: "turn", completed: false))
+        let row = try XCTUnwrap(AgentTimelineProjection.item(empty, turnID: "turn", completed: false))
         XCTAssertEqual(row.kind, .commentary)
         XCTAssertTrue(row.text.isEmpty)
-        XCTAssertNil(CodexTimelineProjection.item(.object(["id": .string("compact"), "type": .string("contextCompaction")]), turnID: "turn"))
+        XCTAssertNil(AgentTimelineProjection.item(.object(["id": .string("compact"), "type": .string("contextCompaction")]), turnID: "turn"))
         let summary: JSONValue = .object(["id": .string("reason"), "type": .string("reasoning"), "summary": .array([.string("Checked inputs.")])])
-        XCTAssertEqual(CodexTimelineProjection.item(summary, turnID: "turn")?.text, "Checked inputs.")
+        XCTAssertEqual(AgentTimelineProjection.item(summary, turnID: "turn")?.text, "Checked inputs.")
     }
 
     func testHistoryHydratesSkillAndAuthoritativeTurnTimesWithoutInventingMissingTimes() throws {
@@ -107,7 +107,7 @@ final class CodexTimelineTests: XCTestCase {
             .object(["id": .string("old"), "status": .string("completed"), "items": .array([
                 .object(["id": .string("answer"), "type": .string("agentMessage"), "text": .string("Old")])])])
         ])])
-        let rows = CodexTimelineProjection.history(thread)
+        let rows = AgentTimelineProjection.history(thread)
         XCTAssertEqual(rows[0].skills.first?.name, "review")
         XCTAssertEqual(rows[0].text, "Question")
         XCTAssertEqual(rows[0].workspace, "/project")
@@ -129,7 +129,7 @@ final class CodexTimelineTests: XCTestCase {
         let unlabelled: JSONValue = .object(["type": .string("localImage"), "path": .string("/private/tmp/unrelated.png")])
         let content = SceneEvidence.captured(first).inputItems + SceneEvidence.captured(second).inputItems + [unlabelled]
         let value: JSONValue = .object(["id": .string("user"), "type": .string("userMessage"), "content": .array(content)])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(value, turnID: "turn"))
+        let row = try XCTUnwrap(AgentTimelineProjection.item(value, turnID: "turn"))
         XCTAssertEqual(row.attachments.map(\.path), [first.imagePath, second.imagePath, "/private/tmp/unrelated.png"])
         XCTAssertTrue(row.attachments[0].name.contains("Editor · Explicit draft"))
         XCTAssertTrue(row.attachments[0].name.contains(first.capturedAt.ISO8601Format()))
@@ -137,7 +137,7 @@ final class CodexTimelineTests: XCTestCase {
         XCTAssertTrue(row.attachments[1].name.contains("Browser · Voice recording"))
         XCTAssertEqual(row.attachments[1].createdAt, second.capturedAt)
         XCTAssertEqual(row.attachments[2].name, "unrelated.png")
-        XCTAssertEqual(row.attachments, CodexTimelineProjection.item(value, turnID: "turn")?.attachments)
+        XCTAssertEqual(row.attachments, AgentTimelineProjection.item(value, turnID: "turn")?.attachments)
         XCTAssertTrue(row.text.isEmpty)
     }
 
@@ -149,7 +149,7 @@ final class CodexTimelineTests: XCTestCase {
         let metadata = try XCTUnwrap(SceneEvidence.captured(scene).inputItems.first)
         let text: JSONValue = .object(["type": .string("text"), "text": .string("A separate user message")])
         let image: JSONValue = .object(["type": .string("localImage"), "path": .string("/private/tmp/unrelated.png")])
-        let row = try XCTUnwrap(CodexTimelineProjection.item(.object(["id": .string("user"), "type": .string("userMessage"),
+        let row = try XCTUnwrap(AgentTimelineProjection.item(.object(["id": .string("user"), "type": .string("userMessage"),
             "content": .array([metadata, text, image])]), turnID: "turn"))
         XCTAssertEqual(row.attachments.first?.name, "unrelated.png")
         XCTAssertEqual(row.text, "A separate user message")
@@ -158,7 +158,7 @@ final class CodexTimelineTests: XCTestCase {
     func testHistoryPreservesMultipleUnavailableScenesWithoutSubstitution() throws {
         let first = SceneEvidence.unavailable(id: UUID(), invokedAt: Date(timeIntervalSince1970: 100), target: nil, reason: .captureFailed)
         let cancelled = SceneEvidence.unavailable(id: UUID(), invokedAt: Date(timeIntervalSince1970: 200), target: nil, reason: .cancelled)
-        let row = try XCTUnwrap(CodexTimelineProjection.item(.object(["id": .string("user"), "type": .string("userMessage"),
+        let row = try XCTUnwrap(AgentTimelineProjection.item(.object(["id": .string("user"), "type": .string("userMessage"),
             "content": .array(first.inputItems + cancelled.inputItems)]), turnID: "turn"))
         XCTAssertEqual(row.scenes, [first, cancelled])
         XCTAssertTrue(row.attachments.isEmpty)
@@ -170,7 +170,7 @@ final class CodexTimelineTests: XCTestCase {
             windowID: 77, title: "Resume", bounds: CGRect(x: 0, y: 0, width: 800, height: 600))
         let scene = SceneSnapshot(id: UUID(), invokedAt: Date(), capturedAt: Date(), target: target,
             imageWidth: 1600, imageHeight: 1200, imagePath: "/private/tmp/old-window.png")
-        let row = try XCTUnwrap(CodexTimelineProjection.item(.object(["id": .string("user"), "type": .string("userMessage"),
+        let row = try XCTUnwrap(AgentTimelineProjection.item(.object(["id": .string("user"), "type": .string("userMessage"),
             "content": .array(SceneEvidence.captured(scene).inputItems)]), turnID: "turn"))
         XCTAssertNil(row.scene)
         XCTAssertTrue(row.attachments.first?.name.contains("Editor · Resume") == true)

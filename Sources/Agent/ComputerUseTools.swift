@@ -1,9 +1,6 @@
 import Foundation
 
-struct CodexToolOutputFailure: Error, Sendable { let content: JSONValue }
-
-/// Provider schemas and result envelopes stay at the agent boundary. Both
-/// runtimes invoke the same bridge with an Oko permission context.
+/// Provider schemas and result envelopes stay at the agent boundary.
 enum ComputerUseTools {
     static let names = ["cua_repl_js", "cua_repl_js_reset"]
     static let reference: Result<String, Error> = Result {
@@ -27,23 +24,6 @@ enum ComputerUseTools {
         reset ? "Clear this turn's JavaScript state and handles. Await cleanup before new work. Previously delivered effects are not undone." :
             "Execute an async JavaScript cell in this turn's native computer-use runtime.\n\n" +
             ((try? reference.get()) ?? "The API reference is unavailable; computer use cannot execute.")
-    }
-    @MainActor static func tools(_ bridge: ComputerUseBridge) -> [CodexDynamicTool] {
-        names.enumerated().map { index, name in
-            let reset = index == 1
-            return .init(name: name, legacyNames: [reset ? "companion_js_reset" : "companion_js"],
-                directAlias: .init(namespace: "cua_repl", name: reset ? "js_reset" : "js"),
-                legacyDirectAliases: [.init(namespace: "companion_cua", name: reset ? "js_reset" : "js")],
-                description: description(reset: reset), inputSchema: schema(reset: reset),
-                runWithContext: { arguments, context in
-                    guard let owner = context.permissionContext else { throw ComputerUseProcessFailure.retired }
-                    let result = await execute(bridge, reset: reset, arguments: arguments, context: owner,
-                                               diagnosticContext: context.diagnosticContext)
-                    let items = try content(result, responses: false)
-                    if result.failure != nil { throw CodexToolOutputFailure(content: items) }
-                    return items
-                })
-        }
     }
     static var definitions: [JSONValue] {
         names.enumerated().map { index, name in

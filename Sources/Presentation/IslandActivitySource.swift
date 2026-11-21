@@ -4,7 +4,7 @@ import IslandCore
 /// Pure projection of existing service state. Neither this value nor the
 /// island can start speech, execute a turn or transfer a composer lease.
 enum IslandActivityProjection {
-    static func activityID(for identity: CodexSubmissionIdentity) -> String {
+    static func activityID(for identity: AgentSubmissionIdentity) -> String {
         switch identity.origin {
         case .composer: identity.id.uuidString
         case .voice(let invocation): invocation.uuidString
@@ -12,7 +12,7 @@ enum IslandActivityProjection {
     }
 
     static func snapshot(id: String, revision: UInt64, voice: VoiceDisplay, voiceRelevant: Bool,
-                         agent: CodexAgentDisplay, speechPlaying: Bool, speechBusy: Bool,
+                         agent: AgentDisplay, speechPlaying: Bool, speechBusy: Bool,
                          preparingSubmission: Bool, preview: String, captureActive: Bool = false,
                          request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
                          canNavigate: Bool = true, greeting: String = "Hi, how can I help you?",
@@ -93,7 +93,7 @@ final class IslandActivitySource: IslandAgentEventSource {
         return stream
     }
     @discardableResult
-    func publish(id: String, voice: VoiceDisplay, voiceRelevant: Bool, agent: CodexAgentDisplay,
+    func publish(id: String, voice: VoiceDisplay, voiceRelevant: Bool, agent: AgentDisplay,
                  speechPlaying: Bool, speechBusy: Bool, preparingSubmission: Bool, preview: String,
                  captureActive: Bool, speechWarning: String?, speechFailure: String? = nil,
                  panelVisible: Bool = false, request: String = "", work: [IslandWorkActivity] = [], worked: String? = nil,
@@ -135,7 +135,7 @@ final class IslandActivitySource: IslandAgentEventSource {
     }
     /// The outcome of a host action, said by the host and not by the agent. It is shown only
     /// while the notch still shows the interaction that asked for it.
-    func announce(_ outcome: HostActionOutcome, for submission: CodexSubmissionIdentity) {
+    func announce(_ outcome: HostActionOutcome, for submission: AgentSubmissionIdentity) {
         let id = IslandActivityProjection.activityID(for: submission)
         guard let last, last.id == id, !last.isVoiceDraft, last.phase != .interrupted, last.phase != .stopping else { return }
         let words = outcome.kind.cue

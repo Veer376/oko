@@ -92,7 +92,7 @@ struct SidePanelImageView: View {
 }
 
 struct SidePanelAttachmentCard: View {
-    let attachment: CodexAttachment
+    let attachment: AgentAttachment
     var onPreview: @MainActor (SidePanelPreview) -> Void
     var onRemove: (() -> Void)?
     var ink = Color(nsColor: SidePanelTokens.ink)

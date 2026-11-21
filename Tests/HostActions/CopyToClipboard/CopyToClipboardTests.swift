@@ -7,7 +7,7 @@ import XCTest
 /// user's clipboard.
 @MainActor
 final class CopyToClipboardTests: XCTestCase {
-    @MainActor private final class Log { var entries: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] = [] }
+    @MainActor private final class Log { var entries: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] = [] }
 
     private let ledger = HostActionLedger(), log = Log()
     private var root: URL!
@@ -18,7 +18,7 @@ final class CopyToClipboardTests: XCTestCase {
         let rules = ClipboardRules(home: root, protectedFolders: [root.appendingPathComponent("Protected")])
         return CopyToClipboardHandler(pasteboard: pasteboard, ledger: ledger, rules: rules, diagnostics: nil)
     }()
-    private var reported: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] { log.entries }
+    private var reported: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] { log.entries }
 
     override func setUpWithError() throws {
         let manager = FileManager.default
@@ -39,12 +39,12 @@ final class CopyToClipboardTests: XCTestCase {
         try? FileManager.default.removeItem(at: root)
     }
 
-    private func turn() -> CodexSubmissionIdentity {
-        let identity = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+    private func turn() -> AgentSubmissionIdentity {
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         handler.turnStarted(identity)
         return identity
     }
-    private func run(_ body: String, in identity: CodexSubmissionIdentity, item: String = "answer", position: Int = 0,
+    private func run(_ body: String, in identity: AgentSubmissionIdentity, item: String = "answer", position: Int = 0,
                      options: [String: String] = [:]) {
         handler.run(.init(kind: "copy_to_clipboard", options: options, body: body),
                     context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
@@ -76,7 +76,7 @@ final class CopyToClipboardTests: XCTestCase {
         XCTAssertTrue(types.contains("NSFilenamesPboardType"), "Older apps read the legacy file list")
         XCTAssertEqual(reported.last?.outcome.message, "Copied Report.pdf")
 
-        let row = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Copying the report.")
+        let row = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Copying the report.")
         let shown = ledger.annotated(.init(items: [row])).items
         XCTAssertEqual(IslandConversationProjection.conversation(shown).first?.detail, "Copied Report.pdf")
 
@@ -134,7 +134,7 @@ final class CopyToClipboardTests: XCTestCase {
         run("after steer", in: identity, item: "later")
         XCTAssertEqual(pasteboard.string(forType: .string), "after steer", "A later input may ask for another copy")
 
-        let ended = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        let ended = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         run("from an ended turn", in: ended, item: "stale")
         XCTAssertEqual(pasteboard.string(forType: .string), "after steer")
         XCTAssertEqual(reported.last?.outcome, .notCopied)

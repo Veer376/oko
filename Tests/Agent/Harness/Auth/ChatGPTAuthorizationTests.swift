@@ -177,7 +177,7 @@ final class ChatGPTAuthorizationTests: XCTestCase {
         let pending = try await session.summary()
         XCTAssertEqual(pending.activeID, first.activeID)
         XCTAssertTrue(pending.signingIn)
-        XCTAssertFalse(CodexAccountSnapshot(harness: pending).connected)
+        XCTAssertFalse(AccountSnapshot(summary: pending).connected)
         try await Self.complete(secondLogin, fixture: fixture)
         let second = try await Self.settled(session)
         XCTAssertEqual(second.activeID, "oaiapp_second")

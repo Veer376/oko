@@ -4,13 +4,13 @@ import Foundation
 /// Discovery and explicit attachment belong here. Loading a skill never changes a shell's permissions.
 struct SkillCatalog: Sendable {
     struct Root: Sendable { let url: URL; let scope: String }
-    struct Entry: Sendable { let skill: CodexSkill; let body: String; let implicit: Bool }
+    struct Entry: Sendable { let skill: AgentSkill; let body: String; let implicit: Bool }
     struct Snapshot: Sendable {
         var entries: [Entry] = []
-        var unavailable: [CodexSkill] = []
-        var skills: [CodexSkill] { (entries.map(\.skill) + unavailable).sorted { $0.path < $1.path } }
+        var unavailable: [AgentSkill] = []
+        var skills: [AgentSkill] { (entries.map(\.skill) + unavailable).sorted { $0.path < $1.path } }
 
-        func selected(in prompt: String, attached: [CodexSkill]) throws -> [CodexSkill] {
+        func selected(in prompt: String, attached: [AgentSkill]) throws -> [AgentSkill] {
             var selected = attached
             for name in Set(entries.map { $0.skill.name }).sorted() {
                 let pattern = #"(?<![\w$])\$"# + NSRegularExpression.escapedPattern(for: name) + #"(?![\w-])"#
@@ -18,18 +18,18 @@ struct SkillCatalog: Sendable {
                       !selected.contains(where: { $0.name == name }) else { continue }
                 let matches = entries.filter { $0.skill.name == name }
                 guard matches.count == 1 else {
-                    throw CodexAgentError.localRequestFailed("More than one skill is named \(name). Select its path in the skill picker.")
+                    throw AgentError.localRequestFailed("More than one skill is named \(name). Select its path in the skill picker.")
                 }
                 selected.append(matches[0].skill)
             }
             return selected
         }
 
-        func instructions(for selected: [CodexSkill]) throws -> [String] {
+        func instructions(for selected: [AgentSkill]) throws -> [String] {
             var paths = Set<String>()
             return try selected.compactMap { requested in
                 guard requested.enabled, let entry = entries.first(where: { $0.skill.path == requested.path && $0.skill.name == requested.name }) else {
-                    throw CodexAgentError.localRequestFailed("The selected skill is unavailable. Refresh skills and select it again: " + requested.name)
+                    throw AgentError.localRequestFailed("The selected skill is unavailable. Refresh skills and select it again: " + requested.name)
                 }
                 guard paths.insert(requested.path).inserted else { return nil }
                 return "Selected skill \(entry.skill.name) (\(entry.skill.path)):\n" + entry.body
@@ -104,7 +104,7 @@ struct SkillCatalog: Sendable {
                     let yaml = file.deletingLastPathComponent().appendingPathComponent("agents/openai.yaml")
                     let implicit = FileManager.default.fileExists(atPath: yaml.path)
                         ? try SkillMetadata.implicitInvocation(Self.read(yaml, under: base, limit: 32_000)) : true
-                    let skill = CodexSkill(name: metadata.name, path: file.path, description: metadata.description,
+                    let skill = AgentSkill(name: metadata.name, path: file.path, description: metadata.description,
                                            scope: root.scope, enabled: !disabled.contains(file.path))
                     if skill.enabled {
                         guard bytes + body.utf8.count <= 4_000_000 else { break }
