@@ -35,7 +35,7 @@ final class CommandSandboxTests: XCTestCase {
         try Data("outside the skill root".utf8).write(to: other)
         let escape = skills.appendingPathComponent("escape")
         try FileManager.default.createSymbolicLink(at: escape, withDestinationURL: other)
-        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let settings = AgentRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
         let policy = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
 
         XCTAssertTrue(try policy.missing([.file(file, access: .read)]).isEmpty)
@@ -51,7 +51,7 @@ final class CommandSandboxTests: XCTestCase {
 
     func testStandardPolicyAllowsCommandsWhenUserSkillDirectoryIsAbsentOrNotADirectory() async throws {
         let f = try await CommandTestFixture.make()
-        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let settings = AgentRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
         let absent = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
         XCTAssertTrue(absent.readableFolders.isEmpty)
         assertSuccess(await f.run(["/usr/bin/true"], policy: absent))
@@ -173,7 +173,7 @@ final class CommandSandboxTests: XCTestCase {
         let home = try f.directory("home")
         _ = try f.directory("home/.config")
         try Data("[user]\n\tname = Fixture\n\temail = fixture@example.invalid\n".utf8).write(to: home.appendingPathComponent(".gitconfig"))
-        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let settings = AgentRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
         var environment = f.environment; environment["HOME"] = home.path
         func repository(_ path: String) throws -> URL {
             let url = try f.directory(path)
@@ -279,7 +279,7 @@ final class CommandSandboxTests: XCTestCase {
         let root = support.appendingPathComponent("Oko")
         let scratch = root.appendingPathComponent("Scratch")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: scratch)
+        let settings = AgentRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: scratch)
         var policy = CommandSandboxPolicy.standard(settings: settings, userHome: user)
         policy.grants = [try .file(f.root, access: .write)]
         for app in ["Oko", "MacVoiceCompanion"] {
@@ -300,7 +300,7 @@ final class CommandSandboxTests: XCTestCase {
     func testSharedProtectionMatchesNativeProfileAndEnvironment() async throws {
         let f = try await CommandTestFixture.make()
         let home = f.root.appendingPathComponent("Codex")
-        let settings = CodexRuntimeSettings(home: home, scratch: f.work)
+        let settings = AgentRuntimeSettings(home: home, scratch: f.work)
         let user = FileManager.default.homeDirectoryForCurrentUser
         // Native Codex and harness must agree on private stores and grant precedence.
         var expected: [String: JSONValue] = [":minimal": .string("read"), ":workspace_roots": .object([
@@ -315,10 +315,8 @@ final class CommandSandboxTests: XCTestCase {
             expected[path.standardizedFileURL.path] = .string("deny")
             expected[path.resolvingSymlinksInPath().standardizedFileURL.path] = .string("deny")
         }
-        XCTAssertEqual(settings.resourceProfile(includeSnapshot: false), .object(["filesystem": .object(expected), "network": .object(["enabled": .bool(false)])]))
         XCTAssertEqual(CommandSandboxPolicy.standard(settings: settings).deniedFolders, protected)
         let env = CommandSandboxPolicy.environment(settings: settings)
         XCTAssertEqual(env, settings.environment.filter { ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL"].contains($0.key) })
-        XCTAssertEqual(CodexRuntimeSettings.commandEnvironmentPolicy["include_only"].array.compactMap(\.string), CommandSandboxPolicy.environmentNames)
     }
 }

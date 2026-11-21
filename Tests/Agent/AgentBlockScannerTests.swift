@@ -200,16 +200,16 @@ final class AgentBlockRouterTests: XCTestCase {
     /// A handler that also follows turns. One without these methods gets the protocol's defaults.
     private final class TurnRecorder: AgentBlockHandler {
         let kind = "turns"
-        var started: [CodexSubmissionIdentity] = [], steered: [CodexSubmissionIdentity] = []
-        func turnStarted(_ identity: CodexSubmissionIdentity) { started.append(identity) }
-        func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) { steered.append(input) }
+        var started: [AgentSubmissionIdentity] = [], steered: [AgentSubmissionIdentity] = []
+        func turnStarted(_ identity: AgentSubmissionIdentity) { started.append(identity) }
+        func turnSteered(_ turn: AgentSubmissionIdentity, by input: AgentSubmissionIdentity) { steered.append(input) }
         func run(_ block: AgentBlock, context: AgentBlockContext) {}
     }
 
     func testTurnEventsReachEveryRegisteredHandler() {
         let router = AgentBlockRouter(diagnostics: nil), turns = TurnRecorder(), plain = Recorder(kind: "plain")
         router.register(turns); router.register(plain)
-        let turn = CodexSubmissionIdentity(id: UUID(), origin: .composer), input = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+        let turn = AgentSubmissionIdentity(id: UUID(), origin: .composer), input = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         router.turnStarted(turn); router.turnSteered(turn, by: input)
         XCTAssertEqual(turns.started, [turn]); XCTAssertEqual(turns.steered, [input])
         XCTAssertTrue(plain.runs.isEmpty)
@@ -221,7 +221,7 @@ final class AgentBlockRouterTests: XCTestCase {
 
     func testFinishedBlockRunsTheHandlerForItsKindOnceAndOtherKindsAreIgnored() {
         let router = AgentBlockRouter(diagnostics: nil), insert = Recorder(kind: "insert_here"), actions = Recorder(kind: "actions")
-        let identity = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         // With nothing registered, every block is ignored.
         router.dispatch(event("insert_here"), identity: identity)
         router.register(insert); router.register(actions)

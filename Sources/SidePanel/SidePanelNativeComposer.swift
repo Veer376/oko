@@ -6,8 +6,8 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
     case new, copy, speak, stop, history, panel, settings
     case context, screenshot, image, file, model, thinking, refreshSkills, refreshModels
     case modelChoice(SidePanelModelChoice), thinkingChoice(SidePanelThinkingChoice), notice(String)
-    case conversation(CodexChatSummary)
-    case skill(CodexSkill)
+    case conversation(AgentChatSummary)
+    case skill(AgentSkill)
     static let allCases: [Self] = [.new, .history, .copy, .speak, .stop, .context, .screenshot, .image, .file, .model, .thinking, .refreshSkills, .refreshModels, .panel, .settings]
     var rawValue: String {
         switch self { case .new: "new"; case .copy: "copy"; case .speak: "speak"; case .stop: "stop"; case .history: "history"; case .panel: "panel"; case .settings: "settings"; case .conversation(let chat): chat.id.uuidString; case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .model: "model"; case .thinking: "thinking"; case .refreshSkills: "refresh-skills"; case .refreshModels: "refresh-models"; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; case .skill(let skill): skill.name }
@@ -34,7 +34,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         case .model: "Choose the model for the next turn"
         case .thinking: "Choose a supported reasoning level"
         case .refreshSkills: "Refresh available skills"
-        case .refreshModels: "Refresh Codex models"
+        case .refreshModels: "Refresh models"
         case .modelChoice(let choice): choice.available ? "" : "Unavailable"
         case .thinkingChoice, .notice: ""
         case .skill(let skill): skill.description + " · " + skill.path
@@ -69,7 +69,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         let tail = suffix.prefix { !$0.isWhitespace }
         return Token(range: NSRange(location: location, length: caret.location - location + (String(tail) as NSString).length), query: query)
     }
-    static func matching(_ text: String, skills: [CodexSkill] = [], models: [SidePanelModelChoice] = [], thinking: [SidePanelThinkingChoice] = [], chats: [CodexChatSummary] = []) -> [Self] {
+    static func matching(_ text: String, skills: [AgentSkill] = [], models: [SidePanelModelChoice] = [], thinking: [SidePanelThinkingChoice] = [], chats: [AgentChatSummary] = []) -> [Self] {
         let parts = text.split(maxSplits: 1, whereSeparator: { $0.isWhitespace })
         let filter = parts.count > 1 ? String(parts[1]).lowercased() : ""
         if parts.first == "/history" {

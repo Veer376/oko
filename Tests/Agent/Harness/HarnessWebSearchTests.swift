@@ -43,10 +43,10 @@ final class HarnessWebSearchTests: XCTestCase {
         let answer = message("A source.", annotations: [annotation(end: 9)])
         let runtime = HarnessTestModel.runtime([reply(progress + HarnessCommandFrames.response([search(), answer])),
             reply(HarnessCommandFrames.response(answer: "Follow up"))])
-        var rows: [CodexTimelineItem] = [], spoken = ""
+        var rows: [AgentTimelineItem] = [], spoken = ""
         runtime.observeContent { event in
             if case .item(let turn, let value, let completed) = event,
-               let row = CodexTimelineProjection.item(value, turnID: turn, completed: completed) { rows.append(row) }
+               let row = AgentTimelineProjection.item(value, turnID: turn, completed: completed) { rows.append(row) }
         }
         let first = try await runtime.run(prompt: "Find sources", threadID: nil, scene: nil, workspace: workspace,
             onDelta: { spoken += $0 }, onWorking: {})
@@ -93,7 +93,7 @@ final class HarnessWebSearchTests: XCTestCase {
         await fulfillment(of: [active], timeout: 3)
         runtime.stop()
         do { _ = try await task.value; XCTFail("Stop completed normally") }
-        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        catch { XCTAssertEqual(error as? AgentError, .interrupted) }
         await fulfillment(of: [stopped], timeout: 3)
         XCTAssertEqual(posted.count, 1)
         _ = try await run(runtime)
@@ -114,7 +114,7 @@ final class HarnessWebSearchTests: XCTestCase {
         var parser = ModelStreamParser()
         XCTAssertThrowsError(try parser.append(ModelStreamParserTests.sse(#"{"type":"response.web_search_call.searching"}"#)))
         for action in ["open_page", "find_in_page"] {
-            let row = try XCTUnwrap(CodexTimelineProjection.item(ModelWebSearch(search("failed", action: action)).timelineItem, turnID: "turn"))
+            let row = try XCTUnwrap(AgentTimelineProjection.item(ModelWebSearch(search("failed", action: action)).timelineItem, turnID: "turn"))
             XCTAssertEqual(row.status, "failed"); XCTAssertEqual(row.toolPresentation.kind, .webSearch)
             XCTAssertEqual(row.title, action == "open_page" ? "Reading a web page" : "Searching a web page")
         }
@@ -189,7 +189,7 @@ final class HarnessWebSearchTests: XCTestCase {
         } catch {
             result["status"] = .string(result["model"] == nil ? "blocked" : "failed")
             result["message"] = .string((error as? ChatGPTAuthError)?.localizedDescription ??
-                (error as? CodexAgentError)?.userMessage ?? "Live search validation could not finish.")
+                (error as? AgentError)?.userMessage ?? "Live search validation could not finish.")
             XCTFail(result["message"]?.string ?? "Live search failed")
         }
         await authorization.shutdown()

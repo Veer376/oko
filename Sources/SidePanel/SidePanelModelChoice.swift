@@ -5,11 +5,11 @@ struct SidePanelModelChoice: Equatable, Identifiable, Sendable {
     let name: String
     var available = true
     var selected = false
-    var id: String { "codex:" + selection }
+    var id: String { "model:" + selection }
 }
 
 struct SidePanelThinkingChoice: Equatable, Identifiable, Sendable {
-    let selection: CodexReasoningEffort
+    let selection: AgentReasoningEffort
     var selected = false
     var id: String { selection.rawValue }
     var title: String { selection.title }

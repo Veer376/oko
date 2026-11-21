@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 /// Allowlisted lifecycle markers only. Never add audio, transcript content,
-/// prompts, Codex thread identifiers, file paths, URLs or credentials here.
+/// prompts, agent thread identifiers, file paths, URLs or credentials here.
 enum TraceEvent: String, Codable, Sendable {
     case interactionStarted, shortcutPressed, manualStart, shortcutReleased, manualStop
     case voicePreparing, microphonePermissionChecking, microphonePermissionPrompted
@@ -21,8 +21,8 @@ enum TraceEvent: String, Codable, Sendable {
     case transcriptionFirstAudioSent, transcriptionBufferedAudioFlushed
     case transcriptionFallbackStarted, transcriptionFallbackSucceeded, transcriptionFallbackFailed
     case transcriptionPreviewRequested, transcriptionPreviewCompleted, transcriptionPreviewFailed
-    case codexSubmitted, codexConnecting, codexWorking, codexFirstToken
-    case codexCompleted, codexInterrupted, interactionCancelled, interactionFailed
+    case agentSubmitted, agentConnecting, agentWorking, agentFirstToken
+    case agentCompleted, agentInterrupted, interactionCancelled, interactionFailed
     case interactionCompleted, conversationRestarted, shortcutPollingStarted
     case shortcutPollingUnavailable
 }
@@ -35,8 +35,8 @@ enum TraceFailure: String, Codable, Sendable {
     case providerUnsupportedAudio, providerUnavailable, providerNetwork
     case providerTimeout, providerInvalidResponse, providerEmpty
     case localModelMissing, localModelLoad, localInference, localTimeout, localBacklog
-    case codexNotInstalled, codexLaunchFailed, codexClosed, codexInvalidResponse
-    case codexTimeout, codexFailed, codexInterrupted, codexForbiddenRequest
+    case agentNotInstalled, agentLaunchFailed, agentClosed, agentInvalidResponse
+    case agentTimeout, agentFailed, agentInterrupted, agentForbiddenRequest
     case localRequestFailed
     case shortcutReset, userCancelled, unknown
 }
@@ -225,7 +225,7 @@ final class InteractionTraceSession {
         ))
         let value = name.rawValue
         let subsystem: DiagnosticSubsystem = value.hasPrefix("microphone") ? .microphone :
-            value.hasPrefix("transcription") ? .transcription : value.hasPrefix("codex") ? .codex :
+            value.hasPrefix("transcription") ? .transcription : value.hasPrefix("agent") ? .agent :
             value.hasPrefix("shortcut") ? .shortcut : .app
         let discardedVoice = name == .transcriptionNoAudio || name == .transcriptionTooShort || name == .transcriptionNoSpeech
         let outcome: DiagnosticOutcome? = if name == .interactionCancelled || failure == .userCancelled { .cancelled }
@@ -272,18 +272,17 @@ extension TranscriptionError {
     }
 }
 
-extension CodexAgentError {
+extension AgentError {
     var traceFailure: TraceFailure {
         switch self {
-        case .executableMissing: .codexNotInstalled
-        case .launchFailed: .codexLaunchFailed
-        case .serverClosed: .codexClosed
-        case .invalidResponse, .responseTooLarge: .codexInvalidResponse
-        case .timedOut: .codexTimeout
-        case .signInRequired, .turnFailed: .codexFailed
+        case .launchFailed: .agentLaunchFailed
+        case .serverClosed: .agentClosed
+        case .invalidResponse, .responseTooLarge: .agentInvalidResponse
+        case .timedOut: .agentTimeout
+        case .signInRequired, .turnFailed: .agentFailed
         case .localRequestFailed: .localRequestFailed
-        case .interrupted: .codexInterrupted
-        case .unexpectedRequest: .codexForbiddenRequest
+        case .interrupted: .agentInterrupted
+        case .unexpectedRequest: .agentForbiddenRequest
         }
     }
 }

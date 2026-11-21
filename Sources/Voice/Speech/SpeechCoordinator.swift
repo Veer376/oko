@@ -171,7 +171,7 @@ final class SpeechCoordinator {
 
     /// Message completion flushes only this formatter/phrase planner. The provider
     /// and serialized command stream remain open across tool-work gaps.
-    func receive(message: CodexNarrationMessage) {
+    func receive(message: AgentNarrationMessage) {
         guard turnID != nil, !finalizing else { return }
         let key = message.turnID + ":" + message.itemID
         guard !completedMessages.contains(key) else { return }

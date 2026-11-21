@@ -5,18 +5,18 @@ import XCTest
 @testable import Oko
 
 actor DeferredAttachmentStore: AttachmentStoring {
-    private var waiter: CheckedContinuation<CodexAttachment, Error>?
+    private var waiter: CheckedContinuation<AgentAttachment, Error>?
     private(set) var started = false
     private(set) var discarded: [UUID] = []
     private(set) var released: [UUID] = []
-    func stageFile(_ source: URL, createdAt: Date) async throws -> CodexAttachment {
+    func stageFile(_ source: URL, createdAt: Date) async throws -> AgentAttachment {
         started = true
         return try await withCheckedThrowingContinuation { waiter = $0 }
     }
-    func stageImage(_ data: Data, createdAt: Date) async throws -> CodexAttachment {
+    func stageImage(_ data: Data, createdAt: Date) async throws -> AgentAttachment {
         try await stageFile(URL(fileURLWithPath: "/fixture.png"), createdAt: createdAt)
     }
-    func complete(_ attachment: CodexAttachment) { waiter?.resume(returning: attachment); waiter = nil }
+    func complete(_ attachment: AgentAttachment) { waiter?.resume(returning: attachment); waiter = nil }
     func fail() { waiter?.resume(throwing: AttachmentFailure.unreadable); waiter = nil }
     func discard(_ id: UUID) { discarded.append(id) }
     func release(_ id: UUID) { released.append(id) }
@@ -37,7 +37,7 @@ private final class DeferredComposerFileResolver {
 final class SidePanelComposerTests: XCTestCase {
     func testSharedCommandsAtCaretKeepSurroundingDraftAndNestedHistory() throws {
         let composer = ComposerModel(), presentation = SidePanelPresentation()
-        let chat = CodexChatSummary(id: UUID(), workspace: "/fixture", preview: "Release notes", updatedAt: .now)
+        let chat = AgentChatSummary(id: UUID(), workspace: "/fixture", preview: "Release notes", updatedAt: .now)
         presentation.update(timeline: .init(chats: [chat]), agent: .init())
         composer.text = "Explain 👋 /his after this"
         let caret = ("Explain 👋 /his" as NSString).length
@@ -64,7 +64,7 @@ final class SidePanelComposerTests: XCTestCase {
     func testDeliveryPresentationExpiresWithoutChangingTransportOrRestartingOnRedraw() throws {
         let presentation = SidePanelPresentation(), conversation = UUID()
         let now = Date(timeIntervalSince1970: 1000)
-        var snapshot = CodexTimelineSnapshot(conversationID: conversation)
+        var snapshot = AgentTimelineSnapshot(conversationID: conversation)
         presentation.updateDelivery(snapshot, now: now)
         snapshot.items = [.init(id: "follow-up", itemID: "follow-up", kind: .user, text: "One more thing", delivery: .sending)]
         presentation.updateDelivery(snapshot, now: now)
@@ -124,7 +124,7 @@ final class SidePanelComposerTests: XCTestCase {
         XCTAssertEqual(attachment.kind, .file)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: attachment.path)), Data("original".utf8))
         let manifest = URL(fileURLWithPath: attachment.path).deletingLastPathComponent().appendingPathComponent("manifest.json")
-        XCTAssertEqual(try JSONDecoder().decode(CodexAttachment.self, from: Data(contentsOf: manifest)), attachment)
+        XCTAssertEqual(try JSONDecoder().decode(AgentAttachment.self, from: Data(contentsOf: manifest)), attachment)
         let mode = try FileManager.default.attributesOfItem(atPath: attachment.path)[.posixPermissions] as? Int
         XCTAssertEqual(mode, 0o600)
     }
@@ -149,7 +149,7 @@ final class SidePanelComposerTests: XCTestCase {
         let submission = try XCTUnwrap(model.takeSubmission())
         XCTAssertTrue(submission.text.isEmpty)
         XCTAssertEqual(submission.attachments.first?.attachment, preview)
-        let wire = CodexAttachment.inputItems(submission.attachments.map(\.attachment))
+        let wire = AgentAttachment.inputItems(submission.attachments.map(\.attachment))
         XCTAssertEqual(wire.last?["type"].string, "localImage")
         XCTAssertEqual(wire.last?["path"].string, preview.path)
         XCTAssertNotNil(NSImage(contentsOfFile: preview.path))
@@ -204,7 +204,7 @@ final class SidePanelComposerTests: XCTestCase {
         await wait { await store.started }
         XCTAssertTrue(model.isPreparing)
         model.reset(); model.text = "new draft"
-        let old = CodexAttachment(id: UUID(), name: "old", path: "/fixture", kind: .file, createdAt: Date())
+        let old = AgentAttachment(id: UUID(), name: "old", path: "/fixture", kind: .file, createdAt: Date())
         await store.complete(old); await task.value
         XCTAssertEqual(model.text, "new draft")
         XCTAssertTrue(model.attachments.isEmpty)
@@ -217,7 +217,7 @@ final class SidePanelComposerTests: XCTestCase {
         let store = DeferredAttachmentStore(), model = ComposerModel(store: store)
         let task = Task { await model.stagePastedImage(Data()) }
         await wait { await store.started }; task.cancel()
-        let old = CodexAttachment(id: UUID(), name: "old", path: "/fixture", kind: .image, createdAt: Date())
+        let old = AgentAttachment(id: UUID(), name: "old", path: "/fixture", kind: .image, createdAt: Date())
         await store.complete(old); await task.value
         XCTAssertTrue(model.attachments.isEmpty)
         XCTAssertFalse(model.isPreparing)
@@ -328,7 +328,7 @@ final class SidePanelComposerTests: XCTestCase {
     }
     func testSkillSelectionIsNextMessageOnlyAndDoesNotMakeAnEmptySubmission() {
         let model = ComposerModel()
-        let skill = CodexSkill(name: "review", path: "/skills/review/SKILL.md")
+        let skill = AgentSkill(name: "review", path: "/skills/review/SKILL.md")
         model.selectSkill(skill); model.selectSkill(skill)
         XCTAssertEqual(model.skills, [skill])
         XCTAssertFalse(model.canSend)
@@ -342,9 +342,9 @@ final class SidePanelComposerTests: XCTestCase {
     }
 
     func testSlashSkillsKeepDuplicateNamesIdentifiedByPath() {
-        let a = CodexSkill(name: "review", path: "/a/SKILL.md", description: "Source review")
-        let b = CodexSkill(name: "review", path: "/b/SKILL.md", description: "Source review")
-        let disabled = CodexSkill(name: "review", path: "/disabled/SKILL.md", enabled: false)
+        let a = AgentSkill(name: "review", path: "/a/SKILL.md", description: "Source review")
+        let b = AgentSkill(name: "review", path: "/b/SKILL.md", description: "Source review")
+        let disabled = AgentSkill(name: "review", path: "/disabled/SKILL.md", enabled: false)
         let matches = SlashCommand.matching("/review", skills: [a, b, disabled])
         XCTAssertEqual(matches, [.skill(a), .skill(b)])
         XCTAssertNotEqual(matches[0].id, matches[1].id)
@@ -356,7 +356,7 @@ final class SidePanelComposerTests: XCTestCase {
         let root = try directory(), model = ComposerModel(store: AttachmentStore(root: root))
         await model.stagePastedImage(try png())
         let original = try XCTUnwrap(model.attachments.first)
-        let skill = CodexSkill(name: "review", path: "/skills/SKILL.md")
+        let skill = AgentSkill(name: "review", path: "/skills/SKILL.md")
         model.text = "original draft"; model.selectSkill(skill)
         let resolver = DeferredComposerFileResolver(), token = model.draftID
         let task = Task { await model.stageResolvedFiles(draftID: token) { await resolver.resolve() } }
@@ -418,7 +418,7 @@ final class SidePanelComposerTests: XCTestCase {
 
     func testComposerDictationDisplaysPartialInEditorAndCommitsWithoutConsumingDraft() async throws {
         let model = ComposerModel(), id = UUID()
-        let skill = CodexSkill(name: "review", path: "/fixture/SKILL.md")
+        let skill = AgentSkill(name: "review", path: "/fixture/SKILL.md")
         model.text = "Existing draft "; model.selectSkill(skill)
         let draftID = model.draftID
         XCTAssertTrue(model.beginVoiceAppend(id))
@@ -442,13 +442,13 @@ final class SidePanelComposerTests: XCTestCase {
         let importing = Task { await model.stageFiles([URL(fileURLWithPath: "/file")]) }
         await wait { await store.started }
         _ = model.beginVoiceAppend(id)
-        let context = CodexAttachment(id: UUID(), name: "Window context", path: "/context", kind: .file, createdAt: Date())
+        let context = AgentAttachment(id: UUID(), name: "Window context", path: "/context", kind: .file, createdAt: Date())
         let contextLease = AttachmentLease(attachment: context, store: store)
         XCTAssertTrue(model.commitVoiceAppendToDraft(id, text: "and check the date", context: contextLease))
         XCTAssertTrue(model.isPreparing); XCTAssertTrue(model.hasDraftInput); XCTAssertFalse(model.canSend)
         XCTAssertTrue(model.canEdit, "Dictation must not wait for or consume an importing attachment")
         XCTAssertEqual(model.attachments, [context])
-        let copy = CodexAttachment(id: UUID(), name: "copy", path: "/copy", kind: .file, createdAt: Date())
+        let copy = AgentAttachment(id: UUID(), name: "copy", path: "/copy", kind: .file, createdAt: Date())
         await store.complete(copy); await importing.value
         let submission = try XCTUnwrap(model.takeSubmission())
         XCTAssertEqual(submission.text, "Read this\nand check the date")
@@ -483,7 +483,7 @@ final class SidePanelComposerTests: XCTestCase {
 
     func testVoiceAppendPreservesOriginalDraftUntilAuthoritativeCompletion() async throws {
         let model = ComposerModel(), id = UUID()
-        let skill = CodexSkill(name: "review", path: "/fixture/SKILL.md")
+        let skill = AgentSkill(name: "review", path: "/fixture/SKILL.md")
         model.text = "Existing question"; model.selectSkill(skill)
         XCTAssertTrue(model.beginVoiceAppend(id))
         XCTAssertFalse(model.canEdit); XCTAssertNil(model.takeSubmission())
@@ -524,7 +524,7 @@ final class SidePanelComposerTests: XCTestCase {
         let finalizing = Task { await model.finishVoiceAppend(id, text: "Spoken") }
         await wait { model.voiceAppend?.phase == .finalizing }
         XCTAssertTrue(model.isPreparing)
-        let copy = CodexAttachment(id: UUID(), name: "copy", path: "/fixture", kind: .file, createdAt: Date())
+        let copy = AgentAttachment(id: UUID(), name: "copy", path: "/fixture", kind: .file, createdAt: Date())
         await store.complete(copy); await importing.value
         let result = await finalizing.value
         let submission = try XCTUnwrap(result)
@@ -559,7 +559,7 @@ final class SidePanelComposerTests: XCTestCase {
         model.cancelVoiceAppend(id)
         let result = await finalizing.value
         XCTAssertNil(result)
-        let copy = CodexAttachment(id: UUID(), name: "copy", path: "/fixture", kind: .file, createdAt: Date())
+        let copy = AgentAttachment(id: UUID(), name: "copy", path: "/fixture", kind: .file, createdAt: Date())
         await store.complete(copy); await importing.value
         XCTAssertEqual(model.text, "Original")
         XCTAssertEqual(model.attachments, [copy])
@@ -603,7 +603,7 @@ final class SidePanelComposerTests: XCTestCase {
         finalizing.cancel()
         let result = await finalizing.value
         XCTAssertNil(result); XCTAssertEqual(model.text, "Original"); XCTAssertNil(model.voiceAppend)
-        let copy = CodexAttachment(id: UUID(), name: "copy", path: "/fixture", kind: .file, createdAt: Date())
+        let copy = AgentAttachment(id: UUID(), name: "copy", path: "/fixture", kind: .file, createdAt: Date())
         await store.complete(copy); await importing.value
         XCTAssertEqual(model.attachments, [copy])
     }

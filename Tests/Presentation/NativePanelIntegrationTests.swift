@@ -488,7 +488,7 @@ final class NativePanelIntegrationTests: XCTestCase {
             scroll.contentView.scroll(to: CGPoint(x: 0, y: max(0, document.frame.height - scroll.contentView.bounds.height)))
             scroll.reflectScrolledClipView(scroll.contentView)
         }
-        var emptyTimeline = CodexTimelineSnapshot(conversationID: UUID())
+        var emptyTimeline = AgentTimelineSnapshot(conversationID: UUID())
         presentation.update(timeline: emptyTimeline, agent: .init())
         await settle(host)
         XCTAssertGreaterThan(scroll.contentView.bounds.height, 128)

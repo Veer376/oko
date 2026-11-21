@@ -113,7 +113,7 @@ struct SettingsView: View {
                     .tracking(-0.6)
                     .accessibilityAddTraits(.isHeader)
                 switch section {
-                case .account: AccountSettingsView(account: coordinator.codexAccount)
+                case .account: AccountSettingsView(account: coordinator.account)
                 case .general: general
                 case .access: access
                 case .diagnostics: diagnostics
@@ -167,33 +167,33 @@ struct SettingsView: View {
         }
     }
     @ViewBuilder private var reasoning: some View {
-        codexReasoning
-        if coordinator.codexAccount.snapshot?.harness?.permitsInference == true {
+        agentReasoning
+        if coordinator.account.snapshot?.summary.permitsInference == true {
             note("Using ChatGPT plan")
             Link("Manage usage", destination: URL(string: "https://chatgpt.com/settings/usage")!)
         }
     }
-    private var codexReasoning: some View {
+    private var agentReasoning: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 heading("Reasoning")
                 Spacer(minLength: 8)
-                iconButton("Refresh models", symbol: "arrow.clockwise", action: coordinator.refreshCodexModels)
+                iconButton("Refresh models", symbol: "arrow.clockwise", action: coordinator.refreshModels)
                     .disabled(coordinator.loadingModelCatalog)
             }
             VStack(alignment: .leading, spacing: 0) {
                 row("Model") { modelPicker }
                 row("Reasoning") {
-                    choiceMenu("Reasoning", title: reasoningTitle, selection: Binding(get: { coordinator.selectedReasoningEffort }, set: coordinator.selectReasoningEffort)) {
-                        ForEach(coordinator.codexReasoningOptions, id: \.self) { effort in Text(effort.title).tag(effort) }
+                    choiceMenu("Reasoning", title: reasoningTitle, selection: Binding(get: { coordinator.selectedOpenAIModel.isEmpty ? .low : coordinator.selectedReasoningEffort }, set: coordinator.selectReasoningEffort)) {
+                        ForEach(coordinator.reasoningOptions, id: \.self) { effort in Text(effort.title).tag(effort) }
                         if coordinator.usesModelDefaultReasoning {
                             Text("Model default").tag(coordinator.selectedReasoningEffort)
-                        } else if !coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) {
+                        } else if !coordinator.reasoningOptions.contains(coordinator.selectedReasoningEffort) {
                             Text(coordinator.selectedReasoningEffort.title + " · Unavailable")
                                 .tag(coordinator.selectedReasoningEffort).disabled(true)
                         }
                     }
-                    .disabled(!coordinator.canSelectCodexModel || coordinator.codexReasoningOptions.isEmpty)
+                    .disabled(!coordinator.canSelectModel || coordinator.reasoningOptions.isEmpty)
                 }
                 if let message = coordinator.modelCatalogMessage { note(message) }
                 note("Switching models keeps this chat and draft. The selected model answers your next request.")
@@ -204,11 +204,11 @@ struct SettingsView: View {
     private var reasoningTitle: String {
         if coordinator.usesModelDefaultReasoning { return "Model default" }
         return coordinator.selectedReasoningEffort.title +
-            (coordinator.codexReasoningOptions.contains(coordinator.selectedReasoningEffort) ? "" : " · Unavailable")
+            (coordinator.reasoningOptions.contains(coordinator.selectedReasoningEffort) ? "" : " · Unavailable")
     }
     private var selectedModelTitle: String {
         let id = coordinator.selectedOpenAIModel
-        return coordinator.openAICodexModels.first(where: { $0.id == id })?.name ?? (id + " · Unavailable")
+        return coordinator.openAIModels.first(where: { $0.id == id })?.name ?? (id + " · Unavailable")
     }
     private var modelPicker: some View {
         choiceMenu("Reasoning model", title: selectedModelTitle, selection: Binding(get: { coordinator.selectedOpenAIModel }, set: coordinator.selectOpenAIModel)) {
@@ -216,14 +216,12 @@ struct SettingsView: View {
                 Text(model.available ? model.name : selectedModelTitle).tag(model.selection).disabled(!model.available)
             }
         }
-            .disabled(!coordinator.canSelectCodexModel)
+            .disabled(!coordinator.canSelectModel)
     }
     private var access: some View {
         Group {
             settingsGroup("Context", symbol: "macwindow") {
-                note(coordinator.harnessModel == nil
-                     ? "Voice requests send the captured window screenshot and available focused-field context to Codex."
-                     : "Voice requests include the captured window screenshot and available focused-field context in the model request.")
+                note("Voice requests include the captured window screenshot and available focused-field context in the model request.")
                 if !coordinator.sceneContextMessage.isEmpty { note(coordinator.sceneContextMessage) }
             }
             settingsGroup("\(AppBrand.displayName) permissions", symbol: "checkmark.shield") {

@@ -45,7 +45,7 @@ final class InsertHereHandler: AgentBlockHandler {
     }
 
     /// A turn started from this input. Only a voice invocation captures a composer.
-    func turnStarted(_ identity: CodexSubmissionIdentity) {
+    func turnStarted(_ identity: AgentSubmissionIdentity) {
         var invocation: UUID?
         if case .voice(let id) = identity.origin { invocation = id }
         owner = (identity.id, invocation); ran = nil
@@ -53,14 +53,14 @@ final class InsertHereHandler: AgentBlockHandler {
 
     /// The running turn took in a later input. A spoken one brings the composer it was
     /// invoked on. Either kind may be answered with a new draft, so a block may run again.
-    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) {
+    func turnSteered(_ turn: AgentSubmissionIdentity, by input: AgentSubmissionIdentity) {
         guard owner?.submission == turn.id else { return }
         if case .voice(let id) = input.origin { owner?.invocation = id }
         ran = nil
     }
 
     func run(_ block: AgentBlock, context: AgentBlockContext) {
-        let row = CodexTimelineProjection.identity(context.turnID, context.itemID)
+        let row = AgentTimelineProjection.identity(context.turnID, context.itemID)
         let replaceAll = block.options["replace"] == "all"
         func finish(_ disposition: InsertHereDiagnostic.Disposition, _ outcome: HostActionOutcome?) {
             var details = DiagnosticDetails()
@@ -112,7 +112,7 @@ private extension HostActionOutcome.State {
     }
 }
 
-extension CodexTimelineItem {
+extension AgentTimelineItem {
     /// The text the agent asked to have inserted: the body of the message's first
     /// `insert_here` block. It is shown with a Copy button whether or not it was inserted.
     var draft: String? {

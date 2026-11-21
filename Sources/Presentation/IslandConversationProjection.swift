@@ -12,7 +12,7 @@ struct IslandConversationProjection {
     let response: IslandResponse?
     let previousResponse: IslandResponse?
 
-    static func conversation(_ items: [CodexTimelineItem], statuses: [String: IslandMessageStatus] = [:]) -> [IslandMessage] {
+    static func conversation(_ items: [AgentTimelineItem], statuses: [String: IslandMessageStatus] = [:]) -> [IslandMessage] {
         items.compactMap { item in
             switch item.kind {
             case .user:
@@ -39,7 +39,7 @@ struct IslandConversationProjection {
 
     /// IDs and timeline order belong to the agent. This is a read-only slice,
     /// never a retained second conversation or a string-matched turn binding.
-    init(items: [CodexTimelineItem], turns: [CodexTurnInfo], history: [CodexTimelineItem] = [], currentRequestID: String? = nil) {
+    init(items: [AgentTimelineItem], turns: [AgentTurnInfo], history: [AgentTimelineItem] = [], currentRequestID: String? = nil) {
         let source = history.isEmpty ? items : history
         let user = currentRequestID.flatMap { id in source.first { $0.kind == .user && $0.id == id } }
             ?? items.first { $0.kind == .user }
@@ -78,7 +78,7 @@ struct IslandConversationProjection {
             return .init(id: item.id, title: title, symbol: symbol)
         }
     }
-    static func response(for answer: CodexTimelineItem, in source: [CodexTimelineItem]) -> IslandResponse? {
+    static func response(for answer: AgentTimelineItem, in source: [AgentTimelineItem]) -> IslandResponse? {
         guard let index = source.firstIndex(where: { $0.id == answer.id }),
               let user = source.prefix(index).last(where: { $0.kind == .user && $0.turnID == answer.turnID }) else { return nil }
         return .init(id: answer.id, requestID: user.id, request: user.text, text: answer.displayText ?? answer.text,

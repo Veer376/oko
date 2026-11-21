@@ -1,6 +1,6 @@
 import Foundation
 
-struct CodexNarrationMessage: Equatable {
+struct AgentNarrationMessage: Equatable {
     let turnID: String
     let itemID: String
     let phase: String?
@@ -10,7 +10,7 @@ struct CodexNarrationMessage: Equatable {
 
 /// Speech is projected from assistant items, independently of final-answer text.
 /// Metadata must identify an agentMessage before buffered deltas can be narrated.
-struct CodexNarrationAccumulator {
+struct AgentNarrationAccumulator {
     private struct Message {
         var turn = ""
         var item = ""
@@ -37,7 +37,7 @@ struct CodexNarrationAccumulator {
         hasFinalMessage = false
     }
 
-    mutating func receive(_ event: CodexClientEvent) -> [CodexNarrationMessage] {
+    mutating func receive(_ event: AgentClientEvent) -> [AgentNarrationMessage] {
         let turn: String, item: String
         switch event {
         case .item(let t, let value, let completed) where value["type"].string == "agentMessage":
@@ -71,7 +71,7 @@ struct CodexNarrationAccumulator {
         return drain()
     }
 
-    mutating func finish() -> [CodexNarrationMessage] {
+    mutating func finish() -> [AgentNarrationMessage] {
         for key in order where messages[key]?.classified == true { messages[key]?.completed = true }
         // Unknown metadata must not block subsequent classified messages forever.
         for key in order where messages[key]?.classified == false { messages[key]?.closed = true }
@@ -82,8 +82,8 @@ struct CodexNarrationAccumulator {
             order.append(key); messages[key] = Message(turn: turn, item: item)
         }
     }
-    private mutating func drain() -> [CodexNarrationMessage] {
-        var result: [CodexNarrationMessage] = []
+    private mutating func drain() -> [AgentNarrationMessage] {
+        var result: [AgentNarrationMessage] = []
         for key in order {
             guard var message = messages[key], !message.closed else { continue }
             guard message.classified else { break }

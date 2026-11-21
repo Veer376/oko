@@ -16,15 +16,15 @@ enum AttachmentFailure: Error, LocalizedError, Sendable, Equatable {
 }
 
 protocol AttachmentStoring: Sendable {
-    func stageFile(_ source: URL, createdAt: Date) async throws -> CodexAttachment
-    func stageImage(_ data: Data, createdAt: Date) async throws -> CodexAttachment
-    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> CodexAttachment
+    func stageFile(_ source: URL, createdAt: Date) async throws -> AgentAttachment
+    func stageImage(_ data: Data, createdAt: Date) async throws -> AgentAttachment
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> AgentAttachment
     func discard(_ id: UUID) async
     func release(_ id: UUID) async
 }
 
 extension AttachmentStoring {
-    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> CodexAttachment {
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> AgentAttachment {
         throw AttachmentFailure.unavailable
     }
 }
@@ -35,11 +35,11 @@ actor AttachmentStore: AttachmentStoring {
     static let retention: TimeInterval = 24 * 60 * 60
     private var pins: Set<UUID> = []
 
-    init(root: URL = CodexRuntimeSettings.standard.scratch.appendingPathComponent("Attachments")) {
+    init(root: URL = AgentRuntimeSettings.standard.scratch.appendingPathComponent("Attachments")) {
         self.root = root
     }
 
-    func stageFile(_ source: URL, createdAt: Date = Date()) throws -> CodexAttachment {
+    func stageFile(_ source: URL, createdAt: Date = Date()) throws -> AgentAttachment {
         try Task.checkCancellation()
         let scoped = source.startAccessingSecurityScopedResource()
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
@@ -62,14 +62,14 @@ actor AttachmentStore: AttachmentStoring {
         }
     }
 
-    func stageImage(_ data: Data, createdAt: Date = Date()) throws -> CodexAttachment {
+    func stageImage(_ data: Data, createdAt: Date = Date()) throws -> AgentAttachment {
         try Task.checkCancellation()
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = orientedImage(source) else { throw AttachmentFailure.invalidImage }
         return try saveImage(image, name: "Pasted image.png", createdAt: createdAt)
     }
 
-    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> CodexAttachment {
+    func stageContext(_ source: WindowContextSource?, invokedAt: Date, capturer: any WindowContextCapturing) async throws -> AgentAttachment {
         let capture: WindowContextCapture
         do { capture = try await capturer.capture(source, invokedAt: invokedAt) }
         catch {
@@ -119,7 +119,7 @@ actor AttachmentStore: AttachmentStoring {
         ] as CFDictionary)
     }
 
-    private func saveImage(_ image: CGImage, name: String, createdAt: Date) throws -> CodexAttachment {
+    private func saveImage(_ image: CGImage, name: String, createdAt: Date) throws -> AgentAttachment {
         try save(name: name, kind: .image, createdAt: createdAt) { destination in
             guard let encoder = CGImageDestinationCreateWithURL(destination as CFURL, UTType.png.identifier as CFString, 1, nil) else {
                 throw AttachmentFailure.storage
@@ -129,8 +129,8 @@ actor AttachmentStore: AttachmentStoring {
         }
     }
 
-    private func save(name: String, kind: CodexAttachment.Kind, createdAt: Date,
-                      write: (URL) throws -> Void) throws -> CodexAttachment {
+    private func save(name: String, kind: AgentAttachment.Kind, createdAt: Date,
+                      write: (URL) throws -> Void) throws -> AgentAttachment {
         let suffix = (name as NSString).pathExtension
         let filename = kind == .image ? "image.png" : "file" + (suffix.isEmpty || suffix.utf8.count > 32 ? "" : "." + suffix)
         return try saveBundle(name: name, kind: kind, createdAt: createdAt, filename: filename) { path in
@@ -138,8 +138,8 @@ actor AttachmentStore: AttachmentStoring {
         }
     }
 
-    private func saveBundle(name: String, kind: CodexAttachment.Kind, createdAt: Date, filename: String,
-                            write: (URL) throws -> WindowContextPacket?) throws -> CodexAttachment {
+    private func saveBundle(name: String, kind: AgentAttachment.Kind, createdAt: Date, filename: String,
+                            write: (URL) throws -> WindowContextPacket?) throws -> AgentAttachment {
         try Task.checkCancellation()
         let manager = FileManager.default, id = UUID()
         try manager.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -151,13 +151,13 @@ actor AttachmentStore: AttachmentStoring {
             let packet = try write(path)
             try Task.checkCancellation()
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path.path)
-            let attachment = CodexAttachment(id: id, name: name, path: path.path, kind: kind, createdAt: createdAt, context: packet)
+            let attachment = AgentAttachment(id: id, name: name, path: path.path, kind: kind, createdAt: createdAt, context: packet)
             let manifest = directory.appendingPathComponent("manifest.json")
             try JSONEncoder().encode(attachment).write(to: manifest, options: .atomic)
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: manifest.path)
             pins.insert(id)
             if let packet {
-                let byteCount = CodexAttachment.inputItems([attachment]).compactMap { $0["text"].string }.reduce(0) { $0 + $1.utf8.count }
+                let byteCount = AgentAttachment.inputItems([attachment]).compactMap { $0["text"].string }.reduce(0) { $0 + $1.utf8.count }
                 var context = DiagnosticStore.shared.context(); context.sceneID = id
                 DiagnosticStore.shared.emit("contextAttachmentStored", subsystem: .scene, context: context,
                                             details: .init(durationMS: packet.durationMS, byteCount: byteCount))
@@ -180,7 +180,7 @@ actor AttachmentStore: AttachmentStoring {
                   let values = try? directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
                   values.isDirectory == true, values.isSymbolicLink != true,
                   let data = try? Data(contentsOf: directory.appendingPathComponent("manifest.json")),
-                  let attachment = try? JSONDecoder().decode(CodexAttachment.self, from: data), attachment.id == id,
+                  let attachment = try? JSONDecoder().decode(AgentAttachment.self, from: data), attachment.id == id,
                   now.timeIntervalSince(attachment.createdAt) > Self.retention else { continue }
             try? manager.removeItem(at: directory)
         }
@@ -190,11 +190,11 @@ actor AttachmentStore: AttachmentStoring {
 /// A single draft/submission owns this resource until discarded or retained.
 @MainActor
 final class AttachmentLease {
-    let attachment: CodexAttachment
+    let attachment: AgentAttachment
     private let store: any AttachmentStoring
     private enum Disposition { case owned, discarded, retained }
     private var disposition = Disposition.owned
-    init(attachment: CodexAttachment, store: any AttachmentStoring) {
+    init(attachment: AgentAttachment, store: any AttachmentStoring) {
         self.attachment = attachment; self.store = store
     }
     func discard() {

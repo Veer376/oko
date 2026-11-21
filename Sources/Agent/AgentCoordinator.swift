@@ -1,26 +1,26 @@
 import Foundation
 
 @MainActor
-protocol CodexRunning: AnyObject {
+protocol AgentRunning: AnyObject {
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String)
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+               attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
                onDispatched: @escaping @MainActor () -> Void) async throws
-    func prepare(conversation: CodexConversation) async throws -> String?
-    func listSkills(workspace: URL) async throws -> [CodexSkill]
-    func listModels(refresh: Bool) async throws -> [CodexModel]
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void)
-    func readHistory(threadID: String) async throws -> [CodexTimelineItem]
+    func prepare(conversation: AgentConversation) async throws -> String?
+    func listSkills(workspace: URL) async throws -> [AgentSkill]
+    func listModels(refresh: Bool) async throws -> [AgentModel]
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void)
+    func readHistory(threadID: String) async throws -> [AgentTimelineItem]
     func stop()
     func forceStop()
     func retirePermissions() async throws
@@ -32,39 +32,37 @@ protocol CodexRunning: AnyObject {
     func revokeComputerControl()
 }
 
-extension CodexRunning {
-    func listModels(refresh: Bool) async throws -> [CodexModel] { throw CodexAgentError.unexpectedRequest("model/list") }
+extension AgentRunning {
+    func listModels(refresh: Bool) async throws -> [AgentModel] { throw AgentError.unexpectedRequest("model/list") }
     func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+               attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
                onDispatched: @escaping @MainActor () -> Void) async throws {
-        throw CodexAgentError.localRequestFailed("This runtime does not support steering.")
+        throw AgentError.localRequestFailed("This runtime does not support steering.")
     }
-    // Legacy test workers may leave eager preparation to run(). Native always
-    // returns a thread ID and shares preparation with its actual run path.
-    func prepare(conversation: CodexConversation) async throws -> String? { conversation.threadID }
+    func prepare(conversation: AgentConversation) async throws -> String? { conversation.threadID }
 
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard attachments.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support attachments.") }
+        guard attachments.isEmpty else { throw AgentError.localRequestFailed("This agent does not support attachments.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard skills.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support skills.") }
+        guard skills.isEmpty else { throw AgentError.localRequestFailed("This agent does not support skills.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, workspace: workspace,
                              onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard additionalScenes.isEmpty else { throw CodexAgentError.localRequestFailed("This agent does not support multiple screenshots.") }
+        guard additionalScenes.isEmpty else { throw AgentError.localRequestFailed("This agent does not support multiple screenshots.") }
         return try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
-    func listSkills(workspace: URL) async throws -> [CodexSkill] { throw CodexAgentError.unexpectedRequest("skills/list") }
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) {}
-    func readHistory(threadID: String) async throws -> [CodexTimelineItem] { throw CodexAgentError.unexpectedRequest("thread/read") }
+    func listSkills(workspace: URL) async throws -> [AgentSkill] { throw AgentError.unexpectedRequest("skills/list") }
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) {}
+    func readHistory(threadID: String) async throws -> [AgentTimelineItem] { throw AgentError.unexpectedRequest("thread/read") }
     func forceStop() { stop() }
     func shutdown() async { stop() }
     func retirePermissions() async throws { await shutdown() }
@@ -75,163 +73,9 @@ extension CodexRunning {
     func revokeComputerControl() {}
 }
 
-/// Native adapter; its actor client/transport live across ordinary turns.
+/// Owns the selected conversation, submission lifecycle, steering, timeline, and narration.
 @MainActor
-final class CodexAppServer: CodexRunning {
-    private let client: CodexClient
-    private let computerUse: ComputerUseBridge?
-    private var computerUseRun: ComputerUseRun?
-    private var controlPolicy = ComputerControlPolicy()
-    private var threadObserver: (@MainActor (String) -> Void)?
-    private var activityObserver: (@MainActor (String) -> Void)?
-    private var contentObserver: (@MainActor (CodexClientEvent) -> Void)?
-    private var activeRun: UUID?
-    private var preparedConversation: CodexConversation?
-    private var diagnosticContext: DiagnosticContext?
-    init(settings: CodexRuntimeSettings = .standard, tools: [CodexDynamicTool] = [], diagnostics: DiagnosticStore? = .shared,
-         computerUse: ComputerUseBridge? = nil,
-         questionRequest: @escaping @Sendable (JSONValue, ResourcePermissionContext) async -> JSONValue = { _, _ in .object(["answers": .object([:])]) },
-         permissionRequest: @escaping @Sendable (ResourcePermissionRequest) async -> ResourcePermissionResult = { _ in .denied(.restrictedResource) }) {
-        self.computerUse = computerUse
-        client = CodexClient(settings: settings, tools: tools + (computerUse.map(ComputerUseTools.tools) ?? []), diagnostics: diagnostics,
-                             permissionRequest: permissionRequest, questionRequest: questionRequest)
-    }
-    func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
-    func revokeComputerControl() {
-        if let run = computerUseRun {
-            run.revoke()
-            Task { try? await computerUse?.end(run, reason: "stop") }
-        }
-    }
-    func prepare(conversation: CodexConversation) async throws -> String? {
-        let thread = try await client.prepare(conversation: conversation)
-        try Task.checkCancellation()
-        var prepared = conversation; prepared.threadID = thread
-        preparedConversation = prepared
-        // Codex does not persist an empty thread until its first turn.
-        // Keep the warmed thread in the client; publish only durable turn identity.
-        return conversation.threadID
-    }
-    nonisolated static func executable() -> URL? {
-        let manager = FileManager.default, home = manager.homeDirectoryForCurrentUser.path
-        let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
-        let candidates = [home + "/.npm-global/bin/codex", home + "/.local/bin/codex", "/opt/homebrew/bin/codex", "/usr/local/bin/codex"]
-            + path.split(separator: ":").map { String($0) + "/codex" }
-        return candidates.first(where: manager.isExecutableFile(atPath:)).map { URL(fileURLWithPath: $0) }
-    }
-    func observeThread(_ handler: @escaping @MainActor (String) -> Void) { threadObserver = handler }
-    func observeActivity(_ handler: @escaping @MainActor (String) -> Void) { activityObserver = handler }
-    func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { contentObserver = handler }
-    func readHistory(threadID: String) async throws -> [CodexTimelineItem] { try await client.readHistory(threadID: threadID) }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
-             onWorking: @escaping @MainActor () -> Void = {}) async throws -> (text: String, threadID: String) {
-        try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: [], workspace: workspace,
-                      onDelta: onDelta, onWorking: onWorking)
-    }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
-             onDelta: @escaping @MainActor (String) -> Void,
-             onWorking: @escaping @MainActor () -> Void = {}) async throws -> (text: String, threadID: String) {
-        try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: attachments, skills: [], workspace: workspace,
-                      onDelta: onDelta, onWorking: onWorking)
-    }
-    func listSkills(workspace: URL) async throws -> [CodexSkill] { try await client.listSkills(workspace: workspace) }
-    func listModels(refresh: Bool) async throws -> [CodexModel] { try await client.listModels(refresh: refresh) }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
-             onDelta: @escaping @MainActor (String) -> Void,
-             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
-    }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
-             onDelta: @escaping @MainActor (String) -> Void,
-             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
-        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
-            throw CodexAgentError.invalidResponse
-        }
-        let runID = diagnosticContext?.runID ?? UUID()
-        guard activeRun == nil else { throw CodexAgentError.localRequestFailed("A turn is already active in \(AppBrand.displayName).") }
-        activeRun = runID
-        let hostRun = computerUse.map { _ in ComputerUseRun(id: runID) }
-        let conversationID = preparedConversation?.id ?? runID
-        computerUseRun = hostRun
-        defer {
-            hostRun?.revoke()
-            if activeRun == runID { activeRun = nil; computerUseRun = nil }
-        }
-        let thread = threadObserver, activity = activityObserver, content = contentObserver, bridge = computerUse
-        do {
-            if let bridge, let hostRun { try bridge.register(hostRun, policy: controlPolicy, conversationID: conversationID) }
-            let result = try await client.run(prompt: prompt, threadID: threadID, conversationID: conversationID, scene: scene, additionalScenes: additionalScenes, attachments: attachments, skills: skills, workspace: workspace, runID: runID,
-                                             diagnosticContext: diagnosticContext) { event in
-                await MainActor.run {
-                    content?(event)
-                    switch event {
-                    case .turnEnded: hostRun?.revoke()
-                    case .thread(let id): thread?(id); onWorking()
-                    case .text(let text): onDelta(text)
-                    case .activity(let name):
-                        let label: String
-                        switch name {
-                        case "commandExecution": label = "Running a command"
-                        case "fileChange": label = "Editing files"
-                        case "webSearch": label = "Searching the web"
-                        case "mcpToolCall", "dynamicToolCall": label = "Using a tool"
-                        default: label = "Working"
-                        }
-                        activity?(label)
-                    default: break
-                    }
-                }
-                if case .turnEnded = event, let bridge, let hostRun { try? await bridge.end(hostRun) }
-            }
-            if let bridge, let hostRun { try await bridge.end(hostRun) }
-            return (result.0, result.1)
-        } catch {
-            if let bridge, let hostRun {
-                hostRun.revoke()
-                do { try await bridge.end(hostRun, reason: "stop") }
-                catch { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
-            }
-            if error is ComputerUseProcessFailure || error is ComputerUseFailure || error is ComputerUseIssue { throw CodexAgentError.localRequestFailed(error.localizedDescription) }
-            throw error
-        }
-    }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
-               attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL,
-               onDispatched: @escaping @MainActor () -> Void) async throws {
-        guard let runID = activeRun else { throw CodexAgentError.interrupted }
-        try await client.steer(runID: runID, expectedTurnID: expectedTurnID, inputID: inputID, prompt: prompt,
-                               scene: scene, additionalScenes: additionalScenes, attachments: attachments,
-                               skills: skills, workspace: workspace) { await onDispatched() }
-    }
-    func stop() {
-        revokeComputerControl()
-        guard let runID = activeRun else { return }
-        Task { await client.interrupt(runID: runID) }
-    }
-    func forceStop() {
-        revokeComputerControl()
-        guard let runID = activeRun else { return }
-        Task { await client.forceInterrupt(runID: runID) }
-    }
-    func shutdown() async {
-        let run = computerUseRun
-        revokeComputerControl(); await client.close()
-        if let run { try? await computerUse?.end(run, reason: "stop") }
-    }
-    func retirePermissions() async throws {
-        let run = computerUseRun
-        revokeComputerControl()
-        try await client.retirePermissions()
-        if let run { try await computerUse?.end(run, reason: "stop") }
-    }
-    func signIn() async throws -> URL { try await client.login() }
-    func signOut() async throws { try await client.logout() }
-}
-
-/// One selected conversation; a project picker can later select another record.
-@MainActor
-final class CodexAgentCoordinator {
+final class AgentCoordinator {
     private struct Submission {
         // Accepted input is immutable. Preparation/capture may settle later, but
         // a panel/model switch must never retarget its workspace, assets or style.
@@ -242,14 +86,14 @@ final class CodexAgentCoordinator {
         let context: DiagnosticContext?
         let scene: SceneCaptureLease?
         let attachments: [AttachmentLease]
-        let skills: [CodexSkill]
+        let skills: [AgentSkill]
         let workspace: String
         let additionalScenes: [SceneCaptureLease]
-        let identity: CodexSubmissionIdentity
+        let identity: AgentSubmissionIdentity
         let acceptedAt: TimeInterval
         let controlPolicy: ComputerControlPolicy
     }
-    private var worker: (any CodexRunning)?
+    private var worker: (any AgentRunning)?
     private var task: Task<Void, Never>?
     private var retiring: Task<Void, Never>?
     private var preparationTask: Task<Void, Error>?
@@ -265,7 +109,7 @@ final class CodexAgentCoordinator {
     private var confirmedInputs: Set<UUID> = []
     private var appliedSteers: Set<UUID> = []
     private var consumedSteers: Set<UUID> = []
-    private var narration = CodexNarrationAccumulator()
+    private var narration = AgentNarrationAccumulator()
     private var dispatchedSteers: Set<UUID> = []
     private var reportedSteers: Set<UUID> = []
     private var turnInputs: [UUID: Submission] = [:]
@@ -273,34 +117,34 @@ final class CodexAgentCoordinator {
     var steeringPendingCount: Int { pendingSteers.count + (inFlightSteer.map { confirmedInputs.contains($0.id) ? 0 : 1 } ?? 0) }
     private var preparingScene: SceneCaptureLease?
     private var activeSubmission: Submission?
-    private var executionObserver: (@MainActor (CodexExecutionEvent) -> Void)?
-    func observeExecution(_ handler: @escaping @MainActor (CodexExecutionEvent) -> Void) { executionObserver = handler }
-    private var timelineObserver: (@MainActor (CodexTimelineSnapshot) -> Void)?
-    private(set) var timeline = CodexTimelineSnapshot() { didSet { scheduleTimelinePublish() } }
+    private var executionObserver: (@MainActor (AgentExecutionEvent) -> Void)?
+    func observeExecution(_ handler: @escaping @MainActor (AgentExecutionEvent) -> Void) { executionObserver = handler }
+    private var timelineObserver: (@MainActor (AgentTimelineSnapshot) -> Void)?
+    private(set) var timeline = AgentTimelineSnapshot() { didSet { scheduleTimelinePublish() } }
     private var timelineRenderTask: Task<Void, Never>?
     private var historyTask: Task<Void, Never>?
     private var historyToken: UUID?
     private var historyLoaded = false
-    private var conversation: CodexConversation
-    private var records: [CodexChatRecord] = []
-    private var savedTimelines: [UUID: CodexTimelineSnapshot] = [:]
+    private var conversation: AgentConversation
+    private var records: [AgentChatRecord] = []
+    private var savedTimelines: [UUID: AgentTimelineSnapshot] = [:]
     var conversationID: UUID { conversation.id }
     var workspace: String { conversation.workspace }
     var canNavigate: Bool { display.phase != .stopping && task == nil && queued.isEmpty && pendingSteers.isEmpty && steeringTask == nil }
-    static let indexKey = "companionCodexConversations.v2"
+    static let indexKey = "okoConversations.v2"
     var threadID: String? { conversation.threadID }
-    private(set) var display = CodexAgentDisplay() { didSet {
+    private(set) var display = AgentDisplay() { didSet {
         publish(display)
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: display.phase)), queueCount: queued.count)
-        diagnostics?.observe("agentState", subsystem: .codex, context: currentDiagnosticContext, details: details)
-        if oldValue.phase != display.phase { diagnostics?.emit("agentPhase", subsystem: .codex, context: currentDiagnosticContext, details: details) }
+        diagnostics?.observe("agentState", subsystem: .agent, context: currentDiagnosticContext, details: details)
+        if oldValue.phase != display.phase { diagnostics?.emit("agentPhase", subsystem: .agent, context: currentDiagnosticContext, details: details) }
     } }
-    private let publish: @MainActor (CodexAgentDisplay) -> Void
+    private let publish: @MainActor (AgentDisplay) -> Void
     private let onRawDelta: @MainActor (String) -> Void
     private let onCompleted: @MainActor (String) -> Void
     private let onFailed: @MainActor () -> Void
     private let onStarted: @MainActor () -> Void
-    private let makeWorker: @MainActor (CodexRuntimeSettings) -> any CodexRunning
+    private let makeWorker: @MainActor (AgentRuntimeSettings) -> any AgentRunning
     private let harness: OkoAgentRuntime?
     var harnessModel: String? { harness?.model }
     private var memoryOnlyChat: Bool { harnessModel != nil }
@@ -309,25 +153,22 @@ final class CodexAgentCoordinator {
     private let computerUse: ComputerUseBridge?
     private let defaults: UserDefaults
     private let permissionStore: ResourcePermissionStore?
-    private var workerPermissionRevision: UInt64?
     private var permissionCleanupFailure: String?
-    private var settings: CodexRuntimeSettings
+    private var settings: AgentRuntimeSettings
     private var dismissTask: Task<Void, Never>?
     private var renderTask: Task<Void, Never>?
     private var recentDelta = ""
     private var currentTrace: InteractionTraceSession?
     private let monotonicNow: @MainActor () -> TimeInterval
-    // Retain dispatch identity until run settlement: a terminal notification
-    // can arrive before run() returns, and Stop must still treat inputs as consumed.
     private var dispatchedAt: [UUID: TimeInterval] = [:]
     private var firstTokenGeneration: Int?
     private(set) var currentDiagnosticContext: DiagnosticContext?
     private let diagnostics: DiagnosticStore?
-    static let conversationKey = "companionCodexConversation.v1"
+    static let conversationKey = "okoConversation.v1"
 
-    init(defaults: UserDefaults = .standard, settings: CodexRuntimeSettings = .standard,
+    init(defaults: UserDefaults = .standard, settings: AgentRuntimeSettings = .standard,
          harness: OkoAgentRuntime? = nil,
-         makeWorker: (@MainActor () -> any CodexRunning)? = nil,
+         makeWorker: (@MainActor () -> any AgentRunning)? = nil,
          onRawDelta: @escaping @MainActor (String) -> Void = { _ in },
          onCompleted: @escaping @MainActor (String) -> Void = { _ in },
          onFailed: @escaping @MainActor () -> Void = {}, onStarted: @escaping @MainActor () -> Void = {},
@@ -335,46 +176,39 @@ final class CodexAgentCoordinator {
          computerUse: ComputerUseBridge? = nil,
          permissionStore: ResourcePermissionStore? = nil,
          monotonicNow: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
-         publish: @escaping @MainActor (CodexAgentDisplay) -> Void) {
+         publish: @escaping @MainActor (AgentDisplay) -> Void) {
         self.publish = publish; self.onRawDelta = onRawDelta; self.onCompleted = onCompleted
         self.onFailed = onFailed; self.onStarted = onStarted
         self.settings = settings; self.defaults = defaults
         self.permissionStore = permissionStore
         self.diagnostics = diagnostics; self.monotonicNow = monotonicNow
-        self.harness = harness
-        diagnostics?.emit(harness == nil ? "codexRuntimeSelected" : "harnessRuntimeSelected", subsystem: .codex)
+        let resolvedHarness = harness ?? (makeWorker == nil ? OkoAgentRuntime.makeDefault(settings: settings, permissionStore: permissionStore, diagnostics: diagnostics) : nil)
+        self.harness = resolvedHarness
+        diagnostics?.emit("harnessRuntimeSelected", subsystem: .agent)
         let bridge = computerUse
-        harness?.setComputerUseBridge(bridge)
+        resolvedHarness?.setComputerUseBridge(bridge)
         self.computerUse = bridge
-        self.makeWorker = { [weak permissionStore] next in
-            if let harness { return harness } // Retiring the connection does not discard this chat.
+        self.makeWorker = { _ in
+            if let resolvedHarness { return resolvedHarness }
             if let makeWorker { return makeWorker() }
-            return CodexAppServer(settings: next, diagnostics: diagnostics,
-            computerUse: bridge, questionRequest: { [weak permissionStore] params, context in
-                guard let store = permissionStore?.interactions else { return .object(["answers": .object([:])]) }
-                return await store.request(params, context: context)
-            }, permissionRequest: { [weak permissionStore] request in
-                guard let permissionStore else { return .denied(.cancelled) }
-                return await permissionStore.request(request)
-            }) }
-        if harness != nil {
+            preconditionFailure("AgentCoordinator requires either a harness or a test worker.")
+        }
+        if resolvedHarness != nil {
             conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
             records = [.init(conversation: conversation)]
         } else if let data = defaults.data(forKey: Self.indexKey),
-           let index = try? JSONDecoder().decode(CodexConversationIndex.self, from: data), index.version == 2,
+           let index = try? JSONDecoder().decode(AgentConversationIndex.self, from: data), index.version == 2,
            let selected = index.chats.first(where: { $0.conversation.id == index.selected && $0.conversation.runtimeHome == settings.home.path }) {
             conversation = selected.conversation
             records = index.chats.filter { $0.conversation.runtimeHome == settings.home.path }
         } else if let data = defaults.data(forKey: Self.conversationKey),
-           let stored = try? JSONDecoder().decode(CodexConversation.self, from: data), stored.runtimeHome == settings.home.path {
+           let stored = try? JSONDecoder().decode(AgentConversation.self, from: data), stored.runtimeHome == settings.home.path {
             conversation = stored
             records = [.init(conversation: stored)]
         } else {
             conversation = .init(runtimeHome: settings.home.path, workspace: settings.scratch.path)
             records = [.init(conversation: conversation)]
         }
-        // Workspace selection is not exposed yet. Do not restore a legacy
-        // project as the active workspace, or relabel its existing thread.
         if conversation.workspace != settings.scratch.path {
             conversation = records.filter { $0.conversation.workspace == settings.scratch.path }
                 .max(by: { $0.updatedAt < $1.updatedAt })?.conversation
@@ -410,46 +244,34 @@ final class CodexAgentCoordinator {
         flushTimeline()
     }
 
-    private func refreshPermissionWorker() {
-        // Codex caches native session grants; the harness snapshots the store at every command.
-        guard harness == nil, let permissionStore else { return }
-        if worker != nil, workerPermissionRevision != permissionStore.revision { retireWorker() }
-    }
-
-    private func makeCurrentWorker() -> any CodexRunning {
-        var next = settings
-        if let permissionStore {
-            next.permissionSnapshot = permissionStore.snapshot(conversationID: conversation.id)
-            workerPermissionRevision = permissionStore.revision
-        }
-        return makeWorker(next)
+    private func makeCurrentWorker() -> any AgentRunning {
+        makeWorker(settings)
     }
 
     /// Eager metadata preparation is independent from recordings and turns.
     /// No display phase or transcript row changes until a real submission.
     func prepare() {
         guard task == nil, preparationTask == nil else { return }
-        refreshPermissionWorker()
         let connection = worker ?? makeCurrentWorker(); worker = connection
         let pending = prepareConnection(connection)
         Task { _ = try? await pending.value }
     }
 
-    private func prepareConnection(_ connection: any CodexRunning) -> Task<Void, Error> {
+    private func prepareConnection(_ connection: any AgentRunning) -> Task<Void, Error> {
         if let preparationTask { return preparationTask }
         let token = UUID(), selected = conversation, priorCleanup = retiring
         preparationToken = token
         let pending = Task { [weak self] in
-            guard let self else { throw CodexAgentError.interrupted }
+            guard let self else { throw AgentError.interrupted }
             defer { if preparationToken == token { preparationTask = nil } }
             await priorCleanup?.value
             try Task.checkCancellation()
-            if let permissionCleanupFailure { throw CodexAgentError.localRequestFailed(permissionCleanupFailure) }
-            guard preparationToken == token, conversation.id == selected.id else { throw CodexAgentError.interrupted }
+            if let permissionCleanupFailure { throw AgentError.localRequestFailed(permissionCleanupFailure) }
+            guard preparationToken == token, conversation.id == selected.id else { throw AgentError.interrupted }
             if selected.workspace != settings.scratch.path { try validateWorkspace(selected.workspace) }
             let thread = try await connection.prepare(conversation: selected)
             try Task.checkCancellation()
-            guard preparationToken == token, conversation.id == selected.id else { throw CodexAgentError.interrupted }
+            guard preparationToken == token, conversation.id == selected.id else { throw AgentError.interrupted }
             if let thread {
                 conversation.threadID = thread; persist(); timeline.threadID = thread
             }
@@ -459,9 +281,9 @@ final class CodexAgentCoordinator {
     }
 
     @discardableResult func submit(_ prompt: String, trace: InteractionTraceSession? = nil, scene: SceneCaptureLease? = nil,
-                attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [CodexSkill] = [],
+                attachments: [AttachmentLease] = [], preview: SceneEvidence? = nil, skills: [AgentSkill] = [],
                 additionalScenes: [SceneCaptureLease] = [], additionalPreviews: [SceneEvidence] = [],
-                origin: CodexSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init()) -> UUID? {
+                origin: AgentSubmissionOrigin = .composer, controlPolicy: ComputerControlPolicy = .init()) -> UUID? {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !attachments.isEmpty || scene != nil || !additionalScenes.isEmpty else {
             scene?.discard(); additionalScenes.forEach { $0.discard() }; attachments.forEach { $0.discard() }; return nil
@@ -485,7 +307,7 @@ final class CodexAgentCoordinator {
             records[index].updatedAt = Date(); persist()
         }
         if let ctx { diagnostics?.content(text, kind: .prompt, context: ctx) }
-        diagnostics?.emit("submissionAccepted", subsystem: .codex, context: ctx,
+        diagnostics?.emit("submissionAccepted", subsystem: .agent, context: ctx,
                                     details: .init(outcome: .started, queueCount: queued.count))
         if task != nil || display.phase == .stopping || !queued.isEmpty {
             if task != nil, display.phase != .stopping, activeSubmission != nil {
@@ -502,13 +324,12 @@ final class CodexAgentCoordinator {
     }
     private func start(_ submission: Submission) {
         guard submission.conversation == conversation.id else { discard(submission); return }
-        refreshPermissionWorker()
         cancelSteering()
         activeSubmission = submission
         confirmedInputs.removeAll(); appliedSteers.removeAll(); dispatchedSteers.removeAll()
-        consumedSteers.removeAll(); reportedSteers.removeAll(); narration = CodexNarrationAccumulator()
+        consumedSteers.removeAll(); reportedSteers.removeAll(); narration = AgentNarrationAccumulator()
         turnInputs = [submission.id: submission]
-        diagnostics?.emit("queueWaitEnded", subsystem: .codex, context: submission.context,
+        diagnostics?.emit("queueWaitEnded", subsystem: .agent, context: submission.context,
                           details: .init(durationMS: max(0, Int((monotonicNow() - submission.acceptedAt) * 1000))))
         updateSubmission(submission.id, status: "connecting")
         if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
@@ -523,13 +344,13 @@ final class CodexAgentCoordinator {
         var context = submission.context
         context?.submissionID = submission.id; context?.runID = UUID()
         currentDiagnosticContext = context
-        submission.trace?.event(.codexSubmitted); submission.trace?.event(.codexConnecting)
-        display = CodexAgentDisplay(phase: .connecting, question: submission.text, threadID: threadID,
-                                   queuedQuestions: queued.map(\.text), submissionIdentity: submission.identity,
-                                   currentInputID: submission.id)
+        submission.trace?.event(.agentSubmitted); submission.trace?.event(.agentConnecting)
+        display = AgentDisplay(phase: .connecting, question: submission.text, threadID: threadID,
+                               queuedQuestions: queued.map(\.text), submissionIdentity: submission.identity,
+                               currentInputID: submission.id)
         let connection = worker ?? makeCurrentWorker(); worker = connection
         connection.setDiagnosticContext(context)
-        diagnostics?.emit("runStarted", subsystem: .codex, context: context,
+        diagnostics?.emit("runStarted", subsystem: .agent, context: context,
                                     details: .init(outcome: .started, queueCount: queued.count))
         var externallyConsumed = false
         connection.observeContent { [weak self] event in
@@ -582,8 +403,8 @@ final class CodexAgentCoordinator {
                 }
                 guard !Task.isCancelled, generation == current, display.phase != .stopping else { return }
                 preparingScene = nil
-                diagnostics?.emit("contextReady", subsystem: .codex, context: context,
-                                  details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
+                diagnostics?.emit("contextReady", subsystem: .agent, context: context,
+                                  details: .init(agent: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
                 display.sceneSummary = evidence?.summary
                 if let index = timeline.items.firstIndex(where: { $0.id == submission.id.uuidString }) {
                     timeline.items[index].scene = evidence; timeline.items[index].additionalScenes = extraEvidence
@@ -595,11 +416,11 @@ final class CodexAgentCoordinator {
                     onDelta: { [weak self] in self?.receive(delta: $0, generation: current, context: context) },
                     onWorking: { [weak self] in
                         guard let self, generation == current, display.phase == .connecting else { return }
-                        submission.trace?.event(.codexWorking); display.phase = .working
+                        submission.trace?.event(.agentWorking); display.phase = .working
                     })
                 externallyConsumed = true
                 guard !Task.isCancelled, generation == current else {
-                    diagnostics?.emit("runCallbackDiscarded", subsystem: .codex, context: context,
+                    diagnostics?.emit("runCallbackDiscarded", subsystem: .agent, context: context,
                                                 details: .init(outcome: .discarded)); return
                 }
                 let wasStopping = display.phase == .stopping
@@ -608,39 +429,39 @@ final class CodexAgentCoordinator {
                 flushDeltas(); display.answer = result.text; display.threadID = result.threadID
                 if firstTokenGeneration != current, !result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     firstTokenGeneration = current
-                    submission.trace?.event(.codexFirstToken)
+                    submission.trace?.event(.agentFirstToken)
                     diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                                      details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
+                                      details: .init(agent: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
                 }
                 display.phase = wasStopping ? .interrupted : .completed; task = nil
                 for input in pendingSteers { preserveUnconfirmed(input) }; pendingSteers.removeAll()
                 flushTimeline()
                 display.activity = nil
-                diagnostics?.emit("runCompleted", subsystem: .codex, context: context,
+                diagnostics?.emit("runCompleted", subsystem: .agent, context: context,
                                   details: .init(outcome: wasStopping ? .cancelled : .completed, queueCount: queued.count))
                 if !wasStopping {
                     for message in narration.finish() { executionObserver?(.message(submission.identity, message)) }
                     executionObserver?(.completed(submission.identity,
                         narration.hasFinalMessage || !narration.allowsFinalFallback ? "" : result.text))
                     onCompleted(result.text)
-                    submission.trace?.event(.codexCompleted); submission.trace?.event(.interactionCompleted)
+                    submission.trace?.event(.agentCompleted); submission.trace?.event(.interactionCompleted)
                     if !queued.isEmpty { startNext(); return }
                 } else { executionObserver?(.failed(submission.identity)) }
                 scheduleDismissal(after: 25, generation: current)
             } catch {
                 guard !Task.isCancelled, generation == current else {
-                    diagnostics?.emit("runFailureDiscarded", subsystem: .codex, context: context,
+                    diagnostics?.emit("runFailureDiscarded", subsystem: .agent, context: context,
                                       details: .init(outcome: .discarded)); return
                 }
                 flushDeltas(); task = nil
                 for input in pendingSteers { preserveUnconfirmed(input) }; pendingSteers.removeAll()
-                let stopped = display.phase == .stopping || (error as? CodexAgentError) == .interrupted
+                let stopped = display.phase == .stopping || (error as? AgentError) == .interrupted
                 updateSubmission(submission.id, status: stopped ? "interrupted" : "failed")
                 finishLiveItems(status: stopped ? "interrupted" : "failed", turnID: timeline.items.first { $0.id == submission.id.uuidString }?.turnID)
                 var terminal = display
                 terminal.phase = stopped ? .interrupted : .failed
                 terminal.activity = nil
-                let cause = error as? CodexAgentError ?? .localRequestFailed("The request could not be completed. Try again.")
+                let cause = error as? AgentError ?? .localRequestFailed("The request could not be completed. Try again.")
                 terminal.error = stopped ? nil : cause.userMessage
                 display = terminal
                 endTurn(submissionID: submission.id, status: stopped ? "interrupted" : "failed")
@@ -649,7 +470,7 @@ final class CodexAgentCoordinator {
                         title: "Request failed", text: display.error ?? "", status: "failed", workspace: submission.workspace))
                 }
                 flushTimeline()
-                diagnostics?.emit("runEnded", subsystem: .codex, context: context,
+                diagnostics?.emit("runEnded", subsystem: .agent, context: context,
                                   details: .init(outcome: stopped ? .cancelled : .failed, queueCount: queued.count))
                 executionObserver?(.failed(submission.identity))
                 onFailed()
@@ -658,7 +479,7 @@ final class CodexAgentCoordinator {
             }
         }
     }
-    func observeTimeline(_ handler: @escaping @MainActor (CodexTimelineSnapshot) -> Void) {
+    func observeTimeline(_ handler: @escaping @MainActor (AgentTimelineSnapshot) -> Void) {
         timelineObserver = handler; flushTimeline()
     }
 
@@ -684,7 +505,7 @@ final class CodexAgentCoordinator {
         if let first {
             firstTimelineAnswerSubmission = first
             diagnostics?.emit("firstTimelineAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
+                              details: .init(agent: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
         }
     }
 
@@ -701,11 +522,8 @@ final class CodexAgentCoordinator {
             do {
                 let rows = try await connection.readHistory(threadID: thread)
                 guard !Task.isCancelled, historyToken == token, conversation.id == selectedConversation else { return }
-                // A live stream can advance while history is read. Existing current values win by identity.
                 let current = timeline.items
-                let remoteKeys = Set(current.compactMap { row in row.turnID.map { CodexTimelineProjection.identity($0, row.itemID) } })
-                // Until the live user item binds, its optimistic row already owns the exact
-                // submitted inputs. A known server turn lets us defer that turn's user echo.
+                let remoteKeys = Set(current.compactMap { row in row.turnID.map { AgentTimelineProjection.identity($0, row.itemID) } })
                 let unboundTurns = Set(current.filter { $0.kind == .user && $0.id == $0.itemID && $0.turnID != $0.id }.compactMap(\.turnID))
                 timeline.items = rows.filter { row in
                     !remoteKeys.contains(row.id) && !(row.kind == .user && row.turnID.map(unboundTurns.contains) == true)
@@ -737,7 +555,6 @@ final class CodexAgentCoordinator {
             while steeringToken == token, generation == current, !Task.isCancelled, !pendingSteers.isEmpty {
                 let input = pendingSteers.removeFirst()
                 inFlightSteer = input
-                // Retain even rejected/uncertain inputs for recovery in history.
                 defer {
                     retainInput(input, cancelPendingCapture: !dispatchedSteers.contains(input.id))
                     if steeringToken == token { inFlightSteer = nil }
@@ -749,7 +566,7 @@ final class CodexAgentCoordinator {
                     var scenes: [SceneEvidence] = []
                     for lease in input.additionalScenes { scenes.append(await lease.resolve()) }
                     guard generation == current, activeSubmission?.id == initial.id, task != nil,
-                          display.phase != .stopping, !Task.isCancelled else { throw CodexAgentError.interrupted }
+                          display.phase != .stopping, !Task.isCancelled else { throw AgentError.interrupted }
                     if let index = timeline.items.firstIndex(where: { $0.id == input.id.uuidString }) {
                         timeline.items[index].scene = scene; timeline.items[index].additionalScenes = scenes
                         timeline.items[index].turnID = turn
@@ -780,7 +597,7 @@ final class CodexAgentCoordinator {
         case .queued: .started
         case .dropped: .dropped
         }
-        diagnostics?.emit("turnSteered", subsystem: .codex, context: ctx,
+        diagnostics?.emit("turnSteered", subsystem: .agent, context: ctx,
                           details: .init(outcome: diagOutcome, steerOutcome: outcome))
     }
     private func applySteering(_ input: Submission, initial: Submission) {
@@ -798,10 +615,8 @@ final class CodexAgentCoordinator {
         narration.excludeExisting()
         executionObserver?(.steered(input: input.identity, turn: initial.identity, context: input.context))
     }
-    /// Delivery is independent of execution status. An early exact echo wins
-    /// over a later RPC acknowledgement; saved chats use the same transition.
-    private func setDelivery(_ id: UUID, conversationID: UUID, state: CodexTimelineItem.Delivery?) {
-        func update(_ items: inout [CodexTimelineItem]) {
+    private func setDelivery(_ id: UUID, conversationID: UUID, state: AgentTimelineItem.Delivery?) {
+        func update(_ items: inout [AgentTimelineItem]) {
             guard let index = items.firstIndex(where: { $0.id == id.uuidString }),
                   items[index].delivery != .ingested else { return }
             items[index].delivery = state
@@ -854,7 +669,6 @@ final class CodexAgentCoordinator {
         submission.scene?.discard(); submission.additionalScenes.forEach { $0.discard() }; submission.attachments.forEach { $0.discard() }
     }
     private func updateSubmission(_ id: UUID, status: String) {
-        // The server user item keeps the original local id to prevent replacement flicker.
         if let index = timeline.items.firstIndex(where: { $0.id == id.uuidString }) { timeline.items[index].status = status }
     }
     private func completeSubmission(_ id: UUID, result: String, interrupted: Bool) {
@@ -873,7 +687,7 @@ final class CodexAgentCoordinator {
             timeline.items[index].status = status
         }
     }
-    private func receiveContent(_ event: CodexClientEvent, submission: Submission) {
+    private func receiveContent(_ event: AgentClientEvent, submission: Submission) {
         defer { publishFirstTimelineAnswer(submission) }
         if display.phase.isRunning {
             for message in narration.receive(event) { executionObserver?(.message(submission.identity, message)) }
@@ -895,7 +709,7 @@ final class CodexAgentCoordinator {
             }
             drainSteering()
         case .item(let turn, let value, let completed):
-            guard var row = CodexTimelineProjection.item(value, turnID: turn, completed: completed) else { return }
+            guard var row = AgentTimelineProjection.item(value, turnID: turn, completed: completed) else { return }
             row.workspace = submission.workspace
             let echoedID = value["clientId"].string.flatMap(UUID.init(uuidString:))
             let boundID = timeline.items.first { $0.kind == .user && $0.turnID == turn && $0.itemID == row.itemID }.flatMap { UUID(uuidString: $0.id) }
@@ -910,14 +724,11 @@ final class CodexAgentCoordinator {
                 row.scene = timeline.items[index].scene ?? row.scene
                 row.additionalScenes = timeline.items[index].additionalScenes; row.origin = input.identity.origin
                 row.attachments = input.attachments.map(\.attachment); row.skills = input.skills
-                // History may have arrived before the acknowledgement established this identity.
-                // Reconcile the exact server turn/item, never message text or timestamps.
                 timeline.items.removeAll { $0.id != row.id && $0.turnID == turn && $0.itemID == row.itemID }
                 if let boundIndex = timeline.items.firstIndex(where: { $0.id == row.id }) {
                     timeline.items[boundIndex] = row
                 }
             } else if let index = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == row.itemID }) {
-                // Preserve staged input identity and image identity across partial/completed payloads.
                 row.id = timeline.items[index].id
                 if !completed, row.text.isEmpty { row.text = timeline.items[index].text }
                 if !completed, row.blocks.isEmpty { row.blocks = timeline.items[index].blocks }
@@ -944,15 +755,12 @@ final class CodexAgentCoordinator {
 
     private func liveRow(turn: String, itemID: String, kind: String, submission: Submission) -> Int {
         if let found = timeline.items.firstIndex(where: { $0.turnID == turn && $0.itemID == itemID }) { return found }
-        timeline.items.append(.init(id: CodexTimelineProjection.identity(turn, itemID), turnID: turn, itemID: itemID,
+        timeline.items.append(.init(id: AgentTimelineProjection.identity(turn, itemID), turnID: turn, itemID: itemID,
             kind: kind == "agentMessage" ? .assistant : kind == "plan" || kind == "reasoning" ? .commentary : .tool,
             title: kind == "agentMessage" ? AppBrand.displayName : kind, status: "inProgress", workspace: submission.workspace))
         return timeline.items.count - 1
     }
 
-    /// The gate for blocks. A finished block of this submission's turn is recorded on its row
-    /// whatever happens next. It is forwarded for action only from a live answer while the turn
-    /// is still running. Replayed history builds rows without events, so it never gets here.
     private func receiveBlock(_ event: AgentBlockEvent, submission: Submission) {
         let turn = timeline.items.first { $0.id == submission.id.uuidString }?.turnID
         let refusal: AgentBlockDiagnostic.Disposition?
@@ -971,7 +779,7 @@ final class CodexAgentCoordinator {
             }
             var details = DiagnosticDetails()
             details.agentBlock = .init(event.block, position: event.position, disposition: refusal ?? .forwarded)
-            diagnostics?.emit("agentBlock", subsystem: .codex, context: currentDiagnosticContext, details: details)
+            diagnostics?.emit("agentBlock", subsystem: .agent, context: currentDiagnosticContext, details: details)
         }
         if refusal == nil { executionObserver?(.block(submission.identity, event)) }
     }
@@ -1003,68 +811,66 @@ final class CodexAgentCoordinator {
         if let index = records.firstIndex(where: { $0.conversation.id == conversation.id }) { records[index].conversation = conversation }
         else { records.append(.init(conversation: conversation)) }
         guard !memoryOnlyChat else { return }
-        let index = CodexConversationIndex(selected: conversation.id, chats: records)
+        let index = AgentConversationIndex(selected: conversation.id, chats: records)
         if let data = try? JSONEncoder().encode(index) { defaults.set(data, forKey: Self.indexKey) }
         if let data = try? JSONEncoder().encode(conversation) { defaults.set(data, forKey: Self.conversationKey) }
     }
     private func validateWorkspace(_ path: String) throws {
         var directory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &directory), directory.boolValue else {
-            throw CodexAgentError.localRequestFailed("Workspace is unavailable: " + path)
+            throw AgentError.localRequestFailed("Workspace is unavailable: " + path)
         }
     }
     @discardableResult func selectChat(_ id: UUID) -> Bool {
         guard canNavigate, id != conversation.id, let record = records.first(where: { $0.conversation.id == id }) else { return false }
         do { if record.conversation.workspace != settings.scratch.path { try validateWorkspace(record.conversation.workspace) } }
-        catch { timeline.error = (error as? CodexAgentError)?.userMessage; flushTimeline(); return false }
+        catch { timeline.error = (error as? AgentError)?.userMessage; flushTimeline(); return false }
         savedTimelines[conversation.id] = timeline
         retireWorker(); conversation = record.conversation
         timeline = savedTimelines[id] ?? .init(); timeline.error = nil; timeline.threadID = conversation.threadID
         display = .init(); display.threadID = conversation.threadID
         historyLoaded = false; persist(); flushTimeline(); loadHistory(); return true
     }
-    func listSkills() async throws -> [CodexSkill] {
+    func listSkills() async throws -> [AgentSkill] {
         let selected = conversation.id, current = generation
         await retiring?.value
-        guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
+        guard selected == conversation.id, generation == current else { throw AgentError.interrupted }
         let connection = worker ?? makeCurrentWorker(); worker = connection
         let skills = try await connection.listSkills(workspace: URL(fileURLWithPath: conversation.workspace))
-        guard selected == conversation.id, generation == current else { throw CodexAgentError.interrupted }
+        guard selected == conversation.id, generation == current else { throw AgentError.interrupted }
         return skills
     }
     private func publishQueue() {
         display.queuedQuestions = queued.map(\.text)
-        diagnostics?.emit("queueChanged", subsystem: .codex, context: currentDiagnosticContext,
+        diagnostics?.emit("queueChanged", subsystem: .agent, context: currentDiagnosticContext,
                                     details: .init(queueCount: queued.count))
     }
     private func startNext() {
         guard task == nil, !queued.isEmpty else { return }
         let next = queued.removeFirst()
-        diagnostics?.emit("submissionDequeued", subsystem: .codex, context: next.context, details: .init(queueCount: queued.count))
+        diagnostics?.emit("submissionDequeued", subsystem: .agent, context: next.context, details: .init(queueCount: queued.count))
         publishQueue(); start(next)
     }
     func resumeQueue() { startNext() }
     func clearQueue() {
-        for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
+        for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .agent, context: item.context, details: .init(outcome: .discarded)) }
         queued.removeAll(); publishQueue(); flushTimeline()
     }
     private func receive(delta: String, generation: Int, context: DiagnosticContext?) {
-        // First answer text publishes immediately; later deltas share a 75 ms
-        // UI batch. Published state is a latency milestone, not proof of drawing.
         guard self.generation == generation, display.phase.isRunning else {
-            diagnostics?.emit("deltaDiscarded", subsystem: .codex, context: context, details: .init(outcome: .discarded, generation: generation)); return
+            diagnostics?.emit("deltaDiscarded", subsystem: .agent, context: context, details: .init(outcome: .discarded, generation: generation)); return
         }
         if !narration.hasStructuredMessages, let activeSubmission { executionObserver?(.delta(activeSubmission.identity, delta)) }
         onRawDelta(delta)
         let isFirst = firstTokenGeneration != generation && !delta.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if isFirst {
-            firstTokenGeneration = generation; currentTrace?.event(.codexFirstToken)
+            firstTokenGeneration = generation; currentTrace?.event(.agentFirstToken)
         }
         recentDelta += delta
         if isFirst {
             flushDeltas()
             diagnostics?.emit("firstCompactAnswerPublished", subsystem: .ui, context: context,
-                              details: .init(codex: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
+                              details: .init(agent: .init(model: diagnosticModel, effort: settings.effort.diagnosticValue)))
             return
         }
         guard renderTask == nil else { return }
@@ -1082,16 +888,11 @@ final class CodexAgentCoordinator {
     func interrupt() {
         permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
-        // Stop requests cancellation, not a resumable pause or rollback of tools.
-        // Before dispatch we can retire locally; afterward the worker interrupts
-        // the acknowledged remote turn. A second Stop escalates to force-stop.
         cancelSteering()
         worker?.revokeComputerControl()
         guard task != nil else { return }
-        currentTrace?.event(.codexInterrupted)
+        currentTrace?.event(.agentInterrupted)
         if preparingScene != nil || activeSubmission.map({ dispatchedAt[$0.id] == nil }) == true {
-            // Stop before input dispatch retires metadata work too. The queue
-            // remains paused, and late preparation cannot bind a thread.
             preparingScene?.discard(); preparingScene = nil
             preparationToken = UUID(); preparationTask?.cancel(); preparationTask = nil
             generation += 1; task?.cancel(); task = nil
@@ -1106,21 +907,19 @@ final class CodexAgentCoordinator {
             return
         }
         if display.phase == .stopping {
-            diagnostics?.emit("forceStopRequested", subsystem: .codex, context: currentDiagnosticContext,
+            diagnostics?.emit("forceStopRequested", subsystem: .agent, context: currentDiagnosticContext,
                               details: .init(queueCount: queued.count))
             worker?.forceStop()
         } else {
-            diagnostics?.emit("stopRequested", subsystem: .codex, context: currentDiagnosticContext,
+            diagnostics?.emit("stopRequested", subsystem: .agent, context: currentDiagnosticContext,
                               details: .init(queueCount: queued.count))
             display.phase = .stopping; worker?.stop()
         }
     }
     private func retireWorker(revokingPermissions: Bool = false) {
-        // Fence harness admission synchronously; asynchronous retirement then waits for child cleanup.
         harness?.stop(reason: revokingPermissions ? .accessRevoked : .newTurn)
         permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
-        workerPermissionRevision = nil
         cancelSteering()
         worker?.revokeComputerControl()
         preparingScene?.discard(); preparingScene = nil
@@ -1135,8 +934,6 @@ final class CodexAgentCoordinator {
         let oldTask = task
         let cleansPermissions = permissionStore != nil || revokingPermissions
         generation += 1; task = nil
-        // Cancelling run() closes the native transport. Keep it alive until
-        // retirement has interrupted the turn and checked its tracked terminals.
         if !cleansPermissions { oldTask?.cancel() }
         let retirementGeneration = generation
         let old = worker, prior = retiring
@@ -1160,9 +957,9 @@ final class CodexAgentCoordinator {
             oldTask?.cancel()
         }
         worker = nil
-        for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .codex, context: item.context, details: .init(outcome: .discarded)) }
+        for item in queued { discard(item); updateSubmission(item.id, status: "cancelled"); diagnostics?.emit("submissionDiscarded", subsystem: .agent, context: item.context, details: .init(outcome: .discarded)) }
         queued.removeAll()
-        diagnostics?.emit("runtimeRetired", subsystem: .codex, context: currentDiagnosticContext,
+        diagnostics?.emit("runtimeRetired", subsystem: .agent, context: currentDiagnosticContext,
                           details: .init(outcome: .cancelled, queueCount: 0, generation: generation, running: false))
         renderTask?.cancel(); renderTask = nil; dismissTask?.cancel(); recentDelta = ""; currentTrace = nil
     }
@@ -1173,10 +970,10 @@ final class CodexAgentCoordinator {
         let selectedWorkspace = settings.scratch.path
         retireWorker()
         conversation = .init(runtimeHome: settings.home.path, workspace: selectedWorkspace)
-        persist(); display = CodexAgentDisplay(); timeline = CodexTimelineSnapshot(); historyLoaded = false; flushTimeline()
+        persist(); display = AgentDisplay(); timeline = AgentTimelineSnapshot(); historyLoaded = false; flushTimeline()
     }
     /// Model selection changes the executor for the next turn, not chat identity.
-    @discardableResult func selectModel(_ model: String, effort: CodexReasoningEffort) -> Bool {
+    @discardableResult func selectModel(_ model: String, effort: AgentReasoningEffort) -> Bool {
         guard canNavigate else { return false }
         if let harness {
             guard harness.selectModel(model, effort: effort) else { return false }
@@ -1191,18 +988,15 @@ final class CodexAgentCoordinator {
         return true
     }
 
-    func listOpenAIModels(refresh: Bool = true) async throws -> [CodexModel] {
+    func listOpenAIModels(refresh: Bool = true) async throws -> [AgentModel] {
         let token = generation
         await retiring?.value
         try Task.checkCancellation()
-        guard generation == token else { throw CodexAgentError.interrupted }
+        guard generation == token else { throw AgentError.interrupted }
         let connection = worker ?? makeCurrentWorker(); worker = connection
         let models = try await connection.listModels(refresh: refresh)
         try Task.checkCancellation()
-        guard generation == token else { throw CodexAgentError.interrupted }
-        // Catalog policy is captured at worker startup. Keep accepted turns
-        // immutable; an idle refresh retires through the existing cleanup owner.
-        if refresh, task == nil, !memoryOnlyChat { retireWorker() }
+        guard generation == token else { throw AgentError.interrupted }
         return models
     }
     func resetRuntime() { retireWorker(); display.phase = .interrupted; publishQueue(); flushTimeline() }
@@ -1213,27 +1007,6 @@ final class CodexAgentCoordinator {
     }
     func disconnectComputerUse() async throws { try await computerUse?.disconnect() }
     func shutdown() async { resetRuntime(); await retiring?.value; try? await computerUse?.shutdown() }
-    func signIn() async throws -> URL {
-        guard task == nil && queued.isEmpty else { throw CodexAgentError.localRequestFailed("Finish queued Codex work before signing in.") }
-        let current = generation
-        await retiring?.value
-        guard generation == current else { throw CodexAgentError.interrupted }
-        let connection = worker ?? makeCurrentWorker(); worker = connection
-        guard let native = connection as? CodexAppServer else { throw CodexAgentError.launchFailed }
-        let url = try await native.signIn()
-        guard generation == current else { throw CodexAgentError.interrupted }
-        return url
-    }
-    func signOut() async throws {
-        guard task == nil && queued.isEmpty else { throw CodexAgentError.localRequestFailed("Finish queued Codex work before signing out.") }
-        let current = generation
-        await retiring?.value
-        guard generation == current else { throw CodexAgentError.interrupted }
-        let connection = worker ?? makeCurrentWorker(); worker = connection
-        guard let native = connection as? CodexAppServer else { throw CodexAgentError.launchFailed }
-        try await native.signOut()
-        guard generation == current else { throw CodexAgentError.interrupted }
-    }
     func dismiss() { guard task == nil, queued.isEmpty else { return }; display.phase = .idle }
     private func scheduleDismissal(after seconds: Double, generation: Int) {
         dismissTask?.cancel()

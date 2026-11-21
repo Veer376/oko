@@ -56,8 +56,8 @@ final class InteractionTraceTests: XCTestCase {
         first.event(.microphoneFirstFrames)
         first.event(.shortcutReleased)
         first.event(.transcriptionCompleted)
-        first.event(.codexSubmitted)
-        first.event(.codexFirstToken)
+        first.event(.agentSubmitted)
+        first.event(.agentFirstToken)
         first.event(.interactionCompleted)
         let second = store.begin(conversationID: conversation, provider: "gemini", trigger: .shortcut)
         second.event(.shortcutPressed)
@@ -71,7 +71,7 @@ final class InteractionTraceTests: XCTestCase {
         XCTAssertEqual(firstEvents.map(\.elapsedMilliseconds), firstEvents
             .map(\.elapsedMilliseconds).sorted())
         XCTAssertTrue(store.latestTimeline().contains("providerTimeout"))
-        XCTAssertFalse(store.latestTimeline().contains("codexFirstToken"))
+        XCTAssertFalse(store.latestTimeline().contains("agentFirstToken"))
 
         await store.flush()
         let file = directory.appendingPathComponent("interactions.jsonl")
@@ -118,8 +118,8 @@ final class InteractionTraceTests: XCTestCase {
     }
 
     func testErrorMappingDoesNotLeakServerMessage() {
-        XCTAssertEqual(CodexAgentError.turnFailed("my transcript and credential").traceFailure, .codexFailed)
-        XCTAssertEqual(CodexAgentError.localRequestFailed("Workspace unavailable.").traceFailure, .localRequestFailed)
+        XCTAssertEqual(AgentError.turnFailed("my transcript and credential").traceFailure, .agentFailed)
+        XCTAssertEqual(AgentError.localRequestFailed("Workspace unavailable.").traceFailure, .localRequestFailed)
         XCTAssertEqual(TranscriptionError.localTimeout.traceFailure, .localTimeout)
         XCTAssertEqual(MicrophoneError.noSamples.traceFailure, .microphoneNoSamples)
         XCTAssertEqual(MicrophoneError.denied.traceFailure, .microphoneDenied)

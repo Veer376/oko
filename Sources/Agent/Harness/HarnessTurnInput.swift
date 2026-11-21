@@ -20,7 +20,7 @@ struct HarnessTurnInput {
     var imageEncodeMS: Int? = nil
     var encodedImageBytes: Int? = nil
 
-    @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
+    @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [AgentAttachment],
                                     skillInstructions: [String] = []) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
@@ -33,7 +33,7 @@ struct HarnessTurnInput {
             // AttachmentStore and SceneArtifactStore both stage PNGs.
             guard var bytes = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe),
                   bytes.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else {
-                throw CodexAgentError.localRequestFailed("The attached image could not be read. Capture or attach it again.")
+                throw AgentError.localRequestFailed("The attached image could not be read. Capture or attach it again.")
             }
             let detail = HarnessImageDiagnostic.Detail.auto
             var mime = "image/png"
@@ -71,7 +71,7 @@ struct HarnessTurnInput {
             } else if attachment.kind == .image {
                 parts.append(try image(attachment.path, source: .attachment))
             } else {
-                throw CodexAgentError.localRequestFailed("This runtime accepts images and window context. Remove the file to send this turn.")
+                throw AgentError.localRequestFailed("This runtime accepts images and window context. Remove the file to send this turn.")
             }
         }
         var unavailableScenes = 0

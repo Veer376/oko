@@ -7,10 +7,10 @@ final class ResourcePermissionTests: XCTestCase {
     func testDefaultStorageSharesOkoRootWithoutExposingPrivateStores() throws {
         let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Oko", isDirectory: true)
-        let settings = CodexRuntimeSettings.standard
+        let settings = AgentRuntimeSettings.standard
         XCTAssertEqual(AppDirectories.root, root)
         XCTAssertEqual(settings.scratch, root.appendingPathComponent("Scratch", isDirectory: true))
-        XCTAssertEqual(settings.home, root.appendingPathComponent("Codex", isDirectory: true))
+        XCTAssertEqual(settings.home, root.appendingPathComponent("Harness", isDirectory: true))
         XCTAssertEqual(ChatGPTCredentialStore.directory, root.appendingPathComponent("Harness", isDirectory: true))
         XCTAssertEqual(ResourcePermissionStore.defaultStorageURL, root.appendingPathComponent("Permissions/grants.json"))
         XCTAssertEqual(VoiceModelPaths.bundled.models, root.appendingPathComponent("VoiceModels", isDirectory: true))
@@ -19,10 +19,8 @@ final class ResourcePermissionTests: XCTestCase {
 
         let policy = CommandSandboxPolicy.standard(settings: settings)
         XCTAssertEqual(policy.writableFolders, [settings.scratch])
-        let profile = settings.resourceProfile(extraReadRoots: [root], includeSnapshot: false)
-        XCTAssertEqual(profile["filesystem"][settings.scratch.path], .string("write"))
         for name in ["Codex", "Harness", "Permissions"] {
-            XCTAssertEqual(profile["filesystem"][root.appendingPathComponent(name).path], .string("deny"))
+            XCTAssertTrue(policy.deniedFolders.contains(root.appendingPathComponent(name)))
         }
     }
 
@@ -32,8 +30,7 @@ final class ResourcePermissionTests: XCTestCase {
         let store = ResourcePermissionStore(storageURL: root.appendingPathComponent("grants.json"))
         let path = ChatGPTCredentialStore.directory.standardizedFileURL.path
         XCTAssertTrue(contains(store.snapshot(conversationID: UUID()), path: path, access: "deny"))
-        let profile = CodexRuntimeSettings.standard.resourceProfile(extraReadRoots: [ChatGPTCredentialStore.directory], includeSnapshot: false)
-        XCTAssertEqual(profile["filesystem"][path], .string("deny"), "An overlapping read grant must not expose harness tokens to Codex")
+
     }
 
     private func fixture() throws -> (URL, URL, URL) {
@@ -58,13 +55,7 @@ final class ResourcePermissionTests: XCTestCase {
 
     private func request(_ path: URL, access: ResourcePermissionAccess = .read,
                          context: ResourcePermissionContext) throws -> ResourcePermissionRequest {
-        try ResourcePermissionRequest(params: .object([
-            "threadId": .string(context.threadID), "turnId": .string(context.turnID),
-            "reason": .string("Find the requested invoice"),
-            "permissions": .object(["fileSystem": .object([
-                access.rawValue: .array([.string(path.path)])
-            ])])
-        ]), context: context)
+        try ResourcePermissionRequest(resources: [.file(path, access: access)], reason: "Find the requested invoice", context: context)
     }
 
     private func awaitPending(_ store: ResourcePermissionStore, count: Int = 1) async {
@@ -76,7 +67,9 @@ final class ResourcePermissionTests: XCTestCase {
     }
 
     private func contains(_ snapshot: ResourcePermissionSnapshot, path: String, access: String) -> Bool {
-        (snapshot.profileEntries + snapshot.protectedEntries).contains { $0["path"]["path"].string == path && $0["access"].string == access }
+        if access == "deny" { return snapshot.protectedDenied.contains(path) }
+        if access == "read" && snapshot.protectedReadOnly.contains(path) { return true }
+        return snapshot.resources.contains { ($0.path == path || $0.resolvedPath == path) && $0.access.rawValue == access }
     }
 
     func testNewestPermissionCanResolveBeforeOlderRequest() async throws {
@@ -99,12 +92,11 @@ final class ResourcePermissionTests: XCTestCase {
     func testChatGrantSurvivesSnapshotsButDoesNotPersistOrReachAnotherChat() async throws {
         let (root, _, file) = try fixture(), store = store(root), ctx = context()
         let req = try request(file, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         store.resolve(req.id, decision: .thisChat)
         let response = await operation.value
-        XCTAssertEqual(response["scope"], .string("session"))
-        XCTAssertEqual(response["permissions"]["fileSystem"]["entries"].array.first?["access"], .string("read"))
+        XCTAssertNil(response.denial)
         XCTAssertTrue(contains(store.snapshot(conversationID: ctx.conversationID), path: file.path, access: "read"))
         XCTAssertFalse(contains(store.snapshot(conversationID: UUID()), path: file.path, access: "read"))
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.storageURL.path))
@@ -132,12 +124,7 @@ final class ResourcePermissionTests: XCTestCase {
         let refusal = await pending.value
         XCTAssertEqual(refusal.denial, .userDeclined)
         XCTAssertEqual(store.interactions.currentReceipt?.title, "Access declined")
-        XCTAssertEqual(refusal.nativeResponse, ResourcePermissionRequest.deniedResponse)
-        let item = try XCTUnwrap(refusal.feedbackItem(context: ctx, resources: req.resources))
-        XCTAssertEqual(item["role"].string, "developer")
-        let text = try XCTUnwrap(item["content"].array.first?["text"].string)
-        XCTAssertTrue(text.contains("The user declined invoice.txt access"))
-        XCTAssertTrue(text.contains("do not work around this refusal"))
+
 
         let expiring = self.store(root, timeout: 0.01)
         let expired = await expiring.request(try request(file, context: ctx))
@@ -170,54 +157,30 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertTrue(ResourcePermissionDenial.storageFailure.message.contains("not a user refusal"))
     }
 
-    func testOverlappingGrantScopesPreserveWriteAndProtectedCarveouts() throws {
-        let (root, folder, _) = try fixture(), ctx = context()
-        let authority = folder.appendingPathComponent("Authority"), readOnly = folder.appendingPathComponent("ReadOnly")
-        let store = ResourcePermissionStore(storageURL: root.appendingPathComponent("Permissions/grants.json"),
-            protectedPaths: [authority], protectedReadablePaths: [readOnly])
-        try store.addFile(folder, access: .write, conversationID: ctx.conversationID, decision: .always)
-        try store.addFile(folder, access: .read, conversationID: ctx.conversationID, decision: .thisChat)
-        var settings = CodexRuntimeSettings.standard
-        settings.home = root.appendingPathComponent("Codex")
-        settings.scratch = root.appendingPathComponent("Scratch")
-        let snapshot = store.snapshot(conversationID: ctx.conversationID)
-        settings.permissionSnapshot = snapshot
-        let filesystem = settings.resourceProfile()["filesystem"]
-        XCTAssertEqual(filesystem[folder.path], .string("write"))
-        XCTAssertEqual(filesystem[authority.path], .string("deny"))
-        XCTAssertEqual(filesystem[readOnly.path], .string("read"))
-        let withoutProtections = ResourcePermissionSnapshot(revision: snapshot.revision, resources: snapshot.resources)
-        XCTAssertNotEqual(snapshot.fingerprint, withoutProtections.fingerprint)
-        // Protected entries remain authoritative even for an overlapping exact path.
-        settings.permissionSnapshot = .init(revision: snapshot.revision, resources: snapshot.resources,
-            protectedReadOnly: snapshot.protectedReadOnly + [folder.path], protectedDenied: snapshot.protectedDenied)
-        XCTAssertEqual(settings.resourceProfile()["filesystem"][folder.path], .string("read"))
-    }
-
     func testReadGrantDoesNotAuthorizeWriteAndFolderGrantCoversChildren() async throws {
         let (root, folder, file) = try fixture(), store = store(root), ctx = context()
         try store.addFile(folder, access: .read, conversationID: ctx.conversationID, decision: .thisChat)
-        let read = await store.request(try request(file, context: ctx)).nativeResponse
-        XCTAssertNotEqual(read, ResourcePermissionRequest.deniedResponse)
+        let read = await store.request(try request(file, context: ctx))
+        XCTAssertNil(read.denial)
         XCTAssertTrue(store.pending.isEmpty)
         let writeRequest = try request(file, access: .write, context: ctx)
-        let operation = Task { await store.request(writeRequest).nativeResponse }
+        let operation = Task { await store.request(writeRequest) }
         await awaitPending(store)
         store.resolve(writeRequest.id, decision: .notNow)
         let write = await operation.value
-        XCTAssertEqual(write, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(write.denial)
         XCTAssertEqual(store.grants.count, 1)
     }
 
     func testCancellationAndLateDecisionCannotCreateGrant() async throws {
         let (root, _, file) = try fixture(), store = store(root), ctx = context()
         let req = try request(file, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         operation.cancel()
         let result = await operation.value
         store.resolve(req.id, decision: .always)
-        XCTAssertEqual(result, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(result.denial)
         XCTAssertTrue(store.pending.isEmpty)
         XCTAssertTrue(store.grants.isEmpty)
     }
@@ -225,38 +188,38 @@ final class ResourcePermissionTests: XCTestCase {
     func testSynchronousLeaseInvalidationPreventsConsentBeforeCleanupHop() async throws {
         let (root, _, file) = try fixture(), store = store(root), ctx = context()
         let req = try request(file, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         req.lease.invalidate()
         // The card is deliberately still projected; native cancellation already fenced it.
         XCTAssertEqual(store.pending.first?.id, req.id)
         store.resolve(req.id, decision: .always)
         let response = await operation.value
-        XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(response.denial)
         XCTAssertTrue(store.grants.isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.storageURL.path))
     }
 
     func testStaleContextAndTimeoutDenyWithoutGrant() async throws {
         let (root, _, file) = try fixture(), store = store(root, timeout: 0.01), ctx = context()
-        let expired = await store.request(try request(file, context: ctx)).nativeResponse
-        XCTAssertEqual(expired, ResourcePermissionRequest.deniedResponse)
+        let expired = await store.request(try request(file, context: ctx))
+        XCTAssertNotNil(expired.denial)
         let req = try request(file, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         store.isContextCurrent = { _ in false }
         store.resolve(req.id, decision: .thisChat)
         let result = await operation.value
-        XCTAssertEqual(result, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(result.denial)
         XCTAssertTrue(store.grants.isEmpty)
     }
 
     func testNewestOnlyDisplayedRequestCanBeApproved() async throws {
         let (root, folder, file) = try fixture(), store = store(root), ctx = context()
         let first = try request(file, context: ctx), second = try request(folder, access: .write, context: ctx)
-        let firstOperation = Task { await store.request(first).nativeResponse }
+        let firstOperation = Task { await store.request(first) }
         await awaitPending(store)
-        let secondOperation = Task { await store.request(second).nativeResponse }
+        let secondOperation = Task { await store.request(second) }
         await awaitPending(store, count: 2)
         store.resolve(first.id, decision: .always)
         XCTAssertTrue(store.grants.isEmpty)
@@ -264,7 +227,7 @@ final class ResourcePermissionTests: XCTestCase {
         _ = await secondOperation.value
         store.resolve(first.id, decision: .thisChat)
         let result = await firstOperation.value
-        XCTAssertNotEqual(result, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNil(result.denial)
         XCTAssertEqual(store.grants.count, 1)
     }
 
@@ -274,11 +237,11 @@ final class ResourcePermissionTests: XCTestCase {
         try Data("file".utf8).write(to: blocked)
         let store = ResourcePermissionStore(storageURL: blocked.appendingPathComponent("grants.json"), protectedPaths: [], protectedReadablePaths: [])
         let req = try request(file, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         store.resolve(req.id, decision: .always)
         let result = await operation.value
-        XCTAssertEqual(result, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(result.denial)
         XCTAssertTrue(store.grants.isEmpty)
         XCTAssertNotNil(store.error)
     }
@@ -294,8 +257,8 @@ final class ResourcePermissionTests: XCTestCase {
         let snapshot = store.snapshot(conversationID: ctx.conversationID)
         XCTAssertTrue(contains(snapshot, path: root.path, access: "write"))
         XCTAssertTrue(contains(snapshot, path: authority.path, access: "deny"))
-        let result = await store.request(try request(secret, context: ctx)).nativeResponse
-        XCTAssertEqual(result, ResourcePermissionRequest.deniedResponse)
+        let result = await store.request(try request(secret, context: ctx))
+        XCTAssertNotNil(result.denial)
         XCTAssertTrue(store.pending.isEmpty)
         XCTAssertThrowsError(try store.addFile(secret, access: .read, conversationID: ctx.conversationID, decision: .always))
     }
@@ -310,8 +273,8 @@ final class ResourcePermissionTests: XCTestCase {
         store.revoke(grantID: persistentID)
         XCTAssertTrue(revoked)
         XCTAssertEqual(store.grants.count, 1)
-        let result = await store.request(try request(file, context: ctx)).nativeResponse
-        XCTAssertNotEqual(result, ResourcePermissionRequest.deniedResponse)
+        let result = await store.request(try request(file, context: ctx))
+        XCTAssertNil(result.denial)
         XCTAssertTrue(self.store(root).grants.isEmpty)
     }
 
@@ -320,7 +283,7 @@ final class ResourcePermissionTests: XCTestCase {
         try store.addFile(file, access: .read, conversationID: ctx.conversationID, decision: .always)
         let grant = try XCTUnwrap(store.grants.first), revision = store.revision
         let req = try request(file, access: .write, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         // The registry rejects an insecure directory before replacing saved access.
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.storageURL.deletingLastPathComponent().path)
@@ -333,7 +296,7 @@ final class ResourcePermissionTests: XCTestCase {
         XCTAssertEqual(store.error, "Saved access could not be revoked. This grant remains active.")
         XCTAssertTrue(retirementRequested)
         XCTAssertTrue(store.pending.isEmpty)
-        XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(response.denial)
         store.resolve(req.id, decision: .always)
         XCTAssertEqual(store.grants, [grant])
         XCTAssertEqual(self.store(root).grants, [grant])
@@ -341,38 +304,16 @@ final class ResourcePermissionTests: XCTestCase {
 
     func testNetworkRequestUsesExplicitBroadNetworkResource() async throws {
         let (root, _, _) = try fixture(), store = store(root), ctx = context()
-        let req = try ResourcePermissionRequest(params: .object([
-            "threadId": .string(ctx.threadID), "turnId": .string(ctx.turnID),
-            "permissions": .object(["network": .object(["enabled": .bool(true)])])
-        ]), context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let req = try ResourcePermissionRequest(resources: [.network], context: ctx)
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         XCTAssertEqual(store.pending.first?.title, "Network access")
         XCTAssertTrue(store.pending.first?.detail.contains("local network") == true)
         store.resolve(req.id, decision: .thisChat)
         let response = await operation.value
-        XCTAssertEqual(response["permissions"]["network"]["enabled"], .bool(true))
+        XCTAssertNil(response.denial)
         XCTAssertTrue(store.snapshot(conversationID: ctx.conversationID).networkAllowed)
         XCTAssertFalse(store.snapshot(conversationID: UUID()).networkAllowed)
-    }
-
-    func testUnsupportedPatternsAndForeignTurnAreRejected() throws {
-        let ctx = context()
-        let params: JSONValue = .object([
-            "threadId": .string(ctx.threadID), "turnId": .string(ctx.turnID),
-            "permissions": .object(["fileSystem": .object(["entries": .array([
-                .object(["path": .object(["type": .string("glob_pattern"), "pattern": .string("/**")]), "access": .string("read")])
-            ])])])
-        ])
-        XCTAssertThrowsError(try ResourcePermissionRequest(params: params, context: ctx))
-        let (root, _, file) = try fixture()
-        _ = root
-        let different = ResourcePermissionContext(conversationID: ctx.conversationID, runID: ctx.runID,
-            threadID: "different", turnID: ctx.turnID, connectionID: ctx.connectionID)
-        let original = try request(file, context: ctx)
-        XCTAssertThrowsError(try ResourcePermissionRequest(params: .object([
-            "threadId": .string(original.context.threadID), "turnId": .string(ctx.turnID), "permissions": .object([:])
-        ]), context: different))
     }
 
     func testRetargetedSymlinkCannotWidenSnapshot() throws {
@@ -396,13 +337,13 @@ final class ResourcePermissionTests: XCTestCase {
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: folder)
         let store = store(root, protected: [authority])
         let req = try request(alias, context: ctx)
-        let operation = Task { await store.request(req).nativeResponse }
+        let operation = Task { await store.request(req) }
         await awaitPending(store)
         try FileManager.default.removeItem(at: alias)
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: authority)
         store.resolve(req.id, decision: .always)
         let response = await operation.value
-        XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(response.denial)
         XCTAssertTrue(store.grants.isEmpty)
         XCTAssertTrue(store.pending.isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.storageURL.path))
@@ -412,8 +353,8 @@ final class ResourcePermissionTests: XCTestCase {
         let (root, folder, _) = try fixture(), store = store(root), ctx = context()
         let missing = folder.appendingPathComponent("future.txt")
         try store.addFile(missing, access: .write, conversationID: ctx.conversationID, decision: .thisChat)
-        let response = await store.request(try request(missing, access: .write, context: ctx)).nativeResponse
-        XCTAssertNotEqual(response, ResourcePermissionRequest.deniedResponse)
+        let response = await store.request(try request(missing, access: .write, context: ctx))
+        XCTAssertNil(response.denial)
         XCTAssertTrue(contains(store.snapshot(conversationID: ctx.conversationID), path: missing.path, access: "write"))
         XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
     }
@@ -427,16 +368,16 @@ final class ResourcePermissionTests: XCTestCase {
         let first = try request(folder, context: ctx), stale = try request(alias, context: ctx)
         // The valid folder request is newest; its grant must still revalidate
         // the older covered request after its symlink changes.
-        let staleOperation = Task { await store.request(stale).nativeResponse }
+        let staleOperation = Task { await store.request(stale) }
         await awaitPending(store)
-        let firstOperation = Task { await store.request(first).nativeResponse }
+        let firstOperation = Task { await store.request(first) }
         await awaitPending(store, count: 2)
         try FileManager.default.removeItem(at: alias)
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: authority)
         store.resolve(first.id, decision: .thisChat)
         _ = await firstOperation.value
         let response = await staleOperation.value
-        XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(response.denial)
         XCTAssertTrue(store.pending.isEmpty)
         XCTAssertEqual(store.grants.map(\.resource.path), [folder.path])
     }

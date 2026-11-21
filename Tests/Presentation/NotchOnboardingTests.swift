@@ -87,7 +87,7 @@ final class NotchOnboardingTests: XCTestCase {
         let suite = UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let account = CodexAccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
+        let account = AccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
         for step in SetupStep.allCases where step != .complete {
             let checkpoint = SetupCheckpoint(step: step)
             defaults.set(try JSONEncoder().encode(checkpoint), forKey: NotchOnboarding.key)
@@ -105,9 +105,9 @@ final class NotchOnboardingTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "SetupRoutes." + UUID().uuidString)!
         defaults.set(try JSONEncoder().encode(SetupCheckpoint(step: .think)), forKey: NotchOnboarding.key)
         let setup = NotchOnboarding(defaults, readPrerequisites: { .init() })
-        let account = CodexAccountStore(read: { throw CodexAgentError.timedOut }, login: { XCTFail("No implicit browser login"); throw CancellationError() }, logout: {})
+        let account = AccountStore(read: { throw AgentError.timedOut }, login: { XCTFail("No implicit browser login"); throw CancellationError() }, logout: {})
         let worker = SetupGateWorker(), voice = SetupGateVoice()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, setup: setup, account: account)
         app.testPanelComposer.text = "Do not consume this draft"
         let draft = app.testPanelComposer.draftID, chat = agent.conversationID
@@ -116,7 +116,7 @@ final class NotchOnboardingTests: XCTestCase {
         app.toggleManualRecording(); app.toggleComposerVoiceInput()
         app.testShortcutSample(flags: 1 << 19 | 1 << 20, at: 1)
         app.testSubmitPanelDraft(); app.testAddPanelContext(); app.testAddPanelScreenshot()
-        app.newConversation(); app.resumeCodexQueue()
+        app.newConversation(); app.resumeAgentQueue()
         for _ in 0..<40 { await Task.yield() }
         XCTAssertTrue(setup.shown)
         XCTAssertFalse(app.setupReady)
@@ -136,8 +136,8 @@ final class NotchOnboardingTests: XCTestCase {
         var current = SetupPrerequisites.readyFixture
         let setup = NotchOnboarding(defaults, readPrerequisites: { current })
         let worker = SetupGateWorker(), voice = SetupGateVoice()
-        let account = CodexAccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let account = AccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, setup: setup, account: account)
         XCTAssertTrue(app.setupReady)
         app.testPanelComposer.text = "Preserve on revocation"
@@ -153,7 +153,7 @@ final class NotchOnboardingTests: XCTestCase {
     func testCompletedSetupAllowsActualSubmission() async {
         let defaults = UserDefaults(suiteName: "SetupUnlocked." + UUID().uuidString)!
         let worker = SetupGateWorker(), voice = SetupGateVoice()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, setup: .completedFixture())
         app.testPanelComposer.text = "The user explicitly sends this"
         app.testSubmitPanelDraft()
@@ -170,7 +170,7 @@ final class NotchOnboardingTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let setup = NotchOnboarding(defaults)
-        let account = CodexAccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
+        let account = AccountStore(read: { throw CancellationError() }, login: { throw CancellationError() }, logout: {})
         for active in [false, true] {
             let card = NotchSetupCard(setup: setup, account: account, primary: {}, observe: {}, switchAccount: {})
             let host = NSHostingView(rootView: card.background(Color.black).environment(\.appearsActive, active))
@@ -242,15 +242,15 @@ private final class SetupGateVoice: VoiceInteractionHandling {
     func cancel() { recordingID = nil }
 }
 @MainActor
-private final class SetupGateWorker: CodexRunning {
+private final class SetupGateWorker: AgentRunning {
     var starts = 0, preparations = 0
-    func prepare(conversation: CodexConversation) async throws -> String? { preparations += 1; return "fixture" }
+    func prepare(conversation: AgentConversation) async throws -> String? { preparations += 1; return "fixture" }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         starts += 1; return ("Fixture", "fixture")
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment],
-             skills: [CodexSkill], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment],
+             skills: [AgentSkill], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         starts += 1; return ("Fixture", "fixture")
     }

@@ -16,11 +16,11 @@ struct SidePanelActions {
     var onClearQueue: () -> Void = {}
     var onAllowScreenRecording: () -> Void = {}
     var onSelectChat: (UUID) -> Void = { _ in }
-    var onSpeak: (CodexTimelineItem) -> Void = { _ in }
+    var onSpeak: (AgentTimelineItem) -> Void = { _ in }
     var onLoadSkills: () -> Void = {}
     var onOpenSettings: () -> Void = {}
     var onSelectModel: (String) -> Bool = { _ in false }
-    var onSelectThinking: (CodexReasoningEffort) -> Bool = { _ in false }
+    var onSelectThinking: (AgentReasoningEffort) -> Bool = { _ in false }
     var onRefreshModels: () -> Void = {}
     var onPermissionDecision: (UUID, ResourcePermissionDecision) -> Void = { _, _ in }
     var onRevokePermission: (UUID) -> Void = { _ in }
@@ -34,11 +34,11 @@ struct SidePanelActions {
 
 @MainActor
 final class SidePanelPresentation: ObservableObject {
-    @Published private(set) var timeline = CodexTimelineSnapshot()
-    @Published private(set) var agent = CodexAgentDisplay()
+    @Published private(set) var timeline = AgentTimelineSnapshot()
+    @Published private(set) var agent = AgentDisplay()
     @Published private(set) var playingMessageID: String?
     @Published private(set) var speechWarning: String?
-    @Published private(set) var availableSkills: [CodexSkill] = []
+    @Published private(set) var availableSkills: [AgentSkill] = []
     @Published private(set) var skillsError: String?
     @Published private(set) var modelChoices: [SidePanelModelChoice] = []
     @Published private(set) var thinkingChoices: [SidePanelThinkingChoice] = []
@@ -51,7 +51,7 @@ final class SidePanelPresentation: ObservableObject {
     @Published private(set) var contentFocus: ConversationContentFocus = .none
     @Published private(set) var voice = VoiceDisplay()
     @Published private(set) var voiceScene: SceneEvidence?
-    @Published private(set) var voiceContext: CodexAttachment?
+    @Published private(set) var voiceContext: AgentAttachment?
     @Published var interactions: InteractionRequestStore?
     @Published private(set) var pendingPermissions: [PendingResourcePermission] = []
     @Published private(set) var permissionGrants: [ResourcePermissionGrant] = []
@@ -67,10 +67,10 @@ final class SidePanelPresentation: ObservableObject {
     @Published var preview: SidePanelPreview?
     private var parsed: [String: (source: String, value: MarkdownContent)] = [:]
     private(set) var deliveryStatuses: [String: IslandMessageStatus] = [:]
-    private var deliveries: [String: CodexTimelineItem.Delivery] = [:]
+    private var deliveries: [String: AgentTimelineItem.Delivery] = [:]
     private var deliveryConversation: UUID?
 
-    func updateDelivery(_ snapshot: CodexTimelineSnapshot, now: Date = .now) {
+    func updateDelivery(_ snapshot: AgentTimelineSnapshot, now: Date = .now) {
         let switched = deliveryConversation != snapshot.conversationID
         if switched { deliveries.removeAll(); deliveryStatuses.removeAll(); deliveryConversation = snapshot.conversationID }
         let current = Dictionary(uniqueKeysWithValues: snapshot.items.compactMap { item in item.delivery.map { (item.id, $0) } })
@@ -82,7 +82,7 @@ final class SidePanelPresentation: ObservableObject {
         deliveries = current
     }
 
-    func update(timeline: CodexTimelineSnapshot, agent: CodexAgentDisplay) {
+    func update(timeline: AgentTimelineSnapshot, agent: AgentDisplay) {
         if self.timeline.conversationID != timeline.conversationID { preview = nil }
         updateDelivery(timeline)
         // Cache all unchanged rows, including terminal messages. Updating a
@@ -98,7 +98,7 @@ final class SidePanelPresentation: ObservableObject {
         if permissionGrants != grants { permissionGrants = grants }
         if permissionError != error { permissionError = error }
     }
-    func updateVoiceContext(_ attachment: CodexAttachment?) { if voiceContext != attachment { voiceContext = attachment } }
+    func updateVoiceContext(_ attachment: AgentAttachment?) { if voiceContext != attachment { voiceContext = attachment } }
     func updateVoiceScene(_ evidence: SceneEvidence?) { if voiceScene != evidence { voiceScene = evidence } }
     func updateVoice(_ display: VoiceDisplay) {
         // Provider dismissal does not dismiss the interaction's visible result.
@@ -118,8 +118,8 @@ final class SidePanelPresentation: ObservableObject {
         return hasVoiceInput(in: composer) ? voice.transcript : composer.text
     }
     func updatePlaying(messageID: String?, warning: String? = nil) { playingMessageID = messageID; speechWarning = warning }
-    func updateSkills(_ skills: [CodexSkill], error: String?) { availableSkills = skills; skillsError = error }
-    func markdown(for item: CodexTimelineItem) -> MarkdownContent {
+    func updateSkills(_ skills: [AgentSkill], error: String?) { availableSkills = skills; skillsError = error }
+    func markdown(for item: AgentTimelineItem) -> MarkdownContent {
         let text = item.displayText ?? item.text
         if let cached = parsed[item.id], cached.source == text { return cached.value }
         let content = MathRendering.content(text)
@@ -206,9 +206,9 @@ final class SidePanelController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
         presentation.preview = preview
     }
-    func update(timeline: CodexTimelineSnapshot, agent: CodexAgentDisplay) { presentation.update(timeline: timeline, agent: agent) }
+    func update(timeline: AgentTimelineSnapshot, agent: AgentDisplay) { presentation.update(timeline: timeline, agent: agent) }
     func updatePlaying(messageID: String?, warning: String? = nil) { presentation.updatePlaying(messageID: messageID, warning: warning) }
-    func updateSkills(_ skills: [CodexSkill], error: String? = nil) { presentation.updateSkills(skills, error: error) }
+    func updateSkills(_ skills: [AgentSkill], error: String? = nil) { presentation.updateSkills(skills, error: error) }
     func nativeWindow() -> NSPanel? { window }
     func windowShouldClose(_ sender: NSWindow) -> Bool { actions.onClose(); return false }
     func windowDidMove(_ notification: Notification) { saveFrame() }

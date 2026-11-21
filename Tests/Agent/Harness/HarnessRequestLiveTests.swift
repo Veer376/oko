@@ -16,11 +16,11 @@ final class HarnessRequestLiveTests: XCTestCase {
         do {
             let model = try await authorization.modelSelection()
             let client = ModelClient(authorizer: authorization, socket: ModelSocket(connector: probe.connector))
-            var settings = CodexRuntimeSettings.standard; settings.scratch = output.appendingPathComponent("Scratch")
+            var settings = AgentRuntimeSettings.standard; settings.scratch = output.appendingPathComponent("Scratch")
             let runtime = OkoAgentRuntime(client: client, model: model.slug, effort: model.effort ?? "low",
                 commands: .init(settings: settings), diagnostics: store, configuration: { _, _ in model })
             do {
-                let conversation = CodexConversation(runtimeHome: settings.home.path, workspace: settings.scratch.path)
+                let conversation = AgentConversation(runtimeHome: settings.home.path, workspace: settings.scratch.path)
                 _ = try await runtime.prepare(conversation: conversation)
                 for _ in 0..<200 where probe.opens == 0 { try await Task.sleep(for: .milliseconds(50)) }
                 XCTAssertEqual(probe.opens, 1, "The route must accept a connection-only handshake")
@@ -63,9 +63,9 @@ final class HarnessRequestLiveTests: XCTestCase {
         do {
             let model = try await authorization.modelSelection()
             let store = DiagnosticStore(directory: output.appendingPathComponent("ImageDiagnostics"))
-            var settings = CodexRuntimeSettings.standard; settings.scratch = work
-            let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
-                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }))
+            var settings = AgentRuntimeSettings.standard; settings.scratch = work
+            let runtime = OkoAgentRuntime.makeDefault(settings: settings,
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model })
             var rows: [JSONValue] = []
             do {
                 for kind in ["editor", "spreadsheet"] {
@@ -122,10 +122,10 @@ final class HarnessRequestLiveTests: XCTestCase {
         var rows: [JSONValue] = []
         do {
             let model = try await authorization.modelSelection()
-            var settings = CodexRuntimeSettings.standard; settings.scratch = work
+            var settings = AgentRuntimeSettings.standard; settings.scratch = work
             let store = DiagnosticStore(directory: output.appendingPathComponent("HostActionDiagnostics"))
-            let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
-                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }))
+            let runtime = OkoAgentRuntime.makeDefault(settings: settings,
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model })
             do {
                 var actual: [AgentBlock] = []
                 runtime.observeContent {
@@ -142,7 +142,7 @@ final class HarnessRequestLiveTests: XCTestCase {
                             text: .init(status: "available", text: "Old draft", startUTF16: 0),
                             selection: .init(status: "caret", startUTF16: 9, lengthUTF16: 0))
                     }
-                    let context = CodexAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: packet)
+                    let context = AgentAttachment(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: packet)
                     let answer = try await runtime.run(prompt: check.prompt, threadID: nil, scene: nil,
                         attachments: [context], workspace: work, onDelta: { _ in }, onWorking: {})
                     let passed = actual == check.blocks && (!check.blocks.isEmpty || answer.text.contains("works"))
@@ -172,9 +172,9 @@ final class HarnessRequestLiveTests: XCTestCase {
             let model = try await authorization.modelSelection()
             let store = DiagnosticStore(directory: output.appendingPathComponent("Diagnostics"))
             let workspace = output.appendingPathComponent("Scratch")
-            var settings = CodexRuntimeSettings.standard; settings.scratch = workspace
-            let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
-                authorizer: authorization, diagnostics: store, configuration: { _, _ in model }))
+            var settings = AgentRuntimeSettings.standard; settings.scratch = workspace
+            let runtime = OkoAgentRuntime.makeDefault(settings: settings,
+                authorizer: authorization, diagnostics: store, configuration: { _, _ in model })
             do {
                 _ = try await runtime.prepare(conversation: .init(runtimeHome: settings.home.path, workspace: workspace.path))
                 let answer = try await runtime.run(prompt: "Reply with exactly OK. Do not use tools.", threadID: nil,

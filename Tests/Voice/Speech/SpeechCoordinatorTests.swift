@@ -12,7 +12,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             #"{"type":"response.output_item.added","item":{"type":"message","role":"assistant","phase":"final_answer","id":"a"}}"#,
             #"{"type":"response.output_text.delta","item_id":"a","delta":"The answer is beginning.\n\n```oko insert_here\nnever insert or speak this\n```\n"}"#)
         let runtime = try HarnessTestModel.runtime([.init(body: first, keepOpen: true), .init(body: HarnessTestModel.recording("text"))])
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, harness: runtime, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, harness: runtime, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent,
                                  speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
@@ -59,7 +59,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testLiveCommentaryIsVoiceOnlyAndFinalRemainsSeparate() async throws {
         for voiceOrigin in [false, true] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-            let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+            let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
             let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
             app.attachWindowContext = false
             if voiceOrigin {
@@ -162,7 +162,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         for toggle in [true, false] {
             for running in [false, true] {
                 let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-                let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+                let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
                 let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
                 app.attachWindowContext = false
                 if running { agent.submit("Original"); await wait { worker.started } }
@@ -204,7 +204,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testSynchronousCaptureFailureCannotLatchOnRelease() async {
         let setup = setupSpeech(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         voice.onPress = { app.testVoiceDisplay(.init(phase: .failed)) }
@@ -219,7 +219,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testResetCancelsLatchedCaptureAndRejectsItsLateTranscript() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -238,7 +238,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testToggleTranscriptSteersOnlyAfterSecondPressAndCannotRestartOnRelease() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
@@ -272,7 +272,7 @@ final class SpeechCoordinatorTests: XCTestCase {
         let stop = CGEventFlags.maskControl.rawValue | ModifierHotkeyLatch.option
         for mode in ["audio", "hold", "toggle", "finalizing", "handoff", "manual"] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-            let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+            let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
             let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
             app.attachWindowContext = false
             agent.submit("Original"); await wait { worker.started }
@@ -321,7 +321,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testInvalidChordCancelsCaptureAndControlOptionThenStopsAgent() async {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
@@ -342,7 +342,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testFailedCaptureCannotBecomeLatchedOnLaterReleaseAndCanRecover() async {
         let setup = setupSpeech(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { ShortcutStopWorker() }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -365,7 +365,7 @@ final class SpeechCoordinatorTests: XCTestCase {
             let defaults = UserDefaults(suiteName: suite)!
             defer { defaults.removePersistentDomain(forName: suite) }
             var lateText = [String]()
-            let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker },
+            let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker },
                 onRawDelta: { lateText.append($0) }, publish: { _ in })
             if running {
                 agent.submit("Fixture")
@@ -410,7 +410,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testShortcutHoldSteersAndWaitsForExactEchoBeforeNarratingNewItems() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         let pair = ModifierHotkeyLatch.command | ModifierHotkeyLatch.option
@@ -462,7 +462,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testSilentAndCancelledHoldsLeaveAgentRunningAndSendNothing() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
@@ -486,7 +486,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testVoiceReleasedAfterOriginalTurnEndsStartsNewTurnInSameConversation() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
@@ -504,7 +504,7 @@ final class SpeechCoordinatorTests: XCTestCase {
     func testMissingEchoAndEchoAfterTerminalCannotSpeakOldFinal() async throws {
         for stop in [false, true] {
             let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-            let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+            let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
             let app = AppCoordinator(voiceHandler: voice, display: .init(), agent: agent, speech: setup.speech, setup: .completedFixture())
             app.attachWindowContext = false
             agent.submit("Original"); await wait { worker.started }
@@ -525,7 +525,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testTapDuringTranscriptHandoffMutesSpeechWithoutDiscardingInput() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         app.keyDown()
@@ -545,7 +545,7 @@ final class SpeechCoordinatorTests: XCTestCase {
 
     func testSteeredNarrationKeepsProgressAndFinalItemsInOrder() async throws {
         let setup = setupSpeech(), worker = ShortcutStopWorker(), voice = ShortcutStopVoice()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, publish: { _ in })
         let app = AppCoordinator(voiceHandler: voice, display: .init(phase: .listening), agent: agent, speech: setup.speech, setup: .completedFixture())
         app.attachWindowContext = false
         agent.submit("Original"); await wait { worker.started }
@@ -940,25 +940,25 @@ private final class ShortcutStopVoice: VoiceInteractionHandling {
 }
 
 @MainActor
-private final class ShortcutStopWorker: CodexRunning {
+private final class ShortcutStopWorker: AgentRunning {
     var started = false, stops = 0, runs = 0
     var directions = [String]()
     private var directionID: UUID?
-    private var content: (@MainActor (CodexClientEvent) -> Void)?
+    private var content: (@MainActor (AgentClientEvent) -> Void)?
     private var delta: (@MainActor (String) -> Void)?
     private var waiter: CheckedContinuation<(text: String, threadID: String), Error>?
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) { content = handler }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         started = true; runs += 1; delta = onDelta
         content?(.inputSent); content?(.turnStarted("shortcut-turn")); onWorking()
         return try await withCheckedThrowingContinuation { waiter = $0 }
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
     func emitLate() { delta?("Obsolete answer") }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
         directions.append(prompt); directionID = inputID; onDispatched()
     }
     func echoDirection() {
@@ -975,7 +975,7 @@ private final class ShortcutStopWorker: CodexRunning {
     func stop() {
         stops += 1
         let pending = waiter; waiter = nil
-        pending?.resume(throwing: CodexAgentError.interrupted)
+        pending?.resume(throwing: AgentError.interrupted)
     }
 }
 

@@ -5,16 +5,16 @@ import XCTest
 final class HostActionLedgerTests: XCTestCase {
     func testOutcomesLandOnTheirMessageInBlockOrderAndALaterOutcomeReplacesTheEarlierOne() {
         let ledger = HostActionLedger()
-        var records: [(row: String, outcome: HostActionOutcome, announce: CodexSubmissionIdentity?)] = []
+        var records: [(row: String, outcome: HostActionOutcome, announce: AgentSubmissionIdentity?)] = []
         ledger.onRecord = { records.append(($0, $1, $2)) }
-        let submission = CodexSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+        let submission = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         let inserted = HostActionOutcome(kind: .insertHere, state: .done, message: "Inserted in Notes")
         ledger.record(.couldNotInsert, row: "turn:answer", position: 2, announce: nil)
         ledger.record(inserted, row: "turn:answer", position: 0, announce: submission)
         ledger.record(.notInserted, row: "turn:answer", position: 2, announce: nil)
 
-        let answer = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
-        let other = CodexTimelineItem(id: "turn:other", turnID: "turn", itemID: "other", kind: .assistant)
+        let answer = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
+        let other = AgentTimelineItem(id: "turn:other", turnID: "turn", itemID: "other", kind: .assistant)
         let shown = ledger.annotated(.init(items: [answer, other])).items
         XCTAssertEqual(shown[0].actions, [inserted, .notInserted])
         XCTAssertTrue(shown[1].actions.isEmpty)
@@ -24,7 +24,7 @@ final class HostActionLedgerTests: XCTestCase {
 
     func testOnlyAnswersCarryOutcomesAndAnEmptyLedgerChangesNothing() {
         let ledger = HostActionLedger()
-        var user = CodexTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .user)
+        var user = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .user)
         user.actions = [.couldNotInsert]
         XCTAssertEqual(ledger.annotated(.init(items: [user])).items, [user])
 

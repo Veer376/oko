@@ -18,7 +18,7 @@ struct HarnessTurnOutput {
     private var answers: [String: String] = [:]
     private(set) var hasAnswerBlock = false
     private(set) var raw: [JSONValue] = []
-    private(set) var rows: [CodexTimelineItem] = []
+    private(set) var rows: [AgentTimelineItem] = []
     private(set) var calls: [HarnessFunctionCall] = []
     private var searches: [String: ModelWebSearch] = [:]
     private var completedSearches: Set<String> = []
@@ -37,13 +37,13 @@ struct HarnessTurnOutput {
         guard open.isEmpty else { throw ModelError.streamEndedEarly }
         let answer = order.compactMap { answers[$0] }.joined(separator: "\n\n")
         guard hasAnswerBlock || !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw CodexAgentError.localRequestFailed("The model finished without an answer.")
+            throw AgentError.localRequestFailed("The model finished without an answer.")
         }
         return answer
     }
 
-    mutating func receive(_ event: ModelEvent) throws -> [CodexClientEvent] {
-        var events: [CodexClientEvent] = []
+    mutating func receive(_ event: ModelEvent) throws -> [AgentClientEvent] {
+        var events: [AgentClientEvent] = []
         switch event {
         case .started, .finished, .retrying: break
         case .webSearchProgress(let search):
@@ -121,7 +121,7 @@ struct HarnessTurnOutput {
                 searches[search.id] = search
                 finish(search.timelineItem, events: &events)
             case .other:
-                throw CodexAgentError.localRequestFailed("The model requested an unsupported output item.")
+                throw AgentError.localRequestFailed("The model requested an unsupported output item.")
             }
             raw.append(item.raw)
         }
@@ -129,12 +129,12 @@ struct HarnessTurnOutput {
     }
 
     private func blockEvent(_ block: AgentBlock, id: String, phase: ModelMessagePhase,
-                            position: Int, stage: AgentBlockEvent.Stage) -> CodexClientEvent {
+                            position: Int, stage: AgentBlockEvent.Stage) -> AgentClientEvent {
         .block(.init(turnID: turnID, itemID: id, position: position, stage: stage,
                      source: phase == .commentary ? .commentary : .answer, block: block))
     }
 
-    private mutating func begin(_ id: String, phase: ModelMessagePhase, events: inout [CodexClientEvent]) throws {
+    private mutating func begin(_ id: String, phase: ModelMessagePhase, events: inout [AgentClientEvent]) throws {
         guard !closed.contains(id) else { throw ModelError.malformedEvent }
         if let message = open[id] {
             guard message.phase == phase else { throw ModelError.malformedEvent }
@@ -152,8 +152,8 @@ struct HarnessTurnOutput {
         return .object(item)
     }
 
-    private mutating func finish(_ item: JSONValue, events: inout [CodexClientEvent]) {
-        if let row = CodexTimelineProjection.item(item, turnID: turnID) { rows.append(row) }
+    private mutating func finish(_ item: JSONValue, events: inout [AgentClientEvent]) {
+        if let row = AgentTimelineProjection.item(item, turnID: turnID) { rows.append(row) }
         events.append(.item(turnID: turnID, value: item, completed: true))
     }
 }

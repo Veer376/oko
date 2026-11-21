@@ -1,29 +1,29 @@
 import Foundation
 
-enum CodexSubmissionOrigin: Equatable, Sendable {
+enum AgentSubmissionOrigin: Equatable, Sendable {
     case composer
     case voice(UUID)
 }
 
-struct CodexSubmissionIdentity: Equatable, Sendable {
+struct AgentSubmissionIdentity: Equatable, Sendable {
     var id: UUID
-    var origin: CodexSubmissionOrigin
+    var origin: AgentSubmissionOrigin
 }
 
-enum CodexExecutionEvent {
-    case started(CodexSubmissionIdentity, DiagnosticContext?)
-    case steeringAccepted(CodexSubmissionIdentity)
+enum AgentExecutionEvent {
+    case started(AgentSubmissionIdentity, DiagnosticContext?)
+    case steeringAccepted(AgentSubmissionIdentity)
     /// Exact user-item echo: subsequent narration excludes every preceding item.
-    case steered(input: CodexSubmissionIdentity, turn: CodexSubmissionIdentity, context: DiagnosticContext?)
-    case delta(CodexSubmissionIdentity, String)
-    case message(CodexSubmissionIdentity, CodexNarrationMessage)
+    case steered(input: AgentSubmissionIdentity, turn: AgentSubmissionIdentity, context: DiagnosticContext?)
+    case delta(AgentSubmissionIdentity, String)
+    case message(AgentSubmissionIdentity, AgentNarrationMessage)
     /// A block in a live answer of the running turn. Nothing else is allowed to act.
-    case block(CodexSubmissionIdentity, AgentBlockEvent)
-    case completed(CodexSubmissionIdentity, String)
-    case failed(CodexSubmissionIdentity)
+    case block(AgentSubmissionIdentity, AgentBlockEvent)
+    case completed(AgentSubmissionIdentity, String)
+    case failed(AgentSubmissionIdentity)
 }
 
-struct CodexSkill: Codable, Equatable, Sendable, Identifiable {
+struct AgentSkill: Codable, Equatable, Sendable, Identifiable {
     var name: String
     var path: String
     var description: String = ""
@@ -33,14 +33,14 @@ struct CodexSkill: Codable, Equatable, Sendable, Identifiable {
     var input: JSONValue { .object(["type": .string("skill"), "name": .string(name), "path": .string(path)]) }
 }
 
-struct CodexFileChange: Equatable, Sendable, Identifiable {
+struct AgentFileChange: Equatable, Sendable, Identifiable {
     var path: String
     var kind: String
     var diff: String
     var id: String { path }
 }
 
-struct CodexToolDetails: Equatable, Sendable {
+struct AgentToolDetails: Equatable, Sendable {
     var family: String
     var presentation: AgentToolPresentation? = nil
     var arguments: JSONValue = .null
@@ -48,10 +48,10 @@ struct CodexToolDetails: Equatable, Sendable {
     var cwd: String?
     var exitCode: Int?
     var durationMS: Int?
-    var files: [CodexFileChange] = []
+    var files: [AgentFileChange] = []
 }
 
-struct CodexTurnInfo: Equatable, Sendable, Identifiable {
+struct AgentTurnInfo: Equatable, Sendable, Identifiable {
     var id: String
     var status: String = "inProgress"
     var startedAt: Date?
@@ -59,7 +59,7 @@ struct CodexTurnInfo: Equatable, Sendable, Identifiable {
     var durationMS: Int?
 }
 
-struct CodexChatSummary: Equatable, Sendable, Identifiable {
+struct AgentChatSummary: Equatable, Sendable, Identifiable {
     var id: UUID
     var workspace: String
     var preview: String
@@ -67,7 +67,7 @@ struct CodexChatSummary: Equatable, Sendable, Identifiable {
 }
 
 /// Staged, immutable input. A context bundle can also include a captured image.
-struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
+struct AgentAttachment: Codable, Equatable, Sendable, Identifiable {
     enum Kind: String, Codable, Sendable { case image, file }
     let id: UUID
     let name: String
@@ -100,7 +100,7 @@ struct CodexAttachment: Codable, Equatable, Sendable, Identifiable {
     }
 }
 
-extension CodexAttachment {
+extension AgentAttachment {
     private enum CodingKeys: String, CodingKey { case id, name, path, kind, createdAt, context }
     init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -116,15 +116,15 @@ extension CodexAttachment {
 }
 
 /// The coordinator owns these values; native views only project them.
-struct CodexTimelineItem: Equatable, Sendable, Identifiable {
+struct AgentTimelineItem: Equatable, Sendable, Identifiable {
     enum Kind: String, Sendable { case user, assistant, commentary, tool, notice }
     enum Delivery: String, Sendable {
         case sending = "Sending", delivered = "Delivered", ingested = "Ingested"
         var help: String {
             switch self {
-            case .sending: "Waiting for Codex to acknowledge this follow-up."
-            case .delivered: "Codex accepted this follow-up; waiting for its user-message echo."
-            case .ingested: "Codex recorded this exact follow-up in the active turn."
+            case .sending: "Waiting for \(AppBrand.displayName) to acknowledge this follow-up."
+            case .delivered: "\(AppBrand.displayName) accepted this follow-up; waiting for its user-message echo."
+            case .ingested: "\(AppBrand.displayName) recorded this exact follow-up in the active turn."
             }
         }
     }
@@ -138,29 +138,29 @@ struct CodexTimelineItem: Equatable, Sendable, Identifiable {
     var displayText: String? = nil
     var status: String = "completed"
     var delivery: Delivery?
-    var attachments: [CodexAttachment] = []
+    var attachments: [AgentAttachment] = []
     var scene: SceneEvidence?
     var additionalScenes: [SceneEvidence] = []
     var scenes: [SceneEvidence] { [scene].compactMap { $0 } + additionalScenes }
-    var origin: CodexSubmissionOrigin = .composer
+    var origin: AgentSubmissionOrigin = .composer
     var workspace: String?
-    var skills: [CodexSkill] = []
-    var tool: CodexToolDetails?
-    var turn: CodexTurnInfo?
+    var skills: [AgentSkill] = []
+    var tool: AgentToolDetails?
+    var turn: AgentTurnInfo?
     /// Blocks the agent addressed to the host in this message. Data only: a row never acts.
     var blocks: [AgentBlock] = []
-    /// What the host did with this message's blocks, in block order. Set by the app, never by Codex.
+    /// What the host did with this message's blocks, in block order. Set by the app, never by the model.
     var actions: [HostActionOutcome] = []
 }
 
-struct CodexTimelineSnapshot: Equatable, Sendable {
-    var items: [CodexTimelineItem] = []
+struct AgentTimelineSnapshot: Equatable, Sendable {
+    var items: [AgentTimelineItem] = []
     var isLoading = false
     var error: String?
     var threadID: String?
     var conversationID: UUID?
-    var workspace: String = CodexRuntimeSettings.standard.scratch.path
-    var chats: [CodexChatSummary] = []
+    var workspace: String = AgentRuntimeSettings.standard.scratch.path
+    var chats: [AgentChatSummary] = []
     var canNavigate = true
-    var turns: [CodexTurnInfo] = []
+    var turns: [AgentTurnInfo] = []
 }

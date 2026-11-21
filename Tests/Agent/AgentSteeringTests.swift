@@ -3,7 +3,7 @@ import XCTest
 @testable import Oko
 
 @MainActor
-final class CodexSteeringTests: XCTestCase {
+final class AgentSteeringTests: XCTestCase {
     func testDeliveryAcknowledgementAndExactEchoAreDistinctAndMonotonic() async throws {
         for echoBeforeAck in [false, true] {
             let worker = SteeringWorker(); worker.holdDirection = true; worker.echo = echoBeforeAck
@@ -11,7 +11,7 @@ final class CodexSteeringTests: XCTestCase {
             agent.submit("A"); await wait { worker.started == 1 }
             let b = try XCTUnwrap(agent.submit("B"))
             await wait { worker.directions == ["B"] }
-            func delivery() -> CodexTimelineItem.Delivery? { agent.timeline.items.first { $0.id == b.uuidString }?.delivery }
+            func delivery() -> AgentTimelineItem.Delivery? { agent.timeline.items.first { $0.id == b.uuidString }?.delivery }
             XCTAssertEqual(delivery(), echoBeforeAck ? .ingested : .sending)
             worker.releaseDirection()
             await wait { agent.steeringPendingCount == 0 }
@@ -40,8 +40,8 @@ final class CodexSteeringTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(rows.firstIndex { $0.itemID == "new" }), try XCTUnwrap(rows.firstIndex { $0.id == b.uuidString }))
         worker.complete(); await wait { agent.display.phase == .completed }; await agent.shutdown()
     }
-    private func session(_ worker: SteeringWorker) -> CodexAgentCoordinator {
-        CodexAgentCoordinator(defaults: UserDefaults(suiteName: "Steering." + UUID().uuidString)!, makeWorker: { worker }) { _ in }
+    private func session(_ worker: SteeringWorker) -> AgentCoordinator {
+        AgentCoordinator(defaults: UserDefaults(suiteName: "Steering." + UUID().uuidString)!, makeWorker: { worker }) { _ in }
     }
     private func wait(_ condition: @escaping @MainActor () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
         for _ in 0..<200 { if condition() { return }; try? await Task.sleep(for: .milliseconds(10)) }
@@ -132,7 +132,7 @@ final class CodexSteeringTests: XCTestCase {
     func testCancelledOldDirectionCannotConsumeNewTurnInputs() async throws {
         let first = SteeringWorker(), second = SteeringWorker(); first.holdDirection = true
         var workers = [first, second]
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { workers.removeFirst() }) { _ in }
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { workers.removeFirst() }) { _ in }
         agent.submit("A"); await wait { first.started == 1 }
         let b = try XCTUnwrap(agent.submit("B")); await wait { first.directions == ["B"] }
         agent.resetRuntime(); agent.newConversation(); agent.submit("C"); await wait { second.started == 1 }
@@ -145,7 +145,7 @@ final class CodexSteeringTests: XCTestCase {
     }
     func testSteeringKeepsExecutionIdentityAndLatestVoiceOriginSeparate() async throws {
         let worker = SteeringWorker(); worker.echo = true
-        let agent = session(worker); var events: [(CodexSubmissionIdentity, CodexSubmissionIdentity)] = []
+        let agent = session(worker); var events: [(AgentSubmissionIdentity, AgentSubmissionIdentity)] = []
         agent.observeExecution { if case .steered(let input, let turn, _) = $0 { events.append((input, turn)) } }
         let a = try XCTUnwrap(agent.submit("A")); await wait { worker.started == 1 }
         worker.delta?("Already spoken"); await wait { agent.display.answer == "Already spoken" }
@@ -166,7 +166,7 @@ final class CodexSteeringTests: XCTestCase {
     func testSteeringDoesNotCreateAnotherTurnClock() async {
         var now: TimeInterval = 10
         let worker = SteeringWorker()
-        let agent = CodexAgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, monotonicNow: { now }) { _ in }
+        let agent = AgentCoordinator(defaults: UserDefaults(suiteName: UUID().uuidString)!, makeWorker: { worker }, monotonicNow: { now }) { _ in }
         agent.submit("A"); await wait { worker.started == 1 }
         now = 20; agent.submit("B"); await wait { worker.directions == ["B"] }
         now = 25; worker.emit(.turnEnded(id: "turn-1", status: "completed")); worker.complete()
@@ -177,25 +177,25 @@ final class CodexSteeringTests: XCTestCase {
 }
 
 @MainActor
-private final class SteeringWorker: CodexRunning {
+private final class SteeringWorker: AgentRunning {
     var policies: [ComputerControlPolicy] = []
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { policies.append(policy) }
     var started = 0, acknowledge = true, holdDirection = false, echo = false, stopped = false
-    var rejection: CodexAgentError?
+    var rejection: AgentError?
     var directions: [String] = [], targets: [String] = []
     var delta: (@MainActor (String) -> Void)?
-    private var content: (@MainActor (CodexClientEvent) -> Void)?
+    private var content: (@MainActor (AgentClientEvent) -> Void)?
     private var answer: CheckedContinuation<(text: String, threadID: String), Error>?
     private var direction: CheckedContinuation<Void, Never>?
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
-    func emit(_ event: CodexClientEvent) { content?(event) }
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) { content = handler }
+    func emit(_ event: AgentClientEvent) { content?(event) }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         started += 1; delta = onDelta; content?(.inputSent)
         if acknowledge { content?(.turnStarted("turn-\(started)")) }; onWorking()
         return try await withCheckedThrowingContinuation { answer = $0 }
     }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
         directions.append(prompt); targets.append(expectedTurnID); onDispatched()
         if echo { content?(.item(turnID: expectedTurnID, value: .object(["id": .string("server-" + inputID.uuidString), "clientId": .string(inputID.uuidString), "type": .string("userMessage"), "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])]), completed: true)) }
         if holdDirection { await withCheckedContinuation { direction = $0 } }
@@ -203,5 +203,5 @@ private final class SteeringWorker: CodexRunning {
     }
     func releaseDirection() { direction?.resume(); direction = nil }
     func complete() { answer?.resume(returning: ("Final", "thread")); answer = nil }
-    func stop() { stopped = true; answer?.resume(throwing: CodexAgentError.interrupted); answer = nil }
+    func stop() { stopped = true; answer?.resume(throwing: AgentError.interrupted); answer = nil }
 }

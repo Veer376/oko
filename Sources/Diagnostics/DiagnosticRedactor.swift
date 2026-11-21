@@ -72,7 +72,7 @@ final class DiagnosticStderrReader: @unchecked Sendable {
 }
 
 enum DiagnosticContentKind: String, Codable, Sendable {
-    case prompt, transcript, agentDelta, agentFinal, agentStep, webSearchQuery, rpcError, stderr, toolCall, toolResult, codexNotice
+    case prompt, transcript, agentDelta, agentFinal, agentStep, webSearchQuery, rpcError, stderr, toolCall, toolResult, agentNotice
 }
 struct DiagnosticStderrPermit: Equatable, Sendable {
     let captureID: UUID

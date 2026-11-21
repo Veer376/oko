@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class ResourcePermissionCoordinatorTests: XCTestCase {
-    private func fixture(workers: [PermissionCoordinatorWorker]) throws -> (CodexAgentCoordinator, ResourcePermissionStore, URL) {
+    private func fixture(workers: [PermissionCoordinatorWorker]) throws -> (AgentCoordinator, ResourcePermissionStore, URL) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("permission-coordinator-" + UUID().uuidString)
         let resource = root.appendingPathComponent("Files/invoice.txt")
         try FileManager.default.createDirectory(at: resource.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -14,20 +14,17 @@ final class ResourcePermissionCoordinatorTests: XCTestCase {
             protectedPaths: [], protectedReadablePaths: [])
         var remaining = workers
         let defaults = UserDefaults(suiteName: "PermissionCoordinator." + UUID().uuidString)!
-        let coordinator = CodexAgentCoordinator(defaults: defaults, makeWorker: { remaining.removeFirst() }, permissionStore: store) { _ in }
+        let coordinator = AgentCoordinator(defaults: defaults, makeWorker: { remaining.removeFirst() }, permissionStore: store) { _ in }
         store.isContextCurrent = { [weak coordinator] in coordinator?.isCurrentPermissionContext($0) == true }
         store.onChange = { [weak coordinator] in coordinator?.permissionStateDidChange() }
         store.onRevocation = { [weak coordinator] in coordinator?.revokeExecutionAccess() }
         return (coordinator, store, resource)
     }
 
-    private func permission(_ resource: URL, coordinator: CodexAgentCoordinator) throws -> ResourcePermissionRequest {
+    private func permission(_ resource: URL, coordinator: AgentCoordinator) throws -> ResourcePermissionRequest {
         let context = ResourcePermissionContext(conversationID: coordinator.conversationID, runID: UUID(),
             threadID: "permission-thread", turnID: "permission-turn", connectionID: UUID())
-        return try ResourcePermissionRequest(params: .object([
-            "threadId": .string(context.threadID), "turnId": .string(context.turnID),
-            "permissions": .object(["fileSystem": .object(["read": .array([.string(resource.path)])])])
-        ]), context: context)
+        return try ResourcePermissionRequest(resources: [.file(resource, access: .read)], context: context)
     }
 
     private func wait(_ condition: @escaping @MainActor () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
@@ -44,14 +41,14 @@ final class ResourcePermissionCoordinatorTests: XCTestCase {
         coordinator.submit("Find invoice")
         await wait { worker.prompts.count == 1 }
         let request = try permission(resource, coordinator: coordinator)
-        let result = Task { await store.request(request).nativeResponse }
+        let result = Task { await store.request(request) }
         await wait { coordinator.display.phase == .awaitingInput }
         worker.delta?("Checking remaining files")
         await wait { coordinator.display.answer == "Checking remaining files" }
         XCTAssertTrue(coordinator.display.phase.isRunning)
         store.resolve(request.id, decision: .notNow)
         let response = await result.value
-        XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(response.denial)
         XCTAssertEqual(coordinator.display.phase, .working)
         XCTAssertTrue(store.grants.isEmpty)
         worker.complete()
@@ -65,13 +62,13 @@ final class ResourcePermissionCoordinatorTests: XCTestCase {
         coordinator.submit("Find invoice")
         await wait { worker.prompts.count == 1 }
         let request = try permission(resource, coordinator: coordinator)
-        let result = Task { await store.request(request).nativeResponse }
+        let result = Task { await store.request(request) }
         await wait { store.pending.count == 1 }
         coordinator.interrupt()
         let response = await result.value
         await wait { coordinator.display.phase == .interrupted }
         store.resolve(request.id, decision: .always)
-        XCTAssertEqual(response, ResourcePermissionRequest.deniedResponse)
+        XCTAssertNotNil(response.denial)
         XCTAssertTrue(store.pending.isEmpty)
         XCTAssertTrue(store.grants.isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.storageURL.path))
@@ -148,8 +145,8 @@ final class ResourcePermissionCoordinatorTests: XCTestCase {
 }
 
 @MainActor
-private final class PermissionCoordinatorWorker: CodexRunning {
-    private var content: (@MainActor (CodexClientEvent) -> Void)?
+private final class PermissionCoordinatorWorker: AgentRunning {
+    private var content: (@MainActor (AgentClientEvent) -> Void)?
     private var thread: (@MainActor (String) -> Void)?
     private var pending: CheckedContinuation<(text: String, threadID: String), Error>?
     private var retirement: CheckedContinuation<Void, Never>?
@@ -162,8 +159,8 @@ private final class PermissionCoordinatorWorker: CodexRunning {
     var failRetirement = false
     var retirementStarted = false
     var retirementCompleted = false
-    func prepare(conversation: CodexConversation) async throws -> String? { preparations += 1; return "permission-thread" }
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
+    func prepare(conversation: AgentConversation) async throws -> String? { preparations += 1; return "permission-thread" }
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) { content = handler }
     func observeThread(_ handler: @escaping @MainActor (String) -> Void) { thread = handler }
     func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
@@ -179,12 +176,12 @@ private final class PermissionCoordinatorWorker: CodexRunning {
     }
     func stop() {
         let waiter = pending; pending = nil
-        waiter?.resume(throwing: CodexAgentError.interrupted)
+        waiter?.resume(throwing: AgentError.interrupted)
     }
     func retirePermissions() async throws {
         retirementStarted = true; stop()
         if holdRetirement { await withCheckedContinuation { retirement = $0 } }
-        if failRetirement { throw CodexAgentError.serverClosed }
+        if failRetirement { throw AgentError.serverClosed }
         cancellation.complete()
         retirementCompleted = true
     }

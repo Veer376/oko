@@ -59,7 +59,7 @@ actor ChatGPTAuthorization: ModelAuthorizing {
     private var refresh: (id: UUID, task: Task<Void, Error>)?
     private var loginFailure: ChatGPTAuthError?
     private var message: String?
-    private var catalog: (id: String, models: [CodexModel])?
+    private var catalog: (id: String, models: [AgentModel])?
     private var signingOut = false
     private var signOutTask: Task<Void, Error>?
     private var loginRevision = UUID()
@@ -67,7 +67,7 @@ actor ChatGPTAuthorization: ModelAuthorizing {
 
     init(directory: URL = ChatGPTCredentialStore.directory,
          configuration: URLSessionConfiguration = .ephemeral,
-         preferredModel: String = CodexRuntimeSettings.model, preferredEffort: String = "low",
+         preferredModel: String = AgentRuntimeSettings.model, preferredEffort: String = "low",
          now: @escaping @Sendable () -> Date = { Date() }) {
         self.directory = directory; http = .init(configuration: configuration)
         self.preferredModel = preferredModel; self.preferredEffort = preferredEffort; self.now = now
@@ -271,7 +271,7 @@ actor ChatGPTAuthorization: ModelAuthorizing {
     private static let terminalRefreshCodes: Set<String> = ["invalid_grant", "invalid_refresh_token", "token_expired",
         "refresh_token_expired", "refresh_token_invalidated", "refresh_token_reused"]
 
-    func models(refresh: Bool = false) async throws -> [CodexModel] {
+    func models(refresh: Bool = false) async throws -> [AgentModel] {
         let grant = try await accessToken()
         let id = grant.clientID, epoch = grant.epoch
         guard generation == epoch, !signingOut, pending == nil else { throw CancellationError() }
@@ -279,7 +279,7 @@ actor ChatGPTAuthorization: ModelAuthorizing {
         let response: ChatGPTOAuthHTTP.Models = try await http.json(URL(string: "https://api.openai.com/v1/models")!, bearer: grant.token)
         var seen = Set<String>()
         let models = try response.models.filter { $0.visibility == "list" && !$0.slug.isEmpty && seen.insert($0.slug).inserted }.map { model in
-            try CodexModel(id: model.slug, name: model.display_name,
+            try AgentModel(id: model.slug, name: model.display_name,
                 defaultEffort: model.default_reasoning_level.map { .init(rawValue: $0) },
                 efforts: (model.supported_reasoning_levels ?? []).map { .init(rawValue: $0.effort) },
                 inputModalities: model.input_modalities ?? ["text", "image"])

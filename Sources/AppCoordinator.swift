@@ -34,59 +34,59 @@ final class AppCoordinator: NSObject, ObservableObject {
             if active { audioDucking.acquire(id, reason: .recording) } else { audioDucking.release(id) }
         })
     }
-    @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model
+    @Published private(set) var selectedOpenAIModel = AppCoordinator.preferences.string(forKey: "Agent.openAIModel") ?? AgentRuntimeSettings.model
     @Published private(set) var selectedReasoningEffort = AppCoordinator.savedReasoning(
-        for: AppCoordinator.preferences.string(forKey: "Codex.openAIModel") ?? CodexRuntimeSettings.model) ?? .low
-    @Published private(set) var openAICodexModels: [CodexModel] = []
+        for: AppCoordinator.preferences.string(forKey: "Agent.openAIModel") ?? AgentRuntimeSettings.model) ?? .low
+    @Published private(set) var openAIModels: [AgentModel] = []
     @Published private(set) var modelCatalogMessage: String?
     @Published private(set) var loadingModelCatalog = false
     private var modelCatalogTask: Task<Void, Never>?
     var harnessModel: String? { agent.harnessModel }
-    var canSelectCodexModel: Bool {
+    var canSelectModel: Bool {
         canChangePanelConversation && !loadingModelCatalog && !isQuitting &&
-        (!codexAccount.isHarness || (codexAccount.identityState == .connected && !codexAccount.isChangingAccount))
+        account.identityState == .connected && !account.isChangingAccount
     }
-    var codexReasoningOptions: [CodexReasoningEffort] {
-        openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
+    var reasoningOptions: [AgentReasoningEffort] {
+        openAIModels.first { $0.id == selectedOpenAIModel }?.efforts ?? []
     }
     var usesModelDefaultReasoning: Bool {
-        openAICodexModels.first { $0.id == selectedOpenAIModel }?.efforts.isEmpty == true
+        openAIModels.first { $0.id == selectedOpenAIModel }?.efforts.isEmpty == true
     }
     var thinkingChoices: [SidePanelThinkingChoice] {
-        codexReasoningOptions.map { .init(selection: $0, selected: $0 == selectedReasoningEffort) }
+        reasoningOptions.map { .init(selection: $0, selected: $0 == selectedReasoningEffort) }
     }
     var modelChoices: [SidePanelModelChoice] {
-        var models = openAICodexModels.map { SidePanelModelChoice(selection: $0.id, name: $0.name, selected: $0.id == selectedOpenAIModel) }
+        var models = openAIModels.map { SidePanelModelChoice(selection: $0.id, name: $0.name, selected: $0.id == selectedOpenAIModel) }
         if !models.contains(where: \.selected) {
             models.append(.init(selection: selectedOpenAIModel, name: selectedOpenAIModel, available: false, selected: true))
         }
         return models
     }
     @discardableResult func selectComposerModel(_ value: String) -> Bool {
-        guard canSelectCodexModel, openAICodexModels.contains(where: { $0.id == value }) else { return false }
+        guard canSelectModel, openAIModels.contains(where: { $0.id == value }) else { return false }
         selectOpenAIModel(value)
         return selectedOpenAIModel == value
     }
-    @discardableResult func selectThinking(_ value: CodexReasoningEffort) -> Bool {
-        guard canSelectCodexModel, codexReasoningOptions.contains(value) else { return false }
+    @discardableResult func selectThinking(_ value: AgentReasoningEffort) -> Bool {
+        guard canSelectModel, reasoningOptions.contains(value) else { return false }
         selectReasoningEffort(value)
         return selectedReasoningEffort == value
     }
     private func publishModelChoices() {
-        panelPresentation.updateModelChoices(modelChoices, thinking: thinkingChoices, canSelect: canSelectCodexModel)
+        panelPresentation.updateModelChoices(modelChoices, thinking: thinkingChoices, canSelect: canSelectModel)
     }
 
-    private static func savedReasoning(for model: String) -> CodexReasoningEffort? {
-        (preferences.dictionary(forKey: "Codex.reasoningEfforts")?[model] as? String).map { .init(rawValue: $0) }
+    private static func savedReasoning(for model: String) -> AgentReasoningEffort? {
+        (preferences.dictionary(forKey: "Agent.reasoningEfforts")?[model] as? String).map { .init(rawValue: $0) }
     }
 
     private func saveReasoning() {
-        var values = AppCoordinator.preferences.dictionary(forKey: "Codex.reasoningEfforts") ?? [:]
+        var values = AppCoordinator.preferences.dictionary(forKey: "Agent.reasoningEfforts") ?? [:]
         values[selectedOpenAIModel] = selectedReasoningEffort.rawValue
-        AppCoordinator.preferences.set(values, forKey: "Codex.reasoningEfforts")
+        AppCoordinator.preferences.set(values, forKey: "Agent.reasoningEfforts")
     }
 
-    func refreshCodexModels() {
+    func refreshModels() {
         loadModelCatalog(refresh: true)
     }
 
@@ -100,39 +100,39 @@ final class AppCoordinator: NSObject, ObservableObject {
             do {
                 let models = try await agent.listOpenAIModels(refresh: refresh)
                 guard !Task.isCancelled, !isQuitting else { return }
-                openAICodexModels = models.filter { !$0.hidden }
-                if harnessModel != nil, canChangeAgentSelection,
-                   let model = openAICodexModels.first(where: { $0.id == selectedOpenAIModel }) ?? openAICodexModels.first {
+                openAIModels = models.filter { !$0.hidden }
+                if canChangeAgentSelection,
+                   let model = openAIModels.first(where: { $0.id == selectedOpenAIModel }) ?? openAIModels.first {
                     applyModelSelection(model.id, effort: model.preferredEffort(AppCoordinator.savedReasoning(for: model.id)))
                 }
-                modelCatalogMessage = openAICodexModels.isEmpty ? "OpenAI returned no models for the picker." : nil
-                if !openAICodexModels.contains(where: { $0.id == selectedOpenAIModel && ($0.efforts.isEmpty || $0.efforts.contains(selectedReasoningEffort)) }) {
+                modelCatalogMessage = openAIModels.isEmpty ? "OpenAI returned no models for the picker." : nil
+                if !openAIModels.contains(where: { $0.id == selectedOpenAIModel && ($0.efforts.isEmpty || $0.efforts.contains(selectedReasoningEffort)) }) {
                     modelCatalogMessage = "Selected model or reasoning level is unavailable. Choose an advertised option."
                 }
             } catch {
                 guard !Task.isCancelled, !isQuitting else { return }
-                modelCatalogMessage = "Could not refresh OpenAI models. " + ((error as? CodexAgentError)?.userMessage ?? "Try refreshing again.")
+                modelCatalogMessage = "Could not refresh OpenAI models. " + ((error as? AgentError)?.userMessage ?? "Try refreshing again.")
             }
         }
     }
 
     func selectOpenAIModel(_ id: String) {
-        guard canSelectCodexModel, let model = openAICodexModels.first(where: { $0.id == id }) else { return }
+        guard canSelectModel, let model = openAIModels.first(where: { $0.id == id }) else { return }
         let effort = model.preferredEffort(AppCoordinator.savedReasoning(for: id))
         applyModelSelection(id, effort: effort)
     }
 
-    private func applyModelSelection(_ id: String, effort: CodexReasoningEffort) {
+    private func applyModelSelection(_ id: String, effort: AgentReasoningEffort) {
         guard agent.selectModel(id, effort: effort) else { return }
         guard selectedOpenAIModel != id || selectedReasoningEffort != effort else { return }
         selectedOpenAIModel = id; selectedReasoningEffort = effort
-        AppCoordinator.preferences.set(id, forKey: "Codex.openAIModel"); saveReasoning()
+        AppCoordinator.preferences.set(id, forKey: "Agent.openAIModel"); saveReasoning()
         modelCatalogMessage = nil; conversationTraceID = UUID(); activeTrace = nil
         agent.prepare(); publishModelChoices()
     }
 
-    func selectReasoningEffort(_ effort: CodexReasoningEffort) {
-        guard canSelectCodexModel, codexReasoningOptions.contains(effort),
+    func selectReasoningEffort(_ effort: AgentReasoningEffort) {
+        guard canSelectModel, reasoningOptions.contains(effort),
               selectedReasoningEffort != effort,
               agent.selectModel(selectedOpenAIModel, effort: effort) else { return }
         selectedReasoningEffort = effort; saveReasoning(); modelCatalogMessage = nil
@@ -265,7 +265,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             guard let self else { return .init() }
             let paths = VoiceModelPaths.bundled
             let voice = (try? paths.manifest().packs.allSatisfy { paths.isInstalled($0) }) == true
-            return .init(account: codexAccount.identityState == .connected, voice: voice,
+            return .init(account: account.identityState == .connected, voice: voice,
                          microphone: AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
                          screen: CGPreflightScreenCaptureAccess(), accessibility: AXIsProcessTrusted())
         })
@@ -303,7 +303,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func accountIdentityChanged() {
         guard !isQuitting else { return }
-        if codexAccount.isHarness, codexAccount.identityState == .connected { loadModelCatalog(refresh: false) }
+        if account.identityState == .connected { loadModelCatalog(refresh: false) }
         onboarding.refreshPrerequisites()
         objectWillChange.send()
     }
@@ -392,7 +392,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case nil: return nil
         }
     }
-    private var panelTimeline = CodexTimelineSnapshot() {
+    private var panelTimeline = AgentTimelineSnapshot() {
         didSet {
             panelPresentation.updateDelivery(panelTimeline)
             notchMessages = IslandConversationProjection.conversation(panelTimeline.items, statuses: panelPresentation.deliveryStatuses)
@@ -408,8 +408,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         onContextAccessibility: { [weak self] in self?.showComputerUsePermissions() },
         onNewConversation: { [weak self] in self?.newConversation() },
         onStop: { [weak self] in self?.stopAnswer() },
-        onResumeQueue: { [weak self] in self?.resumeCodexQueue() },
-        onClearQueue: { [weak self] in self?.clearCodexQueue() },
+        onResumeQueue: { [weak self] in self?.resumeAgentQueue() },
+        onClearQueue: { [weak self] in self?.clearAgentQueue() },
         onAllowScreenRecording: { [weak self] in self?.requestScreenRecording() },
         onSelectChat: { [weak self] in self?.selectPanelChat($0) },
         onSpeak: { [weak self] in self?.speakMessage($0) },
@@ -417,7 +417,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         onOpenSettings: { [weak self] in self?.showSettings() },
         onSelectModel: { [weak self] in self?.selectComposerModel($0) ?? false },
         onSelectThinking: { [weak self] in self?.selectThinking($0) ?? false },
-        onRefreshModels: { [weak self] in self?.refreshCodexModels() },
+        onRefreshModels: { [weak self] in self?.refreshModels() },
         onPermissionDecision: { [weak self] in self?.permissionStore.resolve($0, decision: $1) },
         onRevokePermission: { [weak self] in self?.revokePermission($0) },
         onAddPermission: { [weak self] in self?.addPermission() },
@@ -440,7 +440,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     @Published private(set) var diagnosticCapture: DiagnosticCaptureSummary?
     @Published private(set) var diagnosticMessage: String?
     @Published private(set) var voiceDisplay = VoiceDisplay()
-    @Published private(set) var agentDisplay = CodexAgentDisplay()
+    @Published private(set) var agentDisplay = AgentDisplay()
     @Published private(set) var speechWarning: String?
     @Published private(set) var shortcutStatus: ModifierHotkeyStatus = .unavailable
     @Published private(set) var responseShortcutRegistered = false
@@ -525,17 +525,17 @@ final class AppCoordinator: NSObject, ObservableObject {
             refreshOverlay()
         }
     )
-    private var initialAgentSettings: CodexRuntimeSettings {
-        var settings = CodexRuntimeSettings.standard
+    private var initialAgentSettings: AgentRuntimeSettings {
+        var settings = AgentRuntimeSettings.standard
         settings.openAIModel = selectedOpenAIModel; settings.effort = selectedReasoningEffort
         return settings
     }
     private lazy var harnessAuthorization = ChatGPTAuthorization(
         preferredModel: initialAgentSettings.openAIModel, preferredEffort: initialAgentSettings.effort.rawValue)
     private lazy var harnessRuntime = makeHarnessRuntime()
-    private func makeHarnessRuntime() -> OkoAgentRuntime? {
+    private func makeHarnessRuntime() -> OkoAgentRuntime {
         let authorization = harnessAuthorization
-        return OkoAgentRuntime.forLaunch(settings: initialAgentSettings, authorizer: authorization,
+        return OkoAgentRuntime.makeDefault(settings: initialAgentSettings, authorizer: authorization,
             permissionStore: permissionStore, diagnostics: .shared,
             configuration: { try await authorization.modelSelection(model: $0, effort: $1) },
             modelCatalog: { try await authorization.models(refresh: $0) })
@@ -543,7 +543,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var nativeComputerUse = ComputerUseBridge(store: permissionStore) { [weak self] in
         self?.sceneTracker.select() ?? .failure(.noWindow)
     }
-    private lazy var agent: CodexAgentCoordinator = CodexAgentCoordinator(
+    private lazy var agent: AgentCoordinator = AgentCoordinator(
         defaults: AppCoordinator.preferences,
         settings: initialAgentSettings,
         harness: harnessRuntime,
@@ -553,47 +553,29 @@ final class AppCoordinator: NSObject, ObservableObject {
         publish: { [weak self] next in self?.receiveAgentDisplay(next) }
     )
 
-    lazy var codexAccount = makeAccountStore()
-    private func makeAccountStore() -> CodexAccountStore {
-        if harnessRuntime != nil {
-            let session = harnessAuthorization
-            let read: @MainActor () async throws -> CodexAccountSnapshot = { .init(harness: try await session.summary()) }
-            return CodexAccountStore(readIdentity: read, read: read,
-                login: { try await session.beginLogin() },
-                logout: { [weak self] in
-                    guard let self else { throw CancellationError() }
-                    try await self.prepareHarnessAccountChange()
-                    try await session.signOut()
-                }, isHarness: true,
-                loginRegistration: { [weak self] registration, adding in
-                    guard let self else { throw CancellationError() }
-                    try await self.prepareHarnessAccountChange()
-                    return try await session.beginLogin(registrationID: registration, adding: adding)
-                }, cancelLogin: { await session.cancelLogin() }, identityDeadline: .seconds(50))
-        }
-        return CodexAccountStore(
-        readIdentity: {
-            try await CodexAccountReader.identity()
-        },
-        read: {
-            try await CodexAccountReader.snapshot()
-        },
-        login: { [weak self] in
-            guard let self else { throw CodexAgentError.interrupted }
-            return try await self.agent.signIn()
-        },
-        logout: { [weak self] in
-            guard let self else { throw CodexAgentError.interrupted }
-            try await self.agent.signOut()
-        }
-        )
+    lazy var account = makeAccountStore()
+    private func makeAccountStore() -> AccountStore {
+        let session = harnessAuthorization
+        let read: @MainActor () async throws -> AccountSnapshot = { .init(summary: try await session.summary()) }
+        return AccountStore(readIdentity: read, read: read,
+            login: { try await session.beginLogin() },
+            logout: { [weak self] in
+                guard let self else { throw CancellationError() }
+                try await self.prepareAccountChange()
+                try await session.signOut()
+            },
+            loginRegistration: { [weak self] registration, adding in
+                guard let self else { throw CancellationError() }
+                try await self.prepareAccountChange()
+                return try await session.beginLogin(registrationID: registration, adding: adding)
+            }, cancelLogin: { await session.cancelLogin() }, identityDeadline: .seconds(50))
     }
 
-    private func prepareHarnessAccountChange() async throws {
+    private func prepareAccountChange() async throws {
         stopAnswer()
         modelCatalogTask?.cancel()
         await modelCatalogTask?.value
-        openAICodexModels = []; modelCatalogMessage = nil; publishModelChoices()
+        openAIModels = []; modelCatalogMessage = nil; publishModelChoices()
         await agent.shutdown()
         guard !isQuitting, !Task.isCancelled else { throw CancellationError() }
         let old = agent.conversationID
@@ -601,7 +583,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         conversationTraceID = UUID(); activeTrace = nil
     }
 
-    private func receiveAgentDisplay(_ next: CodexAgentDisplay) {
+    private func receiveAgentDisplay(_ next: AgentDisplay) {
         agentDisplay = next
         if onboarding.shown, onboarding.step == .keys, let identity = next.submissionIdentity,
            onboarding.questionID.map({ identity.origin == .voice($0) }) == true {
@@ -641,8 +623,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// An explicit voice boundary also lets fixture tests exercise the real
     /// Stop path without constructing microphone hardware or registering keys.
     init(voiceHandler: any VoiceInteractionHandling, display: VoiceDisplay,
-         agent: CodexAgentCoordinator? = nil, speech: SpeechCoordinator? = nil,
-         setup: NotchOnboarding? = nil, account: CodexAccountStore? = nil) {
+         agent: AgentCoordinator? = nil, speech: SpeechCoordinator? = nil,
+         setup: NotchOnboarding? = nil, account: AccountStore? = nil) {
         super.init()
         voiceController = voiceHandler
         voiceDisplay = display
@@ -651,7 +633,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             setup.onChange = { [weak self] in self?.setupReadinessChanged() }
             setup.onVoiceChange = { [weak self] in self?.updateSetupDownload() }
         }
-        if let account { codexAccount = account; account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() } }
+        if let account { self.account = account; account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() } }
         if let agent { self.agent = agent; agentDisplay = agent.display }
         if let speech {
             self.speech = speech
@@ -664,8 +646,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     func testShortcutSample(flags: UInt64, at time: TimeInterval) { shortcut.testSample(flags: flags, at: time) }
     func testVoiceTranscript(_ text: String, recordingID: UUID) { receiveVoiceTranscript(text, recordingID: recordingID) }
     func testVoiceDisplay(_ display: VoiceDisplay) { publishConversationVoice(display) }
-    func testModelCatalog(_ models: [CodexModel]) { openAICodexModels = models.filter { !$0.hidden } }
-    func testAgentDisplay(_ display: CodexAgentDisplay) { receiveAgentDisplay(display) }
+    func testModelCatalog(_ models: [AgentModel]) { openAIModels = models.filter { !$0.hidden } }
+    func testAgentDisplay(_ display: AgentDisplay) { receiveAgentDisplay(display) }
     func testSubmitPanelDraft() { submitPanelDraft() }
     func testAddPanelContext() { addPanelContext() }
     func testAddPanelScreenshot() { addPanelScreenshot() }
@@ -683,31 +665,22 @@ final class AppCoordinator: NSObject, ObservableObject {
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
         sidePanel.setAppearance(appearanceChoice.native)
         applyAudioBarAppearance()
-        codexAccount.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
-        if codexAccount.isHarness {
-            codexAccount.onLoginComplete = { [weak self] in
-                guard let self, !isQuitting else { return }
-                preferredSettingsSection = .account
-                sidePanel.show(focusComposer: false)
-                panelPresentation.settingsPresented = true
-            }
+        account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
+        account.onLoginComplete = { [weak self] in
+            guard let self, !isQuitting else { return }
+            preferredSettingsSection = .account
+            sidePanel.show(focusComposer: false)
+            panelPresentation.settingsPresented = true
         }
         island.start()
         showOnboarding()
-        codexAccount.refresh(includeDetails: false)
+        account.refresh(includeDetails: false)
         setupObservers.append(NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
             object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self, !self.isQuitting else { return }
                     self.onboarding.refreshPrerequisites()
-                    if self.codexAccount.isAwaitingLogin { self.codexAccount.refresh(includeDetails: false) }
-                }
-            })
-        setupObservers.append(NotificationCenter.default.addObserver(forName: .codexAccountChanged,
-            object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, !self.isQuitting else { return }
-                    self.codexAccount.refresh(includeDetails: false)
+                    if self.account.isAwaitingLogin { self.account.refresh(includeDetails: false) }
                 }
             })
         observeComposerInsertDebugCommands()
@@ -821,7 +794,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
         islandInteractionID = invocationID.uuidString
         if gesture == .composer || (sidePanel.isVisible && !panelPresentation.settingsPresented) { _ = panelComposer.beginVoiceAppend(invocationID) }
-        // One trace spans the shortcut, microphone, transcription and Codex.
+        // One trace spans the shortcut, microphone, transcription and agent.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
             conversationID: conversationTraceID, provider: "parakeet",
@@ -941,7 +914,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var microphoneBlocksSpeech: Bool {
         isRecordingHeld || voiceDisplay.microphoneActive || [.preparing, .listening].contains(voiceDisplay.phase)
     }
-    private func routeExecution(_ event: CodexExecutionEvent) {
+    private func routeExecution(_ event: AgentExecutionEvent) {
         switch event {
         case .started(let identity, let context):
             agentBlocks.turnStarted(identity, context: context)
@@ -955,7 +928,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
         case .steered(let input, let turn, let context):
             agentBlocks.turnSteered(turn, by: input, context: context)
-            let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
+            let delivery = AgentSubmissionIdentity(id: turn.id, origin: input.origin)
             if case .composer = input.origin { stopSpeech(); return }
             guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(delivery)
@@ -1049,7 +1022,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         sidePanel.updatePlaying(messageID: nil, warning: speechWarning)
         refreshOverlay()
     }
-    private func speakMessage(_ item: CodexTimelineItem) {
+    private func speakMessage(_ item: AgentTimelineItem) {
         guard permitRegularInteraction(), !microphoneBlocksSpeech, item.kind == .assistant, item.status == "completed", !item.text.isEmpty,
               panelTimeline.items.contains(where: { $0.id == item.id && $0.text == item.text }) else { return }
         if playingMessageID == item.id { stopSpeech(); return }
@@ -1059,7 +1032,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         speech.complete(finalText: item.text)
         refreshOverlay()
     }
-    private func notchResponse(_ messageID: String) -> CodexTimelineItem? {
+    private func notchResponse(_ messageID: String) -> AgentTimelineItem? {
         guard let shown = panelPresentation.activity.lastAnswer, shown.id == messageID else { return nil }
         return panelTimeline.items.first { $0.kind == .assistant && $0.id == messageID && $0.text == shown.text }
     }
@@ -1076,7 +1049,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 sidePanel.updateSkills(skills, error: nil)
             } catch {
                 guard !Task.isCancelled, token == skillsToken, selected == agent.conversationID else { return }
-                sidePanel.updateSkills([], error: (error as? CodexAgentError)?.userMessage ?? "Skills could not be loaded.")
+                sidePanel.updateSkills([], error: (error as? AgentError)?.userMessage ?? "Skills could not be loaded.")
             }
         }
     }
@@ -1124,13 +1097,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         if let voiceToCancel, !agentWasActive { islandModel.announceVoiceCancellation(voiceToCancel) }
     }
 
-    func resumeCodexQueue() { guard permitRegularInteraction() else { return }; agent.resumeQueue(); refreshOverlay() }
-    func clearCodexQueue() { agent.clearQueue(); refreshOverlay() }
+    func resumeAgentQueue() { guard permitRegularInteraction() else { return }; agent.resumeQueue(); refreshOverlay() }
+    func clearAgentQueue() { agent.clearQueue(); refreshOverlay() }
     func quit() {
         diagnosticHeartbeat?.cancel()
         isQuitting = true
         modelCatalogTask?.cancel(); voiceSubmissionTask?.cancel(); panelComposer.reset(); panelDrafts.removeAll(); skillsTask?.cancel()
-        cancelSetupStep(); onboarding.hide(); codexAccount.shutdown()
+        cancelSetupStep(); onboarding.hide(); account.shutdown()
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
         if let observer = composerInsertDebugObserver { DistributedNotificationCenter.default().removeObserver(observer) }
         composerInsertDebugObserver = nil
@@ -1142,7 +1115,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             await parakeetRuntime.shutdown()
             await audioDucking.shutdown()
             await agent.shutdown()
-            if harnessRuntime != nil { await harnessAuthorization.shutdown() }
+            await harnessAuthorization.shutdown()
             await DiagnosticStore.shared.flush()
             NSApplication.shared.terminate(nil)
         }
@@ -1172,7 +1145,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         preferredSettingsSection = .general
         expandConversation()
         panelPresentation.settingsPresented = true
-        refreshCodexModels()
+        refreshModels()
     }
 
     private func configurePermissions() {
@@ -1265,7 +1238,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         let additionalPreviews = panelComposer.additionalContext
         guard let submission = panelComposer.takeSubmission() else { return }
         let trace = InteractionTraceStore.shared.begin(
-            conversationID: conversationTraceID, provider: "codex", trigger: .typedQuestion)
+            conversationID: conversationTraceID, provider: "oko", trigger: .typedQuestion)
         if let scene = submission.scene { trace.bindScene(scene.id) }
         activeTrace = trace
         refreshOverlay()
@@ -1299,7 +1272,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     /// Every surface shows the agent's timeline with the host's action outcomes written on it.
-    private func showTimeline(_ snapshot: CodexTimelineSnapshot) {
+    private func showTimeline(_ snapshot: AgentTimelineSnapshot) {
         panelTimeline = hostActions.annotated(snapshot)
         var shown = panelTimeline
         shown.canNavigate = canChangePanelConversation
@@ -1377,15 +1350,15 @@ extension AppCoordinator {
         onboarding.show()
         guard onboarding.shown else { return }
         hideConversation()
-        island.presentOnboarding(AnyView(NotchSetupCard(setup: onboarding, account: codexAccount,
+        island.presentOnboarding(AnyView(NotchSetupCard(setup: onboarding, account: account,
             primary: { [weak self] in self?.setupPrimary() },
             observe: { [weak self] in self?.observeSetup() },
             switchAccount: { [weak self] in
                 self?.onboarding.note = nil
-                self?.codexAccount.signIn(switching: true)
+                self?.account.signIn(switching: true)
             })), quit: { [weak self] in self?.quit() })
         updateSetupDownload()
-        if codexAccount.identityState == .unchecked { codexAccount.refresh(includeDetails: false) }
+        if account.identityState == .unchecked { account.refresh(includeDetails: false) }
     }
 
     private func updateSetupDownload() {
@@ -1427,25 +1400,18 @@ extension AppCoordinator {
 
     private func verifySetupAccount() {
         let session = onboarding, token = session.token
-        guard codexAccount.identityState == .connected else { return }
+        guard account.identityState == .connected else { return }
         session.busy = true; session.note = "Checking model access…"
         setupTask = Task {
             do {
-                if harnessRuntime != nil {
-                    _ = try await harnessAuthorization.modelSelection()
-                } else {
-                    let models = try await agent.listOpenAIModels()
-                    guard models.contains(where: { $0.id == selectedOpenAIModel && $0.efforts.contains(selectedReasoningEffort) }) else {
-                        throw CodexAgentError.localRequestFailed("The selected Codex model is unavailable for this account. Try signing in with another ChatGPT account.")
-                    }
-                }
-                guard session.valid(token), !Task.isCancelled, codexAccount.identityState == .connected else { return }
+                _ = try await harnessAuthorization.modelSelection()
+                guard session.valid(token), !Task.isCancelled, account.identityState == .connected else { return }
                 session.note = nil; session.proof = "ChatGPT is connected."
                 session.busy = false
                 advanceSetup()
             } catch {
                 guard session.valid(token), !Task.isCancelled else { return }
-                session.note = (error as? CodexAgentError)?.userMessage ?? error.localizedDescription
+                session.note = (error as? AgentError)?.userMessage ?? error.localizedDescription
             }
             session.busy = false
         }
@@ -1463,14 +1429,14 @@ extension AppCoordinator {
             session.note = "\(AppBrand.displayName) needs a Mac with Apple silicon."
             #endif
         case .think:
-            switch codexAccount.identityState {
+            switch account.identityState {
             case .connected: verifySetupAccount()
-            case .signedOut: codexAccount.signIn()
+            case .signedOut: account.signIn()
             case .failed:
-                if codexAccount.isHarness && codexAccount.snapshot?.harness?.issue == nil { codexAccount.signIn() }
-                else { codexAccount.refresh(includeDetails: false) }
+                if account.snapshot?.summary.issue == nil { account.signIn() }
+                else { account.refresh(includeDetails: false) }
             case .unchecked, .checking:
-                if codexAccount.isAwaitingLogin { codexAccount.refresh(includeDetails: false) }
+                if account.isAwaitingLogin { account.refresh(includeDetails: false) }
             }
         case .speak:
             if session.prerequisites.voice { advanceSetup() }

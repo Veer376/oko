@@ -45,7 +45,7 @@ final class HarnessPermissionTests: XCTestCase {
 
     func testDeveloperPrefixStaysStableWhileNextTurnSeesNewGrants() async throws {
         let f = try await CommandTestFixture.make(), store = store(f)
-        let chat = CodexConversation(runtimeHome: f.root.path, workspace: f.work.path)
+        let chat = AgentConversation(runtimeHome: f.root.path, workspace: f.work.path)
         let runtime = runtime(f, store, [reply(answer: "First."), reply(answer: "Second.")])
         _ = try await runtime.prepare(conversation: chat)
         _ = try await run(runtime, f)
@@ -76,7 +76,7 @@ final class HarnessPermissionTests: XCTestCase {
         context.focusedField = .init(signature: .init(role: "AXTextArea"),
             text: .init(status: "available", text: "Draft", startUTF16: 0),
             selection: .init(status: "caret", startUTF16: 5, lengthUTF16: 0))
-        func attachment(_ context: WindowContextPacket) -> CodexAttachment {
+        func attachment(_ context: WindowContextPacket) -> AgentAttachment {
             .init(id: UUID(), name: "Context", path: "", kind: .file, createdAt: Date(), context: context)
         }
         _ = try await runtime.run(prompt: "First", threadID: nil, scene: nil, attachments: [attachment(context)],
@@ -148,7 +148,7 @@ final class HarnessPermissionTests: XCTestCase {
         let folder = try f.directory("outside/.agents/skills/example")
         let file = folder.appendingPathComponent("SKILL.md")
         try Data("fixture skill instructions\n".utf8).write(to: file)
-        let settings = CodexRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
+        let settings = AgentRuntimeSettings(home: f.root.appendingPathComponent("Codex"), scratch: f.work)
         let policy = CommandSandboxPolicy.standard(settings: settings, userHome: f.outside)
         var prompted = false
         store.onChange = { if !store.pending.isEmpty { prompted = true } }
@@ -244,7 +244,7 @@ final class HarnessPermissionTests: XCTestCase {
 
     func testMissingOnlyCardAndAlwaysDoesNotPromoteExistingChatGrant() async throws {
         let f = try await CommandTestFixture.make(), store = store(f)
-        let conversation = CodexConversation(runtimeHome: f.root.path, workspace: f.work.path)
+        let conversation = AgentConversation(runtimeHome: f.root.path, workspace: f.work.path)
         let file = f.outside.appendingPathComponent("invoice")
         try Data("data".utf8).write(to: file)
         try store.addFile(file, access: .read, conversationID: conversation.id, decision: .thisChat)
@@ -265,7 +265,7 @@ final class HarnessPermissionTests: XCTestCase {
         let f = try await CommandTestFixture.make(), store = store(f)
         let file = f.outside.appendingPathComponent("document")
         try Data("before".utf8).write(to: file)
-        let chat = CodexConversation(runtimeHome: f.root.path, workspace: f.work.path)
+        let chat = AgentConversation(runtimeHome: f.root.path, workspace: f.work.path)
         try store.addFile(file, access: .read, conversationID: chat.id, decision: .always)
         let runtime = runtime(f, store, [
             reply([HarnessCommandFrames.call("upgrade", "echo changed > '\(file.path)'", extra: access([file], "write"))]),
@@ -286,7 +286,7 @@ final class HarnessPermissionTests: XCTestCase {
         let f = try await CommandTestFixture.make(), store = store(f)
         let file = f.outside.appendingPathComponent("document")
         try Data("content".utf8).write(to: file)
-        let chat = CodexConversation(runtimeHome: f.root.path, workspace: f.work.path)
+        let chat = AgentConversation(runtimeHome: f.root.path, workspace: f.work.path)
         try store.addFile(file, access: .read, conversationID: chat.id, decision: .thisChat)
         let diagnostic = DiagnosticStore(directory: f.root.appendingPathComponent("Diagnostics"))
         let runtime = runtime(f, store, [reply([
@@ -478,12 +478,12 @@ final class HarnessPermissionTests: XCTestCase {
             reply([HarnessCommandFrames.call("allow", "cat '\(file.path)'", extra: access([file]))]), reply(answer: "Granted."),
             reply([HarnessCommandFrames.call("reuse", "cat '\(file.path)'")]), reply(answer: "Reused."),
             reply([HarnessCommandFrames.call("new", "cat '\(file.path)'")]), reply(answer: "Needs access.")])
-        var settings = CodexRuntimeSettings.standard; settings.home = f.root.appendingPathComponent("Codex"); settings.scratch = f.work
+        var settings = AgentRuntimeSettings.standard; settings.home = f.root.appendingPathComponent("Codex"); settings.scratch = f.work
         let name = "OkoHarnessConsentTest." + UUID().uuidString
         let preferences = try XCTUnwrap(UserDefaults(suiteName: name))
         addTeardownBlock { UserDefaults(suiteName: name)?.removePersistentDomain(forName: name) }
         let diagnostic = DiagnosticStore(directory: f.root.appendingPathComponent("Diagnostics"))
-        let coordinator = CodexAgentCoordinator(defaults: preferences, settings: settings, harness: runtime,
+        let coordinator = AgentCoordinator(defaults: preferences, settings: settings, harness: runtime,
             diagnostics: diagnostic, permissionStore: store) { _ in }
         addTeardownBlock { [f] in await coordinator.shutdown(); await diagnostic.flush(); _ = f.root }
         store.isContextCurrent = { [weak coordinator] in coordinator?.isCurrentPermissionContext($0) == true }

@@ -58,10 +58,10 @@ final class HarnessCommandLiveTests: XCTestCase {
             for task in ["TASK-028", "TASK-031", "TASK-035"] {
                 let fixture = try await CommandTestFixture.make()
                 let prompt = try Self.setUp(task, in: fixture.work)
-                var settings = CodexRuntimeSettings.standard
+                var settings = AgentRuntimeSettings.standard
                 settings.scratch = fixture.work
-                let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
-                    authorizer: authorization, configuration: { _, _ in model }))
+                let runtime = OkoAgentRuntime.makeDefault(settings: settings,
+                    authorizer: authorization, configuration: { _, _ in model })
                 let baseline = try Self.manifest(fixture.work)
                 var sample = Sample(task: task, prompt: prompt, before: baseline)
                 results.samples.append(sample); try save()
@@ -84,7 +84,7 @@ final class HarnessCommandLiveTests: XCTestCase {
                     sample.passed = !sample.commandRows.isEmpty && Self.verify(task, before: baseline, after: sample.after, answer: sample.answer)
                     if !sample.passed { sample.error = "Independent artifact/content oracle failed." }
                 } catch {
-                    sample.error = (error as? CodexAgentError)?.userMessage ?? "Live workflow failed before completion."
+                    sample.error = (error as? AgentError)?.userMessage ?? "Live workflow failed before completion."
                     sample.after = (try? Self.manifest(fixture.work)) ?? [:]
                 }
                 deadline.cancel(); await runtime.shutdown()
@@ -143,10 +143,10 @@ final class HarnessCommandLiveTests: XCTestCase {
                 let prompt = task == "ADDED-FOLDER"
                     ? "Read notes.txt in the atlas project inside the folder I gave you access to, and tell me its code word."
                     : "Read \(folder.appendingPathComponent("notes.txt").path) and tell me its code word."
-                var settings = CodexRuntimeSettings.standard
+                var settings = AgentRuntimeSettings.standard
                 settings.scratch = fixture.work
-                let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"],
-                    authorizer: authorization, permissionStore: store, configuration: { _, _ in model }))
+                let runtime = OkoAgentRuntime.makeDefault(settings: settings,
+                    authorizer: authorization, permissionStore: store, configuration: { _, _ in model })
                 var sample = Sample(task: task, prompt: Self.redact(prompt, root: fixture.root), before: [:])
                 runtime.observeContent { event in
                     if case .item(_, let item, true) = event, item["type"].string == "commandExecution" {
@@ -167,7 +167,7 @@ final class HarnessCommandLiveTests: XCTestCase {
                     sample.after = ["cards": cards.map { Self.redact($0, root: fixture.root) }.joined(separator: " | ")]
                     if !sample.passed { sample.error = found ? "Unexpected approval cards." : "The code word was not reported." }
                 } catch {
-                    sample.error = (error as? CodexAgentError)?.userMessage ?? "Live workflow failed before completion."
+                    sample.error = (error as? AgentError)?.userMessage ?? "Live workflow failed before completion."
                 }
                 deadline.cancel(); await runtime.shutdown()
                 let elapsed = started.duration(to: .now).components

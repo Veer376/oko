@@ -11,7 +11,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let worker = IntegrationCodexWorker(reply: "This answer can begin speaking now.")
         var raw = [String]()
         var finals = [String]()
-        let agent = CodexAgentCoordinator(
+        let agent = AgentCoordinator(
             defaults: isolatedDefaults(), makeWorker: { worker },
             onRawDelta: { raw.append($0) },
             onCompleted: { finals.append($0) },
@@ -28,7 +28,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let worker = IntegrationCodexWorker(reply: "Stale text", paused: true)
         var raw = [String]()
         var finals = [String]()
-        let agent = CodexAgentCoordinator(
+        let agent = AgentCoordinator(
             defaults: isolatedDefaults(), makeWorker: { worker },
             onRawDelta: { raw.append($0) },
             onCompleted: { finals.append($0) },
@@ -49,7 +49,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let mic = IntegrationMicrophone()
         let worker = IntegrationCodexWorker(reply: "I can explain Swift actors.")
         let defaults = isolatedDefaults()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         var submitted = [String]()
         let voice = StreamingVoiceController(
             recorder: mic,
@@ -87,7 +87,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         let channel = IntegrationLiveChannel(final: "Explain protocol witnesses")
         let worker = IntegrationCodexWorker(reply: "A protocol witness connects conformance to an implementation.")
         let defaults = isolatedDefaults()
-        let agent = CodexAgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
+        let agent = AgentCoordinator(defaults: defaults, makeWorker: { worker }) { _ in }
         var delivered = [String]()
         let voice = StreamingVoiceController(
             recorder: mic, provider: IntegrationTranscriber(channel: channel),
@@ -120,7 +120,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
     func testRapidNewPressSteersWithoutInterruptingCodex() async {
         let mic = IntegrationMicrophone()
         let original = IntegrationCodexWorker(reply: "Obsolete answer", paused: true)
-        let agent = CodexAgentCoordinator(defaults: isolatedDefaults(), makeWorker: { original }) { _ in }
+        let agent = AgentCoordinator(defaults: isolatedDefaults(), makeWorker: { original }) { _ in }
         let voice = StreamingVoiceController(
             recorder: mic,
             provider: IntegrationTranscriber(channel: IntegrationLiveChannel(final: "Question")),
@@ -175,7 +175,7 @@ final class VoiceToAgentIntegrationTests: XCTestCase {
         XCTAssertFalse(voice.display.microphoneActive)
         XCTAssertTrue(submissions.isEmpty)
         XCTAssertEqual(activityFixture(voice: voice.display,
-            agent: CodexAgentDisplay(phase: .completed, answer: "Old answer")).phase, .failed)
+            agent: AgentDisplay(phase: .completed, answer: "Old answer")).phase, .failed)
 
         voice.press()
         await wait { mic.started }
@@ -263,11 +263,11 @@ private actor IntegrationLiveChannel: LiveTranscriptionChannel {
 }
 
 @MainActor
-private final class IntegrationCodexWorker: CodexRunning {
+private final class IntegrationCodexWorker: AgentRunning {
     var directions: [String] = []
-    private var content: (@MainActor (CodexClientEvent) -> Void)?
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { content = handler }
-    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [CodexAttachment], skills: [CodexSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
+    private var content: (@MainActor (AgentClientEvent) -> Void)?
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) { content = handler }
+    func steer(expectedTurnID: String, inputID: UUID, prompt: String, scene: SceneEvidence?, additionalScenes: [SceneEvidence], attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL, onDispatched: @escaping @MainActor () -> Void) async throws {
         directions.append(prompt); onDispatched()
     }
 
@@ -306,7 +306,7 @@ private final class IntegrationCodexWorker: CodexRunning {
     }
     func stop() {
         wasStopped = true
-        pending?.resume(throwing: CodexAgentError.interrupted)
+        pending?.resume(throwing: AgentError.interrupted)
         pending = nil
     }
 }

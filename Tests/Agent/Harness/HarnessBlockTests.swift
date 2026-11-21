@@ -7,12 +7,12 @@ import XCTest
 extension OkoAgentRuntimeTests {
     private struct BlockRun {
         var answer: String
-        var events: [CodexClientEvent]
-        var rows: [CodexTimelineItem]
+        var events: [AgentClientEvent]
+        var rows: [AgentTimelineItem]
         var text: String
         var blocks: [AgentBlockEvent] { events.compactMap { if case .block(let block) = $0 { block } else { nil } } }
         var spoken: String {
-            var narration = CodexNarrationAccumulator()
+            var narration = AgentNarrationAccumulator()
             return (events.flatMap { narration.receive($0) } + narration.finish()).map(\.delta).joined()
         }
     }
@@ -34,7 +34,7 @@ extension OkoAgentRuntimeTests {
 
     private func runBlocks(_ data: Data) async throws -> BlockRun {
         let runtime = HarnessTestModel.runtime([.init(body: data)])
-        var events: [CodexClientEvent] = [], text = ""
+        var events: [AgentClientEvent] = [], text = ""
         runtime.observeContent { events.append($0) }
         let result = try await runtime.run(prompt: "Draft a reply", threadID: nil, scene: nil,
             workspace: FileManager.default.temporaryDirectory, onDelta: { text += $0 }, onWorking: {})
@@ -113,7 +113,7 @@ extension OkoAgentRuntimeTests {
         let data = try blockStream([draft], id: "progress", phase: "commentary", end: false)
             + blockStream([draft])
         let runtime = HarnessTestModel.runtime([.init(body: data)])
-        let agent = CodexAgentCoordinator(defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)),
+        let agent = AgentCoordinator(defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)),
                                         harness: runtime, publish: { _ in })
         let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
         router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
@@ -148,7 +148,7 @@ extension OkoAgentRuntimeTests {
             _ = try await runtime.run(prompt: "Draft", threadID: nil, scene: nil, workspace: FileManager.default.temporaryDirectory,
                                       onDelta: { _ in }, onWorking: {})
             XCTFail("Stop should interrupt the turn")
-        } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        } catch { XCTAssertEqual(error as? AgentError, .interrupted) }
         let next = try await runtime.run(prompt: "Next", threadID: nil, scene: nil, workspace: FileManager.default.temporaryDirectory,
                                          onDelta: { _ in }, onWorking: {})
         XCTAssertEqual(blocks.map(\.stage), [.opened])

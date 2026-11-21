@@ -5,7 +5,7 @@ struct SidePanelSubmission {
     let text: String
     let scene: SceneCaptureLease?
     let attachments: [AttachmentLease]
-    var skills: [CodexSkill] = []
+    var skills: [AgentSkill] = []
     var additionalScenes: [SceneCaptureLease] = []
 }
 
@@ -25,12 +25,12 @@ final class SidePanelDraft {
     fileprivate var scene: SceneCaptureLease?
     fileprivate var context: SceneEvidence?
     fileprivate var attachments: [AttachmentLease]
-    fileprivate var skills: [CodexSkill]
+    fileprivate var skills: [AgentSkill]
     fileprivate var additionalScenes: [SceneCaptureLease]
     fileprivate var additionalContext: [SceneEvidence]
     fileprivate var consumed = false
     fileprivate init(text: String, scene: SceneCaptureLease?, context: SceneEvidence?, attachments: [AttachmentLease],
-                     skills: [CodexSkill], additionalScenes: [SceneCaptureLease], additionalContext: [SceneEvidence]) {
+                     skills: [AgentSkill], additionalScenes: [SceneCaptureLease], additionalContext: [SceneEvidence]) {
         self.text = text; self.scene = scene; self.context = context; self.attachments = attachments
         self.skills = skills; self.additionalScenes = additionalScenes; self.additionalContext = additionalContext
     }
@@ -41,8 +41,8 @@ final class SidePanelDraft {
 final class ComposerModel: ObservableObject {
     @Published var text = ""
     @Published private(set) var context: SceneEvidence?
-    @Published private(set) var attachments: [CodexAttachment] = []
-    @Published private(set) var skills: [CodexSkill] = []
+    @Published private(set) var attachments: [AgentAttachment] = []
+    @Published private(set) var skills: [AgentSkill] = []
     @Published private(set) var isPreparing = false
     @Published private(set) var error: String?
     @Published private(set) var voiceAppend: SidePanelVoiceAppend?
@@ -50,7 +50,7 @@ final class ComposerModel: ObservableObject {
     private let store: any AttachmentStoring
     private var scene: SceneCaptureLease?
     private var sceneResolution: Task<Void, Never>?
-    private var contextCapture: (id: UUID, task: Task<CodexAttachment, Error>)?
+    private var contextCapture: (id: UUID, task: Task<AgentAttachment, Error>)?
     private var attachmentLeases: [AttachmentLease] = []
     private var generation = UUID()
     private var pendingImports = 0
@@ -69,7 +69,7 @@ final class ComposerModel: ObservableObject {
     var draftID: UUID { generation }
     var contextStore: any AttachmentStoring { store }
 
-    func selectSkill(_ skill: CodexSkill) {
+    func selectSkill(_ skill: AgentSkill) {
         guard skill.enabled else { error = "This skill is disabled: \(skill.name)"; return }
         guard !skills.contains(where: { $0.path == skill.path }) else { return }
         skills.append(skill)
@@ -293,7 +293,7 @@ final class ComposerModel: ObservableObject {
         pendingImports -= 1; updatePreparing()
     }
 
-    private func append(_ attachment: CodexAttachment) {
+    private func append(_ attachment: AgentAttachment) {
         attachmentLeases.append(.init(attachment: attachment, store: store))
         attachments.append(attachment)
     }

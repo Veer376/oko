@@ -52,15 +52,15 @@ final class InteractionRequestStore: ObservableObject {
     }
 
     nonisolated static func questions(_ params: JSONValue) throws -> [InteractionQuestion] {
-        guard case .array(let values) = params["questions"], !values.isEmpty else { throw CodexAgentError.invalidResponse }
+        guard case .array(let values) = params["questions"], !values.isEmpty else { throw AgentError.invalidResponse }
         var ids = Set<String>()
         return try values.map { value in
             guard let id = value["id"].string, !id.isEmpty,
                   ids.insert(id).inserted, let title = value["question"].string,
-                  !title.isEmpty else { throw CodexAgentError.invalidResponse }
+                  !title.isEmpty else { throw AgentError.invalidResponse }
             let options = value["options"].array
             let labels = options.compactMap { $0.string ?? $0["label"].string }
-            guard labels.count == options.count else { throw CodexAgentError.invalidResponse }
+            guard labels.count == options.count else { throw AgentError.invalidResponse }
             return .init(id: id, title: title, options: labels,
                 descriptions: options.map { $0["description"].string ?? "" },
                 allowsText: labels.isEmpty || value["isOther"] == .bool(true),

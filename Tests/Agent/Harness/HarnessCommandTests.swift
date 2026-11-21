@@ -84,7 +84,7 @@ final class HarnessCommandTests: XCTestCase {
         let reasoning: JSONValue = .object(["type": .string("reasoning"), "id": .string("r"), "encrypted_content": .string("opaque")])
         let call = HarnessCommandFrames.call("one", "printf command-only; printf stderr-only >&2", extra: ["description": .string("Checking command output")])
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([reasoning, call])), reply(HarnessCommandFrames.response(answer: "Done."))])
-        var events: [CodexClientEvent] = [], speech = ""
+        var events: [AgentClientEvent] = [], speech = ""
         runtime.observeContent { events.append($0) }
         let result = try await runtime.run(prompt: "Work", threadID: nil, scene: nil, workspace: f.work,
             onDelta: { speech += $0 }, onWorking: {})
@@ -128,7 +128,7 @@ final class HarnessCommandTests: XCTestCase {
         for title in missingTitles {
             let invocation = try call(title)
             let prepared = try tool.prepare(invocation)
-            var row = try XCTUnwrap(CodexTimelineProjection.item(tool.item(call: invocation, prepared: prepared, outcome: nil), turnID: "turn", completed: false))
+            var row = try XCTUnwrap(AgentTimelineProjection.item(tool.item(call: invocation, prepared: prepared, outcome: nil), turnID: "turn", completed: false))
             XCTAssertEqual(row.toolPresentation.title, f.work.lastPathComponent + " · Running")
             XCTAssertNil(row.toolPresentation.subtitle)
             let projection = IslandConversationProjection(items: [row], turns: [.init(id: "turn")])
@@ -206,7 +206,7 @@ final class HarnessCommandTests: XCTestCase {
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([HarnessCommandFrames.call("once", "printf x >> count")])),
             .init(status: 503), reply(HarnessCommandFrames.response(answer: "Recovered"))])
         do { _ = try await run(runtime, f); XCTFail("HTTP failure hidden") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("503") == true) }
+        catch { XCTAssertTrue((error as? AgentError)?.userMessage.contains("503") == true) }
         _ = try await run(runtime, f)
         XCTAssertEqual(results(posted[1]).map { $0["call_id"].string }, ["once"])
         XCTAssertEqual(try String(contentsOf: f.work.appendingPathComponent("count"), encoding: .utf8), "x")
@@ -217,7 +217,7 @@ final class HarnessCommandTests: XCTestCase {
         let path = f.work.appendingPathComponent("image.png")
         let png = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j8xkAAAAASUVORK5CYII="))
         try png.write(to: path)
-        let attachment = CodexAttachment(id: UUID(), name: "image", path: path.path, kind: .image, createdAt: Date())
+        let attachment = AgentAttachment(id: UUID(), name: "image", path: path.path, kind: .image, createdAt: Date())
         let runtime = runtime(f, [reply(HarnessCommandFrames.response([HarnessCommandFrames.call("remove", "rm image.png")])),
             reply(HarnessCommandFrames.response(answer: "Done"))])
         _ = try await runtime.run(prompt: "Remove the attached fixture", threadID: nil, scene: nil,
@@ -236,7 +236,7 @@ final class HarnessCommandTests: XCTestCase {
         _ = try await f.waitForFile(f.work.appendingPathComponent("ready"))
         runtime.stop()
         do { _ = try await task.value; XCTFail("Stop completed normally") }
-        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        catch { XCTAssertEqual(error as? AgentError, .interrupted) }
         XCTAssertEqual(posted.count, 1)
         XCTAssertFalse(FileManager.default.fileExists(atPath: f.work.appendingPathComponent("must-not-run").path))
         _ = try await run(runtime, f)
@@ -310,7 +310,7 @@ final class HarnessCommandTests: XCTestCase {
         let calls = (0..<34).map { HarnessCommandFrames.call("call-\($0)", "printf x >> count") }
         let runtime = runtime(f, [reply(HarnessCommandFrames.response(calls)), reply(HarnessCommandFrames.response(answer: "Recovered"))])
         do { _ = try await run(runtime, f); XCTFail("Limit ignored") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("limit") == true) }
+        catch { XCTAssertTrue((error as? AgentError)?.userMessage.contains("limit") == true) }
         XCTAssertEqual(posted.count, 1)
         XCTAssertEqual(try Data(contentsOf: f.work.appendingPathComponent("count")).count, 32)
         _ = try await run(runtime, f)

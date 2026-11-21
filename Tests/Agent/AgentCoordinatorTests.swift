@@ -3,11 +3,11 @@ import XCTest
 @testable import Oko
 
 @MainActor
-final class CodexAgentCoordinatorTests: XCTestCase {
+final class AgentCoordinatorTests: XCTestCase {
     func testFirstFailurePublicationContainsItsCauseForTransitionOnlyCues() async {
-        let worker = QueueCodexWorker()
-        var failurePublications: [CodexAgentDisplay] = []
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { display in
+        let worker = QueueAgentWorker()
+        var failurePublications: [AgentDisplay] = []
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { display in
             if display.phase == .failed { failurePublications.append(display) }
         }
         session.submit("Fail once"); await wait { worker.prompts.count == 1 }
@@ -29,11 +29,11 @@ final class CodexAgentCoordinatorTests: XCTestCase {
               application: "Test", windowID: id, title: "Window \(id)", bounds: CGRect(x: 0, y: 0, width: 800, height: 600))
     }
     func testStopDuringCaptureAllowsNextTurnAndRejectsLateImage() async {
-        let worker = QueueCodexWorker(), capturer = DeferredWindowCapturer()
+        let worker = QueueAgentWorker(), capturer = DeferredWindowCapturer()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("stopped-scene-\(UUID())")
         defer { try? FileManager.default.removeItem(at: root) }
         let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         session.submit("A", scene: scene)
         await waitForCapture(capturer)
         session.interrupt()
@@ -51,12 +51,12 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testResetThenNewConversationDuringCaptureRejectsLateOriginalRequest() async {
-        let first = QueueCodexWorker(), second = QueueCodexWorker(), capturer = DeferredWindowCapturer()
+        let first = QueueAgentWorker(), second = QueueAgentWorker(), capturer = DeferredWindowCapturer()
         var workers = [first, second]
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("retired-scene-\(UUID())")
         defer { try? FileManager.default.removeItem(at: root) }
         let scene = SceneCaptureLease(target: .success(sceneTarget(11)), capturer: capturer, store: .init(root: root))
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { workers.removeFirst() }) { _ in }
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { workers.removeFirst() }) { _ in }
         session.submit("Old", scene: scene)
         await waitForCapture(capturer)
         session.resetRuntime(); session.newConversation(); session.submit("New")
@@ -69,8 +69,8 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
     func testTimelineObserverCoalescesBurstAndFlushesTerminalImmediately() async {
-        let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        var snapshots: [CodexTimelineSnapshot] = []
+        let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        var snapshots: [AgentTimelineSnapshot] = []
         session.observeTimeline { snapshots.append($0) }
         session.submit("Stream"); await wait { worker.prompts.count == 1 }
         let initialCount = snapshots.count
@@ -87,8 +87,8 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testTimelineRetainsAllTurnsAndAuthoritativeToolCompletion() async {
-        let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        var snapshots: [CodexTimelineSnapshot] = []
+        let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        var snapshots: [AgentTimelineSnapshot] = []
         session.observeTimeline { snapshots.append($0) }
         XCTAssertTrue(snapshots[0].items.isEmpty)
         session.submit("First")
@@ -116,13 +116,13 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testHistoryHydrationPreservesLiveItemsAndCannotContaminateNewConversation() async throws {
-        let storage = defaults(), runtime = CodexRuntimeSettings.standard
-        storage.set(try JSONEncoder().encode(CodexConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
-                    forKey: CodexAgentCoordinator.conversationKey)
-        let first = QueueCodexWorker(), second = QueueCodexWorker()
+        let storage = defaults(), runtime = AgentRuntimeSettings.standard
+        storage.set(try JSONEncoder().encode(AgentConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
+                    forKey: AgentCoordinator.conversationKey)
+        let first = QueueAgentWorker(), second = QueueAgentWorker()
         first.holdHistory = true
         var workers = [first, second]
-        let session = CodexAgentCoordinator(defaults: storage, makeWorker: { workers.removeFirst() }) { _ in }
+        let session = AgentCoordinator(defaults: storage, makeWorker: { workers.removeFirst() }) { _ in }
         session.loadHistory(); await wait { first.historyReads == 1 }
         XCTAssertTrue(first.prompts.isEmpty)
         session.submit("Live"); await wait { first.prompts.count == 1 }
@@ -141,11 +141,11 @@ final class CodexAgentCoordinatorTests: XCTestCase {
 
     func testHistoryUserEchoBindsOnceUsingServerIdentityAndRetainsOriginalPreview() async throws {
         for acknowledgesBeforeHistory in [true, false] {
-            let storage = defaults(), runtime = CodexRuntimeSettings.standard
-            storage.set(try JSONEncoder().encode(CodexConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
-                        forKey: CodexAgentCoordinator.conversationKey)
-            let worker = QueueCodexWorker(); worker.holdHistory = true; worker.acknowledgesTurn = acknowledgesBeforeHistory
-            let session = CodexAgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
+            let storage = defaults(), runtime = AgentRuntimeSettings.standard
+            storage.set(try JSONEncoder().encode(AgentConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
+                        forKey: AgentCoordinator.conversationKey)
+            let worker = QueueAgentWorker(); worker.holdHistory = true; worker.acknowledgesTurn = acknowledgesBeforeHistory
+            let session = AgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
             let scene = SceneCaptureLease(target: .failure(.disabled), capturer: DeferredWindowCapturer(), store: SceneArtifactStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("unused-scene-\(UUID())")))
             let evidence = await scene.resolve()
             session.loadHistory(); await wait { worker.historyReads == 1 }
@@ -173,11 +173,11 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testLateHistoryAfterNewConversationIsDiscarded() async throws {
-        let storage = defaults(), runtime = CodexRuntimeSettings.standard
-        storage.set(try JSONEncoder().encode(CodexConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
-                    forKey: CodexAgentCoordinator.conversationKey)
-        let worker = QueueCodexWorker(); worker.holdHistory = true
-        let session = CodexAgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
+        let storage = defaults(), runtime = AgentRuntimeSettings.standard
+        storage.set(try JSONEncoder().encode(AgentConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
+                    forKey: AgentCoordinator.conversationKey)
+        let worker = QueueAgentWorker(); worker.holdHistory = true
+        let session = AgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
         session.loadHistory(); await wait { worker.historyReads == 1 }
         session.newConversation()
         worker.finishHistory([.init(id: "old:answer", turnID: "old", itemID: "answer", kind: .assistant, text: "Obsolete")])
@@ -189,8 +189,8 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testBackgroundPreparationJoinsSubmissionWithoutPublishingAnAnswer() async {
-        let worker = QueueCodexWorker(); worker.holdPreparation = true
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        let worker = QueueAgentWorker(); worker.holdPreparation = true
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         session.prepare(); session.prepare()
         await wait { worker.preparations == 1 }
         XCTAssertEqual(session.display.phase, .idle)
@@ -214,8 +214,8 @@ final class CodexAgentCoordinatorTests: XCTestCase {
         try Data("input".utf8).write(to: source)
         let store = AttachmentStore(root: root.appendingPathComponent("attachments"))
         let attachment = try await store.stageFile(source)
-        let worker = QueueCodexWorker()
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        let worker = QueueAgentWorker()
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         session.submit("Question", attachments: [.init(attachment: attachment, store: store)])
         await wait { worker.prompts.count == 1 }
         worker.emit(.turnEnded(id: "mock-turn-1", status: "completed"))
@@ -226,9 +226,9 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testFirstAnswerPublishesImmediatelyThenCoalesces() async {
-        let worker = QueueCodexWorker()
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        var snapshots: [CodexTimelineSnapshot] = []
+        let worker = QueueAgentWorker()
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        var snapshots: [AgentTimelineSnapshot] = []
         session.observeTimeline { snapshots.append($0) }
         session.submit("Question"); await wait { worker.prompts.count == 1 }
         worker.emit(.itemDelta(turnID: "mock-turn-1", itemID: "answer", kind: "agentMessage", delta: "First"))
@@ -252,8 +252,8 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testBlockIsForwardedOnlyFromALiveAnswerOfTheRunningTurn() async {
-        let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        var forwarded: [AgentBlockEvent] = [], identities: [CodexSubmissionIdentity] = []
+        let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        var forwarded: [AgentBlockEvent] = [], identities: [AgentSubmissionIdentity] = []
         session.observeExecution { if case .block(let identity, let event) = $0 { forwarded.append(event); identities.append(identity) } }
         let submission = session.submit("Write a reply", origin: .voice(UUID()))
         await wait { worker.prompts.count == 1 }
@@ -300,7 +300,7 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     /// The wiring the app uses: execution events feed the router, which runs the `insert_here`
     /// handler, and the ledger keeps the outcome for the row.
     func testInsertHereReachesItsHandlerOnlyThroughTheGateAndTheRowKeepsTheDraft() async {
-        let worker = QueueCodexWorker(), session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
         var outcomes: [String] = []
         ledger.onRecord = { row, outcome, _ in outcomes.append(row + " " + outcome.message) }
@@ -336,15 +336,15 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testReplayedHistoryKeepsBlocksAsDataAndForwardsNothing() async throws {
-        let storage = defaults(), runtime = CodexRuntimeSettings.standard
-        storage.set(try JSONEncoder().encode(CodexConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
-                    forKey: CodexAgentCoordinator.conversationKey)
-        let worker = QueueCodexWorker(); worker.holdHistory = true
-        let session = CodexAgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
+        let storage = defaults(), runtime = AgentRuntimeSettings.standard
+        storage.set(try JSONEncoder().encode(AgentConversation(threadID: "thread", runtimeHome: runtime.home.path, workspace: runtime.scratch.path)),
+                    forKey: AgentCoordinator.conversationKey)
+        let worker = QueueAgentWorker(); worker.holdHistory = true
+        let session = AgentCoordinator(defaults: storage, makeWorker: { worker }) { _ in }
         var events = 0
         session.observeExecution { _ in events += 1 }
         session.loadHistory(); await wait { worker.historyReads == 1 }
-        worker.finishHistory(CodexTimelineProjection.history(.object(["turns": .array([.object([
+        worker.finishHistory(AgentTimelineProjection.history(.object(["turns": .array([.object([
             "id": .string("past"), "status": .string("completed"), "items": .array([.object([
                 "id": .string("answer"), "type": .string("agentMessage"), "phase": .string("final_answer"),
                 "text": .string("Here's a draft.\n\n```oko insert_here\nHi Priya,\n```")])])])])])))
@@ -366,8 +366,8 @@ final class CodexAgentCoordinatorTests: XCTestCase {
     }
 
     func testStopBeforeScheduledStartupDoesNotCallWorker() async {
-        let worker = QueueCodexWorker()
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
+        let worker = QueueAgentWorker()
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         session.submit("A"); session.interrupt()
         await wait { session.display.phase == .interrupted }
         XCTAssertTrue(worker.prompts.isEmpty)
@@ -380,14 +380,14 @@ final class CodexAgentCoordinatorTests: XCTestCase {
 
     func testLegacyHomeThreadIsNotImportedIntoCompanionHome() {
         let storage = defaults(); storage.set("legacy-thread", forKey: "companionCodexThread")
-        let session = CodexAgentCoordinator(defaults: storage) { _ in }
+        let session = AgentCoordinator(defaults: storage) { _ in }
         XCTAssertNil(session.threadID)
     }
 
     func testResetThenNewConversationCanStreamAfterCancellingOldRenderTask() async {
-        let first = QueueCodexWorker(), second = QueueCodexWorker()
+        let first = QueueAgentWorker(), second = QueueAgentWorker()
         var workers = [first, second]
-        let session = CodexAgentCoordinator(defaults: defaults(), makeWorker: { workers.removeFirst() }) { _ in }
+        let session = AgentCoordinator(defaults: defaults(), makeWorker: { workers.removeFirst() }) { _ in }
         session.submit("A")
         await wait { first.prompts.count == 1 }
         first.callbacks[0]("partial A")
@@ -403,7 +403,7 @@ final class CodexAgentCoordinatorTests: XCTestCase {
 }
 
 @MainActor
-private final class QueueCodexWorker: CodexRunning {
+private final class QueueAgentWorker: AgentRunning {
     var controlPolicies: [ComputerControlPolicy] = []
     var controlRevocations = 0
     func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicies.append(policy) }
@@ -411,7 +411,7 @@ private final class QueueCodexWorker: CodexRunning {
     var preparations = 0
     var holdPreparation = false
     private var preparationWaiter: CheckedContinuation<String?, Error>?
-    func prepare(conversation: CodexConversation) async throws -> String? {
+    func prepare(conversation: AgentConversation) async throws -> String? {
         preparations += 1
         if holdPreparation { return try await withCheckedThrowingContinuation { preparationWaiter = $0 } }
         return conversation.threadID
@@ -423,20 +423,20 @@ private final class QueueCodexWorker: CodexRunning {
     var callbacks: [@MainActor (String) -> Void] = []
     var wasStopped = false
     var contexts: [DiagnosticContext?] = []
-    var attachments: [[CodexAttachment]] = []
+    var attachments: [[AgentAttachment]] = []
     var historyReads = 0
     var holdHistory = false
     var acknowledgesTurn = true
-    private var historyWaiter: CheckedContinuation<[CodexTimelineItem], Error>?
-    private var contentObserver: (@MainActor (CodexClientEvent) -> Void)?
-    func observeContent(_ handler: @escaping @MainActor (CodexClientEvent) -> Void) { contentObserver = handler }
-    func emit(_ event: CodexClientEvent) { contentObserver?(event) }
-    func readHistory(threadID: String) async throws -> [CodexTimelineItem] {
+    private var historyWaiter: CheckedContinuation<[AgentTimelineItem], Error>?
+    private var contentObserver: (@MainActor (AgentClientEvent) -> Void)?
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) { contentObserver = handler }
+    func emit(_ event: AgentClientEvent) { contentObserver?(event) }
+    func readHistory(threadID: String) async throws -> [AgentTimelineItem] {
         historyReads += 1
         if holdHistory { return try await withCheckedThrowingContinuation { historyWaiter = $0 } }
         return []
     }
-    func finishHistory(_ rows: [CodexTimelineItem]) { historyWaiter?.resume(returning: rows); historyWaiter = nil }
+    func finishHistory(_ rows: [AgentTimelineItem]) { historyWaiter?.resume(returning: rows); historyWaiter = nil }
     func setDiagnosticContext(_ context: DiagnosticContext?) { contexts.append(context) }
     private var observer: (@MainActor (String) -> Void)?
     private var pending: CheckedContinuation<(text: String, threadID: String), Error>?
@@ -445,7 +445,7 @@ private final class QueueCodexWorker: CodexRunning {
              onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         try await run(prompt: prompt, threadID: threadID, scene: scene, attachments: [], workspace: workspace, onDelta: onDelta, onWorking: onWorking)
     }
-    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [CodexAttachment], workspace: URL,
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], workspace: URL,
              onDelta: @escaping @MainActor (String) -> Void, onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
         prompts.append(prompt); threads.append(threadID); scenes.append(scene); callbacks.append(onDelta)
         self.attachments.append(attachments)
@@ -455,6 +455,6 @@ private final class QueueCodexWorker: CodexRunning {
         return try await withCheckedThrowingContinuation { pending = $0 }
     }
     func complete(_ answer: String) { let waiter = pending; pending = nil; waiter?.resume(returning: (answer, "thread")) }
-    func fail(_ error: CodexAgentError) { let waiter = pending; pending = nil; waiter?.resume(throwing: error) }
+    func fail(_ error: AgentError) { let waiter = pending; pending = nil; waiter?.resume(throwing: error) }
     func stop() { wasStopped = true; fail(.interrupted) }
 }

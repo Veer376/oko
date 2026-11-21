@@ -117,7 +117,7 @@ actor SceneArtifactStore {
     let root: URL
     private var pinned: Set<UUID> = []
     static let retention: TimeInterval = 24 * 60 * 60
-    init(root: URL = CodexRuntimeSettings.standard.scratch.appendingPathComponent("Scenes")) { self.root = root }
+    init(root: URL = AgentRuntimeSettings.standard.scratch.appendingPathComponent("Scenes")) { self.root = root }
 
     func save(id: UUID, invokedAt: Date, target: SceneTarget, image: SceneImage) throws -> SceneSnapshot {
         try Task.checkCancellation()

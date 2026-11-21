@@ -84,10 +84,10 @@ final class OkoAgentRuntimeTests: XCTestCase {
             onDelta: { visible += $0; delta.fulfill() }, onWorking: {}) }
         await fulfillment(of: [delta], timeout: 3)
         do { _ = try await run(runtime, "Overlapping turn"); XCTFail("Concurrent run accepted") }
-        catch { XCTAssertNotEqual(error as? CodexAgentError, .interrupted) }
+        catch { XCTAssertNotEqual(error as? AgentError, .interrupted) }
         runtime.stop(); runtime.forceStop()
         do { _ = try await first.value; XCTFail("Interrupted turn completed") }
-        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        catch { XCTAssertEqual(error as? AgentError, .interrupted) }
         let next = try await run(runtime, "Next")
         await fulfillment(of: [cancelled], timeout: 3)
         XCTAssertEqual(visible, "Partial."); XCTAssertEqual(next.text, "Sky.")
@@ -103,7 +103,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         runtime.observeContent { if case .turnEnded(_, let status) = $0 { endings.append(status) } }
         for expected in ["stream ended"] {
             do { _ = try await run(runtime, "Test"); XCTFail("Expected failure") }
-            catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains(expected) == true) }
+            catch { XCTAssertTrue((error as? AgentError)?.userMessage.contains(expected) == true) }
         }
         let result = try await run(runtime, "Recover")
         let history = try await runtime.readHistory(threadID: result.threadID)
@@ -125,24 +125,24 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let previous = try XCTUnwrap(oldThread)
         task.cancel()
         do { _ = try await task.value; XCTFail("Cancelled turn completed") }
-        catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        catch { XCTAssertEqual(error as? AgentError, .interrupted) }
         _ = try await runtime.prepare(conversation: .init(runtimeHome: "fixture", workspace: workspace.path))
         let next = try await run(runtime, "Second")
         XCTAssertNotEqual(next.threadID, previous)
         do { _ = try await runtime.readHistory(threadID: previous); XCTFail("Old chat was restored") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("not in the harness") == true) }
+        catch { XCTAssertTrue((error as? AgentError)?.userMessage.contains("not in the harness") == true) }
         XCTAssertEqual(requests.values.withLock { $0.map { $0["input"].array.count } }, [2, 2])
     }
 
     func testHarnessChatDoesNotReadOrChangeNativeChatIndexAndNewChatResetsHistory() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let native = CodexAgentCoordinator(defaults: defaults, publish: { _ in })
+        let native = AgentCoordinator(defaults: defaults, publish: { _ in })
         let nativeID = native.conversationID
-        let keys = [CodexAgentCoordinator.indexKey, CodexAgentCoordinator.conversationKey]
+        let keys = [AgentCoordinator.indexKey, AgentCoordinator.conversationKey]
         let saved = keys.map { defaults.data(forKey: $0) }
         let fixture = try HarnessTestModel.recording("text")
         let runtime = HarnessTestModel.runtime([reply(fixture), reply(fixture), reply(fixture)])
-        let agent = CodexAgentCoordinator(defaults: defaults, harness: runtime, publish: { _ in })
+        let agent = AgentCoordinator(defaults: defaults, harness: runtime, publish: { _ in })
         XCTAssertNotEqual(agent.conversationID, nativeID)
         for i in 0..<3 {
             if i == 1 { agent.resetRuntime() }
@@ -163,17 +163,15 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(agent.timeline.chats.count, 1)
         XCTAssertEqual(keys.map { defaults.data(forKey: $0) }, saved)
         await agent.shutdown()
-        XCTAssertEqual(CodexAgentCoordinator(defaults: defaults, publish: { _ in }).conversationID, nativeID)
-        XCTAssertNil(OkoAgentRuntime.forLaunch(settings: .standard, environment: [:]))
     }
 
     func testLaunchFlagRequiresAnExplicitAuthorizer() async throws {
         let root = workspace.appendingPathComponent("oko-launch-test-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"))
-        let runtime = try XCTUnwrap(OkoAgentRuntime.forLaunch(settings: settings, environment: ["OKO_HARNESS": "1"]))
+        let settings = AgentRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: root.appendingPathComponent("Scratch"))
+        let runtime = OkoAgentRuntime.makeDefault(settings: settings)
         do { _ = try await run(runtime, "Test"); XCTFail("Missing authorization should fail locally") }
-        catch { XCTAssertEqual((error as? CodexAgentError)?.userMessage, "OpenAI authorization for the harness is not configured.") }
+        catch { XCTAssertEqual((error as? AgentError)?.userMessage, "OpenAI authorization for the harness is not configured.") }
         let fixture = try HarnessTestModel.recording("text")
         let ready = HarnessTestModel.runtime([reply(fixture)])
         let result = try await run(ready, "Test")
@@ -182,7 +180,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
 
     func testModelSelectionAndCatalogRefreshKeepChatAndCannotChangeAnActiveTurn() async throws {
         let models = try ["fixture", "other"].map {
-            try CodexModel(id: $0, name: $0.capitalized, defaultEffort: .low, efforts: [.low, .high], inputModalities: ["text", "image"])
+            try AgentModel(id: $0, name: $0.capitalized, defaultEffort: .low, efforts: [.low, .high], inputModalities: ["text", "image"])
         }
         let catalogRefreshes = Mutex([Bool]())
         let fixture = try HarnessTestModel.recording("text")
@@ -192,7 +190,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
             configuration: { model, effort in .init(slug: model, name: model, effort: effort) },
             modelCatalog: { refresh in catalogRefreshes.withLock { $0.append(refresh) }; return models })
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let agent = CodexAgentCoordinator(defaults: defaults, harness: runtime, onRawDelta: { text in
+        let agent = AgentCoordinator(defaults: defaults, harness: runtime, onRawDelta: { text in
             if text == "Partial." { streamed.fulfill() }
         }, publish: { _ in })
         let conversation = agent.conversationID
@@ -267,8 +265,8 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let turn = try XCTUnwrap(turns.first?.details.turn)
         XCTAssertEqual(turn.harness?.lastStage, .answer)
         XCTAssertEqual(turn.harness?.answer, .text)
-        XCTAssertEqual(turns.first?.details.codex?.model, "openai-native")
-        XCTAssertEqual(turns.first?.details.codex?.effort, .low)
+        XCTAssertEqual(turns.first?.details.agent?.model, "openai-native")
+        XCTAssertEqual(turns.first?.details.agent?.effort, .low)
         XCTAssertEqual(turns.last?.details.turn?.harness?.lastStage, .model)
         XCTAssertNotNil(turns.first?.context.runID)
         XCTAssertNotEqual(turns.first?.context.runID, turns.last?.context.runID)
@@ -333,7 +331,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertEqual(turns.map(\.details.outcome), [.failed, .cancelled])
         XCTAssertEqual(turns.map { $0.details.turn?.harness?.lastStage }, [.configuration, .configuration])
         XCTAssertEqual(turns.map { $0.details.turn?.failure }, [.clientSignInRequired, nil])
-        XCTAssertTrue(turns.allSatisfy { $0.details.codex == nil && $0.details.turn?.harness?.images == nil })
+        XCTAssertTrue(turns.allSatisfy { $0.details.agent == nil && $0.details.turn?.harness?.images == nil })
     }
 
     func testSharedMetadataDistinguishesOfflineFromWrongAnswerWithoutContent() async throws {
@@ -361,7 +359,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         context.runID = UUID()
         runtime.setDiagnosticContext(context)
         do { _ = try await run(runtime, "Try again", thread: result.threadID); XCTFail("Expected offline failure") }
-        catch { XCTAssertTrue((error as? CodexAgentError)?.userMessage.contains("-1009") == true) }
+        catch { XCTAssertTrue((error as? AgentError)?.userMessage.contains("-1009") == true) }
 
         let bundle = root.appendingPathComponent("export")
         await store.flush()
@@ -380,8 +378,8 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let turns = rows.filter { $0.event == "turnSummary" }.sorted { $0.sequence < $1.sequence }
         XCTAssertEqual(turns.map(\.details.outcome), [.completed, .failed])
         let answered = try XCTUnwrap(turns.first)
-        XCTAssertEqual(answered.details.codex?.model, "gpt-6-sol")
-        XCTAssertEqual(answered.details.codex?.effort, .high)
+        XCTAssertEqual(answered.details.agent?.model, "gpt-6-sol")
+        XCTAssertEqual(answered.details.agent?.effort, .high)
         let evidence = try XCTUnwrap(answered.details.turn?.harness)
         XCTAssertEqual(evidence.images?.first?.width, 1280)
         XCTAssertEqual(evidence.images?.first?.height, 800)
@@ -421,7 +419,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
             .filter { $0.pathExtension == "jsonl" }
             .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
         let summary = try XCTUnwrap(records.first { $0.event == "turnSummary" })
-        XCTAssertEqual(summary.details.codex?.model, "gpt-6.2-sol")
+        XCTAssertEqual(summary.details.agent?.model, "gpt-6.2-sol")
     }
 
     /// Slice 5 evidence contract: drives every turn kind (text answer with screenshot & plan usage,
@@ -485,7 +483,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         )
 
         let permissionStore = ResourcePermissionStore(storageURL: root.appendingPathComponent("grants.json"))
-        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: cmdWorkspace)
+        let settings = AgentRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: cmdWorkspace)
         let stopDelta = expectation(description: "stop turn streamed")
         let replies: [StubModelProtocol.Reply] = [
             .init(status: 200, headers: ["x-codex-primary-used-percent": "37.5", "x-codex-secondary-used-percent": "12"], body: textAnswerSSE),
@@ -580,7 +578,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         }
         await fulfillment(of: [stopDelta], timeout: 3)
         runtime.stop()
-        do { _ = try await stopTask.value; XCTFail("Expected stop") } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+        do { _ = try await stopTask.value; XCTFail("Expected stop") } catch { XCTAssertEqual(error as? AgentError, .interrupted) }
 
         // Mac action interactionID propagation via AgentBlockRouter
         let idAction = UUID()
@@ -589,7 +587,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let ledger = HostActionLedger()
         let pb = NSPasteboard(name: .init("oko-slice5-pb-" + UUID().uuidString))
         router.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
-        let subIdentity = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        let subIdentity = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         router.turnStarted(subIdentity, context: actionContext)
         router.dispatch(.init(turnID: "t", itemID: "i", position: 0, stage: .finished, source: .answer,
                               block: .init(kind: HostActionKind.copyToClipboard.rawValue, options: [:], body: "copied", closed: true)),
