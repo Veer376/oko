@@ -160,12 +160,12 @@ final class IslandNativeLifecycleTests: XCTestCase {
         state.snapshot = .init(id: "turn", revision: 1, phase: .working,
             work: [.init(id: "command", title: "Running command", symbol: "terminal")])
         motion.update(from: state, deferInitialReveal: false)
-        XCTAssertEqual(motion.shoulderWidth, 24)
+        XCTAssertEqual(motion.shoulderWidth, CompactWingMotion.liveWidth)
         XCTAssertEqual(motion.activity?.symbol, "terminal")
         state.snapshot = .init(id: "turn", revision: 2, phase: .working,
             work: [.init(id: "search", title: "Searching the web", symbol: "magnifyingglass")])
         motion.update(from: state, deferInitialReveal: false)
-        XCTAssertEqual(motion.shoulderWidth, 24)
+        XCTAssertEqual(motion.shoulderWidth, CompactWingMotion.liveWidth)
         XCTAssertEqual(motion.activity?.symbol, "magnifyingglass")
         XCTAssertNil(motion.cue)
         XCTAssertEqual(visibility, [true], "Tool changes replace only the right glyph, without shell collapse/reveal")
@@ -183,7 +183,7 @@ final class IslandNativeLifecycleTests: XCTestCase {
             detail: "Safari", severity: .progress, requiresAttention: true)
         motion.update(from: state, deferInitialReveal: false)
         XCTAssertNotNil(motion.cue)
-        XCTAssertGreaterThan(motion.shoulderWidth, 24)
+        XCTAssertGreaterThan(motion.shoulderWidth, CompactWingMotion.liveWidth)
         state.snapshot = .init(id: "turn", revision: 2, phase: .working,
             work: [.init(id: "search", title: "Searching", symbol: "magnifyingglass")])
         motion.update(from: state, deferInitialReveal: false)
@@ -191,7 +191,7 @@ final class IslandNativeLifecycleTests: XCTestCase {
         motion.update(from: state, deferInitialReveal: false)
         XCTAssertNil(motion.cue)
         XCTAssertEqual(motion.activity?.symbol, "magnifyingglass")
-        XCTAssertEqual(motion.shoulderWidth, 24)
+        XCTAssertEqual(motion.shoulderWidth, CompactWingMotion.liveWidth)
         XCTAssertEqual(visibility, [true], "Expiry narrows to current live activity instead of hiding")
         motion.stop()
     }

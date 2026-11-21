@@ -215,6 +215,127 @@ final class SignatureEyesViewTests: XCTestCase {
         rig.sync(.init(state: .working), active: true, now: 200)
         XCTAssertEqual(rig.engine.state, .working)
     }
+
+    func testCompactLiveWingNeverClipsEyesAcrossStatesGesturesAndActs() throws {
+        let leadingInset: CGFloat = 8
+        let topInset: CGFloat = 4
+        let bottomInset: CGFloat = 8
+        let visibleWidth = CompactWingMotion.liveWidth + leadingInset
+        let notchHeight: CGFloat = 32
+
+        // 1. Exhaustive geometric bounds sweep across every state, gesture, and act.
+        let (_, scale) = SignatureEyes.optical(for: CGSize(width: 23, height: 16))
+        let cx = Double(leadingInset + CompactWingMotion.markWidth / 2)
+        let cy = Double(topInset + 10) // 20 pt mark slot centered inside [topInset, notchHeight - bottomInset]
+        var minX = Double.infinity, maxX = -Double.infinity, minY = Double.infinity
+        var worstLeft = "", worstRight = "", worstTop = ""
+
+        func sweep(_ label: String, seconds: Double, setup: (SignatureEyesEngine) -> Void) {
+            let engine = SignatureEyesEngine(seed: 7)
+            setup(engine)
+            var elapsed = 0.0
+            while elapsed < seconds {
+                let frame = engine.frame(.micro)
+                for eye in frame.eyes.compactMap({ $0 }) {
+                    for loop in eye.loops {
+                        for pt in loop.points {
+                            let x = cx + pt.x * scale
+                            let y = cy + pt.y * scale
+                            if x < minX { minX = x; worstLeft = "\(label)@\(String(format: "%.2f", elapsed))s" }
+                            if x > maxX { maxX = x; worstRight = "\(label)@\(String(format: "%.2f", elapsed))s" }
+                            if y < minY { minY = y; worstTop = "\(label)@\(String(format: "%.2f", elapsed))s" }
+                        }
+                    }
+                }
+                engine.advance(1.0 / 30.0)
+                elapsed += 1.0 / 30.0
+            }
+        }
+
+        for state in SignatureEyeState.allCases {
+            sweep("state.\(state.rawValue)", seconds: 5.0) { $0.setState(state) }
+        }
+        for gesture in SignatureEyeGesture.allCases {
+            sweep("gesture.\(gesture.rawValue)", seconds: 5.0) { $0.setTool(gesture); $0.setState(.working) }
+        }
+        for act in SignatureEyeAct.allCases {
+            sweep("act.\(act.rawValue)", seconds: 3.0) { $0.setState(.working); $0.advance(0.6); $0.play(act) }
+        }
+
+        XCTAssertGreaterThanOrEqual(minX, 2.0, "Left edge clipped during \(worstLeft): minX=\(minX)")
+        XCTAssertLessThanOrEqual(maxX, Double(visibleWidth) - 2.0, "Right edge clipped during \(worstRight): maxX=\(maxX) vs clip=\(visibleWidth)")
+        XCTAssertGreaterThanOrEqual(minY, 2.0, "Top edge clipped during \(worstTop): minY=\(minY)")
+
+        // 2. Pixel-level verification of the exact NotchView compactLeading clip box.
+        let verifyDir = ProcessInfo.processInfo.environment["OKO_EYES_VERIFY_DIR"].map { URL(fileURLWithPath: $0) }
+        if let verifyDir { try FileManager.default.createDirectory(at: verifyDir, withIntermediateDirectories: true) }
+
+        func assertUnclippedRender(_ engine: SignatureEyesEngine, name: String) throws {
+            let eyeView = Canvas { graphics, size in
+                SignatureEyes.draw(engine, in: &graphics, size: size, color: .white)
+            }
+            .padding(-8)
+            .frame(width: 23, height: 16)
+            .frame(width: CompactWingMotion.markWidth, height: 20)
+            .frame(width: CompactWingMotion.liveWidth, alignment: .leading)
+            .fixedSize(horizontal: true, vertical: false)
+            .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: leadingInset) }
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: topInset) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: bottomInset) }
+            .frame(width: visibleWidth, height: notchHeight, alignment: .leading)
+            .clipped()
+            .background(.black)
+
+            let renderer = ImageRenderer(content: eyeView)
+            renderer.scale = 4
+            let cg = try XCTUnwrap(renderer.cgImage, name)
+            let bitmap = NSBitmapImageRep(cgImage: cg)
+            if let verifyDir, let data = bitmap.representation(using: .png, properties: [:]) {
+                try data.write(to: verifyDir.appendingPathComponent("\(name).png"))
+            }
+
+            var columns = Set<Int>()
+            var touchesLeft = false, touchesRight = false, touchesTop = false
+            for x in 0..<bitmap.pixelsWide {
+                for y in 0..<bitmap.pixelsHigh where (bitmap.colorAt(x: x, y: y)?.brightnessComponent ?? 0) > 0.5 {
+                    columns.insert(x)
+                    if x <= 1 { touchesLeft = true }
+                    if x >= bitmap.pixelsWide - 2 { touchesRight = true }
+                    if y <= 1 { touchesTop = true }
+                }
+            }
+            let runs = columns.sorted().reduce(into: [[Int]]()) { runs, x in
+                if let last = runs.last?.last, x - last <= 2 { runs[runs.count - 1].append(x) } else { runs.append([x]) }
+            }
+            XCTAssertFalse(touchesLeft, "\(name): ink touched left clip boundary")
+            XCTAssertFalse(touchesRight, "\(name): ink touched right clip boundary")
+            XCTAssertFalse(touchesTop, "\(name): ink touched top clip boundary")
+            XCTAssertEqual(runs.count, 2, "\(name): expected 2 distinct eyes, found \(runs.count)")
+        }
+
+        let idle = SignatureEyesEngine(seed: 7)
+        try assertUnclippedRender(idle, name: "after_01_idle_w40")
+
+        let think = SignatureEyesEngine(seed: 7)
+        think.setState(.working)
+        think.advance(0.6)
+        try assertUnclippedRender(think, name: "after_02_think_right_w40")
+        think.advance(2.8)
+        try assertUnclippedRender(think, name: "after_03_think_left_w40")
+
+        let search = SignatureEyesEngine(seed: 7)
+        search.setTool(.search)
+        search.setState(.working)
+        search.advance(1.4)
+        try assertUnclippedRender(search, name: "after_04_search_right_w40")
+
+        let done = SignatureEyesEngine(seed: 7)
+        done.setState(.working)
+        done.advance(0.5)
+        done.play(.done)
+        done.advance(0.28)
+        try assertUnclippedRender(done, name: "after_05_done_hop_w40")
+    }
 }
 
 private struct EyesFixtureSource: IslandAgentEventSource {
