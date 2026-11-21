@@ -1,8 +1,19 @@
 # Computer Use — Oko module
 
-A native macOS computer-use MCP service built around the upstream **CuaDriver**, maintained inside the Oko repository under `ComputerUse/`. The service remains a **separate process** from the Swift application. It provides a persistent, isolated JavaScript REPL, native accessibility observations and actions, authenticated host turns, cancellation, and bounded diagnostic events.
+Oko bundles the pinned native driver and a Swift JavaScriptCore helper. The app owns App grants, exact window binding and Stop. The driver handles macOS observation and input.
 
-**Installed production scope:** Native macOS computer use and screen context.
+```text
+Codex or Harness → Oko bridge and App grant → JavaScriptCore cell
+                         ↑                        |
+                         └── native call request ──┘
+                                   → pinned CuaDriver → exact app window
+```
+
+Build from the repository root using `bash ComputerUse/scripts/bootstrap-build-tools.sh` and `bash ComputerUse/scripts/build-native.sh`. Xcode embeds the driver after verifying its provenance and signs each signed build with Oko’s identity. See [runtime API](../docs/cua/API.md) and [integration testing](../docs/INTEGRATION_TESTING.md).
+
+## Legacy standalone runtime
+
+The Node MCP service and local driver installer below remain available for legacy tests and rollback. Oko’s current runtime loads its bundled helpers.
 
 ## Architecture
 
@@ -25,7 +36,7 @@ src/server.ts                     Bootstrap and transport wiring
 
 **Authoritative native-driver source: [`Veer376/cua`](https://github.com/Veer376/cua)**, pinned at `15f6e4a68` (published at `companion/screen-context-verified-selector`) in `sources.lock.json`. The checkout is `vendor/veer376-cua/`; the historical `vendor/cua/` checkout is no longer needed. `scripts/prepare-sources.py` verifies the exact repository, commit and clean state; `scripts/native_build_manifest.py` records the same source identity. The archived `patches/native-identity.patch` targeted an older fork and is NOT applied. All future fixes, `select_text` changes and chosen upstream PRs must first land as reviewed commits in `Veer376/cua`, then update the source pin explicitly. Do not use any automatic upstream product downloader or switch to `trycua/cua` / `tanishqkancharla/cua` on failure.
 
-**The only accepted installed driver:** `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (bundle `com.trycua.driver.local`), signed with a stable identity. The installer and bootstrap fail closed on the official `CuaDriver.app` and require the selected local driver to advertise `select_text`. This enforces a driver _identity and capability policy_, not cryptographic proof of a specific source commit for an already-installed binary; exact source-to-binary provenance requires a build manifest created in the same validated source build. The service **does not auto-launch or grant** a native driver.
+**The legacy service’s accepted installed driver:** `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (bundle `com.trycua.driver.local`), signed with a stable identity. The installer and bootstrap fail closed on the official `CuaDriver.app` and require the selected local driver to advertise `select_text`. This enforces a driver _identity and capability policy_, not cryptographic proof of a specific source commit for an already-installed binary; exact source-to-binary provenance requires a build manifest created in the same validated source build. The service **does not auto-launch or grant** a native driver.
 
 ## Setup
 

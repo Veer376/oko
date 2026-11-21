@@ -146,6 +146,12 @@ struct HarnessTurnDiagnostics {
             if type == "function_call_output" {
                 results += 1
                 composition.commandOutputBytes += item["output"].string?.utf8.count ?? 0
+                for part in item["output"].array where part["type"].string == "input_image" {
+                    let bytes = part["image_url"].string?.utf8.count ?? 0
+                    next.images += 1
+                    next.imageBytes += bytes
+                    composition.screenshotBytes += bytes
+                }
                 continue
             }
             if role == "developer" {
@@ -205,6 +211,7 @@ struct HarnessTurnDiagnostics {
         case .item(.functionCall(_, let name, _, _)):
             current.functionCalls += 1; summary.tools.total += 1
             if name == HarnessCommandTool.name { summary.tools.command += 1 }
+            else if ComputerUseTools.names.contains(name) { summary.tools.dynamic += 1 }
             else { current.unsupportedFunctionCalls = (current.unsupportedFunctionCalls ?? 0) + 1 }
         case .item(.webSearch(let search, _)):
             let elapsed = Self.milliseconds(begun, .now)

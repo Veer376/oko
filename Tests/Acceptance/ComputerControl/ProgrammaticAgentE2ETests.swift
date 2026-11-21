@@ -1,3 +1,6 @@
+// Historical Node-only model qualification. The native replacement is
+// ComputerUseModelAcceptanceTests; this source remains archived until slice 6.
+#if LEGACY_CUA_NODE
 import AppKit
 import CoreGraphics
 import Foundation
@@ -370,3 +373,5 @@ final class ProgrammaticAgentE2ETests: XCTestCase {
         XCTAssertTrue(effectVerified, "The native fixture did not meet the scenario's independent postconditions")
     }
 }
+
+#endif

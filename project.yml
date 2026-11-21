@@ -46,6 +46,8 @@ targets:
             subpath: Agent/Skills
       - path: Configuration/Assets.xcassets
         buildPhase: resources
+      - path: docs/cua/API.md
+        buildPhase: resources
       - path: Resources
         buildPhase: resources
         excludes:
@@ -60,6 +62,8 @@ targets:
         type: folder
         buildPhase: resources
     dependencies:
+      - target: OkoScriptHost
+        embed: false
       - package: AudioDucking
         product: AudioDucking
       - package: Island
@@ -75,6 +79,17 @@ targets:
       - package: SwiftMath
         product: SwiftMath
     postBuildScripts:
+      - name: Embed JavaScriptCore host
+        basedOnDependencyAnalysis: false
+        script: |
+          mkdir -p "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers"
+          /usr/bin/ditto "${BUILT_PRODUCTS_DIR}/OkoScriptHost" "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers/OkoScriptHost"
+      - name: Embed pinned computer-use driver
+        basedOnDependencyAnalysis: false
+        script: |
+          /usr/bin/python3 "${SRCROOT}/ComputerUse/scripts/embed-native-driver.py" \
+            "${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Helpers" \
+            "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CuaDriver"
       - name: Embed native voice workers
         basedOnDependencyAnalysis: false
         script: |
@@ -96,6 +111,19 @@ targets:
         CODE_SIGN_IDENTITY: "Apple Development"
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_OBJC_BRIDGING_HEADER: Sources/App-Bridging-Header.h
+        ENABLE_HARDENED_RUNTIME: NO
+  OkoScriptHost:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helpers/OkoScriptHost
+      - path: Sources/ComputerControl/ScriptHostProtocol.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.macvoicecompanion.prototype.script-host
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+        SWIFT_STRICT_CONCURRENCY: complete
         ENABLE_HARDENED_RUNTIME: NO
   OkoTests:
     type: bundle.unit-test

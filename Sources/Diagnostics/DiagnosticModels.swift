@@ -98,6 +98,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var codex: CodexLatencyDiagnostic?
     var control: ControlExecutionDiagnostic?
     var computerUse: ComputerUseExecutionDiagnostic?
+    var computerUseCall: ComputerUseCallDiagnostic?
     var ducking: AudioDuckingDiagnostic?
     var composerInsert: ComposerInsertDiagnostic?
     var composerCapture: ComposerCaptureDiagnostic?

@@ -6,8 +6,8 @@ cd "$root"
 
 mode="${1:-automated}"
 case "$mode" in
-  automated|all|native-ui|native-mic|native-speech|local-stt|local-phonon) ;;
-  *) echo "Usage: scripts/test-integration.sh [automated|all|native-ui|native-mic|native-speech|local-stt|local-phonon]" >&2; exit 2 ;;
+  automated|all|native-ui|native-mic|native-speech|native-cua-driver|native-cua-script|native-cua-permission|native-cua-api|native-cua-model|local-stt|local-phonon) ;;
+  *) echo "Usage: scripts/test-integration.sh [automated|all|native-ui|native-mic|native-speech|native-cua-driver|native-cua-script|native-cua-permission|native-cua-api|native-cua-model|local-stt|local-phonon]" >&2; exit 2 ;;
 esac
 
 command -v xcodegen >/dev/null || { echo "Install XcodeGen before running tests." >&2; exit 1; }
@@ -31,7 +31,7 @@ options=(
   -parallel-testing-enabled NO
 )
 
-if [[ "$mode" == native-ui || "$mode" == native-speech || "$mode" == native-mic || "$mode" == local-stt || "$mode" == local-phonon ]]; then
+if [[ "$mode" != automated && "$mode" != all ]]; then
   # Xcode does NOT propagate shell environment variables to the launched test
   # host. Inject the opt-in flag and optional test model directory into a
   # temporary .xctestrun.
@@ -40,6 +40,66 @@ if [[ "$mode" == native-ui || "$mode" == native-speech || "$mode" == native-mic 
       flag=OKO_RUN_NATIVE_UI_TESTS
       suite=NativePanelIntegrationTests
       echo "Opt-in fixture windows: panel focus/persistence, greeting, attachment/copy/bottom buttons, notch fade and teardown."
+      ;;
+    native-cua-driver)
+      [[ "${OKO_RUN_BUNDLED_DRIVER_ACCEPTANCE:-0}" == 1 ]] || {
+        echo "Signed driver acceptance needs explicit authorization and OKO_RUN_BUNDLED_DRIVER_ACCEPTANCE=1." >&2; exit 1;
+      }
+      [[ "${OKO_CUA_NATIVE_PID:-}" =~ ^[1-9][0-9]*$ && "${OKO_CUA_NATIVE_WINDOW:-}" =~ ^[1-9][0-9]*$ ]] || {
+        echo "Supply the disposable TextEdit window's OKO_CUA_NATIVE_PID and OKO_CUA_NATIVE_WINDOW." >&2; exit 1;
+      }
+      flag=OKO_RUN_BUNDLED_DRIVER_ACCEPTANCE
+      suite=NativeDriverAcceptanceTests
+      echo "Signed Oko host: native observation, one background click, one type_text in the supplied TextEdit window."
+      ;;
+    native-cua-script)
+      [[ "${OKO_RUN_SCRIPT_HOST_ACCEPTANCE:-0}" == 1 ]] || {
+        echo "Signed script acceptance needs explicit authorization and OKO_RUN_SCRIPT_HOST_ACCEPTANCE=1." >&2; exit 1;
+      }
+      [[ "${OKO_CUA_SCRIPT_RESULT:-}" == /* && ! -e "$OKO_CUA_SCRIPT_RESULT" ]] || {
+        echo "Supply a new absolute OKO_CUA_SCRIPT_RESULT path." >&2; exit 1;
+      }
+      if [[ -n "${OKO_CUA_SCRIPT_FILE:-}" ]]; then
+        [[ "$OKO_CUA_SCRIPT_FILE" == /* && -f "$OKO_CUA_SCRIPT_FILE" ]] || { echo "Supply an absolute cell file." >&2; exit 1; }
+        suite=ComputerUseScriptAcceptanceTests/testDebugCellFromFile
+        echo "Signed Oko host: run the supplied JavaScript cell and write its result."
+      else
+        [[ "${OKO_CUA_NATIVE_PID:-}" =~ ^[1-9][0-9]*$ && "${OKO_CUA_NATIVE_WINDOW:-}" =~ ^[1-9][0-9]*$ && -f "${OKO_CUA_NATIVE_FILE:-}" ]] || {
+          echo "Supply the disposable TextEdit PID, window ID and OKO_CUA_NATIVE_FILE." >&2; exit 1;
+        }
+        suite=ComputerUseScriptAcceptanceTests/testTextEditButtonAndDriverRefusalAfterResize
+        echo "Signed Oko host: background button click and driver resize refusal."
+      fi
+      flag=OKO_RUN_SCRIPT_HOST_ACCEPTANCE
+      ;;
+    native-cua-model)
+      [[ "${OKO_RUN_CUA_MODEL_ACCEPTANCE:-0}" == 1 && "${OKO_CUA_SCRIPT_RESULT:-}" == /* && ! -e "$OKO_CUA_SCRIPT_RESULT" ]] || {
+        echo "Signed model acceptance needs explicit desktop/provider authorization and a new absolute result path." >&2; exit 1;
+      }
+      flag=OKO_RUN_CUA_MODEL_ACCEPTANCE
+      suite=ComputerUseModelAcceptanceTests/testSignedHarnessTaskStopAndRecovery
+      echo "Live Oko model: edit disposable TextEdit content, Stop mid-cell, then verify recovery. No microphone."
+      ;;
+    native-cua-api)
+      [[ "${OKO_RUN_CUA_API_ACCEPTANCE:-0}" == 1 && "${OKO_CUA_SCRIPT_RESULT:-}" == /* && ! -e "$OKO_CUA_SCRIPT_RESULT" ]] || {
+        echo "Signed API acceptance needs explicit opt-in and a new absolute OKO_CUA_SCRIPT_RESULT path." >&2; exit 1;
+      }
+      flag=OKO_RUN_CUA_API_ACCEPTANCE
+      if [[ "${OKO_CUA_DEMO_ACCEPTANCE:-0}" == 1 ]]; then
+        suite=ComputerUseAPIAcceptanceTests/testForegroundDemoInDisposableTextEdit
+        echo "Signed foreground demo qualification: disposable TextEdit click/type, focus restoration and Stop."
+      else
+        suite=ComputerUseAPIAcceptanceTests/testSignedNativeAPI
+        echo "Signed API qualification: disposable TextEdit and Finder windows; Notes observation only."
+      fi
+      ;;
+    native-cua-permission)
+      [[ "${OKO_RUN_APP_PERMISSION_ACCEPTANCE:-0}" == 1 && "${OKO_CUA_SCRIPT_RESULT:-}" == /* && ! -e "$OKO_CUA_SCRIPT_RESULT" ]] || {
+        echo "Signed app permission acceptance needs explicit opt-in and a new absolute OKO_CUA_SCRIPT_RESULT path." >&2; exit 1;
+      }
+      flag=OKO_RUN_APP_PERMISSION_ACCEPTANCE
+      suite=ComputerUseAppPermissionAcceptanceTests/testSignedAppAsksOnceForEachNativeOwner
+      echo "Signed Oko host: two disposable background apps, two permission cards, read-only window captures."
       ;;
     local-stt)
       flag=COMPANION_RUN_LOCAL_STT_TEST
@@ -63,12 +123,26 @@ if [[ "$mode" == native-ui || "$mode" == native-speech || "$mode" == native-mic 
       ;;
   esac
 
-  xcodebuild build-for-testing "${options[@]}" CODE_SIGNING_ALLOWED=NO
+  signing=(CODE_SIGNING_ALLOWED=NO)
+  if [[ "$mode" == native-cua-* ]]; then signing=(CODE_SIGNING_ALLOWED=YES); fi
+  xcodebuild build-for-testing "${options[@]}" "${signing[@]}"
   products="$derived/Build/Products"
+  if [[ "$mode" == native-cua-* ]]; then
+    app="$products/Debug/Oko.app"
+    /usr/bin/codesign --verify --strict "$app"
+    /usr/bin/codesign --verify --strict "$app/Contents/Helpers/cua-driver"
+    /usr/bin/codesign --verify --strict "$app/Contents/Helpers/OkoScriptHost"
+  fi
   original=$(find "$products" -maxdepth 1 -name 'Oko*.xctestrun' -print -quit)
   [[ -n "$original" ]] || { echo "Xcode did not generate an .xctestrun plan." >&2; exit 1; }
-  temporary=$(mktemp "$products/.oko-opt-in.XXXXXX.xctestrun")
-  trap 'rm -f "$temporary"' EXIT
+  temporary=$(mktemp "$products/.oko-opt-in.XXXXXX")
+  mv "$temporary" "$temporary.xctestrun"
+  temporary="$temporary.xctestrun"
+  trap 'rm -f "$temporary" "$temporary.permission-window"' EXIT
+  if [[ "$mode" == native-cua-permission ]]; then
+    export OKO_CUA_PERMISSION_FIXTURE="$temporary.permission-window"
+    xcrun swiftc ComputerUse/tests/PermissionWindow.swift -o "$OKO_CUA_PERMISSION_FIXTURE"
+  fi
   python3 - "$original" "$temporary" "$flag" <<'PY'
 import plistlib
 import os
@@ -81,6 +155,22 @@ for configuration in plan["TestConfigurations"]:
     for target in configuration.get("TestTargets", []):
         target.setdefault("EnvironmentVariables", {})[flag] = "1"
         target.setdefault("TestingEnvironmentVariables", {})[flag] = "1"
+        if flag == "OKO_RUN_BUNDLED_DRIVER_ACCEPTANCE":
+            for key in ("OKO_CUA_NATIVE_PID", "OKO_CUA_NATIVE_WINDOW"):
+                target["EnvironmentVariables"][key] = os.environ[key]
+                target["TestingEnvironmentVariables"][key] = os.environ[key]
+        if flag == "OKO_RUN_SCRIPT_HOST_ACCEPTANCE":
+            for key in ("OKO_CUA_NATIVE_PID", "OKO_CUA_NATIVE_WINDOW", "OKO_CUA_NATIVE_FILE", "OKO_CUA_SCRIPT_FILE", "OKO_CUA_SCRIPT_RESULT"):
+                if key in os.environ:
+                    target["EnvironmentVariables"][key] = os.environ[key]
+                    target["TestingEnvironmentVariables"][key] = os.environ[key]
+        if flag in ("OKO_RUN_CUA_API_ACCEPTANCE", "OKO_RUN_CUA_MODEL_ACCEPTANCE"):
+            target["EnvironmentVariables"]["OKO_CUA_SCRIPT_RESULT"] = os.environ["OKO_CUA_SCRIPT_RESULT"]
+            target["TestingEnvironmentVariables"]["OKO_CUA_SCRIPT_RESULT"] = os.environ["OKO_CUA_SCRIPT_RESULT"]
+        if flag == "OKO_RUN_APP_PERMISSION_ACCEPTANCE":
+            for key in ("OKO_CUA_PERMISSION_FIXTURE", "OKO_CUA_SCRIPT_RESULT"):
+                target["EnvironmentVariables"][key] = os.environ[key]
+                target["TestingEnvironmentVariables"][key] = os.environ[key]
         model_root = os.environ.get("OKO_TEST_VOICE_MODELS")
         if model_root and flag in ("COMPANION_RUN_LOCAL_STT_TEST", "COMPANION_RUN_PHONON_TEST"):
             target["EnvironmentVariables"]["OKO_TEST_VOICE_MODELS"] = os.path.abspath(model_root)
@@ -98,11 +188,22 @@ PY
     )
   fi
   timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120)
+  if [[ "$mode" == native-cua-model ]]; then
+    timeouts=(-test-timeouts-enabled YES -default-test-execution-time-allowance 360 -maximum-test-execution-time-allowance 360)
+  fi
+  result=()
+  if [[ "$mode" == native-cua-script || "$mode" == native-cua-permission || "$mode" == native-cua-api || "$mode" == native-cua-model ]]; then
+    result=(-resultBundlePath "$OKO_CUA_SCRIPT_RESULT.xcresult")
+  fi
   xcodebuild test-without-building \
     -xctestrun "$temporary" -destination 'platform=macOS,arch=arm64' \
     -parallel-testing-enabled NO \
     "${timeouts[@]}" \
+    "${result[@]}" \
     "${selectors[@]}"
+  if [[ "$mode" == native-cua-script || "$mode" == native-cua-permission || "$mode" == native-cua-api || "$mode" == native-cua-model ]]; then
+    [[ -f "$OKO_CUA_SCRIPT_RESULT" ]] || { echo "No script result was written; a skipped test is not acceptance." >&2; exit 1; }
+  fi
   if [[ "$mode" == native-ui ]]; then
     OKO_RUN_NATIVE_UI_TESTS=1 swift test --package-path Packages/Island \
       --filter 'testPreparationHostRetainsOpeningFade|testNotchlessTeardownReleasesTheHostedController|testMountedButtonUsesWriteResultAndOwnsResetAcrossPayloadAndRemoval'
@@ -110,6 +211,9 @@ PY
 else
   selectors=()
   if [[ "$mode" == automated ]]; then
+    for suite in NativeDriverClientTests ComputerUseScriptTests ComputerUseAppPermissionTests ComputerUseAPITests ComputerUseModelTests; do
+      selectors+=("-only-testing:OkoTests/$suite")
+    done
     for suite in NotchOnboardingTests VoiceModelInstallerTests VoiceModelDownloadTests InteractionRequestTests ResourcePermissionTests ResourcePermissionCoordinatorTests AudioDuckingCoordinatorTests AgentInstructionTests IslandIntegrationTests ModifierShortcutTests ModifierHotkeyMonitorTests ComputerUseBridgeTests ComputerUseNativeConfigurationTests ConversationSpeechPolicyTests SlashMenuNativeTests WindowContextTests ComposerInsertTests InsertHereHandlerTests AgentBlockScannerTests AgentBlockRouterTests HostActionLedgerTests OpenTargetTests OpenHandlerTests CopyToClipboardTests SceneCaptureTests SidePanelSubmissionIntegrationTests SidePanelTests SidePanelComposerTests CodexModelSettingsTests CodexAccountTests ChatGPTAuthorizationTests MathMarkdownTests CodexTimelineTests CodexConversationTests CodexAgentCoordinatorTests CodexSteeringTests CodexNarrationAccumulatorTests CodexClientTests CodexProtocolTests ModelClientTests ModelStreamParserTests ModelSocketTests CommandRunnerTests CommandSandboxTests HarnessCommandTests HarnessWebSearchTests SkillCatalogTests HarnessPermissionTests HarnessCommandLiveTests HarnessRequestLiveTests HarnessLatencyBenchmarkTests HarnessTaskBenchmarkTests OkoAgentRuntimeTests VoiceToAgentIntegrationTests StreamingVoiceControllerTests VoiceModelsTests AudioPipelineTests AudioTapIsolationTests MicrophoneCaptureTests VoiceCaptureLifecycleTests ParakeetTranscriberTests NativePanelIntegrationTests WorkspaceLifecycleIntegrationTests SpeechCoordinatorTests SpeechLatencyTests PhononSpeechProviderTests BoundedSpeechPhrasePlannerTests SpeechTextSegmenterTests SpokenResponseFormatterTests PCM16LittleEndianTests SpeechPlaybackGainTests; do
       selectors+=("-only-testing:OkoTests/$suite")
     done
@@ -125,4 +229,5 @@ if [[ "$mode" == automated || "$mode" == all ]]; then
   # Recursive discovery includes feature-owned Python contracts and offline benchmark tests.
   # Native/service acceptance is opt-in in the Swift suites above.
   python3 -B -m unittest discover -s Tests -p "test_*.py"
+  python3 -B -m unittest discover -s ComputerUse/tests -p "test_native_driver_embedding.py"
 fi

@@ -31,7 +31,7 @@ final class P5SignedDesktopAcceptanceTests: XCTestCase {
         XCTFail("P5 independent fixture oracle timeout: \(description)")
         throw ComputerUseFailure.timedOut
     }
-    private func code(_ bridge: ComputerUseBridge, run: ComputerUseRun, _ text: String) async throws -> JSONValue {
+    private func code(_ bridge: LegacyComputerUseBridge, run: LegacyComputerUseRun, _ text: String) async throws -> JSONValue {
         try await bridge.execute("js", arguments: .object(["code": .string(text), "timeout_ms": .integer(8000)]),
                                  context: .init(runID: run.id, threadID: "p5-signed-g2", turnID: "isolated-acceptance"))
     }
@@ -86,12 +86,12 @@ final class P5SignedDesktopAcceptanceTests: XCTestCase {
         _ = try await until(oracle, "fixture key target") { $0.active && $0.windows[0].key }
 
         let configuration = ComputerUseInstallation.configuration(root: root, environment: env)
-        let bridge = ComputerUseBridge(configuration: configuration)
+        let bridge = LegacyComputerUseBridge(configuration: configuration)
         defer { Task { try? await bridge.shutdown() } }
         guard let nativeHome = profile?["home"] as? String else { XCTFail("P5 private native home unavailable"); return }
         let nativeHomeURL = URL(fileURLWithPath: nativeHome, isDirectory: true)
-        let policy = ComputerControlPolicy(foregroundAllowed: true, visualGroundingEnabled: true, enabled: true)
-        let run = ComputerUseRun(id: UUID())
+        let policy = LegacyComputerControlPolicy(foregroundAllowed: true, visualGroundingEnabled: true, enabled: true)
+        let run = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(run, policy: policy)
         let target = original.windows[0].windowId
         let bind = "var p5Target=await cua.getApp({pid:\(original.pid),windowId:\(target)});nodeRepl.write('bound')"
@@ -131,7 +131,7 @@ final class P5SignedDesktopAcceptanceTests: XCTestCase {
         XCTAssertEqual(try read(oracle).windows[0].clicks, afterStop.windows[0].clicks)
         XCTAssertEqual(try read(oracle).windows[1].clicks, original.windows[1].clicks)
 
-        let recovery = ComputerUseRun(id: UUID())
+        let recovery = LegacyComputerUseRun(id: UUID())
         try await bridge.begin(recovery, policy: policy)
         let rebound = try await code(bridge, run: recovery, bind)
         XCTAssertTrue(visibleText(rebound).contains("bound"))

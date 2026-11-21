@@ -12,7 +12,7 @@ Native Swift app (one process):
 - STT/TTS providers: independent input/output transports, with playback stopped separately from agent cancellation.
 - Conversation coordinator: one selected chat/workspace, indexed ordinary Oko-created chats, accepted-input ownership, queue and ordered item/turn timeline; history is read from Codex persistence using metadata-only reads and paged turn/item hydration. Thread resume excludes stored turns; historical tools are never replayed.
 - Agent client: stream request/response events from replaceable runtime implementation.
-- Resource permissions: one Oko registry owns file/folder/network grants and pending consent. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](product/PERMISSIONS_IMPLEMENTATION.md).
+- Resource permissions: one Oko registry owns file/folder/network/application grants and pending consent. Application grants gate native computer use and confer no command access. The native command worker receives an effective conversation profile; retirement checks managed terminal cleanup before replacing its authority. See [implementation and limits](product/PERMISSIONS_IMPLEMENTATION.md).
 
 Initial runtime implementation: local Codex App Server subprocess. LangGraph/Aegra or another engine is an alternative behind this client, NOT a dependency of the Swift UI.
 
@@ -63,9 +63,9 @@ Voice transport is not agent logic. LiveKit can later own VAD, turn detection, W
 
 ## Current verification boundary
 
-Computer use runs through the separately installed MCP backend and signed helper, with accepted-input foreground policy and existing synchronous Stop/cleanup boundaries. Selected apps do not define command/filesystem permissions. See [COMPUTER_USE_MCP.md](computer-use/COMPUTER_USE_MCP.md).
+On `codex/cua-native-runtime`, both model runtimes use the native computer-use bridge. `Sources/Agent/ComputerUseTools` owns provider schemas, the shared [API reference](cua/API.md), aliases and model text/image results. `ComputerUseBridge` lazily owns one script session per user turn; `ComputerUseScriptSession` owns JavaScriptCore execution and `ComputerUseOperations` owns handles, observations and access checks. Oko launches the signed `OkoScriptHost` and pinned `cua-driver mcp --direct` children from its bundle. Stop fences input synchronously; replacement waits for confirmed cleanup. The delivery contract is background only. Legacy Node code remains for slice 6 removal, with its old bridge under tests only. See the [plan and qualification limits](cua/PLAN.md) and [signed evidence](INTEGRATION_TESTING.md#slice-5-model-tools).
 
-Native command execution now defaults to resource permissions. Its filesystem/network profile does not wrap Swift dynamic tools or MCP operations. App/website enforcement, hostile detached-process revocation and signed native bypass acceptance remain pending; this source milestone is not a claim of complete Mac isolation.
+Native command execution now defaults to resource permissions. Its filesystem/network profile does not wrap Swift dynamic tools or MCP operations. Native computer use has its own application-grant checks. Website enforcement, hostile detached-process revocation and signed native bypass acceptance remain pending; this source milestone is not a claim of complete Mac isolation.
 
 Current notch/panel source, fixture and signed-app evidence are separated in [NOTCH_PANEL.md](ui/NOTCH_PANEL.md). Reducer/native-host passes do not establish real notch hover, menu collisions, Spaces/full-screen, global shortcut focus or hardware voice interruption. Historical slash-freeze fixtures do not establish the reported installed-app failure's cause or resolution.
 

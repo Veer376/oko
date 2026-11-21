@@ -96,10 +96,10 @@ struct HarnessTurnInput {
     }
 
     @concurrent static func body(history: [JSONValue], instructions: String, thread: String,
-                                model: String, effort: String?) async throws -> Data {
+                                model: String, effort: String?, computerUse: Bool = false) async throws -> Data {
         try Task.checkCancellation()
         return try ModelRequest(model: model, instructions: instructions, input: history,
-            tools: HarnessTools.definitions, reasoning: effort.map { .init(effort: $0) },
+            tools: HarnessTools.definitions + (computerUse ? ComputerUseTools.definitions : []), reasoning: effort.map { .init(effort: $0) },
             promptCacheKey: thread).encoded()
     }
 }

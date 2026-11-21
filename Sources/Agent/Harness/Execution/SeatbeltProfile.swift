@@ -126,7 +126,7 @@ struct SeatbeltProfile: Sendable {
     /// Check the identity observed by the card again while compiling the child's profile.
     static func grantPath(_ resource: ResourcePermissionResource) throws -> String {
         let url = URL(fileURLWithPath: resource.path)
-        guard resource.kind != .network, try ResourcePermissionResource.file(url, access: resource.access) == resource else {
+        guard resource.isFileSystem, try ResourcePermissionResource.file(url, access: resource.access) == resource else {
             throw Failure.invalidPath
         }
         if resource.kind == .folder {

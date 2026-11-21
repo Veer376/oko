@@ -90,9 +90,9 @@ enum HarnessBenchmarkRequests {
 
     static var appTools: [CodexDynamicTool] {
         // Read definitions without starting the helper or granting a tool lease.
-        let bridge = ComputerUseBridge(configuration: .init(executable: URL(fileURLWithPath: "/usr/bin/false"), arguments: [], environment: [:]))
-        return bridge.tools.map { tool in
-            .init(name: tool.name, directAlias: tool.directAlias, description: tool.description, inputSchema: tool.inputSchema,
+        return ComputerUseTools.names.enumerated().map { index, name in
+            .init(name: name, directAlias: .init(namespace: "cua_repl", name: index == 0 ? "js" : "js_reset"),
+                  description: ComputerUseTools.description(reset: index == 1), inputSchema: ComputerUseTools.schema(reset: index == 1),
                   run: { _ in throw HarnessBenchmarkIssue.unexpectedTool })
         }
     }

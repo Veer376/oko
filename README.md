@@ -8,7 +8,7 @@ Build a native macOS voice assistant. Hold Command–Option, speak and release t
 
 Command–Option silences speech and starts capture immediately while the agent and its tools keep running. Release within 250 ms to latch listening on; a longer hold sends on release. While latched, the next press sends immediately. Final transcripts steer an active turn or start a new turn in the same conversation. Control–Option or the Stop button cancels recording, pending handoff, speech and agent work. The modifier monitor polls every 25 ms, so presses/releases entirely between samples can be missed.
 
-Computer use runs through a separately installed MCP backend and signed helper; window context remains an independent feature. Native commands use resource permissions; the selected-app list manages a separate authority boundary. See [permissions and limits](docs/product/PERMISSIONS_IMPLEMENTATION.md), [privacy data flows](docs/product/PRIVACY.md) and [computer-use setup and ownership](docs/computer-use/COMPUTER_USE_MCP.md).
+Computer use runs through Oko’s bundled native driver and JavaScriptCore helper. App grants control window observation and input. Command resource permissions and invocation window context have separate owners. See the [native API](docs/cua/API.md) and [permissions](docs/cua/PERMISSIONS.md).
 
 ## Project map
 
@@ -56,13 +56,15 @@ Requests share one Codex conversation; new input steers an acknowledged active t
 
 ## Computer Use module
 
-### Native driver ownership — mandatory fork policy
+The Xcode build embeds the driver from the reviewed [Veer376/cua source pin](ComputerUse/sources.lock.json). From the repository root, prepare it before building Oko:
 
-**Only [`Veer376/cua`](https://github.com/Veer376/cua) is the maintained native CUA driver source.** Oko's runtime uses the separately signed `/Applications/CuaDriverLocal.app/Contents/MacOS/cua-driver-local` (`com.trycua.driver.local`), not the upstream official `/Applications/CuaDriver.app` binary. The local driver carries our `select_text` API. Installing upstream's official binary, silently falling back to it, or substituting `tanishqkancharla/cua` is a regression.
+```sh
+bash ComputerUse/scripts/bootstrap-build-tools.sh
+bash ComputerUse/scripts/build-native.sh
+xcodegen generate --spec project.yml
+```
 
-See [ComputerUse/README.md](ComputerUse/README.md), [the exact source pin](ComputerUse/sources.lock.json), [runtime installer](ComputerUse/scripts/install-upstream-runtime.py), and [agent contract](ComputerUse/AGENTS.md). Review upstream PRs in our fork, merge/cherry-pick explicitly with history and focused regression tests, pin a reviewed commit and build/sign/test from that source before activating a runtime profile. **Never overwrite a signed driver or running control session just to get a green build.** The old `ComputerUse/patches/native-identity.patch` is archived historical material; it is not silently applied to the new canonical fork.
-
-Native Computer Use source now lives in [`ComputerUse/`](ComputerUse/README.md) in this repository. The Swift `ComputerUseBridge` owns accepted-turn authorization and Stop; the separate TypeScript MCP/JavaScript worker owns execution, and the signed CuaDriver owns macOS input and observation. A shared repository does **not** combine those processes or grant permissions. Build and test the module independently with `cd ComputerUse && npm ci --ignore-scripts && npm run check`. Installed runtime packaging and deployment remain separate operations, with no automatic cutover when source changes.
+The build checks the fork revision, clean source and binary hash against the provenance manifest. See [driver setup and legacy tooling](ComputerUse/README.md), [engineering guardrails](ComputerUse/AGENTS.md) and [desktop qualification](docs/INTEGRATION_TESTING.md#foreground-demo-qualification-2026-11-20).
 
 ## Invocation context
 

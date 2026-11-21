@@ -47,17 +47,14 @@ extension ComputerUseConfiguration {
     }
 }
 
-/// Submission policy; native permission and application scope belong to the helper.
+/// Per-submission availability. Application grants own the native access scope.
 struct ComputerControlPolicy: Codable, Equatable, Sendable {
-    var foregroundAllowed = false
-    var visualGroundingEnabled = false
     var enabled = true
 }
 
 enum ComputerUseInstallation {
     static var root: URL { FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/CompanionComputerUse/installed") }
     // Native-only release: legacy helper selection is intentionally unavailable.
-    static var profile: URL { root.appendingPathComponent("upstream/connection.json") }
     static var configuration: ComputerUseConfiguration {
         configuration(root: root, environment: ProcessInfo.processInfo.environment)
     }
@@ -70,18 +67,5 @@ enum ComputerUseInstallation {
                       || ($0.key == "COMPANION_CUA_DIAGNOSTIC_CHECKPOINT" && $0.value == "1")
               },
               profileURL: directory.appendingPathComponent("connection.json"))
-    }
-    static func selectedApps() -> [String] {
-        guard let data = try? Data(contentsOf: profile), let value = try? JSONDecoder().decode(JSONValue.self, from: data) else { return [] }
-        return value["selectedApps"].array.compactMap(\.string)
-    }
-    static func selectApp(_ identifier: String, remove: Bool = false) throws {
-        guard !identifier.isEmpty else { throw ComputerUseFailure.invalidResponse }
-        guard var values = try JSONSerialization.jsonObject(with: Data(contentsOf: profile)) as? [String: Any], values["version"] as? Int == 1, values["files"] is [String: String] else { throw ComputerUseFailure.invalidResponse }
-        var selected = Set(values["selectedApps"] as? [String] ?? []); if remove { selected.remove(identifier) } else { selected.insert(identifier) }
-        values["selectedApps"] = selected.sorted()
-        let data = try JSONSerialization.data(withJSONObject: values, options: [.sortedKeys, .prettyPrinted])
-        try data.write(to: profile, options: [.atomic])
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: profile.path)
     }
 }

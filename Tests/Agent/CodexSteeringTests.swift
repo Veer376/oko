@@ -158,9 +158,9 @@ final class CodexSteeringTests: XCTestCase {
     func testSteeringCannotChangeEffectiveComputerControlPolicy() async {
         let worker = SteeringWorker(); worker.echo = true
         let agent = session(worker)
-        agent.submit("A", controlPolicy: .init(foregroundAllowed: false)); await wait { worker.started == 1 }
-        agent.submit("B", controlPolicy: .init(foregroundAllowed: true)); await wait { worker.directions == ["B"] }
-        XCTAssertEqual(agent.timeline.items.last { $0.kind == .user }?.controlForegroundAllowed, false)
+        agent.submit("A", controlPolicy: .init(enabled: false)); await wait { worker.started == 1 }
+        agent.submit("B", controlPolicy: .init(enabled: true)); await wait { worker.directions == ["B"] }
+        XCTAssertEqual(worker.policies, [.init(enabled: false)])
         await agent.shutdown()
     }
     func testSteeringDoesNotCreateAnotherTurnClock() async {
@@ -178,6 +178,8 @@ final class CodexSteeringTests: XCTestCase {
 
 @MainActor
 private final class SteeringWorker: CodexRunning {
+    var policies: [ComputerControlPolicy] = []
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy) { policies.append(policy) }
     var started = 0, acknowledge = true, holdDirection = false, echo = false, stopped = false
     var rejection: CodexAgentError?
     var directions: [String] = [], targets: [String] = []
