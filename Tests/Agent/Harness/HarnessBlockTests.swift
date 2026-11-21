@@ -93,14 +93,14 @@ extension OkoAgentRuntimeTests {
         XCTAssertEqual(incomplete.blocks.map(\.stage), [.opened, .finished])
         XCTAssertEqual(incomplete.blocks.last?.block, .init(kind: "insert_here", body: "unfinished", closed: false))
         XCTAssertEqual(incomplete.answer, "Intro\n"); XCTAssertEqual(incomplete.spoken, incomplete.answer)
-        let only = try await runBlocks(blockStream(["```oko insert_here\nDraft\n```\n"]))
+        let only = try await runBlocks(blockStream(["```oko\ninsert_here(text: \"Draft\")\n```\n"]))
         XCTAssertEqual(only.blocks.map(\.stage), [.opened, .finished])
         XCTAssertEqual(only.answer, ""); XCTAssertEqual(only.text, ""); XCTAssertEqual(only.spoken, "")
         XCTAssertEqual(only.rows.last?.draft, "Draft")
     }
 
     func testHarnessCitationFilteringAndUnknownPhasesDoNotExposeBlocks() async throws {
-        let draft = "Intro\u{E200}cite\u{E201}\n```oko insert_here\nDraft\n```\n"
+        let draft = "Intro\u{E200}cite\u{E201}\n```oko\ninsert_here(text: \"Draft\")\n```\n"
         let data = try blockStream([draft], id: "unknown", phase: "future_phase", end: false) + blockStream([draft])
         let run = try await runBlocks(data)
         XCTAssertEqual(run.blocks.map(\.itemID), ["answer", "answer"])
@@ -109,14 +109,16 @@ extension OkoAgentRuntimeTests {
     }
 
     func testHarnessBlocksReachTheExistingCoordinatorGateAndRemainOnTheRow() async throws {
-        let draft = "Intro\n```oko insert_here\nDraft\n```\n"
+        let draft = "Intro\n```oko\ninsert_here(text: \"Draft\")\n```\n"
         let data = try blockStream([draft], id: "progress", phase: "commentary", end: false)
             + blockStream([draft])
         let runtime = HarnessTestModel.runtime([.init(body: data)])
         let agent = AgentCoordinator(defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)),
                                         harness: runtime, publish: { _ in })
         let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
-        router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
+        let calls = OkoCallBlockHandler(diagnostics: nil)
+        calls.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
+        router.register(calls)
         var outcomes: [HostActionOutcome] = [], forwarded: [AgentBlockEvent] = []
         ledger.onRecord = { _, outcome, _ in outcomes.append(outcome) }
         let done = expectation(description: "harness completed")

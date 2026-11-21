@@ -298,13 +298,15 @@ final class AgentCoordinatorTests: XCTestCase {
     }
 
     /// The wiring the app uses: execution events feed the router, which runs the `insert_here`
-    /// handler, and the ledger keeps the outcome for the row.
+    /// handler via `OkoCallBlockHandler`, and the ledger keeps the outcome for the row.
     func testInsertHereReachesItsHandlerOnlyThroughTheGateAndTheRowKeepsTheDraft() async {
         let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
         let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
         var outcomes: [String] = []
         ledger.onRecord = { row, outcome, _ in outcomes.append(row + " " + outcome.message) }
-        router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
+        let calls = OkoCallBlockHandler(diagnostics: nil)
+        calls.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
+        router.register(calls)
         session.observeExecution { event in
             switch event {
             case .started(let identity, _): router.turnStarted(identity)
@@ -316,19 +318,20 @@ final class AgentCoordinatorTests: XCTestCase {
         session.submit("Write a reply", origin: .voice(UUID()))
         await wait { worker.prompts.count == 1 }
 
+        let insertCall = AgentBlock(kind: "", body: "insert_here(text: \"Hi Priya,\", replace: \"all\")")
         // Commentary and history never reach the handler, so nothing is reported for them.
-        worker.emit(.block(blockEvent("progress", source: .commentary)))
+        worker.emit(.block(blockEvent("progress", source: .commentary, block: insertCall)))
         XCTAssertTrue(outcomes.isEmpty)
 
         // This invocation kept no composer. The draft stays on the row for Copy.
-        worker.emit(.block(blockEvent("answer")))
+        worker.emit(.block(blockEvent("answer", block: insertCall)))
         XCTAssertEqual(outcomes, ["mock-turn-1:answer Couldn't insert"])
         let row = ledger.annotated(session.timeline).items.first { $0.itemID == "answer" }
         XCTAssertEqual(row?.draft, "Hi Priya,"); XCTAssertEqual(row?.insertOutcome, .couldNotInsert)
 
         // After Stop a closing block is recorded and not run.
         session.interrupt()
-        worker.emit(.block(blockEvent("late")))
+        worker.emit(.block(blockEvent("late", block: insertCall)))
         XCTAssertEqual(outcomes.count, 1)
         XCTAssertNil(ledger.annotated(session.timeline).items.first { $0.itemID == "late" }?.insertOutcome)
         await wait { session.display.phase == .interrupted }

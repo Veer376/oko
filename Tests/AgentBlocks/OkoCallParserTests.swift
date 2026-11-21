@@ -13,6 +13,36 @@ final class OkoCallParserTests: XCTestCase {
         XCTAssertEqual(calls[0].argument(named: "label", positionalIndex: 2)?.stringValue, "Enable Screen Access")
     }
 
+    func testParsesStringArraysForCopyAndOpenCalls() throws {
+        let calls = try OkoCallParser.parse("""
+            open(path: "~/Downloads/Report.pdf", with: "/Applications/Preview.app")
+            copy_to_clipboard(files: ["~/Downloads/Report.pdf", "~/Notes.md"])
+            """).get()
+        XCTAssertEqual(calls.count, 2)
+        XCTAssertEqual(calls[0].name, "open")
+        XCTAssertEqual(calls[0].argument(named: "path", positionalIndex: 0)?.stringValue, "~/Downloads/Report.pdf")
+        XCTAssertEqual(calls[0].argument(named: "with", positionalIndex: 1)?.stringValue, "/Applications/Preview.app")
+        XCTAssertEqual(calls[1].name, "copy_to_clipboard")
+        XCTAssertEqual(calls[1].argument(named: "files")?.stringArrayValue, ["~/Downloads/Report.pdf", "~/Notes.md"])
+    }
+
+    func testParsesTripleQuotedMultilineStringsAndCalls() throws {
+        let calls = try OkoCallParser.parse("""
+            insert_here(text: \"\"\"
+            Hi Priya:
+
+            Thanks for the "notes".
+            \"\"\", replace: "all")
+            copy_to_clipboard(text: \"\"\"single line\"\"\")
+            """).get()
+        XCTAssertEqual(calls.count, 2)
+        XCTAssertEqual(calls[0].name, "insert_here")
+        XCTAssertEqual(calls[0].argument(named: "text", positionalIndex: 0)?.stringValue, "Hi Priya:\n\nThanks for the \"notes\".")
+        XCTAssertEqual(calls[0].argument(named: "replace")?.stringValue, "all")
+        XCTAssertEqual(calls[1].name, "copy_to_clipboard")
+        XCTAssertEqual(calls[1].argument(named: "text", positionalIndex: 0)?.stringValue, "single line")
+    }
+
     func testParsesPositionalAndEscapedQuotesAndComments() throws {
         let calls = try OkoCallParser.parse("""
             // point to the button
@@ -63,4 +93,5 @@ final class OkoCallParserTests: XCTestCase {
         XCTAssertTrue(scanned.blocks[0].closed)
         XCTAssertEqual(scanned.blocks[0].body, "point_on_screen(x: 420, y: 310, label: \"Enable\")")
     }
+
 }

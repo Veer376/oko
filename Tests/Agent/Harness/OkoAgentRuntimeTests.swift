@@ -65,7 +65,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains(try AgentPrompts.shared) == true)
         XCTAssertTrue(posted.allSatisfy { $0["input"].array.filter { $0["role"].string == "developer" }.count == 1 })
-        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\"]"
+        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\",\"point_on_screen\",\"click\",\"type_text\",\"press_key\"]"
         XCTAssertTrue(posted[0]["instructions"].string?.contains(actions) == true,
                       "Insertion is unavailable without a captured field")
         let rows = try await runtime.readHistory(threadID: first.threadID)
@@ -586,11 +586,13 @@ final class OkoAgentRuntimeTests: XCTestCase {
         let router = AgentBlockRouter(diagnostics: store)
         let ledger = HostActionLedger()
         let pb = NSPasteboard(name: .init("oko-slice5-pb-" + UUID().uuidString))
-        router.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
+        let calls = OkoCallBlockHandler(diagnostics: store)
+        calls.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
+        router.register(calls)
         let subIdentity = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         router.turnStarted(subIdentity, context: actionContext)
         router.dispatch(.init(turnID: "t", itemID: "i", position: 0, stage: .finished, source: .answer,
-                              block: .init(kind: HostActionKind.copyToClipboard.rawValue, options: [:], body: "copied", closed: true)),
+                              block: .init(kind: "", options: [:], body: "copy_to_clipboard(text: \"copied\")", closed: true)),
                         identity: subIdentity)
 
         await store.flush()

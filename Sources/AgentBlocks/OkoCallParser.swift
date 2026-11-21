@@ -6,6 +6,7 @@ enum OkoCallValue: Equatable, Sendable {
     case number(Double)
     case string(String)
     case bool(Bool)
+    case stringArray([String])
 
     var intValue: Int? {
         switch self {
@@ -23,6 +24,11 @@ enum OkoCallValue: Equatable, Sendable {
 
     var boolValue: Bool? {
         if case .bool(let b) = self { return b }
+        return nil
+    }
+
+    var stringArrayValue: [String]? {
+        if case .stringArray(let values) = self { return values }
         return nil
     }
 }
@@ -57,15 +63,20 @@ enum OkoCallParseError: Error, Equatable, Sendable {
 /// Deterministic, zero-eval parser for bare ```` ```oko ```` call blocks:
 /// ```oko
 /// point_on_screen(x: 420, y: 310, label: "Enable Screen Access")
+/// insert_here(text: """
+/// Hi Priya,
+///
+/// Thanks for the notes.
+/// """, replace: "all")
 /// ```
 enum OkoCallParser {
     static func parse(_ body: String) -> Result<[OkoCall], OkoCallParseError> {
-        let lines = body.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        var cursor = Cursor(body)
         var calls: [OkoCall] = []
-        for (idx, rawLine) in lines.enumerated() {
-            let trimmed = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty || trimmed.hasPrefix("//") { continue }
-            switch parseLine(trimmed, lineNumber: idx + 1) {
+        while true {
+            cursor.skipWhitespaceAndComments()
+            if cursor.isAtEnd { break }
+            switch parseCall(&cursor) {
             case .success(let call): calls.append(call)
             case .failure(let error): return .failure(error)
             }
@@ -74,51 +85,52 @@ enum OkoCallParser {
         return .success(calls)
     }
 
-    private static func parseLine(_ line: String, lineNumber: Int) -> Result<OkoCall, OkoCallParseError> {
-        var cursor = Cursor(line)
-        cursor.skipWhitespace()
+    private static func parseCall(_ cursor: inout Cursor) -> Result<OkoCall, OkoCallParseError> {
+        let startLine = cursor.line
         guard let name = cursor.readIdentifier(), !name.isEmpty else {
-            return .failure(.invalidSyntax(line: lineNumber, reason: "Expected function name"))
+            return .failure(.invalidSyntax(line: startLine, reason: "Expected function name"))
         }
-        cursor.skipWhitespace()
+        cursor.skipInlineWhitespace()
         guard cursor.consume("(") else {
-            return .failure(.invalidSyntax(line: lineNumber, reason: "Expected '(' after \(name)"))
+            return .failure(.invalidSyntax(line: cursor.line, reason: "Expected '(' after \(name)"))
         }
 
         var args: [OkoCallArgument] = []
-        cursor.skipWhitespace()
+        cursor.skipWhitespaceAndComments()
         if !cursor.consume(")") {
             while true {
-                cursor.skipWhitespace()
+                cursor.skipWhitespaceAndComments()
                 let saved = cursor
                 var argName: String?
                 if let ident = cursor.readIdentifier() {
-                    cursor.skipWhitespace()
+                    cursor.skipInlineWhitespace()
                     if cursor.consume(":") {
                         argName = ident
-                        cursor.skipWhitespace()
+                        cursor.skipWhitespaceAndComments()
                     } else {
                         // Not a named parameter; backtrack and parse as a literal (e.g., true/false).
                         cursor = saved
                     }
                 }
                 guard let value = cursor.readValue() else {
-                    return .failure(.invalidSyntax(line: lineNumber, reason: "Invalid argument value"))
+                    return .failure(.invalidSyntax(line: cursor.line, reason: "Invalid argument value"))
                 }
                 args.append(.init(name: argName, value: value))
-                cursor.skipWhitespace()
+                cursor.skipWhitespaceAndComments()
                 if cursor.consume(")") { break }
                 guard cursor.consume(",") else {
-                    return .failure(.invalidSyntax(line: lineNumber, reason: "Expected ',' or ')'"))
+                    return .failure(.invalidSyntax(line: cursor.line, reason: "Expected ',' or ')'"))
                 }
+                cursor.skipWhitespaceAndComments()
+                if cursor.consume(")") { break }
             }
         }
 
-        cursor.skipWhitespace()
+        cursor.skipInlineWhitespace()
         _ = cursor.consume(";")
-        cursor.skipWhitespace()
-        guard cursor.isAtEnd else {
-            return .failure(.invalidSyntax(line: lineNumber, reason: "Unexpected trailing characters"))
+        cursor.skipInlineWhitespace()
+        if !cursor.isAtEnd && !cursor.isAtLineEndOrComment {
+            return .failure(.invalidSyntax(line: cursor.line, reason: "Unexpected trailing characters"))
         }
         return .success(.init(name: name, arguments: args))
     }
@@ -126,18 +138,46 @@ enum OkoCallParser {
     private struct Cursor {
         private let scalars: [Unicode.Scalar]
         private var index = 0
+        private(set) var line = 1
 
         init(_ text: String) { self.scalars = Array(text.unicodeScalars) }
         var isAtEnd: Bool { index >= scalars.count }
         private var current: Unicode.Scalar? { isAtEnd ? nil : scalars[index] }
+        private func peek(_ offset: Int) -> Unicode.Scalar? {
+            let target = index + offset
+            return target < scalars.count ? scalars[target] : nil
+        }
 
-        mutating func skipWhitespace() {
+        var isAtLineEndOrComment: Bool {
+            guard let s = current else { return true }
+            if s == "\n" || s == "\r" { return true }
+            return s == "/" && peek(1) == "/"
+        }
+
+        mutating func skipInlineWhitespace() {
             while let s = current, s == " " || s == "\t" || s == "\r" { index += 1 }
+        }
+
+        mutating func skipWhitespaceAndComments() {
+            while let s = current {
+                if s == " " || s == "\t" || s == "\r" {
+                    index += 1
+                } else if s == "\n" {
+                    index += 1
+                    line += 1
+                } else if s == "/" && peek(1) == "/" {
+                    index += 2
+                    while let c = current, c != "\n" { index += 1 }
+                } else {
+                    break
+                }
+            }
         }
 
         mutating func consume(_ expected: Unicode.Scalar) -> Bool {
             guard current == expected else { return false }
             index += 1
+            if expected == "\n" { line += 1 }
             return true
         }
 
@@ -151,7 +191,13 @@ enum OkoCallParser {
 
         mutating func readValue() -> OkoCallValue? {
             guard let first = current else { return nil }
-            if first == "\"" { return readString().map(OkoCallValue.string) }
+            if first == "\"" {
+                if peek(1) == "\"" && peek(2) == "\"" {
+                    return readTripleQuotedString().map(OkoCallValue.string)
+                }
+                return readString().map(OkoCallValue.string)
+            }
+            if first == "[" { return readStringArray().map(OkoCallValue.stringArray) }
             if first == "-" || Self.isDigit(first) { return readNumber() }
             if Self.isIdentStart(first) {
                 let saved = index
@@ -165,10 +211,58 @@ enum OkoCallParser {
             return nil
         }
 
+        private mutating func readStringArray() -> [String]? {
+            guard consume("[") else { return nil }
+            var items: [String] = []
+            skipWhitespaceAndComments()
+            if consume("]") { return items }
+            while true {
+                skipWhitespaceAndComments()
+                guard let item = (current == "\"" && peek(1) == "\"" && peek(2) == "\"")
+                    ? readTripleQuotedString() : readString() else { return nil }
+                items.append(item)
+                skipWhitespaceAndComments()
+                if consume("]") { return items }
+                guard consume(",") else { return nil }
+                skipWhitespaceAndComments()
+                if consume("]") { return items }
+            }
+        }
+
+        private mutating func readTripleQuotedString() -> String? {
+            guard current == "\"", peek(1) == "\"", peek(2) == "\"" else { return nil }
+            index += 3
+            // Strip a single opening newline right after `"""`.
+            if current == "\r" && peek(1) == "\n" {
+                index += 2
+                line += 1
+            } else if current == "\n" {
+                index += 1
+                line += 1
+            }
+            var out: [Unicode.Scalar] = []
+            while let s = current {
+                if s == "\"" && peek(1) == "\"" && peek(2) == "\"" {
+                    index += 3
+                    // Strip a single trailing newline right before closing `"""`.
+                    if out.last == "\n" {
+                        out.removeLast()
+                        if out.last == "\r" { out.removeLast() }
+                    }
+                    return String(String.UnicodeScalarView(out))
+                }
+                index += 1
+                if s == "\n" { line += 1 }
+                out.append(s)
+            }
+            return nil
+        }
+
         private mutating func readString() -> String? {
             guard consume("\"") else { return nil }
             var out = String.UnicodeScalarView()
             while let s = current {
+                if s == "\n" { return nil }
                 index += 1
                 if s == "\"" { return String(out) }
                 if s == "\\" {
@@ -269,14 +363,18 @@ final class OkoCallBlockHandler: AgentBlockHandler {
             details.agentBlock = .init(block, position: context.position, disposition: .forwarded)
             diagnostics?.emit("okoCallBlockRejected", subsystem: .agent, context: context.diagnosticContext, details: details)
         case .success(let calls):
-            for call in calls {
+            for (index, call) in calls.enumerated() {
                 guard let handler = handlers[call.name] else {
                     var details = DiagnosticDetails()
                     details.agentBlock = .init(block, position: context.position, disposition: .unknownKind)
                     diagnostics?.emit("okoCallUnhandled", subsystem: .agent, context: context.diagnosticContext, details: details)
                     continue
                 }
-                handler.run(call, context: context)
+                var callContext = context
+                if calls.count > 1 {
+                    callContext.position = context.position * 100 + index
+                }
+                handler.run(call, context: callContext)
             }
         }
     }

@@ -33,11 +33,11 @@ extension HostActionOutcome {
 /// `OpenTarget` decides what may open. This handler keeps the limit per turn, hands allowed
 /// items to the opener and records what happened for the chat and the notch.
 @MainActor
-final class OpenHandler: AgentBlockHandler {
+final class OpenHandler: OkoCallActionHandler {
     /// Opens allowed since the turn's latest input, refused ones included, so a runaway answer
     /// cannot fill the screen.
     static let limit = 3
-    let kind = HostActionKind.open.rawValue
+    var callName: String { HostActionKind.open.rawValue }
 
     private let opener: any Opening
     private let ledger: HostActionLedger
@@ -60,7 +60,34 @@ final class OpenHandler: AgentBlockHandler {
         count = 0
     }
 
-    func run(_ block: AgentBlock, context: AgentBlockContext) {
+    func run(_ call: OkoCall, context: AgentBlockContext) {
+        let resolution: Result<OpenTarget, OpenRefusal>
+        if let body = Self.resolveCallBody(call) {
+            resolution = OpenTarget.resolve(body, rules: rules)
+        } else {
+            resolution = .failure(.invalidFormat)
+        }
+        execute(resolution, context: context)
+    }
+
+
+    private static func resolveCallBody(_ call: OkoCall) -> String? {
+        let allowedNames: Set<String> = ["path", "target", "url", "with"]
+        for arg in call.arguments {
+            if let name = arg.name, !allowedNames.contains(name) { return nil }
+        }
+        let targetValue = call.argument(named: "path", positionalIndex: 0)
+            ?? call.argument(named: "target")
+            ?? call.argument(named: "url")
+        guard let item = targetValue?.stringValue else { return nil }
+        if let withValue = call.argument(named: "with", positionalIndex: 1) {
+            guard let app = withValue.stringValue else { return nil }
+            return "\(item)\nwith: \(app)"
+        }
+        return item
+    }
+
+    private func execute(_ resolution: Result<OpenTarget, OpenRefusal>, context: AgentBlockContext) {
         let row = AgentTimelineProjection.identity(context.turnID, context.itemID)
         func record(_ outcome: HostActionOutcome, announce: Bool) {
             ledger.record(outcome, row: row, position: context.position, announce: announce ? context.submission : nil)
@@ -73,8 +100,6 @@ final class OpenHandler: AgentBlockHandler {
         }
         count += 1
         let target: OpenTarget
-        let resolution: Result<OpenTarget, OpenRefusal> = block.options.isEmpty
-            ? OpenTarget.resolve(block.body, rules: rules) : .failure(.invalidFormat)
         switch resolution {
         case .failure(let refusal):
             emit(.init(disposition: .refused, refusal: refusal), context: context.diagnosticContext)

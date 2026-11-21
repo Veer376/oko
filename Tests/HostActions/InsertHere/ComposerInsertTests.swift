@@ -397,7 +397,11 @@ final class InsertHereHandlerTests: XCTestCase {
     }
     private func run(_ identity: AgentSubmissionIdentity, body: String = "Hi Priya,", options: [String: String] = [:],
                      item: String = "answer", position: Int = 0) {
-        handler.run(.init(kind: "insert_here", options: options, body: body),
+        var args: [OkoCallArgument] = [.init(name: "text", value: .string(body))]
+        for (key, value) in options.sorted(by: { $0.key < $1.key }) {
+            args.append(.init(name: key, value: .string(value)))
+        }
+        handler.run(.init(name: "insert_here", arguments: args),
                     context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
     }
     private func settle(_ count: Int, file: StaticString = #filePath, line: UInt = #line) async {
@@ -417,7 +421,7 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(reported.first?.outcome.application?.bundleID, os.target().source.bundleID)
 
         var row = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant, text: "Here's a draft.")
-        row.blocks = [.init(kind: "insert_here", body: "Hi Priya,"), .init(kind: "insert_here", body: "Second")]
+        row.blocks = [.init(kind: "", body: "insert_here(text: \"Hi Priya,\")"), .init(kind: "", body: "insert_here(text: \"Second\")")]
         let other = AgentTimelineItem(id: "turn:other", turnID: "turn", itemID: "other", kind: .assistant, text: "Plain answer.")
         let shown = ledger.annotated(.init(items: [row, other])).items
         XCTAssertEqual(shown[0].insertOutcome?.message, "Inserted in Fixture"); XCTAssertEqual(shown[0].draft, "Hi Priya,")
@@ -529,7 +533,7 @@ final class InsertHereHandlerTests: XCTestCase {
         XCTAssertEqual(reported.first?.outcome, .couldNotInsert)
         XCTAssertEqual(os.value, "the user kept typing")
         var row = AgentTimelineItem(id: "turn:answer", turnID: "turn", itemID: "answer", kind: .assistant)
-        row.blocks = [.init(kind: "insert_here", body: "Hi Priya,")]
+        row.blocks = [.init(kind: "", body: "insert_here(text: \"Hi Priya,\")")]
         let message = IslandConversationProjection.conversation(ledger.annotated(.init(items: [row])).items)
         XCTAssertEqual(message.first?.draft, .init(text: "Hi Priya,", status: "Couldn't insert", outcome: .failed))
     }

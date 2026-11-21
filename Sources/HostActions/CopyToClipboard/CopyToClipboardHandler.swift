@@ -31,8 +31,8 @@ extension HostActionOutcome {
 /// clipboard. It replaces what was there and leaves it for clipboard history, unlike
 /// `insert_here`, which restores the clipboard after its paste.
 @MainActor
-final class CopyToClipboardHandler: AgentBlockHandler {
-    let kind = HostActionKind.copyToClipboard.rawValue
+final class CopyToClipboardHandler: OkoCallActionHandler {
+    var callName: String { HostActionKind.copyToClipboard.rawValue }
 
     private let pasteboard: NSPasteboard
     private let ledger: HostActionLedger
@@ -56,7 +56,36 @@ final class CopyToClipboardHandler: AgentBlockHandler {
         tried = false
     }
 
-    func run(_ block: AgentBlock, context: AgentBlockContext) {
+    func run(_ call: OkoCall, context: AgentBlockContext) {
+        let parsed = Self.resolveCall(call, rules: rules)
+        execute(parsed.resolution, files: parsed.files, context: context)
+    }
+
+
+    private static func resolveCall(_ call: OkoCall, rules: ClipboardRules) -> (resolution: Result<ClipboardContent, ClipboardRefusal>, files: Bool) {
+        let allowedNames: Set<String> = ["text", "files", "file"]
+        for arg in call.arguments {
+            if let name = arg.name, !allowedNames.contains(name) { return (.failure(.invalidFormat), false) }
+        }
+        let filesArg = call.argument(named: "files") ?? call.argument(named: "file")
+        let textArg = call.argument(named: "text", positionalIndex: filesArg == nil ? 0 : nil)
+        if let filesArg {
+            guard textArg == nil else { return (.failure(.invalidFormat), true) }
+            let paths: [String]
+            if let array = filesArg.stringArrayValue {
+                paths = array
+            } else if let single = filesArg.stringValue {
+                paths = [single]
+            } else {
+                return (.failure(.invalidFormat), true)
+            }
+            return (ClipboardContent.resolve(paths.joined(separator: "\n"), files: true, rules: rules), true)
+        }
+        guard let text = textArg?.stringValue else { return (.failure(.invalidFormat), false) }
+        return (ClipboardContent.resolve(text, files: false, rules: rules), false)
+    }
+
+    private func execute(_ resolution: Result<ClipboardContent, ClipboardRefusal>, files: Bool, context: AgentBlockContext) {
         let row = AgentTimelineProjection.identity(context.turnID, context.itemID)
         func record(_ outcome: HostActionOutcome, announce: Bool) {
             ledger.record(outcome, row: row, position: context.position, announce: announce ? context.submission : nil)
@@ -66,10 +95,6 @@ final class CopyToClipboardHandler: AgentBlockHandler {
         }
         guard !tried else { emit(.init(disposition: .limited), context: context.diagnosticContext); record(.notCopied, announce: false); return }
         tried = true
-        let options = Set(block.options.keys)
-        let files = options == ["files"] || options == ["file"]
-        let resolution: Result<ClipboardContent, ClipboardRefusal> = options.isEmpty || files
-            ? ClipboardContent.resolve(block.body, files: files, rules: rules) : .failure(.invalidFormat)
         switch resolution {
         case .failure(let refusal):
             emit(.init(disposition: .refused, content: files ? .files : .text, refusal: refusal), context: context.diagnosticContext)

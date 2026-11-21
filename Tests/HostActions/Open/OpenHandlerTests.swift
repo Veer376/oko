@@ -56,7 +56,17 @@ final class OpenHandlerTests: XCTestCase {
     }
     private func run(_ body: String, in identity: AgentSubmissionIdentity, item: String = "answer", position: Int = 0,
                      options: [String: String] = [:]) {
-        handler.run(.init(kind: "open", options: options, body: body),
+        let lines = body.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        var args: [OkoCallArgument] = [.init(name: "path", value: .string(lines.first ?? ""))]
+        if lines.count == 2, lines[1].hasPrefix("with: ") {
+            args.append(.init(name: "with", value: .string(String(lines[1].dropFirst(6)))))
+        } else if lines.count > 1 {
+            args = [.init(name: "path", value: .string(body))]
+        }
+        for (key, value) in options.sorted(by: { $0.key < $1.key }) {
+            args.append(.init(name: key, value: .string(value)))
+        }
+        handler.run(.init(name: "open", arguments: args),
                     context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
     }
     private func settle(_ count: Int, file: StaticString = #filePath, line: UInt = #line) async {
@@ -117,7 +127,7 @@ final class OpenHandlerTests: XCTestCase {
                                                          "The with: line needs the full path to an installed app",
                                                          "Use one item followed by an optional with: line"])
         let next = turn()
-        run(report, in: next, options: ["with": chosenApp.path])
+        run(report, in: next, options: ["extra": chosenApp.path])
         XCTAssertEqual(reported.last?.outcome.message, "Use one item followed by an optional with: line")
         XCTAssertTrue(opener.opened.isEmpty)
     }
@@ -177,5 +187,20 @@ final class OpenHandlerTests: XCTestCase {
         await settle(1)
         XCTAssertEqual(reported.first?.outcome.state, .done)
         XCTAssertNil(reported.first?.announce)
+    }
+
+    func testFunctionCallSyntaxOpensTargetAndOptionalWithApp() async throws {
+        let identity = turn()
+        let callBlock = OkoCallBlockHandler(diagnostics: nil)
+        callBlock.register(handler)
+        let block = AgentBlock(kind: "", body: """
+            open(path: "\(report)")
+            open(path: "\(report)", with: "\(chosenApp.path)")
+            """)
+        callBlock.run(block, context: .init(submission: identity, turnID: "turn", itemID: "answer", position: 0))
+        await settle(2)
+        XCTAssertEqual(opener.opened.count, 2)
+        XCTAssertTrue(opener.opened.contains(.document(URL(fileURLWithPath: report).resolvingSymlinksInPath(), application: chosenApp)))
+        XCTAssertEqual(reported.map(\.outcome.state), [.done, .done])
     }
 }

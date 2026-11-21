@@ -46,7 +46,19 @@ final class CopyToClipboardTests: XCTestCase {
     }
     private func run(_ body: String, in identity: AgentSubmissionIdentity, item: String = "answer", position: Int = 0,
                      options: [String: String] = [:]) {
-        handler.run(.init(kind: "copy_to_clipboard", options: options, body: body),
+        var args: [OkoCallArgument] = []
+        if options == ["files": ""] || options == ["file": ""] {
+            let paths = body.isEmpty ? [] : body.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+            args.append(.init(name: "files", value: .stringArray(paths)))
+        } else if options.isEmpty {
+            args.append(.init(name: "text", value: .string(body)))
+        } else {
+            args.append(.init(name: "text", value: .string(body)))
+            for (key, value) in options.sorted(by: { $0.key < $1.key }) {
+                args.append(.init(name: key, value: .string(value)))
+            }
+        }
+        handler.run(.init(name: "copy_to_clipboard", arguments: args),
                     context: .init(submission: identity, turnID: "turn", itemID: item, position: position))
     }
     private func real(_ name: String) -> URL {
@@ -139,5 +151,22 @@ final class CopyToClipboardTests: XCTestCase {
         XCTAssertEqual(pasteboard.string(forType: .string), "after steer")
         XCTAssertEqual(reported.last?.outcome, .notCopied)
         XCTAssertNil(reported.last?.announce)
+    }
+
+    func testFunctionCallSyntaxCopiesTextAndFiles() {
+        let callBlock = OkoCallBlockHandler(diagnostics: nil)
+        callBlock.register(handler)
+
+        var identity = turn()
+        callBlock.run(.init(kind: "", body: "copy_to_clipboard(text: \"npm run build\")"),
+                      context: .init(submission: identity, turnID: "turn", itemID: "answer", position: 0))
+        XCTAssertEqual(pasteboard.string(forType: .string), "npm run build")
+        XCTAssertEqual(reported.last?.outcome.message, "Copied text")
+
+        identity = turn()
+        callBlock.run(.init(kind: "", body: "copy_to_clipboard(files: [\"~/Report.pdf\", \"~/Folder\"])"),
+                      context: .init(submission: identity, turnID: "turn", itemID: "answer", position: 0))
+        XCTAssertEqual(copiedFiles, [real("Report.pdf").path, real("Folder").path])
+        XCTAssertEqual(reported.last?.outcome.message, "Copied 2 items")
     }
 }

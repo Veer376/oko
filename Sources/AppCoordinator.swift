@@ -694,11 +694,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             showTimeline(panelTimeline)
             if let announce { islandModel.announce(outcome, for: announce) }
         }
-        // One handler per `HostActionKind`, the list the prompt advertises.
-        agentBlocks.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
-        agentBlocks.register(OpenHandler(ledger: hostActions))
-        agentBlocks.register(CopyToClipboardHandler(ledger: hostActions))
+        // All host actions route through the single bare ```oko call-block handler.
         let callBlockHandler = OkoCallBlockHandler()
+        callBlockHandler.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
+        callBlockHandler.register(OpenHandler(ledger: hostActions))
+        callBlockHandler.register(CopyToClipboardHandler(ledger: hostActions))
         callBlockHandler.register(pointOnScreenHandler)
         callBlockHandler.register(ClickActionHandler(coordinator: quickActions))
         callBlockHandler.register(TypeTextActionHandler(coordinator: quickActions))
