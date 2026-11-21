@@ -9,6 +9,7 @@ struct HarnessCommandOutput: Sendable {
     var processID: Int32? = nil
     var durationMS = 0
     var cleanupConfirmed = true
+    var truncated = false
 
     static func notExecuted(_ reason: String, interrupted: Bool = false) -> Self {
         .init(text: "Command not executed: " + reason, status: interrupted ? "interrupted" : "failed")
@@ -55,6 +56,7 @@ struct HarnessCommandOutput: Sendable {
         // Raw head/tail remain intact in CommandResult; this is model/timeline presentation only.
         let output = captured.droppedBytes == 0 ? String(decoding: captured.head + captured.tail, as: UTF8.self) :
             String(decoding: captured.head, as: UTF8.self) + "\n[output omitted]\n" + String(decoding: captured.tail, as: UTF8.self)
+        truncated = captured.droppedBytes > 0 || output.utf8.count > tokens * 4
         lines.append(Self.truncate(output, bytes: tokens * 4))
         text = lines.joined(separator: "\n")
     }

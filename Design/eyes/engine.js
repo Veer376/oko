@@ -2,10 +2,10 @@
 // reference; every port (the Swift one first) is translated from it and proved
 // against frames it exports.
 //
-// At notch size one eye is about 7 x 14 px. A lid cut, a 3 degree tilt or a
-// 2 px glance cannot be seen there, so an eye changes shape class instead:
-// pill, round, slit, dot, arc, chevron. Each eye is a thick curve (a spine with
-// round ends), so every shape morphs into every other on springs.
+// At notch size one eye is about 10 x 14 px, so an eye changes shape class
+// instead of only its lid: pill, round, slit, dot, arc, chevron. Each eye is a
+// thick curve (a spine with round ends), so every shape morphs into every other
+// on springs.
 //
 // Layering per simulated step (1/120 s, seeded, replayable):
 //   state pose -> act or gesture override -> offsets -> springs -> projection
@@ -23,14 +23,15 @@ const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) 
 const span = (s, from, to, edge = 0.12) => smooth((s - from) / edge) * (1 - smooth((s - (to - edge)) / edge));
 const once = (w, key, fn) => { if (!w.done[key]) { w.done[key] = true; fn(); } };
 
-/// The resting mark (Design/tokens.json, signature.eye). Shapes are written
-/// for these values and follow them when they change.
-export const DEFAULT_GEOMETRY = {
-  ratio: 0.43, // eye width / height
-  gap: 0.92,   // centre-to-centre distance in eye heights
-  tilt: 3,     // degrees each eye leans outward at the top: \ /
-  slant: 30,   // degrees a lid descends toward the centre when it visits
+/// Named eye-shape presets. Pass either as `geometry` when constructing `Eyes`.
+export const GEOMETRY_PRESETS = {
+  capsule: { ratio: 0.74, gap: 1.26, tilt: 0, slant: 28 },
+  classic: { ratio: 0.43, gap: 0.92, tilt: 3, slant: 30 },
 };
+
+/// The resting mark (Design/tokens.json, signature.eye). Shapes adapt
+/// smoothly to whatever `geometry` is supplied, defaulting to `capsule`.
+export const DEFAULT_GEOMETRY = { ...GEOMETRY_PRESETS.capsule };
 
 // Signal colour is light behind the eyes, not paint on them: one slow field of
 // colour fixed to the notch and seen through both eyes, so an eye that moves,
@@ -118,23 +119,33 @@ function clip(poly, f) {
 // One eye. `rot`, `bend` and `dx` are mirrored between the two eyes:
 // rot > 0 leans the top outward, bend > 0 points a tall eye's corner at the
 // centre (or lifts a wide eye into an arch), dx > 0 moves outward.
-const EYE = { h: 1, w: DEFAULT_GEOMETRY.ratio, rot: DEFAULT_GEOMETRY.tilt, bend: 0, kink: 0, lid: 0, slant: 0, dx: 0, dy: 0 };
+// `w: null` / `rot: null` follow `geometry.ratio` / `geometry.tilt` directly;
+// `wClassic` + `wCapsule` interpolate cleanly between classic (0.43) and capsule (0.74).
+const EYE = { h: 1, w: null, wScale: 1, wClassic: null, wCapsule: null, rot: null, rotScale: 1, bend: 0, kink: 0, lid: 0, slant: 0, dx: 0, dy: 0 };
+
+const geoMix = (geo) => clamp((geo.ratio - GEOMETRY_PRESETS.classic.ratio) / (GEOMETRY_PRESETS.capsule.ratio - GEOMETRY_PRESETS.classic.ratio), 0, 1);
+const resolveW = (p, geo) => {
+  if (p.wClassic != null && p.wCapsule != null) return lerp(p.wClassic, p.wCapsule, geoMix(geo));
+  if (p.w != null) return p.w;
+  return geo.ratio * (p.wScale ?? 1);
+};
+const resolveRot = (p, geo) => (p.rot != null ? p.rot : geo.tilt * (p.rotScale ?? 1));
 
 /// The expressions. Each one is a different silhouette at 14 px, not a
 /// different lid on the same pill.
 export const SHAPES = {
   neutral: {},
-  wide: { h: 1.16, w: 0.5, rot: 1 },                          // alert, taking it in
-  round: { h: 0.76, w: 0.76, rot: 0 },                        // open, receiving
-  dot: { h: 0.34, w: 0.34, rot: 0 },                          // not a face right now: busy
-  slit: { h: 0.3, w: 0.58, rot: 0 },                          // narrowed to the line being read
-  closed: { h: 0.09, w: 0.54, rot: 0 },
-  happy: { h: 0.2, w: 0.68, rot: 0, bend: 0.44 },             // arches
-  wince: { h: 0.76, w: 0.2, rot: 0, bend: 0.44, kink: 1 },    // > <
-  sad: { h: 0.84, rot: -14, lid: 0.2, slant: -0.6, dy: 0.1 }, // tops fall inward
-  fierce: { h: 0.96, rot: 8, lid: 0.3, slant: 1 },            // the signature frown, as a visit
+  wide: { h: 1.14, wClassic: 0.5, wCapsule: 0.82, rotScale: 0.33 },              // alert, taking it in
+  round: { h: 0.82, wClassic: 0.76, wCapsule: 0.84, rot: 0 },                    // open, receiving
+  dot: { h: 0.36, wClassic: 0.34, wCapsule: 0.38, rot: 0 },                      // not a face right now: busy
+  slit: { h: 0.29, wClassic: 0.58, wCapsule: 0.78, rot: 0 },                     // narrowed to the line being read
+  closed: { h: 0.1, wClassic: 0.54, wCapsule: 0.72, rot: 0 },
+  happy: { h: 0.22, wClassic: 0.68, wCapsule: 0.8, rot: 0, bend: 0.44 },         // arches
+  wince: { h: 0.76, wClassic: 0.2, wCapsule: 0.24, rot: 0, bend: 0.45, kink: 1 }, // > <
+  sad: { h: 0.84, wScale: 0.96, rot: -13, lid: 0.21, slant: -0.6, dy: 0.1 },     // tops fall inward
+  fierce: { h: 0.95, wScale: 0.98, rot: 8, lid: 0.3, slant: 1 },                 // the signature frown, as a visit
   sleepy: { rot: 0, lid: 0.5, slant: 0, dy: 0.06 },
-  pause: { h: 0.94, w: 0.36, rot: 0 },                        // two upright bars: stopped
+  pause: { h: 0.94, wClassic: 0.36, wCapsule: 0.42, rot: 0 },                    // two upright bars: stopped
 };
 export const SHAPE_NAMES = Object.keys(SHAPES);
 
@@ -150,7 +161,7 @@ const GESTURES = {
   think: {
     enter(e, w) { w.dir = e.sign(); w.flip = e.t + e.range(2200, 3400); },
     tick(e, s, w) {
-      const near = { h: 1.04, w: 0.45, rot: 2 }, far = { h: 0.78, w: 0.38, rot: 2 };
+      const near = { h: 1.04, wClassic: 0.45, wCapsule: 0.76, rot: 2 }, far = { h: 0.79, wClassic: 0.38, wCapsule: 0.62, rot: 2 };
       e.override = w.dir > 0 ? pair([far, near]) : pair([near, far]);
       e.look(w.dir * 0.62, -0.78, false);
       e.add.roll += w.dir * 8 + 2 * Math.sin((e.t / 1000) * (TAU / 3.1));
@@ -182,7 +193,7 @@ const GESTURES = {
   search: {
     enter(e, w) { w.side = e.sign(); w.from = e.t; w.ping = e.range(0.3, 0.8); },
     tick(e, s, w) {
-      const lens = { h: 0.9, w: 0.9, rot: 0 }, shut = { h: 0.1, w: 0.5, rot: 0, dy: 0.04 };
+      const lens = { h: 0.9, w: 0.9, rot: 0 }, shut = { h: 0.11, wClassic: 0.5, wCapsule: 0.66, rot: 0, dy: 0.04 };
       e.override = w.side > 0 ? pair([shut, lens]) : pair([lens, shut]);
       const u = (e.t - w.from) / 1500;
       e.look(w.side * lerp(-0.95, 0.95, easeInOut(clamp(u, 0, 1))), 0.1, false);
@@ -198,7 +209,7 @@ const GESTURES = {
     enter(e, w) { w.from = e.t; },
     tick(e, s, w) {
       const c = (e.t - w.from) / 1000, typing = c < 1.05;
-      e.override = [one({ h: 0.62, w: 0.19, rot: 0, bend: 0.72, kink: 1 }), one({ h: 0.17, w: 0.5, rot: 0, dy: 0.3 })];
+      e.override = [one({ h: 0.64, wClassic: 0.19, wCapsule: 0.22, rot: 0, bend: 0.72, kink: 1 }), one({ h: 0.18, wClassic: 0.5, wCapsule: 0.64, rot: 0, dy: 0.29 })];
       e.look(0, 0, false);
       if (typing) e.raw.eye[1].dx += 0.05 * Math.floor(c / 0.15);   // one character at a time
       else if ((c - 1.05) % 0.5 > 0.28) e.add.eye[1].alpha -= 1;      // a hard blink, like a real cursor
@@ -243,7 +254,7 @@ const GESTURES = {
     enter(e, w) { w.from = e.t; },
     tick(e, s, w) {
       const u = (e.t - w.from) / 1700;
-      e.override = pair({ h: 0.78, w: 0.42, rot: 0 });
+      e.override = pair({ h: 0.79, wClassic: 0.42, wCapsule: 0.6, rot: 0 });
       e.add.roll += 13;
       e.look(lerp(-0.8, 0.8, clamp(u, 0, 1)), 0.4, false);
       const ink = span(u, 0, 1, 0.08);
@@ -291,9 +302,9 @@ const ACTS = {
     enter(e) { e.override = pair('closed'); e.look(0, 0, false); },
     tick(e, s, w) {
       if (s < 0.5) e.add.py += 0.1;
-      if (s > 0.14) once(w, 'try', () => { e.override = pair({ h: 0.3, w: 0.52, rot: 0 }); });
+      if (s > 0.14) once(w, 'try', () => { e.override = pair({ h: 0.32, wClassic: 0.52, wCapsule: 0.72, rot: 0 }); });
       if (s > 0.32) once(w, 'fall', () => { e.override = pair('closed'); });
-      if (s > 0.52) once(w, 'open', () => { e.override = pair({ h: 1.24, w: 0.54, rot: 0 }); e.hop(1.6); e.pop(0.9); });
+      if (s > 0.52) once(w, 'open', () => { e.override = pair({ h: 1.22, wClassic: 0.54, wCapsule: 0.84, rot: 0 }); e.hop(1.6); e.pop(0.9); });
       if (s > 0.98) once(w, 'b1', () => e.blink({ hold: 12 }));
       if (s > 1.2) once(w, 'b2', () => e.blink({ hold: 12 }));
       if (s > 1.3) once(w, 'ease', () => { e.override = null; e.look(-0.85, 0, false); });
@@ -339,7 +350,7 @@ const ACTS = {
   // Not now: a small shake with lowered eyes. It accepts it and moves on.
   denied: {
     tick(e, s, w) {
-      e.override = s < 0.7 ? pair({ h: 0.6, w: 0.46, rot: 0, dy: 0.08 }) : null;
+      e.override = s < 0.7 ? pair({ h: 0.62, wClassic: 0.46, wCapsule: 0.7, rot: 0, dy: 0.08 }) : null;
       e.raw.px += 0.24 * Math.sin(TAU * 3.6 * s) * Math.exp(-s / 0.3);
       return s >= 0.95;
     },
@@ -443,7 +454,7 @@ const STATES = {
   // The shortcut is down and the microphone is opening. The eyes close to a
   // point and open like an aperture; listening is the same motion, finished.
   perk: {
-    pose: { h: 0.44, w: 0.44, rot: 0 }, direct: true, blink: null,
+    pose: { h: 0.46, wClassic: 0.44, wCapsule: 0.48, rot: 0 }, direct: true, blink: null,
     enter(e) { e.from = e.t; e.look(0, 0, false); },
     tick(e) {
       const u = (e.t - e.from) / 1000, wide = 0.22 * smooth((u - 0.12) / 0.7);
@@ -517,7 +528,7 @@ const STATES = {
   // The eyes carry the voice: every syllable is a stretch, the right eye a
   // beat behind the left.
   speaking: {
-    pose: { h: 0.92, w: 0.45, rot: 2 }, blink: [3800, 7000],
+    pose: { h: 0.93, wClassic: 0.45, wCapsule: 0.72, rotScale: 0.67 }, blink: [3800, 7000],
     enter(e) { e.voice.reset(); e.lag = 0; e.look(0, 0, false); },
     tick(e, dt) {
       const v = e.hear(dt);
@@ -554,7 +565,7 @@ const STATES = {
     pose: 'neutral', tone: 'attention', direct: true, blink: [4200, 7600],
     enter(e) { e.alert(); e.side = e.sign(); e.flip = e.t + e.range(3200, 4600); },
     tick(e) {
-      const big = { h: 1.14, w: 0.47, rot: 0 }, small = { h: 0.78, w: 0.41, rot: 0 };
+      const big = { h: 1.13, wClassic: 0.47, wCapsule: 0.8, rot: 0 }, small = { h: 0.79, wClassic: 0.41, wCapsule: 0.64, rot: 0 };
       if (!e.alerting) e.override = e.side > 0 ? pair([small, big]) : pair([big, small]);
       e.add.roll -= e.side * 15 + 1.5 * Math.sin((e.t / 1000) * (TAU / 5.2));
       if (e.t >= e.flip) { e.side = -e.side; e.flip = e.t + e.range(3200, 4600); e.blink({ hold: 25 }); e.hop(0.5); }
@@ -588,7 +599,7 @@ const STATES = {
         const breath = Math.sin(u * (TAU / 2.6));
         e.override = pair('closed');
         e.add.py += 0.24 + 0.02 * breath; e.add.roll += d.side * 10; e.add.w += 0.04 * breath; e.add.dim -= 0.25;
-        if (u > 2.7) { d.phase = 'jolt'; d.from = e.t; d.done = {}; e.zs.length = 0; e.override = pair({ h: 1.22, w: 0.52, rot: 0 }); e.hop(1.9); e.pop(0.9); }
+        if (u > 2.7) { d.phase = 'jolt'; d.from = e.t; d.done = {}; e.zs.length = 0; e.override = pair({ h: 1.21, wClassic: 0.52, wCapsule: 0.84, rot: 0 }); e.hop(1.9); e.pop(0.9); }
       } else {                            // awake, all at once
         if (u > 0.3) once(d, 'left', () => e.look(-0.85, 0, false));
         if (u > 0.62) once(d, 'right', () => e.look(0.85, 0, false));
@@ -606,7 +617,7 @@ const STATES = {
     enter(e) {
       e.at(4400, () => { if (e.autoRecover) e.setState('idle'); });
       if (e.reduced) return;
-      e.override = pair({ h: 1.22, w: 0.52, rot: 0 }); e.hop(1.3); e.look(0, 0, false);
+      e.override = pair({ h: 1.21, wClassic: 0.52, wCapsule: 0.84, rot: 0 }); e.hop(1.3); e.look(0, 0, false);
       e.at(120, () => { e.override = pair('wince'); e.shakeAt = e.t; });
       e.at(700, () => { e.override = [null, one('wince')]; e.look(0, 0.5, false); }); // the left eye gives up first
       e.at(820, () => { e.override = null; });
@@ -844,12 +855,12 @@ export class Eyes {
     }
     if (this.reduced) { this.G.gx.target = 0; this.G.gy.target = 0; }
 
-    const base = pair(b.pose), wide = this.geo.ratio / EYE.w, lean = this.geo.tilt / EYE.rot;
+    const base = pair(b.pose);
     for (let i = 0; i < 2; i++) {
       const p = this.override?.[i] ?? base[i], E = this.E[i], a = add.eye[i];
       E.h.target = p.h + add.h + a.h;
-      E.w.target = p.w * wide + add.w + a.w;
-      E.rot.target = p.rot * lean + add.rot + a.rot;
+      E.w.target = resolveW(p, this.geo) + add.w + a.w;
+      E.rot.target = resolveRot(p, this.geo) + add.rot + a.rot;
       E.bend.target = p.bend + a.bend;
       E.kink.target = p.kink;
       E.lid.target = p.lid + add.lid + a.lid;
@@ -872,9 +883,9 @@ export class Eyes {
   // --- projection ---------------------------------------------------------
   _build(optical) {
     const micro = optical === 'micro';
-    // Small views get heavier eyes and flatter lids; a slanted cut on a 7 px eye is mush.
-    const weight = micro ? 1.2 : 1, slantK = micro ? 0.5 : 1;
     const { G, raw, geo } = this;
+    // Small views get heavier eyes and flatter lids; fuller capsules need less boost than thin classic pills.
+    const weight = micro ? lerp(1.2, 1.12, geoMix(geo)) : 1, slantK = micro ? 0.5 : 1;
     const orbit = clamp(G.orbit.x, 0, 1), scale = G.scale.x;
     const roll = (G.roll.x * Math.PI) / 180, cr = Math.cos(roll), sr = Math.sin(roll);
     // The eyes are drawn on a ball. A glance turns the ball, so the eye on the
@@ -884,7 +895,7 @@ export class Eyes {
     // side. At rest the ball does nothing: the mark is exactly the flat mark.
     // The ball grows with the spacing and turns less, so a wider mark (the
     // name) travels as far as the agent does and bends less on the way.
-    const spread = geo.gap / DEFAULT_GEOMETRY.gap;
+    const spread = geo.gap / GEOMETRY_PRESETS.classic.gap;
     const R = UNIT * 0.95 * spread, rim = 0.97 * R;
     // A glance turns the ball and carries the eyes a little way with it.
     const yaw = (G.gx.x * (micro ? 0.4 : 0.432)) / spread + G.yaw.x, pitch = (G.gy.x * (micro ? 0.416 : 0.464)) / spread;
@@ -1048,10 +1059,21 @@ const curve = (pts) => {
 export const eyePath = (eye) => eye.loops.map((loop) => (loop.round ? curve(loop.pts) : polygon(loop.pts))).join('');
 
 /// Draw one expression, still, into an svg: for the expression sheet.
-export function drawStill(svg, shape, optical = 'display') {
-  const eyes = new Eyes();
+export function drawStill(svg, shape, optical = 'display', geometry = DEFAULT_GEOMETRY) {
+  const eyes = new Eyes({ geometry });
   const poses = pair(shape);
-  for (let i = 0; i < 2; i++) for (const key of Object.keys(EYE)) eyes.E[i][key].x = poses[i][key];
+  for (let i = 0; i < 2; i++) {
+    const p = poses[i];
+    eyes.E[i].h.x = p.h;
+    eyes.E[i].w.x = resolveW(p, eyes.geo);
+    eyes.E[i].rot.x = resolveRot(p, eyes.geo);
+    eyes.E[i].bend.x = p.bend;
+    eyes.E[i].kink.x = p.kink;
+    eyes.E[i].lid.x = p.lid;
+    eyes.E[i].slant.x = p.slant;
+    eyes.E[i].dx.x = p.dx;
+    eyes.E[i].dy.x = p.dy;
+  }
   eyes.addView(svg, { optical });
   eyes._render();
 }

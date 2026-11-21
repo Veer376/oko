@@ -90,7 +90,9 @@ struct ModelClient: Sendable {
     /// Use the same transport for replay without re-encoding the original request.
     func stream(body: Data, onHeaders: (@Sendable (ResponseHeaders) -> Void)? = nil,
                 record: (@Sendable (JSONValue) -> Void)? = nil,
-                onConnection: (@Sendable (ModelConnection) -> Void)? = nil) -> ModelStream {
+                onConnection: (@Sendable (ModelConnection) -> Void)? = nil,
+                onSent: (@Sendable () -> Void)? = nil,
+                onPlanUsage: (@Sendable (ModelCallDiagnostic.PlanUsage) -> Void)? = nil) -> ModelStream {
         let pair = AsyncThrowingStream<ModelEvent, Error>.makeStream()
         let worker = Task { [socket] in
             let begun = Mutex(false), started = ContinuousClock.now
@@ -105,7 +107,7 @@ struct ModelClient: Sendable {
                         var connection = ModelConnection(transport: .http)
                         if let socket, onHeaders == nil {
                             switch try await run(body, on: socket, authorization: authorization, record: record,
-                                                 onConnection: onConnection, continuation: pair.continuation, onEvent: onEvent) {
+                                                 onConnection: onConnection, onSent: onSent, continuation: pair.continuation, onEvent: onEvent) {
                             case .completed: pair.continuation.finish(); return
                             case .unavailable(let reason, let code): connection.fallback = reason; connection.failureCode = code
                             }
@@ -114,6 +116,7 @@ struct ModelClient: Sendable {
                         }
                         onConnection?(connection)
                         try await receive(body, authorization: authorization, onHeaders: onHeaders, record: record,
+                                          onSent: onSent, onPlanUsage: onPlanUsage,
                                           continuation: pair.continuation, onEvent: onEvent)
                         pair.continuation.finish()
                         return
@@ -141,11 +144,13 @@ struct ModelClient: Sendable {
 
     private func run(_ body: Data, on socket: ModelSocket, authorization: ModelAuthorization,
                      record: (@Sendable (JSONValue) -> Void)?, onConnection: (@Sendable (ModelConnection) -> Void)?,
+                     onSent: (@Sendable () -> Void)?,
                      continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation,
                      onEvent: @Sendable () -> Void) async throws -> ModelSocket.Outcome {
         do {
             return try await socket.run(body, authorization: authorization, record: record,
                                         onConnected: { onConnection?($0) },
+                                        onSent: onSent,
                                         deliver: { event in
                                             onEvent()
                                             if case .terminated = continuation.yield(event) { return false }
@@ -164,6 +169,8 @@ struct ModelClient: Sendable {
 
     private func receive(_ body: Data, authorization: ModelAuthorization,
                          onHeaders: (@Sendable (ResponseHeaders) -> Void)?, record: (@Sendable (JSONValue) -> Void)?,
+                         onSent: (@Sendable () -> Void)?,
+                         onPlanUsage: (@Sendable (ModelCallDiagnostic.PlanUsage) -> Void)?,
                          continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation,
                          onEvent: @Sendable () -> Void) async throws {
         var request = URLRequest(url: authorization.endpoint)
@@ -174,6 +181,7 @@ struct ModelClient: Sendable {
         for (key, value) in authorization.headers { request.setValue(value, forHTTPHeaderField: key) }
         let (chunks, task) = transport.start(request)
         var drained = false
+        var sentReported = false
         defer { if !drained { task.cancel() } }
         var http: HTTPURLResponse?, details = Data()
         let errorBodyLimit = 32 * 1024
@@ -182,9 +190,13 @@ struct ModelClient: Sendable {
             for try await chunk in chunks {
                 try Task.checkCancellation()
                 switch chunk {
+                case .sent:
+                    if !sentReported { sentReported = true; onSent?() }
                 case .headers(let response, let uptime):
+                    if !sentReported { sentReported = true; onSent?() }
                     guard http == nil else { throw ModelError.invalidResponse }
                     http = response
+                    if let usage = Self.planUsage(response) { onPlanUsage?(usage) }
                     onHeaders?(.init(uptime: uptime, approachingRateLimit: Self.nearLimit(response)))
                     if response.statusCode == 401 { throw ModelError.signInExpired }
                 case .body(let data):
@@ -265,6 +277,17 @@ struct ModelClient: Sendable {
         return !value.isEmpty && total.isFinite ? total : nil
     }
 
+    private static func planUsage(_ response: HTTPURLResponse) -> ModelCallDiagnostic.PlanUsage? {
+        func percent(_ window: String) -> Double? {
+            guard let raw = response.value(forHTTPHeaderField: "x-codex-\(window)-used-percent"),
+                  let value = Double(raw), value.isFinite, value >= 0, value <= 100 else { return nil }
+            return value
+        }
+        let primary = percent("primary"), secondary = percent("secondary")
+        guard primary != nil || secondary != nil else { return nil }
+        return .init(primaryUsedPercent: primary, secondaryUsedPercent: secondary)
+    }
+
     private static func nearLimit(_ response: HTTPURLResponse) -> Bool {
         for window in ["primary", "secondary"] {
             if let value = response.value(forHTTPHeaderField: "x-codex-\(window)-used-percent"),
@@ -276,7 +299,7 @@ struct ModelClient: Sendable {
 
 /// Keep the delegate and connection pool alive for every request of one client.
 private final class ModelTransport: Sendable {
-    enum Chunk: Sendable { case headers(HTTPURLResponse, TimeInterval), body(Data) }
+    enum Chunk: Sendable { case sent, headers(HTTPURLResponse, TimeInterval), body(Data) }
     typealias Chunks = AsyncThrowingStream<Chunk, Error>
 
     private let delegate = Delegate()
@@ -305,6 +328,13 @@ private final class ModelTransport: Sendable {
 
         func register(_ task: URLSessionTask, continuation: Chunks.Continuation) {
             lock.withLock { pending[task.taskIdentifier] = continuation }
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                        totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+            if totalBytesExpectedToSend > 0, totalBytesSent >= totalBytesExpectedToSend {
+                lock.withLock { pending[task.taskIdentifier] }?.yield(.sent)
+            }
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,

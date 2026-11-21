@@ -7,6 +7,7 @@ struct AgentBlockContext: Equatable, Sendable {
     var itemID: String
     /// The block's index among the blocks of its message.
     var position: Int
+    var diagnosticContext: DiagnosticContext? = nil
 }
 
 /// What one kind of block does. A handler validates its own options and owns its own rules,
@@ -33,17 +34,20 @@ extension AgentBlockHandler {
 final class AgentBlockRouter {
     private var handlers: [String: any AgentBlockHandler] = [:]
     private let diagnostics: DiagnosticStore?
+    private var diagnosticContext: DiagnosticContext?
 
     init(diagnostics: DiagnosticStore? = .shared) { self.diagnostics = diagnostics }
 
     func register(_ handler: any AgentBlockHandler) { handlers[handler.kind] = handler }
 
     /// Every handler hears about each turn, whether or not its kind appears in it.
-    func turnStarted(_ identity: CodexSubmissionIdentity) {
+    func turnStarted(_ identity: CodexSubmissionIdentity, context: DiagnosticContext? = nil) {
+        diagnosticContext = context
         for handler in handlers.values { handler.turnStarted(identity) }
     }
 
-    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity) {
+    func turnSteered(_ turn: CodexSubmissionIdentity, by input: CodexSubmissionIdentity, context: DiagnosticContext? = nil) {
+        if let context { diagnosticContext = context }
         for handler in handlers.values { handler.turnSteered(turn, by: input) }
     }
 
@@ -53,10 +57,11 @@ final class AgentBlockRouter {
         guard let handler = handlers[event.block.kind] else {
             var details = DiagnosticDetails()
             details.agentBlock = .init(event.block, position: event.position, disposition: .unknownKind)
-            diagnostics?.emit("agentBlockUnhandled", subsystem: .codex, details: details)
+            diagnostics?.emit("agentBlockUnhandled", subsystem: .codex, context: diagnosticContext, details: details)
             return
         }
         handler.run(event.block, context: .init(submission: identity, turnID: event.turnID,
-                                                itemID: event.itemID, position: event.position))
+                                                itemID: event.itemID, position: event.position,
+                                                diagnosticContext: diagnosticContext))
     }
 }

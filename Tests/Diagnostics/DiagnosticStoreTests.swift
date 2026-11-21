@@ -438,4 +438,33 @@ final class DiagnosticStoreTests: XCTestCase {
         let wav = try Data(contentsOf: root.appendingPathComponent("sessions/\(id)/\(saved.artifacts[0].file)"))
         XCTAssertEqual(wav, clip.wav)
     }
+
+    func testTurnLedgerRetainsTurnEventsSeparatelyFromNoisyMetadata() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("diagnostic-ledger-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: root) }
+        var limits = DiagnosticLimits()
+        limits.segmentBytes = 512
+        limits.metadataBytes = 1_024
+        limits.ledgerSegmentBytes = 64 * 1_024
+        limits.ledgerBytes = 256 * 1_024
+        let store = DiagnosticStore(directory: root, limits: limits, launchKind: .app)
+        let ctx = store.context(interaction: UUID())
+        store.emit("interactionStarted", subsystem: .app, context: ctx)
+        store.emit("harnessModelCall", subsystem: .codex, context: ctx)
+        store.emit("turnSummary", subsystem: .codex, context: ctx, details: .init(outcome: .completed))
+        for _ in 0..<40 {
+            store.emit("audioSent", subsystem: .microphone, context: ctx)
+            store.emit("uiState", subsystem: .ui, context: ctx)
+        }
+        await store.flush()
+        let ledgerFiles = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("ledger-") && $0.pathExtension == "jsonl" }
+        XCTAssertEqual(ledgerFiles.count, 1)
+        let ledgerText = try String(contentsOf: ledgerFiles[0], encoding: .utf8)
+        XCTAssertTrue(ledgerText.contains("\"interactionStarted\""))
+        XCTAssertTrue(ledgerText.contains("\"harnessModelCall\""))
+        XCTAssertTrue(ledgerText.contains("\"turnSummary\""))
+        XCTAssertFalse(ledgerText.contains("\"audioSent\""))
+        XCTAssertFalse(ledgerText.contains("\"uiState\""))
+    }
 }

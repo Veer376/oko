@@ -5,10 +5,33 @@ import Darwin
 /// Admission/sequence/health are lock-owned; all files and manifests are queue-owned.
 /// Calls from owners enqueue bounded observations without waiting for disk or an actor.
 final class DiagnosticStore: @unchecked Sendable {
+    static var isTestHost: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || NSClassFromString("XCTestCase") != nil
+            || NSClassFromString("XCTest.XCTestCase") != nil
+    }
+    static var currentLaunchKind: DiagnosticLaunchKind {
+        if ProcessInfo.processInfo.environment["OKO_BENCHMARK"] == "1"
+            || ProcessInfo.processInfo.environment["OKO_LAUNCH_KIND"] == "benchmark" {
+            return .benchmark
+        }
+        if isTestHost { return .testHost }
+        return .app
+    }
     static var defaultDirectory: URL { AppDirectories.root.appendingPathComponent("Diagnostics", isDirectory: true) }
-    static let shared = DiagnosticStore(directory: defaultDirectory, continuousCapture: true)
+    /// Test hosts write to an isolated temporary journal so test runs never fill the user's 16 MiB budget.
+    static var sharedDirectory: URL {
+        if isTestHost {
+            return FileManager.default.temporaryDirectory
+                .appendingPathComponent("OkoTestDiagnostics", isDirectory: true)
+                .appendingPathComponent(String(ProcessInfo.processInfo.processIdentifier), isDirectory: true)
+        }
+        return defaultDirectory
+    }
+    static let shared = DiagnosticStore(directory: sharedDirectory, continuousCapture: true)
     let directory: URL
     let launchID = UUID()
+    let launchKind: DiagnosticLaunchKind
     private let started = ProcessInfo.processInfo.systemUptime
     private let build = DiagnosticBuild.current()
     private let limits: DiagnosticLimits
@@ -31,9 +54,46 @@ final class DiagnosticStore: @unchecked Sendable {
     private var sensitiveRequests: [UUID: Int] = [:]
     private var processContentRevision: UInt64 = 0
     private var statusScheduled = false // Lock-owned coalescing admission.
+    /// Turn-level events kept in the 90-day / 32 MiB ledger so history and build comparison
+    /// outlive the 7-day / 16 MiB full metadata journal without retaining per-frame audio/UI noise.
+    static let ledgerEvents: Set<String> = [
+        "captureStarted",
+        "interactionStarted",
+        "interactionSuperseded",
+        "interactionStopped",
+        "interactionFailed",
+        "interactionCompleted",
+        "recordingStopped",
+        "transcriptionCompleted",
+        "screenshotCaptured",
+        "harnessRequestPrepared",
+        "harnessModelCall",
+        "harnessWebSearch",
+        "harnessConsentAsked",
+        "harnessConsentAnswered",
+        "harnessCommandStart",
+        "harnessCommandEnd",
+        "harnessTurnSummary",
+        "turnSummary",
+        "turnAcknowledged",
+        "turnSteered",
+        "turnCompleted",
+        "turnFailed",
+        "turnCancelled",
+        "speechRequested",
+        "speechFirstAudio",
+        "speechCompleted",
+        "speechStopped",
+        "toolCallStarted",
+        "toolCallCompleted",
+        "toolCallFailed",
+        "cuaActionCompleted",
+    ]
     // Queue-owned below.
     private var segment = 0
     private var segmentSize = 0
+    private var ledgerSegment = 0
+    private var ledgerSegmentSize = 0
     private var manifests: [UUID: DiagnosticCaptureManifest] = [:]
     private var timer: DispatchSourceTimer?
     private var spans: [String: (StaticString, OSSignpostIntervalState)] = [:]
@@ -41,8 +101,9 @@ final class DiagnosticStore: @unchecked Sendable {
     private let signposter = OSSignposter(subsystem: "dev.macvoicecompanion.prototype", category: "lifecycle")
 
     init(directory: URL, limits: DiagnosticLimits = .init(), now: @escaping @Sendable () -> Date = { Date() },
-         continuousCapture: Bool = false) {
-        self.directory = directory; self.limits = limits; self.now = now; self.continuousCapture = continuousCapture
+         continuousCapture: Bool = false, launchKind: DiagnosticLaunchKind = DiagnosticStore.currentLaunchKind) {
+        self.directory = directory; self.limits = limits; self.now = now
+        self.continuousCapture = continuousCapture; self.launchKind = launchKind
         queue.async { [self] in
             do { try prepare(directory); try recoverSessions(); try prune(); writeStatus() }
             catch { failedWrite() }
@@ -138,6 +199,9 @@ final class DiagnosticStore: @unchecked Sendable {
                 do { data = try encoder().encode(record) + Data([10]) }
                 catch { lock.withLock { healthValue.encodingFailures += 1 }; return }
                 try appendMetadata(data)
+                if launchKind != .testHost && Self.ledgerEvents.contains(event) {
+                    try appendLedger(data)
+                }
             } catch { failedWrite() }
         }
         lock.unlock()
@@ -161,7 +225,7 @@ final class DiagnosticStore: @unchecked Sendable {
             writeStatus()
         }
         lock.unlock()
-        emit("captureStarted", subsystem: .collection, details: .init(outcome: .started))
+        emit("captureStarted", subsystem: .collection, details: .init(outcome: .started, launchKind: launchKind, build: build))
         return summary.id
     }
 
@@ -545,6 +609,14 @@ final class DiagnosticStore: @unchecked Sendable {
         let url = directory.appendingPathComponent(String(format: "events-%@-%05d.jsonl", launchID.uuidString, segment))
         try append(data, to: url); segmentSize += data.count
     }
+    private func appendLedger(_ data: Data) throws {
+        if ledgerSegmentSize + data.count > limits.ledgerSegmentBytes {
+            ledgerSegment += 1; ledgerSegmentSize = 0
+            do { try pruneLedger() } catch { lock.withLock { healthValue.rotationFailures += 1 }; throw error }
+        }
+        let url = directory.appendingPathComponent(String(format: "ledger-%@-%05d.jsonl", launchID.uuidString, ledgerSegment))
+        try append(data, to: url); ledgerSegmentSize += data.count
+    }
     private func sessionDirectory(_ id: UUID) -> URL {
         directory.appendingPathComponent("sessions").appendingPathComponent(id.uuidString)
     }
@@ -583,6 +655,7 @@ final class DiagnosticStore: @unchecked Sendable {
             if url.lastPathComponent == String(format: "events-%@-%05d.jsonl", launchID.uuidString, segment) { continue }
             try fm.removeItem(at: url); total -= size
         }
+        try pruneLedger()
         let root = directory.appendingPathComponent("sessions")
         guard fm.fileExists(atPath: root.path) else { return }
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
@@ -608,6 +681,22 @@ final class DiagnosticStore: @unchecked Sendable {
             if session.date < now().addingTimeInterval(-limits.contentAge) || bytes > max(0, limits.contentBytes - limits.captureBytes) {
                 try fm.removeItem(at: session.url); bytes -= session.bytes; manifests.removeValue(forKey: session.id)
             }
+        }
+    }
+    private func pruneLedger() throws {
+        let fm = FileManager.default
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
+        let urls = try fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+            .filter { $0.lastPathComponent.hasPrefix("ledger-") && $0.pathExtension == "jsonl" }
+        var files: [(URL, Date, Int)] = []
+        for url in urls {
+            let value = try url.resourceValues(forKeys: keys)
+            if value.isRegularFile == true { files.append((url, value.contentModificationDate ?? .distantPast, value.fileSize ?? 0)) }
+        }
+        files.sort { $0.1 < $1.1 }; var total = files.reduce(0) { $0 + $1.2 }
+        for (url, date, size) in files where date < now().addingTimeInterval(-limits.ledgerAge) || total > max(0, limits.ledgerBytes - limits.ledgerSegmentBytes) {
+            if url.lastPathComponent == String(format: "ledger-%@-%05d.jsonl", launchID.uuidString, ledgerSegment) { continue }
+            try fm.removeItem(at: url); total -= size
         }
     }
     private func wavHeader(frames: Int) -> Data {

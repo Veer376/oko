@@ -44,7 +44,7 @@ export async function interactionMessages(interactionID: string, paths: ViewerPa
   return result;
 }
 
-async function messageFiles(root: string): Promise<string[][]> {
+export async function messageFiles(root: string): Promise<string[][]> {
   // A shared export may contain only the files the user selected. A damaged
   // manifest must not make a bundle fall back to the live session reader.
   try {

@@ -3,10 +3,9 @@
  * A source tool's "completed" status is deliberately NOT a task success.
  * Independent fixture postconditions are only available in P3 archives.
  */
-import { constants } from 'node:fs';
-import { lstat, open, readdir, realpath } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join, resolve, sep } from 'node:path';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import type {
@@ -14,6 +13,8 @@ import type {
   TraceDetail, TraceEvent, TraceListItem, TraceStage, TraceTool,
 } from '../src/types.ts';
 import { toolBoundary } from './tool-events.ts';
+import { boundedJSONLTail, boundedRead } from './files.ts';
+import { readJournal } from './journal.ts';
 import { harnessRuns } from './harness.ts';
 import { observeInteraction } from './observability.ts';
 import { deriveLifecycle } from './lifecycle.ts';
@@ -22,9 +23,6 @@ const execFileAsync = promisify(execFile);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENT = /^[A-Za-z][A-Za-z0-9_]{0,65}$/;
 const SAFE_TOKEN = /^[A-Za-z0-9_.:-]{1,80}$/;
-const MAX_JSON_BYTES = 2_000_000;
-const MAX_LIVE_ROWS = 18000;
-const MAX_LIVE_FILES = 5;
 const MAX_ITEMS = 90;
 // Sound playback and layout observations can produce hundreds of records per
 // turn. They previously consumed the per-interaction limit before the agent's
@@ -67,73 +65,6 @@ export function defaultPaths(): ViewerPaths {
     backend: resolve(process.env.P4_BACKEND_DIAGNOSTICS || join(homedir(), 'Library/Application Support/CompanionComputerUse/upstream-native/diagnostics')),
     timelineScript: join(repo, 'scripts/computer-use-timeline.py'),
   };
-}
-
-/** Enforce path containment even if an archive subdirectory is later replaced by a symlink. */
-async function boundedRead(root: string, segments: string[], max = MAX_JSON_BYTES): Promise<string> {
-  if (segments.some(segment => !/^[\w.\-]+$/.test(segment) || segment === '.' || segment === '..')) {
-    throw new Error('Invalid data path segment');
-  }
-  const base = await realpath(root);
-  let current = base;
-  for (const parentComponent of segments.slice(0, -1)) {
-    current = join(current, parentComponent);
-    const component = await lstat(current);
-    if (!component.isDirectory() || component.isSymbolicLink()) {
-      throw new Error('Evidence path contains a non-directory or symbolic link');
-    }
-  }
-  const file = resolve(base, ...segments);
-  const parent = await realpath(dirname(file));
-  if (parent !== base && !parent.startsWith(base + sep)) throw new Error('Evidence path escaped configured root');
-  const info = await lstat(file);
-  if (!info.isFile() || info.isSymbolicLink() || info.size > max) {
-    throw new Error('Evidence file not a bounded regular file');
-  }
-  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
-  try {
-    const actual = await handle.stat();
-    if (actual.size > max || !actual.isFile()) throw new Error('Evidence changed during inspection');
-    return await handle.readFile({ encoding: 'utf8' });
-  } finally { await handle.close(); }
-}
-
-/** Read only recent complete JSONL rows; a growing capture must remain inspectable. */
-async function boundedJSONLTail(root: string, segments: string[], max = 3_000_000): Promise<string> {
-  if (segments.some(segment => !/^[A-Za-z0-9_.-]+$/.test(segment) || segment === '.' || segment === '..')) {
-    throw new Error('Invalid data path segment');
-  }
-  const base = await realpath(root);
-  let current = base;
-  for (const component of segments.slice(0, -1)) {
-    current = join(current, component);
-    const info = await lstat(current);
-    if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('Invalid capture directory');
-  }
-  const file = resolve(base, ...segments);
-  const parent = await realpath(dirname(file));
-  if (parent !== base && !parent.startsWith(base + sep)) throw new Error('Capture escaped private root');
-  const info = await lstat(file);
-  if (!info.isFile() || info.isSymbolicLink() || info.size > 64 * 1024 * 1024) {
-    throw new Error('Invalid or excessive capture file');
-  }
-  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
-  try {
-    const actual = await handle.stat();
-    if (!actual.isFile() || actual.size > 64 * 1024 * 1024) throw new Error('Capture changed during inspection');
-    const size = Math.min(max, actual.size);
-    const offset = Math.max(0, actual.size - size);
-    const buffer = Buffer.alloc(size);
-    let read = 0;
-    while (read < size) {
-      const next = await handle.read(buffer, read, size - read, offset + read);
-      if (next.bytesRead === 0) break;
-      read += next.bytesRead;
-    }
-    const result = buffer.subarray(0, read).toString('utf8');
-    // Do not parse the partial JSON row at the beginning of a tail window.
-    return offset > 0 ? result.slice(result.indexOf('\n') + 1) : result;
-  } finally { await handle.close(); }
 }
 
 async function jsonFile(root: string, ...parts: string[]): Promise<RecordLike> {
@@ -343,30 +274,11 @@ export function liveActivity(events: RecordLike[]): NonNullable<TraceDetail['liv
 }
 
 async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
-  let names: string[] = [];
-  try {
-    names = (await readdir(paths.app)).filter(name => /^events-[A-Fa-f0-9-]{36}-\d{5}\.jsonl$/.test(name));
-  } catch { return []; }
-  const recent: { name: string; mtime: number }[] = [];
-  for (const name of names) {
-    try {
-      const info = await lstat(join(paths.app, name));
-      if (info.isFile() && !info.isSymbolicLink() && info.size <= 3_000_000)
-        recent.push({ name, mtime: info.mtimeMs });
-    } catch { /* source may rotate while reading */ }
-  }
-  recent.sort((a, b) => b.mtime - a.mtime);
+  // Every retained launch, read through the shared journal index (no file cap).
+  const journal = await readJournal(paths.app);
   const byId = new Map<string, RecordLike[]>();
-  let readRows = 0;
-  for (const file of recent.slice(0, MAX_LIVE_FILES)) {
-    let content: string;
-    try { content = await boundedRead(paths.app, [file.name], 3_000_000); }
-    catch { continue; }
-    for (const line of content.split('\n')) {
-      if (++readRows > MAX_LIVE_ROWS) break;
-      if (!line.trim() || line.length > 16_000) continue;
-      let event: RecordLike;
-      try { event = obj(JSON.parse(line)); } catch { continue; }
+  for (const launch of journal.launches) {
+    for (const event of launch.rows) {
       const id = uuid(obj(event.context).interactionID);
       if (!id || !safeToken(event.event) || LIVE_NOISE.has(String(event.event))) continue;
       const rows = byId.get(id) || [];
@@ -374,7 +286,6 @@ async function loadLive(paths: ViewerPaths): Promise<LiveEntry[]> {
       if (rows.length > LIVE_RETAINED_PER_INTERACTION) rows.shift();
       byId.set(id, rows);
     }
-    if (readRows > MAX_LIVE_ROWS) break;
   }
   return [...byId].map(([id, events]): LiveEntry => {
     events.sort((a, b) => (count(a.sequence) ?? 0) - (count(b.sequence) ?? 0));

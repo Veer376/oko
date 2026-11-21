@@ -66,10 +66,10 @@ final class OpenHandler: AgentBlockHandler {
             ledger.record(outcome, row: row, position: context.position, announce: announce ? context.submission : nil)
         }
         guard owner == context.submission.id else {
-            emit(.init(disposition: .otherTurn)); record(.notOpened, announce: false); return
+            emit(.init(disposition: .otherTurn), context: context.diagnosticContext); record(.notOpened, announce: false); return
         }
         guard count < Self.limit else {
-            emit(.init(disposition: .limited)); record(.notOpened, announce: false); return
+            emit(.init(disposition: .limited), context: context.diagnosticContext); record(.notOpened, announce: false); return
         }
         count += 1
         let target: OpenTarget
@@ -77,29 +77,29 @@ final class OpenHandler: AgentBlockHandler {
             ? OpenTarget.resolve(block.body, rules: rules) : .failure(.invalidFormat)
         switch resolution {
         case .failure(let refusal):
-            emit(.init(disposition: .refused, refusal: refusal))
+            emit(.init(disposition: .refused, refusal: refusal), context: context.diagnosticContext)
             record(.init(kind: .open, state: .failed, message: refusal.message), announce: true)
             return
         case .success(let allowed): target = allowed
         }
-        let opener = opener, started = Date()
+        let opener = opener, started = Date(), diagnosticContext = context.diagnosticContext
         Task { [weak self] in
             let result = await opener.open(target)
             guard let self else { return }
             var details = OpenDiagnostic(disposition: .ran, kind: .init(target), contentType: target.contentType)
             if case .opened(let app) = result { details.opened = true; details.bundleID = app?.bundleID } else { details.opened = false }
-            emit(details, durationMS: Int(Date().timeIntervalSince(started) * 1000))
+            emit(details, durationMS: Int(Date().timeIntervalSince(started) * 1000), context: diagnosticContext)
             // A result that arrives after a newer request started stays on its row, unannounced.
             record(target.outcome(result), announce: owner == context.submission.id)
         }
     }
 
-    private func emit(_ open: OpenDiagnostic, durationMS: Int? = nil) {
+    private func emit(_ open: OpenDiagnostic, durationMS: Int? = nil, context: DiagnosticContext? = nil) {
         var details = DiagnosticDetails()
         details.open = open
         details.durationMS = durationMS
         details.outcome = open.opened == true ? .completed : .failed
-        diagnostics?.emit("open", subsystem: .control, details: details)
+        diagnostics?.emit("open", subsystem: .control, context: context, details: details)
     }
 }
 

@@ -266,6 +266,7 @@ final class CodexAgentCoordinator {
     private var consumedSteers: Set<UUID> = []
     private var narration = CodexNarrationAccumulator()
     private var dispatchedSteers: Set<UUID> = []
+    private var reportedSteers: Set<UUID> = []
     private var turnInputs: [UUID: Submission] = [:]
     private var steeringLeases: [UUID: [UUID: Submission]] = [:]
     var steeringPendingCount: Int { pendingSteers.count + (inFlightSteer.map { confirmedInputs.contains($0.id) ? 0 : 1 } ?? 0) }
@@ -504,7 +505,7 @@ final class CodexAgentCoordinator {
         cancelSteering()
         activeSubmission = submission
         confirmedInputs.removeAll(); appliedSteers.removeAll(); dispatchedSteers.removeAll()
-        consumedSteers.removeAll(); narration = CodexNarrationAccumulator()
+        consumedSteers.removeAll(); reportedSteers.removeAll(); narration = CodexNarrationAccumulator()
         turnInputs = [submission.id: submission]
         diagnostics?.emit("queueWaitEnded", subsystem: .codex, context: submission.context,
                           details: .init(durationMS: max(0, Int((monotonicNow() - submission.acceptedAt) * 1000))))
@@ -769,9 +770,22 @@ final class CodexAgentCoordinator {
             }
         }
     }
+    private func emitSteerOutcome(_ input: Submission, outcome: SteerOutcome) {
+        guard reportedSteers.insert(input.id).inserted else { return }
+        var ctx = currentDiagnosticContext ?? input.context
+        ctx?.submissionID = input.id
+        let diagOutcome: DiagnosticOutcome = switch outcome {
+        case .sent: .completed
+        case .queued: .started
+        case .dropped: .dropped
+        }
+        diagnostics?.emit("turnSteered", subsystem: .codex, context: ctx,
+                          details: .init(outcome: diagOutcome, steerOutcome: outcome))
+    }
     private func applySteering(_ input: Submission, initial: Submission) {
         guard input.id != initial.id, activeSubmission?.id == initial.id, task != nil,
               display.phase != .stopping, appliedSteers.insert(input.id).inserted else { return }
+        emitSteerOutcome(input, outcome: .sent)
         flushDeltas()
         var next = display; next.question = input.text; next.currentInputID = input.id
         display = next
@@ -819,6 +833,7 @@ final class CodexAgentCoordinator {
     private func preserveUnconfirmed(_ input: Submission) {
         retainInput(input, cancelPendingCapture: !dispatchedSteers.contains(input.id))
         guard !confirmedInputs.contains(input.id) else { return }
+        emitSteerOutcome(input, outcome: .dropped)
         setDelivery(input.id, conversationID: input.conversation, state: nil)
         updateSubmission(input.id, status: "notConfirmed")
         let id = input.id.uuidString + ":steering-status"
@@ -1102,7 +1117,7 @@ final class CodexAgentCoordinator {
     }
     private func retireWorker(revokingPermissions: Bool = false) {
         // Fence harness admission synchronously; asynchronous retirement then waits for child cleanup.
-        harness?.stop()
+        harness?.stop(reason: revokingPermissions ? .accessRevoked : .newTurn)
         permissionStore?.interactions.cancelQuestions()
         permissionStore?.cancel()
         workerPermissionRevision = nil

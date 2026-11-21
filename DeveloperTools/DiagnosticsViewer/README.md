@@ -129,6 +129,37 @@ counters where present. Current source health is **not** a certificate that
 every historical backend trace was retained. A live trace may be
 **incomplete** or **unverified** even if the app writer has zero errors.
 
+## Turn records, Turns screens and the journal report
+
+The [dashboard plan](../../docs/diagnostics/DASHBOARD_PLAN.md) replaces the old interaction screens with one record per turn. Slices 2 and 3 build the server side and the **Turns** and **Turn** screens:
+
+| File | Owns |
+|---|---|
+| [server/journal.ts](server/journal.ts) | Every retained launch, read once per file change. Finds records lost to retention (a missing first segment) and while writing (a skipped `sequence`). |
+| [server/turns.ts](server/turns.ts) | One record per turn on the launch's one clock: voice, preparation, each model call, commands with consent, the answer, Mac actions, speech, steering, tokens. Then the evidence check: the events each kind of turn must have, and for each missing one the likeliest cause (retention, dropped, quit, not recorded). |
+| [server/turn-text.ts](server/turn-text.ts) | Captured question and answer text from `sessions/*/text.jsonl` (retained 24 hours), served only through the authenticated text endpoints. |
+| [server/report.ts](server/report.ts) | The journal report: turns by kind and outcome, missing events by cause, bytes per day and per event. |
+| [src/turns/model.ts](src/turns/model.ts) & [pricing.json](pricing.json) | Pure client calculations: timeline segments, lane ordering, stage and per-call times, usual-time medians, why-chips, and API-equivalent cost from checked-in OpenAI Standard rates (unknown models show as unknown, never zero). |
+| [src/turns/TurnsList.tsx](src/turns/TurnsList.tsx) | Sortable **Turns** table (`#/turns`) with period (`Today`, `7 days`, `All retained`) and source (`My use`, `Tests`) pickers, filter chips (including **Expensive**), question search, Cost column, API-equivalent total, and why-chips. |
+| [src/turns/TurnPage.tsx](src/turns/TurnPage.tsx) & [src/turns/Timeline.tsx](src/turns/Timeline.tsx) | **Turn** page (`#/turn/<id>`): single-clock waterfall with key-down / key-release toggle and clickable segment details, API-equivalent cost tile and per-call cost, per-call cards compared against usual, ordered transcript, and evidence check with copyable events. |
+
+Four authenticated endpoints serve turns behind the existing session cookie:
+- `GET /api/turns` — every turn summary (newest first) plus unsent interactions; metadata only.
+- `GET /api/turns/<interactionID>` — one turn with its event rows; metadata only.
+- `GET /api/turns/text` — first 240 characters of each retained question for the list and search.
+- `GET /api/turns/<interactionID>/text` — one turn's question and final answer.
+
+**Hide text** in the header skips both text endpoints and clears captured text from the UI for screen sharing. **Evaluations**, **API explorer**, **Capture health**, and the legacy P3 trace explorer remain accessible from the top navigation.
+
+Print the report for this Mac (counts, event names and IDs only; no captured text):
+
+```bash
+npm run report        # last 7 days
+npm run report -- 1   # last day
+```
+
+Until Oko records the launch kind and build (plan, slice 5), the viewer infers them. A launch is a test when it acted on the fixture app, pressed the shortcut without starting the microphone, or never pressed the shortcut or started audio ducking (the XCTest host). Only the launch writing `status.json` knows its build.
+
 ## Read-only data flow
 
 For P5.1 source builds, the backend `execution_end` event can carry a bounded
@@ -146,7 +177,8 @@ P3 result.json ─┐           ┌── bounded, sanitized overview ─┐
 P3 timeline.json├─ read ────┤                                 ├── React viewer
 P3 scorecard.json┘           └── individual trace projections ┘
 
-Oko events-*.jsonl ─── bounded parsing ── live metadata
+Oko events-*.jsonl ─── journal index ─┬─ live metadata (interaction list)
+                                      └─ turn projection ── /api/turns
 Oko status.json ────── read-only ──────── health counters
 CUA diagnostics.py via existing computer-use-timeline.py
                    └── allowlisted, read-only live trace projection
@@ -197,9 +229,8 @@ individual observed durations and labels the longest recorded event; it is
 **not** an invented end-to-end stage waterfall. Additional cross-process
 clock instrumentation would be required for a truly synchronized waterfall.
 
-Live view is a **bounded recent snapshot**, not guaranteed full history.
-It reads up to five recent app journal segments and the first 18,000 events
-within the configured limits. Frequent playback and layout events are excluded
+Live view reads **every retained launch** through the journal index (up to
+64 MiB, 4 MiB per segment, newest first) and lists the 90 newest interactions. Frequent playback and layout events are excluded
 from each interaction's retained event budget so they cannot hide the latest
 Computer Use results or terminal status. The selected live trace is refreshed
 every 3 seconds while visible; the interaction list refreshes about every 8
@@ -217,8 +248,10 @@ private reasoning or certify unrecorded native-driver effects.
 npm run check
 ```
 
-This performs TypeScript type checking, ten Node tests, and a production
-Vite build. The tests cover content sanitization, oracle vs. tool receipts,
+This performs TypeScript type checking, the Node tests and a production
+Vite build. The tests cover turn projection over fixture journals (every
+kind of turn and every cause of a missing event), the journal index,
+the report, content sanitization, oracle vs. tool receipts,
 symlink/traversal refusal, missing data, live unverified semantics, old
 partial journals (never falsely marked still active), localhost
 session authentication, same-origin API access, and read-only method checks.

@@ -67,7 +67,7 @@ final class InsertHereHandler: AgentBlockHandler {
             details.insertHere = .init(disposition: disposition, replaceAll: replaceAll,
                                        unknownOptions: block.options.count - (replaceAll ? 1 : 0))
             details.outcome = disposition == .ran ? .completed : .failed
-            diagnostics?.emit("insertHere", subsystem: .control, details: details)
+            diagnostics?.emit("insertHere", subsystem: .control, context: context.diagnosticContext, details: details)
             if let outcome {
                 let current = owner?.submission == context.submission.id
                 let announce = current && disposition != .duplicate && disposition != .superseded

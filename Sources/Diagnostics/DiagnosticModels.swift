@@ -59,6 +59,14 @@ struct NotchStateDiagnostic: Codable, Sendable, Equatable {
     let exitScheduled: Bool
 }
 
+enum DiagnosticLaunchKind: String, Codable, Sendable {
+    case app, testHost, benchmark
+}
+
+enum SteerOutcome: String, Codable, Sendable {
+    case sent, queued, dropped
+}
+
 /// Numeric/enum observations are allowlisted at their source, not scrubbed after logging.
 struct DiagnosticDetails: Codable, Sendable, Equatable {
     var phase: DiagnosticPhase?
@@ -76,6 +84,11 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var permissionDenial: ResourcePermissionDenial?
     var visible: Bool?
     var expanded: Bool?
+    var modelCallIndex: Int?
+    var outputTruncated: Bool?
+    var launchKind: DiagnosticLaunchKind?
+    var build: DiagnosticBuild?
+    var steerOutcome: SteerOutcome?
     var audio: AudioCaptureDiagnostic?
     var composer: ComposerLayoutDiagnostic?
     var panelLayout: PanelLayoutDiagnostic?
@@ -201,7 +214,7 @@ struct DiagnosticHealth: Codable, Sendable {
     var omissions = 0
 }
 
-struct DiagnosticBuild: Codable, Sendable {
+struct DiagnosticBuild: Codable, Sendable, Equatable {
     let version: String
     let bundleID: String
     let imageUUID: String?
@@ -283,6 +296,9 @@ struct DiagnosticLimits: Sendable {
     var segmentBytes = 1_024 * 1_024
     var metadataBytes = 16 * 1_024 * 1_024
     var metadataAge: TimeInterval = 7 * 24 * 3_600
+    var ledgerSegmentBytes = 1_024 * 1_024
+    var ledgerBytes = 32 * 1_024 * 1_024
+    var ledgerAge: TimeInterval = 90 * 24 * 3_600
     var captureBytes = 64 * 1_024 * 1_024
     // Automatic bounded rollover, not a user-facing capture window.
     var captureSeconds: TimeInterval = 60 * 60

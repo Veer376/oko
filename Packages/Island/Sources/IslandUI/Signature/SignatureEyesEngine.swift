@@ -7,7 +7,7 @@ import Foundation
 // SignatureEyesParityTests replays frames exported from the JavaScript rig and
 // fails if this file drifts. Change the behaviour there first, then here.
 //
-// At notch size one eye is about 7 x 14 pt, so an eye changes shape class
+// At notch size one eye is about 10 x 14 pt, so an eye changes shape class
 // instead of only its lid: pill, round, slit, dot, arc, chevron. Each eye is a
 // thick curve (a spine with round ends), so every shape morphs into every other.
 //
@@ -38,6 +38,9 @@ public enum SignatureEyeOptical: Sendable { case display, micro }
 
 public struct SignatureEyeGeometry: Equatable, Sendable {
     public var ratio, gap, tilt, slant: Double
+    /// Named eye-shape presets. `capsule` is the default from Design/tokens.json.
+    public static let capsule = SignatureEyeGeometry(ratio: 0.74, gap: 1.26, tilt: 0, slant: 28)
+    public static let classic = SignatureEyeGeometry(ratio: 0.43, gap: 0.92, tilt: 3, slant: 30)
     public init(ratio: Double = IslandDesignTokens.eyeRatio, gap: Double = IslandDesignTokens.eyeGap,
                 tilt: Double = IslandDesignTokens.eyeTilt, slant: Double = IslandDesignTokens.eyeSlant) {
         self.ratio = ratio; self.gap = gap; self.tilt = tilt; self.slant = slant
@@ -81,8 +84,6 @@ public struct SignatureEyeLightStop: Equatable, Sendable { public var at, red, g
 private let step120 = 1.0 / 120
 private let unit = 100.0
 private let tau = 2 * Double.pi
-/// The geometry the shapes are written for (Design/tokens.json, signature.eye).
-private enum Rest { static let ratio = 0.43, gap = 0.92, tilt = 3.0 }
 
 private func clamp(_ v: Double, _ lo: Double, _ hi: Double) -> Double { min(hi, max(lo, v)) }
 private func lerp(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
@@ -189,25 +190,40 @@ private func clip(_ poly: [Pt], _ f: (Pt) -> Double) -> [Pt] {
 // One eye. `rot`, `bend` and `dx` are mirrored between the two eyes:
 // rot > 0 leans the top outward, bend > 0 points a tall eye's corner at the
 // centre (or lifts a wide eye into an arch), dx > 0 moves outward.
+// `w == nil` / `rot == nil` follow `geometry.ratio` / `geometry.tilt` directly;
+// `wClassic` + `wCapsule` interpolate cleanly between classic (0.43) and capsule (0.74).
 private struct Pose {
-    var h = 1.0, w = Rest.ratio, rot = Rest.tilt, bend = 0.0, kink = 0.0, lid = 0.0, slant = 0.0, dx = 0.0, dy = 0.0
+    var h = 1.0, w: Double? = nil, wScale = 1.0, wClassic: Double? = nil, wCapsule: Double? = nil
+    var rot: Double? = nil, rotScale = 1.0, bend = 0.0, kink = 0.0, lid = 0.0, slant = 0.0, dx = 0.0, dy = 0.0
+}
+
+private func geoMix(_ geo: SignatureEyeGeometry) -> Double {
+    clamp((geo.ratio - SignatureEyeGeometry.classic.ratio) / (SignatureEyeGeometry.capsule.ratio - SignatureEyeGeometry.classic.ratio), 0, 1)
+}
+private func resolveW(_ p: Pose, _ geo: SignatureEyeGeometry) -> Double {
+    if let lo = p.wClassic, let hi = p.wCapsule { return lerp(lo, hi, geoMix(geo)) }
+    if let w = p.w { return w }
+    return geo.ratio * p.wScale
+}
+private func resolveRot(_ p: Pose, _ geo: SignatureEyeGeometry) -> Double {
+    p.rot ?? (geo.tilt * p.rotScale)
 }
 
 /// The expressions. Each one is a different silhouette at 14 pt, not a
 /// different lid on the same pill.
 private enum Expression {
     static let neutral = Pose()
-    static let wide = Pose(h: 1.16, w: 0.5, rot: 1)                              // alert, taking it in
-    static let round = Pose(h: 0.76, w: 0.76, rot: 0)                            // open, receiving
-    static let dot = Pose(h: 0.34, w: 0.34, rot: 0)                              // not a face right now: busy
-    static let slit = Pose(h: 0.3, w: 0.58, rot: 0)                              // narrowed to the line being read
-    static let closed = Pose(h: 0.09, w: 0.54, rot: 0)
-    static let happy = Pose(h: 0.2, w: 0.68, rot: 0, bend: 0.44)                 // arches
-    static let wince = Pose(h: 0.76, w: 0.2, rot: 0, bend: 0.44, kink: 1)        // > <
-    static let sad = Pose(h: 0.84, rot: -14, lid: 0.2, slant: -0.6, dy: 0.1)     // tops fall inward
-    static let fierce = Pose(h: 0.96, rot: 8, lid: 0.3, slant: 1)                // the signature frown, as a visit
-    static let pause = Pose(h: 0.94, w: 0.36, rot: 0)                            // two upright bars: stopped
-    static let startled = Pose(h: 1.22, w: 0.52, rot: 0)
+    static let wide = Pose(h: 1.14, wClassic: 0.5, wCapsule: 0.82, rotScale: 0.33)
+    static let round = Pose(h: 0.82, wClassic: 0.76, wCapsule: 0.84, rot: 0)
+    static let dot = Pose(h: 0.36, wClassic: 0.34, wCapsule: 0.38, rot: 0)
+    static let slit = Pose(h: 0.29, wClassic: 0.58, wCapsule: 0.78, rot: 0)
+    static let closed = Pose(h: 0.1, wClassic: 0.54, wCapsule: 0.72, rot: 0)
+    static let happy = Pose(h: 0.22, wClassic: 0.68, wCapsule: 0.8, rot: 0, bend: 0.44)
+    static let wince = Pose(h: 0.76, wClassic: 0.2, wCapsule: 0.24, rot: 0, bend: 0.45, kink: 1)
+    static let sad = Pose(h: 0.84, wScale: 0.96, rot: -13, lid: 0.21, slant: -0.6, dy: 0.1)
+    static let fierce = Pose(h: 0.95, wScale: 0.98, rot: 8, lid: 0.3, slant: 1)
+    static let pause = Pose(h: 0.94, wClassic: 0.36, wCapsule: 0.42, rot: 0)
+    static let startled = Pose(h: 1.21, wClassic: 0.52, wCapsule: 0.84, rot: 0)
 }
 private func pair(_ pose: Pose) -> [Pose?] { [pose, pose] }
 
@@ -427,8 +443,6 @@ public final class SignatureEyesEngine {
     private func playBit(_ name: IdleBit) { if state == .idle { bit = (name, Beat(start: t)) } }
 
     // MARK: Working gestures
-    // Each loops until the tool changes, and each has its own silhouette and its
-    // own path through space, so two tools never look alike.
 
     private func gesture(_ name: SignatureEyeGesture) {
         settle(); override = [nil, nil]
@@ -447,15 +461,15 @@ public final class SignatureEyesEngine {
 
     private func tick(_ name: SignatureEyeGesture, _ w: Beat, _ s: Double) {
         switch name {
-        case .think: // No tool: looking up and away, one eye smaller, changing its mind now and then.
-            let near = Pose(h: 1.04, w: 0.45, rot: 2), far = Pose(h: 0.78, w: 0.38, rot: 2)
+        case .think:
+            let near = Pose(h: 1.04, wClassic: 0.45, wCapsule: 0.76, rot: 2), far = Pose(h: 0.79, wClassic: 0.38, wCapsule: 0.62, rot: 2)
             override = w.dir > 0 ? [far, near] : [near, far]
             look(w.dir * 0.62, -0.78, false)
             add.roll += w.dir * 8 + 2 * sin((t / 1000) * (tau / 3.1))
             add.py -= 0.05
             if t >= w.flip { w.dir = -w.dir; w.flip = t + range(2200, 3400); blink(hold: 30); nod(0.5) }
 
-        case .read: // Slits that travel a line in fixations, snap back, and drop to the next line.
+        case .read:
             override = pair(Expression.slit)
             add.py += -0.08 + 0.09 * Double(w.line % 3)
             if t < w.next { return }
@@ -465,29 +479,29 @@ public final class SignatureEyesEngine {
                 w.next = t + range(170, 250); w.i += 1
             } else {
                 w.i = 1; w.line += 1
-                look(stops[0], 0, false); blink(hold: 12) // the blink hides the return sweep
+                look(stops[0], 0, false); blink(hold: 12)
                 w.next = t + range(260, 340)
             }
 
-        case .search: // One eye shut, the other wide: a lens passed slowly over the ground.
-            let lens = Pose(h: 0.9, w: 0.9, rot: 0), shut = Pose(h: 0.1, w: 0.5, rot: 0, dy: 0.04)
+        case .search:
+            let lens = Pose(h: 0.9, w: 0.9, rot: 0), shut = Pose(h: 0.11, wClassic: 0.5, wCapsule: 0.66, rot: 0, dy: 0.04)
             override = w.side > 0 ? [shut, lens] : [lens, shut]
             let u = (t - w.from) / 1500
             look(w.side * lerp(-0.95, 0.95, easeInOut(clamp(u, 0, 1))), 0.1, false)
             add.roll += w.side * 5
-            if u > w.ping { w.once("ping") { pop(0.7) } } // something caught its eye
+            if u > w.ping { w.once("ping") { pop(0.7) } }
             if u >= 1.12 { w.side = -w.side; w.from = t; w.ping = range(0.3, 0.8); w.done = []; blink(hold: 10) }
 
-        case .type: // The eyes become the prompt: a chevron and a cursor.
+        case .type:
             let c = (t - w.from) / 1000, typing = c < 1.05
-            override = [Pose(h: 0.62, w: 0.19, rot: 0, bend: 0.72, kink: 1), Pose(h: 0.17, w: 0.5, rot: 0, dy: 0.3)]
+            override = [Pose(h: 0.64, wClassic: 0.19, wCapsule: 0.22, rot: 0, bend: 0.72, kink: 1), Pose(h: 0.18, wClassic: 0.5, wCapsule: 0.64, rot: 0, dy: 0.29)]
             look(0, 0, false)
-            if typing { raw.eye[1].dx += 0.05 * (c / 0.15).rounded(.down) }                              // one character at a time
-            else if (c - 1.05).truncatingRemainder(dividingBy: 0.5) > 0.28 { add.eye[1].alpha -= 1 }     // a hard blink, like a real cursor
+            if typing { raw.eye[1].dx += 0.05 * (c / 0.15).rounded(.down) }
+            else if (c - 1.05).truncatingRemainder(dividingBy: 0.5) > 0.28 { add.eye[1].alpha -= 1 }
             if !typing { w.once("return") { nod(0.6); pop(0.5) } }
             if c > 2.4 { w.from = t; w.done = [] }
 
-        case .point: // Moves to a place and presses it. Every few presses it goes under, into the window it is driving.
+        case .point:
             if w.phase == "under" {
                 let u = (t - w.from) / 1000
                 if u > 0.1 { w.once("sink") { dive.target = 1.4 } }
@@ -504,7 +518,7 @@ public final class SignatureEyesEngine {
                 if u > 0.5 { w.phase = "aim"; w.until = t; w.done = [] }
                 return
             }
-            if t >= w.until && !w.aimed { // travel to a new place
+            if t >= w.until && !w.aimed {
                 look(sign() * range(0.4, 1), range(-0.5, 0.8), false)
                 w.aimed = true; w.until = t + range(380, 520)
             } else if t >= w.until {
@@ -512,16 +526,16 @@ public final class SignatureEyesEngine {
                 if w.count % 3 == 0 { w.phase = "under"; hop(0.7) } else { w.phase = "press" }
             }
 
-        case .write: // Tilted like a hand holding a pen, drawing loops along a line.
+        case .write:
             let u = (t - w.from) / 1700
-            override = pair(Pose(h: 0.78, w: 0.42, rot: 0))
+            override = pair(Pose(h: 0.79, wClassic: 0.42, wCapsule: 0.6, rot: 0))
             add.roll += 13
             look(lerp(-0.8, 0.8, clamp(u, 0, 1)), 0.4, false)
             let inked = span(u, 0, 1, 0.08)
             raw.px += 0.17 * cos(tau * 3.1 * s) * inked; raw.py += 0.17 * sin(tau * 3.1 * s) * inked
             if u >= 1.1 { w.from = t; blink(hold: 10) }
 
-        case .run: // Something is running. It winds up and goes all the way round, then holds the frown.
+        case .run:
             let u = (t - w.from) / 1000, wind = 0.2, spin = 1.1
             override = pair(Expression.fierce)
             if u < wind + spin {
@@ -530,7 +544,7 @@ public final class SignatureEyesEngine {
             } else { w.once("land") { yaw.x = 0; yaw.target = 0; px.v += w.dir * 0.55 } }
             if u > 2.5 { w.from = t; w.dir = sign(); w.done = [] }
 
-        case .compare: // Weighing two things: the eyes are the two pans of a scale.
+        case .compare:
             let side = Int((s / 0.6).rounded(.down)) % 2 != 0 ? 1.0 : -1.0
             look(side * 0.85, 0, false)
             add.eye[side > 0 ? 1 : 0].dy -= 0.24; add.eye[side > 0 ? 0 : 1].dy += 0.24
@@ -539,8 +553,6 @@ public final class SignatureEyesEngine {
     }
 
     // MARK: One-shot acts
-    // An act plays over the current state and returns true when finished;
-    // `leaves` names the state it leaves behind.
 
     private static func leaves(_ name: SignatureEyeAct) -> SignatureEyeState? {
         switch name {
@@ -559,11 +571,11 @@ public final class SignatureEyesEngine {
 
     private func tick(_ name: SignatureEyeAct, _ w: Beat, _ s: Double) -> Bool {
         switch name {
-        case .wake: // Closed, a failed try, then it is suddenly here: wide, a double blink, a look to each side, and it finds you.
+        case .wake:
             if s < 0.5 { add.py += 0.1 }
-            if s > 0.14 { w.once("try") { override = pair(Pose(h: 0.3, w: 0.52, rot: 0)) } }
+            if s > 0.14 { w.once("try") { override = pair(Pose(h: 0.32, wClassic: 0.52, wCapsule: 0.72, rot: 0)) } }
             if s > 0.32 { w.once("fall") { override = pair(Expression.closed) } }
-            if s > 0.52 { w.once("open") { override = pair(Pose(h: 1.24, w: 0.54, rot: 0)); hop(1.6); pop(0.9) } }
+            if s > 0.52 { w.once("open") { override = pair(Pose(h: 1.22, wClassic: 0.54, wCapsule: 0.84, rot: 0)); hop(1.6); pop(0.9) } }
             if s > 0.98 { w.once("b1") { blink(hold: 12) } }
             if s > 1.2 { w.once("b2") { blink(hold: 12) } }
             if s > 1.3 { w.once("ease") { override = [nil, nil]; look(-0.85, 0, false) } }
@@ -571,29 +583,29 @@ public final class SignatureEyesEngine {
             if s > 2.14 { w.once("you") { look(0, 0, false); nod(0.8); pop(0.5) } }
             return s >= 2.5
 
-        case .done: // Finished. A crouch, a jump, and the eyes smile on the way up.
+        case .done:
             let crouch = span(s, 0, 0.14, 0.05)
             raw.py += 0.1 * crouch; raw.h -= 0.18 * crouch
             if s > 0.13 { w.once("up") { override = pair(Expression.happy); hop(1.9); look(0, 0, false) } }
             if s > 0.95 { w.once("land") { override = [nil, nil]; blink(hold: 25) } }
             return s >= 1.35
 
-        case .interrupted: // You stopped it. Not a failure and not red: two upright bars, dead still, then back to you.
+        case .interrupted:
             add.gap -= 0.07 * span(s, 0, 1.0, 0.1); add.dim -= 0.2 * span(s, 0, 1.0, 0.1)
             if s > 1.0 { w.once("back") { override = [nil, nil]; blink(hold: 110, slow: true) } }
             return s >= 1.7
 
-        case .approved: // Allowed: two quick nods, smiling through them, straight back to work.
+        case .approved:
             override = s < 0.62 ? pair(Expression.happy) : [nil, nil]
             raw.py += 0.24 * max(0, sin(tau * (s / 0.34))) * (s < 0.68 ? 1 : 0)
             return s >= 0.85
 
-        case .denied: // Not now: a small shake with lowered eyes. It accepts it and moves on.
-            override = s < 0.7 ? pair(Pose(h: 0.6, w: 0.46, rot: 0, dy: 0.08)) : [nil, nil]
+        case .denied:
+            override = s < 0.7 ? pair(Pose(h: 0.62, wClassic: 0.46, wCapsule: 0.7, rot: 0, dy: 0.08)) : [nil, nil]
             raw.px += 0.24 * sin(tau * 3.6 * s) * exp(-s / 0.3)
             return s >= 0.95
 
-        case .lookDown: // It leans over the edge of the notch and looks down at the Mac: at what it just placed, opened or changed.
+        case .lookDown:
             w.once("lift") { hop(0.45) }
             if s > 0.1 { w.once("down") { look(-0.3, 1.1, false) } }
             add.py += 0.1 * span(s, 0.1, 1.05, 0.16)
@@ -601,20 +613,19 @@ public final class SignatureEyesEngine {
             if s > 1.05 { w.once("up") { look(0, 0, false); hop(0.8); blink(hold: 20) } }
             return s >= 1.5
 
-        case .steer: // A new instruction arrived mid-task: a double-take at it, a nod, back to work.
+        case .steer:
             w.once("see") { look(-0.5, 0.8, false); override = pair(Expression.round); pop(0.8) }
             if s > 0.42 { w.once("nod") { override = [nil, nil]; nod(1.1) } }
             if s > 0.8 { w.once("back") { look(0, 0, false) } }
             return s >= 1.0
 
-        case .found: // Found it: one bright wide moment in the middle of the work.
+        case .found:
             w.once("pop") { override = pair(Expression.round); hop(1.1); pop(1) }
             if s > 0.5 { w.once("b") { override = [nil, nil]; blink(hold: 10) } }
             return s >= 0.8
         }
     }
 
-    /// Small things idle does between glances, so rest is alive without being busy.
     private func tick(_ name: IdleBit, _ w: Beat, _ s: Double) -> Bool {
         switch name {
         case .focus:
@@ -647,13 +658,13 @@ public final class SignatureEyesEngine {
         switch name {
         case .idle, .working, .question, .drowsy: pair(Expression.neutral)
         case .sleep: pair(Expression.closed)
-        case .perk: pair(Pose(h: 0.44, w: 0.44, rot: 0))
+        case .perk: pair(Pose(h: 0.46, wClassic: 0.44, wCapsule: 0.48, rot: 0))
         case .listening: pair(Expression.round)
         case .transcribing, .loading: pair(Expression.dot)
-        case .speaking: pair(Pose(h: 0.92, w: 0.45, rot: 2))
+        case .speaking: pair(Pose(h: 0.93, wClassic: 0.45, wCapsule: 0.72, rotScale: 0.67))
         case .access: pair(Expression.wide)
         case .stopping: pair(Expression.pause)
-        case .failing: [Pose(h: 0.84, rot: -14, lid: 0.2, slant: -0.6, dy: 0.15), Expression.sad]
+        case .failing: [Pose(h: 0.84, wScale: 0.96, rot: -13, lid: 0.21, slant: -0.6, dy: 0.15), Expression.sad]
         }
     }
 
@@ -686,7 +697,7 @@ public final class SignatureEyesEngine {
 
     private func enterBehavior(_ name: SignatureEyeState) {
         switch name {
-        case .idle: // Rest. Whole eyes, uneven blinks, glances, the pointer, and one small bit every several seconds.
+        case .idle:
             nextGaze = t + range(900, 2200); nextBit = t + range(3800, 6500); bit = nil
         case .sleep: break
         case .perk: from = t; look(0, 0, false)
@@ -700,12 +711,12 @@ public final class SignatureEyesEngine {
         case .drowsy:
             doze = Doze(phase: .heavy, from: t, wait: 1300, side: sign())
             look(0, 0, false)
-        case .failing: // A flinch, a wince, then the drop. One look back up at you.
+        case .failing:
             at(4400) { if $0.autoRecover { $0.setState(.idle) } }
             if reduced { return }
             override = pair(Expression.startled); hop(1.3); look(0, 0, false)
             at(120) { $0.override = pair(Expression.wince); $0.shakeAt = $0.t }
-            at(700) { $0.override = [nil, Expression.wince]; $0.look(0, 0.5, false) } // the left eye gives up first
+            at(700) { $0.override = [nil, Expression.wince]; $0.look(0, 0.5, false) }
             at(820) { $0.override = [nil, nil] }
             at(1750) { $0.blink(hold: 150, slow: true) }
             at(2600) { $0.look(0, -0.25, false); $0.at(650) { $0.look(0, 0.45, false) } }
@@ -741,27 +752,27 @@ public final class SignatureEyesEngine {
                 playBit(all[Int((rng.next() * Double(all.count)).rounded(.down))])
             }
 
-        case .sleep: // Asleep: two lines, low and dim, breathing.
+        case .sleep:
             let b = sin((t / 1000) * (tau / 5)); add.w += 0.05 * b; add.py += 0.1 + 0.02 * b
 
-        case .perk: // The microphone is opening: the eyes close to a point and open like an aperture.
+        case .perk:
             let u = (t - from) / 1000, wide = 0.22 * smooth((u - 0.12) / 0.7)
             let pulse = 0.03 * sin(u * tau * 1.6)
             add.h += wide; add.w += wide; raw.h += pulse; raw.w += pulse
             add.py -= 0.03
 
-        case .listening: // Round means receiving. The rounds open with your voice, lean in while you talk, and nod when you pause.
+        case .listening:
             let v = hear(dt)
             lean += ((v.speaking ? 1 : 0) - lean) * (1 - exp(-dt / 0.4))
             let swell = 0.2 * v.env + 0.04 * lean
             raw.h += swell; raw.w += swell
-            add.gap += 0.12 * lean // they part as they open, so two rounds never merge into one
+            add.gap += 0.12 * lean
             add.py -= 0.04 + 0.05 * lean
             add.roll += 5 * sin((t / 1000) * (tau / 6.5))
             if v.phraseEnd { nod(1); if chance(0.6) { at(150) { $0.blink() } } }
             if pointerFresh { look(pointer.x * 0.25, pointer.y * 0.2, false) } else { look(0, 0, false) }
 
-        case .transcribing: // Your words are being written down: two dots hopping in turn.
+        case .transcribing:
             for i in 0..<2 {
                 let phase = ((t / 1000) * 2.5 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1)
                 let up = phase < 0.6 ? sin((phase / 0.6) * .pi) : 0
@@ -769,18 +780,18 @@ public final class SignatureEyesEngine {
                 raw.eye[i].dy -= 0.46 * up; raw.eye[i].h += 0.12 * up - 0.12 * land; raw.eye[i].w += 0.14 * land
             }
 
-        case .loading: // Connecting, preparing: the dots trade places once per beat.
+        case .loading:
             let beat = 0.8, u = max(0, (t - orbFrom) / 1000)
             let lap = (u / beat).rounded(.down), within = clamp((u - lap * beat) / 0.56, 0, 1)
             theta = (lap + easeInOut(within)) * .pi
-            if within >= 1 { add.h += 0.2; add.w -= 0.12 } // the face is glimpsed between swaps
+            if within >= 1 { add.h += 0.2; add.w -= 0.12 }
 
-        case .working: // The running tool picks the gesture; with no tool it thinks.
+        case .working:
             let want = tool ?? .think
             if work?.name != want { gesture(want) }
             if let current = work { tick(current.name, current.beat, (t - current.beat.start) / 1000) }
 
-        case .speaking: // The eyes carry the voice: every syllable is a stretch, the right eye a beat behind the left.
+        case .speaking:
             let v = hear(dt)
             lag += (v.env - lag) * (1 - exp(-dt / 0.03))
             raw.eye[0].h += 0.5 * v.env; raw.eye[1].h += 0.46 * lag; raw.eye[0].w -= 0.1 * v.env; raw.eye[1].w -= 0.09 * lag
@@ -790,7 +801,7 @@ public final class SignatureEyesEngine {
             if v.phraseEnd { if chance(0.65) { blink() }; if chance(0.3) { look(sign() * 0.5, -0.2, false) } }
             if v.phraseStart { look(0, 0, false) }
 
-        case .access: // It needs permission: it looks down at what it wants, and back up at you.
+        case .access:
             add.gap -= 0.05
             if t >= cycle {
                 down.toggle()
@@ -799,31 +810,28 @@ public final class SignatureEyesEngine {
             }
             if down { add.h -= 0.16; add.py += 0.06 }
 
-        case .question: // It has a question: the tilted head with one eye larger, changing sides while it waits.
-            let big = Pose(h: 1.14, w: 0.47, rot: 0), small = Pose(h: 0.78, w: 0.41, rot: 0)
+        case .question:
+            let big = Pose(h: 1.13, wClassic: 0.47, wCapsule: 0.8, rot: 0), small = Pose(h: 0.79, wClassic: 0.41, wCapsule: 0.64, rot: 0)
             if !alerting { override = side > 0 ? [small, big] : [big, small] }
             add.roll -= side * 15 + 1.5 * sin((t / 1000) * (tau / 5.2))
             if t >= flip { side = -side; flip = t + range(3200, 4600); blink(hold: 25); hop(0.5) }
             if pointerFresh { look(pointer.x * 0.6, pointer.y * 0.5, false) } else { look(0, 0, false) }
 
-        case .stopping: // Stop was pressed and it has not let go yet: the bars, pulsing.
+        case .stopping:
             let k = 0.5 + 0.5 * sin((t / 1000) * tau * 1.3)
             for i in 0..<2 { add.eye[i].alpha -= 0.5 * k }
 
         case .drowsy:
-            // Waiting on you for a long time, like someone asleep on a bus: heavy lids,
-            // the head slides down and to one side, a z or two, then it jolts awake,
-            // looks both ways, and pretends nothing happened. Then it starts again.
             let u = (t - doze.from) / 1000
             switch doze.phase {
-            case .heavy: // still up, barely
+            case .heavy:
                 add.lid += 0.24; add.py += 0.03
                 if u * 1000 >= doze.wait { doze.phase = .going; doze.from = t; doze.side = sign() }
-            case .going: // the lids, then the whole head
+            case .going:
                 let k = smooth(u / 2)
                 add.lid += 0.24 + 0.46 * k; add.py += 0.03 + 0.2 * k; add.roll += doze.side * 10 * k
                 if u > 2 { doze.phase = .gone; doze.from = t; at(200) { $0.z() }; at(1150) { $0.z() } }
-            case .gone: // asleep: two lines and a z
+            case .gone:
                 let breath = sin(u * (tau / 2.6))
                 override = pair(Expression.closed)
                 add.py += 0.24 + 0.02 * breath; add.roll += doze.side * 10; add.w += 0.04 * breath; add.dim -= 0.25
@@ -831,7 +839,7 @@ public final class SignatureEyesEngine {
                     doze.phase = .jolt; doze.from = t; doze.done = []; zs = []
                     override = pair(Expression.startled); hop(1.9); pop(0.9)
                 }
-            case .jolt: // awake, all at once
+            case .jolt:
                 if u > 0.3 { doze.once("left") { look(-0.85, 0, false) } }
                 if u > 0.62 { doze.once("right") { look(0.85, 0, false) } }
                 if u > 0.96 { doze.once("you") { look(0, 0, false); override = [nil, nil]; blink(hold: 15) } }
@@ -850,7 +858,7 @@ public final class SignatureEyesEngine {
 
     private func exitBehavior(_ name: SignatureEyeState) {
         switch name {
-        case .loading: // the dots are identical: whichever is on the left becomes the left eye, and the rest of the swap eases out
+        case .loading:
             theta = atan2(sin(theta), cos(theta))
             if abs(theta) > .pi / 2 { eye.reverse(); theta -= (theta < 0 ? -1 : 1) * .pi }
         case .working: settle(); work = nil
@@ -877,7 +885,7 @@ public final class SignatureEyesEngine {
         state = name; entries += 1
         onState?(name)
         enterBehavior(name)
-        if !silent { pop(0.45) } // every state change is acknowledged
+        if !silent { pop(0.45) }
         if let (lo, hi) = blinkRange(name) { nextBlink = t + range(lo, hi) }
     }
 
@@ -888,8 +896,6 @@ public final class SignatureEyesEngine {
             if job.epoch == nil || job.epoch == epoch { job.run(self) }
         }
         if let born = zs.first, t - born >= 1900 { zs.removeFirst() }
-        // The light eases in and out with the signal. While it arrives the field
-        // runs ahead, so the colour sweeps through the eyes and then settles to a drift.
         let lit = signal ?? ownSignal(state)
         for (index, name) in SignatureEyeSignal.allCases.enumerated() {
             let level = field.levels[index], was = level.x, tone = palette(name)
@@ -903,7 +909,7 @@ public final class SignatureEyesEngine {
             if tick(act.name, act.beat, (t - act.beat.start) / 1000) {
                 playing = nil; override = [nil, nil]
                 onAct?(nil)
-                if Self.leaves(act.name) != nil { epoch += 1; enterBehavior(b) } // fresh timers for the state it left behind
+                if Self.leaves(act.name) != nil { epoch += 1; enterBehavior(b) }
             }
         } else if !reduced || b == .loading {
             let entered = entries
@@ -917,12 +923,12 @@ public final class SignatureEyesEngine {
         }
         if reduced { gx.target = 0; gy.target = 0 }
 
-        let base = pose(b), wide = geometry.ratio / Rest.ratio, tilted = geometry.tilt / Rest.tilt
+        let base = pose(b)
         for i in 0..<2 {
             let p = override[i] ?? base[i] ?? Expression.neutral, e = eye[i], a = add.eye[i]
             e.h.target = p.h + add.h + a.h
-            e.w.target = p.w * wide + add.w + a.w
-            e.rot.target = p.rot * tilted + add.rot + a.rot
+            e.w.target = resolveW(p, geometry) + add.w + a.w
+            e.rot.target = resolveRot(p, geometry) + add.rot + a.rot
             e.bend.target = p.bend + a.bend
             e.kink.target = p.kink
             e.lid.target = p.lid + add.lid + a.lid
@@ -945,34 +951,24 @@ public final class SignatureEyesEngine {
 
     private func build(_ optical: SignatureEyeOptical) -> SignatureEyeFrame {
         let micro = optical == .micro
-        // Small views get heavier eyes and flatter lids; a slanted cut on a 7 pt eye is mush.
-        let weight = micro ? 1.2 : 1.0, slantK = micro ? 0.5 : 1.0
         let geo = geometry
+        let weight = micro ? lerp(1.2, 1.12, geoMix(geo)) : 1.0, slantK = micro ? 0.5 : 1.0
         let orbiting = clamp(orbit.x, 0, 1), scaled = scale.x
         let rolled = (roll.x * .pi) / 180, cr = cos(rolled), sr = sin(rolled)
-        // The eyes are drawn on a ball. A glance turns the ball, so the eye on the
-        // side being looked at slides to the rim and thins, the other crosses the
-        // middle and fattens, and a look down flattens both against the bottom
-        // edge. Turn it far enough and they pass behind and return from the far
-        // side. At rest the ball does nothing: the mark is exactly the flat mark.
-        // The ball grows with the spacing and turns less, so a wider mark (the
-        // name) travels as far as the agent does and bends less on the way.
-        let spread = geo.gap / Rest.gap
+        let spread = geo.gap / SignatureEyeGeometry.classic.gap
         let ball = unit * 0.95 * spread, rim = 0.97 * ball
-        // A glance turns the ball and carries the eyes a little way with it.
         let turnX = (gx.x * (micro ? 0.4 : 0.432)) / spread + yaw.x, turnY = (gy.x * (micro ? 0.416 : 0.464)) / spread
         let slideX = gx.x * (micro ? 0.06 : 0.068) * unit, slideY = gy.x * (micro ? 0.04 : 0.044) * unit
         let turning = abs(turnX) > 1e-3 || abs(turnY) > 1e-3
         let cyw = cos(turnX), syw = sin(turnX), cp = cos(turnY), sp = sin(turnY)
-        /// Where a point of the resting face goes when the ball turns: x, y, and how much it faces us.
         func turn(_ x: Double, _ y: Double) -> (x: Double, y: Double, facing: Double) {
             if !turning { return (x, y, 1) }
             let d = hypot(x, y), k = d > rim ? rim / d : 1, qx = x * k, qy = y * k
             let z = (ball * ball - qx * qx - qy * qy).squareRoot()
-            let y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp          // nod
-            var x2 = qx * cyw + z1 * syw; let z2 = -qx * syw + z1 * cyw // then turn
+            let y1 = qy * cp + z * sp, z1 = -qy * sp + z * cp
+            var x2 = qx * cyw + z1 * syw; let z2 = -qx * syw + z1 * cyw
             var y2 = y1
-            if z2 < 0 { let m = hypot(x2, y2), length = m == 0 ? 1 : m; x2 *= ball / length; y2 *= ball / length } // past the edge it lies on the rim
+            if z2 < 0 { let m = hypot(x2, y2), length = m == 0 ? 1 : m; x2 *= ball / length; y2 *= ball / length }
             return (x + x2 - qx, y + y2 - qy, z2 / ball)
         }
         let half = (geo.gap * gap.x * unit) / 2
@@ -981,19 +977,17 @@ public final class SignatureEyesEngine {
         for i in 0..<2 {
             let s = i == 1 ? 1.0 : -1.0, e = eye[i], r = raw.eye[i]
             let open = clamp(e.open.x, 0, 1.08)
-            let depth = lerp(1, 1 + s * 0.14 * sin(theta), orbiting) // the lower dot passes in front
+            let depth = lerp(1, 1 + s * 0.14 * sin(theta), orbiting)
             var h = unit * max(0.04, e.h.x + raw.h + r.h) * (0.07 + 0.93 * open) * depth
             var w = unit * max(0.04, e.w.x + raw.w + r.w) * (1 + 0.16 * (1 - open)) * depth
-            // Heavier at small sizes: thicken the thin dimension, never past a circle.
             if h >= w { w = min(h, w * weight) } else { h = min(w, h * weight) }
 
-            // Where the eye sits on the face, and how it gets from its own frame to the screen.
             var hx = s * (half + (e.dx.x + r.dx) * unit), hy = e.dy.x * unit
             hx = lerp(hx, s * cos(theta) * half, orbiting)
             hy = lerp(hy, s * sin(theta) * half * 0.6, orbiting)
             if turn(hx, hy).facing <= 0.03 { continue }
             let angle = ((s * e.rot.x * .pi) / 180) * (1 - orbiting), ca = cos(angle), sa = sin(angle)
-            let after = r.dy * unit + 0.1 * unit * e.h.x * (1 - open) + dive.x * unit // lids meet below centre
+            let after = r.dy * unit + 0.1 * unit * e.h.x * (1 - open) + dive.x * unit
             let offsetX = (px.x + raw.px) * unit, offsetY = (py.x + raw.py) * unit
             func place(_ x: Double, _ y: Double) -> Pt {
                 let turned = turn(hx + x * ca - y * sa, hy + x * sa + y * ca)
@@ -1001,7 +995,6 @@ public final class SignatureEyesEngine {
                 return Pt(x: (fx * cr - fy * sr) * scaled + offsetX, y: (fx * sr + fy * cr) * scaled + offsetY)
             }
 
-            // The spine runs along the long dimension, bent or kinked sideways.
             let tall = h >= w, radius = (tall ? w : h) / 2, a = abs(h - w) / 2
             let offset = e.bend.x * 2 * a, kink = clamp(e.kink.x, 0, 1)
             let bent = abs(offset) > 0.05, n = a < 0.01 ? 0 : bent ? 12 : 8
@@ -1011,10 +1004,6 @@ public final class SignatureEyesEngine {
                 let bulge = offset * lerp(1 - u * u, 1 - abs(u), kink)
                 spine.append(tall ? (-s * bulge, a * u) : (a * u, -bulge))
             }
-            // The outline is a union of discs and slabs, each carried through the
-            // turn point by point, so the ball reshapes the eye and not only moves it.
-            // Discs are round loops, with more points the larger they are, so a
-            // round eye has a smooth rim at hero size and after the ball has bent it.
             var loops: [SignatureEyeLoop] = []
             let points = Int(clamp((radius * 0.6).rounded(.up) + 12, 20, 48))
             func disc(_ c: (Double, Double)) {
@@ -1029,10 +1018,9 @@ public final class SignatureEyesEngine {
                 let p = spine[k], q = spine[k + 1], length = hypot(q.0 - p.0, q.1 - p.1)
                 if length < 1e-3 { continue }
                 let nx = (-(q.1 - p.1) / length) * radius, ny = ((q.0 - p.0) / length) * radius
-                loops.append(.init(points: [place(p.0 - nx, p.1 - ny), place(q.0 - nx, q.1 - ny), place(q.0 + nx, q.1 + ny), place(p.0 + nx, p.1 + ny)], round: false)) // wound like the discs
+                loops.append(.init(points: [place(p.0 - nx, p.1 - ny), place(q.0 - nx, q.1 - ny), place(q.0 + nx, q.1 + ny), place(p.0 + nx, p.1 + ny)], round: false))
             }
 
-            // Lid and floor: one convex window the eye is seen through, in the eye's own (linearised) frame.
             let lid = clamp(e.lid.x, 0, 0.9)
             var opening: [Pt]?
             if lid > 0.004 || diving {
@@ -1045,13 +1033,12 @@ public final class SignatureEyesEngine {
                 }
                 poly = poly.map { Pt(x: c.x + $0.x * (ex.x - c.x) + $0.y * (ey.x - c.x), y: c.y + $0.x * (ex.y - c.y) + $0.y * (ey.y - c.y)) }
                 if diving { poly = clip(poly) { floor - $0.y } }
-                if poly.count < 3 { continue } // wholly under the lid or the floor
+                if poly.count < 3 { continue }
                 opening = poly
             }
             out.eyes[i] = .init(loops: loops, alpha: clamp(dim.x + add.eye[i].alpha, 0.05, 1), window: opening)
         }
 
-        // Small marks that are not eyes: the z of a doze, drifting up and away.
         out.marks = zs.map { born in
             let u = (t - born) / 1900, size = unit * lerp(0.08, 0.17, u)
             let x = unit * (0.45 + 0.7 * u + 0.03 * sin(u * 7)), y = unit * (-0.38 - 0.72 * u)
@@ -1067,8 +1054,6 @@ public final class SignatureEyesEngine {
             .map { (palette($0.element), clamp(field.levels[$0.offset].x, 0, 1)) }.filter { $0.1 > 0.003 }
         if levels.isEmpty { return nil }
         let shift = field.phase.rounded(.down), frac = field.phase - shift, length = Light.bottom - Light.top
-        // Band k sits at `place(k)`; its colour is the ink, taken over by each signal
-        // that is on. A signal arrives as a front: amber rises from below, red falls from above.
         func place(_ k: Int) -> Double { Light.top + (Double(k) - 1 + frac) * Light.band }
         func color(_ k: Int) -> RGB {
             let y = place(k), across = clamp((y + Light.reach) / (2 * Light.reach), 0, 1)

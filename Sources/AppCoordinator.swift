@@ -1000,7 +1000,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func routeExecution(_ event: CodexExecutionEvent) {
         switch event {
         case .started(let identity, let context):
-            agentBlocks.turnStarted(identity)
+            agentBlocks.turnStarted(identity, context: context)
             guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
@@ -1010,7 +1010,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             if case .composer = input.origin { stopSpeech() }
             else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
         case .steered(let input, let turn, let context):
-            agentBlocks.turnSteered(turn, by: input)
+            agentBlocks.turnSteered(turn, by: input, context: context)
             let delivery = CodexSubmissionIdentity(id: turn.id, origin: input.origin)
             if case .composer = input.origin { stopSpeech(); return }
             guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }

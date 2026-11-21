@@ -1,22 +1,28 @@
-import { StrictMode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Activity, AlignLeft, ArrowDown, ArrowLeftRight, ArrowRight, BarChart3,
+  Activity, AlignLeft, ArrowDown, ArrowLeftRight, ArrowRight,
   Check, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, Clock3,
-  Copy, Database, FileClock, Filter, Info, Layers3, LockKeyhole,
-  Menu, MessageSquare, MousePointer2, PauseCircle, PanelLeftClose, PanelLeftOpen, Maximize2,
-  Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, X, XCircle,
-  BookOpen,
+  Copy, Database, Eye, EyeOff, FileClock, Filter, Info, LockKeyhole,
+  MessageSquare, MousePointer2, PauseCircle, Maximize2,
+  Minimize2, Radio, RefreshCw, Search, ShieldCheck, TerminalSquare, Timer, XCircle,
 } from 'lucide-react';
 import { HarnessRunDetails } from './HarnessRunDetails';
 import { ApiExplorer } from './ApiExplorer';
 import { LifecycleExplorer } from './LifecycleExplorer';
 import { tokenizeJavaScript } from './highlight';
+import { ComparePage } from './turns/ComparePage';
+import { LiveStrip } from './turns/LiveStrip';
+import { OverviewPage } from './turns/OverviewPage';
+import { TurnsList, inPeriod, type PeriodId } from './turns/TurnsList';
+import { TurnPage } from './turns/TurnPage';
+import { findRunningTurn, latestBuild, when } from './turns/model';
 import type {
   CapturedToolContent, CapturedToolContentResult, CaptureHealth, CohortMetrics, Coverage, Outcome, Overview, TraceDetail, InteractionMessageDetail,
-  TraceEvent, TraceListItem, TraceStage, View,
+  TraceEvent, TraceListItem, TraceStage, TurnList, TurnSource, View,
 } from './types';
 import './style.css';
+import './turns/turns.css';
 
 const fetchJson = async <T,>(path: string, signal?: AbortSignal): Promise<T> => {
   const response = await fetch(path, { credentials: 'same-origin', signal, cache: 'no-store' });
@@ -59,48 +65,7 @@ function CoverageLabel({ coverage }: { coverage: Coverage }) {
   </span>;
 }
 
-function Navigation({ active, onChange, compact, onCompact, collapsed, onCollapse }: {
-  active: View; onChange: (view: View) => void; compact: boolean; onCompact: () => void;
-  collapsed: boolean; onCollapse: () => void;
-}) {
-  const nav = [
-    { id: 'traces' as const, label: 'Agent observability', icon: Layers3 },
-    { id: 'api' as const, label: 'API explorer', icon: BookOpen },
-    { id: 'evaluations' as const, label: 'Evaluations', icon: BarChart3 },
-    { id: 'capture' as const, label: 'Capture health', icon: Activity },
-  ];
-  return <aside className={`sidebar ${compact ? 'sidebar-open' : ''} ${collapsed ? 'sidebar-rail' : ''}`}>
-    <div className="brand-row">
-      <span className="brand-mark"><Activity size={20} strokeWidth={2.2} /></span>
-      <div className="brand-name"><strong>Oko</strong><span>Developer tools</span></div>
-      <button className="mobile-close icon-btn" title="Close navigation" onClick={onCompact}><X size={18}/></button>
-    </div>
-    <div className="sidebar-section">WORKSPACE</div>
-    <nav aria-label="Main navigation" className="nav-list">
-      {nav.map(({ id, label, icon: Icon }) => <button key={id}
-        type="button" className={`nav-item ${id === active ? 'nav-active' : ''}`}
-        title={collapsed ? label : undefined} aria-label={label}
-        aria-current={id === active ? 'page' : undefined}
-        onClick={() => { onChange(id); if (compact) onCompact(); }}>
-        <Icon size={18} strokeWidth={1.9} /><span>{label}</span>
-        {id === active && <span className="nav-active-dot"/>}
-      </button>)}
-    </nav>
-    <div className="sidebar-separator"/>
-    <div className="sidebar-section">ENVIRONMENT</div>
-    <div className="side-env"><span className="pulse-dot"/>Local inspection<span className="side-env-tag">P4</span></div>
-    <div className="sidebar-footer">
-      <div className="sidebar-footer-icon"><ShieldCheck size={18}/></div>
-      <div><strong>Private & read-only</strong><p>Local viewer; no desktop control. Recorded tool code and responses may contain private text.</p></div>
-    </div>
-    <button type="button" className="rail-toggle" onClick={onCollapse}
-      aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
-      title={collapsed ? 'Expand navigation' : 'Collapse navigation'}>
-      {collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}
-      <span>{collapsed ? '' : 'Collapse navigation'}</span>
-    </button>
-  </aside>;
-}
+
 
 type StatusFilter = 'all' | 'verified' | 'problems' | 'gaps';
 type SourceFilter = 'all' | 'live' | 'p3';
@@ -659,38 +624,326 @@ function Capture({ health, onRefresh, refreshing }: { health: CaptureHealth; onR
   </div>;
 }
 
+type Route = { screen: 'overview' | 'turns' | 'compare' | 'evaluations' | 'api' | 'capture' | 'legacy' } | { screen: 'turn'; id: string };
+type Theme = 'auto' | 'light' | 'dark';
+
+function parseHash(hash: string): Route {
+  const parts = hash.replace(/^#\/?/, '').split('/');
+  if (parts[0] === 'turn' && parts[1]) return { screen: 'turn', id: decodeURIComponent(parts[1]) };
+  if (parts[0] === 'turns') return { screen: 'turns' };
+  if (parts[0] === 'compare') return { screen: 'compare' };
+  if (parts[0] === 'evaluations') return { screen: 'evaluations' };
+  if (parts[0] === 'api') return { screen: 'api' };
+  if (parts[0] === 'capture') return { screen: 'capture' };
+  if (parts[0] === 'legacy') return { screen: 'legacy' };
+  return { screen: 'overview' };
+}
+
+function applyTheme(theme: Theme): void {
+  if (theme === 'auto') delete document.documentElement.dataset.okoTheme;
+  else document.documentElement.dataset.okoTheme = theme;
+  try { localStorage.setItem('oko-diagnostics-theme', theme); } catch { /* ignore private storage errors */ }
+}
+
+function readSavedTheme(): Theme {
+  try {
+    const saved = localStorage.getItem('oko-diagnostics-theme');
+    if (saved === 'auto' || saved === 'light' || saved === 'dark') return saved;
+  } catch { /* ignore */ }
+  return 'light';
+}
+
 function App() {
-  const [view, setView] = useState<View>('traces');
-  const [navCollapsed, setNavCollapsed] = useState(true);
-  const [data, setData] = useState<Overview|null>(null);
-  const [error, setError] = useState<string|null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const refresh = async () => {
-    setRefreshing(true);
-    try { const next = await fetchJson<Overview>('/api/overview'); setData(next);setError(null); }
-    catch (err) { setError(err instanceof Error?err.message:'Unable to load diagnostics'); }
-    finally { setRefreshing(false); }
-  };
-  useEffect(() => { void refresh(); }, []);
+  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [theme, setTheme] = useState<Theme>(() => readSavedTheme());
+  const [hideText, setHideText] = useState(false);
+  const [period, setPeriod] = useState<PeriodId>('7d');
+  const [source, setSource] = useState<TurnSource>('mine');
+  const [turnList, setTurnList] = useState<TurnList | null>(null);
+  const [turnsError, setTurnsError] = useState<string | null>(null);
+  const [turnsRefreshing, setTurnsRefreshing] = useState(false);
+  const [questions, setQuestions] = useState<Record<string, string>>({});
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
+
+  // Legacy overview data, loaded lazily when visiting Evaluations, Capture health, or legacy P3 traces.
+  const [overviewData, setOverviewData] = useState<Overview | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [overviewRefreshing, setOverviewRefreshing] = useState(false);
+
+  useEffect(() => { applyTheme(theme); }, [theme]);
+
   useEffect(() => {
-    const timer = window.setInterval(()=>{ if(!document.hidden)void refresh(); },8_000);
-    return ()=>window.clearInterval(timer);
+    const onHash = () => setRoute(parseHash(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  return <div className="shell">
-    <Navigation active={view} onChange={setView} compact={mobileOpen} onCompact={()=>setMobileOpen(false)}
-      collapsed={navCollapsed} onCollapse={()=>setNavCollapsed(v=>!v)}/>
-    <main className={`main ${view === 'traces' ? 'main-inspector' : ''}`}><div className="mobile-topbar"><button className="icon-btn" onClick={()=>setMobileOpen(true)} aria-label="Open navigation"><Menu size={19}/></button>
-      <span><Activity size={17}/> Oko Diagnostics</span></div>
-      {view==='api'?<ApiExplorer/>
-        :data ? view==='traces'?<TraceExplorer data={data} onRefresh={()=>void refresh()} refreshing={refreshing} error={error}/>
-        :view==='evaluations'?<Evaluations data={data} onSelect={setView}/>
-        :<Capture health={data.health} onRefresh={()=>void refresh()} refreshing={refreshing}/>
-        :<div className="initial-loading"><span className="initial-mark"><Activity size={26}/></span>
-          <h1>Oko Diagnostics</h1><p>{error||'Reading local evaluation and diagnostic metadata…'}</p>
-          {error?<button className="button button-secondary" onClick={()=>void refresh()}><RefreshCw size={15}/>Retry</button>:<RefreshCw className="spin" size={20}/>}</div>}
-    </main>
-    {mobileOpen&&<button className="mobile-overlay" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
+
+  useEffect(() => {
+    const titles: Record<Route['screen'], string> = {
+      overview: 'Overview · Oko Diagnostics',
+      turns: 'Turns · Oko Diagnostics',
+      compare: 'Compare · Oko Diagnostics',
+      turn: 'Turn · Oko Diagnostics',
+      evaluations: 'Evaluations · Oko Diagnostics',
+      api: 'API Explorer · Oko Diagnostics',
+      capture: 'Capture Health · Oko Diagnostics',
+      legacy: 'P3 Traces · Oko Diagnostics',
+    };
+    document.title = titles[route.screen];
+  }, [route.screen]);
+
+  const navigate = useCallback((hash: string) => {
+    if (window.location.hash !== hash) window.location.hash = hash;
+    else setRoute(parseHash(hash));
+  }, []);
+
+  const refreshTurns = useCallback(async () => {
+    setTurnsRefreshing(true);
+    try {
+      const next = await fetchJson<TurnList>('/api/turns');
+      setTurnList(next);
+      setTurnsError(null);
+    } catch (err) {
+      setTurnsError(err instanceof Error ? err.message : 'Unable to load turns');
+    } finally {
+      setTurnsRefreshing(false);
+    }
+  }, []);
+
+  const refreshQuestions = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const next = await fetchJson<{ questions: Record<string, string> }>('/api/turns/text', signal);
+      if (!signal?.aborted) setQuestions(next.questions ?? {});
+    } catch {
+      if (!signal?.aborted) setQuestions({});
+    }
+  }, []);
+
+  const refreshOverview = useCallback(async () => {
+    setOverviewRefreshing(true);
+    try {
+      const next = await fetchJson<Overview>('/api/overview');
+      setOverviewData(next);
+      setOverviewError(null);
+    } catch (err) {
+      setOverviewError(err instanceof Error ? err.message : 'Unable to load diagnostics');
+    } finally {
+      setOverviewRefreshing(false);
+    }
+  }, []);
+
+  // Load turns on mount and poll every 3 s while visible on overview/turns/compare/turn routes.
+  useEffect(() => { void refreshTurns(); }, [refreshTurns]);
+  useEffect(() => {
+    if (route.screen !== 'overview' && route.screen !== 'turns' && route.screen !== 'compare' && route.screen !== 'turn') return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refreshTurns();
+    }, 3_000);
+    const onVisibility = () => { if (!document.hidden) void refreshTurns(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [route.screen, refreshTurns]);
+
+  // Fetch question previews only when Hide text is off; clear immediately when toggled on.
+  useEffect(() => {
+    if (hideText) { setQuestions({}); return; }
+    const controller = new AbortController();
+    void refreshQuestions(controller.signal);
+    return () => controller.abort();
+  }, [hideText, turnList?.generatedAt, refreshQuestions]);
+
+  // Load legacy overview on demand.
+  useEffect(() => {
+    if ((route.screen === 'evaluations' || route.screen === 'capture' || route.screen === 'legacy') && !overviewData) {
+      void refreshOverview();
+    }
+  }, [route.screen, overviewData, refreshOverview]);
+
+  const now = turnList ? (Date.parse(turnList.generatedAt) || Date.now()) : Date.now();
+  const currentBuild = useMemo(
+    () => (turnList ? latestBuild(turnList.turns.filter(t => t.source === source), turnList.writer.buildID) : null),
+    [turnList, source],
+  );
+  const buildSinceMS = currentBuild?.at ?? null;
+  const activePeriod: PeriodId = period === 'build' && !currentBuild ? '7d' : period;
+
+  const sourceCounts = useMemo(() => {
+    const counts: Record<TurnSource, number> = { mine: 0, benchmark: 0, test: 0 };
+    if (!turnList) return counts;
+    const filterByPeriod = route.screen !== 'compare';
+    for (const t of turnList.turns) {
+      if (!filterByPeriod || inPeriod(t.at, activePeriod, now, buildSinceMS)) counts[t.source]++;
+    }
+    return counts;
+  }, [turnList, route.screen, activePeriod, now, buildSinceMS]);
+
+  const fallbackOrder = useMemo(
+    () => (turnList?.turns.filter(t => t.source === source).map(t => t.id) ?? []),
+    [turnList, source],
+  );
+
+  const legacyViewHandler = (v: View) => {
+    if (v === 'traces') navigate('#/legacy');
+    else navigate(`#/${v}`);
+  };
+
+  const runningTurn = useMemo(
+    () => (turnList ? findRunningTurn(turnList.turns, source) : null),
+    [turnList, source],
+  );
+  const isTurnsFamily = route.screen === 'overview' || route.screen === 'turns' || route.screen === 'compare' || route.screen === 'turn';
+
+  return <div className="obs-app">
+    <header className="obs-top">
+      <div className="obs-top__row">
+        <a href="#/overview" className="obs-brand" onClick={e => { e.preventDefault(); navigate('#/overview'); }}>
+          <span className="obs-brand__eyes" aria-hidden="true"><i /><i /></span>
+          Observability
+        </a>
+        <nav className="obs-tabs" aria-label="Screens">
+          <a href="#/overview" className="obs-tab" aria-current={route.screen === 'overview' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); navigate('#/overview'); }}>Overview</a>
+          <a href="#/turns" className="obs-tab" aria-current={route.screen === 'turns' || route.screen === 'turn' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); navigate('#/turns'); }}>Turns</a>
+          <a href="#/compare" className="obs-tab" aria-current={route.screen === 'compare' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); navigate('#/compare'); }}>Compare</a>
+          <span className="obs-tabs__sep" aria-hidden="true" />
+          <a href="#/evaluations" className="obs-tab obs-tab--secondary" aria-current={route.screen === 'evaluations' || route.screen === 'legacy' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); navigate('#/evaluations'); }}>Evaluations</a>
+          <a href="#/api" className="obs-tab obs-tab--secondary" aria-current={route.screen === 'api' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); navigate('#/api'); }}>API explorer</a>
+          <a href="#/capture" className="obs-tab obs-tab--secondary" aria-current={route.screen === 'capture' ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); navigate('#/capture'); }}>Capture health</a>
+        </nav>
+        <div className="obs-top__tools">
+          {isTurnsFamily && <>
+            <button
+              type="button"
+              className={`obs-tool${hideText ? ' is-on' : ''}`}
+              aria-pressed={hideText}
+              title="Hide captured question and answer text, for screen sharing"
+              onClick={() => setHideText(v => !v)}
+            >
+              {hideText ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+              {hideText ? 'Text hidden' : 'Hide text'}
+            </button>
+            <button
+              type="button"
+              className="obs-tool obs-tool--icon"
+              title="Refresh turns"
+              aria-label="Refresh turns"
+              disabled={turnsRefreshing}
+              onClick={() => void refreshTurns()}
+            >
+              <RefreshCw size={14} className={turnsRefreshing ? 'spin' : ''} aria-hidden="true" />
+            </button>
+          </>}
+          <div className="obs-seg" role="group" aria-label="Theme">
+            {(['auto', 'light', 'dark'] as const).map(id => (
+              <button key={id} type="button" aria-pressed={theme === id} onClick={() => setTheme(id)}>
+                {id[0].toUpperCase() + id.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {(route.screen === 'overview' || route.screen === 'turns' || route.screen === 'compare') && (
+        <div className="obs-filters">
+          {route.screen !== 'compare' && (
+            <div className="obs-seg" role="group" aria-label="Period">
+              {([
+                ['today', 'Today'],
+                ['7d', '7 days'],
+                ['30d', '30 days'],
+                ...(currentBuild ? [['build', `Since build ${currentBuild.label}`] as const] : []),
+                ['all', 'All retained'],
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={activePeriod === id} onClick={() => setPeriod(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="obs-seg" role="group" aria-label="Source">
+            {([['mine', 'My use'], ['benchmark', 'Benchmark'], ['test', 'Tests']] as const).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={source === id} onClick={() => setSource(id)}>
+                {label}<span className="obs-n">{sourceCounts[id]}</span>
+              </button>
+            ))}
+          </div>
+          <span className="obs-filters__note">
+            {turnList?.oldestAt ? `Journal since ${when(turnList.oldestAt, now)} · ledger up to 90 days · text 24 h` : 'Turn ledger keeps up to 90 days · text kept 24 hours'}
+          </span>
+        </div>
+      )}
+    </header>
+
+    {isTurnsFamily ? (
+      <main className="obs-main">
+        <LiveStrip
+          turn={runningTurn}
+          question={runningTurn ? (questions[runningTurn.id] ?? null) : null}
+          hideText={hideText}
+          activeTurnId={route.screen === 'turn' ? route.id : null}
+          onOpen={id => navigate(`#/turn/${encodeURIComponent(id)}`)}
+        />
+        {turnsError && <div className="obs-banner"><CircleAlert size={15} aria-hidden="true" />{turnsError}</div>}
+        {!turnList ? (
+          <div className="obs-card obs-empty">
+            <h2>Oko Observability</h2>
+            <p>{turnsError || 'Reading local turn diagnostics…'}</p>
+            {turnsError && <button type="button" onClick={() => void refreshTurns()}>Retry</button>}
+          </div>
+        ) : route.screen === 'turn' ? (
+          <TurnPage
+            id={route.id}
+            list={turnList}
+            orderedIds={orderedIds.length ? orderedIds : fallbackOrder}
+            hideText={hideText}
+            fetchJson={fetchJson}
+            onBack={() => navigate('#/turns')}
+            onOpen={id => navigate(`#/turn/${encodeURIComponent(id)}`)}
+          />
+        ) : route.screen === 'compare' ? (
+          <ComparePage data={turnList} source={source} />
+        ) : route.screen === 'overview' ? (
+          <OverviewPage
+            data={turnList}
+            questions={questions}
+            hideText={hideText}
+            period={activePeriod}
+            source={source}
+            buildSinceMS={buildSinceMS}
+            onOpen={id => navigate(`#/turn/${encodeURIComponent(id)}`)}
+          />
+        ) : (
+          <TurnsList
+            data={turnList}
+            questions={questions}
+            hideText={hideText}
+            period={activePeriod}
+            source={source}
+            buildSinceMS={buildSinceMS}
+            onOpen={id => navigate(`#/turn/${encodeURIComponent(id)}`)}
+            onOrderedIds={setOrderedIds}
+          />
+        )}
+      </main>
+    ) : (
+      <main className="obs-legacy">
+        {route.screen === 'api' ? <ApiExplorer />
+          : overviewData ? route.screen === 'evaluations' ? <Evaluations data={overviewData} onSelect={legacyViewHandler} />
+          : route.screen === 'capture' ? <Capture health={overviewData.health} onRefresh={() => void refreshOverview()} refreshing={overviewRefreshing} />
+          : <TraceExplorer data={overviewData} onRefresh={() => void refreshOverview()} refreshing={overviewRefreshing} error={overviewError} />
+          : <div className="initial-loading"><span className="initial-mark"><Activity size={26} /></span>
+              <h1>Oko Diagnostics</h1><p>{overviewError || 'Reading local evaluation and diagnostic metadata…'}</p>
+              {overviewError ? <button className="button button-secondary" onClick={() => void refreshOverview()}><RefreshCw size={15} />Retry</button> : <RefreshCw className="spin" size={20} />}</div>}
+      </main>
+    )}
   </div>;
 }
 

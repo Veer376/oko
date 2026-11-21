@@ -9,6 +9,7 @@ Start with the [signature contract](SIGNATURE.md). This directory owns the inter
 | [brand/](brand/README.md) | Eyes and wordmark, hello animation, app-icon studies, and static web marks. |
 | [eyes/](eyes/README.md) | Independent eye study: states, tool gestures, acts, expressions, the signal light, product-size specimens, engine, and parity fixtures. |
 | [icons/](icons/README.md) | Independent icon study: artwork, hover feedback, live motion, action swaps, Copy result states, and attachment icons. |
+| [observability/](observability/README.md) | Agent observability dashboard: overview, turns and the turn timeline over made-up turns. |
 | [kit/](kit/README.md) | Portable exports and replay fixtures for other platforms. |
 
 Run the `design` configuration in `.claude/launch.json` or run this from the repository root:

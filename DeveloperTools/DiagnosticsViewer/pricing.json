@@ -1,0 +1,65 @@
+{
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "checkedAt": "2026-11-21",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "note": "API-equivalent Standard short-context (<272K tokens) rates for comparing turns and builds. Oko signs in with ChatGPT, so requests count against your ChatGPT plan rather than an API bill. Reasoning tokens are already included in output tokens.",
+  "models": {
+    "gpt-6.2-sol": {
+      "input": 2.0,
+      "output": 10.0,
+      "cachedReadRate": 0.05,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-11-21"
+    },
+    "gpt-6.2-astra": {
+      "input": 8.0,
+      "output": 40.0,
+      "cachedReadRate": 0.05,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-11-21"
+    },
+    "gpt-6.1-sol": {
+      "input": 2.0,
+      "output": 10.0,
+      "cachedReadRate": 0.05,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-11-21"
+    },
+    "gpt-6.1-terra": {
+      "input": 1.0,
+      "output": 5.0,
+      "cachedReadRate": 0.05,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-11-21"
+    },
+    "gpt-6-astra": {
+      "input": 10.0,
+      "output": 50.0,
+      "cachedReadRate": 0.1,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "checkedAt": "2026-11-21"
+    },
+    "gpt-6-sol": {
+      "input": 2.0,
+      "output": 10.0,
+      "cachedReadRate": 0.1,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+      "checkedAt": "2026-11-21"
+    },
+    "gpt-6-luna": {
+      "input": 0.1,
+      "output": 0.5,
+      "cachedReadRate": 0.1,
+      "cacheWriteRate": 1.25,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "checkedAt": "2026-11-21"
+    }
+  }
+}

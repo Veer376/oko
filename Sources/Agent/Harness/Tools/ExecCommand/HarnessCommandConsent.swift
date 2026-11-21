@@ -67,27 +67,31 @@ struct HarnessCommandConsent {
 struct HarnessCommandTrace: Sendable {
     let diagnostics: DiagnosticStore?
     let context: DiagnosticContext?
-    init(_ diagnostics: DiagnosticStore?, _ parent: DiagnosticContext?) {
+    let modelCallIndex: Int?
+    init(_ diagnostics: DiagnosticStore?, _ parent: DiagnosticContext?, modelCallIndex: Int? = nil) {
         self.diagnostics = diagnostics
+        self.modelCallIndex = modelCallIndex
         var context = parent ?? diagnostics?.context()
         context?.toolCallID = UUID()
         self.context = context
     }
     func emit(_ event: String, _ details: DiagnosticDetails) {
-        diagnostics?.emit(event, subsystem: .codex, context: context, details: details)
+        var enriched = details
+        if enriched.modelCallIndex == nil { enriched.modelCallIndex = modelCallIndex }
+        diagnostics?.emit(event, subsystem: .codex, context: context, details: enriched)
     }
     func spawned(_ pid: Int32) { emit("harnessCommandSpawned", .init(outcome: .started, pid: pid, running: true)) }
-    func ended(_ result: CommandResult, durationMS: Int) {
+    func ended(_ result: CommandResult, durationMS: Int, outputBytes: Int? = nil, truncated: Bool? = nil) {
         let outcome: DiagnosticOutcome, code: Int?
         switch result.end {
         case .exited(let status): outcome = status == 0 ? .completed : .failed; code = Int(status)
         case .signalled(let signal):
-            emit("harnessCommandSignalled", .init(outcome: .failed, code: Int(signal), durationMS: durationMS, pid: result.processID, running: false)); return
+            emit("harnessCommandSignalled", .init(outcome: .failed, code: Int(signal), durationMS: durationMS, pid: result.processID, byteCount: outputBytes, running: false, outputTruncated: truncated)); return
         case .stopped, .accessRevoked: outcome = .cancelled; code = nil
         case .timedOut: outcome = .timedOut; code = nil
         case .couldNotStart, .statusUnavailable: outcome = .failed; code = nil
         }
         let event = result.processID == nil ? "harnessCommandNotStarted" : (result.end == .statusUnavailable ? "harnessCommandStatusUnavailable" : "harnessCommandEnded")
-        emit(event, .init(outcome: outcome, code: code, durationMS: durationMS, pid: result.processID, running: false))
+        emit(event, .init(outcome: outcome, code: code, durationMS: durationMS, pid: result.processID, byteCount: outputBytes, running: false, outputTruncated: truncated))
     }
 }

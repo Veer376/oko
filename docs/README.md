@@ -8,7 +8,7 @@ Current implementation guides are grouped by subsystem. [Architecture](ARCHITECT
 | Voice | [Shortcuts](voice/COMMAND_OPTION_SHORTCUT.md), [transcription](voice/LOCAL_STT.md), [speech](voice/LOCAL_TTS.md), [worker packaging](voice/LOCAL_VOICE_PACKAGING.md) |
 | Presentation | [Notch and panel](ui/NOTCH_PANEL.md), [setup](ui/NOTCH_ONBOARDING.md), [Markdown/math](ui/MARKDOWN_MATH.md), [Oko alive (in design)](oko-alive/README.md) |
 | Context and control | [Window context](context/WINDOW_CONTEXT.md), [screenshots](context/SCENE_CAPTURE.md), [computer use](computer-use/COMPUTER_CONTROL.md), [native rewrite](cua/PLAN.md) |
-| Diagnostics | [Capture and inspection](diagnostics/DIAGNOSTICS.md), [timing](diagnostics/AGENT_OBSERVABILITY.md), [viewer](../DeveloperTools/DiagnosticsViewer/README.md) |
+| Diagnostics | [Capture and inspection](diagnostics/DIAGNOSTICS.md), [timing](diagnostics/AGENT_OBSERVABILITY.md), [viewer](../DeveloperTools/DiagnosticsViewer/README.md), [dashboard plan](diagnostics/DASHBOARD_PLAN.md) |
 | Product and access | [Product](product/PRODUCT.md), [privacy](product/PRIVACY.md), [resource permissions](product/PERMISSIONS_IMPLEMENTATION.md), [release readiness](product/LAUNCH_READINESS.md) |
 
 App-owned files use `~/Library/Application Support/Oko/`, defined by [AppDirectories](../Sources/AppDirectories.swift). Its subfolders are `Scratch`, `Codex`, `Harness`, `Permissions`, `Diagnostics`, and `VoiceModels`. Agent commands can write to `Scratch` by default; credentials and permission stores stay protected. No data is migrated from the previous `MacVoiceCompanion` root; existing files remain untouched. Existing voice models already use the Oko path.

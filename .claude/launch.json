@@ -14,6 +14,13 @@
       "port": 4176
     },
     {
+      "name": "diagnostics-viewer",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start", "--prefix", "DeveloperTools/DiagnosticsViewer"],
+      "env": { "P4_PORT": "4177" },
+      "port": 4177
+    },
+    {
       "name": "website",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "Website", "--", "--host", "127.0.0.1", "--port", "4174", "--strictPort"],

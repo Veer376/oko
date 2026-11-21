@@ -4,9 +4,13 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { lstat, open, realpath } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
-import { overview, traceDetail } from './data.ts';
+import { defaultPaths, overview, traceDetail } from './data.ts';
+import { readBenchmarks } from './benchmarks.ts';
+import { readJournal } from './journal.ts';
+import { projectTurns, summaryOf } from './turns.ts';
 import { installedRuntimeStatus } from './runtime-status.ts';
 import { capturedToolContent } from './tool-content.ts';
+import { questionList, readTurnText, turnText } from './turn-text.ts';
 import { interactionMessages } from './interaction-content.ts';
 
 const HOST = '127.0.0.1';
@@ -119,6 +123,42 @@ export async function serve(req: IncomingMessage, res: ServerResponse, port: num
     activeQueries++;
     try { json(res, 200, await overview()); }
     catch { error(res, 503, 'data_unavailable'); }
+    finally { activeQueries--; }
+    return;
+  }
+  // Turn records (dashboard plan, slices 2 and 3). The record endpoints carry metadata
+  // only; captured text has its own two endpoints, which the client skips under Hide text.
+  //   /api/turns              every turn, summaries
+  //   /api/turns/text         the first words of each retained question
+  //   /api/turns/<id>         one turn with its events
+  //   /api/turns/<id>/text    one turn's question and answer
+  const turnMatch = url.pathname.match(/^\/api\/turns(?:\/(text|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/text)?)?$/);
+  if (turnMatch && !(turnMatch[1] === 'text' && turnMatch[2])) {
+    if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
+    activeQueries++;
+    try {
+      const root = defaultPaths().app;
+      const benchmarks = await readBenchmarks();
+      if (turnMatch[1] === 'text') {
+        const questions = { ...benchmarks.questions, ...questionList(await readTurnText(root)) };
+        json(res, 200, { questions });
+      } else if (turnMatch[2]) {
+        const benchText = benchmarks.texts.get(turnMatch[1]);
+        if (benchText) json(res, 200, benchText);
+        else json(res, 200, turnText(await readTurnText(root), turnMatch[1]));
+      } else {
+        const journal = await readJournal(root);
+        const { turns, unsent } = projectTurns(journal);
+        const combined = [...turns, ...benchmarks.turns].sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''));
+        if (!turnMatch[1]) {
+          json(res, 200, { generatedAt: new Date().toISOString(), turns: combined.map(summaryOf), unsent, writer: journal.status,
+            oldestAt: journal.launches.map(launch => launch.firstAt).find(at => at !== null) ?? null });
+        } else {
+          const turn = combined.find(item => item.id === turnMatch[1]);
+          if (turn) json(res, 200, turn); else error(res, 404, 'not_found');
+        }
+      }
+    } catch { error(res, 503, 'turns_unavailable'); }
     finally { activeQueries--; }
     return;
   }

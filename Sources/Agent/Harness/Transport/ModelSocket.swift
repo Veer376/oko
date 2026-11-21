@@ -134,6 +134,7 @@ actor ModelSocket {
     /// is gone. `.unavailable` means nothing was delivered and the caller should use HTTP.
     func run(_ body: Data, authorization: ModelAuthorization, record: (@Sendable (JSONValue) -> Void)?,
              onConnected: @Sendable (ModelConnection) -> Void,
+             onSent: (@Sendable () -> Void)? = nil,
              deliver: @Sendable (ModelEvent) -> Bool) async throws -> Outcome {
         guard !busy else { return .unavailable(.busy) }
         guard !coolingDown else { return .unavailable(.coolingDown) }
@@ -173,7 +174,7 @@ actor ModelSocket {
         let watchdog = startWatchdog(inbox)
         defer { watchdog.cancel(); self.inbox = nil; inbox.finish() }
         let reused = report.reused == true
-        do { try await connection.send(message) } catch { return try failed(error, started: false, reused: reused) }
+        do { try await connection.send(message); onSent?() } catch { return try failed(error, started: false, reused: reused) }
         var parser = ModelStreamParser()
         var started = false
         var iterator = messages.makeAsyncIterator()

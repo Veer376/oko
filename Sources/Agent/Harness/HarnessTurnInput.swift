@@ -16,12 +16,18 @@ struct HarnessTurnInput {
     var hasFocusedField = false
     /// Content offsets of captured screens, distinct from ordinary image attachments.
     var capturedImageParts: Set<Int> = []
+    /// Milliseconds spent JPEG-encoding captured screenshots, and their encoded byte count.
+    var imageEncodeMS: Int? = nil
+    var encodedImageBytes: Int? = nil
 
     @concurrent static func prepare(prompt: String, scenes: [SceneEvidence], attachments: [CodexAttachment],
                                     skillInstructions: [String] = []) async throws -> Self {
         try Task.checkCancellation()
         func text(_ value: String) -> JSONValue { .object(["type": .string("input_text"), "text": .string(value)]) }
         var images: [HarnessImageDiagnostic] = []
+        var encodeMS = 0
+        var encodedBytes = 0
+        var encodedCount = 0
         func image(_ path: String, source: HarnessImageDiagnostic.Source) throws -> JSONValue {
             try Task.checkCancellation()
             // AttachmentStore and SceneArtifactStore both stage PNGs.
@@ -32,7 +38,12 @@ struct HarnessTurnInput {
             let detail = HarnessImageDiagnostic.Detail.auto
             var mime = "image/png"
             if source != .attachment {
+                let started = ContinuousClock.now
                 let encoded = try HarnessScreenshot.encode(bytes)
+                let parts = started.duration(to: .now).components
+                encodeMS += max(0, Int(parts.seconds) * 1_000 + Int(parts.attoseconds / 1_000_000_000_000_000))
+                encodedBytes += encoded.bytes.count
+                encodedCount += 1
                 bytes = encoded.bytes; mime = "image/jpeg"
                 if images.count < HarnessImageDiagnostic.sampleLimit {
                     images.append(.init(width: encoded.width, height: encoded.height, source: source, detail: detail))
@@ -79,7 +90,9 @@ struct HarnessTurnInput {
         try Task.checkCancellation()
         return .init(user: user, images: images, unavailableScenes: unavailableScenes,
                      hasFocusedField: attachments.contains { $0.context?.focusedField.map { !$0.protectedContent } == true },
-                     capturedImageParts: capturedParts)
+                     capturedImageParts: capturedParts,
+                     imageEncodeMS: encodedCount > 0 ? encodeMS : nil,
+                     encodedImageBytes: encodedCount > 0 ? encodedBytes : nil)
     }
 
     @concurrent static func body(history: [JSONValue], instructions: String, thread: String,

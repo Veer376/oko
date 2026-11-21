@@ -129,7 +129,7 @@ class DiagnosticsCLI(unittest.TestCase):
                          {'codex': {'model': 'ollama-local', 'effort': None}})
         self.assertEqual(diagnostics.details({'codex': {'model': 'cliproxyapi', 'effort': 'low'}}),
                          {'codex': {'model': 'cliproxyapi', 'effort': 'low'}})
-        for model, effort in [('gpt-6-luna', 'none'), ('cliproxyapi', 'minimal')]:
+        for model, effort in [('gpt-6-luna', 'none'), ('gpt-6.2-sol', 'low'), ('cliproxyapi', 'minimal')]:
             self.assertEqual(diagnostics.details({'codex': {'model': model, 'effort': effort}}),
                              {'codex': {'model': model, 'effort': effort}})
 

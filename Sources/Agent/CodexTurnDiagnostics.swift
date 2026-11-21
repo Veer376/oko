@@ -100,8 +100,16 @@ struct CodexTurnDiagnostic: Codable, Sendable, Equatable {
     var contextWindow: Int?
     /// Usage reports received during the turn.
     var usageUpdates = 0
+    enum CancelReason: String, Codable, Sendable {
+        case userStop, newTurn, accessRevoked, error
+    }
     /// From the start of the run to sending the turn: connection, thread and model checks.
     var preparationMS: Int?
+    /// Subset of preparation spent encoding captured screenshots to JPEG, and total encoded bytes.
+    var imageEncodeMS: Int?
+    var encodedImageBytes: Int?
+    /// Subset of preparation spent serializing the first model request body.
+    var requestBuildMS: Int?
     /// From the start of the run to the first answer text.
     var firstAnswerMS: Int?
     var errors = 0
@@ -111,6 +119,7 @@ struct CodexTurnDiagnostic: Codable, Sendable, Equatable {
     var compactions = 0
     var reroutes = 0
     var failure: CodexFailureCategory?
+    var cancelReason: CancelReason?
     var httpStatus: Int?
     var harness: HarnessTurnEvidence?
 }

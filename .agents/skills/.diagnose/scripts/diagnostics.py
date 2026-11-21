@@ -26,8 +26,9 @@ OUTCOMES = {'started', 'completed', 'rejected', 'cancelled', 'failed', 'timedOut
 SUBSYSTEMS = {'app', 'shortcut', 'microphone', 'transcription', 'codex', 'rpc', 'process', 'speech', 'playback', 'ui', 'collection', 'scene', 'control', 'ducking'}
 COMPUTER_USE_OPERATIONS = {'tool', 'bootstrap', 'initialize', 'begin', 'js', 'reset', 'end', 'status', 'close', 'unknown'}
 # Fixed labels the app writes for a failed turn. Message text is never recorded.
-# `openai-native` is the app's label for any model other than its default. The others are older builds' labels.
+# `openai-native` is the app's fallback for non-public/custom model names. Public `gpt-` slugs are also accepted.
 CODEX_MODELS = {'gpt-6-luna', 'openai-native', 'cliproxyapi'}
+PUBLIC_GPT_MODEL = re.compile(r'gpt-[0-9]+(?:\.[0-9]+)?(?:-[a-z][a-z0-9]{0,15})?\Z')
 CODEX_EFFORTS = {'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'}
 FAILURES = {'contextWindowExceeded', 'sessionBudgetExceeded', 'usageLimitExceeded', 'rateLimitExceeded',
             'serverOverloaded', 'cyberPolicy', 'misalignmentPolicyViolation', 'internalServerError',
@@ -153,7 +154,9 @@ def details(raw):
     if raw.get('phase') in {'idle', 'demo', 'preparing', 'listening', 'finalizing', 'ready', 'failed', 'connecting', 'working', 'stopping', 'interrupted', 'completed', 'buffering', 'playing', 'draining', 'cancelled'}:
         result['phase'] = raw['phase']
     codex = raw.get('codex')
-    if isinstance(codex, dict) and ((codex.get('model') in CODEX_MODELS and codex.get('effort') in CODEX_EFFORTS) or (codex.get('model') == 'ollama-local' and codex.get('effort') is None)):
+    codex_model = codex.get('model') if isinstance(codex, dict) else None
+    public_model = isinstance(codex_model, str) and len(codex_model) <= 32 and bool(PUBLIC_GPT_MODEL.fullmatch(codex_model))
+    if isinstance(codex, dict) and (((codex_model in CODEX_MODELS or public_model) and codex.get('effort') in CODEX_EFFORTS) or (codex_model == 'ollama-local' and codex.get('effort') is None)):
         result['codex'] = {'model': codex['model'], 'effort': codex.get('effort')}
         if type(codex.get('warm')) is bool:
             result['codex']['warm'] = codex['warm']

@@ -26,6 +26,7 @@ final class OkoAgentRuntime: CodexRunning {
     private var transcript = HarnessHistory()
     private var timeline: [CodexTimelineItem] = []
     private var active: Task<String, Error>?
+    private var pendingCancelReason: CodexTurnDiagnostic.CancelReason?
     private var content: (@MainActor (CodexClientEvent) -> Void)?
     private var observedThread: (@MainActor (String) -> Void)?
     private var activity: (@MainActor (String) -> Void)?
@@ -114,6 +115,7 @@ final class OkoAgentRuntime: CodexRunning {
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !scenes.isEmpty || !attachments.isEmpty else {
             throw CodexAgentError.localRequestFailed("Enter a question or attach an image.")
         }
+        pendingCancelReason = nil
         let turn = UUID().uuidString, selected = thread
         var context = self.diagnosticContext ?? diagnostics?.context(conversation: conversationID)
         let runID = context?.runID ?? UUID()
@@ -185,12 +187,18 @@ final class OkoAgentRuntime: CodexRunning {
                     //   [..., user, function_call, function_call_output] -> model -> answer or more calls
                     // Only pending is saved. The developer message is prepended anew, never accumulated.
                     let history = [developer] + pending.requestItems
+                    let buildStart = ContinuousClock.now
                     let body = try await HarnessTurnInput.body(history: history, instructions: instructionText,
                         thread: selected, model: model, effort: effort)
+                    let buildParts = buildStart.duration(to: .now).components
+                    meter.requestBuilt(durationMS: max(0, Int(buildParts.seconds) * 1_000 + Int(buildParts.attoseconds / 1_000_000_000_000_000)))
                     try Task.checkCancellation()
-                    let stamp = meter.begin(history: history, body: body)
+                    let stamp = meter.begin(history: history, instructions: instructionText, body: body)
                     meter.evidence.lastStage = .model
-                    let stream = client.stream(body: body, onConnection: { stamp.record($0); traceConnection($0) })
+                    let stream = client.stream(body: body,
+                                               onConnection: { stamp.record($0); traceConnection($0) },
+                                               onSent: { stamp.recordSent() },
+                                               onPlanUsage: { stamp.recordPlanUsage($0) })
                     var complete = false
                     defer { if !complete { stream.cancel() } }
                     if !started {
@@ -207,6 +215,9 @@ final class OkoAgentRuntime: CodexRunning {
                         try Task.checkCancellation()
                         guard thread == selected else { throw CodexAgentError.interrupted }
                         meter.observe(event)
+                        if let diagnosticContext, case .item(.webSearch(let search, _)) = event {
+                            Self.captureWebSearch(search, diagnostics: diagnostics, context: diagnosticContext)
+                        }
                         if case .finished = event {
                             try output.validateCompletion(previousCalls: callIDs)
                             complete = true
@@ -221,6 +232,14 @@ final class OkoAgentRuntime: CodexRunning {
                     }
                     guard complete else { throw ModelError.streamEndedEarly }
                     meter.endCall(.completed)
+                    if let diagnosticContext {
+                        for row in output.rows where row.kind == .commentary || (row.kind == .assistant && !output.calls.isEmpty) {
+                            let stepText = row.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !stepText.isEmpty {
+                                diagnostics?.content(stepText, kind: .agentStep, context: diagnosticContext)
+                            }
+                        }
+                    }
                     if output.calls.isEmpty {
                         meter.evidence.lastStage = .answer
                         let answer = try output.finalAnswer()
@@ -248,9 +267,10 @@ final class OkoAgentRuntime: CodexRunning {
                     var limitReached = false, replan = false
                     for call in output.calls {
                         var prepared = try? commands.prepare(call)
-                        let trace = HarnessCommandTrace(diagnostics, diagnosticContext)
+                        let trace = HarnessCommandTrace(diagnostics, diagnosticContext, modelCallIndex: meter.currentCallIndex)
                         let outcome: HarnessCommandOutput
                         if consent.authority?.isValid == false {
+                            pendingCancelReason = .accessRevoked
                             active?.cancel()
                             outcome = .notExecuted("access changed before execution", interrupted: true)
                         } else if Task.isCancelled {
@@ -267,6 +287,9 @@ final class OkoAgentRuntime: CodexRunning {
                             do {
                                 let command = try commands.prepare(call)
                                 prepared = command
+                                if let traceContext = trace.context {
+                                    Self.captureToolCall(command, diagnostics: diagnostics, context: traceContext)
+                                }
                                 let request = try await consent.admit(command, trace: trace) { state = .waitingOnUser }
                                 try Task.checkCancellation()
                                 state = .runningTool
@@ -276,16 +299,22 @@ final class OkoAgentRuntime: CodexRunning {
                                 let result = await runner.run(request, onSpawn: trace.spawned)
                                 outcome = .init(result: result, tokens: command.outputTokens,
                                     timeoutMS: command.timeoutMS, networkAllowed: request.policy.networkAllowed)
-                                if result.processID != nil { trace.ended(result, durationMS: outcome.durationMS) }
+                                if result.processID != nil {
+                                    trace.ended(result, durationMS: outcome.durationMS, outputBytes: outcome.text.utf8.count, truncated: outcome.truncated)
+                                }
                             } catch let error as HarnessCommandConsent.Failure {
                                 replan = error.cause == .userDeclined
                                 outcome = .notExecuted(error.message)
                             } catch is CancellationError {
+                                if consent.authority?.isValid == false { pendingCancelReason = .accessRevoked }
                                 active?.cancel()
                                 outcome = .notExecuted(consent.authority?.isValid == false ? "access changed" : "request interrupted", interrupted: true)
                             } catch let error as HarnessCommandTool.Invalid {
                                 outcome = .notExecuted(error.message)
                             } catch { outcome = .notExecuted("invalid command arguments") }
+                        }
+                        if let traceContext = trace.context {
+                            Self.captureToolResult(outcome, diagnostics: diagnostics, context: traceContext)
                         }
                         if !outcome.cleanupConfirmed {
                             cleanupFailure = "Previous command cleanup could not be confirmed. Restart Oko before running another request."
@@ -300,7 +329,7 @@ final class OkoAgentRuntime: CodexRunning {
                     }
                     // Side effects survive a failed model continuation or Stop. Never replay commands.
                     transcript = pending
-                    if consent.authority?.isValid == false { active?.cancel() }
+                    if consent.authority?.isValid == false { pendingCancelReason = .accessRevoked; active?.cancel() }
                     if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
                     try Task.checkCancellation()
                     if limitReached { throw CodexAgentError.localRequestFailed("The command limit for this turn was reached. Send another request to continue.") }
@@ -308,7 +337,8 @@ final class OkoAgentRuntime: CodexRunning {
             } catch {
                 await runner.shutdown()
                 let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
-                meter.summarize(stopped ? .cancelled : .failed, error: error)
+                let cancelReason: CodexTurnDiagnostic.CancelReason? = stopped ? (pendingCancelReason ?? (thread != selected ? .newTurn : .userStop)) : nil
+                meter.summarize(stopped ? .cancelled : .failed, error: error, cancelReason: cancelReason)
                 if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
                 throw stopped ? CodexAgentError.interrupted : Self.present(error)
             }
@@ -318,7 +348,11 @@ final class OkoAgentRuntime: CodexRunning {
         return (answer, selected)
     }
 
-    func stop() { active?.cancel() }
+    func stop() { stop(reason: .userStop) }
+    func stop(reason: CodexTurnDiagnostic.CancelReason) {
+        pendingCancelReason = reason
+        active?.cancel()
+    }
     func shutdown() async {
         let work = active; work?.cancel(); _ = await work?.result
         await client.closeConnection()
@@ -326,6 +360,40 @@ final class OkoAgentRuntime: CodexRunning {
     func retirePermissions() async throws {
         await shutdown()
         if let cleanupFailure { throw CodexAgentError.localRequestFailed(cleanupFailure) }
+    }
+
+    private static func captureWebSearch(_ search: ModelWebSearch, diagnostics: DiagnosticStore?, context: DiagnosticContext) {
+        guard let diagnostics else { return }
+        var queries: [String] = []
+        if let query = search.action["query"].string, !query.isEmpty { queries.append(query) }
+        for entry in search.action["queries"].array {
+            if let q = entry.string, !q.isEmpty, !queries.contains(q) { queries.append(q) }
+        }
+        if queries.isEmpty, let url = search.action["url"].string, !url.isEmpty { queries.append(url) }
+        guard !queries.isEmpty else { return }
+        diagnostics.content(queries.joined(separator: "\n"), kind: .webSearchQuery, context: context)
+    }
+
+    private static func captureToolCall(_ command: HarnessCommandTool.Prepared, diagnostics: DiagnosticStore?, context: DiagnosticContext) {
+        guard let diagnostics else { return }
+        var payload: [String: Any] = ["command": String(command.command.prefix(4_096))]
+        if let description = command.description, !description.isEmpty { payload["description"] = description }
+        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else { return }
+        diagnostics.content(text, kind: .toolCall, context: context)
+    }
+
+    private static func captureToolResult(_ outcome: HarnessCommandOutput, diagnostics: DiagnosticStore?, context: DiagnosticContext) {
+        guard let diagnostics else { return }
+        var payload: [String: Any] = [
+            "status": outcome.status,
+            "truncated": outcome.truncated,
+            "output": String(outcome.text.prefix(16_384))
+        ]
+        if let code = outcome.exitCode { payload["exitCode"] = code }
+        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else { return }
+        diagnostics.content(text, kind: .toolResult, context: context)
     }
 
     private static func present(_ error: Error) -> CodexAgentError {

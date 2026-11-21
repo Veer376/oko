@@ -398,4 +398,267 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(captured.contains(interaction.uuidString))
         XCTAssertFalse(captured.contains("data:image"))
     }
+
+    func testDiagnosticModelAllowsPublicGPTPatternAndRedactsOthers() async throws {
+        for allowed in ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-luna", "gpt-6-sol", "gpt-5.5", "gpt-5.4-mini"] {
+            XCTAssertEqual(HarnessTurnDiagnostics.diagnosticModel(allowed), allowed)
+        }
+        for redacted in ["fixture", "private-model", "ft:gpt-6-sol:org:custom:123", "gpt-", "gpt-6.",
+                         "gpt-6-", "gpt-6.2-SOL", "gpt-6.2-sol-private-leak", "gpt-6.2-sol\nsecret",
+                         "gpt-6.2-thisfamilynameiswaytoolongforpublic"] {
+            XCTAssertEqual(HarnessTurnDiagnostics.diagnosticModel(redacted), "openai-native", "Expected \(redacted) to redact")
+        }
+
+        let root = workspace.appendingPathComponent("oko-model-pattern-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root)
+        let runtime = try HarnessTestModel.runtime([reply(HarnessTestModel.recording("text"))],
+            diagnostics: store, configuration: { _, _ in .init(slug: "gpt-6.2-sol", name: "GPT-6.2 Sol", effort: "low") })
+        _ = try await run(runtime, "Hello")
+        await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let records = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }
+            .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+        let summary = try XCTUnwrap(records.first { $0.event == "turnSummary" })
+        XCTAssertEqual(summary.details.codex?.model, "gpt-6.2-sol")
+    }
+
+    /// Slice 5 evidence contract: drives every turn kind (text answer with screenshot & plan usage,
+    /// command with truncated output, consent refused, web search, retry, failure, Stop) plus Mac
+    /// action interactionID, and test-host journal isolation.
+    func testSlice5EvidenceContractAcrossAllTurnKinds() async throws {
+        // 1. Test-host journal isolation: sharedDirectory must not touch AppDirectories.root.
+        XCTAssertEqual(DiagnosticStore.currentLaunchKind, .testHost)
+        XCTAssertNotEqual(DiagnosticStore.sharedDirectory, DiagnosticStore.defaultDirectory)
+        XCTAssertTrue(DiagnosticStore.sharedDirectory.path.contains("OkoTestDiagnostics"))
+
+        let root = workspace.appendingPathComponent("oko-slice5-contract-" + UUID().uuidString)
+        let cmdWorkspace = root.appendingPathComponent("Scratch", isDirectory: true)
+        try FileManager.default.createDirectory(at: cmdWorkspace, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DiagnosticStore(directory: root, continuousCapture: true, launchKind: .app)
+        let sessionID = try XCTUnwrap(store.captureSummary?.id)
+
+        let shotURL = TestPaths.repository.appendingPathComponent("docs/oko-harness/benchmark/tasks/screens/calendar.png")
+        let now = Date()
+        let scene = SceneEvidence.captured(.init(id: UUID(), invokedAt: now, capturedAt: now,
+            target: SceneTarget(processID: 1, processLaunchedAt: now, bundleID: "com.apple.Safari",
+                                application: "Safari", windowID: 1, title: "Docs", bounds: .zero),
+            imageWidth: 1, imageHeight: 1, imagePath: shotURL.path))
+
+        let sse = ModelStreamParserTests.sse
+        let textAnswerSSE = sse(
+            #"{"type":"response.created","response":{"id":"resp_text"}}"#,
+            #"{"type":"response.output_item.added","item":{"id":"m1","type":"message","role":"assistant","phase":"final_answer","content":[]}}"#,
+            #"{"type":"response.output_text.delta","item_id":"m1","delta":"Hello "}"#,
+            #"{"type":"response.output_text.delta","item_id":"m1","delta":"world."}"#,
+            #"{"type":"response.output_item.done","item":{"id":"m1","type":"message","role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":"Hello world."}]}}"#,
+            #"{"type":"response.completed","response":{"id":"resp_text","usage":{"input_tokens":500,"input_tokens_details":{"cached_tokens":200},"output_tokens":12,"output_tokens_details":{"reasoning_tokens":0}}}}"#
+        )
+        let commandCallSSE = sse(
+            #"{"type":"response.created","response":{"id":"resp_cmd1"}}"#,
+            #"{"type":"response.output_item.added","item":{"id":"mc1","type":"message","role":"assistant","phase":"commentary","content":[]}}"#,
+            #"{"type":"response.output_text.delta","item_id":"mc1","delta":"Checking workspace."}"#,
+            #"{"type":"response.output_item.done","item":{"id":"mc1","type":"message","role":"assistant","phase":"commentary","content":[{"type":"output_text","text":"Checking workspace."}]}}"#,
+            #"{"type":"response.output_item.done","item":{"id":"fc1","type":"function_call","call_id":"call_cmd_1","name":"exec_command","arguments":"{\"cmd\":\"python3 -c 'print(\\\"x\\\"*200)'\",\"description\":\"Print test output\",\"max_output_tokens\":10}","status":"completed"}}"#,
+            #"{"type":"response.completed","response":{"id":"resp_cmd1","usage":{"input_tokens":600,"input_tokens_details":{"cached_tokens":100},"output_tokens":30,"output_tokens_details":{"reasoning_tokens":5}}}}"#
+        )
+        let consentCallSSE = sse(
+            #"{"type":"response.created","response":{"id":"resp_consent1"}}"#,
+            #"{"type":"response.output_item.done","item":{"id":"fc2","type":"function_call","call_id":"call_consent_1","name":"exec_command","arguments":"{\"cmd\":\"ls /etc\",\"description\":\"List etc\",\"resources\":{\"read\":[\"/etc\"]}}","status":"completed"}}"#,
+            #"{"type":"response.completed","response":{"id":"resp_consent1","usage":{"input_tokens":400,"input_tokens_details":{"cached_tokens":0},"output_tokens":20,"output_tokens_details":{"reasoning_tokens":0}}}}"#
+        )
+        let webSearchSSE = sse(
+            #"{"type":"response.created","response":{"id":"resp_ws"}}"#,
+            #"{"type":"response.output_item.added","item":{"id":"ws1","type":"web_search_call","status":"in_progress"}}"#,
+            #"{"type":"response.web_search_call.searching","item_id":"ws1"}"#,
+            #"{"type":"response.output_item.done","item":{"id":"ws1","type":"web_search_call","status":"completed","action":{"type":"search","query":"oko swift diagnostics"}}}"#,
+            #"{"type":"response.output_item.added","item":{"id":"mws","type":"message","role":"assistant","phase":"final_answer","content":[]}}"#,
+            #"{"type":"response.output_text.delta","item_id":"mws","delta":"Found it."}"#,
+            #"{"type":"response.output_item.done","item":{"id":"mws","type":"message","role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":"Found it."}]}}"#,
+            #"{"type":"response.completed","response":{"id":"resp_ws","usage":{"input_tokens":700,"input_tokens_details":{"cached_tokens":100},"output_tokens":25,"output_tokens_details":{"reasoning_tokens":0}}}}"#
+        )
+        let partialStopSSE = sse(
+            #"{"type":"response.created","response":{"id":"resp_stop"}}"#,
+            #"{"type":"response.output_text.delta","item_id":"ms","delta":"Wait..."}"#
+        )
+
+        let permissionStore = ResourcePermissionStore(storageURL: root.appendingPathComponent("grants.json"))
+        let settings = CodexRuntimeSettings(home: root.appendingPathComponent("Codex"), scratch: cmdWorkspace)
+        let stopDelta = expectation(description: "stop turn streamed")
+        let replies: [StubModelProtocol.Reply] = [
+            .init(status: 200, headers: ["x-codex-primary-used-percent": "37.5", "x-codex-secondary-used-percent": "12"], body: textAnswerSSE),
+            .init(body: commandCallSSE),
+            .init(body: textAnswerSSE),
+            .init(body: consentCallSSE),
+            .init(body: textAnswerSSE),
+            .init(body: webSearchSSE),
+            .init(status: 400, body: Data("{\"error\":{\"message\":\"bad\"}}".utf8)),
+            .init(body: partialStopSSE, keepOpen: true),
+        ]
+        let runtime = HarnessTestModel.runtime(
+            replies,
+            commands: HarnessCommandTool(settings: settings),
+            permissionStore: permissionStore,
+            diagnostics: store,
+            configuration: { _, _ in .init(slug: "gpt-6.2-sol", name: "GPT-6.2 Sol", effort: "low") }
+        )
+
+        // Turn 1: Text answer with screenshot & plan usage
+        let idText = UUID()
+        runtime.setDiagnosticContext(store.context(interaction: idText))
+        let t1 = try await runtime.run(prompt: "Describe screen", threadID: nil, scene: scene, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
+        XCTAssertEqual(t1.text, "Hello world.")
+
+        // Turn 2: Command with truncated output & commentary step
+        let idCmd = UUID()
+        runtime.setDiagnosticContext(store.context(interaction: idCmd))
+        let t2 = try await runtime.run(prompt: "Run cmd", threadID: t1.threadID, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
+        XCTAssertEqual(t2.text, "Hello world.")
+
+        // Turn 3: Consent refused
+        let idConsent = UUID()
+        runtime.setDiagnosticContext(store.context(interaction: idConsent))
+        let declineTask = Task { @MainActor in
+            for _ in 0..<200 {
+                if let pending = permissionStore.pending.first {
+                    permissionStore.resolve(pending.id, decision: .notNow)
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+        }
+        let t3 = try await runtime.run(prompt: "Read /etc", threadID: t2.threadID, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
+        await declineTask.value
+        XCTAssertEqual(t3.text, "Hello world.")
+
+        // Turn 4: Web search
+        let idSearch = UUID()
+        runtime.setDiagnosticContext(store.context(interaction: idSearch))
+        let t4 = try await runtime.run(prompt: "Search", threadID: t3.threadID, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
+        XCTAssertEqual(t4.text, "Found it.")
+
+        // Turn 5: Retry (transient transport failure then success)
+        actor SequentialAuth: ModelAuthorizing {
+            var urls: [URL]
+            init(_ urls: [URL]) { self.urls = urls }
+            func authorization() throws -> ModelAuthorization {
+                guard !urls.isEmpty else { throw ModelError.invalidResponse }
+                return .init(endpoint: urls.removeFirst(), headers: [:])
+            }
+        }
+        let retryConfig = URLSessionConfiguration.ephemeral
+        retryConfig.protocolClasses = [StubModelProtocol.self]
+        let retryClient = ModelClient(
+            authorizer: SequentialAuth([
+                StubModelProtocol.register(.init(networkError: .networkConnectionLost)),
+                StubModelProtocol.register(.init(body: textAnswerSSE)),
+            ]),
+            configuration: retryConfig,
+            retry: .init(delays: [.zero]),
+            sleep: { _ in }
+        )
+        let retryRuntime = OkoAgentRuntime(client: retryClient, model: "gpt-6.2-sol", effort: "low",
+                                           commands: HarnessCommandTool(settings: settings), diagnostics: store)
+        let idRetry = UUID()
+        retryRuntime.setDiagnosticContext(store.context(interaction: idRetry))
+        let t5 = try await retryRuntime.run(prompt: "Retry me", threadID: nil, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {})
+        XCTAssertEqual(t5.text, "Hello world.")
+
+        // Turn 6: Failure
+        let idFail = UUID()
+        runtime.setDiagnosticContext(store.context(interaction: idFail))
+        do { _ = try await runtime.run(prompt: "Fail me", threadID: t4.threadID, scene: nil, workspace: cmdWorkspace, onDelta: { _ in }, onWorking: {}); XCTFail("Expected failure") } catch {}
+
+        // Turn 7: Stop
+        let idStop = UUID()
+        runtime.setDiagnosticContext(store.context(interaction: idStop))
+        let stopTask = Task {
+            try await runtime.run(prompt: "Stop me", threadID: t4.threadID, scene: nil, workspace: cmdWorkspace,
+                                  onDelta: { _ in stopDelta.fulfill() }, onWorking: {})
+        }
+        await fulfillment(of: [stopDelta], timeout: 3)
+        runtime.stop()
+        do { _ = try await stopTask.value; XCTFail("Expected stop") } catch { XCTAssertEqual(error as? CodexAgentError, .interrupted) }
+
+        // Mac action interactionID propagation via AgentBlockRouter
+        let idAction = UUID()
+        let actionContext = store.context(interaction: idAction)
+        let router = AgentBlockRouter(diagnostics: store)
+        let ledger = HostActionLedger()
+        let pb = NSPasteboard(name: .init("oko-slice5-pb-" + UUID().uuidString))
+        router.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
+        let subIdentity = CodexSubmissionIdentity(id: UUID(), origin: .composer)
+        router.turnStarted(subIdentity, context: actionContext)
+        router.dispatch(.init(turnID: "t", itemID: "i", position: 0, stage: .finished, source: .answer,
+                              block: .init(kind: HostActionKind.copyToClipboard.rawValue, options: [:], body: "copied", closed: true)),
+                        identity: subIdentity)
+
+        await store.flush()
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let records = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "jsonl" }
+            .flatMap { try Data(contentsOf: $0).split(separator: 10).map { try decoder.decode(DiagnosticRecord.self, from: Data($0)) } }
+            .sorted { $0.sequence < $1.sequence }
+
+        let captureStarted = try XCTUnwrap(records.first { $0.event == "captureStarted" })
+        XCTAssertEqual(captureStarted.details.launchKind, .app)
+        XCTAssertNotNil(captureStarted.details.build?.version)
+
+        let textCall = try XCTUnwrap(records.first { $0.event == "harnessModelCall" && $0.context.interactionID == idText }?.details.modelCall)
+        XCTAssertNotNil(textCall.sentMS)
+        XCTAssertNotNil(textCall.lastTextMS)
+        XCTAssertGreaterThan(textCall.composition?.instructionsBytes ?? 0, 0)
+        XCTAssertGreaterThan(textCall.composition?.screenshotBytes ?? 0, 0)
+        XCTAssertEqual(textCall.planUsage?.primaryUsedPercent, 37.5)
+        XCTAssertEqual(textCall.planUsage?.secondaryUsedPercent, 12)
+        let textSummary = try XCTUnwrap(records.first { $0.event == "turnSummary" && $0.context.interactionID == idText }?.details.turn)
+        XCTAssertNotNil(textSummary.imageEncodeMS)
+        XCTAssertGreaterThan(textSummary.encodedImageBytes ?? 0, 0)
+        XCTAssertNotNil(textSummary.requestBuildMS)
+
+        let cmdEnd = try XCTUnwrap(records.first { $0.event == "harnessCommandEnded" && $0.context.interactionID == idCmd })
+        XCTAssertEqual(cmdEnd.details.modelCallIndex, 1)
+        XCTAssertGreaterThan(cmdEnd.details.byteCount ?? 0, 0)
+        XCTAssertEqual(cmdEnd.details.outputTruncated, true)
+        let cmdCall2 = try XCTUnwrap(records.filter { $0.event == "harnessModelCall" && $0.context.interactionID == idCmd }.last?.details.modelCall)
+        XCTAssertGreaterThan(cmdCall2.composition?.commandOutputBytes ?? 0, 0)
+
+        let consentReq = try XCTUnwrap(records.first { $0.event == "harnessConsentRequested" && $0.context.interactionID == idConsent })
+        let consentRes = try XCTUnwrap(records.first { $0.event == "harnessConsentResolved" && $0.context.interactionID == idConsent })
+        XCTAssertEqual(consentReq.details.modelCallIndex, 1)
+        XCTAssertEqual(consentRes.details.modelCallIndex, 1)
+        XCTAssertEqual(consentRes.details.permissionDenial, .userDeclined)
+
+        let wsCall = try XCTUnwrap(records.first { $0.event == "harnessModelCall" && $0.context.interactionID == idSearch }?.details.modelCall)
+        XCTAssertEqual(wsCall.webSearches, 1)
+        XCTAssertEqual(wsCall.webSearchIntervals?.count, 1)
+        XCTAssertNotNil(wsCall.webSearchIntervals?.first?.finishedMS)
+
+        XCTAssertTrue(records.contains { $0.event == "harnessModelRetry" && $0.context.interactionID == idRetry })
+        let retryCall = try XCTUnwrap(records.first { $0.event == "harnessModelCall" && $0.context.interactionID == idRetry }?.details.modelCall)
+        XCTAssertEqual(retryCall.retries, 1)
+
+        let failSummary = try XCTUnwrap(records.first { $0.event == "turnSummary" && $0.context.interactionID == idFail })
+        XCTAssertEqual(failSummary.details.outcome, .failed)
+        XCTAssertEqual(failSummary.details.turn?.failure, .badRequest)
+
+        let stopSummary = try XCTUnwrap(records.first { $0.event == "turnSummary" && $0.context.interactionID == idStop })
+        XCTAssertEqual(stopSummary.details.outcome, .cancelled)
+        XCTAssertEqual(stopSummary.details.turn?.cancelReason, .userStop)
+
+        let copyEvent = try XCTUnwrap(records.first { $0.event == "copyToClipboard" })
+        XCTAssertEqual(copyEvent.context.interactionID, idAction)
+
+        let textFile = root.appendingPathComponent("sessions").appendingPathComponent(sessionID.uuidString).appendingPathComponent("text.jsonl")
+        let capturedText = try String(contentsOf: textFile, encoding: .utf8)
+        XCTAssertTrue(capturedText.contains("\"kind\":\"agentStep\""))
+        XCTAssertTrue(capturedText.contains("Checking workspace."))
+        XCTAssertTrue(capturedText.contains("\"kind\":\"toolCall\""))
+        XCTAssertTrue(capturedText.contains("Print test output"))
+        XCTAssertTrue(capturedText.contains("\"kind\":\"toolResult\""))
+        XCTAssertTrue(capturedText.contains("\"kind\":\"webSearchQuery\""))
+        XCTAssertTrue(capturedText.contains("oko swift diagnostics"))
+    }
 }

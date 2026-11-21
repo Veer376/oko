@@ -4,6 +4,24 @@ import Synchronization
 /// One harness model request: what was sent, how it travelled and what it cost.
 /// Counts, milliseconds and fixed labels only. No content, model names or identifiers.
 struct ModelCallDiagnostic: Codable, Sendable, Equatable {
+    /// Exact UTF-8 bytes sent by part; OpenAI does not split tokens by part.
+    struct Composition: Codable, Sendable, Equatable {
+        var instructionsBytes = 0
+        var historyTextBytes = 0
+        var screenshotBytes = 0
+        var commandOutputBytes = 0
+    }
+    /// One web search inside this model call, in milliseconds from the call's start.
+    struct WebSearchInterval: Codable, Sendable, Equatable {
+        var startedMS: Int
+        var finishedMS: Int?
+    }
+    /// ChatGPT plan usage reported in HTTP response headers, when present.
+    struct PlanUsage: Codable, Sendable, Equatable {
+        var primaryUsedPercent: Double?
+        var secondaryUsedPercent: Double?
+    }
+
     /// 1 for a turn's first request. Each tool-loop step adds one.
     var index = 1
     /// From the start of the harness run, on the same clock as firstAnswerMS.
@@ -11,6 +29,7 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     /// Prior tool results included in this request, including earlier turns.
     var toolResults: Int?
     var requestBytes = 0
+    var composition: Composition?
     /// Every history item sent, earlier turns included.
     var inputItems = 0
     /// Every image sent, earlier turns' screenshots included, and their base64 characters.
@@ -19,25 +38,38 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     var connection: ModelConnection?
     /// Milliseconds after the request was handed to the client.
     var connectedMS: Int?
+    var sentMS: Int?
     var createdMS: Int?
     var firstTextMS: Int?
+    var lastTextMS: Int?
     var finishedMS: Int?
     /// As OpenAI reported them when the response completed.
     var tokens: CodexTurnDiagnostic.Tokens?
+    var planUsage: PlanUsage?
     var unsupportedFunctionCalls: Int?
     var functionCalls = 0
     var webSearches = 0
+    var webSearchIntervals: [WebSearchInterval]?
     var retries: Int?
 }
 
 /// Measures one harness turn: each model request as `harnessModelCall`, and the turn as
 /// `turnSummary` in the shape Codex turns use, so diagnostics read both runtimes alike.
 struct HarnessTurnDiagnostics {
-    /// Written by the client's connection callback, which runs off the main actor.
+    /// Written by the client's connection/send/header callbacks, which run off the main actor.
     final class ConnectionStamp: Sendable {
-        private let value = Mutex<(connection: ModelConnection, at: ContinuousClock.Instant)?>(nil)
-        func record(_ connection: ModelConnection) { value.withLock { $0 = (connection, .now) } }
-        var current: (connection: ModelConnection, at: ContinuousClock.Instant)? { value.withLock { $0 } }
+        struct State: Sendable {
+            var connection: (connection: ModelConnection, at: ContinuousClock.Instant)?
+            var sentAt: ContinuousClock.Instant?
+            var planUsage: ModelCallDiagnostic.PlanUsage?
+        }
+        private let value = Mutex<State>(.init())
+        func record(_ connection: ModelConnection) { value.withLock { $0.connection = (connection, .now) } }
+        func recordSent() { value.withLock { $0.sentAt = .now } }
+        func recordPlanUsage(_ usage: ModelCallDiagnostic.PlanUsage) { value.withLock { $0.planUsage = usage } }
+        var current: (connection: ModelConnection, at: ContinuousClock.Instant)? { value.withLock { $0.connection } }
+        var sentAt: ContinuousClock.Instant? { value.withLock { $0.sentAt } }
+        var planUsage: ModelCallDiagnostic.PlanUsage? { value.withLock { $0.planUsage } }
     }
 
     private let diagnostics: DiagnosticStore?
@@ -50,15 +82,28 @@ struct HarnessTurnDiagnostics {
     private var call: ModelCallDiagnostic?
     private var callStarted: ContinuousClock.Instant?
     private var stamp: ConnectionStamp?
+    private var activeWebSearches: [String: Int] = [:]
+    private var webSearchIntervals: [ModelCallDiagnostic.WebSearchInterval] = []
+
+    var currentCallIndex: Int { calls }
 
     init(diagnostics: DiagnosticStore?, context: DiagnosticContext?, started: ContinuousClock.Instant = .now) {
         self.diagnostics = diagnostics; self.context = context; self.started = started
     }
 
+    /// Public OpenAI model pattern (`gpt-` followed by a version and an optional family).
+    /// Non-matching or custom strings fall back to `"openai-native"` so private names never enter the journal.
+    static func diagnosticModel(_ model: String) -> String {
+        guard model.utf8.count <= 32,
+              model.wholeMatch(of: /^gpt-[0-9]+(?:\.[0-9]+)?(?:-[a-z][a-z0-9]{0,15})?$/) != nil else {
+            return "openai-native"
+        }
+        return model
+    }
+
     /// The effective selection, after the configuration provider returns.
     mutating func configured(model: String, effort: String?) {
-        let known = ["gpt-6-luna", "gpt-6-sol", "gpt-6-astra"]
-        configuration = .init(model: known.contains(model) ? model : "openai-native",
+        configuration = .init(model: Self.diagnosticModel(model),
                               effort: effort.flatMap { CodexReasoningEffort(rawValue: $0).diagnosticValue })
     }
 
@@ -66,6 +111,8 @@ struct HarnessTurnDiagnostics {
     mutating func prepared(_ input: HarnessTurnInput, skills: Int) {
         evidence.unavailableScenes = input.unavailableScenes
         evidence.images = input.images
+        summary.imageEncodeMS = input.imageEncodeMS
+        summary.encodedImageBytes = input.encodedImageBytes
         summary.input.messages += 1
         summary.input.skills += skills
         for part in input.user["content"].array {
@@ -79,26 +126,62 @@ struct HarnessTurnDiagnostics {
         }
     }
 
+    /// Time spent serializing the first model request body, in milliseconds.
+    mutating func requestBuilt(durationMS: Int) {
+        if summary.requestBuildMS == nil { summary.requestBuildMS = max(0, durationMS) }
+    }
+
     /// Starts measuring one request. The returned stamp belongs in the request's connection callback.
-    mutating func begin(history: [JSONValue], body: Data) -> ConnectionStamp {
+    mutating func begin(history: [JSONValue], instructions: String = "", body: Data) -> ConnectionStamp {
         let now = ContinuousClock.now
         if summary.preparationMS == nil { summary.preparationMS = Self.milliseconds(started, now) }
         calls += 1
         var results = 0
+        var composition = ModelCallDiagnostic.Composition(instructionsBytes: instructions.utf8.count)
         var next = ModelCallDiagnostic(index: calls, startedAtTurnMS: Self.milliseconds(started, now),
                                        requestBytes: body.count, inputItems: history.count)
         for item in history {
-            if item["type"].string == "function_call_output" { results += 1 }
-            for part in item["content"].array where part["type"].string == "input_image" {
-                next.images += 1
-                next.imageBytes += part["image_url"].string?.utf8.count ?? 0
+            let type = item["type"].string
+            let role = item["role"].string
+            if type == "function_call_output" {
+                results += 1
+                composition.commandOutputBytes += item["output"].string?.utf8.count ?? 0
+                continue
+            }
+            if role == "developer" {
+                for part in item["content"].array {
+                    composition.instructionsBytes += part["text"].string?.utf8.count ?? 0
+                }
+                continue
+            }
+            if type == "function_call" {
+                composition.historyTextBytes += (item["arguments"].string?.utf8.count ?? 0) + (item["name"].string?.utf8.count ?? 0)
+                continue
+            }
+            if type == "reasoning" {
+                composition.historyTextBytes += item["encrypted_content"].string?.utf8.count ?? 0
+                continue
+            }
+            for part in item["content"].array {
+                switch part["type"].string {
+                case "input_image":
+                    let bytes = part["image_url"].string?.utf8.count ?? 0
+                    next.images += 1
+                    next.imageBytes += bytes
+                    composition.screenshotBytes += bytes
+                case "input_text", "output_text":
+                    composition.historyTextBytes += part["text"].string?.utf8.count ?? 0
+                default: break
+                }
             }
         }
+        next.composition = composition
         next.toolResults = results
         next.unsupportedFunctionCalls = 0
         next.retries = 0
         let stamp = ConnectionStamp()
         call = next; callStarted = now; self.stamp = stamp
+        activeWebSearches = [:]; webSearchIntervals = []
         return stamp
     }
 
@@ -110,17 +193,32 @@ struct HarnessTurnDiagnostics {
             diagnostics?.emit("harnessModelRetry", subsystem: .codex, context: context,
                 details: .init(outcome: .started, code: retry.code, durationMS: retry.delayMS, modelCall: current))
         case .started: current.createdMS = current.createdMS ?? Self.milliseconds(begun, .now)
-        case .textDelta: current.firstTextMS = current.firstTextMS ?? Self.milliseconds(begun, .now)
+        case .textDelta:
+            let elapsed = Self.milliseconds(begun, .now)
+            current.firstTextMS = current.firstTextMS ?? elapsed
+            current.lastTextMS = elapsed
+        case .webSearchProgress(let search):
+            if activeWebSearches[search.id] == nil {
+                activeWebSearches[search.id] = webSearchIntervals.count
+                webSearchIntervals.append(.init(startedMS: Self.milliseconds(begun, .now), finishedMS: nil))
+            }
         case .item(.functionCall(_, let name, _, _)):
             current.functionCalls += 1; summary.tools.total += 1
             if name == HarnessCommandTool.name { summary.tools.command += 1 }
             else { current.unsupportedFunctionCalls = (current.unsupportedFunctionCalls ?? 0) + 1 }
-        case .item(.webSearch):
+        case .item(.webSearch(let search, _)):
+            let elapsed = Self.milliseconds(begun, .now)
+            if let index = activeWebSearches[search.id] {
+                webSearchIntervals[index].finishedMS = elapsed
+            } else {
+                activeWebSearches[search.id] = webSearchIntervals.count
+                webSearchIntervals.append(.init(startedMS: elapsed, finishedMS: elapsed))
+            }
             current.webSearches += 1; summary.tools.total += 1; summary.tools.webSearch += 1
         case .finished(let usage):
             current.tokens = CodexTurnDiagnostic.Tokens(usage)
             if let tokens = current.tokens { add(tokens) }
-        case .item, .webSearchProgress: break
+        case .item: break
         }
         call = current
     }
@@ -137,19 +235,30 @@ struct HarnessTurnDiagnostics {
             current.connection = connected.connection
             current.connectedMS = Self.milliseconds(begun, connected.at)
         }
+        if let sentAt = stamp?.sentAt {
+            current.sentMS = Self.milliseconds(begun, sentAt)
+        }
+        if let planUsage = stamp?.planUsage {
+            current.planUsage = planUsage
+        }
+        if !webSearchIntervals.isEmpty {
+            current.webSearchIntervals = webSearchIntervals
+        }
         let finished = Self.milliseconds(begun, .now)
         current.finishedMS = finished
         if outcome == .failed { summary.errors += 1 }
         call = nil; callStarted = nil; stamp = nil
+        activeWebSearches = [:]; webSearchIntervals = []
         diagnostics?.emit("harnessModelCall", subsystem: .codex, context: context,
                           details: .init(outcome: outcome, durationMS: finished, modelCall: current))
     }
 
     /// Records the turn once, on whichever path ends it.
-    mutating func summarize(_ outcome: DiagnosticOutcome, error: Error? = nil) {
+    mutating func summarize(_ outcome: DiagnosticOutcome, error: Error? = nil, cancelReason: CodexTurnDiagnostic.CancelReason? = nil) {
         if call != nil { endCall(outcome) }
         var turn = summary
         turn.harness = evidence
+        if outcome == .cancelled { turn.cancelReason = cancelReason }
         var transportCode: Int?
         if outcome == .failed, let error, let failure = Self.failure(error) {
             turn.failure = failure.category; turn.httpStatus = failure.httpStatus

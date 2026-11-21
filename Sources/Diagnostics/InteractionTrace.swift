@@ -126,7 +126,11 @@ final class TraceFileWriter: @unchecked Sendable {
 
 @MainActor
 final class InteractionTraceStore {
-    static let shared = InteractionTraceStore(diagnostics: .shared, persistLegacy: false)
+    static let shared = InteractionTraceStore(
+        writer: TraceFileWriter(directory: DiagnosticStore.sharedDirectory),
+        diagnostics: .shared,
+        persistLegacy: false
+    )
 
     private let writer: TraceFileWriter
     private var records = [InteractionTraceRecord]()

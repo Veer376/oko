@@ -66,7 +66,7 @@ struct CodexRuntimeSettings: Sendable {
     var nativeToolCatalog: [JSONValue]?
     var enforceNativeToolPolicy = true
     var needsNativeToolCatalog: Bool { enforceNativeToolPolicy && arguments.first == "app-server" }
-    var diagnosticModel: String { openAIModel == Self.model ? Self.model : "openai-native" }
+    var diagnosticModel: String { HarnessTurnDiagnostics.diagnosticModel(openAIModel) }
     var launchArguments: [String] {
         var values = arguments + ["-c", "model_provider=\"openai\"", "-c", "model=" + tomlString(openAIModel),
                                   "-c", "model_reasoning_effort=" + tomlString(effort.rawValue)]

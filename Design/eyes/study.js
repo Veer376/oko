@@ -1,6 +1,6 @@
 // Study page for the eye rig. One scene map drives the board, the story and
 // the wall, so every view tells the same moment.
-import { SHAPE_NAMES, drawStill } from './engine.js';
+import { GEOMETRY_PRESETS, SHAPE_NAMES, drawStill } from './engine.js';
 import { createPreviewEyes, startPreview } from './preview.js';
 
 const work = (tool) => (e) => { e.setTool(tool); e.setState('working'); };
@@ -145,7 +145,7 @@ hero.addEventListener('pointerdown', () => main.eyes.poke());
 
 // --- the wall: every state at once -------------------------------------------
 const ns = 'http://www.w3.org/2000/svg';
-const eyeSvg = () => { const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'eyes'); svg.setAttribute('viewBox', '-78 -62 156 124'); svg.setAttribute('aria-hidden', 'true'); return svg; };
+const eyeSvg = () => { const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'eyes'); svg.setAttribute('viewBox', '-122 -76 244 152'); svg.setAttribute('aria-hidden', 'true'); return svg; };
 function specimen(label, k = 1) {
   const figure = document.createElement('figure');
   const shoulder = figure.appendChild(Object.assign(document.createElement('div'), { className: 'shoulder' }));
@@ -184,17 +184,30 @@ for (const button of document.querySelectorAll('[data-wall]')) button.addEventLi
 
 // --- the expression sheet ----------------------------------------------------
 const sheet = $('sheet');
-for (const name of SHAPE_NAMES) {
-  const figure = document.createElement('figure');
-  const row = figure.appendChild(Object.assign(document.createElement('div'), { className: 'shoulders' }));
-  for (const k of [3, 1]) {
-    const shoulder = row.appendChild(Object.assign(document.createElement('div'), { className: 'shoulder' }));
-    shoulder.style.setProperty('--k', k);
-    drawStill(shoulder.appendChild(eyeSvg()), name, 'micro');
+function renderSheet(geometry) {
+  sheet.innerHTML = '';
+  for (const name of SHAPE_NAMES) {
+    const figure = document.createElement('figure');
+    const row = figure.appendChild(Object.assign(document.createElement('div'), { className: 'shoulders' }));
+    for (const k of [3, 1]) {
+      const shoulder = row.appendChild(Object.assign(document.createElement('div'), { className: 'shoulder' }));
+      shoulder.style.setProperty('--k', k);
+      drawStill(shoulder.appendChild(eyeSvg()), name, 'micro', geometry);
+    }
+    figure.appendChild(Object.assign(document.createElement('figcaption'), { textContent: name }));
+    sheet.appendChild(figure);
   }
-  figure.appendChild(Object.assign(document.createElement('figcaption'), { textContent: name }));
-  sheet.appendChild(figure);
 }
+renderSheet(main.eyes.geo);
+
+// --- geometry preset toggle (Capsule default vs Classic 0.43) ----------------
+for (const button of document.querySelectorAll('[data-preset]')) button.addEventListener('click', () => {
+  const preset = GEOMETRY_PRESETS[button.dataset.preset];
+  if (!preset) return;
+  for (const rig of rigs) Object.assign(rig.eyes.geo, preset);
+  renderSheet(preset);
+  for (const other of document.querySelectorAll('[data-preset]')) other.setAttribute('aria-pressed', String(other === button));
+});
 
 // --- run ---------------------------------------------------------------------
 function applyMotion() { for (const rig of rigs) rig.eyes.setReducedMotion(reduce.matches); }

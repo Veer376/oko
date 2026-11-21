@@ -62,9 +62,9 @@ final class CopyToClipboardHandler: AgentBlockHandler {
             ledger.record(outcome, row: row, position: context.position, announce: announce ? context.submission : nil)
         }
         guard owner == context.submission.id else {
-            emit(.init(disposition: .otherTurn)); record(.notCopied, announce: false); return
+            emit(.init(disposition: .otherTurn), context: context.diagnosticContext); record(.notCopied, announce: false); return
         }
-        guard !tried else { emit(.init(disposition: .limited)); record(.notCopied, announce: false); return }
+        guard !tried else { emit(.init(disposition: .limited), context: context.diagnosticContext); record(.notCopied, announce: false); return }
         tried = true
         let options = Set(block.options.keys)
         let files = options == ["files"] || options == ["file"]
@@ -72,24 +72,24 @@ final class CopyToClipboardHandler: AgentBlockHandler {
             ? ClipboardContent.resolve(block.body, files: files, rules: rules) : .failure(.invalidFormat)
         switch resolution {
         case .failure(let refusal):
-            emit(.init(disposition: .refused, content: files ? .files : .text, refusal: refusal))
+            emit(.init(disposition: .refused, content: files ? .files : .text, refusal: refusal), context: context.diagnosticContext)
             record(.init(kind: .copyToClipboard, state: .failed, message: refusal.message), announce: true)
         case .success(let content):
             let written = switch content {
             case .text(let text): ClipboardCopy.write(text, to: pasteboard)
             case .files(let urls): ClipboardCopy.write(files: urls, to: pasteboard)
             }
-            emit(.init(disposition: .ran, content: .init(content), count: content.count, written: written))
+            emit(.init(disposition: .ran, content: .init(content), count: content.count, written: written), context: context.diagnosticContext)
             record(written ? .init(kind: .copyToClipboard, state: .done, message: content.message) : .couldNotCopy,
                    announce: true)
         }
     }
 
-    private func emit(_ copy: CopyToClipboardDiagnostic) {
+    private func emit(_ copy: CopyToClipboardDiagnostic, context: DiagnosticContext? = nil) {
         var details = DiagnosticDetails()
         details.copyToClipboard = copy
         details.outcome = copy.written == true ? .completed : .failed
-        diagnostics?.emit("copyToClipboard", subsystem: .control, details: details)
+        diagnostics?.emit("copyToClipboard", subsystem: .control, context: context, details: details)
     }
 }
 

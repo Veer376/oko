@@ -19,7 +19,7 @@ export function startPreview(eyes, favicon) {
   setInterval(() => {
     if (!favicon || document.hidden) return;
     const marks = eyes.frame('micro').eyes.map((eye) => (eye ? `<path d="${eyePath(eye)}" fill="#f4f3ee" opacity="${eye.alpha.toFixed(2)}"/>` : '')).join('');
-    favicon.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-85 -85 170 170"><rect x="-85" y="-85" width="170" height="170" rx="40"/>${marks}</svg>`);
+    favicon.href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-116 -116 232 232"><rect x="-116" y="-116" width="232" height="232" rx="52"/>${marks}</svg>`);
   }, 180);
   eyes.start();
 }

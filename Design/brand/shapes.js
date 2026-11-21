@@ -19,7 +19,7 @@ export const html = (tag, cls, parent, text) => {
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /// The agent: the eyes as they sit in the notch (Design/tokens.json).
-export const AGENT = { ratio: 0.43, gap: 0.92, tilt: 3 };
+export const AGENT = { ratio: 0.74, gap: 1.26, tilt: 0 };
 /// The name: the same eyes parted and widened into the letter o.
 export const NAME = { ratio: 0.74, gap: 1.9, tilt: 3 };
 /// How far the name's eyes may glance, as a share of the agent's: they stay clear of the k.

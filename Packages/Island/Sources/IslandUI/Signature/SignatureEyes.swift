@@ -64,8 +64,8 @@ public struct SignatureEyes: View {
     }
 
     private static let bleed: CGFloat = 8
-    /// Rig units a view frames at rest: the same boxes the website draws in.
-    private static let microBox = CGSize(width: 156, height: 124), displayBox = CGSize(width: 250, height: 184)
+    /// Rig units a view frames at rest: sized for the capsule pair (200 units wide) and classic pair alike.
+    private static let microBox = CGSize(width: 224, height: 140), displayBox = CGSize(width: 290, height: 200)
 
     static func optical(for size: CGSize) -> (optical: SignatureEyeOptical, scale: CGFloat) {
         let small = min(size.width / microBox.width, size.height / microBox.height)

@@ -9,10 +9,10 @@
   --faint: rgb(var(--ink-rgb) / 0.3);
   --hair: rgb(var(--ink-rgb) / 0.1);
   --wash: rgb(var(--ink-rgb) / 0.08);
-  --eye-ratio: 0.43;
-  --eye-gap: 0.92;
-  --eye-tilt: 3;
-  --eye-slant: 30;
+  --eye-ratio: 0.74;
+  --eye-gap: 1.26;
+  --eye-tilt: 0;
+  --eye-slant: 28;
   --notch-blur: 25px;
   --notch-depth: 0.55;
   --radius: 22px;
