@@ -33,8 +33,8 @@ public enum IslandDesignTokens {
     public static let signatureFaint: Double = 0.3
     public static let signatureHair: Double = 0.1
     public static let signatureWash: Double = 0.08
-    public static let eyeRatio: Double = 0.74
-    public static let eyeGap: Double = 1.26
+    public static let eyeRatio: Double = 0.62
+    public static let eyeGap: Double = 1.1
     public static let eyeTilt: Double = 0
     public static let eyeSlant: Double = 28
     public static let notchGlassDepth: Double = 0.55

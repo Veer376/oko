@@ -32,7 +32,7 @@ function still(geometry) {
 const rest = still(tokens.signature.eye), word = still({ ...tokens.signature.eye, ...tokens.signature.name });
 const ink = `#${tokens.signature.colors.ink}`;
 const svg = (box, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" fill="${ink}">${body}</svg>\n`;
-const EYES_BOX = [-78, -62, 156, 124];
+const EYES_BOX = [-112, -72, 224, 144];
 
 const outputs = {
   'icons.json': `${JSON.stringify({

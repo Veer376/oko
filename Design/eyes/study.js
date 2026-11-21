@@ -145,7 +145,7 @@ hero.addEventListener('pointerdown', () => main.eyes.poke());
 
 // --- the wall: every state at once -------------------------------------------
 const ns = 'http://www.w3.org/2000/svg';
-const eyeSvg = () => { const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'eyes'); svg.setAttribute('viewBox', '-122 -76 244 152'); svg.setAttribute('aria-hidden', 'true'); return svg; };
+const eyeSvg = () => { const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'eyes'); svg.setAttribute('viewBox', '-112 -72 224 144'); svg.setAttribute('aria-hidden', 'true'); return svg; };
 function specimen(label, k = 1) {
   const figure = document.createElement('figure');
   const shoulder = figure.appendChild(Object.assign(document.createElement('div'), { className: 'shoulder' }));

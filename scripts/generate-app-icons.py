@@ -35,7 +35,7 @@ def main() -> None:
         for size in sizes for scale in (1, 2)
     ])
     for px in sorted({size * scale for size in sizes for scale in (1, 2)}):
-        drawing, scale = ("micro", 3.9) if px <= 32 else ("display", 3.15)
+        drawing, scale = ("micro", 3.55) if px <= 32 else ("display", 3.15)
         svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 1024 1024">
         <defs>
           <linearGradient id="body" x2="0" y2="1"><stop stop-color="#1e1e1c"/><stop offset="1" stop-color="#030303"/></linearGradient>
@@ -50,7 +50,7 @@ def main() -> None:
     menu = CATALOG / "MenuBarEyes.imageset"
     write_manifest(menu, images=[{"idiom": "universal", "filename": "Eyes.pdf"}],
                    properties={"preserves-vector-representation": True, "template-rendering-intent": "template"})
-    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="18pt" height="14pt" viewBox="-80 -62 160 124">{paths("micro")}</svg>',
+    render(f'<svg xmlns="http://www.w3.org/2000/svg" width="20pt" height="13pt" viewBox="-112 -72 224 144">{paths("micro")}</svg>',
            menu / "Eyes.pdf", "pdf")
 
 

@@ -26,8 +26,8 @@
   const once = (w, key, fn) => { if (!w.done[key]) { w.done[key] = true; fn(); } };
 
   const CAPSULE_GEOMETRY = {
-    ratio: 0.74,
-    gap: 1.26,
+    ratio: 0.62,
+    gap: 1.1,
     tilt: 0,
     slant: 28,
   };

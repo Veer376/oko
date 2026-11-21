@@ -39,7 +39,7 @@ public enum SignatureEyeOptical: Sendable { case display, micro }
 public struct SignatureEyeGeometry: Equatable, Sendable {
     public var ratio, gap, tilt, slant: Double
     /// Named eye-shape presets. `capsule` is the default from Design/tokens.json.
-    public static let capsule = SignatureEyeGeometry(ratio: 0.74, gap: 1.26, tilt: 0, slant: 28)
+    public static let capsule = SignatureEyeGeometry(ratio: 0.62, gap: 1.1, tilt: 0, slant: 28)
     public static let classic = SignatureEyeGeometry(ratio: 0.43, gap: 0.92, tilt: 3, slant: 30)
     public init(ratio: Double = IslandDesignTokens.eyeRatio, gap: Double = IslandDesignTokens.eyeGap,
                 tilt: Double = IslandDesignTokens.eyeTilt, slant: Double = IslandDesignTokens.eyeSlant) {
@@ -191,7 +191,7 @@ private func clip(_ poly: [Pt], _ f: (Pt) -> Double) -> [Pt] {
 // rot > 0 leans the top outward, bend > 0 points a tall eye's corner at the
 // centre (or lifts a wide eye into an arch), dx > 0 moves outward.
 // `w == nil` / `rot == nil` follow `geometry.ratio` / `geometry.tilt` directly;
-// `wClassic` + `wCapsule` interpolate cleanly between classic (0.43) and capsule (0.74).
+// `wClassic` + `wCapsule` interpolate cleanly between classic (0.43) and capsule (0.62).
 private struct Pose {
     var h = 1.0, w: Double? = nil, wScale = 1.0, wClassic: Double? = nil, wCapsule: Double? = nil
     var rot: Double? = nil, rotScale = 1.0, bend = 0.0, kink = 0.0, lid = 0.0, slant = 0.0, dx = 0.0, dy = 0.0
@@ -213,17 +213,17 @@ private func resolveRot(_ p: Pose, _ geo: SignatureEyeGeometry) -> Double {
 /// different lid on the same pill.
 private enum Expression {
     static let neutral = Pose()
-    static let wide = Pose(h: 1.14, wClassic: 0.5, wCapsule: 0.82, rotScale: 0.33)
-    static let round = Pose(h: 0.82, wClassic: 0.76, wCapsule: 0.84, rot: 0)
-    static let dot = Pose(h: 0.36, wClassic: 0.34, wCapsule: 0.38, rot: 0)
-    static let slit = Pose(h: 0.29, wClassic: 0.58, wCapsule: 0.78, rot: 0)
-    static let closed = Pose(h: 0.1, wClassic: 0.54, wCapsule: 0.72, rot: 0)
-    static let happy = Pose(h: 0.22, wClassic: 0.68, wCapsule: 0.8, rot: 0, bend: 0.44)
-    static let wince = Pose(h: 0.76, wClassic: 0.2, wCapsule: 0.24, rot: 0, bend: 0.45, kink: 1)
+    static let wide = Pose(h: 1.14, wClassic: 0.5, wCapsule: 0.72, rotScale: 0.33)
+    static let round = Pose(h: 0.82, wClassic: 0.76, wCapsule: 0.8, rot: 0)
+    static let dot = Pose(h: 0.36, wClassic: 0.34, wCapsule: 0.36, rot: 0)
+    static let slit = Pose(h: 0.29, wClassic: 0.58, wCapsule: 0.7, rot: 0)
+    static let closed = Pose(h: 0.1, wClassic: 0.54, wCapsule: 0.64, rot: 0)
+    static let happy = Pose(h: 0.22, wClassic: 0.68, wCapsule: 0.74, rot: 0, bend: 0.44)
+    static let wince = Pose(h: 0.76, wClassic: 0.2, wCapsule: 0.23, rot: 0, bend: 0.45, kink: 1)
     static let sad = Pose(h: 0.84, wScale: 0.96, rot: -13, lid: 0.21, slant: -0.6, dy: 0.1)
     static let fierce = Pose(h: 0.95, wScale: 0.98, rot: 8, lid: 0.3, slant: 1)
-    static let pause = Pose(h: 0.94, wClassic: 0.36, wCapsule: 0.42, rot: 0)
-    static let startled = Pose(h: 1.21, wClassic: 0.52, wCapsule: 0.84, rot: 0)
+    static let pause = Pose(h: 0.94, wClassic: 0.36, wCapsule: 0.4, rot: 0)
+    static let startled = Pose(h: 1.21, wClassic: 0.52, wCapsule: 0.72, rot: 0)
 }
 private func pair(_ pose: Pose) -> [Pose?] { [pose, pose] }
 
@@ -462,7 +462,7 @@ public final class SignatureEyesEngine {
     private func tick(_ name: SignatureEyeGesture, _ w: Beat, _ s: Double) {
         switch name {
         case .think:
-            let near = Pose(h: 1.04, wClassic: 0.45, wCapsule: 0.76, rot: 2), far = Pose(h: 0.79, wClassic: 0.38, wCapsule: 0.62, rot: 2)
+            let near = Pose(h: 1.04, wClassic: 0.45, wCapsule: 0.66, rot: 2), far = Pose(h: 0.79, wClassic: 0.38, wCapsule: 0.54, rot: 2)
             override = w.dir > 0 ? [far, near] : [near, far]
             look(w.dir * 0.62, -0.78, false)
             add.roll += w.dir * 8 + 2 * sin((t / 1000) * (tau / 3.1))
@@ -484,7 +484,7 @@ public final class SignatureEyesEngine {
             }
 
         case .search:
-            let lens = Pose(h: 0.9, w: 0.9, rot: 0), shut = Pose(h: 0.11, wClassic: 0.5, wCapsule: 0.66, rot: 0, dy: 0.04)
+            let lens = Pose(h: 0.9, w: 0.9, rot: 0), shut = Pose(h: 0.11, wClassic: 0.5, wCapsule: 0.6, rot: 0, dy: 0.04)
             override = w.side > 0 ? [shut, lens] : [lens, shut]
             let u = (t - w.from) / 1500
             look(w.side * lerp(-0.95, 0.95, easeInOut(clamp(u, 0, 1))), 0.1, false)
@@ -494,7 +494,7 @@ public final class SignatureEyesEngine {
 
         case .type:
             let c = (t - w.from) / 1000, typing = c < 1.05
-            override = [Pose(h: 0.64, wClassic: 0.19, wCapsule: 0.22, rot: 0, bend: 0.72, kink: 1), Pose(h: 0.18, wClassic: 0.5, wCapsule: 0.64, rot: 0, dy: 0.29)]
+            override = [Pose(h: 0.64, wClassic: 0.19, wCapsule: 0.21, rot: 0, bend: 0.72, kink: 1), Pose(h: 0.18, wClassic: 0.5, wCapsule: 0.58, rot: 0, dy: 0.29)]
             look(0, 0, false)
             if typing { raw.eye[1].dx += 0.05 * (c / 0.15).rounded(.down) }
             else if (c - 1.05).truncatingRemainder(dividingBy: 0.5) > 0.28 { add.eye[1].alpha -= 1 }
@@ -528,7 +528,7 @@ public final class SignatureEyesEngine {
 
         case .write:
             let u = (t - w.from) / 1700
-            override = pair(Pose(h: 0.79, wClassic: 0.42, wCapsule: 0.6, rot: 0))
+            override = pair(Pose(h: 0.79, wClassic: 0.42, wCapsule: 0.54, rot: 0))
             add.roll += 13
             look(lerp(-0.8, 0.8, clamp(u, 0, 1)), 0.4, false)
             let inked = span(u, 0, 1, 0.08)
@@ -573,9 +573,9 @@ public final class SignatureEyesEngine {
         switch name {
         case .wake:
             if s < 0.5 { add.py += 0.1 }
-            if s > 0.14 { w.once("try") { override = pair(Pose(h: 0.32, wClassic: 0.52, wCapsule: 0.72, rot: 0)) } }
+            if s > 0.14 { w.once("try") { override = pair(Pose(h: 0.32, wClassic: 0.52, wCapsule: 0.64, rot: 0)) } }
             if s > 0.32 { w.once("fall") { override = pair(Expression.closed) } }
-            if s > 0.52 { w.once("open") { override = pair(Pose(h: 1.22, wClassic: 0.54, wCapsule: 0.84, rot: 0)); hop(1.6); pop(0.9) } }
+            if s > 0.52 { w.once("open") { override = pair(Pose(h: 1.22, wClassic: 0.54, wCapsule: 0.72, rot: 0)); hop(1.6); pop(0.9) } }
             if s > 0.98 { w.once("b1") { blink(hold: 12) } }
             if s > 1.2 { w.once("b2") { blink(hold: 12) } }
             if s > 1.3 { w.once("ease") { override = [nil, nil]; look(-0.85, 0, false) } }
@@ -601,7 +601,7 @@ public final class SignatureEyesEngine {
             return s >= 0.85
 
         case .denied:
-            override = s < 0.7 ? pair(Pose(h: 0.62, wClassic: 0.46, wCapsule: 0.7, rot: 0, dy: 0.08)) : [nil, nil]
+            override = s < 0.7 ? pair(Pose(h: 0.62, wClassic: 0.46, wCapsule: 0.62, rot: 0, dy: 0.08)) : [nil, nil]
             raw.px += 0.24 * sin(tau * 3.6 * s) * exp(-s / 0.3)
             return s >= 0.95
 
@@ -658,10 +658,10 @@ public final class SignatureEyesEngine {
         switch name {
         case .idle, .working, .question, .drowsy: pair(Expression.neutral)
         case .sleep: pair(Expression.closed)
-        case .perk: pair(Pose(h: 0.46, wClassic: 0.44, wCapsule: 0.48, rot: 0))
+        case .perk: pair(Pose(h: 0.46, wClassic: 0.44, wCapsule: 0.46, rot: 0))
         case .listening: pair(Expression.round)
         case .transcribing, .loading: pair(Expression.dot)
-        case .speaking: pair(Pose(h: 0.93, wClassic: 0.45, wCapsule: 0.72, rotScale: 0.67))
+        case .speaking: pair(Pose(h: 0.93, wClassic: 0.45, wCapsule: 0.62, rotScale: 0.67))
         case .access: pair(Expression.wide)
         case .stopping: pair(Expression.pause)
         case .failing: [Pose(h: 0.84, wScale: 0.96, rot: -13, lid: 0.21, slant: -0.6, dy: 0.15), Expression.sad]
@@ -811,7 +811,7 @@ public final class SignatureEyesEngine {
             if down { add.h -= 0.16; add.py += 0.06 }
 
         case .question:
-            let big = Pose(h: 1.13, wClassic: 0.47, wCapsule: 0.8, rot: 0), small = Pose(h: 0.79, wClassic: 0.41, wCapsule: 0.64, rot: 0)
+            let big = Pose(h: 1.13, wClassic: 0.47, wCapsule: 0.7, rot: 0), small = Pose(h: 0.79, wClassic: 0.41, wCapsule: 0.56, rot: 0)
             if !alerting { override = side > 0 ? [small, big] : [big, small] }
             add.roll -= side * 15 + 1.5 * sin((t / 1000) * (tau / 5.2))
             if t >= flip { side = -side; flip = t + range(3200, 4600); blink(hold: 25); hop(0.5) }
