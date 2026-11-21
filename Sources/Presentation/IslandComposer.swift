@@ -42,7 +42,7 @@ struct IslandComposer: View {
                     ZStack(alignment: .leading) {
                         if presentation.composerText(for: composer).isEmpty {
                             Text("Ask, or type / for commands")
-                                .font(SignatureTypography.font(size: 13))
+                                .font(SignatureTypography.font(size: SidePanelTokens.composerSize))
                                 .foregroundStyle(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.3))
                                 .allowsHitTesting(false)
                         }
@@ -80,7 +80,7 @@ struct IslandComposer: View {
                 .padding(.leading, 8).padding(.trailing, 7).padding(.vertical, 6)
             }
             .background(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 13))
+                        in: RoundedRectangle(cornerRadius: 14))
             .animation(reduced ? nil : SignatureMotion.spring(0.42), value: primary)
         }
         .onAppear { synchronizeMenu() }

@@ -29,7 +29,21 @@ struct IslandDetailContent: Equatable {
         }
         promptID = snapshot.isVoiceDraft ? nil : snapshot.requestPrompt?.id
         receipt = snapshot.isVoiceDraft || promptID != nil ? nil : snapshot.requestReceipt
-        work = !snapshot.isVoiceDraft && promptID == nil && snapshot.phase.isActive ? snapshot.work.last : nil
+        let thinkingPhase = snapshot.phase == .connecting || snapshot.phase == .working
+        if !snapshot.isVoiceDraft && promptID == nil && thinkingPhase {
+            let currentRows = messages
+            let hasTrailingActivity = currentRows.last?.kind == .activity
+            if let idx = currentRows.lastIndex(where: { $0.kind == .user }) {
+                let hasAssistantAfterLastUser = currentRows[(idx + 1)...].contains(where: { $0.kind == .assistant && !$0.text.isEmpty })
+                if !hasTrailingActivity && !hasAssistantAfterLastUser {
+                    let activityID = "activity:" + currentRows[idx].id
+                    let block = IslandActivityBlock(id: activityID, status: .working, items: snapshot.work)
+                    messages.append(.init(id: activityID, kind: .activity, text: "", activity: block))
+                }
+            }
+        }
+        let hasActivityRow = messages.contains(where: { $0.kind == .activity })
+        work = !hasActivityRow && !snapshot.isVoiceDraft && promptID == nil && snapshot.phase.isActive ? snapshot.work.last : nil
         greeting = messages.isEmpty && promptID == nil && !snapshot.phase.isActive ? snapshot.greeting : nil
         status = snapshot.phase == .stopping ? "Stopping…" : snapshot.inputStatus
         let cause = snapshot.phase == .failed ? snapshot.detail : snapshot.speechFailure
@@ -104,16 +118,16 @@ struct IslandDetailCard: View {
                         Group {
                             if let commands = controller.commandContent { commands(controller, controller.readerViewportHeight) }
                             else { IslandCommandList(controller: controller, height: controller.readerViewportHeight) }
-                        }.frame(width: IslandLayout.width - 16)
+                        }.frame(width: IslandLayout.width - 12)
                             .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 6)))
                     }
-                    }.frame(width: IslandLayout.width - 16, height: controller.readerViewportHeight)
+                    }.frame(width: IslandLayout.width - 12, height: controller.readerViewportHeight)
                         .clipped()
                         .animation(reduceMotion ? nil : SignatureMotion.arrive(0.28), value: commanding)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 12)
             controller.composerContent(controller)
-                .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 10)
+                .padding(.horizontal, 6).padding(.top, 6).padding(.bottom, 6)
         }
         .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
         .font(SignatureTypography.font(size: 13))
@@ -163,8 +177,13 @@ struct IslandDetailCard: View {
                     case .failure:
                         SignatureIssueRow { Text(message.text).textSelection(.enabled) }
                             .padding(.horizontal, 4)
+                    case .activity:
+                        if let block = message.activity {
+                            IslandActivityRow(block: block, isLive: controller.state.presentation == .details)
+                                .padding(.horizontal, 4)
+                        }
                     }
-                }.padding(.top, index == 0 ? 0 : message.kind == .user ? 26 : 14)
+                }.padding(.top, rowTopSpacing(at: index))
                     .id(message.id).accessibilityIdentifier("island.message." + message.id)
                     .modifier(IslandMessageEntrance())
             }
@@ -198,6 +217,135 @@ struct IslandDetailCard: View {
         }.frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10).padding(.bottom, 24)
             .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
+    }
+
+    private func rowTopSpacing(at index: Int) -> CGFloat {
+        guard index > 0 else { return 0 }
+        let message = content.messages[index]
+        let previous = content.messages[index - 1]
+        if message.kind == .user { return 24 }
+        if message.kind == .activity { return 12 }
+        if message.kind == .assistant && previous.kind == .activity { return 8 }
+        return 14
+    }
+}
+
+/// One turn's collapsible agent activity block inside the notch.
+/// Shows the live thinking icon while working, appends single-line tool rows
+/// one after another, and collapses smoothly into a clickable "Worked" row
+/// the moment streaming begins or the turn finishes.
+struct IslandActivityRow: View {
+    let block: IslandActivityBlock
+    let isLive: Bool
+    @State private var expanded: Bool
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+
+    init(block: IslandActivityBlock, isLive: Bool) {
+        self.block = block
+        self.isLive = isLive
+        _expanded = State(initialValue: block.status == .working)
+    }
+
+    private var isWorking: Bool { block.status == .working }
+    private var canToggle: Bool { !block.items.isEmpty }
+    private var labelText: String {
+        switch block.status {
+        case .working: "Thinking"
+        case .completed: "Worked"
+        case .interrupted: "Stopped"
+        case .failed: "Failed"
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                guard canToggle else { return }
+                withAnimation(reduced ? nil : SignatureMotion.arrive(0.28)) {
+                    expanded.toggle()
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    if isWorking {
+                        SignatureIcon(.thinking, live: isLive)
+                            .frame(width: 15, height: 15)
+                            .transition(.opacity)
+                    }
+                    Text(labelText)
+                        .font(SignatureTypography.font(size: 12.5))
+                        .foregroundStyle(IslandNotchStyle.secondary)
+                        .contentTransition(.opacity)
+                    if !isWorking && canToggle && (hovered || expanded) {
+                        SignatureIcon(.chevron)
+                            .scaleEffect(0.78)
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(IslandNotchStyle.secondary.opacity(0.8))
+                            .transition(.opacity)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canToggle)
+            .onHover { inside in
+                withAnimation(reduced ? nil : SignatureMotion.arrive(0.16)) {
+                    hovered = inside
+                }
+            }
+            .accessibilityIdentifier("island.activity.header")
+            .accessibilityLabel(labelText)
+            .accessibilityValue(canToggle ? (expanded ? "Expanded" : "Collapsed") : "")
+
+            if expanded && !block.items.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(block.items) { item in
+                        HStack(spacing: 7) {
+                            SignatureIcon(.init(toolSymbol: item.symbol), live: isLive && isWorking && item.status == "inProgress")
+                                .frame(width: 14, height: 14)
+                            Text(item.title)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                        .font(SignatureTypography.font(size: 12))
+                        .foregroundStyle(IslandNotchStyle.secondary.opacity(isWorking && item.status == "inProgress" ? 0.95 : 0.72))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .modifier(IslandToolRowEntrance())
+                        .accessibilityIdentifier("island.activity.item." + item.id)
+                    }
+                }
+                .padding(.leading, 10)
+                .padding(.top, 6)
+                .overlay(alignment: .leading) {
+                    Rectangle()
+                        .fill(IslandNotchStyle.text.opacity(0.12))
+                        .frame(width: 1)
+                        .padding(.top, 6)
+                }
+                .transition(reduced ? .identity : .opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .clipped()
+        .animation(reduced ? nil : SignatureMotion.arrive(0.32), value: isWorking)
+        .animation(reduced ? nil : SignatureMotion.arrive(0.28), value: expanded)
+        .onChange(of: block.status) { _, next in
+            withAnimation(reduced ? nil : SignatureMotion.arrive(0.32)) {
+                expanded = next == .working
+            }
+        }
+        .accessibilityIdentifier("island.activity." + block.id)
+    }
+}
+
+private struct IslandToolRowEntrance: ViewModifier {
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    func body(content: Content) -> some View {
+        content.opacity(appeared || reduced ? 1 : 0)
+            .onAppear { withAnimation(reduced ? nil : SignatureMotion.arrive(0.22)) { appeared = true } }
     }
 }
 
@@ -260,15 +408,15 @@ private struct IslandMessageEntrance: ViewModifier {
     @State private var appeared = false
     @Environment(\.accessibilityReduceMotion) private var reduced
     func body(content: Content) -> some View {
-        content.opacity(appeared || reduced ? 1 : 0).offset(y: appeared || reduced ? 0 : 6)
-            .onAppear { withAnimation(reduced ? nil : SignatureMotion.arrive(0.4)) { appeared = true } }
+        content.opacity(appeared || reduced ? 1 : 0).offset(y: appeared || reduced ? 0 : 4)
+            .onAppear { withAnimation(reduced ? nil : SignatureMotion.arrive(0.32)) { appeared = true } }
     }
 }
 
 /// The conversation renders submitted text. The composer owns dictation.
 struct IslandRequestText: View {
     let text: String
-    var availableWidth: CGFloat = 376
+    var availableWidth: CGFloat = IslandLayout.readerWidth
     var body: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)

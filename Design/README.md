@@ -9,7 +9,7 @@ Start with the [signature contract](SIGNATURE.md). This directory owns the inter
 | [brand/](brand/README.md) | Eyes and wordmark, hello animation, app-icon studies, and static web marks. |
 | [eyes/](eyes/README.md) | Independent eye study: states, tool gestures, acts, expressions, the signal light, product-size specimens, engine, and parity fixtures. |
 | [icons/](icons/README.md) | Independent icon study: artwork, hover feedback, live motion, action swaps, Copy result states, and attachment icons. |
-| [cursor/](cursor/index.html) | Independent pointer study: tailless cursor silhouettes, attached label pill, arc flight, arrival tap-beat, and edge-clamping. |
+| [cursor/](cursor/index.html) | Native cursor finishes, palettes and pointing gestures with a fixed 3.5 pt corner radius, white hairline and smoked label. The [earlier geometry study](cursor/geometry.html) preserves the original dart and eye orb. |
 | [observability/](observability/README.md) | Agent observability dashboard: overview, turns and the turn timeline over made-up turns. |
 | [kit/](kit/README.md) | Portable exports and replay fixtures for other platforms. |
 

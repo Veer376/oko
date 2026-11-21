@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>Cursor studio · Oko Design</title>
   <link rel="icon" href="../brand/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;display=swap">
   <link rel="stylesheet" href="../signature.css">
   <link rel="stylesheet" href="../study.css">
   <link rel="stylesheet" href="studio.css">
@@ -19,13 +20,13 @@
     <header class="studio-heading"><h1>Cursor studio</h1><p>Choose a finish, then point anywhere in the scene.</p></header>
 
     <div class="finishes" role="group" aria-label="Cursor finish">
-      <button type="button" data-finish="edge" aria-pressed="false">
-        <canvas aria-hidden="true"></canvas><span><strong>Edge</strong><small>Color along the heel</small></span>
+      <button type="button" data-finish="plain" aria-pressed="false">
+        <canvas aria-hidden="true"></canvas><span><strong>Plain</strong><small>Solid graphite</small></span>
       </button>
-      <button type="button" data-finish="sweep" aria-pressed="true">
+      <button type="button" data-finish="sweep" aria-pressed="false">
         <canvas aria-hidden="true"></canvas><span><strong>Sweep</strong><small>Light travels toward the tip</small></span>
       </button>
-      <button type="button" data-finish="full" aria-pressed="false">
+      <button type="button" data-finish="full" aria-pressed="true">
         <canvas aria-hidden="true"></canvas><span><strong>Full color</strong><small>Gradient across the face</small></span>
       </button>
     </div>
@@ -41,6 +42,11 @@
           </div>
         </div>
         <div class="scene" data-backdrop="coast">
+          <article class="paper-scene" aria-hidden="true">
+            <small>Field notes</small><h2>Along the headland</h2>
+            <p>The path follows the ridge before turning toward the water. From the first bend, the whole cove comes into view.</p>
+            <h3>The lower trail</h3><p>At low tide, a narrow shelf of rock appears below the grass. The easiest way down starts where the trail meets the fence.</p>
+          </article>
           <button type="button" class="point-surface" aria-label="Point here. Click to place the cursor, use arrow keys to move, or press Space to replay."></button>
           <div class="pointer-anchor" aria-hidden="true"><div class="pointer-direction"><div class="pointer-pose"><canvas></canvas></div></div></div>
           <span class="glass-label" data-glass="smoke">Look here</span>
@@ -57,20 +63,15 @@
         <div class="design-notes" aria-live="polite"><h2>Design notes</h2><p data-note="finish"></p><p data-note="gesture"></p></div>
       </section>
 
-      <form class="inspector" aria-label="Cursor parameters" onsubmit="return false">
+      <form class="inspector" aria-label="Cursor parameters">
         <fieldset><legend>Cursor</legend>
           <label class="field"><span>Gradient</span><span class="palette-field"><i aria-hidden="true"></i><select name="palette"></select></span></label>
-          <label class="range-field"><span>Rear radius <output for="rear-radius"></output></span><input id="rear-radius" type="range" name="radius" min="0.5" max="3.5" step="0.1" value="2.7"></label>
-          <label class="range-field"><span>Surface depth <output for="surface-depth"></output></span><input id="surface-depth" type="range" name="depth" min="0" max="100" step="5" value="40"></label>
-          <label class="range-field"><span>Edge glow <output for="edge-glow"></output></span><input id="edge-glow" type="range" name="glow" min="0" max="100" step="5" value="20"></label>
-          <label class="field"><span>Border</span><select name="border"><option value="hairline">Hairline</option><option value="dual">Double contrast</option><option value="off">Off</option></select></label>
         </fieldset>
         <fieldset><legend>Pointing</legend>
-          <label class="field"><span>Gesture</span><select name="gesture"><option value="double">Double nudge</option><option value="glide">Glide in</option><option value="pivot">Planted tip</option></select></label>
+          <label class="field"><span>Gesture</span><select name="gesture"><option value="double">Double nudge</option><option value="glide" selected>Glide in</option><option value="pivot">Planted tip</option></select></label>
           <label class="check-field"><input type="checkbox" name="reduced"> Reduce motion</label>
         </fieldset>
         <fieldset><legend>Label</legend>
-          <label class="field"><span>Glass</span><select name="glass"><option value="smoke">Smoked</option><option value="frost">Frosted</option><option value="solid">Solid obsidian</option></select></label>
           <label class="field"><span>Text</span><input type="text" name="label" value="Look here" placeholder="No label" autocomplete="off" maxlength="120"></label>
         </fieldset>
       </form>

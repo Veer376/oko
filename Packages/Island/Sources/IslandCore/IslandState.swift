@@ -21,8 +21,23 @@ public struct IslandWorkActivity: Equatable, Sendable, Identifiable {
     public let title: String
     public let command: String
     public let symbol: String
-    public init(id: String, title: String, command: String = "", symbol: String = "gearshape") {
-        self.id = id; self.title = title; self.command = command; self.symbol = symbol
+    public let status: String
+    public init(id: String, title: String, command: String = "", symbol: String = "gearshape", status: String = "inProgress") {
+        self.id = id; self.title = title; self.command = command; self.symbol = symbol; self.status = status
+    }
+}
+
+/// One turn's grouped tool activity in the notch timeline: live while working,
+/// collapsed and inspectable once streaming starts or the turn ends.
+public struct IslandActivityBlock: Equatable, Sendable, Identifiable {
+    public enum Status: String, Equatable, Sendable {
+        case working, completed, failed, interrupted
+    }
+    public let id: String
+    public let status: Status
+    public let items: [IslandWorkActivity]
+    public init(id: String, status: Status, items: [IslandWorkActivity] = []) {
+        self.id = id; self.status = status; self.items = items
     }
 }
 
@@ -66,7 +81,7 @@ public struct IslandDraft: Equatable, Sendable {
 
 /// Read-only conversation rows. IDs come from the host's submitted timeline.
 public struct IslandMessage: Equatable, Sendable, Identifiable {
-    public enum Kind: Equatable, Sendable { case user, assistant, notice, failure }
+    public enum Kind: Equatable, Sendable { case user, assistant, notice, failure, activity }
     public let id: String
     public let kind: Kind
     public let text: String
@@ -74,10 +89,11 @@ public struct IslandMessage: Equatable, Sendable, Identifiable {
     public var canSpeak: Bool
     public var status: IslandMessageStatus?
     public var draft: IslandDraft?
+    public var activity: IslandActivityBlock?
     public init(id: String, kind: Kind, text: String, detail: String? = nil, canSpeak: Bool = false,
-                status: IslandMessageStatus? = nil, draft: IslandDraft? = nil) {
+                status: IslandMessageStatus? = nil, draft: IslandDraft? = nil, activity: IslandActivityBlock? = nil) {
         self.id = id; self.kind = kind; self.text = text; self.detail = detail; self.canSpeak = canSpeak
-        self.status = status; self.draft = draft
+        self.status = status; self.draft = draft; self.activity = activity
     }
 }
 

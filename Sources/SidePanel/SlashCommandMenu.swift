@@ -129,6 +129,7 @@ struct IslandSlashMenu: View {
     @ObservedObject var presentation: SidePanelPresentation
     let actions: SidePanelActions
     let height: CGFloat
+    @State private var hoverGate = IslandPointerHoverGate()
     private var matches: [SlashCommand] { menu.matches(composer: composer, presentation: presentation) }
     var body: some View {
         let rows = matches
@@ -154,13 +155,24 @@ struct IslandSlashMenu: View {
                         }.buttonStyle(SignatureButtonStyle(selected: command.id == selected))
                             .disabled(!command.isEnabled(in: presentation))
                             .help(command.detail).accessibilityLabel(command.notchTitle + " " + command.notchDetail)
-                            .onHover { if $0 { menu.index = index } }.id(command.id)
+                            .onContinuousHover { phase in
+                                if case .active = phase, hoverGate.shouldSelect(at: NSEvent.mouseLocation) {
+                                    menu.index = index
+                                }
+                            }
+                            .id(command.id)
                     }
                 }.padding(.horizontal, 4).padding(.vertical, 8)
                     .frame(minHeight: height, alignment: .bottom)
             }.scrollIndicators(.hidden)
                 .onChange(of: selected) { _, id in if let id { proxy.scrollTo(id) } }
         }.frame(height: height).clipped().accessibilityIdentifier("island.commands")
-            .onAppear { actions.onPrepareCommands() }
+            .onAppear {
+                hoverGate.arm(at: NSEvent.mouseLocation)
+                actions.onPrepareCommands()
+            }
+            .onChange(of: rows.map(\.id)) { _, _ in
+                hoverGate.arm(at: NSEvent.mouseLocation)
+            }
     }
 }

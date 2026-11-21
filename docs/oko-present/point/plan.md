@@ -1,5 +1,7 @@
 # Oko Present — Point on Screen (`point_on_screen`) Implementation Plan
 
+The native implementation supersedes the original orb and motion proposal below. Settings → General → Pointing cursor exposes Finish (Plain, Sweep, Full color), Gradient (Daybreak, Glacier, Citrus Tide, Orchid), and Gesture (Double nudge, Glide in, Planted tip). Defaults are Full color, Glacier and Glide in. Every finish shares the 22 pt flat arrow, 3.5 pt corner radius, white hairline and optional smoked text label.
+
 ## 1. Objective & Architectural Boundary
 
 Enable Oko to visually point anywhere on the user's active display with Oko's tailless cursor, separate circular animated eye orb, and attached label pill (`Design/cursor/`), **completely decoupled from CUA** (`ComputerUse` / `cua-driver`).

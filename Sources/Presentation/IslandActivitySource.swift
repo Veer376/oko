@@ -177,6 +177,9 @@ private extension HostActionKind {
         case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down")
         case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
         case .pointOnScreen: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
+        case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
+        case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
+        case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
         }
     }
 }

@@ -40,6 +40,7 @@ public enum IslandCommand: String, CaseIterable, Identifiable {
 struct IslandCommandList: View {
     @ObservedObject var controller: IslandController
     let height: CGFloat
+    @State private var hoverGate = IslandPointerHoverGate()
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -66,7 +67,11 @@ struct IslandCommandList: View {
                         .disabled(command.action(for: controller.state.snapshot) == nil)
                         .help(command.title).accessibilityLabel(command.title)
                         .accessibilityAddTraits(index == controller.commandIndex ? .isSelected : [])
-                        .onHover { if $0 { controller.selectCommand(index) } }
+                        .onContinuousHover { phase in
+                            if case .active = phase, hoverGate.shouldSelect(at: NSEvent.mouseLocation) {
+                                controller.selectCommand(index)
+                            }
+                        }
                         .id(command)
                     }
                 }.frame(minHeight: max(0, height - 10), alignment: .bottom)
@@ -77,16 +82,43 @@ struct IslandCommandList: View {
                 if let command { proxy.scrollTo(command) }
             }
         }.frame(height: height).clipped().accessibilityIdentifier("island.commands")
+            .onAppear { hoverGate.arm(at: NSEvent.mouseLocation) }
+            .onChange(of: controller.commands) { _, _ in hoverGate.arm(at: NSEvent.mouseLocation) }
+    }
+}
+
+/// Prevents a stationary pointer already resting over the menu from overriding
+/// the default first-match selection until the user actually moves the mouse.
+public struct IslandPointerHoverGate: Equatable, Sendable {
+    private var anchor: CGPoint?
+    private var unlocked = false
+    private let threshold: CGFloat
+    public init(threshold: CGFloat = 2) { self.threshold = threshold }
+    public mutating func arm(at location: CGPoint) {
+        anchor = location
+        unlocked = false
+    }
+    public mutating func shouldSelect(at location: CGPoint) -> Bool {
+        if unlocked { return true }
+        guard let anchor else {
+            self.anchor = location
+            return false
+        }
+        if hypot(location.x - anchor.x, location.y - anchor.y) >= threshold {
+            unlocked = true
+            return true
+        }
+        return false
     }
 }
 
 /// Shared native surface budget, including the editor at its largest size.
 public enum IslandLayout {
-    public static let width: CGFloat = 448
-    public static let readerWidth: CGFloat = width - 32
+    public static let width: CGFloat = 520
+    public static let readerWidth: CGFloat = width - 24
     public static let minimumReaderHeight: CGFloat = 144
     public static let maximumReaderHeight: CGFloat = 360
-    public static let composerMinimumHeight: CGFloat = 28
+    public static let composerMinimumHeight: CGFloat = 30
     public static let composerMaximumHeight: CGFloat = 132
     public static let backingHeightFraction: CGFloat = 0.72
 }

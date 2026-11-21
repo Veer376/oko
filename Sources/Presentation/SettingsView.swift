@@ -18,6 +18,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 /// remain bindings to their existing owners; presenting Settings starts no work.
 struct SettingsView: View {
     @ObservedObject var coordinator: AppCoordinator
+    @AppStorage(PointerFinish.key) private var pointerFinish = PointerFinish.initial
+    @AppStorage(PointerPalette.key) private var pointerPalette = PointerPalette.initial
+    @AppStorage(PointerGesture.key) private var pointerGesture = PointerGesture.initial
     @State private var section = Section.general
     @State private var permissions: SettingsPermissionState
     private let permissionSnapshot: SettingsPermissionState?
@@ -142,6 +145,25 @@ struct SettingsView: View {
                     Toggle("Gradient audio bars", isOn: $coordinator.gradientAudioBars)
                         .labelsHidden().toggleStyle(.switch).controlSize(.small)
                         .help("Use color for the Listening and Speaking bars.")
+                }
+            }
+            settingsGroup("Pointing cursor") {
+                row("Finish") {
+                    choiceMenu("Cursor finish", title: pointerFinish.rawValue, selection: $pointerFinish) {
+                        ForEach(PointerFinish.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                }
+                if pointerFinish != .plain {
+                    row("Gradient") {
+                        choiceMenu("Cursor gradient", title: pointerPalette.rawValue, selection: $pointerPalette) {
+                            ForEach(PointerPalette.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                    }
+                }
+                row("Gesture") {
+                    choiceMenu("Pointing gesture", title: pointerGesture.rawValue, selection: $pointerGesture) {
+                        ForEach(PointerGesture.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
                 }
             }
             reasoning

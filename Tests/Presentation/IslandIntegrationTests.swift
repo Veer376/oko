@@ -54,10 +54,47 @@ final class IslandIntegrationTests: XCTestCase {
             .init(id: "a2", itemID: "a2", kind: .assistant, text: "Partial answer", status: "inProgress"),
             .init(id: "notice", itemID: "notice", kind: .notice, text: "Connection interrupted", status: "failed")]
         let messages = IslandConversationProjection.conversation(rows)
-        XCTAssertEqual(messages.map(\.id), ["u1", "a1", invocation.uuidString, "a2", "notice"])
+        let activityID = "activity:\(invocation.uuidString)"
+        XCTAssertEqual(messages.map(\.id), ["u1", "a1", invocation.uuidString, activityID, "a2", "notice"])
         XCTAssertEqual(messages[1].text, "First answer")
         XCTAssertTrue(messages[1].canSpeak)
-        XCTAssertFalse(messages[3].canSpeak)
+        XCTAssertEqual(messages[3].kind, .activity)
+        XCTAssertEqual(messages[3].activity?.status, .completed)
+        XCTAssertFalse(messages[4].canSpeak)
+    }
+
+    func testNotchActivityGroupsToolsSequentiallyAndCollapsesWhenAnswerStreams() {
+        let turn = AgentTurnInfo(id: "t1", status: "inProgress")
+        let user = AgentTimelineItem(id: "u1", turnID: "t1", itemID: "u1", kind: .user, text: "Run checks")
+        // 1. Turn in progress with no tools yet -> live Thinking block
+        let thinking = IslandConversationProjection.conversation([user], turns: [turn])
+        XCTAssertEqual(thinking.map(\.id), ["u1", "activity:u1"])
+        XCTAssertEqual(thinking[1].activity?.status, .working)
+        XCTAssertEqual(thinking[1].activity?.items, [])
+
+        // 2. First tool finishes while turn is still working -> stays in block without flickering away
+        let cmd1 = AgentTimelineItem(id: "tool1", turnID: "t1", itemID: "tool1", kind: .tool,
+            title: "raw command", text: "huge stdout output", status: "completed",
+            tool: .init(family: "commandExecution", presentation: .init(kind: .command, title: "List project files")))
+        let cmd2 = AgentTimelineItem(id: "tool2", turnID: "t1", itemID: "tool2", kind: .tool,
+            title: "raw command 2", text: "", status: "inProgress",
+            tool: .init(family: "commandExecution", presentation: .init(kind: .command, title: "Run unit tests")))
+        let midTurn = IslandConversationProjection.conversation([user, cmd1, cmd2], turns: [turn])
+        XCTAssertEqual(midTurn.map(\.id), ["u1", "activity:u1"])
+        XCTAssertEqual(midTurn[1].activity?.status, .working)
+        XCTAssertEqual(midTurn[1].activity?.items.map(\.title), ["List project files", "Run unit tests"])
+        XCTAssertEqual(midTurn[1].activity?.items.map(\.status), ["completed", "inProgress"])
+
+        // 3. Streaming answer begins -> same activity ID immediately transitions to .completed so it collapses smoothly
+        let streamingAnswer = AgentTimelineItem(id: "a1", turnID: "t1", itemID: "a1", kind: .assistant, text: "All tests pass", status: "inProgress")
+        let streaming = IslandConversationProjection.conversation([user, cmd1, cmd2, streamingAnswer], turns: [turn])
+        XCTAssertEqual(streaming.map(\.id), ["u1", "activity:u1", "a1"])
+        XCTAssertEqual(streaming[1].activity?.status, .completed)
+        XCTAssertEqual(streaming[1].activity?.items.count, 2)
+
+        // 4. Zero-tool turn once answer starts streaming -> hides empty Thinking block
+        let zeroToolStreaming = IslandConversationProjection.conversation([user, streamingAnswer], turns: [turn])
+        XCTAssertEqual(zeroToolStreaming.map(\.id), ["u1", "a1"])
     }
     func testOnlyMicrophonePreparationShowsCaptureLoader() {
         var state = IslandViewState(displayKind: .physicalNotch)

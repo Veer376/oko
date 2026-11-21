@@ -1,6 +1,7 @@
 import XCTest
 import AppKit
 import SwiftUI
+import IslandUI
 @testable import Oko
 
 @MainActor
@@ -95,7 +96,7 @@ final class NotchOnboardingTests: XCTestCase {
             let card = NotchSetupCard(setup: model, account: account, primary: {}, observe: {}, switchAccount: {})
             let host = NSHostingView(rootView: card.background(Color.black))
             let size = host.fittingSize
-            XCTAssertEqual(size.width, 448)
+            XCTAssertEqual(size.width, IslandLayout.width)
             XCTAssertEqual(size.height, 280)
 
         }

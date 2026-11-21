@@ -3,29 +3,6 @@ import IslandCore
 import IslandUI
 import SwiftUI
 
-/// Smooth-fillet tailless dart matching `Design/cursor/study.js` (`Sculpted Dart`),
-/// with exact pointer hotspot at `(0, 0)` in a `24×24` unit space.
-struct TaillessDartShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let sx = rect.width / 24.0
-        let sy = rect.height / 24.0
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
-        }
-        var path = Path()
-        path.move(to: p(0.35, 1.85))
-        path.addCurve(to: p(1.85, 0.35), control1: p(-0.05, 0.65), control2: p(0.65, -0.05))
-        path.addLine(to: p(17.6, 6.85))
-        path.addCurve(to: p(17.25, 11.45), control1: p(19.85, 7.8), control2: p(19.6, 10.95))
-        path.addLine(to: p(14.35, 12.05))
-        path.addCurve(to: p(12.05, 14.35), control1: p(12.65, 12.42), control2: p(12.42, 12.65))
-        path.addLine(to: p(11.45, 17.25))
-        path.addCurve(to: p(6.85, 17.6), control1: p(10.95, 19.6), control2: p(7.8, 19.85))
-        path.closeSubpath()
-        return path
-    }
-}
-
 /// Model driving the live animated overlay inside `ScreenPointerPanel`.
 @MainActor
 final class ScreenPointerViewModel: ObservableObject {
@@ -34,11 +11,12 @@ final class ScreenPointerViewModel: ObservableObject {
     @Published var tiltDegrees: Double = 0
     @Published var gestureOffset: CGFloat = 0
     @Published var visible = false
-    @Published var showOrb = false
+    @Published var phase = 1.0
     @Published var showPill = false
     @Published var label: String = ""
-    @Published var quadrant: PointerQuadrant = .bottomRight
     @Published var reducedMotion = false
+    @Published var showTapRipple = false
+    @Published var clickPressScale: CGFloat = 1.0
 }
 
 /// Transparent, borderless, non-activating, click-through overlay panel covering one `NSScreen`.
@@ -63,130 +41,98 @@ private final class ScreenPointerPanel: NSPanel {
     }
 }
 
-/// Constrains a single child to at most `maxWidth` while hugging its intrinsic width
-/// (unlike `.frame(maxWidth:)`, which expands greedily inside full-screen overlays).
-private struct MaxWidthHuggingLayout: Layout {
-    let maxWidth: CGFloat
+/// Measure the actual label, then flip it independently on each axis and clamp it to the display.
+private struct PointerLabelLayout: Layout {
+    let point: CGPoint
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard let child = subviews.first else { return .zero }
-        let cappedWidth = min(proposal.width ?? maxWidth, maxWidth)
-        return child.sizeThatFits(ProposedViewSize(width: cappedWidth, height: proposal.height))
+        proposal.replacingUnspecifiedDimensions()
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard let child = subviews.first else { return }
-        child.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+        guard let label = subviews.first else { return }
+        let size = label.sizeThatFits(ProposedViewSize(width: min(230, bounds.width - 10), height: 28))
+        let x = point.x + 26 + size.width <= bounds.width - 5 ? point.x + 26 : point.x - size.width - (point.x > bounds.width - 33 ? 26 : 8)
+        let y = point.y + 28 + size.height <= bounds.height - 5 ? point.y + 28 : point.y - size.height - (point.y > bounds.height - 33 ? 28 : 8)
+        label.place(at: CGPoint(x: bounds.minX + max(5, min(x, bounds.width - size.width - 5)),
+                                y: bounds.minY + max(5, min(y, bounds.height - size.height - 5))),
+                    anchor: .topLeading, proposal: ProposedViewSize(size))
     }
 }
 
 private struct ScreenPointerOverlayView: View {
     @ObservedObject var model: ScreenPointerViewModel
-
-    private static let obsidianTop = Color(red: 34.0 / 255.0, green: 34.0 / 255.0, blue: 38.0 / 255.0)
-    private static let obsidianBot = Color(red: 9.0 / 255.0, green: 9.0 / 255.0, blue: 11.0 / 255.0)
-    private static let alabaster = Color(red: 244.0 / 255.0, green: 243.0 / 255.0, blue: 238.0 / 255.0)
-    private static let pillSurface = Color(red: 11.0 / 255.0, green: 11.0 / 255.0, blue: 12.0 / 255.0).opacity(0.92)
-    private static let pillBorder = Color(red: 244.0 / 255.0, green: 243.0 / 255.0, blue: 238.0 / 255.0).opacity(0.16)
+    @AppStorage(PointerFinish.key) private var finish = PointerFinish.initial
+    @AppStorage(PointerPalette.key) private var palette = PointerPalette.initial
 
     var body: some View {
+        let point = model.currentPoint
         ZStack(alignment: .topLeading) {
             Color.clear
             if model.visible {
-                ZStack(alignment: .topLeading) {
-                    // Tailless dart anchored strictly at (0, 0) tip
-                    TaillessDartShape()
-                        .fill(LinearGradient(colors: [Self.obsidianTop, Self.obsidianBot],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .overlay(
-                            TaillessDartShape()
-                                .stroke(Self.alabaster, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
-                        )
-                        .frame(width: 22, height: 22)
-                        .shadow(color: .black.opacity(0.45), radius: 6, x: 0, y: 3)
-                        .shadow(color: .black.opacity(0.35), radius: 1.5, x: 0, y: 1)
-                        .rotationEffect(.degrees(model.tiltDegrees), anchor: .topLeading)
-                        .offset(x: model.gestureOffset, y: model.gestureOffset)
-
-                    // Separate circular Oko eye orb + clean text pill beside it
-                    companionRow
-                        .offset(x: companionOffset.x, y: companionOffset.y)
+                if model.showTapRipple {
+                    Circle().stroke(Color.white.opacity(0.85), lineWidth: 1.5)
+                        .frame(width: 24, height: 24)
+                        .offset(x: point.x - 12, y: point.y - 12)
+                        .transition(.scale(scale: 0.35).combined(with: .opacity))
                 }
-                .offset(x: model.currentPoint.x, y: model.currentPoint.y)
-                .transition(.opacity)
+                ScreenPointerArrow(finish: finish, palette: palette, phase: model.phase)
+                    .scaleEffect(model.clickPressScale, anchor: .topLeading)
+                    .rotationEffect(.degrees(model.tiltDegrees), anchor: .topLeading)
+                    .offset(x: model.gestureOffset * 0.61, y: model.gestureOffset * 0.79)
+                    .scaleEffect(x: point.x > model.displaySize.width - 33 ? -1 : 1,
+                                 y: point.y > model.displaySize.height - 33 ? -1 : 1, anchor: .topLeading)
+                    .offset(x: point.x, y: point.y)
+                    .transition(.opacity)
+                if model.showPill && !model.label.isEmpty {
+                    PointerLabelLayout(point: point) {
+                        Text(model.label)
+                            .font(SignatureTypography.font(size: 12.5, weight: .medium))
+                            .foregroundStyle(Color.white)
+                            .lineLimit(1)
+                            .padding(.horizontal, 11)
+                            .frame(height: 28)
+                            .background { Capsule().fill(.black.opacity(0.76)).background(.ultraThinMaterial, in: Capsule()) }
+                            .overlay { Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 1) }
+                            .environment(\.colorScheme, .dark)
+                            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+                    }
+                }
             }
         }
         .frame(width: model.displaySize.width, height: model.displaySize.height, alignment: .topLeading)
         .allowsHitTesting(false)
     }
-
-    private var companionOffset: CGPoint {
-        let companionH: CGFloat = 28
-        let estPillW: CGFloat = model.label.isEmpty ? 0 : min(230, max(36, CGFloat(model.label.count) * 7.2 + 22))
-        let totalW: CGFloat = 28 + (estPillW > 0 ? 6 + estPillW : 0)
-        let x: CGFloat = model.quadrant.flipsHorizontally ? -(totalW + 8) : 16
-        let y: CGFloat = model.quadrant.flipsVertically ? -(companionH + 8) : 17
-        return CGPoint(x: x, y: y)
-    }
-
-    @ViewBuilder
-    private var companionRow: some View {
-        let orb = ZStack {
-            Circle()
-                .fill(Self.pillSurface)
-                .overlay(Circle().stroke(Self.pillBorder, lineWidth: 1))
-                .shadow(color: .black.opacity(0.42), radius: 10, x: 0, y: 4)
-            SignatureEyes(state: .idle, color: Self.alabaster, active: model.showOrb)
-                .frame(width: 19, height: 13)
-        }
-        .frame(width: 28, height: 28)
-        .opacity(model.showOrb ? 1 : 0)
-        .scaleEffect(model.showOrb ? 1 : 0.84)
-
-        let pill = Group {
-            if !model.label.isEmpty {
-                MaxWidthHuggingLayout(maxWidth: 230) {
-                    Text(model.label)
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundStyle(Self.alabaster)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .padding(.horizontal, 11)
-                        .frame(height: 28)
-                        .background(
-                            Capsule()
-                                .fill(Self.pillSurface)
-                                .overlay(Capsule().stroke(Self.pillBorder, lineWidth: 1))
-                                .shadow(color: .black.opacity(0.42), radius: 10, x: 0, y: 4)
-                        )
-                }
-                .opacity(model.showPill ? 1 : 0)
-                .scaleEffect(model.showPill ? 1 : 0.94, anchor: model.quadrant.flipsHorizontally ? .trailing : .leading)
-            }
-        }
-
-        HStack(spacing: 6) {
-            if model.quadrant.flipsHorizontally {
-                pill
-                orb
-            } else {
-                orb
-                pill
-            }
-        }
-    }
 }
 
-/// Presenting protocol so `PointOnScreenHandler` can be unit-tested without creating real AppKit windows.
+enum ScreenPointerActionMode: Equatable, Sendable {
+    case clickTap
+}
+
+/// Presenting protocol so `PointOnScreenHandler` and quick-action handlers
+/// can be unit-tested without creating real AppKit windows.
 @MainActor
 protocol ScreenPointerPresenting: AnyObject {
     func show(point: DisplayCoordinateMapper.MappedPoint,
               label: String?,
               signature: DisplaySignature)
+    func performActionFlight(to point: DisplayCoordinateMapper.MappedPoint,
+                             label: String?,
+                             signature: DisplaySignature,
+                             mode: ScreenPointerActionMode) async -> Bool
     func dismiss(reason: ScreenPointerStaleWatch.Reason)
 }
 
-/// Owns the click-through `ScreenPointerPanel`, arc flight + diagonal pointing gesture loop,
+extension ScreenPointerPresenting {
+    func performActionFlight(to point: DisplayCoordinateMapper.MappedPoint,
+                             label: String?,
+                             signature: DisplaySignature,
+                             mode: ScreenPointerActionMode) async -> Bool {
+        true
+    }
+}
+
+/// Owns the click-through `ScreenPointerPanel`, arc flight, selected pointing gesture,
 /// and stale-screen dismissal watcher.
 @MainActor
 final class ScreenPointerOverlayController: ScreenPointerPresenting {
@@ -207,8 +153,6 @@ final class ScreenPointerOverlayController: ScreenPointerPresenting {
 
         let cleanLabel = String((label ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(48))
         let displaySize = signature.displayBoundsCG.size
-        let estPillW: CGFloat = cleanLabel.isEmpty ? 0 : min(230, max(36, CGFloat(cleanLabel.count) * 7.2 + 22))
-        let companionW: CGFloat = 28 + (estPillW > 0 ? 6 + estPillW : 0)
 
         let hadVisible = viewModel.visible && activeDisplayID == signature.displayID
         let startPoint = hadVisible
@@ -218,9 +162,10 @@ final class ScreenPointerOverlayController: ScreenPointerPresenting {
         ensurePanel(displayID: signature.displayID, frameAppKit: signature.displayFrameAppKit, displaySize: displaySize)
 
         viewModel.label = cleanLabel
-        viewModel.quadrant = DisplayCoordinateMapper.quadrant(for: point.localPoint, in: displaySize, companionWidth: companionW)
-        viewModel.showOrb = false
         viewModel.showPill = false
+        viewModel.showTapRipple = false
+        viewModel.clickPressScale = 1.0
+        viewModel.phase = 1
         viewModel.gestureOffset = 0
         viewModel.tiltDegrees = 0
         viewModel.visible = true
@@ -231,7 +176,6 @@ final class ScreenPointerOverlayController: ScreenPointerPresenting {
 
         if reduced {
             viewModel.currentPoint = point.localPoint
-            viewModel.showOrb = true
             viewModel.showPill = !cleanLabel.isEmpty
             return
         }
@@ -240,6 +184,111 @@ final class ScreenPointerOverlayController: ScreenPointerPresenting {
         animationTask = Task { @MainActor [weak self] in
             guard let self else { return }
             await self.runFlightAndPointingGesture(from: startPoint, to: target, hasLabel: !cleanLabel.isEmpty)
+        }
+    }
+
+    /// Places Oko's overlay cursor directly at `point` (no glide-in), plays a quick
+    /// smooth double-nudge pointing cue, and performs a smooth click press before
+    /// returning `true` for `CGEvent` injection. Returns `false` and dismisses
+    /// immediately if the user moves the physical mouse (>10pt) or presses a key.
+    func performActionFlight(to point: DisplayCoordinateMapper.MappedPoint,
+                             label: String?,
+                             signature: DisplaySignature,
+                             mode: ScreenPointerActionMode) async -> Bool {
+        animationTask?.cancel()
+        animationTask = nil
+        staleWatch.stop()
+
+        let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        viewModel.reducedMotion = reduced
+
+        let cleanLabel = String((label ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(48))
+        let displaySize = signature.displayBoundsCG.size
+
+        ensurePanel(displayID: signature.displayID, frameAppKit: signature.displayFrameAppKit, displaySize: displaySize)
+
+        viewModel.currentPoint = point.localPoint
+        viewModel.label = cleanLabel
+        viewModel.showPill = !cleanLabel.isEmpty
+        viewModel.showTapRipple = false
+        viewModel.clickPressScale = 1.0
+        viewModel.phase = 0
+        viewModel.gestureOffset = 0
+        viewModel.tiltDegrees = 0
+        withAnimation(.easeOut(duration: 0.08)) {
+            viewModel.visible = true
+        }
+
+        if reduced {
+            viewModel.phase = 1
+            schedulePostActionDismiss()
+            return true
+        }
+
+        let startMouse = NSEvent.mouseLocation
+        var userInterrupted = false
+        let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { _ in
+            userInterrupted = true
+        }
+        defer {
+            if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        }
+
+        // 1. Quick, smooth double-nudge right at the target (no glide-in).
+        let nudgeDuration = 0.28
+        let nudgeStart = ContinuousClock.now
+        while !Task.isCancelled {
+            let currentMouse = NSEvent.mouseLocation
+            if userInterrupted || hypot(currentMouse.x - startMouse.x, currentMouse.y - startMouse.y) > 10.0 {
+                dismiss(reason: .superseded)
+                return false
+            }
+            let phase = min(1.0, Self.seconds(since: nudgeStart) / nudgeDuration)
+            let pose = PointerGesture.double.pose(at: phase)
+            viewModel.phase = phase
+            viewModel.gestureOffset = pose.travel
+            viewModel.tiltDegrees = pose.tilt
+            if phase >= 1.0 { break }
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+        guard !Task.isCancelled, !userInterrupted else {
+            dismiss(reason: .superseded)
+            return false
+        }
+
+        viewModel.gestureOffset = 0
+        viewModel.tiltDegrees = 0
+        viewModel.phase = 1.0
+
+        // 2. Smooth click press + tap ripple right on the target beat.
+        if mode == .clickTap {
+            withAnimation(.easeInOut(duration: 0.07)) {
+                viewModel.clickPressScale = 0.86
+                viewModel.showTapRipple = true
+            }
+            try? await Task.sleep(for: .milliseconds(75))
+            guard !Task.isCancelled, !userInterrupted else {
+                dismiss(reason: .superseded)
+                return false
+            }
+            withAnimation(.spring(response: 0.16, dampingFraction: 0.72)) {
+                viewModel.clickPressScale = 1.0
+            }
+        }
+        guard !Task.isCancelled, !userInterrupted else {
+            dismiss(reason: .superseded)
+            return false
+        }
+        schedulePostActionDismiss()
+        return true
+    }
+
+    private func schedulePostActionDismiss() {
+        animationTask?.cancel()
+        animationTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard let self, !Task.isCancelled else { return }
+            self.dismiss(reason: .timeout)
         }
     }
 
@@ -252,8 +301,9 @@ final class ScreenPointerOverlayController: ScreenPointerPresenting {
             return
         }
         withAnimation(.easeOut(duration: 0.18)) {
+            viewModel.showTapRipple = false
+            viewModel.clickPressScale = 1.0
             viewModel.showPill = false
-            viewModel.showOrb = false
             viewModel.visible = false
         }
         let panelToHide = panel
@@ -313,53 +363,18 @@ final class ScreenPointerOverlayController: ScreenPointerPresenting {
         viewModel.currentPoint = target
         viewModel.tiltDegrees = 0
 
-        // Reveal separate circular eye orb, then pill slides out to its right
-        withAnimation(.spring(response: 0.20, dampingFraction: 0.78)) {
-            viewModel.showOrb = true
-        }
-        if hasLabel {
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .milliseconds(50))
-                guard let self, !Task.isCancelled, self.viewModel.visible else { return }
-                withAnimation(.spring(response: 0.22, dampingFraction: 0.80)) {
-                    self.viewModel.showPill = true
-                }
-            }
-        }
-
-        // 2. Instant double back-and-forth diagonal pointing gesture (340ms, zero click squish)
+        viewModel.showPill = hasLabel
+        let gesture = UserDefaults.standard.string(forKey: PointerGesture.key)
+            .flatMap(PointerGesture.init(rawValue:)) ?? .initial
         let gestureStart = ContinuousClock.now
-        let gestureSec = 0.340
         while !Task.isCancelled {
-            let elapsed = Self.seconds(since: gestureStart)
-            let u = min(1.0, elapsed / gestureSec)
-            let offset: Double
-            if u < 0.52 {
-                offset = sin((u / 0.52) * .pi) * 6.2
-            } else {
-                offset = sin(((u - 0.52) / 0.48) * .pi) * 3.8
-            }
-            viewModel.gestureOffset = CGFloat(offset)
-            if u >= 1.0 { break }
+            let phase = min(1, Self.seconds(since: gestureStart) / gesture.duration)
+            let pose = gesture.pose(at: phase)
+            viewModel.phase = phase
+            viewModel.gestureOffset = pose.travel
+            viewModel.tiltDegrees = pose.tilt
+            if phase >= 1 { break }
             try? await Task.sleep(for: .milliseconds(8))
-        }
-        guard !Task.isCancelled else { return }
-        viewModel.gestureOffset = 0
-
-        // 3. Gentle continuous diagonal back-and-forth pointing pulse while resting
-        let idleStart = ContinuousClock.now
-        let cycleSec = 1.28
-        while !Task.isCancelled, viewModel.visible {
-            let elapsed = Self.seconds(since: idleStart)
-            let phase = (elapsed.truncatingRemainder(dividingBy: cycleSec)) / cycleSec
-            let offset: Double
-            if phase < 0.52 {
-                offset = sin((phase / 0.52) * .pi) * 3.8
-            } else {
-                offset = sin(((phase - 0.52) / 0.48) * .pi) * 2.2
-            }
-            viewModel.gestureOffset = CGFloat(offset)
-            try? await Task.sleep(for: .milliseconds(16))
         }
     }
 

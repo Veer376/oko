@@ -12,29 +12,101 @@ struct IslandConversationProjection {
     let response: IslandResponse?
     let previousResponse: IslandResponse?
 
-    static func conversation(_ items: [AgentTimelineItem], statuses: [String: IslandMessageStatus] = [:]) -> [IslandMessage] {
-        items.compactMap { item in
+    static func conversation(_ items: [AgentTimelineItem], turns: [AgentTurnInfo] = [], statuses: [String: IslandMessageStatus] = [:]) -> [IslandMessage] {
+        let turnByID = Dictionary(uniqueKeysWithValues: turns.map { ($0.id, $0) })
+        var result: [IslandMessage] = []
+        var pendingTools: [AgentTimelineItem] = []
+        var lastUserID: String?
+        var lastUserTurnID: String?
+        var activitySegmentsForLastUser = 0
+        var sawAssistantSinceLastUser = false
+
+        func flushTools(endedByAssistant: Bool) {
+            guard !pendingTools.isEmpty else { return }
+            let batch = pendingTools
+            pendingTools.removeAll(keepingCapacity: true)
+            let turnID = batch.first?.turnID
+            let owner = turnID.flatMap { turnByID[$0] } ?? batch.first?.turn
+            let baseID = lastUserID ?? turnID ?? batch.first!.id
+            let blockID = activitySegmentsForLastUser == 0 ? "activity:\(baseID)" : "activity:\(baseID):\(activitySegmentsForLastUser)"
+            activitySegmentsForLastUser += 1
+            let status: IslandActivityBlock.Status
+            if endedByAssistant {
+                status = .completed
+            } else if owner?.status == "inProgress" || (owner == nil && batch.contains(where: { $0.status == "inProgress" })) {
+                status = .working
+            } else if owner?.status == "failed" {
+                status = .failed
+            } else if owner?.status == "interrupted" {
+                status = .interrupted
+            } else {
+                status = .completed
+            }
+            let mapped = batch.map(Self.workActivity(for:))
+            result.append(.init(id: blockID, kind: .activity, text: "",
+                                activity: .init(id: blockID, status: status, items: mapped)))
+        }
+
+        for item in items {
             switch item.kind {
             case .user:
+                flushTools(endedByAssistant: false)
                 let id: String
                 if case .voice(let invocation) = item.origin { id = invocation.uuidString } else { id = item.id }
                 let attachments = item.attachments.filter { $0.context == nil }.map(\.name)
                 let detail = attachments.joined(separator: " · ")
-                return .init(id: id, kind: .user, text: item.text,
-                             detail: detail.isEmpty ? nil : detail, status: statuses[item.id])
+                result.append(.init(id: id, kind: .user, text: item.text,
+                                    detail: detail.isEmpty ? nil : detail, status: statuses[item.id]))
+                lastUserID = id
+                lastUserTurnID = item.turnID
+                activitySegmentsForLastUser = 0
+                sawAssistantSinceLastUser = false
             case .assistant:
                 let draft = item.draft.map { IslandDraft(text: $0, status: item.insertOutcome?.message, outcome: item.insertOutcome?.state.draftOutcome) }
                 // What the host did for this answer, one line each. An insert shows on its draft.
                 let receipts = item.actions.filter { $0.kind != .insertHere }.map(\.message)
-                guard !item.text.isEmpty || draft != nil || !receipts.isEmpty else { return nil }
-                return .init(id: item.id, kind: .assistant, text: item.displayText ?? item.text,
-                             detail: receipts.isEmpty ? nil : receipts.joined(separator: "\n"), canSpeak: item.status == "completed", draft: draft)
+                guard !item.text.isEmpty || draft != nil || !receipts.isEmpty else { continue }
+                flushTools(endedByAssistant: true)
+                sawAssistantSinceLastUser = true
+                result.append(.init(id: item.id, kind: .assistant, text: item.displayText ?? item.text,
+                                    detail: receipts.isEmpty ? nil : receipts.joined(separator: "\n"),
+                                    canSpeak: item.status == "completed", draft: draft))
             case .notice:
-                guard !item.text.isEmpty else { return nil }
-                return .init(id: item.id, kind: item.status == "failed" ? .failure : .notice, text: item.text)
-            case .commentary, .tool: return nil
+                guard !item.text.isEmpty else { continue }
+                flushTools(endedByAssistant: false)
+                result.append(.init(id: item.id, kind: item.status == "failed" ? .failure : .notice, text: item.text))
+            case .tool:
+                if let existingTurn = pendingTools.first?.turnID, existingTurn != item.turnID {
+                    flushTools(endedByAssistant: false)
+                }
+                pendingTools.append(item)
+            case .commentary:
+                continue
             }
         }
+        flushTools(endedByAssistant: false)
+        if let userID = lastUserID, let turnID = lastUserTurnID,
+           turnByID[turnID]?.status == "inProgress",
+           activitySegmentsForLastUser == 0, !sawAssistantSinceLastUser {
+            let blockID = "activity:\(userID)"
+            result.append(.init(id: blockID, kind: .activity, text: "",
+                                activity: .init(id: blockID, status: .working, items: [])))
+        }
+        return result
+    }
+
+    private static func workActivity(for item: AgentTimelineItem) -> IslandWorkActivity {
+        let presentation = item.toolPresentation
+        let title = item.toolActivityTitle
+        let symbol: String = switch presentation.kind {
+        case .command: "terminal"
+        case .webSearch: "magnifyingglass"
+        case .file: "doc.text"
+        case .image: "photo"
+        case .computer: "cursorarrow"
+        case .other: "gearshape"
+        }
+        return .init(id: item.id, title: title, symbol: symbol, status: item.status)
     }
 
     /// IDs and timeline order belong to the agent. This is a read-only slice,
@@ -65,17 +137,7 @@ struct IslandConversationProjection {
             !($0.turnID.map { endedTurns.contains($0) } ?? false)
         }
         work = currentTools.suffix(1).map { item in
-            let presentation = item.toolPresentation
-            let title = item.toolActivityTitle
-            let symbol: String = switch presentation.kind {
-            case .command: "terminal"
-            case .webSearch: "magnifyingglass"
-            case .file: "doc.text"
-            case .image: "photo"
-            case .computer: "cursorarrow"
-            case .other: "gearshape"
-            }
-            return .init(id: item.id, title: title, symbol: symbol)
+            Self.workActivity(for: item)
         }
     }
     static func response(for answer: AgentTimelineItem, in source: [AgentTimelineItem]) -> IslandResponse? {

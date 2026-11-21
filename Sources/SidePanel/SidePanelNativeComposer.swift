@@ -141,7 +141,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticDashSubstitutionEnabled = false
         view.drawsBackground = false
-        view.font = SignatureTypography.native(size: inNotch ? 13 : SidePanelTokens.composerSize)
+        view.font = SignatureTypography.native(size: SidePanelTokens.composerSize)
         view.textColor = SidePanelTokens.ink
         view.insertionPointColor = SidePanelTokens.accent
         view.textContainerInset = NSSize(width: 0, height: inNotch ? 5 : 7)
@@ -166,6 +166,10 @@ struct SidePanelNativeComposer: NSViewRepresentable {
         view.onBeginEditing = onBeginEditing
         if !acceptsFocus, view.window?.firstResponder === view { view.window?.makeFirstResponder(nil) }
         context.coordinator.synchronizeText(view)
+        if !scroll.hasVerticalScroller, scroll.contentView.bounds.origin.y != 0 {
+            scroll.contentView.scroll(to: .zero)
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
         view.textColor = inNotch ? IslandDesignTokens.signatureInk : SidePanelTokens.ink
         view.insertionPointColor = view.textColor
         if acceptsFocus && (!inNotch || scroll.window?.isKeyWindow == true) && context.coordinator.lastFocus != focusRequest {
@@ -231,7 +235,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             guard !synchronizing, let view = notification.object as? ComposerTextView else { return }
             parent.text = view.string
             parent.onSelectionChanged(view.selectedRange())
-            measure(view)
+            measure(view, synchronous: true)
         }
         func textViewDidChangeSelection(_ notification: Notification) {
             guard !synchronizing, let view = notification.object as? ComposerTextView,
@@ -240,7 +244,7 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             // Deferring this allows an older SwiftUI selection to overwrite it.
             parent.onSelectionChanged(view.selectedRange())
         }
-        func measure(_ view: NSTextView) {
+        func measure(_ view: NSTextView, synchronous: Bool = false) {
             guard let manager = view.layoutManager, let container = view.textContainer else { return }
             measurements += 1
             let began = now()
@@ -258,8 +262,15 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             let height = min(maximum, max(minimum, natural))
             // Viewport growth is delivered next turn. Do not flash a scrollbar
             // against yesterday's one-line frame while that resize is pending.
-            if let scroll = view.enclosingScrollView, scroll.hasVerticalScroller != (natural > maximum + 1) {
-                scroll.hasVerticalScroller = natural > maximum + 1
+            if let scroll = view.enclosingScrollView {
+                let needsScroll = natural > maximum + 1
+                if scroll.hasVerticalScroller != needsScroll {
+                    scroll.hasVerticalScroller = needsScroll
+                }
+                if !needsScroll, scroll.contentView.bounds.origin.y != 0 {
+                    scroll.contentView.scroll(to: .zero)
+                    scroll.reflectScrolledClipView(scroll.contentView)
+                }
             }
             guard height.isFinite else { return }
             let changed = lastScheduledHeight != height
@@ -275,6 +286,10 @@ struct SidePanelNativeComposer: NSViewRepresentable {
             lastScheduledHeight = height
             heightRevision &+= 1
             let revision = heightRevision
+            if synchronous {
+                parent.onHeight(height)
+                return
+            }
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.heightRevision == revision else { return }
                 self.parent.onHeight(height)
@@ -299,6 +314,18 @@ final class ComposerTextView: NSTextView {
         let oldWidth = frame.width
         super.setFrameSize(newSize)
         if newSize.width > 0, abs(oldWidth - newSize.width) >= 0.5 { onWidthChanged(self) }
+    }
+    override func scrollRangeToVisible(_ range: NSRange) {
+        // While the composer is still growing to fit its text, never scroll
+        // the clip view off-origin during newline/wrap before the frame grows.
+        if let scroll = enclosingScrollView, !scroll.hasVerticalScroller {
+            if scroll.contentView.bounds.origin.y != 0 {
+                scroll.contentView.scroll(to: .zero)
+                scroll.reflectScrolledClipView(scroll.contentView)
+            }
+            return
+        }
+        super.scrollRangeToVisible(range)
     }
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()

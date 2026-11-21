@@ -20,6 +20,11 @@ enum OkoCallValue: Equatable, Sendable {
         if case .string(let s) = self { return s }
         return nil
     }
+
+    var boolValue: Bool? {
+        if case .bool(let b) = self { return b }
+        return nil
+    }
 }
 
 /// One argument inside a function call, either named (`x: 420`) or positional (`420`).

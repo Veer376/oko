@@ -51,6 +51,34 @@ final class IslandDetailProjectionTests: XCTestCase {
         XCTAssertNil(finalizing.greeting)
     }
 
+    func testWorkingPhaseShowsThinkingBelowSubmittedUserUntilAnswerStreams() {
+        let user = IslandMessage(id: "u1", kind: .user, text: "Check logs")
+        let working = IslandDetailContent(.init(id: "turn", revision: 1, phase: .working, conversationID: "chat", messages: [user]))
+        XCTAssertEqual(working.messages.count, 2)
+        XCTAssertEqual(working.messages[1].id, "activity:u1")
+        XCTAssertEqual(working.messages[1].kind, .activity)
+        XCTAssertEqual(working.messages[1].activity?.status, .working)
+        XCTAssertNil(working.work)
+
+        let streaming = IslandDetailContent(.init(id: "turn", revision: 2, phase: .working, conversationID: "chat", messages: [
+            user,
+            IslandMessage(id: "a1", kind: .assistant, text: "Looking at it now")
+        ]))
+        XCTAssertEqual(streaming.messages.count, 2)
+        XCTAssertEqual(streaming.messages.map(\.kind), [.user, .assistant])
+    }
+
+    func testPointerHoverGateIgnoresStationaryCursorUntilMovement() {
+        var gate = IslandPointerHoverGate(threshold: 2)
+        gate.arm(at: CGPoint(x: 100, y: 100))
+        XCTAssertFalse(gate.shouldSelect(at: CGPoint(x: 100, y: 100)))
+        XCTAssertFalse(gate.shouldSelect(at: CGPoint(x: 101, y: 100)))
+        XCTAssertTrue(gate.shouldSelect(at: CGPoint(x: 103, y: 100)))
+        XCTAssertTrue(gate.shouldSelect(at: CGPoint(x: 103, y: 100)))
+        gate.arm(at: CGPoint(x: 103, y: 100))
+        XCTAssertFalse(gate.shouldSelect(at: CGPoint(x: 103, y: 100)))
+    }
+
 }
 
 @MainActor
@@ -311,7 +339,7 @@ final class IslandNativeReadingTests: XCTestCase {
         let live = NSHostingView(rootView: IslandRequestText(text: words))
         let submitted = NSHostingView(rootView: IslandRequestText(text: words))
         let single = NSHostingView(rootView: IslandRequestText(text: "Short request"))
-        XCTAssertEqual(live.fittingSize.width, 376, accuracy: 1)
+        XCTAssertEqual(live.fittingSize.width, IslandLayout.readerWidth, accuracy: 1)
         XCTAssertEqual(live.fittingSize, submitted.fittingSize)
         XCTAssertGreaterThan(live.fittingSize.height, single.fittingSize.height * 2)
     }

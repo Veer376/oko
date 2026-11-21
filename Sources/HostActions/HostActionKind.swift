@@ -5,4 +5,7 @@ enum HostActionKind: String, CaseIterable, Sendable {
     case open
     case copyToClipboard = "copy_to_clipboard"
     case pointOnScreen = "point_on_screen"
+    case quickClick = "click"
+    case quickTypeText = "type_text"
+    case quickPressKey = "press_key"
 }

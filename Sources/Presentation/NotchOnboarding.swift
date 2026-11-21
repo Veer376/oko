@@ -371,7 +371,7 @@ struct NotchSetupCard: View {
                         .accessibilityLabel("\(sense.rawValue): \(open ? "awake" : "pending")")
                 }
             }.frame(height: 16)
-        }.padding(.horizontal,26).padding(.vertical,14).frame(width: 448, height: 280)
+        }.padding(.horizontal,26).padding(.vertical,14).frame(width: IslandLayout.width, height: 280)
         .foregroundStyle(.white).environment(\.colorScheme,.dark)
         .confirmationDialog("Sign out of this ChatGPT account?", isPresented: $confirmingSwitch) {
             Button("Sign out and switch", role: .destructive, action: switchAccount)

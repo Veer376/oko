@@ -158,7 +158,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let recordingContext = RecordingContextBinding()
     private let composerTargets = ComposerTargetStore()
     private let displaySnapshots = DisplaySnapshotStore()
-    private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, ledger: hostActions)
+    private let screenPointerOverlay = ScreenPointerOverlayController()
+    private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
+    private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
     @Published private(set) var composerInsertDebugStatus = "No insert run yet"
     private var composerInsertDebugTask: Task<Void, Never>?
     private var composerSkipReason: String?
@@ -397,7 +399,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var panelTimeline = AgentTimelineSnapshot() {
         didSet {
             panelPresentation.updateDelivery(panelTimeline)
-            notchMessages = IslandConversationProjection.conversation(panelTimeline.items, statuses: panelPresentation.deliveryStatuses)
+            notchMessages = IslandConversationProjection.conversation(panelTimeline.items, turns: panelTimeline.turns, statuses: panelPresentation.deliveryStatuses)
         }
     }
     // Reuse the immutable timeline projection when only the input meter changes.
@@ -698,6 +700,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         agentBlocks.register(CopyToClipboardHandler(ledger: hostActions))
         let callBlockHandler = OkoCallBlockHandler()
         callBlockHandler.register(pointOnScreenHandler)
+        callBlockHandler.register(ClickActionHandler(coordinator: quickActions))
+        callBlockHandler.register(TypeTextActionHandler(coordinator: quickActions))
+        callBlockHandler.register(PressKeyActionHandler(coordinator: quickActions))
         agentBlocks.register(callBlockHandler)
         _ = voice
         _ = agent
@@ -788,6 +793,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // being written for it is not inserted.
         composerTargets.replace(nil, invocation: invocationID)
         displaySnapshots.replace(nil, invocation: invocationID)
+        quickActions.cancel()
         pointOnScreenHandler.dismiss()
         if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
             onboarding.questionID = invocationID
@@ -854,6 +860,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
+        quickActions.cancel()
         pointOnScreenHandler.dismiss()
         audioDucking.reset()
         agent.resetRuntime()
@@ -1107,6 +1114,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         let agentWasActive = agentDisplay.phase.isRunning || agentDisplay.phase == .stopping
         cancelVoiceInput()
         stopSpeech()
+        quickActions.cancel()
         pointOnScreenHandler.dismiss()
         agent.interrupt()
         refreshOverlay()
