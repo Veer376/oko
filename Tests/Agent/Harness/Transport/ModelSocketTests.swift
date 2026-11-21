@@ -33,6 +33,41 @@ final class ModelSocketTests: XCTestCase {
         XCTAssertEqual(sent["model"], .string("fixture"))
     }
 
+    func testSocketTimingIsRequestScopedAndDoesNotChangeModelEvents() async throws {
+        let metadata = #"{"type":"codex.response.metadata","headers":{"private":"fixture-secret"}}"#
+        let timing = #"{"type":"responsesapi.websocket_timing","timing_metrics":{"pre_inference_ms":486.7,"server_timing_total_ms":2600,"unknown":99}}"#
+        let first: [FakeSocket.Step] = [.frame(metadata), .frame(Self.created), .frame(Self.delta),
+                                      .frame(timing), .frame(ModelStreamParserTests.completed)]
+        let sockets = FakeSockets([[first, [.frame(timing)] + Self.turn]])
+        let client = Self.client(sockets)
+        var diagnostics = HarnessTurnDiagnostics(diagnostics: nil, context: nil)
+
+        func run(_ stamp: HarnessTurnDiagnostics.ConnectionStamp) async throws -> ModelSocketTiming {
+            var events: [ModelEvent] = []
+            for try await event in client.stream(body: Self.body, onConnection: stamp.record,
+                                                 onSocketTiming: stamp.recordSocketTiming) { events.append(event) }
+            XCTAssertEqual(events, Self.answer)
+            return try XCTUnwrap(stamp.snapshot.socketTiming)
+        }
+
+        let observed = try await run(diagnostics.begin(history: [], body: Self.body))
+        XCTAssertNotNil(observed.sentMS)
+        XCTAssertEqual(observed.firstFrameMS, try XCTUnwrap(observed.metadataMS))
+        XCTAssertEqual(observed.lastFrameBeforeCreatedMS, observed.metadataMS)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(observed.createdMS), try XCTUnwrap(observed.metadataMS))
+        XCTAssertEqual(observed.provider?.preInferenceMS, 486.7)
+        XCTAssertEqual(observed.provider?.totalMS, 2600)
+        let encoded = String(decoding: try JSONEncoder().encode(observed), as: UTF8.self)
+        XCTAssertFalse(encoded.contains("fixture-secret"))
+        XCTAssertFalse(encoded.contains("unknown"))
+
+        let next = try await run(diagnostics.begin(history: [], body: Self.body))
+        XCTAssertNotNil(next.lastFrameBeforeCreatedMS)
+        XCTAssertNil(next.metadataMS)
+        XCTAssertNil(next.provider, "Timing received before response.created must not carry over from the previous response")
+        XCTAssertEqual(sockets.opened.count, 1)
+    }
+
     func testPrepareOpensTheSocketBeforeTheRequest() async throws {
         let sockets = FakeSockets([[Self.turn]])
         let client = Self.client(sockets)

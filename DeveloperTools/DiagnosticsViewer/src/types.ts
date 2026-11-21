@@ -221,6 +221,15 @@ export interface TurnPlanUsage {
   secondaryUsedPercent: number | null;
 }
 
+export interface TurnSocketTiming {
+  sentMS: number | null;
+  firstFrameMS: number | null;
+  metadataMS: number | null;
+  lastFrameBeforeCreatedMS: number | null;
+  createdMS: number | null;
+  provider: { preInferenceMS: number | null; totalMS: number | null } | null;
+}
+
 export interface TurnCall {
   index: number;
   outcome: string | null;
@@ -246,6 +255,7 @@ export interface TurnCall {
   webSearches: number | null;
   webSearchIntervals?: TurnWebSearchInterval[] | null;
   planUsage?: TurnPlanUsage | null;
+  socketTiming?: TurnSocketTiming | null;
   tokens: TurnTokens | null;
 }
 

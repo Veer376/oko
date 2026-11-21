@@ -108,6 +108,7 @@ function call(index, { images, oldBuild, toolOutput = 0, returned, searches = 0,
   const output = (answers ? (writeLong ? between(500, 900) : between(80, 420)) : between(40, 110)) + reasoning;
   return { index, connectMS, sentMS, createdMS, firstOutputMS, firstTextMS, lastTextMS, finishedMS,
     transport: 'socket', reused, retries: 0, images, sent,
+    socketTiming: { metadataMS: createdMS - 120, preInferenceMS: 160, totalMS: finishedMS - createdMS + 160 },
     tokens: { input, cached, cacheWrite, output, reasoning }, returned, searches: searchList,
     text: answers ? null : 'Checking with a command first.' };
 }
@@ -139,6 +140,7 @@ function turn(spec) {
       writeLong: last && (stop || spec.writeLong), coldCache: coldCache && i === 1, slow: i === (spec.slowCall ?? steps) ? slow : {} });
     c.startMS = clock;
     calls.push(c);
+    if (last && (quit || failure || stop)) c.socketTiming = null;
     if (quit && i === steps) { c.finishedMS = null; c.firstTextMS = null; c.lastTextMS = null; c.tokens = null; c.endHintMS = c.firstOutputMS + 900; clock += c.endHintMS; break; }
     if (failure && i === steps) { c.createdMS = null; c.firstOutputMS = null; c.firstTextMS = null; c.lastTextMS = null; c.tokens = null;
       c.retries = 3; c.finishedMS = between(14_000, 17_000); clock += c.finishedMS; break; }

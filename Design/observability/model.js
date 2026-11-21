@@ -21,8 +21,8 @@ export const STAGES = {
   encode: { label: 'Encoding the screenshot', group: 'mac', stage: 'prep' },
   assemble: { label: 'Building the request', group: 'mac', stage: 'prep' },
   connect: { label: 'Connecting', group: 'net', stage: 'upload' },
-  upload: { label: 'Uploading', group: 'net' },
-  accept: { label: 'OpenAI accepting', group: 'ai1' },
+  upload: { label: 'Local send', group: 'net' },
+  accept: { label: 'Waiting for response start', group: 'ai1' },
   think: { label: 'Reading and thinking', group: 'ai2' },
   search: { label: 'Searching the web', group: 'search' },
   write: { label: 'Writing', group: 'ai3' },
@@ -38,14 +38,14 @@ export const STAGES = {
 
 /** The legend, in the order the parts appear in a turn. */
 export const GROUPS = [
-  { id: 'voice', label: 'Voice in and out' }, { id: 'mac', label: 'Oko on the Mac' }, { id: 'net', label: 'Uploading' },
-  { id: 'ai1', label: 'OpenAI accepting' }, { id: 'ai2', label: 'Reading and thinking' }, { id: 'ai3', label: 'Writing' },
+  { id: 'voice', label: 'Voice in and out' }, { id: 'mac', label: 'Oko on the Mac' }, { id: 'net', label: 'Connection and local send' },
+  { id: 'ai1', label: 'Waiting for response start' }, { id: 'ai2', label: 'Reading and thinking' }, { id: 'ai3', label: 'Writing' },
   { id: 'search', label: 'Web search' }, { id: 'wait', label: 'Waiting on you' },
 ];
 
 /** The stages compared against usual times, with what to say about a slow one. */
 export const COMPARED = ['transcribe', 'prep', 'upload', 'accept', 'think', 'search', 'write', 'run', 'speechStart'];
-const COMPARED_LABEL = { prep: 'Preparing', upload: 'Upload', accept: 'OpenAI accepting', think: 'Thinking', search: 'Web search',
+const COMPARED_LABEL = { prep: 'Preparing', upload: 'Local send', accept: 'Waiting for response start', think: 'Thinking', search: 'Web search',
   write: 'Writing', run: 'Command', transcribe: 'Transcription', speechStart: 'Speech start' };
 
 export const kindOf = t => t.commands.length ? 'command' : t.calls.some(c => c.searches.length) ? 'search' : 'answer';

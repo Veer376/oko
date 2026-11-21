@@ -8,7 +8,7 @@ import type {
 } from '../types';
 import {
   COMPARED_GROUP, COMPARED_LABEL, GROUPS, PRICING, STAGES, bytes, callCost, callTimes, chips, count,
-  dollars, friendly, isSlow, percent, plural, priceFor, searches, seconds, segments, shape, shapeOf,
+  dollars, friendly, isSlow, percent, plural, priceFor, searches, seconds, segments, shape, shapeOf, socketTimingLines,
   turnCost, turnEnd, usualTimes, when, type Compared, type Segment,
 } from './model';
 import { SegmentedBar, Timeline } from './Timeline';
@@ -38,9 +38,9 @@ function explainSegment(t: TurnRecord, seg: Segment): string {
       const c = t.calls.find(x => x.index === seg.call);
       const size = c?.requestBytes != null ? ` ${bytes(c.requestBytes)}` : '';
       const imgs = c?.images ? ` with ${plural(c.images, 'image')}` : '';
-      return `Oko uploaded the request${size}${imgs} over the network.`;
+      return `Oko handed the request${size}${imgs} to the transport. Bytes may still be in transit when the local send returns.`;
     }
-    case 'accept': return 'The request finished uploading; Oko waited for OpenAI to accept it (response.created).';
+    case 'accept': return 'From local send completion to response.created. This can include network delivery and provider processing.';
     case 'send': {
       const c = t.calls.find(x => x.index === seg.call);
       const size = c?.requestBytes != null ? ` ${bytes(c.requestBytes)}` : '';
@@ -53,7 +53,7 @@ function explainSegment(t: TurnRecord, seg: Segment): string {
     case 'write': return 'The model was streaming the answer. The first word appeared when this began.';
     case 'finish': return 'The last text had arrived; Oko waited for OpenAI to close the response stream.';
     case 'codex': return 'Codex handled this turn. Per-call detail is recorded for the harness runtime.';
-    case 'noResponse': return 'This call ended before OpenAI accepted the request.';
+    case 'noResponse': return 'This call ended without an observed response.created event.';
     case 'open': return 'This call started, but no end event was recorded.';
     case 'consent': return 'Oko was waiting for you to allow the command. This is your time, not Oko’s.';
     case 'run': {
@@ -76,7 +76,7 @@ function explainSegment(t: TurnRecord, seg: Segment): string {
 
 function callReturnedLabel(c: TurnRecord['calls'][number]): string {
   if (c.finishedMS == null) return 'No end recorded';
-  if (c.createdMS == null) return 'Failed to reach OpenAI';
+  if (c.createdMS == null) return 'Response start unavailable';
   if ((c.functionCalls ?? 0) > 0) return plural(c.functionCalls!, 'command requested', 'commands requested');
   if ((c.webSearches ?? 0) > 0) return 'Searched the web, then answered';
   return 'Answered';
@@ -488,6 +488,7 @@ export function TurnPage({
                     </tbody></table>
                   ) : <p className="obs-fine">Request size not reported.</p>}
                   {transportBits && <p className="obs-fine">{transportBits}</p>}
+                  {socketTimingLines(c.socketTiming).map(line => <p className="obs-fine" key={line}>{line}</p>)}
                 </div>
 
                 <div>

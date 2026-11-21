@@ -92,6 +92,7 @@ struct ModelClient: Sendable {
                 record: (@Sendable (JSONValue) -> Void)? = nil,
                 onConnection: (@Sendable (ModelConnection) -> Void)? = nil,
                 onSent: (@Sendable () -> Void)? = nil,
+                onSocketTiming: (@Sendable (ModelSocketTiming.Observation) -> Void)? = nil,
                 onPlanUsage: (@Sendable (ModelCallDiagnostic.PlanUsage) -> Void)? = nil) -> ModelStream {
         let pair = AsyncThrowingStream<ModelEvent, Error>.makeStream()
         let worker = Task { [socket] in
@@ -107,7 +108,8 @@ struct ModelClient: Sendable {
                         var connection = ModelConnection(transport: .http)
                         if let socket, onHeaders == nil {
                             switch try await run(body, on: socket, authorization: authorization, record: record,
-                                                 onConnection: onConnection, onSent: onSent, continuation: pair.continuation, onEvent: onEvent) {
+                                                 onConnection: onConnection, onSent: onSent, onTiming: onSocketTiming,
+                                                 continuation: pair.continuation, onEvent: onEvent) {
                             case .completed: pair.continuation.finish(); return
                             case .unavailable(let reason, let code): connection.fallback = reason; connection.failureCode = code
                             }
@@ -145,12 +147,13 @@ struct ModelClient: Sendable {
     private func run(_ body: Data, on socket: ModelSocket, authorization: ModelAuthorization,
                      record: (@Sendable (JSONValue) -> Void)?, onConnection: (@Sendable (ModelConnection) -> Void)?,
                      onSent: (@Sendable () -> Void)?,
+                     onTiming: (@Sendable (ModelSocketTiming.Observation) -> Void)?,
                      continuation: AsyncThrowingStream<ModelEvent, Error>.Continuation,
                      onEvent: @Sendable () -> Void) async throws -> ModelSocket.Outcome {
         do {
             return try await socket.run(body, authorization: authorization, record: record,
                                         onConnected: { onConnection?($0) },
-                                        onSent: onSent,
+                                        onSent: onSent, onTiming: onTiming,
                                         deliver: { event in
                                             onEvent()
                                             if case .terminated = continuation.yield(event) { return false }

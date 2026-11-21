@@ -283,6 +283,9 @@ test('slice 5 fields project launchKind, build, call splits, composition, web se
       modelCall: {
         index: 1, startedAtTurnMS: 100, requestBytes: 120_000, inputItems: 3, images: 1, imageBytes: 80_000,
         connectedMS: 10, sentMS: 90, createdMS: 200, firstTextMS: 600, lastTextMS: 850, finishedMS: 900,
+        connection: { transport: 'socket', reused: true },
+        socketTiming: { sentMS: 89, firstFrameMS: 120, metadataMS: 120, lastFrameBeforeCreatedMS: 150,
+          createdMS: 195, provider: { preInferenceMS: 87.5, totalMS: 715 } },
         composition: { instructionsBytes: 4000, historyTextBytes: 2000, screenshotBytes: 80_000, commandOutputBytes: 500 },
         webSearches: 1, webSearchIntervals: [{ startedMS: 240, finishedMS: 520 }],
         planUsage: { primaryUsedPercent: 42, secondaryUsedPercent: 18 },
@@ -324,7 +327,10 @@ test('slice 5 fields project launchKind, build, call splits, composition, web se
   assert.equal(projected.prep?.imageEncodeMS, 45);
   assert.equal(projected.prep?.encodedImageBytes, 60_000);
   assert.equal(projected.prep?.requestBuildMS, 12);
-  assert.equal(projected.calls[0].sentMS, 90);
+  assert.equal(projected.calls[0].sentMS, 89);
+  assert.equal(projected.calls[0].createdMS, 195);
+  assert.deepEqual(projected.calls[0].socketTiming, { sentMS: 89, firstFrameMS: 120, metadataMS: 120,
+    lastFrameBeforeCreatedMS: 150, createdMS: 195, provider: { preInferenceMS: 87.5, totalMS: 715 } });
   assert.equal(projected.calls[0].lastTextMS, 850);
   assert.deepEqual(projected.calls[0].composition, { instructionsBytes: 4000, historyTextBytes: 2000, screenshotBytes: 80_000, commandOutputBytes: 500 });
   assert.deepEqual(projected.calls[0].webSearchIntervals, [{ startedMS: 240, finishedMS: 520 }]);

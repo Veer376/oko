@@ -213,7 +213,8 @@ test('harness metadata preserves failed, completed and partial runs without expo
   const rows=[
     {event:'turnAcknowledged'},
     {event:'harnessModelCall',details:{outcome:'completed',modelCall:{index:1,images:2,toolResults:0,
-      connection:{transport:'socket'},functionCalls:1,webSearches:0}}},
+      connection:{transport:'socket'},functionCalls:1,webSearches:0,
+      socketTiming:{sentMS:5,firstFrameMS:130,metadataMS:130,headers:'PRIVATE',provider:{preInferenceMS:-1,totalMS:900.5}}}}},
     {event:'harnessCommandSpawned',context:{toolCallID:command}},
     {event:'harnessCommandEnded',context:{toolCallID:command},details:{outcome:'failed',code:1}},
     {event:'harnessModelCall',details:{outcome:'failed',modelCall:{index:2,images:2,toolResults:1,connection:{transport:'http',fallback:'coolingDown'}}}},
@@ -231,6 +232,9 @@ test('harness metadata preserves failed, completed and partial runs without expo
   assert.equal(detail.harnessRuns?.length,2);
   const first=detail.harnessRuns![0];
   assert.equal(first.summary?.networkCode,-1009);
+  assert.deepEqual(first.calls[0].socketTiming,{sentMS:5,firstFrameMS:130,metadataMS:130,lastFrameBeforeCreatedMS:null,
+    createdMS:null,provider:{preInferenceMS:null,totalMS:900.5}});
+  assert.equal(first.calls[1].socketTiming,null);
   assert.equal(first.calls[1].toolResults,1);
   assert.equal(first.calls[1].startMs,null);
   assert.equal(first.summary?.images?.[0].width,2560);

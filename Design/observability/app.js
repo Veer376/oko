@@ -33,7 +33,7 @@ const CHIP_ICON = { bad: 'close', evidence: 'question', neutral: 'stop', wait: '
 const outcome = t => { const o = OUTCOME[t.outcome]; return h('span', { class: `status status--${o.tone}` }, svgIcon(o.icon), o.label); };
 const chip = c => h('span', { class: `chip chip--${c.tone}` }, c.icon === 'steps' ? null : svgIcon(CHIP_ICON[c.tone]), c.text);
 const GROUP_OF = { transcribe: 'voice', prep: 'mac', upload: 'net', accept: 'ai1', think: 'ai2', search: 'search', write: 'ai3', run: 'mac', consent: 'wait' };
-const PART_LABEL = { transcribe: 'Transcription', prep: 'Preparing', upload: 'Uploading', accept: 'OpenAI accepting', think: 'Reading and thinking',
+const PART_LABEL = { transcribe: 'Transcription', prep: 'Preparing', upload: 'Local send', accept: 'Waiting for response start', think: 'Reading and thinking',
   search: 'Web search', write: 'Writing', run: 'Commands', consent: 'Waiting for consent' };
 
 // ---------- shell ----------
@@ -216,8 +216,8 @@ const EXPLAIN = {
   encode: () => 'Oko turned the capture into a JPEG of at most 1280 pixels.',
   assemble: () => 'Oko built the request: instructions, the conversation and the new question.',
   connect: () => 'Oko was opening a connection to OpenAI. A reused connection takes almost nothing.',
-  upload: (t, s) => { const c = t.calls[s.call]; return `Oko was sending ${M.bytes(M.sentBytes(c))}, with ${c.images} ${c.images === 1 ? 'image' : 'images'}. Bigger requests take longer to send.`; },
-  accept: () => 'OpenAI had the request but hadn’t started the response yet.',
+  upload: (t, s) => { const c = t.calls[s.call]; return `Oko handed ${M.bytes(M.sentBytes(c))} to the transport. Request bytes may still be in transit when the local send returns.`; },
+  accept: () => 'Time from local send completion until Oko observed response.created. It can include network delivery and provider processing.',
   think: () => 'The model was reading the request and thinking. A long request or long command output makes this longer.',
   search: (t, s) => `OpenAI was searching the web${s.query ? ` for “${s.query}”` : ''}. Oko sees when the search starts and ends, not its results.`,
   write: (t, s) => s.command ? 'The model was writing the command it wanted to run.' : 'The model was writing the answer. The first word appeared when this began.',
@@ -310,7 +310,10 @@ function steps(t) {
         h('div', { class: 'call__grid' },
           h('div', {}, h('h4', {}, `Sent ${M.bytes(M.sentBytes(c))}`), barList([{ label: 'Screenshots', value: c.sent.screenshots }, { label: 'Instructions', value: c.sent.instructions },
             { label: 'Conversation', value: c.sent.history }, { label: 'Command output', value: c.sent.commandOutput }].filter(x => x.value), M.bytes),
-            h('p', { class: 'fine' }, `${c.images} ${c.images === 1 ? 'image' : 'images'} · ${c.transport === 'socket' ? 'socket' : 'HTTP'}, ${c.reused ? 'reused connection' : 'new connection'}${c.retries ? ` · ${c.retries} retries` : ''}`)),
+            h('p', { class: 'fine' }, `${c.images} ${c.images === 1 ? 'image' : 'images'} · ${c.transport === 'socket' ? 'socket' : 'HTTP'}, ${c.reused ? 'reused connection' : 'new connection'}${c.retries ? ` · ${c.retries} retries` : ''}`),
+            c.socketTiming ? h('div', {},
+              h('p', { class: 'fine' }, `WebSocket offsets · local send +${M.seconds(c.sentMS)} · first frame +${M.seconds(c.socketTiming.metadataMS)} · provider metadata +${M.seconds(c.socketTiming.metadataMS)} · response.created +${M.seconds(c.createdMS)}`),
+              h('p', { class: 'fine' }, `Provider durations · pre-inference ${M.seconds(c.socketTiming.preInferenceMS)} · total ${M.seconds(c.socketTiming.totalMS)}`)) : null),
           h('div', {}, h('h4', {}, c.tokens ? `Tokens · ${M.dollars(cost)}` : 'Tokens'), c.tokens ? h('table', { class: 'mini' }, h('tbody', {},
             row('Fresh input', M.count(c.tokens.input - c.tokens.cached - c.tokens.cacheWrite)), row('Read from cache', M.count(c.tokens.cached)),
             row('Written to cache', M.count(c.tokens.cacheWrite)), row('Output', M.count(c.tokens.output), `${M.count(c.tokens.reasoning)} reasoning`))) : h('p', { class: 'fine' }, 'Not reported: the call has no end.')),

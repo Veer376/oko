@@ -29,6 +29,7 @@
  *   notRecorded  none of those: this code path does not write the event
  */
 import type { Journal, Launch, Row } from './journal.ts';
+import { projectSocketTiming } from './harness.ts';
 import type {
   GapCause, TurnAction, TurnCall, TurnCommand, TurnDetail, TurnEventRow, TurnKind,
   TurnOutcome, TurnRecord, TurnSource, TurnTokens, UnsentInteraction,
@@ -222,10 +223,13 @@ function projectCall(row: Row, runStart: number | null, position: number): TurnC
   const d = details(row), call = obj(d.modelCall), connection = obj(call.connection);
   const startedAt = count(call.startedAtTurnMS);
   const transport = connection.transport === 'socket' || connection.transport === 'http' ? connection.transport : null;
+  const socketTiming = projectSocketTiming(call.socketTiming);
+  const activeSocket = transport === 'socket' ? socketTiming : null;
   return {
     index: count(call.index) ?? position + 1, outcome: outcomeLabel(d.outcome),
     startMS: runStart !== null && startedAt !== null ? runStart + startedAt : null,
-    connectMS: count(call.connectedMS), sentMS: count(call.sentMS), createdMS: count(call.createdMS),
+    connectMS: count(call.connectedMS), sentMS: activeSocket?.sentMS ?? count(call.sentMS),
+    createdMS: activeSocket?.createdMS ?? count(call.createdMS),
     firstTextMS: count(call.firstTextMS), lastTextMS: count(call.lastTextMS), finishedMS: count(call.finishedMS),
     transport, reused: typeof connection.reused === 'boolean' ? connection.reused : null,
     waitMS: count(connection.waitMS), fallback: token(connection.fallback), retries: count(call.retries),
@@ -235,6 +239,7 @@ function projectCall(row: Row, runStart: number | null, position: number): TurnC
     functionCalls: count(call.functionCalls), webSearches: count(call.webSearches),
     webSearchIntervals: webSearchIntervalsOf(call.webSearchIntervals),
     planUsage: planUsageOf(call.planUsage),
+    socketTiming,
     tokens: tokensOf(call.tokens),
   };
 }

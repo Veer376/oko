@@ -224,6 +224,7 @@ final class OkoAgentRuntime: AgentRunning {
                     let stream = client.stream(body: body,
                                                onConnection: { stamp.record($0); traceConnection($0) },
                                                onSent: { stamp.recordSent() },
+                                               onSocketTiming: { stamp.recordSocketTiming($0) },
                                                onPlanUsage: { stamp.recordPlanUsage($0) })
                     var complete = false
                     defer { if !complete { stream.cancel() } }

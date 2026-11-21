@@ -36,7 +36,7 @@ actor ModelSocket {
 
     /// What the reader and the watchdog hand to the request in flight.
     private enum Incoming: Sendable {
-        case message(Data)
+        case message(Data, receivedAt: ContinuousClock.Instant)
         case failed(any Error)
     }
 
@@ -135,6 +135,7 @@ actor ModelSocket {
     func run(_ body: Data, authorization: ModelAuthorization, record: (@Sendable (JSONValue) -> Void)?,
              onConnected: @Sendable (ModelConnection) -> Void,
              onSent: (@Sendable () -> Void)? = nil,
+             onTiming: (@Sendable (ModelSocketTiming.Observation) -> Void)? = nil,
              deliver: @Sendable (ModelEvent) -> Bool) async throws -> Outcome {
         guard !busy else { return .unavailable(.busy) }
         guard !coolingDown else { return .unavailable(.coolingDown) }
@@ -174,28 +175,43 @@ actor ModelSocket {
         let watchdog = startWatchdog(inbox)
         defer { watchdog.cancel(); self.inbox = nil; inbox.finish() }
         let reused = report.reused == true
-        do { try await connection.send(message); onSent?() } catch { return try failed(error, started: false, reused: reused) }
+        do {
+            try await connection.send(message)
+            onTiming?(.sent(clock.now))
+            onSent?()
+        } catch { return try failed(error, started: false, reused: reused) }
         var parser = ModelStreamParser()
         var started = false
         var iterator = messages.makeAsyncIterator()
         while true {
             // AsyncStream ends its iteration when the consumer's task is cancelled.
             guard let incoming = await iterator.next() else { return try failed(CancellationError(), started: started, reused: reused) }
-            let data: Data
+            let data: Data, receivedAt: ContinuousClock.Instant
             switch incoming {
             case .failed(let error): return try failed(error, started: started, reused: reused)
-            case .message(let value): data = value
+            case .message(let value, let at): (data, receivedAt) = (value, at)
             }
             guard let frame = try? JSONDecoder().decode(JSONValue.self, from: data) else {
+                if !started { onTiming?(.received(receivedAt, .other)) }
                 return try failed(ModelError.malformedEvent, started: started, reused: reused)
             }
+            let kind = frame["type"].string
             if !started {
-                switch frame["type"].string {
+                switch kind {
                 // Refused before the response began, for example at the 60-minute limit.
-                case "error": return try failed(ModelError.invalidResponse, started: false, reused: reused, reason: .rejected)
-                case "response.created": started = true
-                default: break
+                case "error":
+                    onTiming?(.received(receivedAt, .other))
+                    return try failed(ModelError.invalidResponse, started: false, reused: reused, reason: .rejected)
+                case "response.created":
+                    onTiming?(.received(receivedAt, .created))
+                    started = true
+                case "codex.response.metadata": onTiming?(.received(receivedAt, .metadata))
+                default: onTiming?(.received(receivedAt, .other))
                 }
+            } else if let onTiming, kind == "responsesapi.websocket_timing",
+                      let timing = ModelSocketTiming.Provider(frame["timing_metrics"]) {
+                // The frame has no response ID. Only use it between creation and the terminal frame.
+                onTiming(.provider(timing))
             }
             let event: ModelEvent?
             do { event = try parser.event(frame, record: record) } catch { return try failed(error, started: started, reused: reused) }
@@ -280,7 +296,7 @@ actor ModelSocket {
         Task { [weak self] in
             while true {
                 let incoming: Incoming
-                do { incoming = .message(try await connection.receive()) } catch { incoming = .failed(error) }
+                do { incoming = .message(try await connection.receive(), receivedAt: .now) } catch { incoming = .failed(error) }
                 guard let self, await self.route(incoming, from: connection) else { return }
             }
         }

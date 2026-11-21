@@ -16,7 +16,7 @@
  * record when a request finished uploading, so uploading and OpenAI accepting are one
  * "send" segment. Gaps of 80 ms or more between steps become "unaccounted" segments.
  */
-import type { TurnCall, TurnKind, TurnRecord, TurnTokens } from '../types';
+import type { TurnCall, TurnKind, TurnRecord, TurnSocketTiming, TurnTokens } from '../types';
 import pricingTable from '../../pricing.json' with { type: 'json' };
 
 export interface ModelPrice {
@@ -103,8 +103,8 @@ export const STAGES: Record<Stage, { label: string; group: Group; compared?: Com
   capture: { label: 'Screen capture', group: 'mac' },
   prepare: { label: 'Preparing the request', group: 'mac', compared: 'prepare' },
   connect: { label: 'Connecting', group: 'net', compared: 'send' },
-  upload: { label: 'Uploading request', group: 'net', compared: 'send' },
-  accept: { label: 'OpenAI accepting', group: 'net', compared: 'send' },
+  upload: { label: 'Local send', group: 'net', compared: 'send' },
+  accept: { label: 'Waiting for response start', group: 'net', compared: 'send' },
   send: { label: 'Sending, OpenAI starting', group: 'net', compared: 'send' },
   think: { label: 'Reading and thinking', group: 'ai2', compared: 'think' },
   thinkTool: { label: 'Thinking, then asking for a command', group: 'ai2', compared: 'think' },
@@ -112,7 +112,7 @@ export const STAGES: Record<Stage, { label: string; group: Group; compared?: Com
   write: { label: 'Writing', group: 'ai3', compared: 'write' },
   finish: { label: 'Finishing response', group: 'ai3', compared: 'write' },
   codex: { label: 'Codex working', group: 'ai2' },
-  noResponse: { label: 'No response', group: 'bad' },
+  noResponse: { label: 'No response start', group: 'bad' },
   open: { label: 'No end recorded', group: 'unknown' },
   consent: { label: 'Waiting for your consent', group: 'wait' },
   run: { label: 'Running the command', group: 'mac', compared: 'run' },
@@ -125,7 +125,7 @@ export const STAGES: Record<Stage, { label: string; group: Group; compared?: Com
 /** The legend, in the order the parts appear in a turn. */
 export const GROUPS: { id: Group; label: string }[] = [
   { id: 'voice', label: 'Voice in and out' }, { id: 'mac', label: 'Oko on the Mac' },
-  { id: 'net', label: 'Connecting and sending' }, { id: 'ai2', label: 'Reading and thinking' },
+  { id: 'net', label: 'Request startup' }, { id: 'ai2', label: 'Reading and thinking' },
   { id: 'ai3', label: 'Writing' }, { id: 'wait', label: 'Waiting on you' },
   { id: 'you', label: 'You speaking' }, { id: 'gap', label: 'Unaccounted' },
   { id: 'bad', label: 'No response' }, { id: 'unknown', label: 'No end recorded' },
@@ -133,7 +133,7 @@ export const GROUPS: { id: Group; label: string }[] = [
 
 export const COMPARED: Compared[] = ['transcribe', 'prepare', 'send', 'think', 'write', 'run'];
 export const COMPARED_LABEL: Record<Compared, string> = {
-  transcribe: 'Transcription', prepare: 'Preparing', send: 'Sending', think: 'Thinking', write: 'Writing', run: 'Command',
+  transcribe: 'Transcription', prepare: 'Preparing', send: 'Request startup', think: 'Thinking', write: 'Writing', run: 'Command',
 };
 export const COMPARED_GROUP: Record<Compared, Group> = {
   transcribe: 'voice', prepare: 'mac', send: 'net', think: 'ai2', write: 'ai3', run: 'mac',
@@ -640,6 +640,27 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n ==
 export const friendly = (value: string) => value.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 export const seconds = (ms: number | null | undefined) => ms == null ? '—' : ms < 1_000 ? `${Math.round(ms)} ms` :
   `${(ms / 1_000).toFixed(ms < 10_000 ? 1 : 0)} s`;
+
+export function socketTimingLines(timing: TurnSocketTiming | null | undefined): string[] {
+  if (!timing) return [];
+  const offsets: [string, number | null][] = [
+    ['local send', timing.sentMS], ['first frame', timing.firstFrameMS], ['provider metadata', timing.metadataMS],
+    ['last frame before creation', timing.lastFrameBeforeCreatedMS === timing.firstFrameMS ||
+      timing.lastFrameBeforeCreatedMS === timing.metadataMS ? null : timing.lastFrameBeforeCreatedMS],
+    ['response.created', timing.createdMS],
+  ];
+  const parts = offsets.flatMap(([label, ms]) => ms === null ? [] : [`${label} +${seconds(ms)}`]);
+  const provider = timing.provider;
+  return [
+    ...(parts.length ? [`WebSocket offsets · ${parts.join(' · ')}`] : []),
+    ...(provider ? [[
+      'Provider durations',
+      provider.preInferenceMS !== null ? `pre-inference ${seconds(provider.preInferenceMS)}` : null,
+      provider.totalMS !== null ? `total ${seconds(provider.totalMS)}` : null,
+    ].filter(Boolean).join(' · ')] : []),
+  ];
+}
+
 export const dollars = (d: number | null | undefined) => d == null ? '—' : d === 0 ? '$0' :
   d < 0.01 ? `$${d.toFixed(4)}` : d < 10 ? `$${d.toFixed(2)}` : `$${Math.round(d)}`;
 export const count = (n: number | null | undefined) => n == null ? '—' : n >= 10_000 ? `${(n / 1_000).toFixed(0)}k` :
@@ -685,7 +706,7 @@ export function liveTurnState(t: TurnRecord, now = Date.now()): LiveTurnState {
     if (openCall.firstTextMS != null) return { stage: 'Writing the answer', step, elapsedMS };
     if (openCall.webSearchIntervals?.some(w => w.finishedMS == null)) return { stage: 'Searching the web', step, elapsedMS };
     if (openCall.createdMS != null) return { stage: 'Reading and thinking', step, elapsedMS };
-    if (openCall.sentMS != null) return { stage: 'OpenAI accepting', step, elapsedMS };
+    if (openCall.sentMS != null) return { stage: 'Waiting for response start', step, elapsedMS };
     return { stage: 'Sending request', step, elapsedMS };
   }
   if (t.speech && t.speech.endMS == null) {

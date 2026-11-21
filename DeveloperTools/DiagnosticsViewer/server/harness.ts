@@ -1,5 +1,7 @@
 // Project only the fields needed to review a harness run. Imported diagnostic
 // bundles can be incomplete or older than the viewer.
+import type { TurnSocketTiming } from '../src/types.ts';
+
 type Row = Record<string, unknown>;
 const object = (value: unknown): Row =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Row : {};
@@ -10,6 +12,18 @@ const label = (value: unknown, allowed: readonly string[]) =>
 const outcomes = ['completed', 'failed', 'cancelled'];
 const models = ['gpt-6-luna', 'gpt-6-astra', 'gpt-6-sol', 'openai-native'];
 
+export function projectSocketTiming(value: unknown): TurnSocketTiming | null {
+  const timing = object(value), provider = object(timing.provider);
+  const duration = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+  const preInferenceMS = duration(provider.preInferenceMS), totalMS = duration(provider.totalMS);
+  const projected = {
+    sentMS: count(timing.sentMS), firstFrameMS: count(timing.firstFrameMS), metadataMS: count(timing.metadataMS),
+    lastFrameBeforeCreatedMS: count(timing.lastFrameBeforeCreatedMS), createdMS: count(timing.createdMS),
+    provider: preInferenceMS === null && totalMS === null ? null : { preInferenceMS, totalMS },
+  };
+  return Object.values(projected).every(v => v === null) ? null : projected;
+}
+
 function modelCall(details: Row) {
   const call = object(details.modelCall);
   const connection = object(call.connection);
@@ -17,6 +31,7 @@ function modelCall(details: Row) {
     index: count(call.index), outcome: label(details.outcome, outcomes),
     startMs: count(call.startedAtTurnMS), durationMs: count(call.finishedMS),
     createdMs: count(call.createdMS), firstTextMs: count(call.firstTextMS),
+    socketTiming: projectSocketTiming(call.socketTiming),
     transport: label(connection.transport, ['socket', 'http']),
     fallback: label(connection.fallback, ['busy','coolingDown','openFailed','invalidRequest','rejected','dropped','headersRequested']),
     reused: typeof connection.reused === 'boolean' ? connection.reused : null, waitMs: count(connection.waitMS),

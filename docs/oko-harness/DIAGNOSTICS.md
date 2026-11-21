@@ -13,7 +13,7 @@ Logs are the individual observations these investigations use. A new record earn
 
 | Observation | Where it lives | What it tells us |
 |---|---|---|
-| Selected agent runtime | One `harnessRuntimeSelected` or `codexRuntimeSelected` event when the coordinator initializes | Which implementation Oko chose, even before the first request. The launch ID links it to build identity and collection health. |
+| Agent runtime | One `harnessRuntimeSelected` event when the coordinator initializes | The Oko harness uses the Responses API directly. The launch ID links it to build identity and collection health. Older launch records may use `codexRuntimeSelected`. |
 | Turn outcome and last stage | `turnSummary` | Whether the turn completed, failed or stopped during configuration, input preparation, workspace preparation, request encoding, model streaming, tool handling or answer assembly. A successful configuration supplies the selected model and effort. Known model names and effort values are allowlisted. |
 | Input evidence | `turn.harness` and `turn.input` | New images, source, PNG pixel dimensions and requested detail, number of unavailable scenes and selected skills. Dimensions come from the bytes being attached. The first eight new images have individual entries in the summary. The total includes all new images. A missing field in an older trace means unknown. |
 | Model requests | One terminal `harnessModelCall` per request | Its start relative to the harness run, duration, time to the provider's first response event and text, transport and fallback, input size, all images and tool results in history, function calls, hosted searches and reported tokens. `auto` is the requested image detail. The provider's internal image processing is opaque. |
@@ -21,6 +21,12 @@ Logs are the individual observations these investigations use. A new record earn
 | Answer | `turn.harness.answer` and the existing content capture | Whether the harness returned text, an action block, or both. The bounded local text capture now takes the final answer text once on completion. A block-only turn has no answer text. Downstream block handling has its own events. |
 
 During a model request the chosen route updates the component snapshot. The terminal call carries the route in the journal. The turn summary preserves the terminal network code separately from the code that led to a socket fallback. A turn refused before the harness accepts it, or a process that dies before writing its summary, can have only outer lifecycle evidence. Check the manifest and writer-health counters before interpreting a missing record.
+
+### Direct Responses WebSocket timing
+
+`modelCall.socketTiming` keeps the latest connected socket attempt’s offsets from the model call start, including when the call falls back to HTTP. It records local send completion, the first received frame, the provider metadata frame (`codex.response.metadata` on the Responses API), the last frame before `response.created`, and receipt of `response.created`. A frame before creation can reset the idle watchdog. Local send completion leaves network delivery unmeasured. `URLSessionWebSocketTask` does not expose per-request TCP queue or retransmission counters.
+
+The viewer shows optional pre-inference and total durations from the provider’s `responsesapi.websocket_timing` frame separately. These values use the provider’s clock and can overlap the client intervals. Timing without a response ID is accepted only between creation and the terminal frame. Missing values are omitted, and captured metadata contains no headers or frame contents.
 
 ## Reviewing a user's report
 

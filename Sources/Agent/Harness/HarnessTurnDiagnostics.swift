@@ -38,11 +38,14 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
     var connection: ModelConnection?
     /// Milliseconds after the request was handed to the client.
     var connectedMS: Int?
+    /// Local transport send completion. On a socket this does not confirm delivery to OpenAI.
     var sentMS: Int?
     var createdMS: Int?
     var firstTextMS: Int?
     var lastTextMS: Int?
     var finishedMS: Int?
+    /// Socket observations remain separate if the client falls back to HTTP.
+    var socketTiming: ModelSocketTiming?
     /// As OpenAI reported them when the response completed.
     var tokens: AgentTurnDiagnostic.Tokens?
     var planUsage: PlanUsage?
@@ -54,22 +57,37 @@ struct ModelCallDiagnostic: Codable, Sendable, Equatable {
 }
 
 /// Measures one harness turn: each model request as `harnessModelCall`, and the turn as
-/// `turnSummary` in the shape Codex turns use, so diagnostics read both runtimes alike.
+/// `turnSummary` in the format shared with historical turn records.
 struct HarnessTurnDiagnostics {
-    /// Written by the client's connection/send/header callbacks, which run off the main actor.
+    /// Written by the client's transport callbacks, which run off the main actor.
     final class ConnectionStamp: Sendable {
         struct State: Sendable {
             var connection: (connection: ModelConnection, at: ContinuousClock.Instant)?
             var sentAt: ContinuousClock.Instant?
             var planUsage: ModelCallDiagnostic.PlanUsage?
+            var socketTiming: ModelSocketTiming?
         }
         private let value = Mutex<State>(.init())
-        func record(_ connection: ModelConnection) { value.withLock { $0.connection = (connection, .now) } }
+        private let started: ContinuousClock.Instant
+        init(started: ContinuousClock.Instant) { self.started = started }
+
+        func record(_ connection: ModelConnection) {
+            value.withLock {
+                $0.connection = (connection, .now)
+                $0.sentAt = nil
+                if connection.transport == .socket { $0.socketTiming = nil }
+            }
+        }
         func recordSent() { value.withLock { $0.sentAt = .now } }
         func recordPlanUsage(_ usage: ModelCallDiagnostic.PlanUsage) { value.withLock { $0.planUsage = usage } }
-        var current: (connection: ModelConnection, at: ContinuousClock.Instant)? { value.withLock { $0.connection } }
-        var sentAt: ContinuousClock.Instant? { value.withLock { $0.sentAt } }
-        var planUsage: ModelCallDiagnostic.PlanUsage? { value.withLock { $0.planUsage } }
+        func recordSocketTiming(_ observation: ModelSocketTiming.Observation) {
+            value.withLock {
+                var timing = $0.socketTiming ?? .init()
+                timing.record(observation) { HarnessTurnDiagnostics.milliseconds(started, $0) }
+                $0.socketTiming = timing
+            }
+        }
+        var snapshot: State { value.withLock { $0 } }
     }
 
     private let diagnostics: DiagnosticStore?
@@ -185,7 +203,7 @@ struct HarnessTurnDiagnostics {
         next.toolResults = results
         next.unsupportedFunctionCalls = 0
         next.retries = 0
-        let stamp = ConnectionStamp()
+        let stamp = ConnectionStamp(started: now)
         call = next; callStarted = now; self.stamp = stamp
         activeWebSearches = [:]; webSearchIntervals = []
         return stamp
@@ -238,16 +256,16 @@ struct HarnessTurnDiagnostics {
     /// Records the open request, if there is one.
     mutating func endCall(_ outcome: DiagnosticOutcome) {
         guard var current = call, let begun = callStarted else { return }
-        if let connected = stamp?.current {
+        let observed = stamp?.snapshot
+        if let connected = observed?.connection {
             current.connection = connected.connection
             current.connectedMS = Self.milliseconds(begun, connected.at)
         }
-        if let sentAt = stamp?.sentAt {
+        if let sentAt = observed?.sentAt {
             current.sentMS = Self.milliseconds(begun, sentAt)
         }
-        if let planUsage = stamp?.planUsage {
-            current.planUsage = planUsage
-        }
+        current.planUsage = observed?.planUsage
+        current.socketTiming = observed?.socketTiming
         if !webSearchIntervals.isEmpty {
             current.webSearchIntervals = webSearchIntervals
         }

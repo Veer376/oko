@@ -1,4 +1,5 @@
 import type { HarnessRun } from '../server/harness';
+import { socketTimingLines } from './turns/model';
 
 export function HarnessRunDetails({ run }: { run: HarnessRun }) {
   const summary = run.summary;
@@ -26,7 +27,8 @@ export function HarnessRunDetails({ run }: { run: HarnessRun }) {
           {call.fallback && ' · ' + call.fallback}{call.fallbackCode != null && ' (' + call.fallbackCode + ')'}</td>
         <td>{call.startMs == null ? '—' : call.startMs + ' ms'}</td>
         <td>{call.durationMs == null ? '—' : call.durationMs + ' ms'}
-          {call.createdMs != null && <small>Response started at {call.createdMs} ms</small>}
+          {call.socketTiming?.createdMS == null && call.createdMs != null && <small>Response started at {call.createdMs} ms</small>}
+          {socketTimingLines(call.socketTiming).map(line => <small key={line}>{line}</small>)}
           {call.firstTextMs != null && <small>First text at {call.firstTextMs} ms</small>}</td>
         <td>{call.images ?? '—'} images · {call.toolResults ?? '—'} tool results · {call.inputTokens ?? '—'} tokens</td>
         <td>{call.functionCalls ?? '—'} function calls
