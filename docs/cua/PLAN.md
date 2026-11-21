@@ -125,6 +125,8 @@ Comes before the full API, so every function is built with the check.
 
 **Done when** the bar is met, Oko builds and passes its tests on a Mac without Node, and no current document points at the Node runtime.
 
+**Node runtime removed on 2026-11-21:** deleted `ComputerUse/src`, Node tests, `package*.json`, `tsconfig.json`, `eslint.config.mjs`, `dist/`, `node_modules/`, legacy Node/bootstrap scripts, `Sources/ComputerControl/ComputerUseTransport.swift`, the `connection.json` bootstrap in `ComputerUseSettings.swift`, `LegacyComputerUseBridge.swift` and legacy bridge/smoke tests, and the Diagnostics Viewer's old `API explorer` / `/api/runtime-status` code. Preserved the pinned Rust driver build/embed scripts, native Python verification tests, and `PermissionWindow.swift` fixture; `~/Library/Application Support/CompanionComputerUse/` was left untouched on disk pending explicit confirmation.
+
 ### 7. Better first look
 
 Measure first.

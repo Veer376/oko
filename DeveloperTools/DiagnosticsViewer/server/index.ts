@@ -8,7 +8,6 @@ import { defaultPaths, overview, traceDetail } from './data.ts';
 import { readBenchmarks } from './benchmarks.ts';
 import { readJournal } from './journal.ts';
 import { projectTurns, summaryOf } from './turns.ts';
-import { installedRuntimeStatus } from './runtime-status.ts';
 import { capturedToolContent } from './tool-content.ts';
 import { questionList, readTurnText, turnText } from './turn-text.ts';
 import { interactionMessages } from './interaction-content.ts';
@@ -113,11 +112,6 @@ export async function serve(req: IncomingMessage, res: ServerResponse, port: num
     error(res, 403, 'origin_rejected'); return;
   }
   if (!authorized(req.headers.cookie)) { error(res, 401, 'session_required'); return; }
-  if (url.pathname === '/api/runtime-status') {
-    try { json(res, 200, await installedRuntimeStatus()); }
-    catch { error(res, 503, 'runtime_status_unavailable'); }
-    return;
-  }
   if (url.pathname === '/api/overview') {
     if (activeQueries >= 3) { error(res, 503, 'viewer_busy'); return; }
     activeQueries++;
