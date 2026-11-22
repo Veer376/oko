@@ -1,0 +1,323 @@
+// File: StagePacer.swift
+// Beat-indexed state machine pairing `say()` narration beats with screen-pinned marks
+// (`ring`, `frame`, `arrow`, `point`, `clear`). Staggers mark release across each beat's audio
+// window, applies Beat-TTL dimming (1.0 -> 0.84 -> 0.34 -> 0.0), falls back to a silent
+// reading-pace clock when TTS is off or fails, and respects Reduced Motion & stale-scroll fade.
+
+import Foundation
+
+/// A normalized 2D screen mark parsed from an ```oko block.
+/// Coordinates are normalized to `0...1000` relative to the attached display snapshot.
+enum StageMark: Equatable, Sendable {
+    case point(x: Double, y: Double, label: String?)
+    case ring(x: Double, y: Double, w: Double, h: Double, label: String?)
+    case frame(x: Double, y: Double, w: Double, h: Double, label: String?)
+    case arrow(fromX: Double, fromY: Double, toX: Double, toY: Double, label: String?)
+    case clear
+
+    init?(action: OkoAction) {
+        switch action.name {
+        case "clear":
+            self = .clear
+        case "point", "point_on_screen":
+            guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
+                  let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 2)?.stringValue)
+            self = .point(x: Self.clampCoord(x), y: Self.clampCoord(y), label: label)
+        case "ring":
+            guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
+                  let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue,
+                  let w = action.argument(named: "w", positionalIndex: 2)?.doubleValue ?? action.argument(named: "width")?.doubleValue,
+                  let h = action.argument(named: "h", positionalIndex: 3)?.doubleValue ?? action.argument(named: "height")?.doubleValue else { return nil }
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 4)?.stringValue)
+            self = .ring(x: Self.clampCoord(x), y: Self.clampCoord(y), w: Self.clampSize(w), h: Self.clampSize(h), label: label)
+        case "frame":
+            guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
+                  let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue,
+                  let w = action.argument(named: "w", positionalIndex: 2)?.doubleValue ?? action.argument(named: "width")?.doubleValue,
+                  let h = action.argument(named: "h", positionalIndex: 3)?.doubleValue ?? action.argument(named: "height")?.doubleValue else { return nil }
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 4)?.stringValue)
+            self = .frame(x: Self.clampCoord(x), y: Self.clampCoord(y), w: Self.clampSize(w), h: Self.clampSize(h), label: label)
+        case "arrow":
+            let from = action.argument(named: "from", positionalIndex: 0)?.numberArrayValue
+            let to = action.argument(named: "to", positionalIndex: 1)?.numberArrayValue
+            guard let from, let to, from.count >= 2, to.count >= 2 else { return nil }
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 2)?.stringValue)
+            self = .arrow(
+                fromX: Self.clampCoord(from[0]), fromY: Self.clampCoord(from[1]),
+                toX: Self.clampCoord(to[0]), toY: Self.clampCoord(to[1]),
+                label: label
+            )
+        default:
+            return nil
+        }
+    }
+
+    private static func clampCoord(_ value: Double) -> Double {
+        min(1000, max(0, value.isFinite ? value : 500))
+    }
+
+    private static func clampSize(_ value: Double) -> Double {
+        min(1000, max(12, value.isFinite ? value : 120))
+    }
+
+    private static func cleanLabel(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+}
+
+/// One mark released to the native overlay with its beat index and computed draw-in duration.
+struct ReleasedStageMark: Equatable, Sendable {
+    let id: Int
+    let beat: Int
+    let mark: StageMark
+    let drawDuration: Double
+}
+
+/// Injectable timer handle so `StagePacer` can run deterministically in offline unit tests.
+@MainActor
+protocol StageTimerToken: AnyObject {
+    func cancel()
+}
+
+@MainActor
+protocol StageClock: AnyObject {
+    @discardableResult
+    func schedule(after seconds: Double, action: @escaping @MainActor () -> Void) -> any StageTimerToken
+}
+
+@MainActor
+final class LiveStageClock: StageClock {
+    private final class TaskToken: StageTimerToken {
+        private var task: Task<Void, Never>?
+        init(_ task: Task<Void, Never>) { self.task = task }
+        func cancel() { task?.cancel(); task = nil }
+    }
+
+    @discardableResult
+    func schedule(after seconds: Double, action: @escaping @MainActor () -> Void) -> any StageTimerToken {
+        let clamped = max(0, seconds)
+        let task = Task { @MainActor in
+            if clamped > 0 {
+                do { try await Task.sleep(for: .milliseconds(Int((clamped * 1000).rounded()))) }
+                catch { return }
+            }
+            guard !Task.isCancelled else { return }
+            action()
+        }
+        return TaskToken(task)
+    }
+}
+
+/// Coordinates beat-indexed `say()` narration with screen-pinned marks (`ring`, `frame`,
+/// `arrow`, `point`, `clear`).
+///
+/// Flow:
+/// ```
+/// say("...") ──► opens beat k ──► SpeechCoordinator.enqueueBeat(k, text)
+/// ring(...)  ──► pendingMarks[k]
+///                    ▲
+/// StreamingPCMPlayer.onBeatStarted(k, estDuration)
+///                    │
+///                    ▼
+///   1. Beat TTL dimming: k-1 → 0.84, k-2 → 0.34, k-3 → 0.0
+///   2. Stagger pendingMarks[k] across beat duration (0.22s..0.75s draw-in)
+/// ```
+@MainActor
+final class StagePacer {
+    static let activeBeatOpacity = 1.0
+    static let previousBeatOpacity = 0.84
+    static let olderBeatOpacity = 0.34
+    static let expiredBeatOpacity = 0.0
+    static let reducedMotionDrawDuration = 0.12
+    static let interruptFadeDuration = 0.18
+
+    private let clock: any StageClock
+    private var generation = 0
+    private var speechActive = true
+    private var reducedMotion = false
+    private var snapshotStale = false
+    private var nextBeatIndex = 0
+    private var currentInputBeat: Int?
+    private var activeBeat: Int?
+    private var nextMarkID = 1
+
+    private var beatTexts: [Int: String] = [:]
+    private var beatDurations: [Int: Double] = [:]
+    private var startedBeats: Set<Int> = []
+    private var pendingMarks: [Int: [StageMark]] = [:]
+    private var activeTimers: [any StageTimerToken] = []
+    private var readingClockEndTime: Double = 0
+
+    var onEnqueueSpeechBeat: (@MainActor (Int, String) -> Void)?
+    var onEmitMark: (@MainActor (ReleasedStageMark) -> Void)?
+    var onUpdateBeatOpacity: (@MainActor (Int, Double) -> Void)?
+    var onClearMarks: (@MainActor (Double) -> Void)?
+
+    init(clock: any StageClock = LiveStageClock()) {
+        self.clock = clock
+    }
+
+    static func estimateReadingDuration(for text: String) -> Double {
+        let words = text.split { $0.isWhitespace }.count
+        return min(4.5, max(1.2, Double(words) / 2.5))
+    }
+
+    func beginTurn(speechActive: Bool, reducedMotion: Bool = false) {
+        cancelTimers()
+        generation += 1
+        self.speechActive = speechActive
+        self.reducedMotion = reducedMotion
+        snapshotStale = false
+        nextBeatIndex = 0
+        currentInputBeat = nil
+        activeBeat = nil
+        nextMarkID = 1
+        beatTexts.removeAll()
+        beatDurations.removeAll()
+        startedBeats.removeAll()
+        pendingMarks.removeAll()
+        readingClockEndTime = 0
+    }
+
+    func receive(_ action: OkoAction) {
+        if action.name == "say" {
+            guard let text = action.argument(named: "text", positionalIndex: 0)?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return }
+            let beat = nextBeatIndex
+            nextBeatIndex += 1
+            currentInputBeat = beat
+            beatTexts[beat] = text
+            let estimated = Self.estimateReadingDuration(for: text)
+            beatDurations[beat] = estimated
+
+            if speechActive {
+                onEnqueueSpeechBeat?(beat, text)
+            } else {
+                scheduleReadingBeat(beat, duration: estimated)
+            }
+            return
+        }
+
+        guard let mark = StageMark(action: action) else { return }
+        let targetBeat: Int
+        if let currentInputBeat {
+            targetBeat = currentInputBeat
+        } else {
+            // Marks emitted before any say() attach to silent beat 0.
+            targetBeat = 0
+            nextBeatIndex = max(nextBeatIndex, 1)
+            currentInputBeat = 0
+            if !startedBeats.contains(0) {
+                beatDurations[0] = 1.6
+                if !speechActive {
+                    scheduleReadingBeat(0, duration: 1.6)
+                }
+            }
+        }
+
+        if startedBeats.contains(targetBeat) {
+            releaseSingleMark(mark, beat: targetBeat, drawDuration: computeDrawDuration(slot: 0.45))
+        } else {
+            pendingMarks[targetBeat, default: []].append(mark)
+        }
+    }
+
+    /// Driven by `StreamingPCMPlayer` (or the reading-pace fallback clock).
+    func onBeatStarted(_ beat: Int, estimatedDuration: Double) {
+        guard startedBeats.insert(beat).inserted else { return }
+        activeBeat = beat
+        let duration = max(0.5, estimatedDuration)
+        beatDurations[beat] = duration
+
+        if beat - 1 >= 0 { onUpdateBeatOpacity?(beat - 1, Self.previousBeatOpacity) }
+        if beat - 2 >= 0 { onUpdateBeatOpacity?(beat - 2, Self.olderBeatOpacity) }
+        if beat - 3 >= 0 { onUpdateBeatOpacity?(beat - 3, Self.expiredBeatOpacity) }
+
+        guard let marks = pendingMarks.removeValue(forKey: beat), !marks.isEmpty else { return }
+        let leadIn = min(0.16, duration * 0.1)
+        let usable = max(0.3, duration * 0.82)
+        let slot = usable / Double(marks.count)
+        let drawDuration = computeDrawDuration(slot: slot)
+        let currentGen = generation
+
+        for (index, mark) in marks.enumerated() {
+            let delay = leadIn + Double(index) * slot
+            if delay <= 0.001 {
+                releaseSingleMark(mark, beat: beat, drawDuration: drawDuration)
+            } else {
+                let token = clock.schedule(after: delay) { [weak self] in
+                    guard let self, self.generation == currentGen else { return }
+                    self.releaseSingleMark(mark, beat: beat, drawDuration: drawDuration)
+                }
+                activeTimers.append(token)
+            }
+        }
+    }
+
+    func onBeatDurationUpdated(_ beat: Int, actualDuration: Double) {
+        guard actualDuration.isFinite, actualDuration > 0 else { return }
+        beatDurations[beat] = actualDuration
+    }
+
+    /// Called when TTS fails or times out mid-turn: paces remaining unstarted beats on the reading clock.
+    func fallbackToReadingClock() {
+        speechActive = false
+        readingClockEndTime = 0
+        let remaining = (0..<nextBeatIndex).filter { !startedBeats.contains($0) }
+        for beat in remaining {
+            let duration = beatDurations[beat] ?? 1.8
+            scheduleReadingBeat(beat, duration: duration)
+        }
+    }
+
+    /// Called when the user scrolls >= 24 pt or switches away from the captured window.
+    /// Fades out screen-pinned marks and skips remaining marks for the stale snapshot while speech continues.
+    func markSnapshotStale() {
+        guard !snapshotStale else { return }
+        snapshotStale = true
+        pendingMarks.removeAll()
+        onClearMarks?(Self.interruptFadeDuration)
+    }
+
+    /// Called on PTT barge-in, Stop, or new conversation: drops all pending beats and fades active marks.
+    func stop() {
+        generation += 1
+        cancelTimers()
+        pendingMarks.removeAll()
+        onClearMarks?(Self.interruptFadeDuration)
+    }
+
+    private func scheduleReadingBeat(_ beat: Int, duration: Double) {
+        let delay = readingClockEndTime
+        readingClockEndTime += duration
+        let currentGen = generation
+        let token = clock.schedule(after: delay) { [weak self] in
+            guard let self, self.generation == currentGen else { return }
+            self.onBeatStarted(beat, estimatedDuration: duration)
+        }
+        activeTimers.append(token)
+    }
+
+    private func computeDrawDuration(slot: Double) -> Double {
+        if reducedMotion { return Self.reducedMotionDrawDuration }
+        return min(0.75, max(0.22, slot * 0.72))
+    }
+
+    private func releaseSingleMark(_ mark: StageMark, beat: Int, drawDuration: Double) {
+        guard !snapshotStale else { return }
+        if case .clear = mark {
+            onClearMarks?(0.22)
+            return
+        }
+        let id = nextMarkID
+        nextMarkID += 1
+        onEmitMark?(ReleasedStageMark(id: id, beat: beat, mark: mark, drawDuration: drawDuration))
+    }
+
+    private func cancelTimers() {
+        for token in activeTimers { token.cancel() }
+        activeTimers.removeAll()
+    }
+}

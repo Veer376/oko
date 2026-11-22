@@ -245,19 +245,19 @@ final class AgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
-    private func blockEvent(_ item: String, position: Int = 0, stage: AgentBlockEvent.Stage = .finished,
-                            source: AgentBlockSource = .answer, turn: String = "mock-turn-1",
-                            block: AgentBlock = .init(kind: "insert_here", options: ["replace": "all"], body: "Hi Priya,")) -> AgentBlockEvent {
+    private func blockEvent(_ item: String, position: Int = 0, stage: OkoBlockEvent.Stage = .finished,
+                            source: OkoBlockSource = .answer, turn: String = "mock-turn-1",
+                            block: OkoBlock = .init(body: "insert_here(text: \"Hi Priya,\", replace: \"all\")")) -> OkoBlockEvent {
         .init(turnID: turn, itemID: item, position: position, stage: stage, source: source, block: block)
     }
 
     func testBlockIsForwardedOnlyFromALiveAnswerOfTheRunningTurn() async {
         let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        var forwarded: [AgentBlockEvent] = [], identities: [AgentSubmissionIdentity] = []
+        var forwarded: [OkoBlockEvent] = [], identities: [AgentSubmissionIdentity] = []
         session.observeExecution { if case .block(let identity, let event) = $0 { forwarded.append(event); identities.append(identity) } }
         let submission = session.submit("Write a reply", origin: .voice(UUID()))
         await wait { worker.prompts.count == 1 }
-        func blocks(_ item: String) -> [AgentBlock]? { session.timeline.items.first { $0.itemID == item }?.blocks }
+        func blocks(_ item: String) -> [OkoBlock]? { session.timeline.items.first { $0.itemID == item }?.blocks }
         let draft = blockEvent("answer").block
 
         // Recorded on the row, never forwarded.
@@ -275,7 +275,7 @@ final class AgentCoordinatorTests: XCTestCase {
         XCTAssertTrue(forwarded.isEmpty); XCTAssertNil(blocks("stale"))
 
         // An answer's block is forwarded at each stage, with the submission it belongs to.
-        worker.emit(.block(blockEvent("answer", stage: .opened, block: .init(kind: "insert_here", closed: false))))
+        worker.emit(.block(blockEvent("answer", stage: .opened, block: .init(closed: false))))
         XCTAssertEqual(forwarded.map(\.stage), [.opened]); XCTAssertNil(blocks("answer"))
         worker.emit(.block(blockEvent("answer")))
         XCTAssertEqual(forwarded.map(\.stage), [.opened, .finished]); XCTAssertEqual(forwarded.last?.block, draft)
@@ -283,7 +283,7 @@ final class AgentCoordinatorTests: XCTestCase {
 
         // The completed item rebuilds the row from the server's text. That alone forwards nothing.
         worker.emit(.item(turnID: "mock-turn-1", value: .object(["id": .string("answer"), "type": .string("agentMessage"),
-            "phase": .string("final_answer"), "text": .string("Here's a draft.\n\n```oko insert_here replace=all\nHi Priya,\n```")]), completed: true))
+            "phase": .string("final_answer"), "text": .string("Here's a draft.\n\n```oko\ninsert_here(text: \"Hi Priya,\", replace: \"all\")\n```")]), completed: true))
         XCTAssertEqual(session.timeline.items.first { $0.itemID == "answer" }?.text, "Here's a draft.\n\n")
         XCTAssertEqual(blocks("answer"), [draft]); XCTAssertEqual(forwarded.count, 2)
 
@@ -297,16 +297,14 @@ final class AgentCoordinatorTests: XCTestCase {
         await session.shutdown()
     }
 
-    /// The wiring the app uses: execution events feed the router, which runs the `insert_here`
-    /// handler via `OkoCallBlockHandler`, and the ledger keeps the outcome for the row.
+    /// The wiring the app uses: execution events feed `OkoActionRouter`, which runs the
+    /// `insert_here` handler, and the ledger keeps the outcome for the row.
     func testInsertHereReachesItsHandlerOnlyThroughTheGateAndTheRowKeepsTheDraft() async {
         let worker = QueueAgentWorker(), session = AgentCoordinator(defaults: defaults(), makeWorker: { worker }) { _ in }
-        let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
+        let router = OkoActionRouter(diagnostics: nil), ledger = HostActionLedger()
         var outcomes: [String] = []
         ledger.onRecord = { row, outcome, _ in outcomes.append(row + " " + outcome.message) }
-        let calls = OkoCallBlockHandler(diagnostics: nil)
-        calls.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
-        router.register(calls)
+        router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
         session.observeExecution { event in
             switch event {
             case .started(let identity, _): router.turnStarted(identity)
@@ -318,7 +316,7 @@ final class AgentCoordinatorTests: XCTestCase {
         session.submit("Write a reply", origin: .voice(UUID()))
         await wait { worker.prompts.count == 1 }
 
-        let insertCall = AgentBlock(kind: "", body: "insert_here(text: \"Hi Priya,\", replace: \"all\")")
+        let insertCall = OkoBlock(body: "insert_here(text: \"Hi Priya,\", replace: \"all\")")
         // Commentary and history never reach the handler, so nothing is reported for them.
         worker.emit(.block(blockEvent("progress", source: .commentary, block: insertCall)))
         XCTAssertTrue(outcomes.isEmpty)
@@ -350,11 +348,11 @@ final class AgentCoordinatorTests: XCTestCase {
         worker.finishHistory(AgentTimelineProjection.history(.object(["turns": .array([.object([
             "id": .string("past"), "status": .string("completed"), "items": .array([.object([
                 "id": .string("answer"), "type": .string("agentMessage"), "phase": .string("final_answer"),
-                "text": .string("Here's a draft.\n\n```oko insert_here\nHi Priya,\n```")])])])])])))
+                "text": .string("Here's a draft.\n\n```oko\ninsert_here(text: \"Hi Priya,\")\n```")])])])])])))
         await wait { !session.timeline.isLoading && !session.timeline.items.isEmpty }
         let row = try XCTUnwrap(session.timeline.items.first { $0.itemID == "answer" })
         XCTAssertEqual(row.text, "Here's a draft.\n\n")
-        XCTAssertEqual(row.blocks, [.init(kind: "insert_here", body: "Hi Priya,")])
+        XCTAssertEqual(row.blocks, [.init(body: "insert_here(text: \"Hi Priya,\")")])
         XCTAssertEqual(events, 0)
         await session.shutdown()
     }

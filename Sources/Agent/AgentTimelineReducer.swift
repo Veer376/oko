@@ -71,7 +71,7 @@ enum AgentTimelineProjection {
             row.kind = value["phase"].string == "commentary" ? .commentary : .assistant
             row.title = row.kind == .commentary ? "Progress" : AppBrand.displayName
             // Blocks addressed to the host are kept on the row as data and never shown as text.
-            let scanned = AgentBlockScanner.scan(value["text"].string ?? "")
+            let scanned = OkoBlockScanner.scan(value["text"].string ?? "")
             row.text = scanned.visible; row.blocks = scanned.blocks
             row.displayText = value["displayText"].string
         case "commandExecution":

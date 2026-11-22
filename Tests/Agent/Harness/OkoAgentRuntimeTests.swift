@@ -65,7 +65,7 @@ final class OkoAgentRuntimeTests: XCTestCase {
         XCTAssertTrue(developer["content"].array.first?["text"].string?.hasPrefix(try AgentPrompts.shared) == true)
         XCTAssertFalse(posted[0]["instructions"].string?.contains(try AgentPrompts.shared) == true)
         XCTAssertTrue(posted.allSatisfy { $0["input"].array.filter { $0["role"].string == "developer" }.count == 1 })
-        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\",\"point_on_screen\",\"click\",\"type_text\",\"press_key\"]"
+        let actions = "\"host_actions\":[\"open\",\"copy_to_clipboard\",\"point_on_screen\",\"click\",\"type_text\",\"press_key\",\"say\",\"ring\",\"frame\",\"arrow\",\"point\",\"clear\"]"
         XCTAssertTrue(posted[0]["instructions"].string?.contains(actions) == true,
                       "Insertion is unavailable without a captured field")
         let rows = try await runtime.readHistory(threadID: first.threadID)
@@ -580,19 +580,17 @@ final class OkoAgentRuntimeTests: XCTestCase {
         runtime.stop()
         do { _ = try await stopTask.value; XCTFail("Expected stop") } catch { XCTAssertEqual(error as? AgentError, .interrupted) }
 
-        // Mac action interactionID propagation via AgentBlockRouter
+        // Mac action interactionID propagation via OkoActionRouter
         let idAction = UUID()
         let actionContext = store.context(interaction: idAction)
-        let router = AgentBlockRouter(diagnostics: store)
+        let router = OkoActionRouter(diagnostics: store)
         let ledger = HostActionLedger()
         let pb = NSPasteboard(name: .init("oko-slice5-pb-" + UUID().uuidString))
-        let calls = OkoCallBlockHandler(diagnostics: store)
-        calls.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
-        router.register(calls)
+        router.register(CopyToClipboardHandler(pasteboard: pb, ledger: ledger, diagnostics: store))
         let subIdentity = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         router.turnStarted(subIdentity, context: actionContext)
         router.dispatch(.init(turnID: "t", itemID: "i", position: 0, stage: .finished, source: .answer,
-                              block: .init(kind: "", options: [:], body: "copy_to_clipboard(text: \"copied\")", closed: true)),
+                              block: .init(body: "copy_to_clipboard(text: \"copied\")", closed: true)),
                         identity: subIdentity)
 
         await store.flush()

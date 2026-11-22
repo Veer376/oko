@@ -1,3 +1,7 @@
+// File: AgentPrompts.swift
+// Loads Oko's bundled Markdown system prompts and builds the per-turn runtime context JSON
+// (workspace path, granted permissions, and advertised `host_actions`).
+
 import Foundation
 
 /// Markdown owns behavior. Swift loads it and appends facts about the current runtime.
@@ -14,8 +18,9 @@ enum AgentPrompts {
     static var skills: String { get throws { try skillsDocument.get() } }
     static var shared: String { get throws { try main + "\n\n" + skills } }
 
-    /// Supported `oko` actions. The harness filters insertion availability for the current turn.
-    static let hostActions = HostActionKind.allCases.map(\.rawValue)
+    /// Supported `oko` actions from the single `OkoActionKind` source of truth.
+    /// The runtime filters insertion availability per turn.
+    static let hostActions = OkoActionKind.allCases.map(\.rawValue)
 
     /// `granted` lists what commands may already use beyond the workspace. Nil omits the key: Codex mode
     /// fixes its instructions when a thread starts, so a later grant would make a listing there untrue.
@@ -43,19 +48,15 @@ enum AgentPrompts {
     //   shared = Agent/prompts.md + Agent/Skills/prompts.md
     //            "You are Oko, ..." + skill-use rules
     //
-    //   Codex developerInstructions = shared + Runtime context (data):
-    //     {"host_actions":["insert_here","open","copy_to_clipboard"],"workspace":"/work"}
-    //
-    //   Harness request (assembled in Harness/OkoAgentRuntime.swift):
+    //   Turn request (assembled in Agent/OkoAgentRuntime.swift):
     //     input[0], role=developer: shared + skill catalog (names/descriptions, not all bodies)
     //     instructions: Runtime context (data):
     //       {"granted_resources":{"network":false,"read":[],"write":["/work"]},
-    //        "host_actions":["open","copy_to_clipboard"],"workspace":"/work"}
+    //        "host_actions":["open","copy_to_clipboard",...],"workspace":"/work"}
     //
-    // The harness adds insert_here to that action list only with a current unprotected focused field.
-    // Its rule stays in shared on every request. Runtime facts are frozen through one turn's tool
-    // loop and refreshed next turn. Codex omits granted_resources and fixes instructions at thread start.
-    // User words, selected skill bodies and captured evidence remain user input, outside this text.
+    // The runtime adds insert_here to host_actions only with a current unprotected focused field.
+    // Runtime facts are frozen through one turn's tool loop and refreshed on the next turn.
+    // User words, selected skill bodies, and captured evidence remain user input, outside this text.
 
     static func load(subdirectory: String, bundle: Bundle = .main) throws -> String {
         guard let url = bundle.url(forResource: "prompts", withExtension: "md", subdirectory: subdirectory) else {

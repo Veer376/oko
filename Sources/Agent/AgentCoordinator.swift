@@ -761,9 +761,9 @@ final class AgentCoordinator {
         return timeline.items.count - 1
     }
 
-    private func receiveBlock(_ event: AgentBlockEvent, submission: Submission) {
+    private func receiveBlock(_ event: OkoBlockEvent, submission: Submission) {
         let turn = timeline.items.first { $0.id == submission.id.uuidString }?.turnID
-        let refusal: AgentBlockDiagnostic.Disposition?
+        let refusal: OkoBlockDiagnostic.Disposition?
         if event.turnID != turn { refusal = .otherTurn }
         else if !display.phase.isRunning { refusal = .stopped }
         else if event.source == .commentary { refusal = .commentary }
@@ -778,8 +778,8 @@ final class AgentCoordinator {
                 else { timeline.items[index].blocks.append(event.block) }
             }
             var details = DiagnosticDetails()
-            details.agentBlock = .init(event.block, position: event.position, disposition: refusal ?? .forwarded)
-            diagnostics?.emit("agentBlock", subsystem: .agent, context: currentDiagnosticContext, details: details)
+            details.okoBlock = .init(event.block, position: event.position, disposition: refusal ?? .forwarded)
+            diagnostics?.emit("okoBlock", subsystem: .agent, context: currentDiagnosticContext, details: details)
         }
         if refusal == nil { executionObserver?(.block(submission.identity, event)) }
     }

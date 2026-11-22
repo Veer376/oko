@@ -18,7 +18,7 @@ enum AgentExecutionEvent {
     case delta(AgentSubmissionIdentity, String)
     case message(AgentSubmissionIdentity, AgentNarrationMessage)
     /// A block in a live answer of the running turn. Nothing else is allowed to act.
-    case block(AgentSubmissionIdentity, AgentBlockEvent)
+    case block(AgentSubmissionIdentity, OkoBlockEvent)
     case completed(AgentSubmissionIdentity, String)
     case failed(AgentSubmissionIdentity)
 }
@@ -148,7 +148,7 @@ struct AgentTimelineItem: Equatable, Sendable, Identifiable {
     var tool: AgentToolDetails?
     var turn: AgentTurnInfo?
     /// Blocks the agent addressed to the host in this message. Data only: a row never acts.
-    var blocks: [AgentBlock] = []
+    var blocks: [OkoBlock] = []
     /// What the host did with this message's blocks, in block order. Set by the app, never by the model.
     var actions: [HostActionOutcome] = []
 }

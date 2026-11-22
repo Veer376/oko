@@ -79,8 +79,8 @@ final class QuickActionHandlersTests: XCTestCase {
         return (snap, live)
     }
 
-    private func makeContext(submission: AgentSubmissionIdentity) -> AgentBlockContext {
-        AgentBlockContext(submission: submission, turnID: "turn-1", itemID: "item-1", position: 0, diagnosticContext: nil)
+    private func makeContext(submission: AgentSubmissionIdentity) -> OkoActionContext {
+        OkoActionContext(submission: submission, turnID: "turn-1", itemID: "item-1", position: 0, diagnosticContext: nil)
     }
 
     func testClickFliesCursorAndInjectsClick() async {
@@ -94,7 +94,7 @@ final class QuickActionHandlersTests: XCTestCase {
 
         let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         handler.turnStarted(sub)
-        let call = OkoCall(name: "click", arguments: [
+        let call = OkoAction(name: "click", arguments: [
             .init(name: "x", value: .integer(250)),
             .init(name: "y", value: .integer(500)),
             .init(name: "button", value: .string("double")),
@@ -121,7 +121,7 @@ final class QuickActionHandlersTests: XCTestCase {
 
         let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         handler.turnStarted(sub)
-        let call = OkoCall(name: "click", arguments: [
+        let call = OkoAction(name: "click", arguments: [
             .init(name: "x", value: .integer(250)),
             .init(name: "y", value: .integer(500))
         ])
@@ -144,7 +144,7 @@ final class QuickActionHandlersTests: XCTestCase {
 
         let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         handler.turnStarted(sub)
-        let call = OkoCall(name: "click", arguments: [
+        let call = OkoAction(name: "click", arguments: [
             .init(name: "x", value: .integer(180)),
             .init(name: "y", value: .integer(229)),
             .init(name: "label", value: .string("New chat"))
@@ -168,7 +168,7 @@ final class QuickActionHandlersTests: XCTestCase {
 
         let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         clickHandler.turnStarted(sub)
-        let call = OkoCall(name: "type_text", arguments: [
+        let call = OkoAction(name: "type_text", arguments: [
             .init(name: "text", value: .string("quarterly report")),
             .init(name: "x", value: .integer(400)),
             .init(name: "y", value: .integer(100)),
@@ -195,8 +195,8 @@ final class QuickActionHandlersTests: XCTestCase {
 
         let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
         clickHandler.turnStarted(sub)
-        let first = OkoCall(name: "press_key", arguments: [.init(name: "keys", value: .string("cmd+k"))])
-        let second = OkoCall(name: "press_key", arguments: [.init(name: "keys", value: .string("return"))])
+        let first = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("cmd+k"))])
+        let second = OkoAction(name: "press_key", arguments: [.init(name: "keys", value: .string("return"))])
 
         pressHandler.run(first, context: makeContext(submission: sub))
         pressHandler.run(second, context: makeContext(submission: sub))

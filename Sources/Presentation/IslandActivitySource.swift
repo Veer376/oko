@@ -167,7 +167,7 @@ final class IslandActivitySource: IslandAgentEventSource {
     }
 }
 
-private extension HostActionKind {
+private extension OkoActionKind {
     /// The notch's words for this kind's outcomes. A failure's reason is shown only where it
     /// helps: a failed insert keeps its draft in the chat with Copy instead. `symbol` stands in
     /// for a success that reached no app.
@@ -176,10 +176,11 @@ private extension HostActionKind {
         case .insertHere: ("Inserted", "Check insertion", "Couldn’t insert", false, "arrow.down")
         case .open: ("Opened", "Check what opened", "Couldn’t open", true, "arrow.down")
         case .copyToClipboard: ("Copied", "Check the clipboard", "Couldn’t copy", true, "doc.on.clipboard")
-        case .pointOnScreen: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
+        case .pointOnScreen, .point: ("Pointed", "Check pointer", "Couldn’t point", true, "cursorarrow")
         case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
         case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
         case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
+        case .say, .ring, .frame, .arrow, .clear: ("Shown", "Check overlay", "Couldn’t show", false, "sparkles")
         }
     }
 }

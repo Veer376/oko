@@ -1,3 +1,7 @@
+// File: SpeechContracts.swift
+// Shared protocols and value types for Oko's TTS synthesis and 24 kHz PCM playback pipeline,
+// including beat-boundary observation hooks for stage synchronization.
+
 import Foundation
 
 enum SpeechFailure: Error, Equatable {
@@ -83,5 +87,19 @@ protocol SpeechAudioPlaying: AnyObject {
     func finish() throws
     func stop()
     func setDiagnosticContext(_ context: DiagnosticContext?)
+    /// Records where a `say()` beat starts in the 24 kHz audio timeline.
+    func markBeatStart(_ beatIndex: Int, estimatedDuration: Double)
+    /// Subscribes `StagePacer` to beat start and actual PCM duration updates.
+    func observeBeats(
+        onStarted: @escaping @MainActor (Int, Double) -> Void,
+        onDurationUpdated: @escaping @MainActor (Int, Double) -> Void
+    )
 }
-extension SpeechAudioPlaying { func setDiagnosticContext(_ context: DiagnosticContext?) {} }
+extension SpeechAudioPlaying {
+    func setDiagnosticContext(_ context: DiagnosticContext?) {}
+    func markBeatStart(_ beatIndex: Int, estimatedDuration: Double) {}
+    func observeBeats(
+        onStarted: @escaping @MainActor (Int, Double) -> Void,
+        onDurationUpdated: @escaping @MainActor (Int, Double) -> Void
+    ) {}
+}

@@ -2,15 +2,15 @@ import Foundation
 import XCTest
 @testable import Oko
 
-// Keep these in the existing harness suite so the automated runner exercises the real
-// Responses parser, runtime observer and coordinator without operating a native composer.
+// Keep these in the runtime suite so the automated runner exercises the real
+// Responses parser, runtime observer, and coordinator without operating a native composer.
 extension OkoAgentRuntimeTests {
     private struct BlockRun {
         var answer: String
         var events: [AgentClientEvent]
         var rows: [AgentTimelineItem]
         var text: String
-        var blocks: [AgentBlockEvent] { events.compactMap { if case .block(let block) = $0 { block } else { nil } } }
+        var blocks: [OkoBlockEvent] { events.compactMap { if case .block(let block) = $0 { block } else { nil } } }
         var spoken: String {
             var narration = AgentNarrationAccumulator()
             return (events.flatMap { narration.receive($0) } + narration.finish()).map(\.delta).joined()
@@ -43,15 +43,14 @@ extension OkoAgentRuntimeTests {
         return .init(answer: result.text, events: events, rows: rows, text: text)
     }
 
-    func testHarnessStreamedBlockReportsBothStagesAndKeepsTheDraftAfterCompletion() async throws {
-        let body = "Hi Priya,\nThanks — नमस्ते 🌙"
-        let run = try await runBlocks(blockStream(["Here's a draft.\n\n``", "`oko insert_", "here replace=all\nHi Priya,\n",
-                                                   "Thanks — नमस्ते 🌙\n```\n"]))
+    func testHarnessStreamedBlockReportsStagesAndKeepsTheDraftAfterCompletion() async throws {
+        let body = "insert_here(text: \"Hi Priya, Thanks — नमस्ते 🌙\", replace: \"all\")"
+        let run = try await runBlocks(blockStream(["Here's a draft.\n\n``", "`oko\n", body, "\n```\n"]))
         let turn = try XCTUnwrap(run.rows.last?.turnID)
-        let draft = AgentBlock(kind: "insert_here", options: ["replace": "all"], body: body)
+        let draft = OkoBlock(body: body)
         XCTAssertEqual(run.blocks, [
-            .init(turnID: turn, itemID: "answer", position: 0, stage: .opened, source: .answer,
-                  block: .init(kind: "insert_here", options: ["replace": "all"], closed: false)),
+            .init(turnID: turn, itemID: "answer", position: 0, stage: .opened, source: .answer, block: .init(closed: false)),
+            .init(turnID: turn, itemID: "answer", position: 0, stage: .call(index: 0), source: .answer, block: .init(body: body, closed: false)),
             .init(turnID: turn, itemID: "answer", position: 0, stage: .finished, source: .answer, block: draft)
         ])
         XCTAssertEqual(run.answer, "Here's a draft.\n\n")
@@ -63,38 +62,41 @@ extension OkoAgentRuntimeTests {
     }
 
     func testHarnessCompletionReportsMissingBlocksWithoutReplayingStreamedPositions() async throws {
-        for chunks in [[], ["Intro\n```oko insert_here\noriginal\n```\n"], ["Intro\n```oko insert_here\noriginal\n```"]] {
-            let whole = "Final\n```oko insert_here\nrevised\n```\n```oko actions\n[]\n```"
+        for chunks in [[], ["Intro\n```oko\nsay(\"original\")\n```\n"], ["Intro\n```oko\nsay(\"original\")\n```"]] {
+            let whole = "Final\n```oko\nsay(\"revised\")\n```\n```oko\nclear()\n```"
             let run = try await runBlocks(blockStream(chunks, whole: whole))
             let finished = run.blocks.filter { $0.stage == .finished }
             XCTAssertEqual(finished.map(\.position), [0, 1])
-            XCTAssertEqual(finished.map(\.block.body), [chunks.last?.hasSuffix("\n") == true ? "original" : "revised", "[]"])
+            XCTAssertEqual(finished.map(\.block.body), [chunks.last?.hasSuffix("\n") == true ? "say(\"original\")" : "say(\"revised\")", "clear()"])
             XCTAssertEqual(run.blocks.filter { $0.stage == .opened }.count, chunks.isEmpty ? 0 : 1)
             XCTAssertEqual(run.answer, "Final\n")
-            XCTAssertEqual(run.rows.last?.blocks.map(\.body), ["revised", "[]"])
+            XCTAssertEqual(run.rows.last?.blocks.map(\.body), ["say(\"revised\")", "clear()"])
         }
     }
 
     func testHarnessBlockPositionsAndSourcesFollowEachMessage() async throws {
-        let two = "Intro\n```oko insert_here\none\n```\n```oko actions\n[]\n```\n"
+        let two = "Intro\n```oko\nsay(\"one\")\n```\n```oko\nclear()\n```\n"
         let data = try blockStream([two], id: "progress", phase: "commentary", end: false)
             + blockStream([two], phase: nil)
         let run = try await runBlocks(data)
-        XCTAssertEqual(run.blocks.map(\.stage), [.opened, .finished, .opened, .finished, .opened, .finished, .opened, .finished])
-        XCTAssertEqual(run.blocks.map(\.position), [0, 0, 1, 1, 0, 0, 1, 1])
-        XCTAssertEqual(run.blocks.map(\.source), Array(repeating: .commentary, count: 4) + Array(repeating: .answer, count: 4))
-        XCTAssertEqual(run.blocks.map(\.itemID), Array(repeating: "progress", count: 4) + Array(repeating: "answer", count: 4))
+        XCTAssertEqual(run.blocks.map(\.stage), [
+            .opened, .call(index: 0), .finished, .opened, .call(index: 0), .finished,
+            .opened, .call(index: 0), .finished, .opened, .call(index: 0), .finished,
+        ])
+        XCTAssertEqual(run.blocks.map(\.position), [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1])
+        XCTAssertEqual(run.blocks.map(\.source), Array(repeating: .commentary, count: 6) + Array(repeating: .answer, count: 6))
+        XCTAssertEqual(run.blocks.map(\.itemID), Array(repeating: "progress", count: 6) + Array(repeating: "answer", count: 6))
         XCTAssertEqual(run.answer, "Intro\n"); XCTAssertEqual(run.text, run.answer)
         XCTAssertEqual(run.spoken, "Intro\nIntro\n")
     }
 
     func testHarnessUnterminatedBlockIsReportedUnclosedAndBlockOnlyAnswerIsValid() async throws {
-        let incomplete = try await runBlocks(blockStream(["Intro\n```oko insert_here\nunfinished"]))
+        let incomplete = try await runBlocks(blockStream(["Intro\n```oko\nsay(\"unfinished"]))
         XCTAssertEqual(incomplete.blocks.map(\.stage), [.opened, .finished])
-        XCTAssertEqual(incomplete.blocks.last?.block, .init(kind: "insert_here", body: "unfinished", closed: false))
+        XCTAssertEqual(incomplete.blocks.last?.block, .init(body: "say(\"unfinished", closed: false))
         XCTAssertEqual(incomplete.answer, "Intro\n"); XCTAssertEqual(incomplete.spoken, incomplete.answer)
         let only = try await runBlocks(blockStream(["```oko\ninsert_here(text: \"Draft\")\n```\n"]))
-        XCTAssertEqual(only.blocks.map(\.stage), [.opened, .finished])
+        XCTAssertEqual(only.blocks.map(\.stage), [.opened, .call(index: 0), .finished])
         XCTAssertEqual(only.answer, ""); XCTAssertEqual(only.text, ""); XCTAssertEqual(only.spoken, "")
         XCTAssertEqual(only.rows.last?.draft, "Draft")
     }
@@ -103,7 +105,7 @@ extension OkoAgentRuntimeTests {
         let draft = "Intro\u{E200}cite\u{E201}\n```oko\ninsert_here(text: \"Draft\")\n```\n"
         let data = try blockStream([draft], id: "unknown", phase: "future_phase", end: false) + blockStream([draft])
         let run = try await runBlocks(data)
-        XCTAssertEqual(run.blocks.map(\.itemID), ["answer", "answer"])
+        XCTAssertEqual(run.blocks.map(\.itemID), ["answer", "answer", "answer"])
         XCTAssertEqual(run.answer, "Intro\n"); XCTAssertEqual(run.text, run.answer); XCTAssertEqual(run.spoken, run.answer)
         XCTAssertEqual(run.rows.last?.text, run.answer); XCTAssertEqual(run.rows.last?.draft, "Draft")
     }
@@ -115,11 +117,9 @@ extension OkoAgentRuntimeTests {
         let runtime = HarnessTestModel.runtime([.init(body: data)])
         let agent = AgentCoordinator(defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)),
                                         harness: runtime, publish: { _ in })
-        let router = AgentBlockRouter(diagnostics: nil), ledger = HostActionLedger()
-        let calls = OkoCallBlockHandler(diagnostics: nil)
-        calls.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
-        router.register(calls)
-        var outcomes: [HostActionOutcome] = [], forwarded: [AgentBlockEvent] = []
+        let router = OkoActionRouter(diagnostics: nil), ledger = HostActionLedger()
+        router.register(InsertHereHandler(targets: ComposerTargetStore(), ledger: ledger, diagnostics: nil))
+        var outcomes: [HostActionOutcome] = [], forwarded: [OkoBlockEvent] = []
         ledger.onRecord = { _, outcome, _ in outcomes.append(outcome) }
         let done = expectation(description: "harness completed")
         agent.observeExecution { event in
@@ -132,17 +132,17 @@ extension OkoAgentRuntimeTests {
         }
         agent.submit("Draft a reply", origin: .voice(UUID()))
         await fulfillment(of: [done], timeout: 3)
-        XCTAssertEqual(forwarded.map(\.source), [.answer, .answer])
-        XCTAssertEqual(outcomes, [.couldNotInsert], "The handler receives the draft, but this fixture captured no native composer")
+        XCTAssertEqual(forwarded.map(\.source), [.answer, .answer, .answer])
+        XCTAssertEqual(outcomes, [.couldNotInsert], "The handler receives the draft once via streaming without duplicate dispatch on finish")
         XCTAssertEqual(agent.timeline.items.last?.draft, "Draft")
         XCTAssertEqual(agent.display.answer, "Intro\n")
         await agent.shutdown()
     }
 
     func testHarnessStopDuringBlockOpeningPreventsFinishedDeliveryAndNextTurnRecovers() async throws {
-        let data = try blockStream(["Intro\n```oko insert_here\nDraft\n```\n"])
+        let data = try blockStream(["Intro\n```oko\nsay(\"Draft\")\n```\n"])
         let runtime = try HarnessTestModel.runtime([.init(body: data), .init(body: HarnessTestModel.recording("text"))])
-        var blocks: [AgentBlockEvent] = []
+        var blocks: [OkoBlockEvent] = []
         runtime.observeContent {
             if case .block(let block) = $0 { blocks.append(block); if block.stage == .opened { runtime.stop() } }
         }
@@ -156,5 +156,44 @@ extension OkoAgentRuntimeTests {
         XCTAssertEqual(blocks.map(\.stage), [.opened])
         XCTAssertEqual(next.text, "Sky.")
         await runtime.shutdown()
+    }
+
+    func testHarnessStreamsAllActionsMidBlockWithoutDoubleDispatchOnCompletion() async throws {
+        let chunks = [
+            "```oko\n",
+            "say(\"First beat.\")\n",
+            "ring(x: 100, y: 120, w: 200, h: 80, label: \"Target\")\n",
+            "open(url: \"https://example.com\")\n",
+            "```\n",
+        ]
+        let run = try await runBlocks(blockStream(chunks))
+        XCTAssertEqual(run.blocks.map(\.stage), [
+            .opened,
+            .call(index: 0),
+            .call(index: 1),
+            .call(index: 2),
+            .finished,
+        ])
+        XCTAssertEqual(run.blocks[1].block.body, "say(\"First beat.\")")
+        XCTAssertEqual(run.blocks[2].block.body, "ring(x: 100, y: 120, w: 200, h: 80, label: \"Target\")")
+        XCTAssertEqual(run.blocks[3].block.body, "open(url: \"https://example.com\")")
+
+        final class ActionRecorder: OkoActionHandler {
+            let actionName: String
+            var count = 0
+            init(_ name: String) { self.actionName = name }
+            func run(_ action: OkoAction, context: OkoActionContext) { count += 1 }
+        }
+        let router = OkoActionRouter(diagnostics: nil)
+        let sayRec = ActionRecorder("say"), ringRec = ActionRecorder("ring"), openRec = ActionRecorder("open")
+        router.register(sayRec); router.register(ringRec); router.register(openRec)
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
+        router.turnStarted(identity)
+        for event in run.blocks {
+            router.dispatch(event, identity: identity)
+        }
+        XCTAssertEqual(sayRec.count, 1)
+        XCTAssertEqual(ringRec.count, 1)
+        XCTAssertEqual(openRec.count, 1)
     }
 }

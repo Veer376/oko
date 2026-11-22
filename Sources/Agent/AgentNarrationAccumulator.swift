@@ -51,7 +51,7 @@ struct AgentNarrationAccumulator {
             messages[key]?.phase = value["phase"].string
             if completed {
                 // Deltas arrive without blocks, so the completed text is compared without them too.
-                let final = AgentBlockScanner.scan(value["text"].string ?? "").visible
+                let final = OkoBlockScanner.scan(value["text"].string ?? "").visible
                 let current = messages[key]?.text ?? ""
                 // No rollback of text already delivered to a synthesizer.
                 if final.hasPrefix(current) { messages[key]?.text = final }

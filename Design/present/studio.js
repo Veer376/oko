@@ -1,5 +1,5 @@
 import { parseOkoScore, buildBeats, evaluateTimeline } from './pacer.js';
-import { PresentationRenderer, FINISHES } from './marks.js';
+import { PresentationRenderer, DEFAULT_TUNING } from './marks.js';
 
 const PRESETS = [
   {
@@ -60,7 +60,6 @@ frame(x: 760, y: 740, w: 220, h: 120, label: "Bottom-right safe margin")`,
 ];
 
 // DOM elements
-const finishStrip = document.getElementById('finish-strip');
 const presetStrip = document.getElementById('preset-strip');
 const backdropSelect = document.getElementById('backdrop-select');
 const paletteSelect = document.getElementById('palette-select');
@@ -93,7 +92,7 @@ const renderer = new PresentationRenderer(marksCanvas, marksOverlay);
 // Studio state
 const state = {
   presetId: PRESETS[0].id,
-  finish: 'ink',
+  tuning: { ...DEFAULT_TUNING },
   beats: [],
   totalDuration: 0,
   time: 0,
@@ -162,7 +161,7 @@ function reparseScore(resetTime = false) {
   }
 
   renderBeatList();
-  renderFrame(performance.now());
+  renderFrame();
 }
 
 function renderBeatList() {
@@ -188,7 +187,7 @@ function renderBeatList() {
       state.time = beat.startTime + 0.01;
       state.lastSpokenBeat = -1;
       if (state.playing) speakBeatIfNeeded(idx);
-      renderFrame(performance.now());
+      renderFrame();
     });
     beatList.appendChild(btn);
   });
@@ -198,14 +197,6 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
-}
-
-function selectFinish(finishId) {
-  state.finish = finishId;
-  for (const card of finishStrip.querySelectorAll('.finish-card')) {
-    card.setAttribute('aria-pressed', String(card.dataset.finishId === finishId));
-  }
-  renderFrame(performance.now());
 }
 
 function selectPreset(preset) {
@@ -251,10 +242,10 @@ function stepBeat(delta) {
   state.time = state.beats[nextIdx].startTime + 0.02;
   state.lastSpokenBeat = -1;
   if (state.playing) speakBeatIfNeeded(nextIdx);
-  renderFrame(performance.now());
+  renderFrame();
 }
 
-function renderFrame(nowMs) {
+function renderFrame() {
   const evalState = evaluateTimeline(state.beats, state.time, {
     reducedMotion: state.reducedMotion,
     scrollInvalidatedAt: state.scrollInvalidatedAt,
@@ -266,14 +257,13 @@ function renderFrame(nowMs) {
   }
 
   renderer.render(evalState, {
-    finish: state.finish,
     palette: state.palette,
+    backdrop: backdropSelect.value,
+    tuning: state.tuning,
     glassStyle: state.glassStyle,
     reducedMotion: state.reducedMotion,
-    strokeWidth: 3.0,
-  }, nowMs);
+  });
 
-  // Sync HUD & scrubber
   timelineScrubber.value = state.time.toFixed(2);
   timeReadout.textContent = `${state.time.toFixed(1)}s / ${state.totalDuration.toFixed(1)}s`;
 
@@ -315,21 +305,9 @@ function tick(nowMs) {
       pausePlayback();
     }
   }
-  renderFrame(nowMs);
+  renderFrame();
   requestAnimationFrame(tick);
 }
-
-// Build finish cards
-FINISHES.forEach((f) => {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'finish-card';
-  btn.dataset.finishId = f.id;
-  btn.setAttribute('aria-pressed', String(f.id === state.finish));
-  btn.innerHTML = `<strong>${escapeHtml(f.name)}</strong><small>${escapeHtml(f.detail)}</small>`;
-  btn.addEventListener('click', () => selectFinish(f.id));
-  finishStrip.appendChild(btn);
-});
 
 // Build preset chips
 PRESETS.forEach((preset) => {
@@ -371,19 +349,19 @@ timelineScrubber.addEventListener('input', () => {
   state.time = Number(timelineScrubber.value);
   state.lastSpokenBeat = -1;
   stopSpeech();
-  renderFrame(performance.now());
+  renderFrame();
 });
 
 scrollBtn.addEventListener('click', () => {
   state.scrollInvalidatedAt = state.time;
   stageViewport.dataset.scrolled = 'true';
-  renderFrame(performance.now());
+  renderFrame();
 });
 
 bargeBtn.addEventListener('click', () => {
   state.bargeInAt = state.time;
   pausePlayback();
-  renderFrame(performance.now());
+  renderFrame();
 });
 
 voiceToggle.addEventListener('change', () => {
@@ -401,7 +379,6 @@ scoreEditor.addEventListener('input', () => {
   editTimer = setTimeout(() => reparseScore(false), 160);
 });
 
-// Hover coordinate inspector (0..1000 normalized)
 stageViewport.addEventListener('mousemove', (e) => {
   const rect = stageViewport.getBoundingClientRect();
   const nx = Math.max(0, Math.min(1000, Math.round(((e.clientX - rect.left) / rect.width) * 1000)));
@@ -412,7 +389,6 @@ stageViewport.addEventListener('mouseleave', () => {
   coordReadout.textContent = 'x: —   y: —';
 });
 
-// Keyboard shortcuts (ignored while typing in editor)
 window.addEventListener('keydown', (e) => {
   if (e.target === scoreEditor || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space') {
@@ -432,8 +408,27 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('resize', () => renderFrame(performance.now()));
+window.addEventListener('resize', () => renderFrame());
 
-// Initialize with the first preset
+const bindRange = (id, outId, fmt, apply) => {
+  const el = document.getElementById(id);
+  const out = document.getElementById(outId);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const v = Number(el.value);
+    if (out) out.textContent = fmt(v);
+    apply(v);
+    renderFrame();
+  });
+};
+
+bindRange('base-border', 'val-base-border', (v) => `${v.toFixed(2)}px`, (v) => { state.tuning.borderWidth = v; });
+bindRange('base-corner', 'val-base-corner', (v) => `${v.toFixed(2)}px`, (v) => { state.tuning.cornerWidth = v; });
+bindRange('base-radius', 'val-base-radius', (v) => `${v}px`, (v) => { state.tuning.radius = v; });
+bindRange('base-dot-len', 'val-base-dot-len', (v) => `${v}px`, (v) => { state.tuning.dotLen = v; });
+bindRange('base-dot-gap', 'val-base-dot-gap', (v) => `${v}px`, (v) => { state.tuning.dotGap = v; });
+bindRange('base-naturalness', 'val-base-naturalness', (v) => `${v}%`, (v) => { state.tuning.naturalness = v / 100; });
+bindRange('base-wash', 'val-base-wash', (v) => `${v}%`, (v) => { state.tuning.wash = v / 100; });
+
 selectPreset(PRESETS[0]);
 requestAnimationFrame(tick);

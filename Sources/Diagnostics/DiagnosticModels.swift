@@ -102,7 +102,7 @@ struct DiagnosticDetails: Codable, Sendable, Equatable {
     var ducking: AudioDuckingDiagnostic?
     var composerInsert: ComposerInsertDiagnostic?
     var composerCapture: ComposerCaptureDiagnostic?
-    var agentBlock: AgentBlockDiagnostic?
+    var okoBlock: OkoBlockDiagnostic?
     var insertHere: InsertHereDiagnostic?
     var open: OpenDiagnostic?
     var copyToClipboard: CopyToClipboardDiagnostic?

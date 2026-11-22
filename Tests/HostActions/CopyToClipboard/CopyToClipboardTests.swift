@@ -46,7 +46,7 @@ final class CopyToClipboardTests: XCTestCase {
     }
     private func run(_ body: String, in identity: AgentSubmissionIdentity, item: String = "answer", position: Int = 0,
                      options: [String: String] = [:]) {
-        var args: [OkoCallArgument] = []
+        var args: [OkoActionArgument] = []
         if options == ["files": ""] || options == ["file": ""] {
             let paths = body.isEmpty ? [] : body.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
             args.append(.init(name: "files", value: .stringArray(paths)))
@@ -154,18 +154,18 @@ final class CopyToClipboardTests: XCTestCase {
     }
 
     func testFunctionCallSyntaxCopiesTextAndFiles() {
-        let callBlock = OkoCallBlockHandler(diagnostics: nil)
-        callBlock.register(handler)
+        let router = OkoActionRouter(diagnostics: nil)
+        router.register(handler)
 
         var identity = turn()
-        callBlock.run(.init(kind: "", body: "copy_to_clipboard(text: \"npm run build\")"),
-                      context: .init(submission: identity, turnID: "turn", itemID: "answer", position: 0))
+        router.dispatch(.init(turnID: "turn", itemID: "answer", position: 0, stage: .finished, source: .answer,
+                              block: .init(body: "copy_to_clipboard(text: \"npm run build\")")), identity: identity)
         XCTAssertEqual(pasteboard.string(forType: .string), "npm run build")
         XCTAssertEqual(reported.last?.outcome.message, "Copied text")
 
         identity = turn()
-        callBlock.run(.init(kind: "", body: "copy_to_clipboard(files: [\"~/Report.pdf\", \"~/Folder\"])"),
-                      context: .init(submission: identity, turnID: "turn", itemID: "answer", position: 0))
+        router.dispatch(.init(turnID: "turn", itemID: "answer", position: 0, stage: .finished, source: .answer,
+                              block: .init(body: "copy_to_clipboard(files: [\"~/Report.pdf\", \"~/Folder\"])")), identity: identity)
         XCTAssertEqual(copiedFiles, [real("Report.pdf").path, real("Folder").path])
         XCTAssertEqual(reported.last?.outcome.message, "Copied 2 items")
     }

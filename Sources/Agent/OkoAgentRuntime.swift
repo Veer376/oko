@@ -1,0 +1,480 @@
+import Foundation
+
+/// AgentRunning's synchronous observers and Stop live on the main actor. Keep
+/// turn ownership there too; image reads, request encoding and networking do not.
+@MainActor
+final class OkoAgentRuntime: AgentRunning {
+    enum State: Equatable {
+        case idle, streaming, finished
+        case runningTool, waitingOnUser
+    }
+    private(set) var state: State = .idle
+    private let client: ModelClient
+    private var computerUse: ComputerUseBridge?
+    private var computerUseRun: ComputerUseRun?
+    private var controlPolicy = ComputerControlPolicy()
+    private let commands: HarnessCommandTool
+    private let skills: SkillCatalog
+    private let permissionStore: ResourcePermissionStore?
+    private let diagnostics: DiagnosticStore?
+    private var diagnosticContext: DiagnosticContext?
+    private var callIDs: Set<String> = []
+    private var cleanupFailure: String?
+    private(set) var model: String
+    private var effort: String?
+    private let configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)?
+    private let modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])?
+    private var conversationID = UUID()
+    private var thread: String { "oko-" + conversationID.uuidString.lowercased() }
+    private var transcript = HarnessHistory()
+    private var timeline: [AgentTimelineItem] = []
+    private var active: Task<String, Error>?
+    private var pendingCancelReason: AgentTurnDiagnostic.CancelReason?
+    private var content: (@MainActor (AgentClientEvent) -> Void)?
+    private var observedThread: (@MainActor (String) -> Void)?
+    private var activity: (@MainActor (String) -> Void)?
+
+    init(client: ModelClient, model: String, effort: String, commands: HarnessCommandTool,
+         skills: SkillCatalog = .empty, permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
+         configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
+         modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil) {
+        self.client = client; self.model = model; self.effort = effort
+        self.commands = commands; self.skills = skills
+        self.permissionStore = permissionStore; self.diagnostics = diagnostics
+        self.configuration = configuration; self.modelCatalog = modelCatalog
+    }
+
+    static func makeDefault(settings: AgentRuntimeSettings,
+                            authorizer: (any ModelAuthorizing)? = nil,
+                            permissionStore: ResourcePermissionStore? = nil, diagnostics: DiagnosticStore? = nil,
+                            configuration: (@Sendable (String, String?) async throws -> ChatGPTModelSelection)? = nil,
+                            modelCatalog: (@Sendable (Bool) async throws -> [AgentModel])? = nil) -> OkoAgentRuntime {
+        .init(client: ModelClient(authorizer: authorizer ?? UnconfiguredModelAuthorization(),
+                                  socket: ModelSocket(connector: URLSessionModelSocket.connector())),
+              model: settings.openAIModel, effort: settings.effort.rawValue,
+              commands: .init(settings: settings), skills: .standard, permissionStore: permissionStore,
+              diagnostics: diagnostics, configuration: configuration, modelCatalog: modelCatalog)
+    }
+
+    func setComputerUseBridge(_ bridge: ComputerUseBridge?) {
+        precondition(active == nil)
+        computerUse = bridge
+    }
+    func setComputerControlPolicy(_ policy: ComputerControlPolicy) { controlPolicy = policy }
+    func revokeComputerControl() { computerUseRun?.revoke() }
+
+    func observeContent(_ handler: @escaping @MainActor (AgentClientEvent) -> Void) { content = handler }
+    func observeThread(_ handler: @escaping @MainActor (String) -> Void) { observedThread = handler }
+    func observeActivity(_ handler: @escaping @MainActor (String) -> Void) { activity = handler }
+    func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
+    func listSkills(workspace: URL) async throws -> [AgentSkill] {
+        let selected = thread
+        let snapshot = try await skills.snapshot(workspace: workspace)
+        try Task.checkCancellation()
+        guard selected == thread else { throw AgentError.interrupted }
+        return snapshot.skills
+    }
+    func listModels(refresh: Bool) async throws -> [AgentModel] {
+        guard let modelCatalog else { throw AgentError.localRequestFailed("OpenAI model discovery is not configured.") }
+        do { return try await modelCatalog(refresh) }
+        catch { throw Self.present(error) }
+    }
+    @discardableResult func selectModel(_ model: String, effort: AgentReasoningEffort) -> Bool {
+        guard active == nil else { return false }
+        self.model = model; self.effort = effort.rawValue
+        return true
+    }
+
+    func prepare(conversation: AgentConversation) async throws -> String? {
+        try Task.checkCancellation()
+        if conversation.id != conversationID {
+            guard active == nil, conversation.threadID == nil else { throw unavailableHistory }
+            conversationID = conversation.id; transcript = .init(); timeline = []; callIDs = []; state = .idle
+        }
+        guard conversation.threadID == nil || conversation.threadID == thread else { throw unavailableHistory }
+        // Preparation runs as the talk key goes down or the panel opens; the model connection opens alongside.
+        await client.prepareConnection()
+        try Task.checkCancellation()
+        return conversation.threadID
+    }
+
+    private var unavailableHistory: AgentError { .localRequestFailed("This chat is not in the harness's memory. Start a new chat.") }
+    func readHistory(threadID: String) async throws -> [AgentTimelineItem] {
+        guard threadID == thread else { throw unavailableHistory }
+        return timeline
+    }
+
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: [], skills: [],
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
+
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: [],
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
+
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, attachments: [AgentAttachment], skills: [AgentSkill],
+             workspace: URL, onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        try await run(prompt: prompt, threadID: threadID, scene: scene, additionalScenes: [], attachments: attachments, skills: skills,
+                      workspace: workspace, onDelta: onDelta, onWorking: onWorking)
+    }
+
+    func run(prompt: String, threadID: String?, scene: SceneEvidence?, additionalScenes: [SceneEvidence],
+             attachments: [AgentAttachment], skills: [AgentSkill], workspace: URL,
+             onDelta: @escaping @MainActor (String) -> Void,
+             onWorking: @escaping @MainActor () -> Void) async throws -> (text: String, threadID: String) {
+        try Task.checkCancellation()
+        guard active == nil else { throw AgentError.localRequestFailed("A turn is already active.") }
+        if let cleanupFailure { throw AgentError.localRequestFailed(cleanupFailure) }
+        guard threadID == nil || threadID == thread else { throw unavailableHistory }
+        let scenes = [scene].compactMap { $0 } + additionalScenes
+        guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !scenes.isEmpty || !attachments.isEmpty else {
+            throw AgentError.localRequestFailed("Enter a question or attach an image.")
+        }
+        pendingCancelReason = nil
+        let turn = UUID().uuidString, selected = thread
+        var context = self.diagnosticContext ?? diagnostics?.context(conversation: conversationID)
+        let runID = context?.runID ?? UUID()
+        context?.runID = runID
+        let diagnosticContext = context
+        let owner = ResourcePermissionContext(conversationID: conversationID, runID: runID,
+            threadID: selected, turnID: turn, connectionID: UUID())
+        let bridge = computerUse, policy = controlPolicy
+        let hostRun = bridge.map { _ in ComputerUseRun(id: owner.runID) }
+        computerUseRun = hostRun
+        let consent = HarnessCommandConsent(store: permissionStore, context: owner, authority: permissionStore?.executionLease)
+        let traceConnection: @Sendable (ModelConnection) -> Void = { [diagnostics, diagnosticContext] connection in
+            diagnostics?.observe("harnessModelConnection", subsystem: .agent, context: diagnosticContext,
+                              details: .init(modelConnection: connection))
+        }
+        let work = Task { [content, observedThread, activity, diagnostics, diagnosticContext] in
+            let runner = CommandRunner()
+            defer { hostRun?.revoke(); computerUseRun = nil; active = nil; state = .finished }
+            var started = false
+            var meter = HarnessTurnDiagnostics(diagnostics: diagnostics, context: diagnosticContext)
+            do {
+                if let bridge, let hostRun { try bridge.register(hostRun, policy: policy, conversationID: conversationID) }
+                if let configuration {
+                    let selected = try await configuration(model, effort)
+                    try Task.checkCancellation()
+                    model = selected.slug; effort = selected.effort
+                }
+                meter.configured(model: model, effort: effort)
+                meter.evidence.lastStage = .input
+                let catalog = try await self.skills.snapshot(workspace: workspace)
+                let selectedSkills = try catalog.selected(in: prompt, attached: skills)
+                let input = try await HarnessTurnInput.prepare(prompt: prompt, scenes: scenes, attachments: attachments,
+                    skillInstructions: catalog.instructions(for: selectedSkills))
+                meter.prepared(input, skills: selectedSkills.count)
+                meter.evidence.lastStage = .workspace
+                try await commands.prepareWorkspace()
+                try Task.checkCancellation()
+                // What every command can use without a card. A grant made mid-turn appears next turn, keeping one turn's instructions stable.
+                let effective = permissionStore.map { commands.policy.applying($0.snapshot(conversationID: owner.conversationID)) } ?? commands.policy
+                let hostActions = AgentPrompts.hostActions.filter { $0 != "insert_here" || input.hasFocusedField }
+                // One turn -> one instruction snapshot, reused through its tool loop:
+                //   developer = shared behavior + skill catalog
+                //   instructions = workspace + available host actions + granted resources
+                // Selected skill bodies belong to input.user, not the reusable developer prefix.
+                let instructionText = try AgentPrompts.runtimeContext(workspace: commands.workspace, hostActions: hostActions,
+                    granted: effective.grants + (effective.networkAllowed ? [.network] : []))
+                let developer = JSONValue.object(["type": .string("message"), "role": .string("developer"),
+                    "content": .array([.object(["type": .string("input_text"),
+                                               "text": .string(try AgentPrompts.shared + "\n\n" + catalog.prompt)])])])
+                var pending = transcript
+                pending.append(input)
+                var userSaved = false
+                var count = 0
+                let user = JSONValue.object(["type": .string("userMessage"), "id": .string("user"),
+                    "content": .array([.object(["type": .string("text"), "text": .string(prompt)])])])
+                @MainActor func saveUser() {
+                    guard !userSaved else { return }
+                    if var row = AgentTimelineProjection.item(user, turnID: turn) {
+                        row.scene = scene; row.additionalScenes = additionalScenes; row.attachments = attachments; row.skills = selectedSkills
+                        timeline.append(row)
+                    }
+                    userSaved = true
+                }
+                while true {
+                    try Task.checkCancellation()
+                    guard thread == selected else { throw AgentError.interrupted }
+                    state = .streaming
+                    meter.evidence.lastStage = .request
+                    // Request input, in order:
+                    //   [developer] + [earlier user/model/tool items] + [this turn's user message]
+                    // Tool follow-up: append raw model items (including function_call), execute
+                    // accepted calls, then append function_call_output before the next request:
+                    //   [..., user, function_call, function_call_output] -> model -> answer or more calls
+                    // Only pending is saved. The developer message is prepended anew, never accumulated.
+                    let history = [developer] + pending.requestItems
+                    let buildStart = ContinuousClock.now
+                    let body = try await HarnessTurnInput.body(history: history, instructions: instructionText,
+                        thread: selected, model: model, effort: effort, computerUse: bridge != nil && policy.enabled)
+                    let buildParts = buildStart.duration(to: .now).components
+                    meter.requestBuilt(durationMS: max(0, Int(buildParts.seconds) * 1_000 + Int(buildParts.attoseconds / 1_000_000_000_000_000)))
+                    try Task.checkCancellation()
+                    let stamp = meter.begin(history: history, instructions: instructionText, body: body)
+                    meter.evidence.lastStage = .model
+                    let stream = client.stream(body: body,
+                                               onConnection: { stamp.record($0); traceConnection($0) },
+                                               onSent: { stamp.recordSent() },
+                                               onSocketTiming: { stamp.recordSocketTiming($0) },
+                                               onPlanUsage: { stamp.recordPlanUsage($0) })
+                    var complete = false
+                    defer { if !complete { stream.cancel() } }
+                    if !started {
+                        content?(.inputSent)
+                        try Task.checkCancellation()
+                        content?(.thread(selected)); observedThread?(selected); onWorking()
+                        try Task.checkCancellation()
+                        started = true; content?(.turnStarted(turn))
+                        try Task.checkCancellation()
+                        content?(.item(turnID: turn, value: user, completed: true))
+                    }
+                    var output = AgentTurnOutput(turnID: turn)
+                    for try await event in stream {
+                        try Task.checkCancellation()
+                        guard thread == selected else { throw AgentError.interrupted }
+                        meter.observe(event)
+                        if let diagnosticContext, case .item(.webSearch(let search, _)) = event {
+                            Self.captureWebSearch(search, diagnostics: diagnostics, context: diagnosticContext)
+                        }
+                        if case .finished = event {
+                            try output.validateCompletion(previousCalls: callIDs)
+                            complete = true
+                            break
+                        }
+                        for update in try output.receive(event) {
+                            try Task.checkCancellation()
+                            content?(update)
+                            if case .activity(let name) = update { activity?(name == "webSearch" ? "Searching the web" : name) }
+                            if case .text(let delta) = update { try Task.checkCancellation(); meter.answered(); onDelta(delta) }
+                        }
+                    }
+                    guard complete else { throw ModelError.streamEndedEarly }
+                    meter.endCall(.completed)
+                    if let diagnosticContext {
+                        for row in output.rows where row.kind == .commentary || (row.kind == .assistant && !output.calls.isEmpty) {
+                            let stepText = row.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !stepText.isEmpty {
+                                diagnostics?.content(stepText, kind: .agentStep, context: diagnosticContext)
+                            }
+                        }
+                    }
+                    if output.calls.isEmpty {
+                        meter.evidence.lastStage = .answer
+                        let answer = try output.finalAnswer()
+                        await runner.shutdown()
+                        if let bridge, let hostRun { try await bridge.end(hostRun) }
+                        try Task.checkCancellation()
+                        pending.append(contentsOf: output.raw)
+                        transcript = pending; saveUser(); timeline.append(contentsOf: output.rows)
+                        meter.evidence.answer = .text
+                        if output.hasAnswerBlock {
+                            meter.evidence.answer = answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .blocks : .textAndBlocks
+                        }
+                        if let diagnosticContext {
+                            diagnostics?.content(answer, kind: .agentFinal, context: diagnosticContext)
+                        }
+                        content?(.turnEnded(id: turn, status: "completed"))
+                        meter.summarize(.completed)
+                        return answer
+                    }
+                    // Accept the complete batch before execution. Every accepted call is closed,
+                    // even if cancellation arrives during a command or a synchronous observer.
+                    meter.evidence.lastStage = .tools
+                    pending.append(contentsOf: output.raw)
+                    callIDs.formUnion(output.calls.map(\.id))
+                    saveUser(); timeline.append(contentsOf: output.rows)
+                    var limitReached = false, replan = false
+                    for call in output.calls {
+                        if ComputerUseTools.names.contains(call.name) {
+                            let refusal: String?
+                            if consent.authority?.isValid == false { active?.cancel(); refusal = "Access changed" }
+                            else if Task.isCancelled { refusal = "Interrupted by user" }
+                            else if cleanupFailure != nil { refusal = "Previous cleanup could not be confirmed" }
+                            else if replan { refusal = "Skipped after the access decision" }
+                            else if count >= HarnessCommandTool.maximumCalls { limitReached = true; refusal = "Turn tool limit reached" }
+                            else { count += 1; refusal = nil }
+                            let result = await HarnessComputerUse.execute(call, bridge: bridge, context: owner,
+                                diagnostic: diagnosticContext, refusal: refusal) { item in
+                                    state = .runningTool
+                                    content?(.item(turnID: turn, value: item, completed: false))
+                                    content?(.activity("cua_repl_js"))
+                                    activity?(ComputerUseTools.title(item["arguments"], reset: call.name.hasSuffix("reset")))
+                                }
+                            pending.append(result.response)
+                            if let row = AgentTimelineProjection.item(result.item, turnID: turn) { timeline.append(row) }
+                            content?(.item(turnID: turn, value: result.item, completed: true))
+                            if !result.cleanupConfirmed { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }
+                            continue
+                        }
+                        var prepared = try? commands.prepare(call)
+                        let trace = HarnessCommandTrace(diagnostics, diagnosticContext, modelCallIndex: meter.currentCallIndex)
+                        let outcome: HarnessCommandOutput
+                        if consent.authority?.isValid == false {
+                            pendingCancelReason = .accessRevoked
+                            active?.cancel()
+                            outcome = .notExecuted("access changed before execution", interrupted: true)
+                        } else if Task.isCancelled {
+                            outcome = .notExecuted("interrupted by user", interrupted: true)
+                        } else if cleanupFailure != nil {
+                            outcome = .notExecuted("previous command cleanup could not be confirmed")
+                        } else if replan {
+                            outcome = .notExecuted("skipped so you can replan after the access decision")
+                        } else if count >= HarnessCommandTool.maximumCalls {
+                            limitReached = true
+                            outcome = .notExecuted("the 32-call limit for this turn was reached")
+                        } else {
+                            count += 1
+                            do {
+                                let command = try commands.prepare(call)
+                                prepared = command
+                                if let traceContext = trace.context {
+                                    Self.captureToolCall(command, diagnostics: diagnostics, context: traceContext)
+                                }
+                                let request = try await consent.admit(command, trace: trace) { state = .waitingOnUser }
+                                try Task.checkCancellation()
+                                state = .runningTool
+                                content?(.item(turnID: turn, value: commands.item(call: call, prepared: command, outcome: nil), completed: false))
+                                content?(.activity("commandExecution")); activity?("Running a command")
+                                // The runner observes cancellation again before spawning.
+                                let result = await runner.run(request, onSpawn: trace.spawned)
+                                outcome = .init(result: result, tokens: command.outputTokens,
+                                    timeoutMS: command.timeoutMS, networkAllowed: request.policy.networkAllowed)
+                                if result.processID != nil {
+                                    trace.ended(result, durationMS: outcome.durationMS, outputBytes: outcome.text.utf8.count, truncated: outcome.truncated)
+                                }
+                            } catch let error as HarnessCommandConsent.Failure {
+                                replan = error.cause == .userDeclined
+                                outcome = .notExecuted(error.message)
+                            } catch is CancellationError {
+                                if consent.authority?.isValid == false { pendingCancelReason = .accessRevoked }
+                                active?.cancel()
+                                outcome = .notExecuted(consent.authority?.isValid == false ? "access changed" : "request interrupted", interrupted: true)
+                            } catch let error as HarnessCommandTool.Invalid {
+                                outcome = .notExecuted(error.message)
+                            } catch { outcome = .notExecuted("invalid command arguments") }
+                        }
+                        if let traceContext = trace.context {
+                            Self.captureToolResult(outcome, diagnostics: diagnostics, context: traceContext)
+                        }
+                        if !outcome.cleanupConfirmed {
+                            cleanupFailure = "Previous command cleanup could not be confirmed. Restart Oko before running another request."
+                        }
+                        if outcome.processID == nil {
+                            trace.emit("harnessCommandNotStarted", .init(outcome: outcome.status == "interrupted" ? .cancelled : .rejected, running: false))
+                        }
+                        pending.append(call.response(outcome.text))
+                        let item = commands.item(call: call, prepared: prepared, outcome: outcome)
+                        if let row = AgentTimelineProjection.item(item, turnID: turn) { timeline.append(row) }
+                        content?(.item(turnID: turn, value: item, completed: true))
+                    }
+                    // Side effects survive a failed model continuation or Stop. Never replay commands.
+                    transcript = pending
+                    if consent.authority?.isValid == false { pendingCancelReason = .accessRevoked; active?.cancel() }
+                    if let cleanupFailure { throw AgentError.localRequestFailed(cleanupFailure) }
+                    try Task.checkCancellation()
+                    if limitReached { throw AgentError.localRequestFailed("The command limit for this turn was reached. Send another request to continue.") }
+                }
+            } catch {
+                hostRun?.revoke()
+                await runner.shutdown()
+                if let bridge, let hostRun {
+                    do { try await bridge.end(hostRun, reason: "stop") }
+                    catch { cleanupFailure = "Computer-use cleanup could not be confirmed. Restart Oko before running another request." }
+                }
+                let stopped = cleanupFailure == nil && (Task.isCancelled || error is CancellationError)
+                let cancelReason: AgentTurnDiagnostic.CancelReason? = stopped ? (pendingCancelReason ?? (thread != selected ? .newTurn : .userStop)) : nil
+                meter.summarize(stopped ? .cancelled : .failed, error: error, cancelReason: cancelReason)
+                if started { content?(.turnEnded(id: turn, status: stopped ? "interrupted" : "failed")) }
+                throw stopped ? AgentError.interrupted : cleanupFailure.map(AgentError.localRequestFailed) ?? Self.present(error)
+            }
+        }
+        state = .streaming; active = work
+        let answer = try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
+        return (answer, selected)
+    }
+
+    func stop() { stop(reason: .userStop) }
+    func stop(reason: AgentTurnDiagnostic.CancelReason) {
+        pendingCancelReason = reason
+        revokeComputerControl()
+        active?.cancel()
+    }
+    func shutdown() async {
+        let work = active; revokeComputerControl(); work?.cancel(); _ = await work?.result
+        await client.closeConnection()
+    }
+    func retirePermissions() async throws {
+        await shutdown()
+        if let cleanupFailure { throw AgentError.localRequestFailed(cleanupFailure) }
+    }
+
+    private static func captureWebSearch(_ search: ModelWebSearch, diagnostics: DiagnosticStore?, context: DiagnosticContext) {
+        guard let diagnostics else { return }
+        var queries: [String] = []
+        if let query = search.action["query"].string, !query.isEmpty { queries.append(query) }
+        for entry in search.action["queries"].array {
+            if let q = entry.string, !q.isEmpty, !queries.contains(q) { queries.append(q) }
+        }
+        if queries.isEmpty, let url = search.action["url"].string, !url.isEmpty { queries.append(url) }
+        guard !queries.isEmpty else { return }
+        diagnostics.content(queries.joined(separator: "\n"), kind: .webSearchQuery, context: context)
+    }
+
+    private static func captureToolCall(_ command: HarnessCommandTool.Prepared, diagnostics: DiagnosticStore?, context: DiagnosticContext) {
+        guard let diagnostics else { return }
+        var payload: [String: Any] = ["command": String(command.command.prefix(4_096))]
+        if let description = command.description, !description.isEmpty { payload["description"] = description }
+        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else { return }
+        diagnostics.content(text, kind: .toolCall, context: context)
+    }
+
+    private static func captureToolResult(_ outcome: HarnessCommandOutput, diagnostics: DiagnosticStore?, context: DiagnosticContext) {
+        guard let diagnostics else { return }
+        var payload: [String: Any] = [
+            "status": outcome.status,
+            "truncated": outcome.truncated,
+            "output": String(outcome.text.prefix(16_384))
+        ]
+        if let code = outcome.exitCode { payload["exitCode"] = code }
+        guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+              let text = String(data: data, encoding: .utf8) else { return }
+        diagnostics.content(text, kind: .toolResult, context: context)
+    }
+
+    private static func present(_ error: Error) -> AgentError {
+        if let error = error as? AgentError { return error }
+        if let error = error as? ChatGPTAuthError { return .localRequestFailed(error.localizedDescription) }
+        let message: String
+        switch error as? ModelError {
+        case .authorizationNotConfigured: message = "OpenAI authorization for the harness is not configured."
+        case .signInExpired: message = "ChatGPT authorization was rejected. Check Account settings."
+        case .rateLimited(let retry): message = retry.map { "The model is rate limited. Retry after " + $0.formatted() + "." } ?? "The model is rate limited. Try again later."
+        case .http(let status, _): message = "The model endpoint returned HTTP \(status)."
+        case .failed(let code, _) where code == "subscription_sharing_usage_limit_exceeded":
+            message = "ChatGPT plan usage reached a limit. Open Account settings to manage usage."
+        case .failed: message = "The model reported a failed response."
+        case .incomplete: message = "The model returned an incomplete answer."
+        case .streamEndedEarly: message = "The model stream ended before the answer was complete."
+        case .transport(let code): message = "Could not reach the model endpoint (network error \(code))."
+        case .invalidResponse, .malformedEvent: message = "The model endpoint returned an invalid response."
+        case nil: message = "The harness could not prepare the request."
+        }
+        return .localRequestFailed(message)
+    }
+}
+
+private struct UnconfiguredModelAuthorization: ModelAuthorizing {
+    func authorization() async throws -> ModelAuthorization {
+        throw ModelError.authorizationNotConfigured
+    }
+}

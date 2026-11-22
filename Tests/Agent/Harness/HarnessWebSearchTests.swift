@@ -102,7 +102,7 @@ final class HarnessWebSearchTests: XCTestCase {
     }
 
     func testSearchRequiresAuthoritativeCompletionAndRejectsDuplicateOrMalformedItems() throws {
-        var output = HarnessTurnOutput(turnID: "turn")
+        var output = AgentTurnOutput(turnID: "turn")
         let progress = try ModelWebSearch(search("searching"))
         _ = try output.receive(.webSearchProgress(progress))
         XCTAssertThrowsError(try output.validateCompletion(previousCalls: []))
@@ -124,7 +124,7 @@ final class HarnessWebSearchTests: XCTestCase {
         let full = "🌙 Moon.\u{E200}cite\u{E202}source\u{E201} Next."
         let end = "🌙 Moon.\u{E200}cite\u{E202}source\u{E201}".unicodeScalars.count
         let raw = message(full, annotations: [annotation(end: end)])
-        var output = HarnessTurnOutput(turnID: "turn"), speech = ""
+        var output = AgentTurnOutput(turnID: "turn"), speech = ""
         for chunk in ["🌙 Moon.\u{E200}ci", "te\u{E202}source", "\u{E201} Next."] {
             for event in try output.receive(.textDelta(itemID: "answer", phase: .finalAnswer, text: chunk)) {
                 if case .text(let text) = event { speech += text }

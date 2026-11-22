@@ -1,13 +1,18 @@
+// File: SpeechCoordinator.swift
+// Owns a single turn's TTS synthesis session and audio playback lifecycle, including
+// beat-indexed `say()` speech queuing and turn-fenced beat callbacks for `StagePacer`.
+
 import Foundation
 
 private enum SpeechCommand: Sendable {
     case phrase(SpeechPhrase, flush: Bool)
+    case beat(Int, SpeechPhrase, estimatedDuration: Double, flush: Bool)
     case messageBoundary
     case complete
 }
 
 /// Owns exactly one answer-to-audio turn. The input queue is serialized independently
-/// of the worker's audio receive loop; synthesis does not block Codex deltas.
+/// of the worker's audio receive loop; synthesis does not block model deltas.
 /// A new PTT press invalidates all callbacks before stopping old playback.
 @MainActor
 final class SpeechCoordinator {
@@ -49,6 +54,11 @@ final class SpeechCoordinator {
     private var diagnosticContext: DiagnosticContext?
     private var playbackGain: Float = 1
     private var firstAudioTimeout: Double?
+    /// Buffers beat marks queued before the first PCM chunk constructs `StreamingPCMPlayer`.
+    private var pendingBeatMarks: [(beat: Int, estimatedDuration: Double)] = []
+    var onBeatStarted: (@MainActor (Int, Double) -> Void)?
+    var onBeatDurationUpdated: (@MainActor (Int, Double) -> Void)?
+    var onBeatFallback: (@MainActor () -> Void)?
     var isPlaying: Bool { playbackActive }
     var isBusy: Bool { turnID != nil }
 
@@ -120,6 +130,10 @@ final class SpeechCoordinator {
                     switch command {
                     case .phrase(let phrase, let flush):
                         if flush { diagnostic("speechFirstPhraseSendStarted") }
+                        try await sink.send(phrase, flush: flush)
+                    case .beat(let beatIndex, let phrase, let estimatedDuration, let flush):
+                        if flush { diagnostic("speechFirstPhraseSendStarted") }
+                        self.recordBeatStart(beatIndex, estimatedDuration: estimatedDuration)
                         try await sink.send(phrase, flush: flush)
                     case .messageBoundary:
                         try await sink.flushMessage()
@@ -228,6 +242,36 @@ final class SpeechCoordinator {
         input = nil
     }
 
+    /// Queues a frozen `say()` beat into the serialized speech stream and marks its
+    /// audio boundary on `StreamingPCMPlayer` so `StagePacer` stays frame-synced.
+    func enqueueBeat(_ beatIndex: Int, text rawText: String) {
+        guard let id = turnID, !finalizing else { return }
+        let frozen = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !frozen.isEmpty else { return }
+        let isFirst = !firstPhraseSent
+        firstPhraseSent = true
+        let estimated = StagePacer.estimateReadingDuration(for: frozen)
+        if isFirst { diagnostic("speechFirstPhraseReady", bytes: frozen.utf8.count) }
+        input?.yield(.beat(beatIndex, SpeechPhrase(text: frozen, boundary: .sentence), estimatedDuration: estimated, flush: isFirst))
+        if isFirst, let timeout = firstAudioTimeout {
+            let wait = firstAudioWait
+            firstAudioTimer = Task { [weak self] in
+                do { try await wait(timeout) }
+                catch { return }
+                guard let self, self.turnID == id, !self.receivedAudio else { return }
+                self.fail(.timedOut, id: id)
+            }
+        }
+    }
+
+    private func recordBeatStart(_ beatIndex: Int, estimatedDuration: Double) {
+        if let player {
+            player.markBeatStart(beatIndex, estimatedDuration: estimatedDuration)
+        } else {
+            pendingBeatMarks.append((beat: beatIndex, estimatedDuration: estimatedDuration))
+        }
+    }
+
     private func emit(_ phrases: [SpeechTextSegmenter.Phrase]) {
         guard let id = turnID else { return }
         for phrase in phrases {
@@ -272,6 +316,20 @@ final class SpeechCoordinator {
                 { [weak self] reason in self?.fail(reason, id: id) }
             )
             player?.setDiagnosticContext(diagnosticContext)
+            player?.observeBeats(
+                onStarted: { [weak self] beat, duration in
+                    guard let self, self.turnID == id else { return }
+                    self.onBeatStarted?(beat, duration)
+                },
+                onDurationUpdated: { [weak self] beat, duration in
+                    guard let self, self.turnID == id else { return }
+                    self.onBeatDurationUpdated?(beat, duration)
+                }
+            )
+            for marker in pendingBeatMarks {
+                player?.markBeatStart(marker.beat, estimatedDuration: marker.estimatedDuration)
+            }
+            pendingBeatMarks.removeAll()
         }
         do {
             try await player?.appendPCM(pcm)
@@ -328,6 +386,7 @@ final class SpeechCoordinator {
         }
         cancel()
         self.failure = failure
+        onBeatFallback?()
         onWarning(failure.userMessage)
     }
 
@@ -352,6 +411,7 @@ final class SpeechCoordinator {
         session = nil
         player?.stop()
         player = nil
+        pendingBeatMarks.removeAll()
         if playbackActive {
             playbackActive = false
             onPlaying(false)

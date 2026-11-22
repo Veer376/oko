@@ -28,11 +28,40 @@
   <header class="present-heading">
     <div>
       <h1>Live Presentation</h1>
-      <p>Moment B simulator: step-by-step screen marks (<code>ring</code>, <code>frame</code>, <code>arrow</code>, <code>point</code>, <code>clear</code>) paced by <code>say()</code> beats before porting to Swift.</p>
+      <p>Moment B simulator: step-by-step screen marks (<code>ring</code>, <code>frame</code>, <code>arrow</code>, <code>point</code>, <code>clear</code>) paced by <code>say()</code> beats before porting to Swift. <a href="ideas/">Stroke ideas →</a></p>
     </div>
   </header>
 
-  <div class="finish-strip" role="group" aria-label="Mark finishes" id="finish-strip"></div>
+  <section class="oko-tuner" id="mark-tuner" aria-label="Mark controls">
+    <div class="tuner-field">
+      <label for="base-border">Border <output id="val-base-border">0.70px</output></label>
+      <input id="base-border" type="range" min="0.5" max="2.2" step="0.05" value="0.70">
+    </div>
+    <div class="tuner-field">
+      <label for="base-corner">Corner Weight <output id="val-base-corner">1.30px</output></label>
+      <input id="base-corner" type="range" min="1.0" max="3.0" step="0.05" value="1.30">
+    </div>
+    <div class="tuner-field">
+      <label for="base-radius">Corner Radius <output id="val-base-radius">14px</output></label>
+      <input id="base-radius" type="range" min="4" max="20" step="1" value="14">
+    </div>
+    <div class="tuner-field">
+      <label for="base-dot-len">Dot Length <output id="val-base-dot-len">3.5px</output></label>
+      <input id="base-dot-len" type="range" min="1" max="6" step="0.5" value="3.5">
+    </div>
+    <div class="tuner-field">
+      <label for="base-dot-gap">Dot Gap <output id="val-base-dot-gap">3px</output></label>
+      <input id="base-dot-gap" type="range" min="2" max="10" step="0.5" value="3">
+    </div>
+    <div class="tuner-field">
+      <label for="base-naturalness">Naturalness <output id="val-base-naturalness">52%</output></label>
+      <input id="base-naturalness" type="range" min="0" max="100" step="1" value="52">
+    </div>
+    <div class="tuner-field">
+      <label for="base-wash">Interior Wash <output id="val-base-wash">4%</output></label>
+      <input id="base-wash" type="range" min="0" max="12" step="1" value="4">
+    </div>
+  </section>
 
   <div class="preset-strip" role="group" aria-label="Walkthrough presets" id="preset-strip"></div>
 

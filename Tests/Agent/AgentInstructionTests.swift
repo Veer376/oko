@@ -13,11 +13,12 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertEqual(try AgentPrompts.skills, try AgentPrompts.render(skillDocument))
         XCTAssertEqual(try AgentPrompts.shared, try AgentPrompts.main + "\n\n" + AgentPrompts.skills)
         let workspace = URL(fileURLWithPath: "/tmp/Project with spaces")
-        XCTAssertEqual(AgentPrompts.hostActions, ["insert_here", "open", "copy_to_clipboard", "point_on_screen", "click", "type_text", "press_key"])
+        let expectedActions = OkoActionKind.allCases.map(\.rawValue)
+        XCTAssertEqual(AgentPrompts.hostActions, expectedActions)
         let none = try AgentPrompts.instructions(workspace: workspace, hostActions: [])
         let listed = try AgentPrompts.instructions(workspace: workspace, hostActions: AgentPrompts.hostActions)
         let boundary = "\n\nRuntime context (data):\n"
-        for (instructions, actions) in [(none, [String]()), (listed, ["insert_here", "open", "copy_to_clipboard", "point_on_screen", "click", "type_text", "press_key"])] {
+        for (instructions, actions) in [(none, [String]()), (listed, expectedActions)] {
             let end = try XCTUnwrap(instructions.range(of: boundary, options: .backwards))
             XCTAssertEqual(String(instructions[..<end.lowerBound]), try AgentPrompts.shared)
             let context = try JSONDecoder().decode(JSONValue.self, from: Data(instructions[end.upperBound...].utf8))

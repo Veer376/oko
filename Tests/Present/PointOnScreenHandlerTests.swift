@@ -26,7 +26,7 @@ final class PointOnScreenHandlerTests: XCTestCase {
     }
 
     private func makeFixture(liveEnv: LiveDisplayEnvironment? = nil)
-    -> (router: AgentBlockRouter, store: DisplaySnapshotStore, presenter: MockPresenter, ledger: HostActionLedger, snap: DisplaySnapshot) {
+    -> (router: OkoActionRouter, store: DisplaySnapshotStore, presenter: MockPresenter, ledger: HostActionLedger, snap: DisplaySnapshot) {
         let bounds = CGRect(x: 0, y: 0, width: 1512, height: 982)
         let sig = DisplaySignature(
             displayID: 1,
@@ -57,10 +57,8 @@ final class PointOnScreenHandlerTests: XCTestCase {
         let presenter = MockPresenter()
         let ledger = HostActionLedger()
         let handler = PointOnScreenHandler(snapshots: store, presenter: presenter, probe: StaticProbe(env: env), ledger: ledger, diagnostics: nil)
-        let callBlock = OkoCallBlockHandler(diagnostics: nil)
-        callBlock.register(handler)
-        let router = AgentBlockRouter(diagnostics: nil)
-        router.register(callBlock)
+        let router = OkoActionRouter(diagnostics: nil)
+        router.register(handler)
         return (router, store, presenter, ledger, snap)
     }
 
@@ -69,7 +67,7 @@ final class PointOnScreenHandlerTests: XCTestCase {
         let submission = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         router.turnStarted(submission)
 
-        let block1 = AgentBlock(kind: "", body: "point_on_screen(x: 500, y: 250, label: \"Enable Access\", id: \"\(snap.shortID)\")", closed: true)
+        let block1 = OkoBlock(body: "point_on_screen(x: 500, y: 250, label: \"Enable Access\", id: \"\(snap.shortID)\")", closed: true)
         router.dispatch(.init(turnID: "t1", itemID: "m1", position: 0, stage: .finished, source: .answer, block: block1), identity: submission)
 
         XCTAssertEqual(presenter.shown.count, 1)
@@ -78,7 +76,7 @@ final class PointOnScreenHandlerTests: XCTestCase {
         XCTAssertEqual(presenter.shown[0].point.localPoint.y, 245.5, accuracy: 0.1)
 
         // Second block in same turn is ignored
-        let block2 = AgentBlock(kind: "", body: "point_on_screen(x: 100, y: 100, label: \"Second\")", closed: true)
+        let block2 = OkoBlock(body: "point_on_screen(x: 100, y: 100, label: \"Second\")", closed: true)
         router.dispatch(.init(turnID: "t1", itemID: "m1", position: 1, stage: .finished, source: .answer, block: block2), identity: submission)
         XCTAssertEqual(presenter.shown.count, 1)
 
@@ -101,7 +99,7 @@ final class PointOnScreenHandlerTests: XCTestCase {
         let submission = AgentSubmissionIdentity(id: UUID(), origin: .voice(UUID()))
         router.turnStarted(submission)
 
-        let block = AgentBlock(kind: "", body: "point_on_screen(x: 500, y: 500, label: \"Stale Target\")", closed: true)
+        let block = OkoBlock(body: "point_on_screen(x: 500, y: 500, label: \"Stale Target\")", closed: true)
         router.dispatch(.init(turnID: "t1", itemID: "m1", position: 0, stage: .finished, source: .answer, block: block), identity: submission)
         XCTAssertTrue(presenter.shown.isEmpty)
     }

@@ -1,0 +1,2 @@
+- when we send the screenshot the model search for that exact target from what it sees on the screen and try to find that exact element instead of flooding the memory with AX tree.
+- 

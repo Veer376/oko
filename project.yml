@@ -32,8 +32,6 @@ targets:
           - Agent/README.md
           - Agent/prompts.md
           - Agent/Skills/prompts.md
-          # Stable links from managed documentation; their targets compile under Transport/.
-          - Agent/Harness/ModelSocket.swift
       - path: Sources/Agent/prompts.md
         buildPhase:
           copyFiles:

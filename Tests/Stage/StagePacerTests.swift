@@ -1,0 +1,207 @@
+import AVFoundation
+import XCTest
+@testable import Oko
+
+@MainActor
+final class StagePacerTests: XCTestCase {
+    /// Deterministic virtual clock for zero-flakiness offline pacing tests.
+    private final class MockClock: StageClock {
+        final class Entry: StageTimerToken {
+            let fireAt: Double
+            let action: @MainActor () -> Void
+            var cancelled = false
+            init(fireAt: Double, action: @escaping @MainActor () -> Void) {
+                self.fireAt = fireAt
+                self.action = action
+            }
+            func cancel() { cancelled = true }
+        }
+
+        private(set) var now: Double = 0
+        private var entries: [Entry] = []
+
+        @discardableResult
+        func schedule(after seconds: Double, action: @escaping @MainActor () -> Void) -> any StageTimerToken {
+            let entry = Entry(fireAt: now + max(0, seconds), action: action)
+            entries.append(entry)
+            return entry
+        }
+
+        func advance(by delta: Double) {
+            let target = now + max(0, delta)
+            while true {
+                let nextIndex = entries.indices
+                    .filter { !entries[$0].cancelled && entries[$0].fireAt <= target + 1e-9 }
+                    .min { entries[$0].fireAt < entries[$1].fireAt }
+                guard let idx = nextIndex else { break }
+                let entry = entries.remove(at: idx)
+                now = max(now, entry.fireAt)
+                entry.action()
+            }
+            now = target
+        }
+    }
+
+    private func parseActions(_ score: String) throws -> [OkoAction] {
+        try OkoActionParser.parse(score).get()
+    }
+
+    func testAudioDrivenBeatSyncStaggersMarksAndAppliesBeatTTLDimming() throws {
+        let clock = MockClock()
+        let pacer = StagePacer(clock: clock)
+
+        var enqueuedSpeech: [(Int, String)] = []
+        var emitted: [ReleasedStageMark] = []
+        var opacities: [(Int, Double)] = []
+        var clears: [Double] = []
+
+        pacer.onEnqueueSpeechBeat = { enqueuedSpeech.append(($0, $1)) }
+        pacer.onEmitMark = { emitted.append($0) }
+        pacer.onUpdateBeatOpacity = { opacities.append(($0, $1)) }
+        pacer.onClearMarks = { clears.append($0) }
+
+        pacer.beginTurn(speechActive: true)
+        let actions = try parseActions("""
+            say("Beat zero.")
+            ring(x: 100, y: 120, w: 200, h: 80, label: "A")
+            arrow(from: [200, 200], to: [450, 350])
+            say("Beat one.")
+            frame(x: 300, y: 300, w: 250, h: 120, label: "B")
+            say("Beat two.")
+            point(x: 800, y: 100, label: "C")
+            say("Beat three.")
+            clear()
+            ring(x: 400, y: 400, w: 100, h: 60)
+            """)
+        for action in actions { pacer.receive(action) }
+
+        XCTAssertEqual(enqueuedSpeech.map(\.0), [0, 1, 2, 3])
+        XCTAssertTrue(emitted.isEmpty)
+
+        pacer.onBeatStarted(0, estimatedDuration: 2.0)
+        clock.advance(by: 0.25)
+        XCTAssertEqual(emitted.count, 1)
+        XCTAssertEqual(emitted[0].beat, 0)
+        if case .ring(_, _, _, _, let label) = emitted[0].mark {
+            XCTAssertEqual(label, "A")
+        } else { XCTFail("Expected ring mark") }
+
+        clock.advance(by: 1.0)
+        XCTAssertEqual(emitted.count, 2)
+        XCTAssertEqual(emitted[1].beat, 0)
+        if case .arrow = emitted[1].mark {} else { XCTFail("Expected arrow mark") }
+
+        pacer.onBeatStarted(1, estimatedDuration: 1.5)
+        pacer.onBeatStarted(2, estimatedDuration: 1.5)
+        pacer.onBeatStarted(3, estimatedDuration: 1.5)
+        clock.advance(by: 2.0)
+
+        XCTAssertTrue(opacities.contains { $0.0 == 0 && abs($0.1 - 0.84) < 0.001 })
+        XCTAssertTrue(opacities.contains { $0.0 == 0 && abs($0.1 - 0.34) < 0.001 })
+        XCTAssertTrue(opacities.contains { $0.0 == 0 && abs($0.1 - 0.0) < 0.001 })
+        XCTAssertEqual(clears.count, 1, "clear() in beat 3 should trigger onClearMarks")
+    }
+
+    func testSilentFallbackReadingClockAndReducedMotion() throws {
+        let clock = MockClock()
+        let pacer = StagePacer(clock: clock)
+        var emitted: [ReleasedStageMark] = []
+        pacer.onEmitMark = { emitted.append($0) }
+
+        pacer.beginTurn(speechActive: false, reducedMotion: true)
+        for action in try parseActions("""
+            say("First beat in silent composer mode.")
+            ring(x: 100, y: 100, w: 180, h: 80)
+            say("Second beat follows automatically.")
+            point(x: 600, y: 200, label: "Next")
+            """) {
+            pacer.receive(action)
+        }
+
+        clock.advance(by: 0.3)
+        XCTAssertEqual(emitted.count, 1)
+        XCTAssertEqual(emitted[0].drawDuration, StagePacer.reducedMotionDrawDuration, accuracy: 0.001)
+
+        clock.advance(by: 3.0)
+        XCTAssertEqual(emitted.count, 2)
+        XCTAssertEqual(emitted[1].beat, 1)
+    }
+
+    func testScrollInvalidationAndBargeInStopPreventGhostStrokes() throws {
+        let clock = MockClock()
+        let pacer = StagePacer(clock: clock)
+        var emitted: [ReleasedStageMark] = []
+        var clears: [Double] = []
+        pacer.onEmitMark = { emitted.append($0) }
+        pacer.onClearMarks = { clears.append($0) }
+
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            say("Beat zero.")
+            ring(x: 100, y: 100, w: 120, h: 60)
+            say("Beat one.")
+            frame(x: 200, y: 200, w: 200, h: 100)
+            """) {
+            pacer.receive(action)
+        }
+
+        pacer.markSnapshotStale()
+        XCTAssertEqual(clears.count, 1)
+        pacer.onBeatStarted(0, estimatedDuration: 1.5)
+        pacer.onBeatStarted(1, estimatedDuration: 1.5)
+        clock.advance(by: 5.0)
+        XCTAssertTrue(emitted.isEmpty, "Stale snapshot must never emit ghost strokes")
+
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            say("Beat zero.")
+            ring(x: 100, y: 100, w: 120, h: 60)
+            arrow(from: [100, 100], to: [300, 300])
+            """) {
+            pacer.receive(action)
+        }
+        pacer.onBeatStarted(0, estimatedDuration: 2.0)
+        pacer.stop()
+        clock.advance(by: 5.0)
+        XCTAssertTrue(emitted.isEmpty, "Barge-in stop must cancel scheduled staggered marks")
+    }
+
+    func testStreamingPCMPlayerOfflineEngineFiresBeatBoundariesAtExactFrames() async throws {
+        let engine = AVAudioEngine()
+        let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: StreamingPCMPlayer.sampleRate, channels: 1, interleaved: false)!
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+
+        var startedBeats: [(Int, Double)] = []
+        var updatedDurations: [(Int, Double)] = []
+
+        let player = StreamingPCMPlayer(
+            gain: 1,
+            engine: engine,
+            onPlaying: { _ in },
+            onFailure: { XCTFail("Unexpected playback failure: \($0)") }
+        )
+        player.observeBeats(
+            onStarted: { startedBeats.append(($0, $1)) },
+            onDurationUpdated: { updatedDurations.append(($0, $1)) }
+        )
+
+        player.markBeatStart(0, estimatedDuration: 1.5)
+        try await player.appendPCM(Data(repeating: 0, count: 2400 * 2))
+
+        player.markBeatStart(1, estimatedDuration: 1.8)
+        try await player.appendPCM(Data(repeating: 0, count: 2400 * 2))
+        try player.finish()
+
+        XCTAssertEqual(startedBeats.map(\.0), [0])
+        XCTAssertTrue(updatedDurations.contains { $0.0 == 0 && abs($0.1 - 0.1) < 0.01 })
+        XCTAssertTrue(updatedDurations.contains { $0.0 == 1 && abs($0.1 - 0.1) < 0.01 })
+
+        let out = AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 4096)!
+        _ = try engine.renderOffline(2400, to: out)
+        _ = try engine.renderOffline(2400, to: out)
+
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(startedBeats.map(\.0), [0, 1])
+        player.stop()
+    }
+}

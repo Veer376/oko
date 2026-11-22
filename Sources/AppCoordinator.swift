@@ -1,3 +1,7 @@
+// File: AppCoordinator.swift
+// Top-level application owner coordinating shortcuts, voice capture, agent execution, TTS speech,
+// the notch/side-panel UI, `OkoActionRouter`, and `StageCoordinator`.
+
 import SwiftUI
 import IslandCore
 import IslandUI
@@ -161,6 +165,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let screenPointerOverlay = ScreenPointerOverlayController()
     private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
     private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
+    private lazy var stage = StageCoordinator(snapshots: displaySnapshots)
     @Published private(set) var composerInsertDebugStatus = "No insert run yet"
     private var composerInsertDebugTask: Task<Void, Never>?
     private var composerSkipReason: String?
@@ -247,8 +252,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     private var skillsTask: Task<Void, Never>?
     private var skillsToken = UUID()
     private var narrationPolicy = ConversationSpeechPolicy()
-    /// Runs blocks the agent addressed to the host. A kind with no handler is ignored.
-    private let agentBlocks = AgentBlockRouter()
+    /// Dispatches ```oko actions from live assistant answers.
+    private let okoActions = OkoActionRouter()
     /// What the host did with each block. Every surface shows it on the agent's timeline.
     private let hostActions = HostActionLedger()
     private var voiceSubmissionTask: Task<Void, Never>?
@@ -694,16 +699,29 @@ final class AppCoordinator: NSObject, ObservableObject {
             showTimeline(panelTimeline)
             if let announce { islandModel.announce(outcome, for: announce) }
         }
-        // All host actions route through the single bare ```oko call-block handler.
-        let callBlockHandler = OkoCallBlockHandler()
-        callBlockHandler.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
-        callBlockHandler.register(OpenHandler(ledger: hostActions))
-        callBlockHandler.register(CopyToClipboardHandler(ledger: hostActions))
-        callBlockHandler.register(pointOnScreenHandler)
-        callBlockHandler.register(ClickActionHandler(coordinator: quickActions))
-        callBlockHandler.register(TypeTextActionHandler(coordinator: quickActions))
-        callBlockHandler.register(PressKeyActionHandler(coordinator: quickActions))
-        agentBlocks.register(callBlockHandler)
+        // Register all desktop and stage actions directly on `OkoActionRouter`.
+        okoActions.register(InsertHereHandler(targets: composerTargets, ledger: hostActions))
+        okoActions.register(OpenHandler(ledger: hostActions))
+        okoActions.register(CopyToClipboardHandler(ledger: hostActions))
+        okoActions.register(pointOnScreenHandler)
+        okoActions.register(ClickActionHandler(coordinator: quickActions))
+        okoActions.register(TypeTextActionHandler(coordinator: quickActions))
+        okoActions.register(PressKeyActionHandler(coordinator: quickActions))
+        stage.onEnqueueSpeechBeat = { [weak self] beat, text in
+            self?.speech.enqueueBeat(beat, text: text)
+        }
+        speech.onBeatStarted = { [weak self] beat, duration in
+            self?.stage.onBeatStarted(beat, estimatedDuration: duration)
+        }
+        speech.onBeatDurationUpdated = { [weak self] beat, duration in
+            self?.stage.onBeatDurationUpdated(beat, actualDuration: duration)
+        }
+        speech.onBeatFallback = { [weak self] in
+            self?.stage.onBeatFallback()
+        }
+        for handler in stage.makeHandlers() {
+            okoActions.register(handler)
+        }
         _ = voice
         _ = agent
         configurePermissions()
@@ -795,6 +813,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         displaySnapshots.replace(nil, invocation: invocationID)
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
+        stage.stop()
         if onboarding.shown && onboarding.step == .keys && gesture == .shortcutPress {
             onboarding.questionID = invocationID
             onboarding.proof = nil; onboarding.note = "Listening… Release both keys to ask."
@@ -862,6 +881,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         stopSpeech()
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
+        stage.stop()
         audioDucking.reset()
         agent.resetRuntime()
         agent.dismiss()
@@ -939,8 +959,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private func routeExecution(_ event: AgentExecutionEvent) {
         switch event {
         case .started(let identity, let context):
-            agentBlocks.turnStarted(identity, context: context)
-            guard narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech) else { return }
+            let canSpeak = narrationPolicy.canStart(identity, microphoneBlocked: microphoneBlocksSpeech)
+            stage.configureSpeechActive(canSpeak)
+            okoActions.turnStarted(identity, context: context)
+            guard canSpeak else { return }
             stopSpeech(); narrationPolicy.start(identity)
             speech.begin(context: context, preload: true, automaticSubmissionID: identity.id)
         case .steeringAccepted(let input):
@@ -949,17 +971,19 @@ final class AppCoordinator: NSObject, ObservableObject {
             if case .composer = input.origin { stopSpeech() }
             else if narrationPolicy.canStart(input, microphoneBlocked: microphoneBlocksSpeech) { stopSpeech() }
         case .steered(let input, let turn, let context):
-            agentBlocks.turnSteered(turn, by: input, context: context)
             let delivery = AgentSubmissionIdentity(id: turn.id, origin: input.origin)
+            let canSpeak: Bool = if case .composer = input.origin { false } else { narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) }
+            stage.configureSpeechActive(canSpeak)
+            okoActions.turnSteered(turn, by: input, context: context)
             if case .composer = input.origin { stopSpeech(); return }
-            guard narrationPolicy.canStart(delivery, microphoneBlocked: microphoneBlocksSpeech) else { return }
+            guard canSpeak else { return }
             stopSpeech(); narrationPolicy.start(delivery)
             speech.begin(context: context, preload: true, automaticSubmissionID: turn.id)
         case .delta(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(delta: text) }
         case .message(let identity, let message):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech { speech.receive(message: message) }
-        case .block(let identity, let event): agentBlocks.dispatch(event, identity: identity)
+        case .block(let identity, let event): okoActions.dispatch(event, identity: identity)
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)
@@ -1116,6 +1140,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         stopSpeech()
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
+        stage.stop()
         agent.interrupt()
         refreshOverlay()
         if let voiceToCancel, !agentWasActive { islandModel.announceVoiceCancellation(voiceToCancel) }
@@ -1277,7 +1302,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard permitRegularInteraction(), canChangePanelConversation else { return }
         let old = agent.conversationID
         islandInteractionID = UUID().uuidString
-        stopSpeech(); agent.newConversation()
+        stopSpeech(); stage.stop()
+        agent.newConversation()
         activeTrace?.event(.conversationRestarted)
         conversationTraceID = UUID(); activeTrace = nil
         changePanelDraft(from: old)

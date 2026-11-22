@@ -72,10 +72,10 @@ enum AgentClientEvent: Sendable {
     /// `text` and `itemDelta` for an assistant message carry visible text only: blocks
     /// addressed to the host are removed here and announced as `block`.
     case thread(String), text(String), activity(String)
-    /// Structured timeline item payload. Its readers remove blocks with `AgentBlockScanner.scan`.
+    /// Structured timeline item payload. Its readers remove blocks with `OkoBlockScanner.scan`.
     case item(turnID: String, value: JSONValue, completed: Bool)
     case itemDelta(turnID: String, itemID: String, kind: String, delta: String)
-    case block(AgentBlockEvent)
+    case block(OkoBlockEvent)
     case turnStarted(String), turnEnded(id: String, status: String)
     case turnInfo(AgentTurnInfo)
     /// Inputs may now be consumed remotely, even if the acknowledgement is lost.

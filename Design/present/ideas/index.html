@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Stroke Ideas — Oko</title>
+<link rel="icon" href="../../brand/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="../../signature.css">
+<link rel="stylesheet" href="../../study.css">
+<link rel="stylesheet" href="ideas.css">
+</head>
+<body>
+<nav class="study-nav" aria-label="Design studies">
+  <a class="study-nav__home" href="../../">Oko / Design</a>
+  <div>
+    <a href="../../icons/">Icons</a>
+    <a href="../../eyes/">Eyes</a>
+    <a href="../../notch/">Notch &amp; panel</a>
+    <a href="../../cursor/">Cursor</a>
+    <a href="../" aria-current="page">Present</a>
+  </div>
+</nav>
+
+<main class="ideas-main">
+  <header class="ideas-head">
+    <div>
+      <p class="ideas-kicker"><a href="../">Live Presentation</a> / Stroke ideas</p>
+      <h1>Stroke ideas</h1>
+      <p class="study-lede">How Oko’s marks could draw, travel, react and leave. Each card loops one idea on a small mock screen, drawn in one proposed hand: warm ink at rest, gradient light only at the pen head. Click a stage to replay it.</p>
+    </div>
+    <div class="ideas-controls" role="group" aria-label="Stage options">
+      <div class="segmented" role="group" aria-label="Backdrop">
+        <button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      </div>
+      <label class="ideas-field">Accent <select id="palette-select"></select></label>
+      <button class="ideas-button" id="restart-all" type="button">Replay all</button>
+    </div>
+  </header>
+
+  <section class="ideas-picks" aria-label="Recommendation">
+    <div class="pick-card">
+      <h2>What I’d build first</h2>
+      <ol>
+        <li><a href="#one-pen">One pen</a>: the eye follows one moving point instead of hunting for each new mark. No new call.</li>
+        <li><a href="#nib-light">Light at the nib, ink at rest</a>: one finish for every mark, and color only while something is happening.</li>
+        <li><a href="#underline">underline()</a> and <a href="#highlight">highlight()</a>: the “meaning drawn on the word itself” from your own list. Most questions point at text.</li>
+      </ol>
+      <p class="pick-note">Parked, with reasons on each card: numbered steps, “further down” and “not this one”.</p>
+    </div>
+    <div class="pick-card">
+      <h2>What I’d change in today’s marks</h2>
+      <ul>
+        <li><strong>Four marks, four finishes.</strong> Ring: solid line with colored ticks. Frame: corner brackets with a colored number. Arrow: dotted line with a moving bead. Point: full-gradient cursor. They don’t read as one hand.</li>
+        <li><strong>The frame’s “03” counts marks on screen</strong>, not steps. With one frame visible it reads as step 3 of nothing.</li>
+        <li><strong>The plan says ring is an “organic hand-drawn loop”; the build draws a precise ellipse.</strong> Around a wide block it has to grow large to clear the corners, and in the code walkthrough its label covers the window title.</li>
+        <li><strong>The arrow’s bead circles for as long as the beat lasts.</strong> It’s the one thing still moving after the point is made. I’d stop it after one pass.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="idea-board"></div>
+
+  <p class="ideas-foot">Synthetic screens drawn on canvas. The eyes are simplified; <code>Sources/</code> stays authoritative for production behaviour.</p>
+</main>
+
+<script type="module" src="board.js"></script>
+</body>
+</html>

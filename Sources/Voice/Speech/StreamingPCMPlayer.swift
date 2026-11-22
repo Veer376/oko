@@ -1,3 +1,7 @@
+// File: StreamingPCMPlayer.swift
+// Streams 24 kHz mono PCM16 speech buffers through a dedicated `AVAudioEngine` with peak limiting,
+// tracking monotonic scheduled/played sample frames to fire beat-boundary callbacks for stage sync.
+
 import AVFoundation
 import AudioToolbox
 import Foundation
@@ -80,8 +84,22 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     // Written on MainActor, consumed once by nonisolated deinit; no other
     // thread accesses the observer token.
     nonisolated(unsafe) private var configurationToken: NSObjectProtocol?
+    /// Maps each `say()` beat to its starting 24 kHz sample frame and accumulated PCM length.
+    private struct BeatMarker {
+        let beat: Int
+        let startFrame: Int
+        let estimatedDuration: Double
+        var started = false
+        var frames = 0
+    }
     private var pendingPCM = Data()
     private var queuedFrames = 0
+    private var scheduledFramesTotal = 0
+    private var playedFramesTotal = 0
+    private var beatMarkers: [BeatMarker] = []
+    private var activeBeatMarkerIndex: Int?
+    private var onBeatStarted: (@MainActor (Int, Double) -> Void)?
+    private var onBeatDurationUpdated: (@MainActor (Int, Double) -> Void)?
     private var played = false
     private var finishedInput = false
     private var stopped = false
@@ -90,6 +108,30 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
     /// Totals for this playback, recorded once with `playbackStopped`.
     private(set) var stats = PlaybackDiagnostic()
     func setDiagnosticContext(_ context: DiagnosticContext?) { diagnosticContext = context }
+
+    func observeBeats(
+        onStarted: @escaping @MainActor (Int, Double) -> Void,
+        onDurationUpdated: @escaping @MainActor (Int, Double) -> Void
+    ) {
+        self.onBeatStarted = onStarted
+        self.onBeatDurationUpdated = onDurationUpdated
+    }
+
+    func markBeatStart(_ beatIndex: Int, estimatedDuration: Double) {
+        guard !stopped else { return }
+        let startFrame: Int
+        if let previous = beatMarkers.last, scheduledFramesTotal <= previous.startFrame {
+            // If multiple beats queue before TTS delivers PCM for the prior beat, space them
+            // by the prior beat's estimated frame span so beats never collide at frame 0.
+            let priorSpan = max(Self.packetFrames, Int((previous.estimatedDuration * Self.sampleRate).rounded()))
+            startFrame = previous.startFrame + priorSpan
+        } else {
+            startFrame = scheduledFramesTotal
+        }
+        beatMarkers.append(BeatMarker(beat: beatIndex, startFrame: startFrame, estimatedDuration: estimatedDuration))
+        activeBeatMarkerIndex = beatMarkers.count - 1
+        if played { checkBeatTriggers() }
+    }
 
     init(
         gain: Float = 1,
@@ -183,6 +225,12 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         }
         hasScheduledAudio = true
         queuedFrames += frames
+        scheduledFramesTotal += frames
+        if let markerIdx = activeBeatMarkerIndex, markerIdx < beatMarkers.count {
+            beatMarkers[markerIdx].frames += frames
+            let seconds = Double(beatMarkers[markerIdx].frames) / Self.sampleRate
+            onBeatDurationUpdated?(beatMarkers[markerIdx].beat, seconds)
+        }
         stats.buffers += 1; stats.frames += frames
         stats.peakQueuedFrames = max(stats.peakQueuedFrames, queuedFrames)
         observeQueue("playbackBuffered")
@@ -196,6 +244,8 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             Task { @MainActor [weak self] in
                 guard let self, self.generation == current, !self.stopped else { return }
                 self.queuedFrames = max(0, self.queuedFrames - frames)
+                self.playedFramesTotal += frames
+                self.checkBeatTriggers()
                 self.observeQueue("playbackBufferDrained")
                 if self.queuedFrames == 0 {
                     if self.finishedInput { self.stop() }
@@ -213,6 +263,16 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
             onNativePlayback(playbackID, true)
             player.play()
             onPlaying(true)
+            checkBeatTriggers()
+        }
+    }
+
+    private func checkBeatTriggers() {
+        for idx in beatMarkers.indices where !beatMarkers[idx].started {
+            if playedFramesTotal >= beatMarkers[idx].startFrame {
+                beatMarkers[idx].started = true
+                onBeatStarted?(beatMarkers[idx].beat, beatMarkers[idx].estimatedDuration)
+            }
         }
     }
 
@@ -222,6 +282,10 @@ final class StreamingPCMPlayer: SpeechAudioPlaying {
         generation += 1 // invalidates callbacks already queued on MainActor
         pendingPCM.removeAll()
         queuedFrames = 0
+        scheduledFramesTotal = 0
+        playedFramesTotal = 0
+        beatMarkers.removeAll()
+        activeBeatMarkerIndex = nil
         player.stop() // unschedules all old audio before next recording starts
         engine.stop()
         if let diagnosticContext {

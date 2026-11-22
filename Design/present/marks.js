@@ -1,75 +1,62 @@
 // Oko live presentation mark renderer: ring(), frame(), arrow(), point()
-// Designed around Oko's signature: quiet, alive, sharp.
-// Supports 4 distinct visual finishes so the user can compare beyond gradients:
-//   - ink:      Precision monochrome warm-white (#F4F3EE) + dark grounding halo + traveling light gleam
-//   - pen:      Single-hue editorial drafting pen with subtle calligraphic taper (no rainbow)
-//   - glass:    Refractive frosted-glass edge that sits natively on macOS windows
-//   - spectrum: Original Oko multi-stop palette gradient
+// Canonical Oko Present finish:
+//   - frame: 0.70px rounded perimeter (14px radius, 52% naturalness, 4% wash) + 1.30px highlighted rounded corners
+//   - ring:  clean organic ellipse (52% naturalness, 4% wash, no target ticks)
+//   - arrow: 3.5px/3px dotted hairline + open chevron + post-draw light bead that glides once and rests at the tip
+//   - pills: clean text-only smoked-glass pills (no dot)
 
 import { makeArrow, arrowSize } from '../cursor/arrow.js';
 
-export const FINISHES = [
-  {
-    id: 'ink',
-    name: 'Precision Ink',
-    detail: 'Warm white + dark halo + traveling light gleam',
-  },
-  {
-    id: 'pen',
-    name: 'Drafting Pen',
-    detail: 'Clean single-hue ink with subtle stroke taper',
-  },
-  {
-    id: 'glass',
-    name: 'Liquid Glass',
-    detail: 'Refractive frosted bevel that floats natively on macOS',
-  },
-  {
-    id: 'spectrum',
-    name: 'Oko Spectrum',
-    detail: 'Multi-stop Oko cursor palette gradient',
-  },
-];
-
-export const PALETTES = {
-  glacier: {
-    name: 'Cobalt',
-    colors: ['#5067ff', '#1598ff', '#00d9ff', '#51ffdc', '#bcfff5'],
-    single: '#2E8BFF',
-    accent: '#2E8BFF',
-    wash: 'rgba(46, 139, 255, 0.075)',
-  },
-  amber: {
-    name: 'Amber',
-    colors: ['#f2b25c', '#ff8c42', '#ff5e5b'],
-    single: '#F2B25C',
-    accent: '#F2B25C',
-    wash: 'rgba(242, 178, 92, 0.08)',
-  },
-  vermilion: {
-    name: 'Vermilion',
-    colors: ['#ffc423', '#ff532d', '#ff349d', '#884bff'],
-    single: '#FF5A36',
-    accent: '#FF5A36',
-    wash: 'rgba(255, 90, 54, 0.075)',
-  },
-  jade: {
-    name: 'Jade',
-    colors: ['#ffe42a', '#b9f522', '#55f094', '#21d9ef'],
-    single: '#2DD48F',
-    accent: '#2DD48F',
-    wash: 'rgba(45, 212, 143, 0.075)',
-  },
-  orchid: {
-    name: 'Orchid',
-    colors: ['#8050ff', '#d449ff', '#ff6a9c'],
-    single: '#B968FF',
-    accent: '#B968FF',
-    wash: 'rgba(185, 104, 255, 0.075)',
-  },
+export const DEFAULT_TUNING = {
+  borderWidth: 0.70,   // 0.5 .. 2.2 px perimeter hairline
+  cornerWidth: 1.30,   // 1.0 .. 3.0 px highlighted rounded corners
+  radius: 14,          // 4 .. 20 px
+  dotLen: 3.5,         // 1 .. 6 px dash dot length
+  dotGap: 3,           // 2 .. 10 px dash dot gap
+  naturalness: 0.52,   // 0 (pure geometric) .. 1 (organic hand-drawn)
+  wash: 0.04,          // 0 .. 0.12 interior tint
 };
 
-// Deterministic PRNG so organic curves never jitter between frames.
+export const PALETTES = {
+  glacier: { name: 'Cobalt', colors: ['#5067ff', '#1598ff', '#00d9ff'], single: '#2E8BFF' },
+  amber: { name: 'Amber', colors: ['#f2b25c', '#ff8c42'], single: '#F2B25C' },
+  vermilion: { name: 'Vermilion', colors: ['#ff5a36', '#ff349d'], single: '#FF5A36' },
+  jade: { name: 'Jade', colors: ['#2dd48f', '#21d9ef'], single: '#2DD48F' },
+  orchid: { name: 'Orchid', colors: ['#9747ff', '#d449ff'], single: '#B968FF' },
+};
+
+function isLightBackdrop(backdrop) {
+  return backdrop === 'settings' || backdrop === 'paper' || backdrop === 'white';
+}
+
+function adaptiveTone(backdrop) {
+  if (isLightBackdrop(backdrop)) {
+    return {
+      ink: '#111216',
+      inkRGB: '17, 18, 22',
+      inkMuted: 'rgba(17, 18, 22, 0.34)',
+      counter: 'rgba(255, 255, 255, 0.72)',
+      isSplit: false,
+    };
+  }
+  if (backdrop === 'split') {
+    return {
+      ink: '#F4F3EE',
+      inkRGB: '244, 243, 238',
+      inkMuted: 'rgba(244, 243, 238, 0.56)',
+      counter: 'rgba(10, 11, 14, 0.74)',
+      isSplit: true,
+    };
+  }
+  return {
+    ink: '#F4F3EE',
+    inkRGB: '244, 243, 238',
+    inkMuted: 'rgba(244, 243, 238, 0.36)',
+    counter: 'rgba(10, 11, 14, 0.45)',
+    isSplit: false,
+  };
+}
+
 function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
@@ -81,21 +68,25 @@ function mulberry32(seed) {
   };
 }
 
-function makePaletteGradient(ctx, x0, y0, x1, y1, colors) {
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  colors.forEach((c, idx) => {
-    g.addColorStop(idx / Math.max(1, colors.length - 1), c);
-  });
-  return g;
+function easeOutCubic(t) {
+  const u = Math.max(0, Math.min(1, t));
+  return 1 - Math.pow(1 - u, 3);
 }
 
-function buildRingPoints(cx, cy, rx, ry, seed, steps = 88) {
+function easeOutBack(t) {
+  const u = Math.max(0, Math.min(1, t));
+  const c1 = 1.35;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+}
+
+function buildRingPoints(cx, cy, rx, ry, seed, naturalness, steps = 104) {
   const rand = mulberry32(seed);
-  const startAngle = -Math.PI * 0.78 + (rand() - 0.5) * 0.28;
-  const totalSweep = Math.PI * 2 + 0.30;
+  const startAngle = -Math.PI * 0.5 - naturalness * 0.6 + (rand() - 0.5) * 0.25 * naturalness;
+  const totalSweep = Math.PI * 2 + naturalness * 0.46;
   const p1 = rand() * Math.PI * 2;
   const p2 = rand() * Math.PI * 2;
-  const tilt = (rand() - 0.5) * 0.06;
+  const tilt = (rand() - 0.5) * 0.08 * naturalness;
   const cosT = Math.cos(tilt);
   const sinT = Math.sin(tilt);
 
@@ -103,13 +94,10 @@ function buildRingPoints(cx, cy, rx, ry, seed, steps = 88) {
   for (let i = 0; i <= steps; i++) {
     const u = i / steps;
     const angle = startAngle + u * totalSweep;
-    const mod = 1
-      + 0.022 * Math.sin(2 * angle + p1)
-      + 0.014 * Math.cos(3 * angle + p2)
-      + 0.016 * (u - 0.5);
-
-    const lx = Math.cos(angle) * rx * mod;
-    const ly = Math.sin(angle) * ry * mod;
+    const wobble = 1
+      + naturalness * (0.032 * Math.sin(2 * angle + p1) + 0.020 * Math.cos(3 * angle + p2) + 0.022 * (u - 0.48));
+    const lx = Math.cos(angle) * rx * wobble;
+    const ly = Math.sin(angle) * ry * wobble;
     pts.push([
       cx + lx * cosT - ly * sinT,
       cy + lx * sinT + ly * cosT,
@@ -118,42 +106,71 @@ function buildRingPoints(cx, cy, rx, ry, seed, steps = 88) {
   return pts;
 }
 
-function buildFramePoints(x, y, w, h, radius, stepsPerCorner = 10) {
+function buildFramePoints(x, y, w, h, radius, seed, naturalness, stepsPerSide = 22) {
   const r = Math.min(radius, w / 2, h / 2);
+  const rand = mulberry32(seed);
+  const p1 = rand() * Math.PI * 2;
+  const p2 = rand() * Math.PI * 2;
+  const bow = naturalness * 3.2;
+
   const pts = [];
-  const addArc = (cx, cy, a0, a1) => {
-    for (let i = 0; i <= stepsPerCorner; i++) {
-      const a = a0 + (a1 - a0) * (i / stepsPerCorner);
-      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  const pushEdge = (x0, y0, x1, y1, nx, ny, phase) => {
+    for (let i = 0; i <= stepsPerSide; i++) {
+      const u = i / stepsPerSide;
+      const arch = Math.sin(u * Math.PI) * bow * Math.sin(phase + u * 2.1);
+      pts.push([
+        x0 + (x1 - x0) * u + nx * arch,
+        y0 + (y1 - y0) * u + ny * arch,
+      ]);
     }
   };
-  addArc(x + r, y + r, Math.PI, Math.PI * 1.5);
-  addArc(x + w - r, y + r, Math.PI * 1.5, Math.PI * 2);
-  addArc(x + w - r, y + h - r, 0, Math.PI * 0.5);
-  addArc(x + r, y + h - r, Math.PI * 0.5, Math.PI);
-  pts.push(pts[0]);
+  const pushArc = (cx, cy, a0, a1) => {
+    const segs = 10;
+    for (let i = 1; i <= segs; i++) {
+      const a = a0 + (a1 - a0) * (i / segs);
+      const j = 1 + naturalness * 0.04 * Math.sin(a * 3 + p1);
+      pts.push([cx + Math.cos(a) * r * j, cy + Math.sin(a) * r * j]);
+    }
+  };
+
+  pushEdge(x + r, y, x + w - r, y, 0, -1, p1);
+  pushArc(x + w - r, y + r, -Math.PI * 0.5, 0);
+  pushEdge(x + w, y + r, x + w, y + h - r, 1, 0, p2);
+  pushArc(x + w - r, y + h - r, 0, Math.PI * 0.5);
+  pushEdge(x + w - r, y + h, x + r, y + h, 0, 1, p1 + 1.4);
+  pushArc(x + r, y + h - r, Math.PI * 0.5, Math.PI);
+  pushEdge(x, y + h - r, x, y + r, -1, 0, p2 + 1.7);
+  pushArc(x + r, y + r, Math.PI, Math.PI * 1.5);
+
+  if (naturalness > 0.08) {
+    const over = Math.min(24, w * 0.08 * naturalness);
+    pts.push([x + r + over, y + (rand() - 0.5) * 1.8 * naturalness]);
+  }
   return pts;
 }
 
-function buildArrowPoints(x0, y0, x1, y1, seed, customCurve, steps = 48) {
+function buildArrowPoints(x0, y0, x1, y1, seed, customCurve, naturalness = 0.52, steps = 56) {
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len;
   const ny = dx / len;
   const rand = mulberry32(seed);
-  const defaultBend = Math.min(44, Math.max(14, len * 0.13)) * (rand() > 0.5 ? 1 : -1);
+  const curveScale = 0.07 + naturalness * 0.10;
+  const defaultBend = Math.min(44, Math.max(8, len * curveScale)) * (rand() > 0.5 ? 1 : -1);
   const bend = customCurve !== undefined ? customCurve : defaultBend;
   const cx = (x0 + x1) * 0.5 + nx * bend;
   const cy = (y0 + y1) * 0.5 + ny * bend;
+  const phase = rand() * Math.PI * 2;
 
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const mt = 1 - t;
+    const micro = naturalness * 1.6 * Math.sin(t * Math.PI * 2 + phase) * Math.sin(t * Math.PI);
     pts.push([
-      mt * mt * x0 + 2 * mt * t * cx + t * t * x1,
-      mt * mt * y0 + 2 * mt * t * cy + t * t * y1,
+      mt * mt * x0 + 2 * mt * t * cx + t * t * x1 + nx * micro,
+      mt * mt * y0 + 2 * mt * t * cy + t * t * y1 + ny * micro,
     ]);
   }
   return { pts, cx, cy };
@@ -162,7 +179,6 @@ function buildArrowPoints(x0, y0, x1, y1, seed, customCurve, steps = 48) {
 function slicePolyline(pts, progress) {
   if (progress <= 0 || pts.length < 2) return [];
   if (progress >= 1) return pts;
-
   const cum = [0];
   let total = 0;
   for (let i = 1; i < pts.length; i++) {
@@ -186,11 +202,19 @@ function slicePolyline(pts, progress) {
   return out;
 }
 
-function sliceWindow(pts, startFrac, endFrac) {
-  if (pts.length < 2) return [];
-  const a = Math.max(0, Math.min(pts.length - 1, Math.floor(startFrac * (pts.length - 1))));
-  const b = Math.max(a + 1, Math.min(pts.length - 1, Math.ceil(endFrac * (pts.length - 1))));
-  return pts.slice(a, b + 1);
+function pointAndAngleAt(pts, frac) {
+  if (pts.length < 2) return { x: 0, y: 0, angle: 0 };
+  const u = Math.max(0, Math.min(1, frac));
+  const idx = u * (pts.length - 1);
+  const i0 = Math.floor(idx);
+  const i1 = Math.min(pts.length - 1, i0 + 1);
+  const f = idx - i0;
+  const x = pts[i0][0] + (pts[i1][0] - pts[i0][0]) * f;
+  const y = pts[i0][1] + (pts[i1][1] - pts[i0][1]) * f;
+  const pPrev = pts[Math.max(0, i0 - 1)];
+  const pNext = pts[Math.min(pts.length - 1, i1 + 1)];
+  const angle = Math.atan2(pNext[1] - pPrev[1], pNext[0] - pPrev[0]);
+  return { x, y, angle };
 }
 
 function tracePolyline(ctx, pts) {
@@ -200,164 +224,6 @@ function tracePolyline(ctx, pts) {
   for (let i = 1; i < pts.length; i++) {
     ctx.lineTo(pts[i][0], pts[i][1]);
   }
-}
-
-/**
- * Draws a tapered calligraphic stroke by subtly varying width at entry and exit tips.
- */
-function strokeTaperedPolyline(ctx, pts, style, baseWidth) {
-  if (pts.length < 2) return;
-  ctx.save();
-  ctx.strokeStyle = style;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const last = pts.length - 1;
-  for (let i = 0; i < last; i++) {
-    const u = (i + 0.5) / last;
-    // Slight natural pressure swell in the middle, gentle taper at both ends
-    const taper = 0.72 + 0.34 * Math.sin(Math.PI * Math.pow(u, 0.85));
-    ctx.lineWidth = baseWidth * taper;
-    ctx.beginPath();
-    ctx.moveTo(pts[i][0], pts[i][1]);
-    ctx.lineTo(pts[i + 1][0], pts[i + 1][1]);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/**
- * Renders a stroke using one of Oko's 4 finishes:
- *  - ink:      Warm white (#F4F3EE) + tight dark grounding halo + subtle traveling light gleam
- *  - pen:      Single-hue drafting ink with calligraphic taper + crisp grounding halo
- *  - glass:    Translucent frosted bevel + razor specular edge (native macOS glass feel)
- *  - spectrum: Multi-stop Oko gradient
- */
-function strokeStyledPath(ctx, pts, bounds, palette, lineWidth, isActive, finish, nowMs, reducedMotion) {
-  if (pts.length < 2) return;
-
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  if (finish === 'ink') {
-    // Tight dark grounding halo (makes #F4F3EE razor-sharp even on pure white)
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = 'rgba(10, 11, 14, 0.76)';
-    ctx.lineWidth = lineWidth + 2.8;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetY = 1.2;
-    ctx.stroke();
-
-    // Primary crisp warm-white Oko ink
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = '#F4F3EE';
-    ctx.lineWidth = lineWidth * 0.92;
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    ctx.stroke();
-
-    // Quiet traveling light gleam along the active stroke (alive, not loud)
-    if (isActive && !reducedMotion && pts.length > 8) {
-      const sweep = ((nowMs * 0.00055) % 1.45) - 0.2;
-      if (sweep > -0.15 && sweep < 1.1) {
-        const seg = sliceWindow(pts, sweep, sweep + 0.16);
-        if (seg.length >= 2) {
-          tracePolyline(ctx, seg);
-          ctx.strokeStyle = palette.single;
-          ctx.lineWidth = lineWidth * 1.05;
-          ctx.shadowColor = palette.single;
-          ctx.shadowBlur = 8;
-          ctx.stroke();
-
-          tracePolyline(ctx, seg);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = Math.max(1.1, lineWidth * 0.42);
-          ctx.shadowBlur = 0;
-          ctx.stroke();
-        }
-      }
-    }
-    ctx.restore();
-    return;
-  }
-
-  if (finish === 'pen') {
-    // Subtle dark grounding halo so single-hue ink stays vivid on both white and black
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = 'rgba(10, 11, 14, 0.54)';
-    ctx.lineWidth = lineWidth + 2.6;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetY = 1;
-    ctx.stroke();
-
-    // Tapered single-hue editorial ink
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    strokeTaperedPolyline(ctx, pts, palette.single, lineWidth);
-
-    // Subtle crisp top sheen
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
-    ctx.lineWidth = Math.max(0.75, lineWidth * 0.2);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  if (finish === 'glass') {
-    // Deep optical drop shadow to lift the glass ribbon off the screen
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = 'rgba(8, 10, 14, 0.46)';
-    ctx.lineWidth = lineWidth + 4.4;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 2.5;
-    ctx.stroke();
-
-    // Frosted translucent body tinted very faintly with the accent
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = 'rgba(244, 245, 248, 0.48)';
-    ctx.lineWidth = lineWidth + 1.8;
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    ctx.stroke();
-
-    // Crisp refractive inner rim
-    tracePolyline(ctx, pts);
-    ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.65)';
-    ctx.lineWidth = Math.max(1.2, lineWidth * 0.42);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // Fallback / 'spectrum': Oko multi-stop gradient
-  const grad = makePaletteGradient(ctx, bounds.x0, bounds.y0, bounds.x1, bounds.y1, palette.colors);
-  tracePolyline(ctx, pts);
-  ctx.strokeStyle = 'rgba(10, 11, 14, 0.56)';
-  ctx.lineWidth = lineWidth + 3.0;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 1.5;
-  ctx.stroke();
-
-  tracePolyline(ctx, pts);
-  ctx.strokeStyle = grad;
-  ctx.lineWidth = lineWidth;
-  ctx.shadowColor = isActive ? palette.accent : 'transparent';
-  ctx.shadowBlur = isActive ? 9 : 0;
-  ctx.shadowOffsetY = 0;
-  ctx.stroke();
-
-  tracePolyline(ctx, pts);
-  ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.36)' : 'rgba(255, 255, 255, 0.16)';
-  ctx.lineWidth = Math.max(0.85, lineWidth * 0.24);
-  ctx.shadowBlur = 0;
-  ctx.stroke();
-
-  ctx.restore();
 }
 
 export class PresentationRenderer {
@@ -382,7 +248,7 @@ export class PresentationRenderer {
     this.dpr = dpr;
   }
 
-  render(state, config, nowMs) {
+  render(state, config) {
     const ctx = this.ctx;
     const W = this.width || this.canvas.clientWidth;
     const H = this.height || this.canvas.clientHeight;
@@ -393,8 +259,8 @@ export class PresentationRenderer {
     ctx.clearRect(0, 0, W, H);
 
     const palette = PALETTES[config.palette] || PALETTES.glacier;
-    const finish = config.finish || 'ink';
-    const strokeScale = config.strokeWidth || 3.0;
+    const tone = adaptiveTone(config.backdrop || 'editor');
+    const tuning = { ...DEFAULT_TUNING, ...(config.tuning || {}) };
     const activeIds = new Set();
     const activePointerIds = new Set();
 
@@ -403,26 +269,10 @@ export class PresentationRenderer {
     const toW = (nw) => (nw / 1000) * W;
     const toH = (nh) => (nh / 1000) * H;
 
-    const washFill = finish === 'ink'
-      ? 'rgba(244, 243, 238, 0.055)'
-      : finish === 'glass'
-        ? 'rgba(255, 255, 255, 0.085)'
-        : palette.wash;
-
-    const pillDotColor = finish === 'ink'
-      ? '#F4F3EE'
-      : finish === 'glass'
-        ? 'rgba(255, 255, 255, 0.85)'
-        : palette.single;
-
     for (const item of state.visibleMarks) {
       const { mark, isActiveBeat, drawProgress, labelProgress, opacity, elapsed } = item;
       ctx.save();
       ctx.globalAlpha = opacity;
-
-      const pulse = (isActiveBeat && !config.reducedMotion)
-        ? 0.5 + 0.5 * Math.sin(nowMs * 0.0036)
-        : 0;
 
       let labelAnchor = null;
 
@@ -433,40 +283,11 @@ export class PresentationRenderer {
         const h = toH(mark.h);
         const cx = x + w / 2;
         const cy = y + h / 2;
-        const rx = w * 0.54;
-        const ry = h * 0.56;
+        const rx = w * 0.52;
+        const ry = h * 0.54;
 
-        const pts = buildRingPoints(cx, cy, rx, ry, mark.seed);
-        const visiblePts = slicePolyline(pts, drawProgress);
-
-        if (drawProgress > 0.4) {
-          ctx.save();
-          ctx.globalAlpha = opacity * Math.min(1, (drawProgress - 0.4) / 0.6) * (isActiveBeat ? 0.85 : 0.35);
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx * 0.96, ry * 0.96, 0, 0, Math.PI * 2);
-          ctx.fillStyle = washFill;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        strokeStyledPath(
-          ctx,
-          visiblePts,
-          { x0: x, y0: y, x1: x + w, y1: y + h },
-          palette,
-          strokeScale,
-          isActiveBeat,
-          finish,
-          nowMs,
-          config.reducedMotion,
-        );
-
-        if (drawProgress > 0.05 && drawProgress < 0.99 && visiblePts.length) {
-          const tip = visiblePts[visiblePts.length - 1];
-          this.#drawTipSpark(ctx, tip[0], tip[1], pillDotColor);
-        }
-
-        labelAnchor = { x: cx, y: cy - ry - 10, altY: cy + ry + 10, align: 'center' };
+        this.#drawRing(ctx, cx, cy, rx, ry, mark.seed, drawProgress, isActiveBeat, tone, tuning);
+        labelAnchor = { x: cx, y: cy - ry - 12, altY: cy + ry + 12, align: 'center' };
       }
 
       if (mark.type === 'frame') {
@@ -474,35 +295,9 @@ export class PresentationRenderer {
         const y = toY(mark.y);
         const w = toW(mark.w);
         const h = toH(mark.h);
-        const radius = Math.min(14, Math.max(8, Math.min(w, h) * 0.14));
 
-        ctx.save();
-        ctx.globalAlpha = opacity * Math.min(1, drawProgress * 1.4) * (isActiveBeat ? 1 : 0.4);
-        this.#roundRectPath(ctx, x, y, w, h, radius);
-        ctx.fillStyle = washFill;
-        ctx.fill();
-        ctx.restore();
-
-        const pts = buildFramePoints(x, y, w, h, radius);
-        const visiblePts = slicePolyline(pts, drawProgress);
-        strokeStyledPath(
-          ctx,
-          visiblePts,
-          { x0: x, y0: y, x1: x + w, y1: y + h },
-          palette,
-          strokeScale * 0.92,
-          isActiveBeat,
-          finish,
-          nowMs,
-          config.reducedMotion,
-        );
-
-        if (drawProgress > 0.85) {
-          const tickAlpha = (drawProgress - 0.85) / 0.15;
-          this.#drawCornerTicks(ctx, x, y, w, h, opacity * tickAlpha * (0.55 + pulse * 0.2));
-        }
-
-        labelAnchor = { x: x + 10, y: y - 10, altY: y + h + 10, align: 'left' };
+        this.#drawFrame(ctx, x, y, w, h, mark.seed, drawProgress, isActiveBeat, tone, tuning, config.reducedMotion);
+        labelAnchor = { x: x + 10, y: y - 12, altY: y + h + 12, align: 'left' };
       }
 
       if (mark.type === 'arrow') {
@@ -511,62 +306,15 @@ export class PresentationRenderer {
         const x1 = toX(mark.to[0]);
         const y1 = toY(mark.to[1]);
 
-        const { pts } = buildArrowPoints(x0, y0, x1, y1, mark.seed, mark.curve);
-        const visiblePts = slicePolyline(pts, drawProgress);
-        const bounds = { x0, y0, x1, y1 };
-
-        strokeStyledPath(ctx, visiblePts, bounds, palette, strokeScale, isActiveBeat, finish, nowMs, config.reducedMotion);
-
-        if (visiblePts.length >= 2) {
-          const tip = visiblePts[visiblePts.length - 1];
-          const prev = visiblePts[Math.max(0, visiblePts.length - 4)];
-          const angle = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
-          const headSize = 11.5 * Math.min(1, drawProgress * 2.2);
-          const wingAngle = 0.52;
-          const headPts = [
-            [tip[0] - Math.cos(angle - wingAngle) * headSize, tip[1] - Math.sin(angle - wingAngle) * headSize],
-            [tip[0], tip[1]],
-            [tip[0] - Math.cos(angle + wingAngle) * headSize, tip[1] - Math.sin(angle + wingAngle) * headSize],
-          ];
-          strokeStyledPath(ctx, headPts, bounds, palette, strokeScale, isActiveBeat, finish, nowMs, config.reducedMotion);
-        }
-
-        if (drawProgress > 0.88 && isActiveBeat && !config.reducedMotion) {
-          const rProg = Math.min(1, (elapsed - 0.35) / 0.65);
-          if (rProg > 0 && rProg < 1) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(x1, y1, 5 + rProg * 15, 0, Math.PI * 2);
-            ctx.strokeStyle = pillDotColor;
-            ctx.globalAlpha = opacity * (1 - rProg) * 0.5;
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        const mid = pts[Math.floor(pts.length * 0.45)];
-        labelAnchor = { x: mid[0], y: mid[1] - 14, altY: mid[1] + 18, align: 'center' };
+        this.#drawArrow(ctx, x0, y0, x1, y1, mark.seed, mark.curve, drawProgress, elapsed, isActiveBeat, tone, palette, tuning, config.reducedMotion);
+        labelAnchor = { x: (x0 + x1) * 0.5, y: (y0 + y1) * 0.5 - 14, altY: (y0 + y1) * 0.5 + 18, align: 'center' };
       }
 
       if (mark.type === 'point') {
         const px = toX(mark.x);
         const py = toY(mark.y);
         activePointerIds.add(mark.id);
-        this.#renderPointer(mark.id, px, py, palette, finish, opacity, drawProgress, elapsed, isActiveBeat, config.reducedMotion);
-
-        if (isActiveBeat && !config.reducedMotion && elapsed < 0.9) {
-          const rProg = Math.min(1, elapsed / 0.75);
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(px, py, 3 + rProg * 14, 0, Math.PI * 2);
-          ctx.strokeStyle = pillDotColor;
-          ctx.globalAlpha = opacity * (1 - rProg) * 0.6;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.restore();
-        }
-
+        this.#renderPointer(mark.id, px, py, palette, tone, opacity, drawProgress, elapsed, isActiveBeat, config.reducedMotion);
         labelAnchor = { x: px + 26, y: py + 24, altY: py - 34, align: 'left' };
       }
 
@@ -574,7 +322,7 @@ export class PresentationRenderer {
 
       if (mark.label && labelAnchor) {
         activeIds.add(mark.id);
-        this.#updateLabel(mark.id, mark.label, labelAnchor, pillDotColor, opacity * labelProgress, labelProgress, W, H, config.glassStyle);
+        this.#updateLabel(mark.id, mark.label, labelAnchor, opacity * labelProgress, labelProgress, W, H, config.glassStyle);
       }
     }
 
@@ -586,38 +334,141 @@ export class PresentationRenderer {
     }
   }
 
-  #drawTipSpark(ctx, x, y, color) {
+  #strokeCrispHairline(ctx, tone, width) {
+    if (tone.isSplit) {
+      ctx.save();
+      ctx.strokeStyle = tone.counter;
+      ctx.lineWidth = width + 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.strokeStyle = tone.ink;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  #drawFrame(ctx, x, y, w, h, seed, progress, isActive, tone, t, reducedMotion) {
+    const p = reducedMotion ? 1 : easeOutBack(progress);
+    const snapOffset = (1 - Math.min(1.05, p)) * 10;
+    const bx = x - snapOffset;
+    const by = y - snapOffset;
+    const bw = w + snapOffset * 2;
+    const bh = h + snapOffset * 2;
+    const r = Math.max(4, Math.min(t.radius, Math.min(bw, bh) * 0.25));
+    const arm = Math.max(9, Math.min(18, Math.min(bw, bh) * 0.15));
+
     ctx.save();
+    if (t.wash > 0.002) {
+      this.#roundRectPath(ctx, bx, by, bw, bh, r);
+      ctx.fillStyle = `rgba(${tone.inkRGB}, ${(t.wash * Math.min(1, progress * 1.3)).toFixed(3)})`;
+      ctx.fill();
+    }
+
+    if (t.naturalness <= 0.02) {
+      this.#roundRectPath(ctx, bx, by, bw, bh, r);
+      ctx.strokeStyle = tone.inkMuted;
+      ctx.lineWidth = t.borderWidth;
+      ctx.stroke();
+    } else {
+      const fPts = buildFramePoints(bx, by, bw, bh, r, seed, t.naturalness);
+      tracePolyline(ctx, fPts);
+      ctx.strokeStyle = tone.inkMuted;
+      ctx.lineWidth = t.borderWidth;
+      ctx.stroke();
+    }
+
+    // Highlighted smoothly rounded corner brackets
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.arc(x, y, 2.8, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 8;
-    ctx.fill();
+    ctx.moveTo(bx, by + r + arm); ctx.lineTo(bx, by + r); ctx.quadraticCurveTo(bx, by, bx + r, by); ctx.lineTo(bx + r + arm, by);
+    ctx.moveTo(bx + bw - r - arm, by); ctx.lineTo(bx + bw - r, by); ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r); ctx.lineTo(bx + bw, by + r + arm);
+    ctx.moveTo(bx + bw, by + bh - r - arm); ctx.lineTo(bx + bw, by + bh - r); ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh); ctx.lineTo(bx + bw - r - arm, by + bh);
+    ctx.moveTo(bx + r + arm, by + bh); ctx.lineTo(bx + r, by + bh); ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r); ctx.lineTo(bx, by + bh - r - arm);
+    this.#strokeCrispHairline(ctx, tone, isActive ? t.cornerWidth : t.cornerWidth * 0.72);
     ctx.restore();
   }
 
-  #drawCornerTicks(ctx, x, y, w, h, alpha) {
-    const len = 7;
-    const pad = 4;
+  #drawRing(ctx, cx, cy, rx, ry, seed, progress, isActive, tone, t) {
+    const p = easeOutCubic(progress);
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = 1.2;
-    ctx.lineCap = 'round';
-    const corners = [
-      [x - pad, y - pad, 1, 1],
-      [x + w + pad, y - pad, -1, 1],
-      [x - pad, y + h + pad, 1, -1],
-      [x + w + pad, y + h + pad, -1, -1],
-    ];
-    for (const [cx, cy, dx, dy] of corners) {
+    if (t.wash > 0.002) {
       ctx.beginPath();
-      ctx.moveTo(cx + dx * len, cy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx, cy + dy * len);
-      ctx.stroke();
+      ctx.ellipse(cx, cy, rx * 0.98, ry * 0.98, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${tone.inkRGB}, ${(t.wash * Math.min(1, p * 1.3)).toFixed(3)})`;
+      ctx.fill();
     }
+
+    ctx.lineCap = 'round';
+    if (t.naturalness <= 0.02) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * p);
+      this.#strokeCrispHairline(ctx, tone, isActive ? Math.max(1.2, t.cornerWidth * 0.85) : t.borderWidth);
+    } else {
+      const rPts = buildRingPoints(cx, cy, rx, ry, seed, t.naturalness);
+      tracePolyline(ctx, slicePolyline(rPts, p));
+      this.#strokeCrispHairline(ctx, tone, isActive ? Math.max(1.2, t.cornerWidth * 0.85) : t.borderWidth);
+    }
+    ctx.restore();
+  }
+
+  #drawArrow(ctx, x0, y0, x1, y1, seed, customCurve, progress, elapsed, isActive, tone, palette, t, reducedMotion) {
+    const { pts } = buildArrowPoints(x0, y0, x1, y1, seed, customCurve, t.naturalness);
+    const vis = slicePolyline(pts, progress);
+    if (vis.length < 2) return;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([t.dotLen, t.dotGap]);
+    tracePolyline(ctx, vis);
+    this.#strokeCrispHairline(ctx, tone, Math.max(0.85, t.borderWidth * 1.25));
+    ctx.setLineDash([]);
+
+    const { x: tx, y: ty, angle: ang } = pointAndAngleAt(vis, 1);
+    const head = 8.5 * Math.min(1, progress * 2);
+    ctx.beginPath();
+    ctx.moveTo(tx - Math.cos(ang - 0.52) * head, ty - Math.sin(ang - 0.52) * head);
+    ctx.lineTo(tx, ty);
+    ctx.lineTo(tx - Math.cos(ang + 0.52) * head, ty - Math.sin(ang + 0.52) * head);
+    this.#strokeCrispHairline(ctx, tone, Math.max(1.1, t.cornerWidth * 0.82));
+
+    // Post-draw focus dot: waits until the arrow finishes drawing (progress >= 0.99),
+    // glides once smoothly from origin to tip, and stays resting at the tip.
+    if (progress >= 0.99) {
+      if (reducedMotion) {
+        const end = pts[pts.length - 1];
+        this.#drawArrowDot(ctx, end[0], end[1], palette.single, 1);
+      } else {
+        const drawFinishTime = 0.44;
+        const postDelay = 0.08;
+        const glideDur = 0.65;
+        const rawU = (elapsed - (drawFinishTime + postDelay)) / glideDur;
+        if (rawU >= 0) {
+          const u = Math.min(1, rawU);
+          const entryFade = Math.min(1, rawU / 0.12);
+          const { x: bx, y: by } = pointAndAngleAt(pts, easeOutCubic(u));
+          this.#drawArrowDot(ctx, bx, by, palette.single, entryFade);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  #drawArrowDot(ctx, x, y, accentColor, alpha) {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = accentColor;
+    ctx.shadowColor = accentColor;
+    ctx.shadowBlur = 7;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowBlur = 0;
+    ctx.fill();
     ctx.restore();
   }
 
@@ -635,7 +486,7 @@ export class PresentationRenderer {
     ctx.closePath();
   }
 
-  #renderPointer(id, x, y, palette, finish, opacity, drawProgress, elapsed, isActive, reducedMotion) {
+  #renderPointer(id, x, y, palette, tone, opacity, drawProgress, elapsed, isActive, reducedMotion) {
     let entry = this.pointerPool.get(id);
     if (!entry) {
       const wrap = document.createElement('div');
@@ -654,40 +505,25 @@ export class PresentationRenderer {
     entry.wrap.style.transform = `translate3d(${(x + travel).toFixed(1)}px, ${(y + travel).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
 
     const sweepPhase = isActive ? (elapsed % 2.4) / 1.15 : 0;
-    const arrowColors = finish === 'ink' || finish === 'glass'
-      ? ['#d4d4ce', '#ffffff', palette.single]
-      : finish === 'pen'
-        ? [palette.single, palette.single]
-        : palette.colors;
-
-    entry.draw(
-      {
-        colors: arrowColors,
-        finish: finish === 'spectrum' ? (isActive && sweepPhase < 1 ? 'sweep' : 'full') : 'sweep',
-      },
-      arrowSize,
-      Math.min(1, sweepPhase),
-    );
+    entry.draw({ colors: [tone.ink, '#ffffff', palette.single], finish: 'sweep' }, arrowSize, Math.min(1, sweepPhase));
   }
 
-  #updateLabel(id, text, anchor, accentColor, opacity, progress, stageW, stageH, glassStyle) {
+  #updateLabel(id, text, anchor, opacity, progress, stageW, stageH, glassStyle) {
     let el = this.labelPool.get(id);
     if (!el) {
       el = document.createElement('div');
       el.className = 'present-pill';
-      el.innerHTML = '<i class="present-pill__dot"></i><span></span>';
+      el.innerHTML = '<span></span>';
       this.overlayLayer.appendChild(el);
       this.labelPool.set(id, el);
     }
 
     el.hidden = false;
     el.dataset.glass = glassStyle || 'smoke';
-    const dot = el.firstElementChild;
-    const span = el.lastElementChild;
-    dot.style.background = accentColor;
+    const span = el.firstElementChild;
     if (span.textContent !== text) span.textContent = text;
 
-    const pillW = el.offsetWidth || Math.min(220, text.length * 7.5 + 34);
+    const pillW = el.offsetWidth || Math.min(220, text.length * 7.5 + 24);
     const pillH = el.offsetHeight || 28;
     const margin = 12;
 

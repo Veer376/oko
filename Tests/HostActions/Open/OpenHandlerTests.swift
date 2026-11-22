@@ -57,7 +57,7 @@ final class OpenHandlerTests: XCTestCase {
     private func run(_ body: String, in identity: AgentSubmissionIdentity, item: String = "answer", position: Int = 0,
                      options: [String: String] = [:]) {
         let lines = body.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-        var args: [OkoCallArgument] = [.init(name: "path", value: .string(lines.first ?? ""))]
+        var args: [OkoActionArgument] = [.init(name: "path", value: .string(lines.first ?? ""))]
         if lines.count == 2, lines[1].hasPrefix("with: ") {
             args.append(.init(name: "with", value: .string(String(lines[1].dropFirst(6)))))
         } else if lines.count > 1 {
@@ -191,13 +191,13 @@ final class OpenHandlerTests: XCTestCase {
 
     func testFunctionCallSyntaxOpensTargetAndOptionalWithApp() async throws {
         let identity = turn()
-        let callBlock = OkoCallBlockHandler(diagnostics: nil)
-        callBlock.register(handler)
-        let block = AgentBlock(kind: "", body: """
+        let router = OkoActionRouter(diagnostics: nil)
+        router.register(handler)
+        let block = OkoBlock(body: """
             open(path: "\(report)")
             open(path: "\(report)", with: "\(chosenApp.path)")
             """)
-        callBlock.run(block, context: .init(submission: identity, turnID: "turn", itemID: "answer", position: 0))
+        router.dispatch(.init(turnID: "turn", itemID: "answer", position: 0, stage: .finished, source: .answer, block: block), identity: identity)
         await settle(2)
         XCTAssertEqual(opener.opened.count, 2)
         XCTAssertTrue(opener.opened.contains(.document(URL(fileURLWithPath: report).resolvingSymlinksInPath(), application: chosenApp)))
