@@ -98,11 +98,18 @@ export function parseOkoScore(source) {
       const arr = [];
       while (i < n) {
         skipWSAndComments();
+        if (i >= n) break;
         if (cleaned[i] === ']') {
           i++;
           return arr;
         }
+        const before = i;
         arr.push(readValue());
+        if (i === before) {
+          errors.push(`Unexpected character "${cleaned[i]}" in array literal`);
+          i++;
+          continue;
+        }
         skipWSAndComments();
         if (cleaned[i] === ',') i++;
       }
@@ -134,10 +141,13 @@ export function parseOkoScore(source) {
     i++; // consume '('
     const positional = [];
     const named = {};
+    let closed = false;
 
     while (i < n) {
       skipWSAndComments();
+      if (i >= n) break;
       if (cleaned[i] === ')') {
+        closed = true;
         i++;
         break;
       }
@@ -147,13 +157,28 @@ export function parseOkoScore(source) {
       skipWSAndComments();
       if (maybeKey && (cleaned[i] === ':' || cleaned[i] === '=')) {
         i++; // consume ':' or '='
+        const valStart = i;
         named[maybeKey] = readValue();
+        if (i === valStart && i < n && cleaned[i] !== ',' && cleaned[i] !== ')') {
+          errors.push(`Unexpected character "${cleaned[i]}" after "${maybeKey}:" in ${name}()`);
+          i++;
+          continue;
+        }
       } else {
         i = saved;
+        const valStart = i;
         positional.push(readValue());
+        if (i === valStart) {
+          errors.push(`Unexpected character "${cleaned[i]}" in ${name}()`);
+          i++;
+          continue;
+        }
       }
       skipWSAndComments();
       if (cleaned[i] === ',') i++;
+    }
+    if (!closed) {
+      errors.push(`Expected ")" to close ${name}()`);
     }
 
     if (!SUPPORTED_PRIMITIVES.has(name)) {
@@ -407,6 +432,8 @@ export function evaluateTimeline(beats, time, options = {}) {
       isActiveBeat: age === 0 && !interrupted,
       age,
       drawProgress,
+      rawProgress,
+      drawDuration,
       labelProgress,
       opacity,
       elapsed,

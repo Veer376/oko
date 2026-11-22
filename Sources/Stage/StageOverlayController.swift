@@ -21,11 +21,14 @@ protocol StageMarksPresenting: AnyObject {
 /// One live mark tracked by `StageMarksViewModel`.
 struct LiveOverlayMark: Identifiable {
     let id: Int
-    let beat: Int
-    let mark: StageMark
-    let drawDuration: Double
-    let createdAt: TimeInterval
+    var beat: Int
+    var mark: StageMark
+    var drawDuration: Double
+    var createdAt: TimeInterval
     var beatOpacity: Double = 1.0
+    /// Previous normalized `(x, y)` used by `cursor()` to glide smoothly from its last target.
+    var fromX: Double? = nil
+    var fromY: Double? = nil
 }
 
 @MainActor
@@ -110,7 +113,7 @@ private struct StageOverlayView: View {
                 }
                 .allowsHitTesting(false)
 
-                // Point marks & clean text-only smoked-glass label pills
+                // Gliding cursor arrow & clean text-only smoked-glass label pills
                 ForEach(model.marks) { item in
                     let elapsed = max(0, now - item.createdAt)
                     let rawProgress = item.drawDuration > 0 ? min(1, elapsed / item.drawDuration) : 1
@@ -119,11 +122,14 @@ private struct StageOverlayView: View {
                     let labelProgress = model.reducedMotion ? rawProgress : max(0, min(1, (rawProgress - 0.35) / 0.45))
                     let isActive = item.beatOpacity >= 0.95
 
-                    if case .point(let nx, let ny, _) = item.mark {
-                        let px = (nx / 1000.0) * model.displaySize.width
-                        let py = (ny / 1000.0) * model.displaySize.height
-                        let travel = model.reducedMotion ? 0 : (1 - drawProgress) * 18
-                        let scale = model.reducedMotion ? 1.0 : 0.86 + 0.14 * drawProgress
+                    if case .cursor(let nx, let ny, _) = item.mark {
+                        let curNX = item.fromX.map { $0 + (nx - $0) * drawProgress } ?? nx
+                        let curNY = item.fromY.map { $0 + (ny - $0) * drawProgress } ?? ny
+                        let px = (curNX / 1000.0) * model.displaySize.width
+                        let py = (curNY / 1000.0) * model.displaySize.height
+                        let isGliding = item.fromX != nil && item.fromY != nil
+                        let travel = (model.reducedMotion || isGliding) ? 0 : (1 - drawProgress) * 18
+                        let scale = (model.reducedMotion || isGliding) ? 1.0 : 0.86 + 0.14 * drawProgress
                         let sweepPhase = isActive ? (elapsed.truncatingRemainder(dividingBy: 2.4)) / 1.15 : 0
                         ScreenPointerArrow(finish: .sweep, palette: palette, phase: min(1, sweepPhase))
                             .scaleEffect(x: (px > model.displaySize.width - 33 ? -1 : 1) * scale,
@@ -133,7 +139,7 @@ private struct StageOverlayView: View {
                             .opacity(effectiveOpacity)
                     }
 
-                    if let label = markLabel(item.mark), let anchor = labelAnchor(for: item.mark, in: model.displaySize) {
+                    if let label = markLabel(item.mark), let anchor = labelAnchor(for: item, drawProgress: drawProgress, in: model.displaySize) {
                         let lift = model.reducedMotion ? 0 : (1 - labelProgress) * 5
                         let pillScale = model.reducedMotion ? 1.0 : 0.95 + 0.05 * labelProgress
                         MarkLabelLayout(anchor: anchor) {
@@ -205,7 +211,26 @@ private struct StageOverlayView: View {
                           elapsed: elapsed, drawDuration: item.drawDuration,
                           ink: ink, counter: counter)
 
-            case .point, .clear:
+            case .point(let nx, let ny, _):
+                let center = CGPoint(x: (nx / 1000.0) * size.width, y: (ny / 1000.0) * size.height)
+                drawPoint(&layer, at: center, progress: raw, isActive: isActive, ink: ink, counter: counter)
+
+            case .highlight(let nx, let ny, let nw, let nh, _):
+                let rect = CGRect(
+                    x: (nx / 1000.0) * size.width,
+                    y: (ny / 1000.0) * size.height,
+                    width: (nw / 1000.0) * size.width,
+                    height: (nh / 1000.0) * size.height
+                )
+                drawHighlight(&layer, rect: rect, progress: progress, isActive: isActive, ink: ink)
+
+            case .line(let fx, let fy, let tx, let ty, let style, _):
+                let p0 = CGPoint(x: (fx / 1000.0) * size.width, y: (fy / 1000.0) * size.height)
+                let p1 = CGPoint(x: (tx / 1000.0) * size.width, y: (ty / 1000.0) * size.height)
+                drawLine(&layer, from: p0, to: p1, style: style, seed: item.id,
+                         progress: progress, isActive: isActive, ink: ink, counter: counter)
+
+            case .cursor, .clear:
                 break
             }
         }
@@ -337,6 +362,96 @@ private struct StageOverlayView: View {
         coreCtx.opacity *= alpha
         coreCtx.fill(Path(ellipseIn: CGRect(x: point.x - 1.3, y: point.y - 1.3, width: 2.6, height: 2.6)),
                      with: .color(.white))
+    }
+
+    private func drawPoint(_ ctx: inout GraphicsContext, at center: CGPoint, progress: Double,
+                           isActive: Bool, ink: Color, counter: Color) {
+        let scale = model.reducedMotion ? 1.0 : max(0.25, easeOutBack(progress))
+        let outerR = CGFloat(7.0 * scale)
+        let innerR = CGFloat(2.8 * scale)
+
+        if isActive {
+            let haloR = CGFloat(12.5 * scale)
+            let haloRect = CGRect(x: center.x - haloR, y: center.y - haloR, width: haloR * 2, height: haloR * 2)
+            ctx.fill(Path(ellipseIn: haloRect), with: .color(accentColor.opacity(0.18)))
+        }
+
+        let ringRect = CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2)
+        let ringPath = Path(ellipseIn: ringRect)
+        ctx.fill(ringPath, with: .color(counter.opacity(0.55)))
+        strokeCrisp(&ctx, path: ringPath, ink: ink, counter: counter, width: isActive ? 1.45 : 1.0)
+
+        let dotRect = CGRect(x: center.x - innerR, y: center.y - innerR, width: innerR * 2, height: innerR * 2)
+        ctx.fill(Path(ellipseIn: dotRect), with: .color(isActive ? accentColor : ink))
+        if isActive {
+            let coreR = CGFloat(1.15 * scale)
+            let coreRect = CGRect(x: center.x - coreR, y: center.y - coreR, width: coreR * 2, height: coreR * 2)
+            ctx.fill(Path(ellipseIn: coreRect), with: .color(.white))
+        }
+    }
+
+    private func drawHighlight(_ ctx: inout GraphicsContext, rect: CGRect, progress: Double,
+                               isActive: Bool, ink: Color) {
+        guard rect.width > 1, rect.height > 1 else { return }
+        let padded = rect.insetBy(dx: -4, dy: -2.5)
+        let sweepWidth = max(2, padded.width * CGFloat(progress))
+        let visible = CGRect(x: padded.minX, y: padded.minY, width: sweepWidth, height: padded.height)
+        let radius = max(3, min(5.5, padded.height * 0.28))
+        let fillPath = Path(roundedRect: visible, cornerRadius: radius)
+
+        ctx.fill(fillPath, with: .color(accentColor.opacity(isActive ? 0.26 : 0.14)))
+        ctx.fill(fillPath, with: .color(ink.opacity(isActive ? 0.08 : 0.04)))
+
+        var edge = Path()
+        edge.move(to: CGPoint(x: visible.minX + radius * 0.5, y: visible.maxY - 0.5))
+        edge.addLine(to: CGPoint(x: max(visible.minX + radius * 0.5, visible.maxX - radius * 0.5), y: visible.maxY - 0.5))
+        ctx.stroke(edge, with: .color(accentColor.opacity(isActive ? 0.72 : 0.30)),
+                   style: StrokeStyle(lineWidth: 1.25, lineCap: .round))
+    }
+
+    private func drawLine(_ ctx: inout GraphicsContext, from p0: CGPoint, to p1: CGPoint,
+                          style: StageLineStyle, seed: Int, progress: Double,
+                          isActive: Bool, ink: Color, counter: Color) {
+        guard hypot(p1.x - p0.x, p1.y - p0.y) > 1 else { return }
+        let pts = buildLinePoints(from: p0, to: p1, seed: seed, naturalness: MarkTuning.naturalness)
+        let vis = slicePolyline(pts, progress: progress)
+        guard vis.count >= 2 else { return }
+
+        let dash: [CGFloat] = style == .dotted ? [MarkTuning.dotLen, MarkTuning.dotGap] : []
+        let width: CGFloat = switch style {
+        case .solid: isActive ? 1.65 : 1.05
+        case .dotted: isActive ? max(1.05, MarkTuning.borderWidth * 1.55) : MarkTuning.borderWidth
+        }
+        strokeCrisp(&ctx, path: polylinePath(vis), ink: ink, counter: counter, width: width, dash: dash)
+
+        if !model.reducedMotion, progress > 0.02, progress < 0.99, let tip = vis.last {
+            let fade = min(1.0, (1.0 - progress) / 0.18)
+            drawArrowDot(&ctx, at: tip, alpha: fade)
+        }
+    }
+
+    private func buildLinePoints(from p0: CGPoint, to p1: CGPoint,
+                                 seed: Int, naturalness: Double, steps: Int = 36) -> [CGPoint] {
+        let x0 = Double(p0.x), y0 = Double(p0.y)
+        let x1 = Double(p1.x), y1 = Double(p1.y)
+        let dx = x1 - x0, dy = y1 - y0
+        let len = max(1.0, hypot(dx, dy))
+        let nx = -dy / len, ny = dx / len
+        var rand = Mulberry32(seed: seed)
+        let phase = rand.next() * Double.pi * 2.0
+        let arch = (rand.next() - 0.5) * 2.0 * naturalness
+        let amp = 1.1 * naturalness
+        var pts: [CGPoint] = []
+        pts.reserveCapacity(steps + 1)
+        for i in 0...steps {
+            let u = Double(i) / Double(steps)
+            let wave = sin(u * Double.pi) * (arch + amp * sin(u * Double.pi * 2.2 + phase))
+            pts.append(CGPoint(
+                x: x0 + dx * u + nx * wave,
+                y: y0 + dy * u + ny * wave
+            ))
+        }
+        return pts
     }
 
     private func buildRingPoints(cx: CGFloat, cy: CGFloat, rx: CGFloat, ry: CGFloat,
@@ -497,16 +612,19 @@ private struct StageOverlayView: View {
 
     private func markLabel(_ mark: StageMark) -> String? {
         switch mark {
-        case .point(_, _, let label), .ring(_, _, _, _, let label),
-             .frame(_, _, _, _, let label), .arrow(_, _, _, _, let label):
+        case .cursor(_, _, let label), .point(_, _, let label),
+             .ring(_, _, _, _, let label), .frame(_, _, _, _, let label),
+             .arrow(_, _, _, _, let label), .highlight(_, _, _, _, let label),
+             .line(_, _, _, _, _, let label):
             return label
-        case .clear: return nil
+        case .clear:
+            return nil
         }
     }
 
-    private func labelAnchor(for mark: StageMark, in size: CGSize) -> (point: CGPoint, altY: CGFloat, centered: Bool)? {
+    private func labelAnchor(for item: LiveOverlayMark, drawProgress: Double, in size: CGSize) -> (point: CGPoint, altY: CGFloat, centered: Bool)? {
         guard size.width > 1, size.height > 1 else { return nil }
-        switch mark {
+        switch item.mark {
         case .ring(let nx, let ny, let nw, let nh, _):
             let cx = ((nx + nw / 2) / 1000.0) * size.width
             let cy = ((ny + nh / 2) / 1000.0) * size.height
@@ -517,14 +635,26 @@ private struct StageOverlayView: View {
             let y = (ny / 1000.0) * size.height
             let h = (nh / 1000.0) * size.height
             return (CGPoint(x: x + 10, y: y - 12), y + h + 12, false)
-        case .arrow(let fx, let fy, let tx, let ty, _):
+        case .arrow(let fx, let fy, let tx, let ty, _),
+             .line(let fx, let fy, let tx, let ty, _, _):
             let mx = ((fx + tx) * 0.5 / 1000.0) * size.width
             let my = ((fy + ty) * 0.5 / 1000.0) * size.height
             return (CGPoint(x: mx, y: my - 14), my + 18, true)
+        case .cursor(let nx, let ny, _):
+            let curNX = item.fromX.map { $0 + (nx - $0) * drawProgress } ?? nx
+            let curNY = item.fromY.map { $0 + (ny - $0) * drawProgress } ?? ny
+            let px = (curNX / 1000.0) * size.width
+            let py = (curNY / 1000.0) * size.height
+            return (CGPoint(x: px + 26, y: py + 24), py - 34, false)
         case .point(let nx, let ny, _):
             let px = (nx / 1000.0) * size.width
             let py = (ny / 1000.0) * size.height
-            return (CGPoint(x: px + 26, y: py + 24), py - 34, false)
+            return (CGPoint(x: px, y: py - 14), py + 18, true)
+        case .highlight(let nx, let ny, let nw, let nh, _):
+            let cx = ((nx + nw * 0.5) / 1000.0) * size.width
+            let y = (ny / 1000.0) * size.height
+            let h = (nh / 1000.0) * size.height
+            return (CGPoint(x: cx, y: y - 10), y + h + 10, true)
         case .clear:
             return nil
         }
@@ -581,12 +711,31 @@ final class StageOverlayController: StageMarksPresenting {
         ensurePanel(displayID: displaySignature.displayID,
                     frameAppKit: displaySignature.displayFrameAppKit,
                     displaySize: displaySignature.displayBoundsCG.size)
+        let now = Date().timeIntervalSinceReferenceDate
+        if case .cursor = mark.mark,
+           let existingIdx = viewModel.marks.firstIndex(where: { if case .cursor = $0.mark { return true }; return false }),
+           case .cursor(let prevNX, let prevNY, _) = viewModel.marks[existingIdx].mark {
+            let prev = viewModel.marks[existingIdx]
+            let elapsed = max(0, now - prev.createdAt)
+            let raw = prev.drawDuration > 0 ? min(1, elapsed / prev.drawDuration) : 1
+            let eased = viewModel.reducedMotion ? 1.0 : 1 - pow(1 - max(0, min(1, raw)), 3)
+            let curX = prev.fromX.map { $0 + (prevNX - $0) * eased } ?? prevNX
+            let curY = prev.fromY.map { $0 + (prevNY - $0) * eased } ?? prevNY
+            viewModel.marks[existingIdx].beat = mark.beat
+            viewModel.marks[existingIdx].mark = mark.mark
+            viewModel.marks[existingIdx].drawDuration = mark.drawDuration
+            viewModel.marks[existingIdx].createdAt = now
+            viewModel.marks[existingIdx].beatOpacity = 1.0
+            viewModel.marks[existingIdx].fromX = curX
+            viewModel.marks[existingIdx].fromY = curY
+            return
+        }
         viewModel.marks.append(LiveOverlayMark(
             id: mark.id,
             beat: mark.beat,
             mark: mark.mark,
             drawDuration: mark.drawDuration,
-            createdAt: Date().timeIntervalSinceReferenceDate
+            createdAt: now
         ))
     }
 

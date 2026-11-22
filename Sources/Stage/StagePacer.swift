@@ -6,19 +6,33 @@
 
 import Foundation
 
+/// Stroke style for `line(from, to, style?, label?)` stage marks.
+enum StageLineStyle: String, Equatable, Sendable {
+    case solid
+    case dotted
+}
+
 /// A normalized 2D screen mark parsed from an ```oko block.
 /// Coordinates are normalized to `0...1000` relative to the attached display snapshot.
 enum StageMark: Equatable, Sendable {
+    case cursor(x: Double, y: Double, label: String?)
     case point(x: Double, y: Double, label: String?)
     case ring(x: Double, y: Double, w: Double, h: Double, label: String?)
     case frame(x: Double, y: Double, w: Double, h: Double, label: String?)
     case arrow(fromX: Double, fromY: Double, toX: Double, toY: Double, label: String?)
+    case highlight(x: Double, y: Double, w: Double, h: Double, label: String?)
+    case line(fromX: Double, fromY: Double, toX: Double, toY: Double, style: StageLineStyle, label: String?)
     case clear
 
     init?(action: OkoAction) {
         switch action.name {
         case "clear":
             self = .clear
+        case "cursor", "point_cursor":
+            guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
+                  let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 2)?.stringValue)
+            self = .cursor(x: Self.clampCoord(x), y: Self.clampCoord(y), label: label)
         case "point", "point_on_screen":
             guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
                   let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
@@ -46,6 +60,29 @@ enum StageMark: Equatable, Sendable {
             self = .arrow(
                 fromX: Self.clampCoord(from[0]), fromY: Self.clampCoord(from[1]),
                 toX: Self.clampCoord(to[0]), toY: Self.clampCoord(to[1]),
+                label: label
+            )
+        case "highlight":
+            guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
+                  let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue,
+                  let w = action.argument(named: "w", positionalIndex: 2)?.doubleValue ?? action.argument(named: "width")?.doubleValue,
+                  let h = action.argument(named: "h", positionalIndex: 3)?.doubleValue ?? action.argument(named: "height")?.doubleValue else { return nil }
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 4)?.stringValue)
+            self = .highlight(x: Self.clampCoord(x), y: Self.clampCoord(y), w: Self.clampSize(w), h: Self.clampSize(h), label: label)
+        case "line":
+            let from = action.argument(named: "from", positionalIndex: 0)?.numberArrayValue
+            let to = action.argument(named: "to", positionalIndex: 1)?.numberArrayValue
+            guard let from, let to, from.count >= 2, to.count >= 2 else { return nil }
+            let rawStyle = action.argument(named: "style", positionalIndex: 2)?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let parsedStyle = rawStyle.flatMap(StageLineStyle.init(rawValue:))
+            let style = parsedStyle ?? .solid
+            let labelPos = parsedStyle == nil ? 2 : 3
+            let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: labelPos)?.stringValue)
+            self = .line(
+                fromX: Self.clampCoord(from[0]), fromY: Self.clampCoord(from[1]),
+                toX: Self.clampCoord(to[0]), toY: Self.clampCoord(to[1]),
+                style: style,
                 label: label
             )
         default:
@@ -205,15 +242,15 @@ final class StagePacer {
         if let currentInputBeat {
             targetBeat = currentInputBeat
         } else {
-            // Marks emitted before any say() attach to silent beat 0.
+            // Marks emitted before any say() attach to silent beat 0. Because no TTS beat
+            // was enqueued for beat 0, always start it on the local clock even when voice
+            // narration is active for prose outside the ```oko block.
             targetBeat = 0
             nextBeatIndex = max(nextBeatIndex, 1)
             currentInputBeat = 0
             if !startedBeats.contains(0) {
                 beatDurations[0] = 1.6
-                if !speechActive {
-                    scheduleReadingBeat(0, duration: 1.6)
-                }
+                scheduleReadingBeat(0, duration: 1.6)
             }
         }
 

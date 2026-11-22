@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>Guided interactions · Oko Present</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./study.css">
+  <script type="module" src="./study.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <nav aria-label="Breadcrumb"><a class="brand" href="../../">Oko</a><span>/</span><a href="../">Present</a><span>/</span><span aria-current="page">Codex</span></nav>
+    <a href="../ideas/">Stroke ideas <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <h1>Guided interactions</h1>
+    <nav class="choices" aria-label="Interaction studies">
+      <a href="#row" aria-current="true">Follow a row</a>
+      <a href="#compare">Compare a change</a>
+      <a href="#handoff">Wait for a click</a>
+    </nav>
+    <div class="workbench">
+      <section class="demonstration" aria-label="Interactive example">
+        <div class="desk" id="desk" data-surface="dark">
+          <div class="window" id="window">
+            <div class="titlebar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="window-name">Files</span></div>
+            <section id="files" class="app">
+              <h2>Cover proofs</h2>
+              <div class="file-head"><span>File</span><span>Status</span><span></span></div>
+              <div class="file-row"><span>Cover proof 02.pdf</span><span class="status">Draft</span><button type="button" class="file-action" data-proof="02" aria-label="Select cover proof 02" aria-pressed="false">Select</button></div>
+              <div class="file-row"><span>Cover proof 03.pdf</span><span class="status"><span id="signed">Signed</span></span><button type="button" class="file-action" id="signed-action" data-proof="03" aria-label="Select cover proof 03" aria-pressed="false">Select</button></div>
+              <div class="file-row"><span>Cover proof 04.pdf</span><span class="status">Draft</span><button type="button" class="file-action" data-proof="04" aria-label="Select cover proof 04" aria-pressed="false">Select</button></div>
+            </section>
+            <section id="calendar" class="app" hidden>
+              <h2>Design review</h2>
+              <p class="app-subtitle">Calendar invitation · Studio B</p>
+              <div class="invites" role="group" aria-label="Focus an invitation">
+                <button type="button" class="invite" data-revision="before" aria-pressed="false"><span class="version">Original</span><span>Thursday <span class="at">at</span> <strong id="before">10:30 AM</strong></span></button>
+                <button type="button" class="invite" data-revision="after" aria-pressed="false"><span class="version">Revised</span><span>Thursday <span class="at">at</span> <strong id="after">11:15 AM</strong></span></button>
+              </div>
+            </section>
+            <section id="sound" class="app" hidden>
+              <h2>Sound</h2>
+              <p class="app-subtitle">Device settings</p>
+              <div class="device-line"><span>Output</span><span class="device-value">MacBook speakers</span></div>
+              <button type="button" class="device-line open-input" id="open-input"><span>Input devices</span><span class="device-value">Choose <b aria-hidden="true">›</b></span></button>
+            </section>
+            <section id="devices" class="app" hidden>
+              <button type="button" class="back" id="back">‹ Sound</button>
+              <h2>Input devices</h2>
+              <div class="mics" role="group" aria-label="Input device">
+                <button type="button" class="mic" data-mic="built-in" aria-pressed="true"><i aria-hidden="true"></i>MacBook microphone</button>
+                <button type="button" class="mic" data-mic="studio" id="studio-mic" aria-pressed="false"><i aria-hidden="true"></i>Studio microphone</button>
+              </div>
+            </section>
+            <canvas id="ink" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="caption"><code>say()</code><span id="narration" aria-live="polite" aria-atomic="true"></span></div>
+        <div class="transport">
+          <button type="button" class="play" id="play"><i aria-hidden="true"></i><span>Replay</span></button>
+          <div class="timeline"><input type="range" id="playhead" aria-label="Gesture playback" min="0" max="1000" step="1" value="0"><div id="ticks" aria-hidden="true"></div></div>
+          <output id="time" aria-hidden="true"></output>
+        </div>
+      </section>
+      <aside class="brief" aria-labelledby="question">
+        <h2 id="question">Which proof is signed?</h2>
+        <p id="explanation"></p>
+        <code id="calls" class="calls"></code>
+        <p id="try-it" class="try-it"></p>
+        <div class="surfaces" role="group" aria-label="Simulated window appearance">
+          <button type="button" data-theme="dark" aria-pressed="true">Dark</button><button type="button" data-theme="light" aria-pressed="false">Light</button>
+        </div>
+      </aside>
+    </div>
+    <noscript>Enable JavaScript to try the gestures.</noscript>
+  </main>
+</body>
+</html>

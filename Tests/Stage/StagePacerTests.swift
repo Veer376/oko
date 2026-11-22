@@ -204,4 +204,45 @@ final class StagePacerTests: XCTestCase {
         XCTAssertEqual(startedBeats.map(\.0), [0, 1])
         player.stop()
     }
+
+    func testParsesCursorPointHighlightAndLineActions() throws {
+        let actions = try parseActions("""
+            cursor(x: 240, y: 310, label: "Run")
+            point(x: 640, y: 180, label: "Pin A")
+            highlight(x: 120, y: 220, w: 300, h: 48, label: "Active Row")
+            line(from: [100, 428], to: [360, 428], style: "solid", label: "Key Value")
+            line(from: [100, 460], to: [320, 460], style: "dotted", label: "Guide")
+            line([150, 500], [330, 500], "Default Solid")
+            highlight(200, 300, 180, 36)
+            """)
+        let marks = actions.compactMap(StageMark.init(action:))
+        XCTAssertEqual(marks.count, 7)
+
+        XCTAssertEqual(marks[0], .cursor(x: 240, y: 310, label: "Run"))
+        XCTAssertEqual(marks[1], .point(x: 640, y: 180, label: "Pin A"))
+        XCTAssertEqual(marks[2], .highlight(x: 120, y: 220, w: 300, h: 48, label: "Active Row"))
+        XCTAssertEqual(marks[3], .line(fromX: 100, fromY: 428, toX: 360, toY: 428, style: .solid, label: "Key Value"))
+        XCTAssertEqual(marks[4], .line(fromX: 100, fromY: 460, toX: 320, toY: 460, style: .dotted, label: "Guide"))
+        XCTAssertEqual(marks[5], .line(fromX: 150, fromY: 500, toX: 330, toY: 500, style: .solid, label: "Default Solid"))
+        XCTAssertEqual(marks[6], .highlight(x: 200, y: 300, w: 180, h: 36, label: nil))
+    }
+
+    func testStandaloneMarksWithoutSayEmitEvenWhenSpeechIsActive() throws {
+        let clock = MockClock()
+        let pacer = StagePacer(clock: clock)
+        var emitted: [ReleasedStageMark] = []
+        pacer.onEmitMark = { emitted.append($0) }
+
+        pacer.beginTurn(speechActive: true)
+        for action in try parseActions("""
+            cursor(x: 240, y: 310, label: "Run")
+            highlight(x: 120, y: 220, w: 300, h: 48, label: "Row")
+            line(from: [100, 424], to: [360, 424], style: "dotted")
+            """) {
+            pacer.receive(action)
+        }
+
+        clock.advance(by: 1.5)
+        XCTAssertEqual(emitted.count, 3, "Standalone marks without say() must emit even when voice speech is active")
+    }
 }

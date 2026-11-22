@@ -25,12 +25,15 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case ring
     case frame
     case arrow
+    case cursor
     case point
+    case highlight
+    case line
     case clear
 
     var category: Category {
         switch self {
-        case .say, .ring, .frame, .arrow, .point, .clear:
+        case .say, .ring, .frame, .arrow, .cursor, .point, .highlight, .line, .clear:
             return .stage
         case .insertHere, .open, .copyToClipboard, .pointOnScreen, .quickClick, .quickTypeText, .quickPressKey:
             return .desktop

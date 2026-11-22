@@ -1,5 +1,5 @@
-import { parseOkoScore, buildBeats, evaluateTimeline } from './pacer.js';
-import { PresentationRenderer, DEFAULT_TUNING } from './marks.js';
+import { parseOkoScore, buildBeats, evaluateTimeline } from './pacer.js?v=20261122-nib2';
+import { PresentationRenderer, FINISHES, DEFAULT_TUNING, DEFAULT_NIB_TUNING } from './marks.js?v=20261122-nib2';
 
 const PRESETS = [
   {
@@ -60,6 +60,9 @@ frame(x: 760, y: 740, w: 220, h: 120, label: "Bottom-right safe margin")`,
 ];
 
 // DOM elements
+const finishStrip = document.getElementById('finish-strip');
+const markTuner = document.getElementById('mark-tuner');
+const nibTuner = document.getElementById('nib-tuner');
 const presetStrip = document.getElementById('preset-strip');
 const backdropSelect = document.getElementById('backdrop-select');
 const paletteSelect = document.getElementById('palette-select');
@@ -90,9 +93,13 @@ const beatList = document.getElementById('beat-list');
 const renderer = new PresentationRenderer(marksCanvas, marksOverlay);
 
 // Studio state
+const urlFinish = new URLSearchParams(window.location.search).get('finish');
+const initialFinish = FINISHES.some((f) => f.id === urlFinish) ? urlFinish : 'baseline';
 const state = {
   presetId: PRESETS[0].id,
+  finish: initialFinish,
   tuning: { ...DEFAULT_TUNING },
+  nibTuning: { ...DEFAULT_NIB_TUNING },
   beats: [],
   totalDuration: 0,
   time: 0,
@@ -257,9 +264,11 @@ function renderFrame() {
   }
 
   renderer.render(evalState, {
+    finish: state.finish,
     palette: state.palette,
     backdrop: backdropSelect.value,
     tuning: state.tuning,
+    nibTuning: state.nibTuning,
     glassStyle: state.glassStyle,
     reducedMotion: state.reducedMotion,
   });
@@ -310,6 +319,33 @@ function tick(nowMs) {
 }
 
 // Build preset chips
+function selectFinish(finishId, replay = true) {
+  state.finish = finishId;
+  for (const card of finishStrip.querySelectorAll('.finish-card')) {
+    card.setAttribute('aria-pressed', String(card.dataset.finishId === finishId));
+  }
+  if (markTuner) markTuner.hidden = finishId !== 'baseline';
+  if (nibTuner) nibTuner.hidden = finishId !== 'nib';
+  if (replay) {
+    clearInterrupts();
+    state.time = 0;
+    state.lastSpokenBeat = -1;
+    startPlayback();
+  }
+  renderFrame();
+}
+
+FINISHES.forEach((finish) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'finish-card';
+  btn.dataset.finishId = finish.id;
+  btn.setAttribute('aria-pressed', String(finish.id === state.finish));
+  btn.innerHTML = `<strong>${finish.name}</strong><small>${finish.tag}</small><p>${finish.summary}</p>`;
+  btn.addEventListener('click', () => selectFinish(finish.id, true));
+  finishStrip.appendChild(btn);
+});
+
 PRESETS.forEach((preset) => {
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -430,5 +466,19 @@ bindRange('base-dot-gap', 'val-base-dot-gap', (v) => `${v}px`, (v) => { state.tu
 bindRange('base-naturalness', 'val-base-naturalness', (v) => `${v}%`, (v) => { state.tuning.naturalness = v / 100; });
 bindRange('base-wash', 'val-base-wash', (v) => `${v}%`, (v) => { state.tuning.wash = v / 100; });
 
+bindRange('nib-width', 'val-nib-width', (v) => `${v.toFixed(2)}px`, (v) => { state.nibTuning.strokeWidth = v; });
+bindRange('nib-head', 'val-nib-head', (v) => `${v}px`, (v) => { state.nibTuning.headLen = v; });
+bindRange('nib-fade', 'val-nib-fade', (v) => `${v.toFixed(2)}s`, (v) => { state.nibTuning.glowFade = v; });
+bindRange('nib-overshoot', 'val-nib-overshoot', (v) => `${v}%`, (v) => { state.nibTuning.overshoot = v / 100; });
+
+const nibTaperEl = document.getElementById('nib-taper');
+if (nibTaperEl) {
+  nibTaperEl.addEventListener('change', () => {
+    state.nibTuning.taper = nibTaperEl.checked;
+    renderFrame();
+  });
+}
+
+selectFinish(state.finish, false);
 selectPreset(PRESETS[0]);
 requestAnimationFrame(tick);

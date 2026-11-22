@@ -7,6 +7,21 @@
 
 import { makeArrow, arrowSize } from '../cursor/arrow.js';
 
+export const FINISHES = [
+  {
+    id: 'baseline',
+    name: 'Baseline',
+    tag: 'Current locked design',
+    summary: 'Rounded highlighted corners, clean organic ring, dotted arrow with resting focus dot.',
+  },
+  {
+    id: 'nib',
+    name: 'Nib Light',
+    tag: 'Light at the nib, ink at rest',
+    summary: 'One tapered hand stroke: palette gradient glides at the pen head while drawing, then cools into pure ink.',
+  },
+];
+
 export const DEFAULT_TUNING = {
   borderWidth: 0.70,   // 0.5 .. 2.2 px perimeter hairline
   cornerWidth: 1.30,   // 1.0 .. 3.0 px highlighted rounded corners
@@ -15,6 +30,14 @@ export const DEFAULT_TUNING = {
   dotGap: 3,           // 2 .. 10 px dash dot gap
   naturalness: 0.52,   // 0 (pure geometric) .. 1 (organic hand-drawn)
   wash: 0.04,          // 0 .. 0.12 interior tint
+};
+
+export const DEFAULT_NIB_TUNING = {
+  strokeWidth: 1.75,   // 1.0 .. 2.8 px base stroke weight
+  headLen: 72,         // 24 .. 140 px gliding gradient head length
+  glowFade: 0.65,      // 0.2 .. 1.4 s cool-down fade after draw completes
+  overshoot: 1.0,      // 0 .. 1.5 multiplier on hand-loop overshoot & growth
+  taper: true,         // pen-pressure taper on stroke ends
 };
 
 export const PALETTES = {
@@ -35,7 +58,9 @@ function adaptiveTone(backdrop) {
       ink: '#111216',
       inkRGB: '17, 18, 22',
       inkMuted: 'rgba(17, 18, 22, 0.34)',
+      nibMuted: 'rgba(17, 18, 22, 0.38)',
       counter: 'rgba(255, 255, 255, 0.72)',
+      nibCounter: 'rgba(255, 255, 255, 0.78)',
       isSplit: false,
     };
   }
@@ -44,7 +69,9 @@ function adaptiveTone(backdrop) {
       ink: '#F4F3EE',
       inkRGB: '244, 243, 238',
       inkMuted: 'rgba(244, 243, 238, 0.56)',
+      nibMuted: 'rgba(244, 243, 238, 0.56)',
       counter: 'rgba(10, 11, 14, 0.74)',
+      nibCounter: 'rgba(0, 0, 0, 0.74)',
       isSplit: true,
     };
   }
@@ -52,9 +79,241 @@ function adaptiveTone(backdrop) {
     ink: '#F4F3EE',
     inkRGB: '244, 243, 238',
     inkMuted: 'rgba(244, 243, 238, 0.36)',
+    nibMuted: 'rgba(244, 243, 238, 0.42)',
     counter: 'rgba(10, 11, 14, 0.45)',
+    nibCounter: 'rgba(0, 0, 0, 0.55)',
     isSplit: false,
   };
+}
+
+// ── Nib Light ("One Hand") primitives — ported from Design/present/ideas/hand.js ──
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOutCubic = (t) => {
+  const u = clamp01(t);
+  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+};
+const nibRgbCache = new Map();
+function nibRgb(hex) {
+  if (!nibRgbCache.has(hex)) {
+    const v = parseInt(hex.slice(1), 16);
+    nibRgbCache.set(hex, [(v >> 16) & 255, (v >> 8) & 255, v & 255]);
+  }
+  return nibRgbCache.get(hex);
+}
+function paletteAt(colors, f, alpha = 1) {
+  const x = clamp01(f) * (colors.length - 1);
+  const i = Math.min(colors.length - 2, Math.floor(x));
+  const a = nibRgb(colors[i]);
+  const b = nibRgb(colors[i + 1]);
+  const k = x - i;
+  return `rgba(${Math.round(lerp(a[0], b[0], k))},${Math.round(lerp(a[1], b[1], k))},${Math.round(lerp(a[2], b[2], k))},${alpha})`;
+}
+
+function nibDensify(pts, step = 3) {
+  if (!pts.length) return [];
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
+    for (let k = 1; k <= n; k++) out.push([lerp(x0, x1, k / n), lerp(y0, y1, k / n)]);
+  }
+  return out;
+}
+
+function nibArcLengths(pts) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  }
+  return cum;
+}
+
+function nibPointAt(pts, f) {
+  const cum = nibArcLengths(pts);
+  const target = clamp01(f) * (cum[cum.length - 1] || 1);
+  for (let i = 1; i < pts.length; i++) {
+    if (cum[i] >= target) {
+      const k = (target - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+      return {
+        x: lerp(pts[i - 1][0], pts[i][0], k),
+        y: lerp(pts[i - 1][1], pts[i][1], k),
+        angle: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]),
+      };
+    }
+  }
+  const last = pts[pts.length - 1];
+  const prev = pts[Math.max(0, pts.length - 2)];
+  return { x: last[0], y: last[1], angle: Math.atan2(last[1] - prev[1], last[0] - prev[0]) };
+}
+
+/** Superellipse hand loop: hugs rounded controls, overshoots start & lifts off, leans -3 deg like Oko's eyes. */
+function buildHandLoop(cx, cy, rx, ry, overshootScale = 1.0, steps = 140) {
+  const start = -2.55;
+  const sweep = Math.PI * 2 + 0.55 * overshootScale;
+  const grow = 0.08 * overshootScale;
+  const tilt = -0.052;
+  const n = 2.6;
+  const cosT = Math.cos(tilt);
+  const sinT = Math.sin(tilt);
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const a = start + sweep * f;
+    const scale = 1 - grow / 2 + grow * f;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const x = rx * scale * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+    const y = ry * scale * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
+    pts.push([cx + x * cosT - y * sinT, cy + x * sinT + y * cosT]);
+  }
+  return pts;
+}
+
+/** Rounded rectangle starting just right of the top-left corner, clockwise. */
+function buildHandRoundRect(x, y, w, h, r) {
+  const rad = Math.max(4, Math.min(r, w / 2, h / 2));
+  const pts = [];
+  const arc = (cx, cy, a0) => {
+    for (let i = 0; i <= 8; i++) {
+      const a = a0 + (Math.PI / 2) * (i / 8);
+      pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]);
+    }
+  };
+  pts.push([x + rad, y]);
+  arc(x + w - rad, y + rad, -Math.PI / 2);
+  arc(x + w - rad, y + h - rad, 0);
+  arc(x + rad, y + h - rad, Math.PI / 2);
+  arc(x + rad, y + rad, Math.PI);
+  return pts;
+}
+
+function buildHandCurve(p0, p1, bend = 0, steps = 48) {
+  const dx = p1[0] - p0[0];
+  const dy = p1[1] - p0[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const c = [(p0[0] + p1[0]) / 2 - (dy / len) * bend, (p0[1] + p1[1]) / 2 + (dx / len) * bend];
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const m = 1 - t;
+    pts.push([
+      m * m * p0[0] + 2 * m * t * c[0] + t * t * p1[0],
+      m * m * p0[1] + 2 * m * t * c[1] + t * t * p1[1],
+    ]);
+  }
+  return pts;
+}
+
+const nibTaperAt = (f) => Math.min(0.45 + 0.55 * clamp01(f / 0.1), 1 - 0.45 * clamp01((f - 0.84) / 0.16));
+
+function drawNibPenTip(ctx, x, y, palette, strength = 1) {
+  const last = palette.colors[palette.colors.length - 1];
+  ctx.save();
+  ctx.globalAlpha *= strength;
+  ctx.fillStyle = paletteAt(palette.colors, 0.85, 0.9);
+  ctx.shadowColor = last;
+  ctx.shadowBlur = 9;
+  ctx.beginPath();
+  ctx.arc(x, y, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(x, y, 1.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawNibStroke(ctx, rawPts, tone, palette, {
+  from = 0,
+  to = 1,
+  width = 1.75,
+  glow = 0,
+  taper = false,
+  muted = false,
+  tip = true,
+  headLenMax = 72,
+} = {}) {
+  if (to <= from || rawPts.length < 2) return;
+  const pts = nibDensify(rawPts, 3);
+  const cum = nibArcLengths(pts);
+  const total = cum[cum.length - 1] || 1;
+  const a = from * total;
+  const b = to * total;
+  const parts = [];
+  for (let i = 1; i < pts.length; i++) {
+    if (cum[i] <= a || cum[i - 1] >= b) continue;
+    const len = cum[i] - cum[i - 1] || 1;
+    const f0 = Math.max(0, (a - cum[i - 1]) / len);
+    const f1 = Math.min(1, (b - cum[i - 1]) / len);
+    parts.push({
+      p0: [lerp(pts[i - 1][0], pts[i][0], f0), lerp(pts[i - 1][1], pts[i][1], f0)],
+      p1: [lerp(pts[i - 1][0], pts[i][0], f1), lerp(pts[i - 1][1], pts[i][1], f1)],
+      s: (cum[i - 1] + cum[i]) / 2,
+    });
+  }
+  if (!parts.length) return;
+  const widthAt = (s) => (taper ? width * nibTaperAt(s / total) : width);
+  const ink = muted ? tone.nibMuted : tone.ink;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (!taper) {
+    ctx.beginPath();
+    ctx.moveTo(...parts[0].p0);
+    for (const p of parts) ctx.lineTo(...p.p1);
+    ctx.strokeStyle = tone.nibCounter;
+    ctx.lineWidth = width + 2.2;
+    ctx.stroke();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  } else {
+    for (const pass of ['halo', 'ink']) {
+      ctx.strokeStyle = pass === 'halo' ? tone.nibCounter : ink;
+      for (const p of parts) {
+        ctx.lineWidth = widthAt(p.s) + (pass === 'halo' ? 2.2 : 0);
+        ctx.beginPath();
+        ctx.moveTo(...p.p0);
+        ctx.lineTo(...p.p1);
+        ctx.stroke();
+      }
+    }
+  }
+
+  if (glow > 0.01) {
+    const headLen = Math.min(headLenMax, (b - a) * 0.6);
+    const headStart = b - headLen;
+    ctx.shadowBlur = 6;
+    for (const p of parts) {
+      if (p.s < headStart) continue;
+      const k = (p.s - headStart) / (headLen || 1);
+      const color = paletteAt(palette.colors, k, Math.pow(k, 1.1) * glow);
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.lineWidth = widthAt(p.s) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(...p.p0);
+      ctx.lineTo(...p.p1);
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    if (tip && to < 0.995) {
+      const end = parts[parts.length - 1].p1;
+      drawNibPenTip(ctx, end[0], end[1], palette, glow);
+    }
+  }
+  ctx.restore();
+}
+
+function nibGlowFor(elapsed, drawDuration, fade = 0.65) {
+  if (elapsed < 0) return 0;
+  if (elapsed <= drawDuration) return 1;
+  return 1 - clamp01((elapsed - drawDuration) / Math.max(0.05, fade));
 }
 
 function mulberry32(seed) {
@@ -230,6 +489,8 @@ export class PresentationRenderer {
   constructor(canvas, overlayLayer) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.layer = document.createElement('canvas');
+    this.layerCtx = this.layer.getContext('2d');
     this.overlayLayer = overlayLayer;
     this.labelPool = new Map();
     this.pointerPool = new Map();
@@ -243,9 +504,27 @@ export class PresentationRenderer {
       this.canvas.width = pw;
       this.canvas.height = ph;
     }
+    if (this.layer.width !== pw || this.layer.height !== ph) {
+      this.layer.width = pw;
+      this.layer.height = ph;
+    }
     this.width = width;
     this.height = height;
     this.dpr = dpr;
+  }
+
+  #drawLayered(ctx, alpha, drawFn) {
+    if (alpha <= 0.005) return;
+    const lctx = this.layerCtx;
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, this.layer.width, this.layer.height);
+    lctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    drawFn(lctx);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.drawImage(this.layer, 0, 0);
+    ctx.restore();
   }
 
   render(state, config) {
@@ -258,9 +537,11 @@ export class PresentationRenderer {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
+    const finish = config.finish || 'baseline';
     const palette = PALETTES[config.palette] || PALETTES.glacier;
     const tone = adaptiveTone(config.backdrop || 'editor');
     const tuning = { ...DEFAULT_TUNING, ...(config.tuning || {}) };
+    const nibTuning = { ...DEFAULT_NIB_TUNING, ...(config.nibTuning || {}) };
     const activeIds = new Set();
     const activePointerIds = new Set();
 
@@ -270,7 +551,7 @@ export class PresentationRenderer {
     const toH = (nh) => (nh / 1000) * H;
 
     for (const item of state.visibleMarks) {
-      const { mark, isActiveBeat, drawProgress, labelProgress, opacity, elapsed } = item;
+      const { mark, isActiveBeat, age = 0, drawProgress, rawProgress = drawProgress, drawDuration = 0.45, labelProgress, opacity, elapsed } = item;
       ctx.save();
       ctx.globalAlpha = opacity;
 
@@ -286,7 +567,11 @@ export class PresentationRenderer {
         const rx = w * 0.52;
         const ry = h * 0.54;
 
-        this.#drawRing(ctx, cx, cy, rx, ry, mark.seed, drawProgress, isActiveBeat, tone, tuning);
+        if (finish === 'nib') {
+          this.#drawNibRing(ctx, cx, cy, w, h, opacity, rawProgress, elapsed, drawDuration, age, tone, palette, nibTuning, config.reducedMotion);
+        } else {
+          this.#drawRing(ctx, cx, cy, rx, ry, mark.seed, drawProgress, isActiveBeat, tone, tuning);
+        }
         labelAnchor = { x: cx, y: cy - ry - 12, altY: cy + ry + 12, align: 'center' };
       }
 
@@ -296,7 +581,11 @@ export class PresentationRenderer {
         const w = toW(mark.w);
         const h = toH(mark.h);
 
-        this.#drawFrame(ctx, x, y, w, h, mark.seed, drawProgress, isActiveBeat, tone, tuning, config.reducedMotion);
+        if (finish === 'nib') {
+          this.#drawNibFrame(ctx, x, y, w, h, opacity, rawProgress, elapsed, drawDuration, age, tone, palette, nibTuning, config.reducedMotion);
+        } else {
+          this.#drawFrame(ctx, x, y, w, h, mark.seed, drawProgress, isActiveBeat, tone, tuning, config.reducedMotion);
+        }
         labelAnchor = { x: x + 10, y: y - 12, altY: y + h + 12, align: 'left' };
       }
 
@@ -306,7 +595,11 @@ export class PresentationRenderer {
         const x1 = toX(mark.to[0]);
         const y1 = toY(mark.to[1]);
 
-        this.#drawArrow(ctx, x0, y0, x1, y1, mark.seed, mark.curve, drawProgress, elapsed, isActiveBeat, tone, palette, tuning, config.reducedMotion);
+        if (finish === 'nib') {
+          this.#drawNibArrow(ctx, x0, y0, x1, y1, mark.seed, mark.curve, opacity, rawProgress, elapsed, drawDuration, age, tone, palette, nibTuning, config.reducedMotion);
+        } else {
+          this.#drawArrow(ctx, x0, y0, x1, y1, mark.seed, mark.curve, drawProgress, elapsed, isActiveBeat, tone, palette, tuning, config.reducedMotion);
+        }
         labelAnchor = { x: (x0 + x1) * 0.5, y: (y0 + y1) * 0.5 - 14, altY: (y0 + y1) * 0.5 + 18, align: 'center' };
       }
 
@@ -314,7 +607,7 @@ export class PresentationRenderer {
         const px = toX(mark.x);
         const py = toY(mark.y);
         activePointerIds.add(mark.id);
-        this.#renderPointer(mark.id, px, py, palette, tone, opacity, drawProgress, elapsed, isActiveBeat, config.reducedMotion);
+        this.#renderPointer(mark.id, px, py, palette, tone, opacity, drawProgress, elapsed, isActiveBeat, config.reducedMotion, finish);
         labelAnchor = { x: px + 26, y: py + 24, altY: py - 34, align: 'left' };
       }
 
@@ -332,6 +625,98 @@ export class PresentationRenderer {
     for (const [id, entry] of this.pointerPool.entries()) {
       if (!activePointerIds.has(id)) entry.wrap.hidden = true;
     }
+  }
+
+  #drawNibRing(ctx, cx, cy, w, h, opacity, rawProgress, elapsed, drawDuration, age, tone, palette, nt, reducedMotion) {
+    const to = reducedMotion ? 1 : easeInOutCubic(rawProgress);
+    const glow = reducedMotion ? 0 : nibGlowFor(elapsed, drawDuration, nt.glowFade);
+    const rx = w * 0.52;
+    const ry = h * 0.54;
+    const pts = buildHandLoop(cx, cy, rx, ry, nt.overshoot);
+    const quiet = age >= 1;
+    const width = quiet ? Math.max(1.0, nt.strokeWidth - 0.45) : nt.strokeWidth + 0.1;
+
+    this.#drawLayered(ctx, opacity, (c) => {
+      drawNibStroke(c, pts, tone, palette, {
+        to,
+        width,
+        glow,
+        taper: nt.taper,
+        muted: quiet,
+        tip: true,
+        headLenMax: nt.headLen,
+      });
+    });
+  }
+
+  #drawNibFrame(ctx, x, y, w, h, opacity, rawProgress, elapsed, drawDuration, age, tone, palette, nt, reducedMotion) {
+    const to = reducedMotion ? 1 : easeInOutCubic(rawProgress);
+    const glow = reducedMotion ? 0 : nibGlowFor(elapsed, drawDuration, nt.glowFade + 0.15);
+    const r = Math.max(6, Math.min(12, Math.min(w, h) * 0.18));
+    const pts = buildHandRoundRect(x, y, w, h, r);
+    const quiet = age >= 1;
+    const width = quiet ? Math.max(1.0, nt.strokeWidth - 0.45) : Math.max(1.2, nt.strokeWidth - 0.1);
+
+    this.#drawLayered(ctx, opacity, (c) => {
+      drawNibStroke(c, pts, tone, palette, {
+        to,
+        width,
+        glow,
+        taper: false,
+        muted: quiet,
+        tip: true,
+        headLenMax: nt.headLen,
+      });
+    });
+  }
+
+  #drawNibArrow(ctx, x0, y0, x1, y1, seed, customCurve, opacity, rawProgress, elapsed, drawDuration, age, tone, palette, nt, reducedMotion) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const rand = mulberry32(seed);
+    const defaultBend = Math.min(44, Math.max(12, len * 0.12)) * (rand() > 0.5 ? 1 : -1);
+    const bend = customCurve !== undefined ? customCurve : defaultBend;
+    const pts = buildHandCurve([x0, y0], [x1, y1], bend, 56);
+
+    const shaftTo = reducedMotion ? 1 : easeInOutCubic(rawProgress);
+    const glow = reducedMotion ? 0 : nibGlowFor(elapsed, drawDuration, nt.glowFade);
+    const quiet = age >= 1;
+    const width = quiet ? Math.max(1.0, nt.strokeWidth - 0.45) : nt.strokeWidth;
+
+    // Chevron draws in cleanly as the shaft lands (last 22% of draw).
+    const chevRaw = reducedMotion ? 1 : clamp01((rawProgress - 0.78) / 0.22);
+    const chevTo = easeInOutCubic(chevRaw);
+    const tip = nibPointAt(pts, 1);
+    const headSize = 11;
+    const arm = (side) => [
+      tip.x - Math.cos(tip.angle + side * 0.55) * headSize,
+      tip.y - Math.sin(tip.angle + side * 0.55) * headSize,
+    ];
+    const chevPts = [arm(-1), [tip.x, tip.y], arm(1)];
+
+    this.#drawLayered(ctx, opacity, (c) => {
+      drawNibStroke(c, pts, tone, palette, {
+        to: shaftTo,
+        width,
+        glow,
+        taper: nt.taper,
+        muted: quiet,
+        tip: chevRaw <= 0.05,
+        headLenMax: nt.headLen,
+      });
+      if (chevTo > 0.01) {
+        drawNibStroke(c, chevPts, tone, palette, {
+          to: chevTo,
+          width: Math.max(1.1, width - 0.1),
+          glow: glow * 0.9,
+          taper: false,
+          muted: quiet,
+          tip: chevTo < 0.99,
+          headLenMax: 32,
+        });
+      }
+    });
   }
 
   #strokeCrispHairline(ctx, tone, width) {
@@ -486,7 +871,7 @@ export class PresentationRenderer {
     ctx.closePath();
   }
 
-  #renderPointer(id, x, y, palette, tone, opacity, drawProgress, elapsed, isActive, reducedMotion) {
+  #renderPointer(id, x, y, palette, tone, opacity, drawProgress, elapsed, isActive, reducedMotion, finish = 'baseline') {
     let entry = this.pointerPool.get(id);
     if (!entry) {
       const wrap = document.createElement('div');
@@ -504,8 +889,13 @@ export class PresentationRenderer {
     entry.wrap.style.opacity = opacity.toFixed(3);
     entry.wrap.style.transform = `translate3d(${(x + travel).toFixed(1)}px, ${(y + travel).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
 
-    const sweepPhase = isActive ? (elapsed % 2.4) / 1.15 : 0;
-    entry.draw({ colors: [tone.ink, '#ffffff', palette.single], finish: 'sweep' }, arrowSize, Math.min(1, sweepPhase));
+    if (finish === 'nib') {
+      const phase = isActive ? (elapsed % 3.2) / 3.2 : 0;
+      entry.draw({ colors: palette.colors, finish: 'full' }, arrowSize, phase);
+    } else {
+      const sweepPhase = isActive ? (elapsed % 2.4) / 1.15 : 0;
+      entry.draw({ colors: [tone.ink, '#ffffff', palette.single], finish: 'sweep' }, arrowSize, Math.min(1, sweepPhase));
+    }
   }
 
   #updateLabel(id, text, anchor, opacity, progress, stageW, stageH, glassStyle) {

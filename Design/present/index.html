@@ -32,6 +32,8 @@
     </div>
   </header>
 
+  <section class="finish-strip" id="finish-strip" aria-label="Mark finish"></section>
+
   <section class="oko-tuner" id="mark-tuner" aria-label="Mark controls">
     <div class="tuner-field">
       <label for="base-border">Border <output id="val-base-border">0.70px</output></label>
@@ -61,6 +63,29 @@
       <label for="base-wash">Interior Wash <output id="val-base-wash">4%</output></label>
       <input id="base-wash" type="range" min="0" max="12" step="1" value="4">
     </div>
+  </section>
+
+  <section class="oko-tuner" id="nib-tuner" aria-label="Nib Light controls" hidden>
+    <div class="tuner-field">
+      <label for="nib-width">Stroke Weight <output id="val-nib-width">1.75px</output></label>
+      <input id="nib-width" type="range" min="1.0" max="2.8" step="0.05" value="1.75">
+    </div>
+    <div class="tuner-field">
+      <label for="nib-head">Gradient Head <output id="val-nib-head">72px</output></label>
+      <input id="nib-head" type="range" min="24" max="140" step="4" value="72">
+    </div>
+    <div class="tuner-field">
+      <label for="nib-fade">Glow Fade <output id="val-nib-fade">0.65s</output></label>
+      <input id="nib-fade" type="range" min="0.2" max="1.4" step="0.05" value="0.65">
+    </div>
+    <div class="tuner-field">
+      <label for="nib-overshoot">Loop Overshoot <output id="val-nib-overshoot">100%</output></label>
+      <input id="nib-overshoot" type="range" min="0" max="150" step="5" value="100">
+    </div>
+    <label class="tuner-check">
+      <input id="nib-taper" type="checkbox" checked>
+      Pressure Taper
+    </label>
   </section>
 
   <div class="preset-strip" role="group" aria-label="Walkthrough presets" id="preset-strip"></div>
@@ -229,6 +254,6 @@
   </div>
 </main>
 
-<script type="module" src="studio.js"></script>
+<script type="module" src="studio.js?v=20261122-nib2"></script>
 </body>
 </html>

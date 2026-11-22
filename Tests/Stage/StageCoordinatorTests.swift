@@ -149,4 +149,47 @@ final class StageCoordinatorTests: XCTestCase {
         clock.flushAll()
         XCTAssertTrue(presenter.shown.isEmpty)
     }
+
+    func testStreamsCursorPointHighlightAndLineEndToEnd() {
+        let snapshots = DisplaySnapshotStore()
+        let invocationID = UUID()
+        snapshots.replace(makeSnapshot(), invocation: invocationID)
+
+        let clock = InstantClock()
+        let pacer = StagePacer(clock: clock)
+        let presenter = MockPresenter()
+        let coordinator = StageCoordinator(
+            snapshots: snapshots,
+            pacer: pacer,
+            presenter: presenter,
+            diagnostics: nil
+        )
+
+        let router = OkoActionRouter(diagnostics: nil)
+        for adapter in coordinator.makeHandlers() { router.register(adapter) }
+
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(invocationID))
+        coordinator.configureSpeechActive(false)
+        router.turnStarted(identity)
+
+        let rawCalls = [
+            "say(\"Check these controls.\")",
+            "cursor(x: 240, y: 310, label: \"Run\")",
+            "point(x: 640, y: 180, label: \"Pin\")",
+            "highlight(x: 120, y: 220, w: 300, h: 48, label: \"Row\")",
+            "line(from: [100, 424], to: [360, 424], style: \"dotted\", label: \"Total\")",
+        ]
+        for (idx, raw) in rawCalls.enumerated() {
+            router.dispatch(.init(turnID: "t3", itemID: "m3", position: 0, stage: .call(index: idx), source: .answer,
+                                  block: .init(body: raw, closed: false)), identity: identity)
+        }
+        clock.flushAll()
+
+        XCTAssertEqual(presenter.shown.map(\.mark), [
+            .cursor(x: 240, y: 310, label: "Run"),
+            .point(x: 640, y: 180, label: "Pin"),
+            .highlight(x: 120, y: 220, w: 300, h: 48, label: "Row"),
+            .line(fromX: 100, fromY: 424, toX: 360, toY: 424, style: .dotted, label: "Total"),
+        ])
+    }
 }
