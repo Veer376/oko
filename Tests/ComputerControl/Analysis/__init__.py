@@ -1,1 +1,0 @@
-"""Deterministic component contract tests."""

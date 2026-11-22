@@ -774,6 +774,8 @@ final class StageOverlayController: StageMarksPresenting {
     private var activeDisplayID: UInt32?
     private let viewModel = StageMarksViewModel()
     private var fadeTask: Task<Void, Never>?
+    private let staleWatch = ScreenPointerStaleWatch()
+    private var pointerDismissTask: Task<Void, Never>?
 
     func showMark(_ mark: ReleasedStageMark, displaySignature: DisplaySignature) {
         fadeTask?.cancel()
@@ -862,5 +864,114 @@ final class StageOverlayController: StageMarksPresenting {
         newPanel.orderFrontRegardless()
         panel = newPanel
         activeDisplayID = displayID
+    }
+}
+
+enum ScreenPointerActionMode: Equatable, Sendable {
+    case clickTap
+}
+
+/// Presenting protocol so `PointOnScreenHandler` and quick-action handlers
+/// share `StageOverlayController` while remaining unit-testable without AppKit windows.
+@MainActor
+protocol ScreenPointerPresenting: AnyObject {
+    func show(point: DisplayCoordinateMapper.MappedPoint,
+              label: String?,
+              signature: DisplaySignature)
+    func performActionFlight(to point: DisplayCoordinateMapper.MappedPoint,
+                             label: String?,
+                             signature: DisplaySignature,
+                             mode: ScreenPointerActionMode) async -> Bool
+    func dismiss(reason: ScreenPointerStaleWatch.Reason)
+}
+
+extension ScreenPointerPresenting {
+    func performActionFlight(to point: DisplayCoordinateMapper.MappedPoint,
+                             label: String?,
+                             signature: DisplaySignature,
+                             mode: ScreenPointerActionMode) async -> Bool {
+        true
+    }
+}
+
+extension StageOverlayController: ScreenPointerPresenting {
+    private static let pointerMarkID = -1
+
+    func show(point: DisplayCoordinateMapper.MappedPoint,
+              label: String?,
+              signature: DisplaySignature) {
+        let size = signature.displayBoundsCG.size
+        guard size.width > 1, size.height > 1 else { return }
+        let nx = Double(point.localPoint.x / size.width) * 1000.0
+        let ny = Double(point.localPoint.y / size.height) * 1000.0
+        let cleanLabel = label?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let mark = ReleasedStageMark(
+            id: Self.pointerMarkID,
+            beat: -1,
+            mark: .cursor(x: nx, y: ny, label: cleanLabel?.isEmpty == true ? nil : cleanLabel.map { String($0.prefix(48)) }),
+            drawDuration: 0.28
+        )
+        showMark(mark, displaySignature: signature)
+        staleWatch.start(timeout: ScreenPointerStaleWatch.defaultTimeout) { [weak self] reason in
+            self?.dismiss(reason: reason)
+        }
+    }
+
+    func performActionFlight(to point: DisplayCoordinateMapper.MappedPoint,
+                             label: String?,
+                             signature: DisplaySignature,
+                             mode: ScreenPointerActionMode) async -> Bool {
+        staleWatch.stop()
+        show(point: point, label: label, signature: signature)
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            schedulePointerAutoDismiss()
+            return true
+        }
+        let startMouse = NSEvent.mouseLocation
+        var userInterrupted = false
+        let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { _ in
+            userInterrupted = true
+        }
+        defer {
+            if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        }
+        let start = ContinuousClock.now
+        let flightDuration = 0.28
+        while !Task.isCancelled {
+            let currentMouse = NSEvent.mouseLocation
+            if userInterrupted || hypot(currentMouse.x - startMouse.x, currentMouse.y - startMouse.y) > 10.0 {
+                dismiss(reason: .superseded)
+                return false
+            }
+            let d = start.duration(to: .now).components
+            let elapsed = Double(d.seconds) + Double(d.attoseconds) / 1e18
+            if elapsed >= flightDuration { break }
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+        guard !Task.isCancelled, !userInterrupted else {
+            dismiss(reason: .superseded)
+            return false
+        }
+        schedulePointerAutoDismiss()
+        return true
+    }
+
+    func dismiss(reason: ScreenPointerStaleWatch.Reason) {
+        staleWatch.stop()
+        pointerDismissTask?.cancel()
+        pointerDismissTask = nil
+        viewModel.marks.removeAll { $0.id == Self.pointerMarkID }
+        if viewModel.marks.isEmpty {
+            panel?.orderOut(nil)
+        }
+    }
+
+    private func schedulePointerAutoDismiss() {
+        pointerDismissTask?.cancel()
+        pointerDismissTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard let self, !Task.isCancelled else { return }
+            self.dismiss(reason: .timeout)
+        }
     }
 }

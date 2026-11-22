@@ -99,7 +99,7 @@ final class AgentInstructionTests: XCTestCase {
         XCTAssertNotNil(app.testPanelComposer.voiceAppend)
         app.testVoiceDisplay(.init(phase: .listening, transcript: "partial"))
         XCTAssertEqual(app.testPanelPresentation.composerText(for: app.testPanelComposer), "Existing question\npartial")
-        app.testPanelPresentation.settingsPresented = true
+        app.showSettings()
         let focus = app.testPanelPresentation.focusRequest
         app.toggleComposerVoiceInput() // Finish capture, even if presentation changed.
         XCTAssertFalse(app.isRecordingHeld); XCTAssertEqual(voice.releases, 1)

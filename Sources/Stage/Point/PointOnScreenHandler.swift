@@ -19,7 +19,7 @@ final class PointOnScreenHandler: OkoActionHandler {
     private var pointedThisTurn = false
 
     init(snapshots: DisplaySnapshotStore,
-         presenter: any ScreenPointerPresenting = ScreenPointerOverlayController(),
+         presenter: any ScreenPointerPresenting = StageOverlayController(),
          probe: any DisplayEnvironmentProbing = NativeDisplayEnvironmentProbe(),
          verifier: DisplaySignatureVerifier = DisplaySignatureVerifier(strictWindowBoundsCheck: true),
          ledger: HostActionLedger? = nil,

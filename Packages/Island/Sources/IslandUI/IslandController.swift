@@ -19,6 +19,7 @@ public final class IslandController: ObservableObject {
     private var readerLayout = IslandReadingLayout()
     private enum EditorFocus { case composer, request(String) }
     private var editorFocus: EditorFocus?
+    private var pendingComposerFocus = false
     public var commands: [IslandCommand] { commandQuery.map(IslandCommand.matching) ?? [] }
     public var selectedCommand: IslandCommand? { commands.indices.contains(commandIndex) ? commands[commandIndex] : nil }
     public func setCommandText(_ text: String) {
@@ -76,6 +77,26 @@ public final class IslandController: ObservableObject {
         dispatch(.interaction(.setupChanged(download?.isActive == true ? .background : .required)))
     }
     func openCompactSurface() { dispatch(.interaction(.compactSelected)) }
+    public func toggleDetails(focusComposer: Bool = true) {
+        if state.presentation == .details {
+            collapseDetails()
+        } else {
+            expandDetails(focusComposer: focusComposer)
+        }
+    }
+    public func expandDetails(focusComposer: Bool = true) {
+        let wasDetails = state.presentation == .details
+        pendingComposerFocus = focusComposer
+        dispatch(.interaction(.expandDetails))
+        if wasDetails && focusComposer && state.presentation == .details {
+            pendingComposerFocus = false
+            focusComposerEditor()
+        }
+    }
+    public func collapseDetails() {
+        pendingComposerFocus = false
+        dispatch(.interaction(.collapseDetails))
+    }
     private let source: any IslandAgentEventSource
     private let action: @MainActor (IslandHostAction) -> Void
     private let onCopyDraft: @MainActor (String) -> Bool
@@ -225,6 +246,10 @@ public final class IslandController: ObservableObject {
                 self.floating?.display(self.state.presentation, on: screen)
             }
             guard self.running, self.lifecycle == generation, !Task.isCancelled else { return }
+            if self.pendingComposerFocus && self.state.presentation == .details {
+                self.pendingComposerFocus = false
+                self.focusComposerEditor()
+            }
             self.reconcilePointer()
         }
     }

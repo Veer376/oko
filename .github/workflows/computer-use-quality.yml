@@ -4,24 +4,16 @@ on:
     paths:
       - 'ComputerUse/**'
       - 'Sources/ComputerControl/ComputerUseBridge.swift'
-      - 'scripts/computer-use-timeline.py'
-      - 'scripts/reliability_*.py'
-      - 'scripts/evaluate-reliability.py'
       - 'Tests/**'
       - 'scripts/test-integration.sh'
-      - 'scripts/test-p0-p4-source.sh'
       - 'project.yml'
       - '.github/workflows/computer-use-quality.yml'
   pull_request:
     paths:
       - 'ComputerUse/**'
       - 'Sources/ComputerControl/ComputerUseBridge.swift'
-      - 'scripts/computer-use-timeline.py'
-      - 'scripts/reliability_*.py'
-      - 'scripts/evaluate-reliability.py'
       - 'Tests/**'
       - 'scripts/test-integration.sh'
-      - 'scripts/test-p0-p4-source.sh'
       - 'project.yml'
       - '.github/workflows/computer-use-quality.yml'
 jobs:
@@ -32,20 +24,10 @@ jobs:
         working-directory: ComputerUse
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: ComputerUse/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: npm ci --ignore-scripts
       - run: python3 scripts/prepare-sources.py
-      - run: npm run check
       - run: pip install ruff==0.14.1
       - run: ruff format --check scripts/*.py tests/*.py
-      - run: python3 -m unittest discover -s Tests -p 'test_computer_use_timeline.py'
-        working-directory: .
-      - run: python3 -m unittest discover -s Tests -p 'test_reliability_*.py'
-        working-directory: .
+      - run: python3 -m unittest discover -s tests -p 'test_*.py'

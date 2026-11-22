@@ -121,8 +121,8 @@ final class NotchOnboardingTests: XCTestCase {
         for _ in 0..<40 { await Task.yield() }
         XCTAssertTrue(setup.shown)
         XCTAssertFalse(app.setupReady)
-        XCTAssertFalse(app.testPanelPresentation.visible)
-        XCTAssertFalse(app.testPanelPresentation.settingsPresented)
+        XCTAssertFalse(app.testNotchExpanded)
+        XCTAssertFalse(app.testSettingsVisible)
         XCTAssertEqual(app.testPanelComposer.text, "Do not consume this draft")
         XCTAssertEqual(app.testPanelComposer.draftID, draft)
         XCTAssertEqual(agent.conversationID, chat)

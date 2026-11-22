@@ -162,10 +162,10 @@ final class AppCoordinator: NSObject, ObservableObject {
     private let recordingContext = RecordingContextBinding()
     private let composerTargets = ComposerTargetStore()
     private let displaySnapshots = DisplaySnapshotStore()
-    private let screenPointerOverlay = ScreenPointerOverlayController()
-    private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
-    private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
-    private lazy var stage = StageCoordinator(snapshots: displaySnapshots)
+    private let stageOverlay = StageOverlayController()
+    private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
+    private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: stageOverlay, ledger: hostActions)
+    private lazy var stage = StageCoordinator(snapshots: displaySnapshots, presenter: stageOverlay)
     private var stageWaitStatus: String?
     private var hostEventTask: Task<Void, Never>?
     private var hostEventGeneration = 0
@@ -354,7 +354,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .addContext:
             self?.addPanelContext(); self?.expandConversation()
         case .history:
-            self?.expandConversation(); self?.panelPresentation.historyPresented = true
+            self?.expandConversation(); self?.panelComposer.text = "/history "
         case .copyResponse(let messageID):
             guard let item = self?.notchResponse(messageID) else { return }
             ClipboardCopy.write(item.text)
@@ -380,7 +380,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         return name.isEmpty ? "Hi 👋, how can I help you?" : "Hi 👋 \(String(name.prefix(40))), how can I help you?"
     }
     @Published var appearanceChoice = AppAppearance(rawValue: AppCoordinator.preferences.string(forKey: "Companion.appearance") ?? "") ?? .system {
-        didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); sidePanel.setAppearance(appearanceChoice.native) }
+        didSet { AppCoordinator.preferences.set(appearanceChoice.rawValue, forKey: "Companion.appearance"); settingsWindow.setAppearance(appearanceChoice.native) }
     }
     private static let gradientAudioBarsKey = "Companion.gradientAudioBars"
     @Published var gradientAudioBars = AppCoordinator.preferences.object(forKey: AppCoordinator.gradientAudioBarsKey) as? Bool ?? true {
@@ -442,8 +442,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onPreview: { [weak self] in self?.previewPanelAttachment($0) }
     )
-    private lazy var sidePanel = SidePanelController(composer: panelComposer, actions: panelActions, presentation: panelPresentation, defaults: AppCoordinator.preferences,
-        settingsContent: { [unowned self] in AnyView(SettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
+    private lazy var settingsWindow = SettingsWindowController(
+        content: { [unowned self] in AnyView(SettingsView(coordinator: self, initialSection: preferredSettingsSection)) })
     private var conversationTraceID = UUID()
     private var activeTrace: InteractionTraceSession?
     private var shortcutMonitorTrace: InteractionTraceSession?
@@ -529,11 +529,11 @@ final class AppCoordinator: NSObject, ObservableObject {
         },
         onWarning: { [weak self] warning in
             guard let self else { return }
-            speechWarning = warning; sidePanel.updatePlaying(messageID: playingMessageID, warning: warning); refreshOverlay()
+            speechWarning = warning; panelPresentation.updatePlaying(messageID: playingMessageID, warning: warning); refreshOverlay()
         },
         onFinished: { [weak self] in
             guard let self else { return }
-            narrationPolicy.end(); sidePanel.updatePlaying(messageID: nil, warning: speechWarning)
+            narrationPolicy.end(); panelPresentation.updatePlaying(messageID: nil, warning: speechWarning)
             refreshOverlay()
         }
     )
@@ -603,7 +603,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             else if next.phase == .failed || next.phase == .interrupted { onboarding.busy = false; onboarding.note = next.error ?? "Try asking again." }
             else if next.phase.isRunning { onboarding.note = "Waiting for the answer…" }
         }
-        sidePanel.update(timeline: panelTimeline, agent: next)
+        panelPresentation.update(timeline: panelTimeline, agent: next)
         refreshOverlay()
     }
 
@@ -667,6 +667,8 @@ final class AppCoordinator: NSObject, ObservableObject {
     var testSetup: NotchOnboarding { onboarding }
     var testPanelComposer: ComposerModel { panelComposer }
     var testPanelPresentation: SidePanelPresentation { panelPresentation }
+    var testNotchExpanded: Bool { island.state.presentation == .details }
+    var testSettingsVisible: Bool { settingsWindow.isVisible }
     #endif
 
     override init() {
@@ -675,14 +677,13 @@ final class AppCoordinator: NSObject, ObservableObject {
         // providers, or migrate the running application's conversation defaults.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
               NSClassFromString("XCTestCase") == nil, NSClassFromString("XCTest.XCTestCase") == nil else { return }
-        sidePanel.setAppearance(appearanceChoice.native)
+        settingsWindow.setAppearance(appearanceChoice.native)
         applyAudioBarAppearance()
         account.onIdentityChange = { [weak self] in self?.accountIdentityChanged() }
         account.onLoginComplete = { [weak self] in
             guard let self, !isQuitting else { return }
             preferredSettingsSection = .account
-            sidePanel.show(focusComposer: false)
-            panelPresentation.settingsPresented = true
+            settingsWindow.show()
         }
         island.start()
         showOnboarding()
@@ -837,7 +838,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         narrationPolicy.voiceInvoked(invocationID)
         panelPresentation.setFocus(.voice(invocationID)); panelPresentation.updateVoiceScene(nil); panelPresentation.updateVoiceContext(nil)
         islandInteractionID = invocationID.uuidString
-        if gesture == .composer || (sidePanel.isVisible && !panelPresentation.settingsPresented) { _ = panelComposer.beginVoiceAppend(invocationID) }
+        if gesture == .composer || (island.state.presentation == .details && !settingsWindow.isVisible) { _ = panelComposer.beginVoiceAppend(invocationID) }
         // One trace spans the shortcut, microphone, transcription and agent.
         speechWarning = nil
         let trace = InteractionTraceStore.shared.begin(
@@ -915,7 +916,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     /// Global shortcut/manual invocations retain their existing submission policy.
     func toggleComposerVoiceInput() {
         if isRecordingHeld { keyUp(); return }
-        guard !isQuitting, !panelPresentation.settingsPresented, panelComposer.canEdit,
+        guard !isQuitting, !settingsWindow.isVisible, panelComposer.canEdit,
               voiceDisplay.phase != .finalizing, voiceSubmissionTask == nil else { return }
         shortcut.resetHeldState()
         beginRecording(.composer)
@@ -1000,7 +1001,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         case .completed(let identity, let text):
             if narrationPolicy.accepts(identity), !microphoneBlocksSpeech {
                 speech.completeTurn(fallbackFinalText: text)
-                sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+                panelPresentation.updatePlaying(messageID: playingMessageID, warning: speechWarning)
             }
         case .failed(let identity): if narrationPolicy.accepts(identity) { stopSpeech() }
         }
@@ -1051,7 +1052,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 transferred = panelComposer.commitVoiceAppendToDraft(id, text: text, context: attachment)
                 if transferred {
                     panelPresentation.setFocus(.none)
-                    if !panelPresentation.settingsPresented { panelPresentation.focusRequest = UUID() }
+                    if !settingsWindow.isVisible { panelPresentation.focusRequest = UUID() }
                 }
                 return
             }
@@ -1078,7 +1079,7 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     private func stopSpeech() {
         speech.cancel(); narrationPolicy.end()
-        sidePanel.updatePlaying(messageID: nil, warning: speechWarning)
+        panelPresentation.updatePlaying(messageID: nil, warning: speechWarning)
         refreshOverlay()
     }
     private func speakMessage(_ item: AgentTimelineItem) {
@@ -1087,7 +1088,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         if playingMessageID == item.id { stopSpeech(); return }
         speech.begin(context: agent.currentDiagnosticContext)
         narrationPolicy.selectManual(item.id)
-        sidePanel.updatePlaying(messageID: item.id)
+        panelPresentation.updatePlaying(messageID: item.id)
         speech.complete(finalText: item.text)
         refreshOverlay()
     }
@@ -1099,16 +1100,16 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard permitRegularInteraction() else { return }
         skillsTask?.cancel(); skillsToken = UUID()
         let token = skillsToken, selected = agent.conversationID
-        sidePanel.updateSkills([], error: nil)
+        panelPresentation.updateSkills([], error: nil)
         skillsTask = Task { [weak self] in
             guard let self else { return }
             do {
                 let skills = try await agent.listSkills()
                 guard !Task.isCancelled, token == skillsToken, selected == agent.conversationID else { return }
-                sidePanel.updateSkills(skills, error: nil)
+                panelPresentation.updateSkills(skills, error: nil)
             } catch {
                 guard !Task.isCancelled, token == skillsToken, selected == agent.conversationID else { return }
-                sidePanel.updateSkills([], error: (error as? AgentError)?.userMessage ?? "Skills could not be loaded.")
+                panelPresentation.updateSkills([], error: (error as? AgentError)?.userMessage ?? "Skills could not be loaded.")
             }
         }
     }
@@ -1170,7 +1171,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         setupObservers.forEach { NotificationCenter.default.removeObserver($0) }; setupObservers.removeAll()
         if let observer = composerInsertDebugObserver { DistributedNotificationCenter.default().removeObserver(observer) }
         composerInsertDebugObserver = nil
-        hideConversation(); island.stop()
+        hideConversation(); settingsWindow.hide(); island.stop()
         DiagnosticStore.shared.stopCapture(reason: "quit")
         reset()
         Task {
@@ -1194,20 +1195,18 @@ final class AppCoordinator: NSObject, ObservableObject {
 
     func showConversation() { expandConversation() }
     func toggleSidePanel() {
-        if sidePanel.isVisible { hideConversation() } else { expandConversation() }
+        if island.state.presentation == .details { hideConversation() } else { expandConversation() }
     }
     private func expandConversation() {
         guard permitRegularInteraction() else { return }
-        let target = sceneTracker.select()
-        sidePanel.show(targetBounds: (try? target.get())?.bounds, focusComposer: true)
+        island.expandDetails(focusComposer: true)
         agent.prepare(); agent.loadHistory(); loadPanelSkills()
     }
-    private func hideConversation() { sidePanel.hide() }
+    private func hideConversation() { island.collapseDetails() }
     func showSettings() {
         guard permitRegularInteraction() else { return }
         preferredSettingsSection = .general
-        expandConversation()
-        panelPresentation.settingsPresented = true
+        settingsWindow.show()
         refreshModels()
     }
 
@@ -1234,13 +1233,12 @@ final class AppCoordinator: NSObject, ObservableObject {
             beginEditing: { [weak self] in if inNotch { self?.island.focusRequestEditor(requestID: id.uuidString) } })
     }
     private func showPermissionDetails() {
-        sidePanel.show(focusComposer: false)
+        expandConversation()
     }
 
     func showPermissionSettings() {
         preferredSettingsSection = .access
-        showPermissionDetails()
-        panelPresentation.settingsPresented = true
+        settingsWindow.show()
     }
 
     func revokePermission(_ id: UUID) { permissionStore.revoke(grantID: id) }
@@ -1292,7 +1290,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
     private func previewPanelAttachment(_ preview: SidePanelPreview) {
         guard permitRegularInteraction() else { return }
-        sidePanel.showPreview(preview)
+        NSWorkspace.shared.open(preview.url)
     }
 
     private func submitPanelDraft() {
@@ -1341,8 +1339,8 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelTimeline = hostActions.annotated(snapshot)
         var shown = panelTimeline
         shown.canNavigate = canChangePanelConversation
-        sidePanel.update(timeline: shown, agent: agentDisplay)
-        sidePanel.updatePlaying(messageID: playingMessageID, warning: speechWarning)
+        panelPresentation.update(timeline: shown, agent: agentDisplay)
+        panelPresentation.updatePlaying(messageID: playingMessageID, warning: speechWarning)
         refreshOverlay()
     }
 
@@ -1353,7 +1351,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         panelPresentation.setPermissions(pending: pendingPermissions, grants: currentPermissionGrants, error: permissionStore.error)
         if panelPresentation.timeline.canNavigate != canChangePanelConversation {
             var shown = panelTimeline; shown.canNavigate = canChangePanelConversation
-            sidePanel.update(timeline: shown, agent: agentDisplay)
+            panelPresentation.update(timeline: shown, agent: agentDisplay)
         }
         panelPresentation.canStop = canStopCurrentInteraction
         panelPresentation.diagnosticCaptureActive = diagnosticCapture?.state == .capturing
@@ -1383,7 +1381,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             agent: agentDisplay, speechPlaying: speech.isPlaying, speechBusy: speech.isBusy,
             preparingSubmission: voiceSubmissionTask != nil, preview: preview,
             captureActive: diagnosticCapture?.state == .capturing, speechWarning: speechWarning,
-            speechFailure: audioFailure, panelVisible: sidePanel.isVisible,
+            speechFailure: audioFailure, panelVisible: false,
             request: manualResponse?.request ?? (content.request.isEmpty ? agentDisplay.question : content.request),
             work: content.work, canNavigate: canChangePanelConversation, greeting: greeting,
             inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : stageWaitStatus,
@@ -1399,7 +1397,7 @@ final class AppCoordinator: NSObject, ObservableObject {
                 .init(id: $0.id.uuidString, kind: .notice, text: $0.title)
             })
         let details = DiagnosticDetails(phase: DiagnosticPhase(rawValue: String(describing: agentDisplay.phase)),
-            running: isInteractionActive, visible: island.visibleFrame != nil, expanded: sidePanel.isVisible,
+            running: isInteractionActive, visible: island.visibleFrame != nil, expanded: island.state.presentation == .details,
             notchState: .init(expanded: island.state.presentation == .details, hovered: island.state.hovered,
                               exitScheduled: island.state.exitToken != nil))
         if details != lastUIDiagnostic {

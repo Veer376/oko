@@ -134,6 +134,21 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             } else {
                 effects.append(.hostAction(.openConversation))
             }
+        case .toggleDetails:
+            state.dwellToken = nil; state.exitToken = nil
+            if state.presentation == .details {
+                state.hovered = false
+                state.presentation = state.defaultPresentation
+            } else {
+                state.presentation = .details
+            }
+        case .expandDetails:
+            state.dwellToken = nil; state.exitToken = nil
+            state.presentation = .details
+        case .collapseDetails:
+            state.dwellToken = nil; state.exitToken = nil
+            state.hovered = false
+            if state.presentation == .details { state.presentation = state.defaultPresentation }
         case .pointerEntered:
             guard state.presentation != .hidden, !state.hovered else { break }
             state.hovered = true; state.exitToken = nil
