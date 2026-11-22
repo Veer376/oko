@@ -50,6 +50,17 @@ final class QuickActionHandlersTests: XCTestCase {
         func probe(windowID: UInt32?) -> LiveDisplayEnvironment { live }
     }
 
+    private final class MockFieldVerifier: QuickActionFieldVerifying {
+        var sequence: [FocusedFieldState?] = []
+        private var index = 0
+        func focusedField(pid: Int32?) -> FocusedFieldState? {
+            guard !sequence.isEmpty else { return nil }
+            let value = sequence[min(index, sequence.count - 1)]
+            index += 1
+            return value
+        }
+    }
+
     private func makeFixture() -> (DisplaySnapshot, LiveDisplayEnvironment) {
         let sig = DisplaySignature(
             displayID: 1,
@@ -156,13 +167,20 @@ final class QuickActionHandlersTests: XCTestCase {
         XCTAssertTrue(injector.clicks.isEmpty)
     }
 
-    func testTypeTextWithCoordinatesClicksThenTypesAndSubmits() async {
+    func testTypeTextWithCoordinatesClicksVerifiesFocusTypesAndSubmits() async {
         let (snap, live) = makeFixture()
         let store = DisplaySnapshotStore()
         store.replace(snap)
         let presenter = MockPresenter()
         let injector = MockInjector()
-        let coordinator = QuickActionCoordinator(snapshots: store, presenter: presenter, injector: injector, probe: MockProbe(live: live), diagnostics: nil)
+        let fieldVerifier = MockFieldVerifier()
+        fieldVerifier.sequence = [
+            FocusedFieldState(isEditable: true, value: ""),
+            FocusedFieldState(isEditable: true, value: "quarterly report"),
+            FocusedFieldState(isEditable: true, value: "")
+        ]
+        let ledger = HostActionLedger()
+        let coordinator = QuickActionCoordinator(snapshots: store, presenter: presenter, injector: injector, probe: MockProbe(live: live), fieldVerifier: fieldVerifier, ledger: ledger, diagnostics: nil)
         let clickHandler = ClickActionHandler(coordinator: coordinator)
         let typeHandler = TypeTextActionHandler(coordinator: coordinator)
 
@@ -175,12 +193,72 @@ final class QuickActionHandlersTests: XCTestCase {
             .init(name: "submit", value: .bool(true))
         ])
         typeHandler.run(call, context: makeContext(submission: sub))
-        try? await Task.sleep(for: .milliseconds(120))
+        try? await Task.sleep(for: .milliseconds(600))
 
         XCTAssertEqual(injector.clicks.count, 1)
         XCTAssertEqual(injector.typed.count, 1)
         XCTAssertEqual(injector.typed.first?.text, "quarterly report")
-        XCTAssertEqual(injector.typed.first?.submit, true)
+        XCTAssertEqual(injector.typed.first?.submit, false)
+        XCTAssertEqual(injector.pressed.count, 1)
+        XCTAssertEqual(injector.pressed.first?.displayLabel, "Return")
+    }
+
+    func testTypeTextAbortsWhenFocusNeverLandsOnEditableField() async {
+        let (snap, live) = makeFixture()
+        let store = DisplaySnapshotStore()
+        store.replace(snap)
+        let presenter = MockPresenter()
+        let injector = MockInjector()
+        let fieldVerifier = MockFieldVerifier()
+        fieldVerifier.sequence = [FocusedFieldState(isEditable: false, value: nil)]
+        let coordinator = QuickActionCoordinator(snapshots: store, presenter: presenter, injector: injector, probe: MockProbe(live: live), fieldVerifier: fieldVerifier, diagnostics: nil)
+        let clickHandler = ClickActionHandler(coordinator: coordinator)
+        let typeHandler = TypeTextActionHandler(coordinator: coordinator)
+
+        let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
+        clickHandler.turnStarted(sub)
+        let call = OkoAction(name: "type_text", arguments: [
+            .init(name: "text", value: .string("hello")),
+            .init(name: "x", value: .integer(400)),
+            .init(name: "y", value: .integer(100)),
+            .init(name: "submit", value: .bool(true))
+        ])
+        typeHandler.run(call, context: makeContext(submission: sub))
+        try? await Task.sleep(for: .milliseconds(700))
+
+        XCTAssertEqual(injector.clicks.count, 2, "Should retry click once before aborting")
+        XCTAssertTrue(injector.typed.isEmpty, "Must not type into non-editable focus")
+        XCTAssertTrue(injector.pressed.isEmpty, "Must not press Return when typing aborted")
+    }
+
+    func testTypeTextSkipsSubmitWhenTypedTextDidNotLand() async {
+        let (snap, live) = makeFixture()
+        let store = DisplaySnapshotStore()
+        store.replace(snap)
+        let presenter = MockPresenter()
+        let injector = MockInjector()
+        let fieldVerifier = MockFieldVerifier()
+        fieldVerifier.sequence = [
+            FocusedFieldState(isEditable: true, value: "old"),
+            FocusedFieldState(isEditable: true, value: "old")
+        ]
+        let coordinator = QuickActionCoordinator(snapshots: store, presenter: presenter, injector: injector, probe: MockProbe(live: live), fieldVerifier: fieldVerifier, diagnostics: nil)
+        let clickHandler = ClickActionHandler(coordinator: coordinator)
+        let typeHandler = TypeTextActionHandler(coordinator: coordinator)
+
+        let sub = AgentSubmissionIdentity(id: UUID(), origin: .composer)
+        clickHandler.turnStarted(sub)
+        let call = OkoAction(name: "type_text", arguments: [
+            .init(name: "text", value: .string("new")),
+            .init(name: "x", value: .integer(400)),
+            .init(name: "y", value: .integer(100)),
+            .init(name: "submit", value: .bool(true))
+        ])
+        typeHandler.run(call, context: makeContext(submission: sub))
+        try? await Task.sleep(for: .milliseconds(350))
+
+        XCTAssertEqual(injector.typed.count, 1)
+        XCTAssertTrue(injector.pressed.isEmpty, "Must not press Return when typed text did not appear")
     }
 
     func testPressKeyAndSingleActionPerTurnCap() {

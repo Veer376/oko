@@ -230,7 +230,7 @@ private struct StageOverlayView: View {
                 drawLine(&layer, from: p0, to: p1, style: style, seed: item.id,
                          progress: progress, isActive: isActive, ink: ink, counter: counter)
 
-            case .cursor, .clear:
+            case .cursor, .waitFor, .clear:
                 break
             }
         }
@@ -617,7 +617,7 @@ private struct StageOverlayView: View {
              .arrow(_, _, _, _, let label), .highlight(_, _, _, _, let label),
              .line(_, _, _, _, _, let label):
             return label
-        case .clear:
+        case .waitFor, .clear:
             return nil
         }
     }
@@ -655,7 +655,7 @@ private struct StageOverlayView: View {
             let y = (ny / 1000.0) * size.height
             let h = (nh / 1000.0) * size.height
             return (CGPoint(x: cx, y: y - 10), y + h + 10, true)
-        case .clear:
+        case .waitFor, .clear:
             return nil
         }
     }

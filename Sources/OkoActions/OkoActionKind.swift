@@ -29,11 +29,12 @@ enum OkoActionKind: String, CaseIterable, Sendable {
     case point
     case highlight
     case line
+    case waitFor = "wait_for"
     case clear
 
     var category: Category {
         switch self {
-        case .say, .ring, .frame, .arrow, .cursor, .point, .highlight, .line, .clear:
+        case .say, .ring, .frame, .arrow, .cursor, .point, .highlight, .line, .waitFor, .clear:
             return .stage
         case .insertHere, .open, .copyToClipboard, .pointOnScreen, .quickClick, .quickTypeText, .quickPressKey:
             return .desktop

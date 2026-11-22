@@ -3,6 +3,7 @@ import Foundation
 enum AgentSubmissionOrigin: Equatable, Sendable {
     case composer
     case voice(UUID)
+    case hostEvent(HostEventOrigin)
 }
 
 struct AgentSubmissionIdentity: Equatable, Sendable {

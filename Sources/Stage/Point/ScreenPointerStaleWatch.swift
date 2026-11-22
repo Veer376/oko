@@ -25,6 +25,8 @@ final class ScreenPointerStaleWatch {
     private var scrolledDistance: CGFloat = 0
     private var hasFired = false
     private var onStale: ((Reason) -> Void)?
+    /// Suppresses `.click` invalidation while a guided `wait_for(event: "click")` is armed.
+    var suppressClicks = false
 
     func start(timeout: TimeInterval = ScreenPointerStaleWatch.defaultTimeout,
                onStale: @escaping @MainActor (Reason) -> Void) {
@@ -35,7 +37,10 @@ final class ScreenPointerStaleWatch {
 
         let clickMask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         if let clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: clickMask, handler: { [weak self] _ in
-            Task { @MainActor in self?.fire(.click) }
+            Task { @MainActor in
+                guard let self, !self.suppressClicks else { return }
+                self.fire(.click)
+            }
         }) {
             eventMonitors.append(clickMonitor)
         }

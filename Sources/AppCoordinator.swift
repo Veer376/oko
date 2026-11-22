@@ -166,6 +166,9 @@ final class AppCoordinator: NSObject, ObservableObject {
     private lazy var pointOnScreenHandler = PointOnScreenHandler(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
     private lazy var quickActions = QuickActionCoordinator(snapshots: displaySnapshots, presenter: screenPointerOverlay, ledger: hostActions)
     private lazy var stage = StageCoordinator(snapshots: displaySnapshots)
+    private var stageWaitStatus: String?
+    private var hostEventTask: Task<Void, Never>?
+    private var hostEventGeneration = 0
     @Published private(set) var composerInsertDebugStatus = "No insert run yet"
     private var composerInsertDebugTask: Task<Void, Never>?
     private var composerSkipReason: String?
@@ -710,6 +713,14 @@ final class AppCoordinator: NSObject, ObservableObject {
         stage.onEnqueueSpeechBeat = { [weak self] beat, text in
             self?.speech.enqueueBeat(beat, text: text)
         }
+        stage.onHostEvent = { [weak self] envelope in
+            self?.dispatchHostEvent(envelope, captureScreen: true)
+        }
+        stage.onWaitStatusChanged = { [weak self] status in
+            guard let self, self.stageWaitStatus != status else { return }
+            self.stageWaitStatus = status
+            self.refreshOverlay()
+        }
         speech.onBeatStarted = { [weak self] beat, duration in
             self?.stage.onBeatStarted(beat, estimatedDuration: duration)
         }
@@ -811,6 +822,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         // being written for it is not inserted.
         composerTargets.replace(nil, invocation: invocationID)
         displaySnapshots.replace(nil, invocation: invocationID)
+        cancelPendingHostEvent()
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
         stage.stop()
@@ -879,6 +891,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         shortcut.resetHeldState()
         voice.cancel()
         stopSpeech()
+        cancelPendingHostEvent()
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
         stage.stop()
@@ -1138,6 +1151,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         let agentWasActive = agentDisplay.phase.isRunning || agentDisplay.phase == .stopping
         cancelVoiceInput()
         stopSpeech()
+        cancelPendingHostEvent()
         quickActions.cancel()
         pointOnScreenHandler.dismiss()
         stage.stop()
@@ -1302,6 +1316,7 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard permitRegularInteraction(), canChangePanelConversation else { return }
         let old = agent.conversationID
         islandInteractionID = UUID().uuidString
+        cancelPendingHostEvent()
         stopSpeech(); stage.stop()
         agent.newConversation()
         activeTrace?.event(.conversationRestarted)
@@ -1371,7 +1386,7 @@ final class AppCoordinator: NSObject, ObservableObject {
             speechFailure: audioFailure, panelVisible: sidePanel.isVisible,
             request: manualResponse?.request ?? (content.request.isEmpty ? agentDisplay.question : content.request),
             work: content.work, canNavigate: canChangePanelConversation, greeting: greeting,
-            inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : nil,
+            inputStatus: agent.steeringPendingCount > 0 ? "Updating direction…" : stageWaitStatus,
             automaticSpeech: speech.automaticSubmissionID != nil && speech.automaticSubmissionID == agentDisplay.submissionIdentity?.id,
             requestPrompt: permissionStore.interactions.latest.map { .init(id: $0.id.uuidString,
                 title: $0.permission == nil ? "Question" : "Access",
@@ -1390,6 +1405,74 @@ final class AppCoordinator: NSObject, ObservableObject {
         if details != lastUIDiagnostic {
             lastUIDiagnostic = details
             DiagnosticStore.shared.emit("uiState", subsystem: .ui, context: activeTrace?.diagnosticContext, details: details)
+        }
+    }
+
+    private func cancelPendingHostEvent() {
+        hostEventGeneration += 1
+        hostEventTask?.cancel()
+        hostEventTask = nil
+    }
+
+    /// Unified wakeup entry point for guided `wait_for(...)` matches, background commands, and schedulers.
+    func dispatchHostEvent(_ envelope: HostEventEnvelope, captureScreen: Bool) {
+        guard !isQuitting, onboarding.isReady, !isRecordingHeld else { return }
+        cancelPendingHostEvent()
+        let generation = hostEventGeneration
+        let targetConversation = agent.conversationID
+        let eventID = UUID()
+
+        hostEventTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            // Allow the target app's UI (menus, dialogs, navigation) to settle before re-capturing.
+            try? await Task.sleep(for: .milliseconds(280))
+            guard !Task.isCancelled, !self.isQuitting,
+                  self.hostEventGeneration == generation,
+                  self.agent.conversationID == targetConversation,
+                  !self.isRecordingHeld else { return }
+
+            var attachmentLease: AttachmentLease?
+            if captureScreen, self.attachWindowContext {
+                let source = self.sceneTracker.contextSource()
+                let lease = InvocationContextLease(
+                    source: source,
+                    store: self.panelComposer.contextStore,
+                    capturer: NativeWindowContext(displayCapture: NativeDisplayCapture()),
+                    onDisplaySnapshot: { [weak self] snapshot in
+                        guard let self, !self.isQuitting, self.hostEventGeneration == generation else { return }
+                        self.displaySnapshots.replace(snapshot, invocation: eventID)
+                    }
+                )
+                attachmentLease = await lease.take()
+                guard !Task.isCancelled, !self.isQuitting,
+                      self.hostEventGeneration == generation,
+                      self.agent.conversationID == targetConversation,
+                      !self.isRecordingHeld else {
+                    attachmentLease?.discard()
+                    return
+                }
+            }
+
+            let trace = InteractionTraceStore.shared.begin(
+                conversationID: self.conversationTraceID,
+                provider: "oko",
+                trigger: .system
+            )
+            self.activeTrace = trace
+            let origin = envelope.makeOrigin(id: eventID)
+            if let submitted = self.agent.submit(
+                envelope.renderedMessage,
+                trace: trace,
+                attachments: [attachmentLease].compactMap { $0 },
+                origin: .hostEvent(origin),
+                controlPolicy: self.nextControlPolicy
+            ) {
+                self.islandInteractionID = eventID.uuidString
+                self.panelPresentation.setFocus(.submission(submitted))
+                self.refreshOverlay()
+            } else {
+                attachmentLease?.discard()
+            }
         }
     }
 }

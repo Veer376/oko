@@ -1,4 +1,66 @@
+import AppKit
+import ApplicationServices
+import Carbon.HIToolbox
 import Foundation
+
+/// Snapshot of the frontmost app's focused Accessibility element for pre/post typing verification.
+struct FocusedFieldState: Equatable, Sendable {
+    var isEditable: Bool
+    var value: String?
+}
+
+/// Abstraction over Accessibility focus/value reads so `type_text` verification is unit-testable.
+@MainActor
+protocol QuickActionFieldVerifying: AnyObject {
+    func focusedField(pid: Int32?) -> FocusedFieldState?
+}
+
+@MainActor
+final class NativeQuickActionFieldVerifier: QuickActionFieldVerifying {
+    private static let editableRoles: Set<String> = [
+        "AXTextArea", "AXTextField", "AXSearchField", "AXComboBox", "AXTextView"
+    ]
+
+    func focusedField(pid: Int32?) -> FocusedFieldState? {
+        guard AXIsProcessTrusted() else { return nil }
+        let targetPID = pid ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
+        guard let targetPID else { return nil }
+        let app = AXUIElementCreateApplication(targetPID)
+        AXUIElementSetMessagingTimeout(app, 0.15)
+        // Chromium/Electron expose web inputs lazily until manual accessibility is requested.
+        _ = AXUIElementSetAttributeValue(app, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+
+        var focusedRef: CFTypeRef?
+        let err = AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focusedRef)
+        guard err == .success, let focusedRef, CFGetTypeID(focusedRef) == AXUIElementGetTypeID() else {
+            return nil
+        }
+        let element = focusedRef as! AXUIElement
+        AXUIElementSetMessagingTimeout(element, 0.15)
+
+        let role = stringAttr(element, kAXRoleAttribute) ?? ""
+        let subrole = stringAttr(element, kAXSubroleAttribute) ?? ""
+        if role.localizedCaseInsensitiveContains("secure") || subrole.localizedCaseInsensitiveContains("secure") {
+            return FocusedFieldState(isEditable: true, value: nil)
+        }
+        let valueSettable = isSettable(element, kAXValueAttribute)
+        let selectedSettable = isSettable(element, kAXSelectedTextAttribute)
+        let isEditable = Self.editableRoles.contains(role) || valueSettable || selectedSettable
+        let value = stringAttr(element, kAXValueAttribute)
+        return FocusedFieldState(isEditable: isEditable, value: value)
+    }
+
+    private func stringAttr(_ element: AXUIElement, _ attr: String) -> String? {
+        var ref: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attr as CFString, &ref) == .success else { return nil }
+        return ref as? String
+    }
+
+    private func isSettable(_ element: AXUIElement, _ attr: String) -> Bool {
+        var flag = DarwinBoolean(false)
+        return AXUIElementIsAttributeSettable(element, attr as CFString, &flag) == .success && flag.boolValue
+    }
+}
 
 /// Shared per-turn coordinator enforcing single-shot discipline, turn ownership,
 /// display-signature staleness verification, interruptible cursor flight, and
@@ -10,6 +72,7 @@ final class QuickActionCoordinator {
     private let injector: any InputInjecting
     private let probe: any DisplayEnvironmentProbing
     private let verifier: DisplaySignatureVerifier
+    private let fieldVerifier: any QuickActionFieldVerifying
     private let ledger: HostActionLedger?
     private let diagnostics: DiagnosticStore?
 
@@ -22,6 +85,7 @@ final class QuickActionCoordinator {
          injector: any InputInjecting = NativeInputInjector(),
          probe: any DisplayEnvironmentProbing = NativeDisplayEnvironmentProbe(),
          verifier: DisplaySignatureVerifier = DisplaySignatureVerifier(strictWindowBoundsCheck: true),
+         fieldVerifier: any QuickActionFieldVerifying = NativeQuickActionFieldVerifier(),
          ledger: HostActionLedger? = nil,
          diagnostics: DiagnosticStore? = .shared) {
         self.snapshots = snapshots
@@ -29,6 +93,7 @@ final class QuickActionCoordinator {
         self.injector = injector
         self.probe = probe
         self.verifier = verifier
+        self.fieldVerifier = fieldVerifier
         self.ledger = ledger
         self.diagnostics = diagnostics
     }
@@ -175,12 +240,25 @@ final class QuickActionCoordinator {
                                     event: "quickActionRejected", context: context)
                         return
                     }
+                    let targetPID = signature.frontmostPID ?? freshLive.frontmostPID
                     await self.injector.click(at: freshMapped.quartzPoint, button: .left)
-                    try? await Task.sleep(for: .milliseconds(60))
+                    var focused = await self.waitForEditableFocus(pid: targetPID, attempts: 6, intervalMS: 50)
                     guard !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
-                    await self.injector.typeText(text, submit: submit)
-                    let summary = cleanLabel ?? (submit ? "Typed and submitted" : "Typed text")
-                    self.record(.done, kind: .quickTypeText, message: summary, event: "quickActionExecuted", context: context)
+                    if let state = focused, !state.isEditable {
+                        // Retry click once in case the first click only activated the window.
+                        await self.injector.click(at: freshMapped.quartzPoint, button: .left)
+                        focused = await self.waitForEditableFocus(pid: targetPID, attempts: 5, intervalMS: 50)
+                        guard !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
+                    }
+                    if let state = focused, !state.isEditable {
+                        self.record(.unconfirmed, kind: .quickTypeText,
+                                    message: "Clicked target, but no text field took focus — nothing was typed.",
+                                    event: "quickActionFocusNotAcquired", context: context)
+                        return
+                    }
+                    await self.typeAndVerify(text: text, submit: submit, pid: targetPID,
+                                             beforeValue: focused?.value, cleanLabel: cleanLabel,
+                                             targetSubmission: targetSubmission, context: context)
                 }
             }
             return
@@ -200,13 +278,68 @@ final class QuickActionCoordinator {
             return
         }
 
+        let targetPID = snapshot?.signature.frontmostPID ?? live.frontmostPID
+        let beforeFocus = fieldVerifier.focusedField(pid: targetPID)
+        if let beforeFocus, !beforeFocus.isEditable {
+            record(.unconfirmed, kind: .quickTypeText,
+                   message: "No editable text field is focused — click the field or pass x, y.",
+                   event: "quickActionFocusNotAcquired", context: context)
+            return
+        }
+
         let targetSubmission = context.submission
         pendingTask = Task { @MainActor [weak self] in
             guard let self, !Task.isCancelled, self.activeSubmission == targetSubmission else { return }
-            await self.injector.typeText(text, submit: submit)
-            let summary = cleanLabel ?? (submit ? "Typed and submitted" : "Typed text")
-            self.record(.done, kind: .quickTypeText, message: summary, event: "quickActionExecuted", context: context)
+            await self.typeAndVerify(text: text, submit: submit, pid: targetPID,
+                                     beforeValue: beforeFocus?.value, cleanLabel: cleanLabel,
+                                     targetSubmission: targetSubmission, context: context)
         }
+    }
+
+    private func waitForEditableFocus(pid: Int32?, attempts: Int, intervalMS: Int) async -> FocusedFieldState? {
+        var lastState: FocusedFieldState?
+        for attempt in 0..<attempts {
+            try? await Task.sleep(for: .milliseconds(intervalMS))
+            guard !Task.isCancelled else { return nil }
+            let state = fieldVerifier.focusedField(pid: pid)
+            lastState = state
+            if state?.isEditable == true { return state }
+            if state == nil && attempt >= 2 { return nil }
+        }
+        return lastState
+    }
+
+    private func typeAndVerify(text: String, submit: Bool, pid: Int32?, beforeValue: String?,
+                               cleanLabel: String?, targetSubmission: AgentSubmissionIdentity,
+                               context: OkoActionContext) async {
+        await injector.typeText(text, submit: false)
+        try? await Task.sleep(for: .milliseconds(120))
+        guard !Task.isCancelled, activeSubmission == targetSubmission else { return }
+
+        let afterType = fieldVerifier.focusedField(pid: pid)
+        if let before = beforeValue, let after = afterType?.value, after == before {
+            record(.unconfirmed, kind: .quickTypeText,
+                   message: "Typed text didn't appear in the focused field — check focus.",
+                   event: "quickActionTypeUnconfirmed", context: context)
+            return
+        }
+
+        if submit {
+            injector.pressKey(ParsedKeyCombo(keyCode: CGKeyCode(kVK_Return), flags: [], displayLabel: "Return"))
+            try? await Task.sleep(for: .milliseconds(320))
+            guard !Task.isCancelled, activeSubmission == targetSubmission else { return }
+            let afterSubmit = fieldVerifier.focusedField(pid: pid)
+            if let typedVal = afterType?.value, let subVal = afterSubmit?.value,
+               !typedVal.isEmpty, subVal == typedVal {
+                record(.unconfirmed, kind: .quickTypeText,
+                       message: "Typed text, but pressing Return didn't clear the input — check if it submitted.",
+                       event: "quickActionSubmitUnconfirmed", context: context)
+                return
+            }
+        }
+
+        let summary = cleanLabel ?? (submit ? "Typed and submitted" : "Typed text")
+        record(.done, kind: .quickTypeText, message: summary, event: "quickActionExecuted", context: context)
     }
 
     /// Executes `press_key(keys:, label?:)`.

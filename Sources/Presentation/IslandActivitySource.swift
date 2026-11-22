@@ -8,6 +8,7 @@ enum IslandActivityProjection {
         switch identity.origin {
         case .composer: identity.id.uuidString
         case .voice(let invocation): invocation.uuidString
+        case .hostEvent(let event): event.id.uuidString
         }
     }
 
@@ -180,7 +181,7 @@ private extension OkoActionKind {
         case .quickClick: ("Clicked", "Check click", "Couldn’t click", true, "cursorarrow.click")
         case .quickTypeText: ("Typed", "Check text", "Couldn’t type", true, "keyboard")
         case .quickPressKey: ("Pressed key", "Check shortcut", "Couldn’t press key", true, "command")
-        case .say, .ring, .frame, .arrow, .highlight, .line, .clear: ("Shown", "Check overlay", "Couldn’t show", false, "sparkles")
+        case .say, .ring, .frame, .arrow, .highlight, .line, .waitFor, .clear: ("Shown", "Check overlay", "Couldn’t show", false, "sparkles")
         }
     }
 }

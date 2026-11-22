@@ -13,8 +13,15 @@ struct ConversationSpeechPolicy {
 
     mutating func voiceInvoked(_ id: UUID) { latestVoice = id; silencedVoice = nil; target = nil }
     func canStart(_ identity: AgentSubmissionIdentity, microphoneBlocked: Bool) -> Bool {
-        guard !microphoneBlocked, case .voice(let id) = identity.origin else { return false }
-        return id == latestVoice && id != silencedVoice
+        guard !microphoneBlocked else { return false }
+        switch identity.origin {
+        case .voice(let id):
+            return id == latestVoice && id != silencedVoice
+        case .hostEvent(let event):
+            return event.speakResponse && silencedVoice == nil
+        case .composer:
+            return false
+        }
     }
     mutating func start(_ identity: AgentSubmissionIdentity) { target = .automatic(identity.id) }
     mutating func selectManual(_ message: String) { target = .manual(message) }

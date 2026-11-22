@@ -22,6 +22,7 @@ enum StageMark: Equatable, Sendable {
     case arrow(fromX: Double, fromY: Double, toX: Double, toY: Double, label: String?)
     case highlight(x: Double, y: Double, w: Double, h: Double, label: String?)
     case line(fromX: Double, fromY: Double, toX: Double, toY: Double, style: StageLineStyle, label: String?)
+    case waitFor(StageWaitSpec)
     case clear
 
     init?(action: OkoAction) {
@@ -85,6 +86,38 @@ enum StageMark: Equatable, Sendable {
                 style: style,
                 label: label
             )
+        case "wait_for":
+            guard let rawEvent = action.argument(named: "event", positionalIndex: 0)?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                  let event = StageWaitEventKind(rawValue: rawEvent) else { return nil }
+            let region: CGRect?
+            if let arr = action.argument(named: "region")?.numberArrayValue, arr.count >= 4 {
+                region = CGRect(
+                    x: Self.clampCoord(arr[0]),
+                    y: Self.clampCoord(arr[1]),
+                    width: Self.clampSize(arr[2]),
+                    height: Self.clampSize(arr[3])
+                )
+            } else {
+                region = nil
+            }
+            if event == .click && region == nil { return nil }
+            let id = Self.cleanLabel(action.argument(named: "id")?.stringValue) ?? "step"
+            let app = Self.cleanLabel(action.argument(named: "app")?.stringValue)
+            let keys = Self.cleanLabel(action.argument(named: "keys")?.stringValue)
+            if event == .key && keys == nil { return nil }
+            let rawTimeout = action.argument(named: "timeout")?.doubleValue ?? 30.0
+            let timeout = min(60.0, max(5.0, rawTimeout.isFinite ? rawTimeout : 30.0))
+            let label = Self.cleanLabel(action.argument(named: "label")?.stringValue)
+            self = .waitFor(StageWaitSpec(
+                event: event,
+                id: id,
+                region: region,
+                app: app,
+                keys: keys,
+                timeout: timeout,
+                label: label
+            ))
         default:
             return nil
         }
@@ -189,6 +222,7 @@ final class StagePacer {
 
     var onEnqueueSpeechBeat: (@MainActor (Int, String) -> Void)?
     var onEmitMark: (@MainActor (ReleasedStageMark) -> Void)?
+    var onArmWait: (@MainActor (StageWaitSpec) -> Void)?
     var onUpdateBeatOpacity: (@MainActor (Int, Double) -> Void)?
     var onClearMarks: (@MainActor (Double) -> Void)?
 
@@ -346,6 +380,10 @@ final class StagePacer {
         guard !snapshotStale else { return }
         if case .clear = mark {
             onClearMarks?(0.22)
+            return
+        }
+        if case .waitFor(let spec) = mark {
+            onArmWait?(spec)
             return
         }
         let id = nextMarkID

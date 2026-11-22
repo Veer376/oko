@@ -48,6 +48,7 @@
 		212CDE7E3106C564EE99CD57 /* HarnessCommandConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB8E8593871A95EE826A7B5 /* HarnessCommandConsent.swift */; };
 		2175705076352AAD71B41DAA /* prompts.md in CopyFiles */ = {isa = PBXBuildFile; fileRef = 5794F4F23532F61476FED744 /* prompts.md */; };
 		221BDB3314261A9BCEE89277 /* VoiceModelInstallerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F071D16F73393477913F8BD2 /* VoiceModelInstallerTests.swift */; };
+		23573F334322F535A0935983 /* StageActionWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8AC67CA8AE1C7E03D6E4ECC /* StageActionWatcher.swift */; };
 		23C89A9DA10B03C8D0C3C14E /* SidePanelModelChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 205A1A8D2A6C0871147A64E9 /* SidePanelModelChoice.swift */; };
 		2420683D061FA20FB33252B9 /* WindowContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA2109ED1FFABA3BF0F9307 /* WindowContextTests.swift */; };
 		2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */ = {isa = PBXBuildFile; fileRef = 8E4506A82736CAEA86FCEE83 /* prompts.md */; };
@@ -266,6 +267,7 @@
 		E85F94315A8EF9106D468DDC /* HarnessCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E651FA428EA0F6ADFC8AA3 /* HarnessCommandTests.swift */; };
 		E8B69DF95127D5C76B79BB4E /* AudioDucking in Frameworks */ = {isa = PBXBuildFile; productRef = 3A0975948BAEE1AEA8BB9372 /* AudioDucking */; };
 		E9F53BF38CC34886ABB77361 /* OkoBlockEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BABDD0D2F25FC68E4A5682AD /* OkoBlockEvent.swift */; };
+		EAC1171C040809B6FE69322A /* HostEventEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBAC53BCB3FE2374E89ECB05 /* HostEventEnvelope.swift */; };
 		EBBFA848C406B067AACE513D /* ChatGPTCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F56597160E9DEB753BF324B /* ChatGPTCredentials.swift */; };
 		EC5B4463EB51DC059C51B906 /* BoundedSpeechPhrasePlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7348E0A75591C19BAB989AD0 /* BoundedSpeechPhrasePlanner.swift */; };
 		ED668977D5A4E8909FB45B8D /* ClipboardCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B4381A58125DD522FB1865 /* ClipboardCopy.swift */; };
@@ -323,20 +325,20 @@
 		E1471F439B14DDA49D084EE1 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent;
+			dstPath = Agent/Skills;
 			dstSubfolderSpec = 7;
 			files = (
-				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
+				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E22A490C9D2A6067FE87C149 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Agent/Skills;
+			dstPath = Agent;
 			dstSubfolderSpec = 7;
 			files = (
-				2495874908A9A899D44B34F9 /* prompts.md in CopyFiles */,
+				2175705076352AAD71B41DAA /* prompts.md in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -549,10 +551,12 @@
 		B3F3B229C1BD0B8A85A86328 /* MathRendering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRendering.swift; sourceTree = "<group>"; };
 		B446945DDAA59AD9C92FA431 /* HarnessRequestLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessRequestLiveTests.swift; sourceTree = "<group>"; };
 		B6C6CF0571333D1FE13888C6 /* PhononSpeechProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhononSpeechProvider.swift; sourceTree = "<group>"; };
+		B8AC67CA8AE1C7E03D6E4ECC /* StageActionWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageActionWatcher.swift; sourceTree = "<group>"; };
 		BABDD0D2F25FC68E4A5682AD /* OkoBlockEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OkoBlockEvent.swift; sourceTree = "<group>"; };
 		BAC7A4190D376CDF9436A8F3 /* HarnessScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessScreenshot.swift; sourceTree = "<group>"; };
 		BB00E7429B86EECA297E8F0C /* HarnessTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTools.swift; sourceTree = "<group>"; };
 		BB70C26FD874410B0654D445 /* NOTICE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = NOTICE.txt; sourceTree = "<group>"; };
+		BBAC53BCB3FE2374E89ECB05 /* HostEventEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostEventEnvelope.swift; sourceTree = "<group>"; };
 		BBE62AE57D2BAAC05B685890 /* ModelStreamParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelStreamParser.swift; sourceTree = "<group>"; };
 		BCD0407B6A30262EBBEFCDDE /* InteractionTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTraceTests.swift; sourceTree = "<group>"; };
 		BEFD8BBC5117B1C6D2A53B35 /* StubModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubModelProtocol.swift; sourceTree = "<group>"; };
@@ -764,6 +768,7 @@
 		1DE4E8839179119844B7A5CC /* Stage */ = {
 			isa = PBXGroup;
 			children = (
+				B8AC67CA8AE1C7E03D6E4ECC /* StageActionWatcher.swift */,
 				D8EFE8CF8C7130F0B99B8E82 /* StageCoordinator.swift */,
 				537FAAB4E576B3F537FF32A3 /* StageOverlayController.swift */,
 				F4789BCAE97990ECA47ABA34 /* StagePacer.swift */,
@@ -1005,6 +1010,7 @@
 				894F3266451CDDDF3154D1B9 /* HarnessTurnDiagnostics.swift */,
 				481CE033BC65B2E976883500 /* HarnessTurnEvidence.swift */,
 				4F433A140E1FCBA85B7CCD9D /* HarnessTurnInput.swift */,
+				BBAC53BCB3FE2374E89ECB05 /* HostEventEnvelope.swift */,
 				EA75A830AA29D895D0A4F4A0 /* JSONValue.swift */,
 				DD843750B9388F6F025B1FDC /* OkoAgentRuntime.swift */,
 				5794F4F23532F61476FED744 /* prompts.md */,
@@ -1881,6 +1887,7 @@
 				12D7E923F029F738198BDE31 /* HostActionItem.swift in Sources */,
 				D749DA8364D3A908C88E900D /* HostActionLedger.swift in Sources */,
 				17157FED1B2B501E41FE6A99 /* HostActionOutcome.swift in Sources */,
+				EAC1171C040809B6FE69322A /* HostEventEnvelope.swift in Sources */,
 				B5BB08A5502A8F213428C0E7 /* IconButtonStyle.swift in Sources */,
 				4AF194B94BFED9BF80320ACE /* InsertHereHandler.swift in Sources */,
 				E3E00BDC771A82AB37149CF8 /* InteractionRequestCard.swift in Sources */,
@@ -1959,6 +1966,7 @@
 				39DD160F77A1667C5B9F3CCE /* SpeechCoordinator.swift in Sources */,
 				45D02711472994E46B744BFC /* SpeechTextSegmenter.swift in Sources */,
 				5A59614821B11C5F2CAFAD87 /* SpokenResponseFormatter.swift in Sources */,
+				23573F334322F535A0935983 /* StageActionWatcher.swift in Sources */,
 				DE6C3DE9FAAC3B3686A1C126 /* StageCoordinator.swift in Sources */,
 				4129A85F85E3292DF2CA7E65 /* StageOverlayController.swift in Sources */,
 				1E7B3079C8AF55443BB8C12C /* StagePacer.swift in Sources */,

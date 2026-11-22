@@ -192,4 +192,105 @@ final class StageCoordinatorTests: XCTestCase {
             .line(fromX: 100, fromY: 424, toX: 360, toY: 424, style: .dotted, label: "Total"),
         ])
     }
+
+    func testWaitForArmsWatcherEmitsHostEventAndSuppressesClicks() {
+        final class MockWatcher: StageActionWatching {
+            var armed: [(spec: StageWaitSpec, speakResponse: Bool)] = []
+            var cancelCount = 0
+            private var handler: (@MainActor (StageWaitOutcome) -> Void)?
+
+            func start(spec: StageWaitSpec, displaySignature: DisplaySignature, speakResponse: Bool,
+                       onOutcome: @escaping @MainActor (StageWaitOutcome) -> Void) {
+                armed.append((spec, speakResponse))
+                handler = onOutcome
+            }
+            func cancel() { cancelCount += 1; handler = nil }
+            func trigger(_ outcome: StageWaitOutcome) {
+                let cb = handler; handler = nil; cb?(outcome)
+            }
+        }
+
+        let snapshots = DisplaySnapshotStore()
+        let invocationID = UUID()
+        snapshots.replace(makeSnapshot(), invocation: invocationID)
+
+        let clock = InstantClock()
+        let presenter = MockPresenter()
+        let staleWatch = ScreenPointerStaleWatch()
+        let watcher = MockWatcher()
+        let coordinator = StageCoordinator(
+            snapshots: snapshots,
+            pacer: StagePacer(clock: clock),
+            presenter: presenter,
+            staleWatch: staleWatch,
+            watcher: watcher,
+            diagnostics: nil
+        )
+
+        var receivedEvents: [HostEventEnvelope] = []
+        var waitStatuses: [String?] = []
+        coordinator.onHostEvent = { receivedEvents.append($0) }
+        coordinator.onWaitStatusChanged = { waitStatuses.append($0) }
+
+        let router = OkoActionRouter(diagnostics: nil)
+        for adapter in coordinator.makeHandlers() { router.register(adapter) }
+
+        let identity = AgentSubmissionIdentity(id: UUID(), origin: .voice(invocationID))
+        coordinator.configureSpeechActive(false)
+        router.turnStarted(identity)
+
+        let rawCalls = [
+            "ring(x: 800, y: 100, w: 120, h: 40, label: \"Step 1\")",
+            "wait_for(event: \"click\", region: [800, 100, 120, 40], id: \"step_1\", timeout: 25, label: \"Click New\")",
+        ]
+        for (idx, raw) in rawCalls.enumerated() {
+            router.dispatch(.init(turnID: "t4", itemID: "m4", position: 0, stage: .call(index: idx), source: .answer,
+                                  block: .init(body: raw, closed: false)), identity: identity)
+        }
+        clock.flushAll()
+
+        XCTAssertEqual(watcher.armed.count, 1)
+        XCTAssertEqual(watcher.armed[0].spec.id, "step_1")
+        XCTAssertTrue(staleWatch.suppressClicks, "Click invalidation must be suppressed while wait_for(click) is armed")
+        XCTAssertEqual(waitStatuses.last ?? nil, "Waiting: Click New · Esc to cancel")
+
+        let envelope = HostEventEnvelope(
+            kind: .stepWatch,
+            id: "step_1",
+            source: "stage",
+            summary: "Click New clicked",
+            speakResponse: true,
+            payload: ["event": .string("click"), "status": .string("matched")]
+        )
+        watcher.trigger(.matched(envelope))
+
+        XCTAssertFalse(staleWatch.suppressClicks)
+        XCTAssertNil(waitStatuses.last ?? "non-nil")
+        XCTAssertEqual(receivedEvents, [envelope])
+        XCTAssertTrue(envelope.renderedMessage.hasPrefix("<host_event kind=\"step_watch\" id=\"step_1\" source=\"stage\">\n"))
+        XCTAssertEqual(HostEventEnvelope.displaySummary(for: envelope.renderedMessage), "Click matched")
+
+        // Verify pure coordinate & tolerance math
+        let frame = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let norm = StageActionWatcher.normalizedPoint(forAppKitMouseLocation: CGPoint(x: 500, y: 600), in: frame)
+        XCTAssertEqual(norm, CGPoint(x: 500, y: 250))
+        XCTAssertTrue(StageActionWatcher.isClickInRegion(
+            point: CGPoint(x: 785, y: 110),
+            region: CGRect(x: 800, y: 100, width: 120, height: 40),
+            displaySize: CGSize(width: 1000, height: 800),
+            tolerancePoints: 24
+        ))
+        XCTAssertFalse(StageActionWatcher.isClickInRegion(
+            point: CGPoint(x: 200, y: 500),
+            region: CGRect(x: 800, y: 100, width: 120, height: 40),
+            displaySize: CGSize(width: 1000, height: 800),
+            tolerancePoints: 24
+        ))
+
+        // Verify ConversationSpeechPolicy allows speakable hostEvent turns
+        let policy = ConversationSpeechPolicy()
+        let hostIdentity = AgentSubmissionIdentity(id: UUID(), origin: .hostEvent(envelope.makeOrigin()))
+        XCTAssertTrue(policy.canStart(hostIdentity, microphoneBlocked: false))
+        XCTAssertFalse(policy.canStart(hostIdentity, microphoneBlocked: true))
+    }
 }

@@ -52,11 +52,21 @@ struct IslandConversationProjection {
             case .user:
                 flushTools(endedByAssistant: false)
                 let id: String
-                if case .voice(let invocation) = item.origin { id = invocation.uuidString } else { id = item.id }
-                let attachments = item.attachments.filter { $0.context == nil }.map(\.name)
-                let detail = attachments.joined(separator: " · ")
-                result.append(.init(id: id, kind: .user, text: item.text,
-                                    detail: detail.isEmpty ? nil : detail, status: statuses[item.id]))
+                switch item.origin {
+                case .voice(let invocation): id = invocation.uuidString
+                case .hostEvent(let event): id = event.id.uuidString
+                case .composer: id = item.id
+                }
+                if case .hostEvent(let event) = item.origin {
+                    result.append(.init(id: id, kind: .notice, text: event.summary))
+                } else if let hostSummary = HostEventEnvelope.displaySummary(for: item.text) {
+                    result.append(.init(id: id, kind: .notice, text: hostSummary))
+                } else {
+                    let attachments = item.attachments.filter { $0.context == nil }.map(\.name)
+                    let detail = attachments.joined(separator: " · ")
+                    result.append(.init(id: id, kind: .user, text: item.text,
+                                        detail: detail.isEmpty ? nil : detail, status: statuses[item.id]))
+                }
                 lastUserID = id
                 lastUserTurnID = item.turnID
                 activitySegmentsForLastUser = 0
@@ -115,7 +125,7 @@ struct IslandConversationProjection {
         let source = history.isEmpty ? items : history
         let user = currentRequestID.flatMap { id in source.first { $0.kind == .user && $0.id == id } }
             ?? items.first { $0.kind == .user }
-        request = user?.text ?? ""
+        request = user.map(Self.displayRequestText) ?? ""
         requestID = user?.id
         let requestIndex = user.flatMap { user in source.firstIndex { $0.id == user.id } }
         let selectedIDs = Set(items.map(\.id))
@@ -143,8 +153,13 @@ struct IslandConversationProjection {
     static func response(for answer: AgentTimelineItem, in source: [AgentTimelineItem]) -> IslandResponse? {
         guard let index = source.firstIndex(where: { $0.id == answer.id }),
               let user = source.prefix(index).last(where: { $0.kind == .user && $0.turnID == answer.turnID }) else { return nil }
-        return .init(id: answer.id, requestID: user.id, request: user.text, text: answer.displayText ?? answer.text,
+        return .init(id: answer.id, requestID: user.id, request: Self.displayRequestText(user), text: answer.displayText ?? answer.text,
                      canSpeak: answer.status == "completed")
+    }
+
+    private static func displayRequestText(_ user: AgentTimelineItem) -> String {
+        if case .hostEvent(let event) = user.origin { return event.summary }
+        return HostEventEnvelope.displaySummary(for: user.text) ?? user.text
     }
 }
 
