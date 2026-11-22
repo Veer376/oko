@@ -13,6 +13,7 @@ struct IslandComposer: View {
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var editorHeight = IslandLayout.composerMinimumHeight
     @State private var editorFocused = false
+    @State private var sendLaunchCount = 0
     private var voiceBusy: Bool { presentation.hasVoiceInput(in: composer) }
     private var commanding: Bool { !voiceBusy && menu.query(in: composer) != nil }
     private var matches: [SlashCommand] { menu.matches(composer: composer, presentation: presentation) }
@@ -102,7 +103,10 @@ struct IslandComposer: View {
                         }
                         if let primary {
                             Button { if primary.stops { actions.onStop() } else { send() } } label: {
-                                SignatureIcon(primary.stops ? .stop : .send).frame(width: 26, height: 26)
+                                Group {
+                                    if primary.stops { SignatureIcon(.stop) }
+                                    else { SignatureSendIcon(launchTrigger: sendLaunchCount) }
+                                }.frame(width: 26, height: 26)
                             }
                             .buttonStyle(SignatureButtonStyle(primary == .forceStop ? .danger : primary.stops ? .secondary : .solid))
                             .disabled(!primary.stops && (!composer.canSend || voiceBusy))
@@ -142,6 +146,7 @@ struct IslandComposer: View {
     private func send() {
         if commanding { chooseCommand(); return }
         guard composer.canSend, !voiceBusy, presentation.agent.phase != .stopping else { return }
+        sendLaunchCount &+= 1
         actions.onSend()
     }
 }

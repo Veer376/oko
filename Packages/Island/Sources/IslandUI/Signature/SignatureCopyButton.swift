@@ -64,7 +64,7 @@ public struct SignatureCopyButton: View {
             feedback.record(copy())
         } label: {
             HStack(spacing: 5) {
-                SignatureStateIcon(feedback.result == .copied ? .check : .copy)
+                SignatureCopyIcon(copied: feedback.result == .copied)
                 if let label {
                     ZStack {
                         Text(label).hidden()

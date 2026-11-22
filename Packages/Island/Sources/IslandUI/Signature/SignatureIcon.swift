@@ -7,8 +7,8 @@ public enum SignatureMotion {
     static let out = UnitCurve.bezier(startControlPoint: .init(x: 0.2, y: 0.8), endControlPoint: .init(x: 0.2, y: 1))
 }
 
-private struct SignatureControlEngaged: EnvironmentKey { static let defaultValue = false }
-private extension EnvironmentValues {
+struct SignatureControlEngaged: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
     var signatureControlEngaged: Bool {
         get { self[SignatureControlEngaged.self] }
         set { self[SignatureControlEngaged.self] = newValue }
@@ -48,25 +48,53 @@ public struct SignatureIcon: View {
     }
     @ViewBuilder
     public var body: some View {
-        if name == .search {
-            SignatureSearchIcon(live: live, engaged: engagedOverride ?? engaged).accessibilityHidden(true)
-        } else {
+        let isEngaged = engagedOverride ?? engaged
+        switch name {
+        case .search:
+            SignatureSearchIcon(live: live, engaged: isEngaged).accessibilityHidden(true)
+        case .thinking:
+            SignatureThinkingIcon(live: live, engaged: isEngaged)
+        case .pointer:
+            SignaturePointerIcon(live: live, engaged: isEngaged)
+        case .terminal:
+            SignatureTerminalIcon(live: live, engaged: isEngaged)
+        case .file:
+            SignatureFileIcon(live: live, engaged: isEngaged)
+        case .tool:
+            SignatureToolIcon(live: live, engaged: isEngaged)
+        case .send:
+            SignatureSendIcon(engaged: engagedOverride)
+        case .copy:
+            SignatureCopyIcon(engaged: engagedOverride, copied: false)
+        case .screenshot:
+            SignatureScreenshotIcon(live: live, engaged: isEngaged)
+        default:
             TimelineView(.animation(minimumInterval: 1 / 30, paused: !live || reduced)) { context in
                 let time = live && !reduced ? max(0, context.date.timeIntervalSince(start)) : 0
-                Self.frame(name, time: time, live: live, engaged: engagedOverride ?? engaged, reduced: reduced)
+                Self.frame(name, time: time, live: live, engaged: isEngaged, reduced: reduced)
             }
             .frame(width: 16, height: 16)
-            .offset(y: name == .send && (engagedOverride ?? engaged) && !reduced ? -1.6 : 0)
-            .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: engagedOverride ?? engaged)
+            .animation(reduced || live ? nil : SignatureMotion.spring(0.42), value: isEngaged)
             .onChange(of: live) { _, playing in if playing { start = Date() } }
             .accessibilityHidden(true)
         }
     }
     @ViewBuilder
     static func frame(_ name: Name, time: Double, live: Bool, engaged: Bool, reduced: Bool) -> some View {
-        if name == .search {
+        switch name {
+        case .search:
             SignatureSearchIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
-        } else {
+        case .thinking:
+            SignatureThinkingIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        case .pointer:
+            SignaturePointerIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        case .terminal:
+            SignatureTerminalIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        case .file:
+            SignatureFileIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        case .tool:
+            SignatureToolIcon.frame(time: time, live: live, engaged: engaged, reduced: reduced)
+        default:
             ZStack {
                 ForEach(Array(artwork(name).enumerated()), id: \.offset) { index, part in
                     let pose = pose(name, part: part, index: index, time: time, live: live, engaged: engaged, reduced: reduced)
