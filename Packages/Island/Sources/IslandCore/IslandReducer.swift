@@ -138,16 +138,20 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
             state.dwellToken = nil; state.exitToken = nil
             if state.presentation == .details {
                 state.hovered = false
+                state.pinnedByShortcut = false
                 state.presentation = state.defaultPresentation
             } else {
+                state.pinnedByShortcut = true
                 state.presentation = .details
             }
         case .expandDetails:
             state.dwellToken = nil; state.exitToken = nil
+            state.pinnedByShortcut = true
             state.presentation = .details
         case .collapseDetails:
             state.dwellToken = nil; state.exitToken = nil
             state.hovered = false
+            state.pinnedByShortcut = false
             if state.presentation == .details { state.presentation = state.defaultPresentation }
         case .pointerEntered:
             guard state.presentation != .hidden, !state.hovered else { break }
@@ -157,7 +161,9 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         case .pointerExited:
             guard state.hovered else { break }
             state.hovered = false; state.dwellToken = nil
-            scheduleExit()
+            if !(state.pinnedByShortcut && state.presentation == .details) {
+                scheduleExit()
+            }
         case .hoverDwellDeadlineReached(let id):
             guard state.hovered, state.presentation != .hidden, state.dwellToken == id else { break }
             state.dwellToken = nil; state.presentation = .details
@@ -168,6 +174,7 @@ public func reduce(state initial: IslandViewState, input: IslandInput, timing: I
         case .hoverGraceDeadlineReached(let id):
             guard !state.hovered, state.exitToken == id else { break }
             state.exitToken = nil
+            if state.pinnedByShortcut && state.presentation == .details { break }
             if state.setupMode != .none {
                 state.presentation = state.defaultPresentation
                 break

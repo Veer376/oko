@@ -296,6 +296,7 @@ public struct IslandViewState: Equatable, Sendable {
     // Bounded replay protection lives with notification ownership, not in views.
     var seenNotificationIDs: [String] = []
     public var hovered = false
+    public var pinnedByShortcut = false
     public var generation: UInt64 = 0
     public var attentionToken: UInt64?
     public var dwellToken: UInt64?

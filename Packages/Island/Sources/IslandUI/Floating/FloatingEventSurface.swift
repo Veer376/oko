@@ -2,88 +2,338 @@ import AppKit
 import SwiftUI
 import IslandCore
 
+/// Non-notch floating surface powered by the same `LiquidDropPhysics` engine as
+/// the notched answer drop:
+/// - Agent pill drops from the top edge with metaball pinch-off
+/// - Quick-answer pill detaches strictly from the bottom of the agent pill
+/// - Closing chains sequentially: quick-answer pill swallows into agent pill first,
+///   then the agent pill swallows up into the top edge
+/// - Expanded conversation card drops from the top edge as a liquid droplet and blooms smoothly on Control+Space
 @MainActor
 final class FloatingEventSurface {
     private let panel: RequestFloatingPanel
     private let host: NSHostingView<FloatingEventView>
+    private let bridge = FloatingSurfaceBridge()
     private var retired = false
+    private var currentScreen: NSScreen?
+
     init(controller: IslandController) {
         panel = RequestFloatingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        host = NSHostingView(rootView: FloatingEventView(controller: controller))
-        panel.contentView = host; panel.backgroundColor = .clear; panel.isOpaque = false
+        host = NSHostingView(rootView: FloatingEventView(controller: controller, bridge: bridge))
+        panel.contentView = host
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
         panel.acceptsMouseMovedEvents = true
-        panel.hasShadow = true; panel.level = .floating; panel.isReleasedWhenClosed = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; panel.hidesOnDeactivate = false
+        panel.hasShadow = true
+        panel.level = .floating
+        panel.isReleasedWhenClosed = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.hidesOnDeactivate = false
+
+        bridge.onVisibilityChanged = { [weak self] visible in
+            guard let self, !self.retired else { return }
+            if !visible { self.panel.orderOut(nil) }
+        }
     }
+
     func display(_ presentation: IslandPresentation, on screen: NSScreen) {
         guard !retired else { return }
-        guard presentation != .hidden else { hide(); return }
-        host.layoutSubtreeIfNeeded()
-        let size = host.fittingSize
-        let width = min(screen.visibleFrame.width - 24, max(96, size.width))
-        let height = min(screen.visibleFrame.height - 24, max(36, size.height))
-        let frame = CGRect(x: screen.visibleFrame.midX - width / 2, y: screen.visibleFrame.maxY - height - 12, width: width, height: height)
+        currentScreen = screen
+        if presentation == .hidden {
+            if !bridge.hasActiveVisual { panel.orderOut(nil) }
+            return
+        }
+        let maxWidth = min(screen.visibleFrame.width - 24, max(IslandLayout.width + 48, 496))
+        let maxHeight = min(screen.visibleFrame.height - 24, max(560, screen.visibleFrame.height * IslandLayout.backingHeightFraction))
+        let frame = CGRect(
+            x: screen.visibleFrame.midX - maxWidth / 2,
+            y: screen.visibleFrame.maxY - maxHeight,
+            width: maxWidth,
+            height: maxHeight
+        )
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         panel.orderFrontRegardless()
     }
+
     func setRequestKeyboardFocus(_ allowed: Bool) {
         guard !retired else { return }
         panel.allowsRequestKeyboardFocus = allowed
         if allowed { panel.makeKey() } else if panel.isKeyWindow { panel.resignKey() }
     }
-    func hide() { panel.orderOut(nil) }
+
+    func hide() {
+        if !bridge.hasActiveVisual { panel.orderOut(nil) }
+    }
+
     func dismiss() {
         retired = true
-        panel.orderOut(nil); panel.contentView = nil; panel.close()
+        bridge.onVisibilityChanged = nil
+        panel.orderOut(nil)
+        panel.contentView = nil
+        panel.close()
     }
-    var visibleFrame: CGRect? { panel.isVisible ? panel.frame : nil }
+
+    var visibleFrame: CGRect? {
+        guard panel.isVisible else { return nil }
+        guard let rect = bridge.activeContentRect, rect.width > 1, rect.height > 1 else {
+            return panel.frame
+        }
+        let panelFrame = panel.frame
+        return CGRect(
+            x: panelFrame.minX + rect.minX,
+            y: panelFrame.maxY - rect.maxY,
+            width: rect.width,
+            height: rect.height
+        )
+    }
 }
+
+@MainActor
+private final class FloatingSurfaceBridge: ObservableObject {
+    var hasActiveVisual = false
+    var activeContentRect: CGRect?
+    var onVisibilityChanged: ((Bool) -> Void)?
+}
+
 private final class RequestFloatingPanel: NSPanel {
     var allowsRequestKeyboardFocus = false
     override var canBecomeKey: Bool { allowsRequestKeyboardFocus }
     override var canBecomeMain: Bool { false }
 }
+
 struct FloatingEventView: View {
     @ObservedObject var controller: IslandController
+    @ObservedObject private var bridge: FloatingSurfaceBridge
+    @StateObject private var pillPhysics = LiquidDropPhysics()
+    @StateObject private var panelPhysics = LiquidDropPhysics()
+    @State private var measuredCardSize = CGSize(width: IslandLayout.width, height: 220)
+    @State private var answerPillVisible = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    fileprivate init(controller: IslandController, bridge: FloatingSurfaceBridge) {
+        self.controller = controller
+        self.bridge = bridge
+    }
+
+    private var isDetails: Bool { controller.state.presentation == .details }
+    private var hasCompactPill: Bool {
+        guard controller.state.presentation == .compact || controller.state.presentation == .attention else { return false }
+        return controller.state.headerCue != nil || controller.state.liveActivity != nil || IslandAnswerDrop.line(in: controller.state) != nil
+    }
+    /// Keep the floating agent pill anchored until the quick-answer pill finishes swallowing into it,
+    /// so closing always chains cleanly: quick answer -> agent pill -> top edge.
+    private var shouldKeepAgentPillOpen: Bool {
+        !isDetails && (hasCompactPill || answerPillVisible)
+    }
+
+    private var compactPillSize: CGSize {
+        if controller.state.headerCue != nil { return CGSize(width: 356, height: 48) }
+        if let activity = controller.state.liveActivity {
+            let setup = activity.kind == .voiceSetup
+            return CGSize(width: setup ? 116 : 96, height: setup ? 36 + IslandLiveActivityProgress.compactExtension : 36)
+        }
+        return CGSize(width: 96, height: 36)
+    }
+
+    private var pillProfile: LiquidDropProfile {
+        LiquidDropProfile(
+            anchorY: 0,
+            airGap: 10,
+            cornerRadius: 18,
+            useMetaballBridge: true,
+            anchorWidth: 96,
+            anchorHeight: 28,
+            anchorCornerRadius: 12,
+            tuckedOffset: -24,
+            contentBlurAmount: 5,
+            clipAnchorAboveTop: true
+        )
+    }
+
+    private var panelProfile: LiquidDropProfile {
+        LiquidDropProfile(
+            anchorY: 0,
+            airGap: 10,
+            cornerRadius: 18,
+            useMetaballBridge: true,
+            anchorWidth: 120,
+            anchorHeight: 28,
+            anchorCornerRadius: 12,
+            tuckedOffset: -30,
+            contentBlurAmount: 5,
+            dropletSize: CGSize(width: 96, height: 28),
+            clipAnchorAboveTop: true
+        )
+    }
+
     var body: some View {
-        let line = IslandAnswerDrop.line(in: controller.state)
-        VStack(spacing: 0) {
-            if controller.state.presentation == .details { IslandDetailCard(controller: controller) }
-            else if let cue = controller.state.headerCue {
-                Button { controller.openCompactSurface() } label: {
-                    HStack(spacing: 16) {
-                        IslandBrandMark(controller.state.snapshot, cue: cue).accessibilityHidden(true)
-                        IslandCueTrailing(cue: cue)
+        GeometryReader { geo in
+            let canvasSize = geo.size
+            let animating = pillPhysics.isAnimating || panelPhysics.isAnimating
+
+            TimelineView(.animation(paused: !animating)) { timeline in
+                ZStack(alignment: .top) {
+                    // 1. Floating agent pill (drops from top edge via shared LiquidDropPhysics)
+                    if pillPhysics.isVisible {
+                        floatingAgentPill(canvasSize: canvasSize)
                     }
-                    .padding(.horizontal, 16).frame(width: 356, height: 48)
+
+                    // 2. Detached quick-answer pill (drops strictly from the bottom of the agent pill, never the top edge)
+                    if !isDetails {
+                        let pillHeight = pillPhysics.isVisible ? max(16, pillPhysics.height.x) : compactPillSize.height
+                        let pillWidth = pillPhysics.isVisible ? max(20, pillPhysics.width.x) : compactPillSize.width
+                        let pillBottom = pillPhysics.isVisible ? (pillPhysics.y.x + pillHeight) : (10 + pillHeight)
+                        IslandAnswerDropView(
+                            controller: controller,
+                            notchSize: CGSize(width: pillWidth, height: pillBottom),
+                            anchorWidth: pillWidth,
+                            anchorHeight: pillHeight,
+                            anchorCornerRadius: 18,
+                            onVisibilityChanged: { visible in
+                                if answerPillVisible != visible {
+                                    answerPillVisible = visible
+                                }
+                            }
+                        )
+                    }
+
+                    // 3. Expanded conversation card on Control+Space (drops from top edge via shared LiquidDropPhysics)
+                    if panelPhysics.isVisible || isDetails {
+                        floatingDetailPanel(canvasSize: canvasSize)
+                    }
+                }
+                .frame(width: canvasSize.width, height: canvasSize.height, alignment: .top)
+                .onChange(of: timeline.date) { _, date in
+                    if pillPhysics.isAnimating { pillPhysics.tick(at: date) }
+                    if panelPhysics.isAnimating { panelPhysics.tick(at: date) }
+                    updateBridge(canvasWidth: canvasSize.width)
+                }
+            }
+            .onAppear {
+                pillPhysics.onClosed = { updateBridge(canvasWidth: canvasSize.width) }
+                panelPhysics.onClosed = { updateBridge(canvasWidth: canvasSize.width) }
+                syncAll(canvasWidth: canvasSize.width)
+            }
+            .onChange(of: controller.state.presentation) { _, _ in syncAll(canvasWidth: canvasSize.width) }
+            .onChange(of: controller.state.headerCue?.id) { _, _ in syncAll(canvasWidth: canvasSize.width) }
+            .onChange(of: controller.state.liveActivity?.id) { _, _ in syncAll(canvasWidth: canvasSize.width) }
+            .onChange(of: controller.state.compactAnswerLine) { _, _ in syncAll(canvasWidth: canvasSize.width) }
+            .onChange(of: answerPillVisible) { _, _ in syncAll(canvasWidth: canvasSize.width) }
+            .onChange(of: measuredCardSize) { _, _ in syncAll(canvasWidth: canvasSize.width) }
+        }
+    }
+
+    private func floatingAgentPill(canvasSize: CGSize) -> some View {
+        let pW = max(20, pillPhysics.width.x)
+        let pH = max(16, pillPhysics.height.x)
+        let opacity = max(0, min(1, Double(pillPhysics.contentOpacity.x)))
+        let blur = max(0, pillPhysics.contentBlur.x)
+
+        return ZStack(alignment: .top) {
+            LiquidDropSilhouette(physics: pillPhysics, canvasSize: canvasSize)
+                .allowsHitTesting(false)
+
+            compactPillContent
+                .frame(width: pW, height: pH)
+                .foregroundStyle(.white)
+                .buttonStyle(.plain)
+                .overlay { IslandSetupShellOverlay(controller: controller) }
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .opacity(opacity)
+                .blur(radius: blur)
+                .offset(y: pillPhysics.y.x)
+                .onHover { controller.dispatch(.interaction($0 ? .pointerEntered : .pointerExited)) }
+        }
+    }
+
+    @ViewBuilder
+    private var compactPillContent: some View {
+        if let cue = controller.state.headerCue {
+            Button { controller.openCompactSurface() } label: {
+                HStack(spacing: 16) {
+                    IslandBrandMark(controller.state.snapshot, cue: cue).accessibilityHidden(true)
+                    IslandCueTrailing(cue: cue)
+                }
+                .padding(.horizontal, 16).frame(width: 356, height: 48)
+                .contentShape(Rectangle())
+            }.accessibilityLabel(cue.title).accessibilityValue(cue.detail).accessibilityHint("Open conversation")
+        } else if let activity = controller.state.liveActivity {
+            let setup = activity.kind == .voiceSetup
+            Button { controller.openCompactSurface() } label: {
+                HStack(spacing: 16) {
+                    IslandBrandMark(controller.state.snapshot, activity: activity)
+                    if setup { Spacer(minLength: 0) }
+                    IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
+                                           gradientEnabled: controller.gradientAudioBars)
+                }.padding(.horizontal, setup ? 18 : 0).frame(width: setup ? 116 : 96, height: 36)
+                    .padding(.bottom, setup ? IslandLiveActivityProgress.compactExtension : 0)
                     .contentShape(Rectangle())
-                }.accessibilityLabel(cue.title).accessibilityValue(cue.detail).accessibilityHint("Open conversation")
-            } else if let activity = controller.state.liveActivity {
-                let setup = activity.kind == .voiceSetup
-                Button { controller.openCompactSurface() } label: {
-                    HStack(spacing: 16) {
-                        IslandBrandMark(controller.state.snapshot, activity: activity)
-                        if setup { Spacer(minLength: 0) }
-                        IslandLiveActivityView(activity: activity, snapshot: controller.state.snapshot,
-                                               gradientEnabled: controller.gradientAudioBars)
-                    }.padding(.horizontal, setup ? 18 : 0).frame(width: setup ? 116 : 96, height: 36)
-                        .padding(.bottom, setup ? IslandLiveActivityProgress.compactExtension : 0)
-                        .contentShape(Rectangle())
-                }.help(activity.title).accessibilityLabel(activity.title)
-            } else if line != nil {
-                Button { controller.openCompactSurface() } label: {
-                    IslandBrandMark(controller.state.snapshot).frame(width: 96, height: 36).contentShape(Rectangle())
-                }.accessibilityLabel("Open conversation")
-            }
-            // A display without a notch carries the same line under its floating mark.
-            if let line {
-                IslandAnswerLineText(line: line).frame(maxWidth: IslandLayout.width - 28)
-                    .padding(.bottom, IslandAnswerDrop.bottomInset)
-            }
-        }.foregroundStyle(.white).buttonStyle(.plain)
-            .background(.black, in: RoundedRectangle(cornerRadius: 18))
-            .overlay { IslandSetupShellOverlay(controller: controller) }
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .onHover { controller.dispatch(.interaction($0 ? .pointerEntered : .pointerExited)) }
+            }.help(activity.title).accessibilityLabel(activity.title)
+        } else {
+            Button { controller.openCompactSurface() } label: {
+                IslandBrandMark(controller.state.snapshot).frame(width: 96, height: 36).contentShape(Rectangle())
+            }.accessibilityLabel("Open conversation")
+        }
+    }
+
+    private func floatingDetailPanel(canvasSize: CGSize) -> some View {
+        let pW = max(24, panelPhysics.width.x)
+        let pH = max(18, panelPhysics.height.x)
+        let opacity = max(0, min(1, Double(panelPhysics.contentOpacity.x)))
+        let blur = max(0, panelPhysics.contentBlur.x)
+
+        return ZStack(alignment: .top) {
+            LiquidDropSilhouette(physics: panelPhysics, canvasSize: canvasSize)
+                .allowsHitTesting(false)
+
+            IslandDetailCard(controller: controller)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { updateMeasuredCard(proxy.size) }
+                            .onChange(of: proxy.size) { _, next in updateMeasuredCard(next) }
+                    }
+                }
+                .frame(width: pW, height: pH, alignment: .top)
+                .clipped()
+                .foregroundStyle(.white)
+                .buttonStyle(.plain)
+                .overlay { IslandSetupShellOverlay(controller: controller) }
+                .clipShape(RoundedRectangle(cornerRadius: min(18, pH / 2)))
+                .opacity(opacity)
+                .blur(radius: blur)
+                .offset(y: panelPhysics.y.x)
+                .onHover { controller.dispatch(.interaction($0 ? .pointerEntered : .pointerExited)) }
+        }
+    }
+
+    private func updateMeasuredCard(_ size: CGSize) {
+        let next = CGSize(width: max(IslandLayout.width, ceil(size.width)), height: max(120, ceil(size.height)))
+        if abs(measuredCardSize.width - next.width) > 1 || abs(measuredCardSize.height - next.height) > 1 {
+            measuredCardSize = next
+        }
+    }
+
+    private func syncAll(canvasWidth: CGFloat) {
+        pillPhysics.sync(isOpen: shouldKeepAgentPillOpen, targetSize: compactPillSize, profile: pillProfile, reduceMotion: reduceMotion)
+        panelPhysics.sync(isOpen: isDetails, targetSize: measuredCardSize, profile: panelProfile, reduceMotion: reduceMotion)
+        updateBridge(canvasWidth: canvasWidth)
+    }
+
+    private func updateBridge(canvasWidth: CGFloat) {
+        let active = pillPhysics.isVisible || panelPhysics.isVisible || answerPillVisible || IslandAnswerDrop.line(in: controller.state) != nil
+        bridge.hasActiveVisual = active
+        if panelPhysics.isVisible {
+            let w = max(24, panelPhysics.width.x)
+            let h = max(18, panelPhysics.height.x)
+            bridge.activeContentRect = CGRect(x: (canvasWidth - w) / 2, y: panelPhysics.y.x, width: w, height: h)
+        } else if pillPhysics.isVisible {
+            let w = max(20, pillPhysics.width.x)
+            let h = max(16, pillPhysics.height.x) + (IslandAnswerDrop.line(in: controller.state) != nil ? IslandAnswerDrop.airGap + IslandAnswerDrop.pillHeight : 0)
+            bridge.activeContentRect = CGRect(x: (canvasWidth - w) / 2, y: pillPhysics.y.x, width: w, height: h)
+        } else {
+            bridge.activeContentRect = nil
+        }
+        bridge.onVisibilityChanged?(active)
     }
 }
