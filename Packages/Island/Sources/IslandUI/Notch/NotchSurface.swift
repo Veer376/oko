@@ -166,7 +166,8 @@ struct CompactTrailingWing: View {
         .animation(motion.activity != nil ? nil : CompactWingMotion.text(isAttention: motion.expanded, reduceMotion: reduceMotion), value: motion.expanded)
         .font(.system(size: 12, weight: .medium)).foregroundStyle(.white)
         .frame(width: motion.shoulderWidth, alignment: .trailing)
-        .clipped().contentShape(Rectangle())
+        // Live icon motion can cross the 20 pt row; the notch shell clips the reveal.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(motion.title).accessibilityValue(motion.detail)
         .accessibilityHidden(!motion.expanded || (motion.cue == nil && motion.activity == nil))

@@ -38,8 +38,9 @@ struct IslandLiveActivityView: View {
                         removal: .offset(x: -14).combined(with: .opacity).animation(SignatureMotion.arrive(0.15))))
             }
         }
-        .frame(width: 20, height: 20)
+        .frame(width: 24, height: 24)
         .clipped()
+        .frame(width: 20, height: 20)
         .foregroundStyle(activity.requiresAttention ? IslandNotchStyle.attention : IslandNotchStyle.text)
         .environment(\.colorScheme, .dark)
         .task(id: desired) {

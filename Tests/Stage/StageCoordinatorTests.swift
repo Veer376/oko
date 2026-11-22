@@ -174,7 +174,7 @@ final class StageCoordinatorTests: XCTestCase {
 
         let rawCalls = [
             "say(\"Check these controls.\")",
-            "cursor(x: 240, y: 310, label: \"Run\")",
+            "point_cursor(x: 240, y: 310, label: \"Run\")",
             "point(x: 640, y: 180, label: \"Pin\")",
             "highlight(x: 120, y: 220, w: 300, h: 48, label: \"Row\")",
             "line(from: [100, 424], to: [360, 424], style: \"dotted\", label: \"Total\")",

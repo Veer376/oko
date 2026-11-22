@@ -207,7 +207,7 @@ final class StagePacerTests: XCTestCase {
 
     func testParsesCursorPointHighlightAndLineActions() throws {
         let actions = try parseActions("""
-            cursor(x: 240, y: 310, label: "Run")
+            point_cursor(x: 240, y: 310, label: "Run")
             point(x: 640, y: 180, label: "Pin A")
             highlight(x: 120, y: 220, w: 300, h: 48, label: "Active Row")
             line(from: [100, 428], to: [360, 428], style: "solid", label: "Key Value")
@@ -235,7 +235,7 @@ final class StagePacerTests: XCTestCase {
 
         pacer.beginTurn(speechActive: true)
         for action in try parseActions("""
-            cursor(x: 240, y: 310, label: "Run")
+            point_cursor(x: 240, y: 310, label: "Run")
             highlight(x: 120, y: 220, w: 300, h: 48, label: "Row")
             line(from: [100, 424], to: [360, 424], style: "dotted")
             """) {
@@ -244,5 +244,19 @@ final class StagePacerTests: XCTestCase {
 
         clock.advance(by: 1.5)
         XCTAssertEqual(emitted.count, 3, "Standalone marks without say() must emit even when voice speech is active")
+    }
+
+    func testParsesStandaloneTextMarksWithPillAndPlainStyles() throws {
+        let actions = try parseActions("""
+            text(x: 410, y: 382, text: "Good morning")
+            text(x: 500, y: 200, text: "12 ÷ 60 = 20%", style: "plain")
+            text(320, 440, "Positional", "pill")
+            text(x: 100, y: 100, text: "   ")
+            """)
+        let marks = actions.compactMap(StageMark.init(action:))
+        XCTAssertEqual(marks.count, 3)
+        XCTAssertEqual(marks[0], .text(x: 410, y: 382, text: "Good morning", style: .pill))
+        XCTAssertEqual(marks[1], .text(x: 500, y: 200, text: "12 ÷ 60 = 20%", style: .plain))
+        XCTAssertEqual(marks[2], .text(x: 320, y: 440, text: "Positional", style: .pill))
     }
 }

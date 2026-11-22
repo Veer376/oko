@@ -71,12 +71,14 @@ struct SignatureSearchIcon: View {
         let state: Sample
         @Environment(\.colorScheme) private var scheme
 
-        // Leave a one-point drawing margin inside the 20 pt shoulder slot.
-        // A turned handle can extend a fraction of a point beyond the 16 pt artwork box.
+        // Leave a 4 pt drawing bleed around the 16 pt artwork box so the
+        // rotated handle (up to +56 deg) never clips against the Canvas edge.
+        private static let bleed: CGFloat = 4
+
         var body: some View {
             Canvas { context, _ in
                 var glyph = context
-                glyph.translateBy(x: 1 + state.pose.x + centre.x, y: 1 + state.pose.y + centre.y)
+                glyph.translateBy(x: Self.bleed + state.pose.x + centre.x, y: Self.bleed + state.pose.y + centre.y)
                 glyph.rotate(by: .degrees(state.pose.angle))
                 glyph.translateBy(x: -centre.x, y: -centre.y)
                 for part in lens {
@@ -99,7 +101,7 @@ struct SignatureSearchIcon: View {
                 }
                 glyph.fill(band, with: .linearGradient(scheme == .light ? Self.lightPanel : Self.darkPanel,
                     startPoint: .init(x: rect.minX, y: 0), endPoint: .init(x: rect.maxX, y: 0)))
-            }.frame(width: 18, height: 18).frame(width: 16, height: 16)
+            }.frame(width: 16 + Self.bleed * 2, height: 16 + Self.bleed * 2).frame(width: 16, height: 16)
         }
 
         private static let darkPanel = gradient(SignatureSearchMotion.profile)

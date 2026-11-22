@@ -218,18 +218,18 @@ const GESTURES = {
     },
   },
 
-  // Moves to a place and presses it. Every few presses it goes under, into the
-  // window it is driving, and comes back up.
+  // Moves to a place and presses it. Every few presses it leans down to check
+  // left and right across the window it is driving, then snaps back to aim.
   point: {
     enter(e, w) { w.phase = 'aim'; w.until = e.t; w.count = 0; },
     tick(e, s, w) {
-      if (w.phase === 'under') {
-        const u = (e.t - w.from) / 1000, dive = e.G.dive;
-        if (u > 0.1) once(w, 'sink', () => { dive.target = 1.4; });
-        if (u > 0.9) once(w, 'peek', () => { dive.target = 0.62; e.look(-0.6, 0, false); });
-        if (u > 1.3) once(w, 'right', () => e.look(0.6, 0, false));
-        if (u > 1.7) once(w, 'rise', () => { dive.target = 0; e.look(0, 0, false); });
-        if (u > 2.2) { w.phase = 'aim'; w.until = e.t; w.done = {}; }
+      if (w.phase === 'check') {
+        const u = (e.t - w.from) / 1000;
+        e.add.py += 0.14 * span(u, 0, 1.5, 0.18);
+        if (u > 0.08) once(w, 'left', () => e.look(-0.7, 0.45, false));
+        if (u > 0.65) once(w, 'right', () => e.look(0.7, 0.45, false));
+        if (u > 1.2) once(w, 'center', () => { e.look(0, 0, false); e.pop(0.5); });
+        if (u > 1.65) { w.phase = 'aim'; w.until = e.t; w.done = {}; }
         return;
       }
       if (w.phase === 'press') {
@@ -244,7 +244,7 @@ const GESTURES = {
         w.aimed = true; w.until = e.t + e.range(380, 520);
       } else if (e.t >= w.until) {
         w.aimed = false; w.count += 1; w.from = e.t;
-        if (w.count % 3 === 0) { w.phase = 'under'; e.hop(0.7); } else w.phase = 'press';
+        if (w.count % 3 === 0) { w.phase = 'check'; e.hop(0.7); } else w.phase = 'press';
       }
     },
   },

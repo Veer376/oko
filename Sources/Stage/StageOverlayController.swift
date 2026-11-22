@@ -139,6 +139,55 @@ private struct StageOverlayView: View {
                             .opacity(effectiveOpacity)
                     }
 
+                    if case .text(let nx, let ny, let content, let style) = item.mark {
+                        let px = (nx / 1000.0) * model.displaySize.width
+                        let py = (ny / 1000.0) * model.displaySize.height
+                        let lift = model.reducedMotion ? 0 : (1 - drawProgress) * 5
+                        let textScale = model.reducedMotion ? 1.0 : 0.95 + 0.05 * drawProgress
+                        let textAlpha = (model.reducedMotion ? rawProgress : min(1, rawProgress * 2.5)) * effectiveOpacity
+                        StageTextLayout(center: CGPoint(x: px, y: py)) {
+                            switch style {
+                            case .pill:
+                                Text(content)
+                                    .font(SignatureTypography.font(size: 13, weight: .medium))
+                                    .foregroundStyle(Color(red: 0.96, green: 0.95, blue: 0.93))
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(4)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .frame(minHeight: 28)
+                                    .background {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(.black.opacity(0.78))
+                                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    }
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(.white.opacity(0.24), lineWidth: 1)
+                                    }
+                                    .environment(\.colorScheme, .dark)
+                                    .shadow(color: .black.opacity(0.32), radius: 3, y: 1.5)
+                                    .scaleEffect(textScale)
+                                    .offset(y: lift)
+                            case .plain:
+                                Text(content)
+                                    .font(SignatureTypography.font(size: 14, weight: .medium))
+                                    .foregroundStyle(Color(red: 0.96, green: 0.95, blue: 0.93))
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(4)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 2)
+                                    .shadow(color: .black.opacity(0.85), radius: 2, y: 1)
+                                    .shadow(color: .black.opacity(0.55), radius: 5, y: 0)
+                                    .scaleEffect(textScale)
+                                    .offset(y: lift)
+                            }
+                        }
+                        .opacity(textAlpha)
+                    }
+
                     if let label = markLabel(item.mark), let anchor = labelAnchor(for: item, drawProgress: drawProgress, in: model.displaySize) {
                         let lift = model.reducedMotion ? 0 : (1 - labelProgress) * 5
                         let pillScale = model.reducedMotion ? 1.0 : 0.95 + 0.05 * labelProgress
@@ -230,7 +279,7 @@ private struct StageOverlayView: View {
                 drawLine(&layer, from: p0, to: p1, style: style, seed: item.id,
                          progress: progress, isActive: isActive, ink: ink, counter: counter)
 
-            case .cursor, .waitFor, .clear:
+            case .cursor, .text, .waitFor, .clear:
                 break
             }
         }
@@ -617,7 +666,7 @@ private struct StageOverlayView: View {
              .arrow(_, _, _, _, let label), .highlight(_, _, _, _, let label),
              .line(_, _, _, _, _, let label):
             return label
-        case .waitFor, .clear:
+        case .text, .waitFor, .clear:
             return nil
         }
     }
@@ -655,7 +704,7 @@ private struct StageOverlayView: View {
             let y = (ny / 1000.0) * size.height
             let h = (nh / 1000.0) * size.height
             return (CGPoint(x: cx, y: y - 10), y + h + 10, true)
-        case .waitFor, .clear:
+        case .text, .waitFor, .clear:
             return nil
         }
     }
@@ -691,6 +740,29 @@ private struct MarkLabelLayout: Layout {
         x = max(margin, min(bounds.width - size.width - margin, x))
         y = max(topSafe, min(bounds.height - size.height - margin, y))
         pill.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y),
+                   anchor: .topLeading, proposal: ProposedViewSize(size))
+    }
+}
+
+/// Centers standalone `text()` marks on `(x, y)` with width capping and display-edge clamping.
+private struct StageTextLayout: Layout {
+    let center: CGPoint
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let view = subviews.first else { return }
+        let margin: CGFloat = 12
+        let topSafe: CGFloat = 44 // keep clear of macOS menu bar / notch
+        let maxWidth = max(80, min(320, bounds.width - margin * 2))
+        let size = view.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+        var x = center.x - size.width / 2
+        var y = center.y - size.height / 2
+        x = max(margin, min(bounds.width - size.width - margin, x))
+        y = max(topSafe, min(bounds.height - size.height - margin, y))
+        view.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y),
                    anchor: .topLeading, proposal: ProposedViewSize(size))
     }
 }

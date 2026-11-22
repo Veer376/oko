@@ -502,13 +502,13 @@ public final class SignatureEyesEngine {
             if c > 2.4 { w.from = t; w.done = [] }
 
         case .point:
-            if w.phase == "under" {
+            if w.phase == "check" {
                 let u = (t - w.from) / 1000
-                if u > 0.1 { w.once("sink") { dive.target = 1.4 } }
-                if u > 0.9 { w.once("peek") { dive.target = 0.62; look(-0.6, 0, false) } }
-                if u > 1.3 { w.once("right") { look(0.6, 0, false) } }
-                if u > 1.7 { w.once("rise") { dive.target = 0; look(0, 0, false) } }
-                if u > 2.2 { w.phase = "aim"; w.until = t; w.done = [] }
+                add.py += 0.14 * span(u, 0, 1.5, 0.18)
+                if u > 0.08 { w.once("left") { look(-0.7, 0.45, false) } }
+                if u > 0.65 { w.once("right") { look(0.7, 0.45, false) } }
+                if u > 1.2 { w.once("center") { look(0, 0, false); pop(0.5) } }
+                if u > 1.65 { w.phase = "aim"; w.until = t; w.done = [] }
                 return
             }
             if w.phase == "press" {
@@ -523,7 +523,7 @@ public final class SignatureEyesEngine {
                 w.aimed = true; w.until = t + range(380, 520)
             } else if t >= w.until {
                 w.aimed = false; w.count += 1; w.from = t
-                if w.count % 3 == 0 { w.phase = "under"; hop(0.7) } else { w.phase = "press" }
+                if w.count % 3 == 0 { w.phase = "check"; hop(0.7) } else { w.phase = "press" }
             }
 
         case .write:

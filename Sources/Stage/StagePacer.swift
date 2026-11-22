@@ -12,6 +12,12 @@ enum StageLineStyle: String, Equatable, Sendable {
     case dotted
 }
 
+/// Visual style for standalone `text(x, y, text, style?)` stage marks.
+enum StageTextStyle: String, Equatable, Sendable {
+    case pill
+    case plain
+}
+
 /// A normalized 2D screen mark parsed from an ```oko block.
 /// Coordinates are normalized to `0...1000` relative to the attached display snapshot.
 enum StageMark: Equatable, Sendable {
@@ -22,6 +28,7 @@ enum StageMark: Equatable, Sendable {
     case arrow(fromX: Double, fromY: Double, toX: Double, toY: Double, label: String?)
     case highlight(x: Double, y: Double, w: Double, h: Double, label: String?)
     case line(fromX: Double, fromY: Double, toX: Double, toY: Double, style: StageLineStyle, label: String?)
+    case text(x: Double, y: Double, text: String, style: StageTextStyle)
     case waitFor(StageWaitSpec)
     case clear
 
@@ -29,7 +36,7 @@ enum StageMark: Equatable, Sendable {
         switch action.name {
         case "clear":
             self = .clear
-        case "cursor", "point_cursor":
+        case "point_cursor":
             guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
                   let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
             let label = Self.cleanLabel(action.argument(named: "label", positionalIndex: 2)?.stringValue)
@@ -86,6 +93,16 @@ enum StageMark: Equatable, Sendable {
                 style: style,
                 label: label
             )
+        case "text":
+            guard let x = action.argument(named: "x", positionalIndex: 0)?.doubleValue,
+                  let y = action.argument(named: "y", positionalIndex: 1)?.doubleValue else { return nil }
+            let rawText = action.argument(named: "text", positionalIndex: 2)?.stringValue
+                ?? action.argument(named: "content")?.stringValue
+            guard let content = Self.cleanLabel(rawText) else { return nil }
+            let rawStyle = action.argument(named: "style", positionalIndex: 3)?.stringValue?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let style = rawStyle.flatMap(StageTextStyle.init(rawValue:)) ?? .pill
+            self = .text(x: Self.clampCoord(x), y: Self.clampCoord(y), text: content, style: style)
         case "wait_for":
             guard let rawEvent = action.argument(named: "event", positionalIndex: 0)?.stringValue?
                 .trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
