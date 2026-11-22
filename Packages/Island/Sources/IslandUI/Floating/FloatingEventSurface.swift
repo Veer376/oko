@@ -162,7 +162,7 @@ struct FloatingEventView: View {
         LiquidDropProfile(
             anchorY: 0,
             airGap: 10,
-            cornerRadius: IslandDesignTokens.radius,
+            cornerRadius: IslandLayout.outerCornerRadius,
             useMetaballBridge: true,
             anchorWidth: 120,
             anchorHeight: 28,
@@ -290,7 +290,7 @@ struct FloatingEventView: View {
         let pH = max(18, panelPhysics.height.x)
         let opacity = max(0, min(1, Double(panelPhysics.contentOpacity.x)))
         let blur = max(0, panelPhysics.contentBlur.x)
-        let radius = min(IslandDesignTokens.radius, pH / 2)
+        let radius = min(IslandLayout.outerCornerRadius, pH / 2)
         // Use the solid metaball silhouette during active pinch-off/swallow, and hand off
         // cleanly to Notch's exact translucent `IslandWindowGlass` once detached so composer
         // and hover colors match the physical notch pixel-for-pixel.
@@ -331,6 +331,23 @@ struct FloatingEventView: View {
             .environment(\.colorScheme, .dark)
             .buttonStyle(.plain)
             .overlay { IslandSetupShellOverlay(controller: controller) }
+            .overlay {
+                if useGlass {
+                    RoundedRectangle(cornerRadius: radius)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    IslandNotchStyle.text.opacity(0.14),
+                                    IslandNotchStyle.text.opacity(0.06)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 0.75
+                        )
+                        .allowsHitTesting(false)
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: radius))
             .offset(y: panelPhysics.y.x)
         }

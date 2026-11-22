@@ -116,11 +116,15 @@ public struct IslandPointerHoverGate: Equatable, Sendable {
 public enum IslandLayout {
     public static let width: CGFloat = 520
     public static let readerWidth: CGFloat = width - 24
-    public static let minimumReaderHeight: CGFloat = 144
-    public static let maximumReaderHeight: CGFloat = 360
+    public static let minimumReaderHeight: CGFloat = 188
+    public static let maximumReaderHeight: CGFloat = 468
     public static let composerMinimumHeight: CGFloat = 30
     public static let composerMaximumHeight: CGFloat = 132
-    public static let backingHeightFraction: CGFloat = 0.72
+    public static let outerCornerRadius: CGFloat = IslandDesignTokens.radius
+    public static let composerInset: CGFloat = 10
+    /// Dynamically keeps the composer's inner radius concentric with the outer surface radius.
+    public static var composerCornerRadius: CGFloat { max(8, outerCornerRadius - composerInset) }
+    public static let backingHeightFraction: CGFloat = 0.82
 }
 
 /// Height belongs to the reader, never to the command list or activity phase.

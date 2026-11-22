@@ -317,6 +317,9 @@ final class AppCoordinator: NSObject, ObservableObject {
         guard !isQuitting else { return }
         if account.identityState == .connected { loadModelCatalog(refresh: false) }
         onboarding.refreshPrerequisites()
+        if !onboarding.isReady, account.identityState != .unchecked, account.identityState != .checking, !onboarding.shown {
+            showOnboarding()
+        }
         objectWillChange.send()
     }
     private var setupTask: Task<Void,Never>?
@@ -686,7 +689,11 @@ final class AppCoordinator: NSObject, ObservableObject {
             settingsWindow.show()
         }
         island.start()
-        showOnboarding()
+        // When onboarding was already completed previously, verify saved sign-in silently
+        // instead of flashing the onboarding card during the startup auth check.
+        if onboarding.checkpoint.step != .complete {
+            showOnboarding()
+        }
         account.refresh(includeDetails: false)
         setupObservers.append(NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
             object: nil, queue: .main) { [weak self] _ in

@@ -42,6 +42,13 @@ public struct IslandSignal: View {
     private static let pitch: CGFloat = barWidth + 1.7
     private static let rise: [CGFloat] = [6, 10, 13, 7]
     private static let artWidth = pitch * CGFloat(rise.count - 1) + barWidth
+    public static let listeningGradientColors: [Color] = [
+        Color(.sRGB, red: 255 / 255, green: 228 / 255, blue: 42 / 255),
+        Color(.sRGB, red: 185 / 255, green: 245 / 255, blue: 34 / 255),
+        Color(.sRGB, red: 85 / 255, green: 240 / 255, blue: 148 / 255),
+        Color(.sRGB, red: 33 / 255, green: 217 / 255, blue: 239 / 255)
+    ]
+    public static let listeningGradient = Gradient(colors: listeningGradientColors)
     private static let vivid = palette([0xffe42a, 0xb9f522, 0x55f094, 0x21d9ef])
     private static let deep = palette([0x786000, 0x556a00, 0x087347, 0x006982])
     private static let highlight = Gradient(stops: [

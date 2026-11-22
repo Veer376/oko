@@ -355,6 +355,8 @@ public struct IslandViewState: Equatable, Sendable {
         switch snapshot.phase {
         case .preparingMicrophone:
             return .init(id: "\(snapshot.id):microphone-preparing", title: "Preparing microphone", symbol: "circle.dotted", kind: .preparingMicrophone)
+        case .preparing, .transcribing:
+            return .init(id: "\(snapshot.id):working", title: "Working", symbol: "circle.dotted", kind: .working)
         case .working, .connecting:
             if let work = snapshot.work.last {
                 return .init(id: work.id, title: work.title, symbol: work.symbol, kind: .tool)

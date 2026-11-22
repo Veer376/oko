@@ -115,9 +115,11 @@ final class StreamingVoiceController: VoiceInteractionHandling {
             endWithoutTranscript(.transcriptionNoAudio, frameCount: 0)
             return
         }
-        display.microphoneActive = false
-        display.phase = .finalizing
-        display.warning = nil
+        var next = display
+        next.microphoneActive = false
+        next.phase = .finalizing
+        next.warning = nil
+        display = next
         finishingTask = Task { [weak self] in
             guard let self else { return }
             let recording = await recorder.stop(sessionID: id)
@@ -182,13 +184,19 @@ final class StreamingVoiceController: VoiceInteractionHandling {
 
     private func publishFinal(_ text: String, id: UUID) {
         guard sessionID == id else { return }
-        display.transcript = text
-        display.provisional = false
-        display.warning = nil
-        display.phase = .ready
         trace?.event(.transcriptionCompleted)
         trace?.captureText(text, kind: .transcript)
+        // Notify the coordinator before transitioning voice.phase to .ready so
+        // voiceSubmissionTask is already armed when the island projects the
+        // new snapshot, preventing a single-frame liveActivity -> nil collapse.
         onFinalTranscript(text, id)
+        guard sessionID == id else { return }
+        var next = display
+        next.transcript = text
+        next.provisional = false
+        next.warning = nil
+        next.phase = .ready
+        display = next
         scheduleDismissal(id, seconds: 9)
     }
 

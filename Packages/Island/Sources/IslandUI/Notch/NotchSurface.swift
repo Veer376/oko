@@ -12,7 +12,7 @@ final class NotchSurface {
     init(controller: IslandController) {
         let motion = CompactWingAnimationState()
         wingMotion = motion
-        notch = DynamicNotch(hoverBehavior: .all, style: .notch(topCornerRadius: 15, bottomCornerRadius: 22)) {
+        notch = DynamicNotch(hoverBehavior: .all, style: .notch(topCornerRadius: 15, bottomCornerRadius: IslandLayout.outerCornerRadius)) {
             IslandDetailCard(controller: controller, includesTopBand: false)
         } compactLeading: {
             CompactLeadingWing(controller: controller, motion: motion)
@@ -31,6 +31,7 @@ final class NotchSurface {
         notch.transitionConfiguration.skipIntermediateHides = true
         notch.backingHeightFraction = IslandLayout.backingHeightFraction
         notch.glassDepth = IslandDesignTokens.notchGlassDepth
+        notch.expandedContentInset = 0
         // The library's base transitions are 400 ms; shell and reader have independent tokens.
         notch.transitionConfiguration.animationDurationScale = IslandDesignTokens.shellTransition / 0.4
         notch.compactContentVisible = false

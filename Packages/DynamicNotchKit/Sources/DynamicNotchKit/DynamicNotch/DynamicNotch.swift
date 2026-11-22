@@ -18,6 +18,9 @@ public final class DynamicNotch<Expanded: View, CompactLeading: View, CompactTra
     /// blur under a black tint that eases to this opacity at the bottom edge.
     /// Compact and hidden states, and Reduce Transparency, are always solid.
     public var glassDepth: CGFloat?
+    /// Outer safe-area padding applied around `expandedContent` inside the notch shell.
+    /// Hosts that own their own concentric card insets can set this to `0`.
+    public var expandedContentInset: CGFloat = 7.5
     /// Optional host controls in the existing camera band. The center remains excluded.
     public var expandedHeader: ((CGSize) -> AnyView)?
     /// Host ornament and controls inside the shell's mask, with its side inset.

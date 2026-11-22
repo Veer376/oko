@@ -12,6 +12,7 @@ struct IslandComposer: View {
     let actions: SidePanelActions
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var editorHeight = IslandLayout.composerMinimumHeight
+    @State private var editorFocused = false
     private var voiceBusy: Bool { presentation.hasVoiceInput(in: composer) }
     private var commanding: Bool { !voiceBusy && menu.query(in: composer) != nil }
     private var matches: [SlashCommand] { menu.matches(composer: composer, presentation: presentation) }
@@ -21,6 +22,9 @@ struct IslandComposer: View {
         guard hasDraft || presentation.canStop else { return nil }
         return .resolve(hasDraftInput: hasDraft, canStop: presentation.canStop, stopping: false,
                         working: presentation.agent.phase.isRunning)
+    }
+    private var showFocusBloom: Bool {
+        editorFocused && primary == nil && !voiceBusy && controller.state.presentation == .details
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -59,6 +63,7 @@ struct IslandComposer: View {
                                 Task { await composer.stagePastedImage(data, draftID: draft) }
                             }, onHeight: { editorHeight = $0 }, isEditable: composer.canEdit && !voiceBusy,
                             acceptsFocus: controller.state.presentation == .details,
+                            onFocusChanged: { editorFocused = $0 },
                             selection: menu.selection, onSelectionChanged: { selection in
                                 if menu.selection != selection { menu.selection = selection; menu.index = 0; menu.dismissed = false }
                             },
@@ -66,24 +71,60 @@ struct IslandComposer: View {
                             .frame(height: editorHeight)
                             .accessibilityLabel("Message").accessibilityIdentifier("island.composer.editor")
                     }.padding(.leading, 6)
-                    if let primary {
-                        Button { if primary.stops { actions.onStop() } else { send() } } label: {
-                            SignatureIcon(primary.stops ? .stop : .send).frame(width: 26, height: 26)
+                    ZStack {
+                        if showFocusBloom {
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: IslandSignal.listeningGradient,
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                                .frame(width: 24, height: 24)
+                                .blur(radius: 7.5)
+                                .opacity(0.46)
+                                .overlay {
+                                    Circle()
+                                        .fill(
+                                            LinearGradient(
+                                                gradient: IslandSignal.listeningGradient,
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                        )
+                                        .frame(width: 8, height: 8)
+                                        .blur(radius: 2.2)
+                                        .opacity(0.55)
+                                }
+                                .allowsHitTesting(false)
+                                .transition(reduced ? .opacity : .scale(scale: 0.72).combined(with: .opacity))
                         }
-                        .buttonStyle(SignatureButtonStyle(primary == .forceStop ? .danger : primary.stops ? .secondary : .solid))
-                        .disabled(!primary.stops && (!composer.canSend || voiceBusy))
-                        .help(primary.title).accessibilityLabel(primary.title)
-                        .transition(reduced ? .identity : .scale(scale: 0.7).combined(with: .opacity))
-                        .padding(.leading, 2).padding(.bottom, 1)
+                        if let primary {
+                            Button { if primary.stops { actions.onStop() } else { send() } } label: {
+                                SignatureIcon(primary.stops ? .stop : .send).frame(width: 26, height: 26)
+                            }
+                            .buttonStyle(SignatureButtonStyle(primary == .forceStop ? .danger : primary.stops ? .secondary : .solid))
+                            .disabled(!primary.stops && (!composer.canSend || voiceBusy))
+                            .help(primary.title).accessibilityLabel(primary.title)
+                            .transition(reduced ? .identity : .scale(scale: 0.7).combined(with: .opacity))
+                        }
                     }
+                    .frame(width: 26, height: 26)
+                    .padding(.leading, 2).padding(.bottom, 1)
                 }
                 .padding(.leading, 8).padding(.trailing, 7).padding(.vertical, 6)
             }
             .background(Color(nsColor: IslandDesignTokens.signatureInk).opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 14))
+                        in: RoundedRectangle(cornerRadius: IslandLayout.composerCornerRadius))
+            .clipShape(RoundedRectangle(cornerRadius: IslandLayout.composerCornerRadius))
             .animation(reduced ? nil : SignatureMotion.spring(0.42), value: primary)
+            .animation(reduced ? nil : SignatureMotion.arrive(0.24), value: showFocusBloom)
         }
         .onAppear { synchronizeMenu() }
+        .onChange(of: controller.state.presentation) { _, next in
+            if next != .details { editorFocused = false }
+        }
         .onChange(of: composer.text) { _, _ in menu.index = 0; menu.dismissed = false; synchronizeMenu() }
         .onChange(of: menu.selection) { _, _ in synchronizeMenu() }
         .onChange(of: menu.dismissed) { _, _ in synchronizeMenu() }

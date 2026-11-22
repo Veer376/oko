@@ -127,7 +127,9 @@ struct IslandDetailCard: View {
                 }
                 .padding(.horizontal, 12)
             controller.composerContent(controller)
-                .padding(.horizontal, 6).padding(.top, 6).padding(.bottom, 6)
+                .padding(.horizontal, IslandLayout.composerInset)
+                .padding(.top, IslandLayout.composerInset)
+                .padding(.bottom, IslandLayout.composerInset)
         }
         .foregroundStyle(IslandNotchStyle.text).environment(\.colorScheme, .dark)
         .font(SignatureTypography.font(size: 13))
@@ -211,8 +213,8 @@ struct IslandDetailCard: View {
                 SignatureIssueRow(warning: true) { Text(warning).textSelection(.enabled) }
                     .padding(.horizontal, 4).padding(.top, 12)
             }
-            if let greeting = content.greeting {
-                Text(greeting).font(SignatureTypography.font(size: 19, weight: .medium)).padding(.horizontal, 6).padding(.top, 24).padding(.bottom, 16)
+            if content.greeting != nil || (content.messages.isEmpty && content.promptID == nil && snapshot.isVoiceDraft) {
+                IslandIdleMascotView(controller: controller, greeting: content.greeting ?? snapshot.greeting)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10).padding(.bottom, 24)

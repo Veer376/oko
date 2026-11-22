@@ -107,7 +107,7 @@ final class IslandNativeLifecycleTests: XCTestCase {
         XCTAssertEqual(visibility, [true])
         let outgoing = motion.content
 
-        state.snapshot = .init(id: "capture", revision: 2, phase: .transcribing)
+        state.snapshot = .init(id: "capture", revision: 2, phase: .idle)
         motion.update(from: state, deferInitialReveal: false)
         XCTAssertEqual(visibility, [true, false])
         XCTAssertEqual(motion.content, outgoing, "Closing must retain its content while the persistent native host narrows")

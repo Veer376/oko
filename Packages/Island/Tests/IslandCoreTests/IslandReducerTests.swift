@@ -38,7 +38,8 @@ final class IslandReducerTests: XCTestCase {
         XCTAssertEqual(listening.presentation, .compact)
         let finalizing = reduce(state: listening, input: .agent(.snapshotChanged(.init(
             id: "a", revision: 3, phase: .transcribing, microphoneActive: false)))).state
-        XCTAssertEqual(finalizing.presentation, .hidden, "Internal finalization must not imply that the microphone is still capturing")
+        XCTAssertEqual(finalizing.presentation, .compact, "Finalization bridges smoothly to working without collapsing the pill")
+        XCTAssertEqual(finalizing.liveActivity?.kind, .working)
     }
     func testStaleSnapshotsAndWrongInteractionNotificationsAreRejected() {
         let state = reduce(state: .init(displayKind: .physicalNotch), input: snapshot(10, id: "new")).state
@@ -324,7 +325,8 @@ final class IslandReducerTests: XCTestCase {
         state = reduce(state: state, input: .agent(.snapshotChanged(.init(
             id: "a", revision: 3, phase: .transcribing, microphoneActive: false)))).state
         XCTAssertNil(state.headerCue)
-        XCTAssertEqual(state.presentation, .hidden)
+        XCTAssertEqual(state.presentation, .compact)
+        XCTAssertEqual(state.liveActivity?.kind, .working)
 
         // Normalize any transient attention presentation whose event has been
         // invalidated without changing an already expanded reader.
@@ -351,7 +353,7 @@ final class IslandReducerTests: XCTestCase {
         }
         state = reduce(state: state, input: .agent(.snapshotChanged(.init(id: "run", revision: 301, phase: .working)))).state
         XCTAssertEqual(state.liveActivity?.kind, .working, "A gap between tools remains truthful working activity")
-        for phase in [AgentActivityPhase.completed, .failed, .interrupted, .idle, .transcribing] {
+        for phase in [AgentActivityPhase.completed, .failed, .interrupted, .idle] {
             var terminal = state
             terminal.snapshot = .init(id: "run", revision: 302, phase: phase,
                 work: [.init(id: "stale", title: "Old command", symbol: "terminal")], playbackActive: false)
