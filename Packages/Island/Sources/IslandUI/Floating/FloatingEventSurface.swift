@@ -5,10 +5,12 @@ import IslandCore
 /// Non-notch floating surface powered by the same `LiquidDropPhysics` engine as
 /// the notched answer drop:
 /// - Agent pill drops from the top edge with metaball pinch-off
+/// - Burst events expand strictly horizontally at the same 36 pt height as normal activity
 /// - Quick-answer pill detaches strictly from the bottom of the agent pill
 /// - Closing chains sequentially: quick-answer pill swallows into agent pill first,
 ///   then the agent pill swallows up into the top edge
-/// - Expanded conversation card drops from the top edge as a liquid droplet and blooms smoothly on Control+Space
+/// - Expanded conversation card drops from the top edge as a liquid droplet and settles into
+///   the same `IslandWindowGlass` (.darkAqua, 22 pt radius) used by the physical notch
 @MainActor
 final class FloatingEventSurface {
     private let panel: RequestFloatingPanel
@@ -21,6 +23,7 @@ final class FloatingEventSurface {
         panel = RequestFloatingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         host = NSHostingView(rootView: FloatingEventView(controller: controller, bridge: bridge))
         panel.contentView = host
+        panel.appearance = NSAppearance(named: .darkAqua)
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.acceptsMouseMovedEvents = true
@@ -127,7 +130,12 @@ struct FloatingEventView: View {
     }
 
     private var compactPillSize: CGSize {
-        if controller.state.headerCue != nil { return CGSize(width: 356, height: 48) }
+        if let cue = controller.state.headerCue {
+            // Burst events expand strictly horizontally at the exact same 36 pt height as normal activity.
+            let trailingWidth = CompactWingMotion.shoulderWidth(for: cue)
+            let width = min(340, max(140, CompactWingMotion.markWidth + 14 + trailingWidth + 28))
+            return CGSize(width: width, height: 36)
+        }
         if let activity = controller.state.liveActivity {
             let setup = activity.kind == .voiceSetup
             return CGSize(width: setup ? 116 : 96, height: setup ? 36 + IslandLiveActivityProgress.compactExtension : 36)
@@ -154,7 +162,7 @@ struct FloatingEventView: View {
         LiquidDropProfile(
             anchorY: 0,
             airGap: 10,
-            cornerRadius: 18,
+            cornerRadius: IslandDesignTokens.radius,
             useMetaballBridge: true,
             anchorWidth: 120,
             anchorHeight: 28,
@@ -197,7 +205,7 @@ struct FloatingEventView: View {
                         )
                     }
 
-                    // 3. Expanded conversation card on Control+Space (drops from top edge via shared LiquidDropPhysics)
+                    // 3. Expanded conversation card on Control+Space (drops via LiquidDropPhysics, settles into Notch glass)
                     if panelPhysics.isVisible || isDetails {
                         floatingDetailPanel(canvasSize: canvasSize)
                     }
@@ -235,14 +243,14 @@ struct FloatingEventView: View {
 
             compactPillContent
                 .frame(width: pW, height: pH)
-                .foregroundStyle(.white)
+                .foregroundStyle(IslandNotchStyle.text)
+                .environment(\.colorScheme, .dark)
                 .buttonStyle(.plain)
                 .overlay { IslandSetupShellOverlay(controller: controller) }
                 .clipShape(RoundedRectangle(cornerRadius: 18))
                 .opacity(opacity)
                 .blur(radius: blur)
                 .offset(y: pillPhysics.y.x)
-                .onHover { controller.dispatch(.interaction($0 ? .pointerEntered : .pointerExited)) }
         }
     }
 
@@ -250,11 +258,12 @@ struct FloatingEventView: View {
     private var compactPillContent: some View {
         if let cue = controller.state.headerCue {
             Button { controller.openCompactSurface() } label: {
-                HStack(spacing: 16) {
+                HStack(spacing: 14) {
                     IslandBrandMark(controller.state.snapshot, cue: cue).accessibilityHidden(true)
                     IslandCueTrailing(cue: cue)
                 }
-                .padding(.horizontal, 16).frame(width: 356, height: 48)
+                .padding(.horizontal, 14)
+                .frame(width: compactPillSize.width, height: 36)
                 .contentShape(Rectangle())
             }.accessibilityLabel(cue.title).accessibilityValue(cue.detail).accessibilityHint("Open conversation")
         } else if let activity = controller.state.liveActivity {
@@ -281,29 +290,49 @@ struct FloatingEventView: View {
         let pH = max(18, panelPhysics.height.x)
         let opacity = max(0, min(1, Double(panelPhysics.contentOpacity.x)))
         let blur = max(0, panelPhysics.contentBlur.x)
+        let radius = min(IslandDesignTokens.radius, pH / 2)
+        // Use the solid metaball silhouette during active pinch-off/swallow, and hand off
+        // cleanly to Notch's exact translucent `IslandWindowGlass` once detached so composer
+        // and hover colors match the physical notch pixel-for-pixel.
+        let useGlass = panelPhysics.gooBlur.x < 0.35
 
         return ZStack(alignment: .top) {
-            LiquidDropSilhouette(physics: panelPhysics, canvasSize: canvasSize)
-                .allowsHitTesting(false)
+            if !useGlass {
+                LiquidDropSilhouette(physics: panelPhysics, canvasSize: canvasSize)
+                    .allowsHitTesting(false)
+            }
 
-            IslandDetailCard(controller: controller)
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear
-                            .onAppear { updateMeasuredCard(proxy.size) }
-                            .onChange(of: proxy.size) { _, next in updateMeasuredCard(next) }
-                    }
+            ZStack(alignment: .top) {
+                if useGlass {
+                    IslandWindowGlass(
+                        tint: .black,
+                        depth: IslandDesignTokens.notchGlassDepth,
+                        opaqueTop: 36,
+                        appearance: .darkAqua,
+                        revealed: isDetails,
+                        settleSeconds: 0.25
+                    )
                 }
-                .frame(width: pW, height: pH, alignment: .top)
-                .clipped()
-                .foregroundStyle(.white)
-                .buttonStyle(.plain)
-                .overlay { IslandSetupShellOverlay(controller: controller) }
-                .clipShape(RoundedRectangle(cornerRadius: min(18, pH / 2)))
-                .opacity(opacity)
-                .blur(radius: blur)
-                .offset(y: panelPhysics.y.x)
-                .onHover { controller.dispatch(.interaction($0 ? .pointerEntered : .pointerExited)) }
+
+                IslandDetailCard(controller: controller)
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear
+                                .onAppear { updateMeasuredCard(proxy.size) }
+                                .onChange(of: proxy.size) { _, next in updateMeasuredCard(next) }
+                        }
+                    }
+                    .opacity(opacity)
+                    .blur(radius: blur)
+            }
+            .frame(width: pW, height: pH, alignment: .top)
+            .clipped()
+            .foregroundStyle(IslandNotchStyle.text)
+            .environment(\.colorScheme, .dark)
+            .buttonStyle(.plain)
+            .overlay { IslandSetupShellOverlay(controller: controller) }
+            .clipShape(RoundedRectangle(cornerRadius: radius))
+            .offset(y: panelPhysics.y.x)
         }
     }
 

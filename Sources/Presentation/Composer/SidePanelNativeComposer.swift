@@ -3,14 +3,14 @@ import SwiftUI
 import IslandUI
 
 enum SlashCommand: Equatable, Identifiable, Sendable {
-    case new, copy, speak, stop, history, panel, settings
+    case new, copy, speak, stop, history, settings
     case context, screenshot, image, file, model, thinking, refreshSkills, refreshModels
     case modelChoice(SidePanelModelChoice), thinkingChoice(SidePanelThinkingChoice), notice(String)
     case conversation(AgentChatSummary)
     case skill(AgentSkill)
-    static let allCases: [Self] = [.new, .history, .copy, .speak, .stop, .context, .screenshot, .image, .file, .model, .thinking, .refreshSkills, .refreshModels, .panel, .settings]
+    static let allCases: [Self] = [.new, .history, .copy, .speak, .stop, .context, .screenshot, .image, .file, .model, .thinking, .refreshSkills, .refreshModels, .settings]
     var rawValue: String {
-        switch self { case .new: "new"; case .copy: "copy"; case .speak: "speak"; case .stop: "stop"; case .history: "history"; case .panel: "panel"; case .settings: "settings"; case .conversation(let chat): chat.id.uuidString; case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .model: "model"; case .thinking: "thinking"; case .refreshSkills: "refresh-skills"; case .refreshModels: "refresh-models"; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; case .skill(let skill): skill.name }
+        switch self { case .new: "new"; case .copy: "copy"; case .speak: "speak"; case .stop: "stop"; case .history: "history"; case .settings: "settings"; case .conversation(let chat): chat.id.uuidString; case .context: "context"; case .screenshot: "screenshot"; case .image: "image"; case .file: "file"; case .model: "model"; case .thinking: "thinking"; case .refreshSkills: "refresh-skills"; case .refreshModels: "refresh-models"; case .notice(let text): text; case .modelChoice(let choice): choice.name; case .thinkingChoice(let choice): choice.title; case .skill(let skill): skill.name }
     }
     var id: String {
         switch self { case .skill(let skill): "skill:" + skill.path; case .modelChoice(let choice): choice.id; case .thinkingChoice(let choice): "thinking:" + choice.id; default: rawValue }
@@ -28,7 +28,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         switch self {
         case .new: "New conversation"; case .copy: "Copy last answer"; case .speak: "Speak last answer"
         case .stop: "Stop the current turn"; case .history: "Search conversations"
-        case .panel: "Open the conversation panel"; case .settings: "Settings"
+        case .settings: "Settings"
         case .conversation(let chat): Self.historyTimestamp(chat.updatedAt)
         case .context: "Attach focused-field context and window screenshot"; case .screenshot: "Attach window image pixels"; case .image: "Attach an image"; case .file: "Attach a file reference"
         case .model: "Choose the model for the next turn"
@@ -41,7 +41,7 @@ enum SlashCommand: Equatable, Identifiable, Sendable {
         }
     }
     var icon: String {
-        switch self { case .new: "square.and.pencil"; case .copy: "doc.on.doc"; case .speak: "speaker.wave.2"; case .stop: "stop"; case .history, .conversation: "clock"; case .panel: "sidebar.right"; case .settings: "gearshape"; case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .notice: "info.circle"; case .model, .modelChoice: "cpu"; case .thinking, .thinkingChoice: "brain"; case .refreshSkills, .refreshModels: "arrow.clockwise"; case .skill: "sparkles" }
+        switch self { case .new: "square.and.pencil"; case .copy: "doc.on.doc"; case .speak: "speaker.wave.2"; case .stop: "stop"; case .history, .conversation: "clock"; case .settings: "gearshape"; case .context: "macwindow"; case .screenshot: "camera"; case .image: "photo"; case .file: "paperclip"; case .notice: "info.circle"; case .model, .modelChoice: "cpu"; case .thinking, .thinkingChoice: "brain"; case .refreshSkills, .refreshModels: "arrow.clockwise"; case .skill: "sparkles" }
     }
     struct Token: Equatable {
         let range: NSRange

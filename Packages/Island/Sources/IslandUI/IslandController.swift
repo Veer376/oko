@@ -150,12 +150,23 @@ public final class IslandController: ObservableObject {
                     self.displaysChanged()
                 }
             }
-            let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .leftMouseUp]
+            let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .rightMouseDragged, .leftMouseUp, .leftMouseDown, .rightMouseDown]
             localMonitor = NSEvent.addLocalMonitorForEvents(matching: events) { [weak self] event in
-                MainActor.assumeIsolated { self?.reconcilePointer() }; return event
+                MainActor.assumeIsolated {
+                    if event.type == .leftMouseDown || event.type == .rightMouseDown {
+                        self?.handleOutsideClickIfNeeded()
+                    }
+                    self?.reconcilePointer()
+                }
+                return event
             }
-            globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] _ in
-                MainActor.assumeIsolated { self?.reconcilePointer() }
+            globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] event in
+                MainActor.assumeIsolated {
+                    if event.type == .leftMouseDown || event.type == .rightMouseDown {
+                        self?.handleOutsideClickIfNeeded()
+                    }
+                    self?.reconcilePointer()
+                }
             }
         }
         sourceTask = Task { [weak self, source] in
@@ -270,6 +281,13 @@ public final class IslandController: ObservableObject {
         if expanded && IslandHoverRegion.contains(point, visibleFrame: frame, expanded: true) { approachFrame = nil }
         let inside = IslandHoverRegion.contains(point, visibleFrame: frame, expanded: expanded, approachFrame: approachFrame)
         if inside != state.hovered { dispatch(.interaction(inside ? .pointerEntered : .pointerExited)) }
+    }
+    private func handleOutsideClickIfNeeded() {
+        guard native, running, state.presentation == .details, onboardingCard == nil else { return }
+        let point = NSEvent.mouseLocation
+        if let frame = visibleFrame, !frame.contains(point) {
+            collapseDetails()
+        }
     }
     public func focusRequestEditor(requestID: String) {
         guard (state.presentation == .details || onboardingCard != nil), state.snapshot.requestPrompt?.id == requestID else { return }

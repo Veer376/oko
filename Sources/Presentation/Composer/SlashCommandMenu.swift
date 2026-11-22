@@ -49,7 +49,6 @@ final class SlashCommandMenu: ObservableObject {
             if let answer { ClipboardCopy.write(answer.text) }
         case .speak: if let answer { actions.onSpeak(answer) }
         case .stop: actions.onStop()
-        case .panel: actions.onOpenPanel()
         case .settings: actions.onOpenSettings()
         case .context: actions.onAddContext()
         case .screenshot: actions.onAddScreenshot()
@@ -96,7 +95,7 @@ extension SlashCommand {
     var signatureIcon: SignatureIcon.Name {
         switch self {
         case .new: .compose; case .copy: .copy; case .speak: .speak; case .stop: .stop
-        case .history, .conversation: .history; case .panel: .hide; case .settings: .settings
+        case .history, .conversation: .history; case .settings: .settings
         case .context, .screenshot: .window; case .image: .image; case .file: .file
         case .model, .modelChoice, .thinking, .thinkingChoice, .refreshModels: .tool
         case .refreshSkills, .skill: .skill
@@ -106,7 +105,7 @@ extension SlashCommand {
     var notchTitle: String {
         switch self {
         case .new: "New conversation"; case .copy: "Copy last answer"; case .speak: "Speak last answer"
-        case .stop: "Stop"; case .history: "History"; case .panel: "Open the panel"; case .settings: "Settings"
+        case .stop: "Stop"; case .history: "History"; case .settings: "Settings"
         case .context: "Add window context"; case .screenshot: "Add screenshot"; case .image: "Add image"; case .file: "Add file"
         case .model: "Model"; case .thinking: "Thinking"; case .refreshSkills: "Refresh skills"; case .refreshModels: "Refresh models"
         case .skill(let skill): skill.name
